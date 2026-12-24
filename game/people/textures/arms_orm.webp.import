@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cv0ofdncudo6c"
-path="res://.godot/imported/arms_orm.webp-7ebb7af19673f637cdd06a6e0382490e.ctex"
+path.bptc="res://.godot/imported/arms_orm.webp-7ebb7af19673f637cdd06a6e0382490e.bptc.ctex"
+path.astc="res://.godot/imported/arms_orm.webp-7ebb7af19673f637cdd06a6e0382490e.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://people/textures/arms_orm.webp"
-dest_files=["res://.godot/imported/arms_orm.webp-7ebb7af19673f637cdd06a6e0382490e.ctex"]
+dest_files=["res://.godot/imported/arms_orm.webp-7ebb7af19673f637cdd06a6e0382490e.bptc.ctex", "res://.godot/imported/arms_orm.webp-7ebb7af19673f637cdd06a6e0382490e.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

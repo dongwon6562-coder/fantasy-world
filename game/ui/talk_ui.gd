@@ -5,12 +5,6 @@ signal prompt_pressed
 signal choice_pressed(index: int)
 signal skip_pressed
 
-const INK := Color(1.0, 0.965, 0.90)
-const GOLD := Color(0.96, 0.78, 0.50)
-const MARGIN := 72.0             ## iPhone의 둥근 모서리와 카메라를 피하는 여백
-
-var _regular: Font = load("res://ui/GowunBatang-Regular.ttf")
-var _bold: Font = load("res://ui/GowunBatang-Bold.ttf")
 var _line: Control
 var _name: Label
 var _text: Label
@@ -47,7 +41,7 @@ func show_choices(texts: Array) -> void:
 	for child in _choices.get_children():
 		child.queue_free()
 	for i in texts.size():
-		var button := _make_button(texts[i], 17, HORIZONTAL_ALIGNMENT_LEFT)
+		var button := UiStyle.button(texts[i], HORIZONTAL_ALIGNMENT_LEFT)
 		button.custom_minimum_size = Vector2(250, 44)
 		button.pressed.connect(func() -> void: choice_pressed.emit(i))
 		_choices.add_child(button)
@@ -79,29 +73,32 @@ func _build_line() -> void:
 	_line.add_child(shade)
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
-	box.offset_left = MARGIN * 1.6
-	box.offset_right = -MARGIN * 1.6
+	box.offset_left = UiStyle.MARGIN * 1.6
+	box.offset_right = -UiStyle.MARGIN * 1.6
 	box.offset_top = 26
 	box.offset_bottom = -18
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", 4)
 	_line.add_child(box)
-	_name = _make_label(_bold, 14, GOLD)
-	_text = _make_label(_regular, 18, INK)
+	_name = UiStyle.label(UiStyle.BOLD, 14, UiStyle.GOLD)
+	_text = UiStyle.label(UiStyle.REGULAR, 18, UiStyle.INK)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_name)
+	var top := HBoxContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_theme_constant_override("separation", 10)
+	box.add_child(top)
+	top.add_child(_name)
+	var notice := UiStyle.label(UiStyle.REGULAR, 10, Color(UiStyle.INK, 0.55))
+	notice.text = "AI로 만든 목소리"
+	notice.size_flags_vertical = Control.SIZE_SHRINK_END
+	top.add_child(notice)
 	box.add_child(_text)
 	_start_hidden(_line)
 
 
 func _build_prompt() -> void:
-	_prompt = _make_button("말 걸기", 17, HORIZONTAL_ALIGNMENT_CENTER)
-	_prompt.custom_minimum_size = Vector2(124, 46)
-	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-	_prompt.offset_left = -MARGIN - 160
-	_prompt.offset_right = -MARGIN - 36
-	_prompt.offset_top = 26
-	_prompt.offset_bottom = 72
+	_prompt = UiStyle.button("말 걸기")
+	UiStyle.place_action(_prompt, 0)
 	_prompt.pressed.connect(func() -> void: prompt_pressed.emit())
 	add_child(_prompt)
 	_start_hidden(_prompt)
@@ -112,50 +109,13 @@ func _build_choices() -> void:
 	_choices.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 	_choices.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_choices.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_choices.offset_left = -MARGIN - 250
-	_choices.offset_right = -MARGIN
+	_choices.offset_left = -UiStyle.MARGIN - 250
+	_choices.offset_right = -UiStyle.MARGIN
 	_choices.offset_top = -96
 	_choices.offset_bottom = 96
 	_choices.add_theme_constant_override("separation", 7)
 	add_child(_choices)
 	_start_hidden(_choices)
-
-
-func _make_label(font: Font, size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.add_theme_font_override("font", font)
-	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
-	label.add_theme_constant_override("shadow_offset_y", 1)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return label
-
-
-func _make_button(text: String, size: int, align: HorizontalAlignment) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.alignment = align
-	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_override("font", _regular)
-	button.add_theme_font_size_override("font_size", size)
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
-		button.add_theme_color_override(state, GOLD if "pressed" in state else INK)
-	button.add_theme_stylebox_override("normal", _panel(0.62))
-	button.add_theme_stylebox_override("hover", _panel(0.62))
-	button.add_theme_stylebox_override("pressed", _panel(0.85))
-	return button
-
-
-func _panel(alpha: float) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.085, 0.055, 0.035, alpha)
-	box.border_color = Color(GOLD, 0.55)
-	box.set_border_width_all(1)
-	box.set_corner_radius_all(5)
-	box.content_margin_left = 16
-	box.content_margin_right = 16
-	return box
 
 
 func _start_hidden(control: Control) -> void:

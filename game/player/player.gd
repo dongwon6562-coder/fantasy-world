@@ -15,6 +15,7 @@ const EYE_HEIGHT := 1.62
 const STRIDE := 0.72              ## 한 걸음의 길이(미터)
 
 @onready var _camera: Camera3D = $Camera
+@onready var _hand: Node3D = $Camera/Hand
 @onready var _steps: AudioStreamPlayer = $Steps
 @onready var _stick: Control = $Controls/Stick
 
@@ -98,11 +99,12 @@ func face(point: Vector3) -> void:
 
 
 func is_holding() -> bool:
-	return false
+	return _hand.is_holding()
 
 
-func hold_bread(_eaten: Callable) -> void:
-	pass
+## 빵을 받아 든다. 다 먹으면 eaten을 부른다
+func hold_bread(eaten: Callable) -> void:
+	_hand.hold(eaten)
 
 
 func _set_stick(value: Vector2) -> void:

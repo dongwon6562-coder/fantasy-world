@@ -1,0 +1,36 @@
+class_name Bread
+extends Node3D
+## 둥근 빵. 베어 문 만큼 모형이 바뀐다.
+
+const BITES := 3   ## 세 번 베어 물면 다 먹는다
+
+static var _materials := {}
+
+var eaten := 0:
+	set(value):
+		eaten = value
+		for i in BITES:
+			var node: Node3D = _model.find_child("loaf_%d" % i, true, false)
+			node.visible = i == value
+
+var _model: Node3D = preload("res://people/models/bread.glb").instantiate()
+
+
+func _init() -> void:
+	add_child(_model)
+	_model.find_child("cloth__table", true, false).free()
+	for node: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+		for i in node.mesh.get_surface_count():
+			node.set_surface_override_material(i, _material(node.mesh.surface_get_material(i).resource_name))
+	eaten = 0
+
+
+static func _material(kind: String) -> ShaderMaterial:
+	if not _materials.has(kind):
+		var material := ShaderMaterial.new()
+		material.shader = preload("res://people/shaders/bread.gdshader")
+		material.set_shader_parameter("color_tex", load("res://people/textures/%s.webp" % kind))
+		material.set_shader_parameter("normal_tex", load("res://people/textures/%s_normal.webp" % kind))
+		material.set_shader_parameter("soft", 1.0 if kind == "crumb" else 0.0)
+		_materials[kind] = material
+	return _materials[kind]

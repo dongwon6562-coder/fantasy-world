@@ -33,8 +33,8 @@ var _close_wait := 0.0
 func setup(body: PersonBody, ui: CanvasLayer) -> void:
 	_body = body
 	_ui = ui
-	_lines = JSON.parse_string(FileAccess.get_file_as_string(TALK + "baker.json"))
-	_mouths = JSON.parse_string(FileAccess.get_file_as_string(TALK + "baker_mouth.json"))
+	_lines = load(TALK + "baker.json").data
+	_mouths = load(TALK + "baker_mouth.json").data
 	_body.finished_talking.connect(_on_line_finished)
 	_ui.prompt_pressed.connect(_start_talk)
 	_ui.choice_pressed.connect(_choose)
@@ -54,7 +54,9 @@ func _process(delta: float) -> void:
 	_body.looking = distance < NOTICE_DISTANCE
 	_body.target = eye
 	_close_wait -= delta
-	if _in_talk and distance > LEAVE_DISTANCE:
+	if _in_talk and distance > LEAVE_DISTANCE:   # 하던 말만 마치고 그만둔다
+		_queue.clear()
+		_after = Callable()
 		_end_talk()
 	if distance > NOTICE_DISTANCE:
 		_greeted = false
@@ -149,6 +151,7 @@ func _give_bread() -> void:
 	_say("bread" if _breads == 0 else "more", _offer_topics)
 	_breads += 1
 	await get_tree().create_timer(1.3).timeout
+	get_tree().call_group("bread_stand", "take_loaf")
 	_player.hold_bread(_on_bread_eaten)
 
 

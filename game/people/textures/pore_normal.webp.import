@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://du34bkbw343km"
-path="res://.godot/imported/pore_normal.webp-8c8c2307c40a78fd67c85201a9190e52.ctex"
+path.bptc="res://.godot/imported/pore_normal.webp-8c8c2307c40a78fd67c85201a9190e52.bptc.ctex"
+path.astc="res://.godot/imported/pore_normal.webp-8c8c2307c40a78fd67c85201a9190e52.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://people/textures/pore_normal.webp"
-dest_files=["res://.godot/imported/pore_normal.webp-8c8c2307c40a78fd67c85201a9190e52.ctex"]
+dest_files=["res://.godot/imported/pore_normal.webp-8c8c2307c40a78fd67c85201a9190e52.bptc.ctex", "res://.godot/imported/pore_normal.webp-8c8c2307c40a78fd67c85201a9190e52.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

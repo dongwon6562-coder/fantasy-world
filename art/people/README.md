@@ -16,3 +16,10 @@
 7. `voice.py` 대사를 소리와 입 모양 정보로 만들기(`game/people/talk/baker.json`을 고쳤을 때)
 
 그림을 새로 가져올 때는 밉맵을 켠다. 끄면 천과 털이 멀리서 자글거린다.
+
+빵과 플레이어의 손:
+
+- `bread.py` 빵 껍질과 속살 그림, 베어 문 모형, 술통에 덮는 천
+- `player_arm.py` 빵을 받쳐 든 오른손과 소매(`mesh`로 모양을 뽑고 `glb`로 내보낸다)
+
+게임 쪽: `person_look.gd`가 재질을, `person_body.gd`가 움직임을, `baker_talk.gd`가 대화를 맡는다. 뼈는 모두 모델 축에 맞춰져 있다.

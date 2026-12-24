@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://baw1k87xt6qei"
-path="res://.godot/imported/leather.webp-9e49b1926cdf5d6cdf5798201ca3c432.ctex"
+path.bptc="res://.godot/imported/leather.webp-9e49b1926cdf5d6cdf5798201ca3c432.bptc.ctex"
+path.astc="res://.godot/imported/leather.webp-9e49b1926cdf5d6cdf5798201ca3c432.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://people/textures/leather.webp"
-dest_files=["res://.godot/imported/leather.webp-9e49b1926cdf5d6cdf5798201ca3c432.ctex"]
+dest_files=["res://.godot/imported/leather.webp-9e49b1926cdf5d6cdf5798201ca3c432.bptc.ctex", "res://.godot/imported/leather.webp-9e49b1926cdf5d6cdf5798201ca3c432.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
