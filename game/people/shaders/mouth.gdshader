@@ -1,0 +1,14 @@
+shader_type spatial;
+render_mode ambient_light_disabled, cull_disabled;
+// 입안. 정점 색: R 가림, G 이, B 잇몸.
+void fragment() {
+	vec3 flesh = vec3(0.30, 0.075, 0.065);
+	vec3 c = mix(flesh, vec3(0.36, 0.11, 0.10), COLOR.b);
+	c = mix(c, vec3(0.62, 0.53, 0.40), COLOR.g);
+	ALBEDO = c;
+	ROUGHNESS = mix(0.45, 0.25, COLOR.g);
+	SPECULAR = 0.4;
+	// 입안으로 든 빛은 살에 여러 번 튕겨 따뜻해진다. 앞니일수록 밝다
+	float front = smoothstep(0.02, 0.22, COLOR.r);
+	EMISSION = c * vec3(0.95, 0.62, 0.48) * mix(0.10, 0.62, max(front, COLOR.g * 0.55));
+}

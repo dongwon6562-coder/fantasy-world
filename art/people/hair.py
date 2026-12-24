@@ -1,0 +1,143 @@
+"""털 만들기: 눈썹, 속눈썹, 수염, 모자 밑 머리카락을 얇은 띠로 심는다.
+
+python hair.py <작업 폴더> <표정> <hair.webp>
+"""
+import sys
+import cv2
+import numpy as np
+from PIL import Image
+
+B, FACE, TEX = sys.argv[1:4]
+d = np.load(f"{B}/body.npz"); LM = np.load(f"{B}/lm_px.npy") / 2
+v, quads, uv, tile = d["v_" + FACE].astype(float), d["quads"], d["uv"].astype(float), d["tile"]
+N = 1024; rng = np.random.default_rng(11)
+norm = lambda a: a / (np.linalg.norm(a, axis=-1, keepdims=True) + 1e-12)
+fn = np.cross(v[quads[:, 2]] - v[quads[:, 0]], v[quads[:, 3]] - v[quads[:, 1]]); vn = np.zeros_like(v)
+for k in range(4):
+    np.add.at(vn, quads[:, k], fn)
+vn = norm(vn)
+# 표정을 지은 얼굴의 자리와 법선을 UV 그림에 담는다
+sel = (tile == 1001) & (uv.mean(1)[:, 0] < .5) & (uv.mean(1)[:, 1] > .5) & ~(d["g_mouth_sock"][quads] > .5).all(1)
+P = np.full((N, N, 3), np.nan); NN = np.zeros((N, N, 3)); ear = np.zeros((N, N), np.float32)
+ge = (d["g_ears"] > .5).astype(float)
+for f, t in zip(quads[sel], uv[sel]):
+    x, y = t[:, 0] * 2 * N - .5, (1 - (t[:, 1] - .5) * 2) * N - .5
+    X, Y = np.meshgrid(np.arange(max(int(x.min()), 0), min(int(x.max()) + 1, N - 1) + 1), np.arange(max(int(y.min()), 0), min(int(y.max()) + 1, N - 1) + 1))
+    for a, b, c in ((0, 1, 2), (0, 2, 3)):
+        den = (y[b] - y[c]) * (x[a] - x[c]) + (x[c] - x[b]) * (y[a] - y[c])
+        if abs(den) < 1e-12:
+            continue
+        l0 = ((y[b] - y[c]) * (X - x[c]) + (x[c] - x[b]) * (Y - y[c])) / den; l1 = ((y[c] - y[a]) * (X - x[c]) + (x[a] - x[c]) * (Y - y[c])) / den; l2 = 1 - l0 - l1
+        m = (l0 > -.02) & (l1 > -.02) & (l2 > -.02)
+        w = lambda q: l0[m, None] * q[f[a]] + l1[m, None] * q[f[b]] + l2[m, None] * q[f[c]]
+        P[Y[m], X[m]] = w(v); NN[Y[m], X[m]] = w(vn); ear[Y[m], X[m]] = w(ge[:, None])[:, 0]
+ok = ~np.isnan(P[..., 0])
+area = np.zeros((N, N))   # 텍셀 하나의 실제 넓이
+gx, gy = np.gradient(P, axis=1), np.gradient(P, axis=0); area = np.nan_to_num(np.linalg.norm(np.cross(gx, gy), axis=-1)); area[area > 4e-6] = 0
+
+# 고개를 돌린 만큼 빗는 방향도 함께 돌린다
+hd = d["g_head"] > .5; a0, b0 = d["rest"][hd].astype(float), v[hd]; U_, _, Vt = np.linalg.svd((a0 - a0.mean(0)).T @ (b0 - b0.mean(0))); TURN = U_ @ np.diag([1, 1, np.sign(np.linalg.det(U_ @ Vt))]) @ Vt
+MM = .00048   # 얼굴 앞쪽에서 텍셀 하나의 길이
+SGN = np.sign(np.nansum((P[540, 560:600] - P[540, 424:464]) @ TURN.T @ np.array([1., 0, 0])))   # UV 오른쪽이 얼굴의 어느 쪽인가
+side_of = lambda x: np.where(x >= 511.5, SGN, -SGN)
+
+
+def poly(pts, soft):
+    m = np.zeros((N, N), np.float32); p = np.array(pts, float) / 2
+    for q in (p, np.c_[1023 - p[:, 0], p[:, 1]]):
+        cv2.fillPoly(m, [q.round().astype(np.int32)], 1.0)
+    return cv2.GaussianBlur(m, (0, 0), soft)
+
+
+def scatter(mask, density):
+    """density: 1제곱센티미터에 심는 띠의 수"""
+    w = np.where(ok & (mask > .22), mask * area, 0); n = int(w.sum() * 1e4 * density)
+    i = rng.choice(N * N, n, p=(w / w.sum()).ravel()); y, x = np.divmod(i, N)
+    p = P[y, x] + (gx[y, x] * rng.uniform(-.5, .5, (n, 1)) + gy[y, x] * rng.uniform(-.5, .5, (n, 1)))
+    good = ~np.isnan(p[:, 0]); return p[good], norm(NN[y, x])[good], x[good], y[good]
+
+
+out = {}
+
+
+def ribbons(name, p, n, flow, length, width, lift, curl, droop, seg=5, grey=0., var=None):
+    flow = flow @ TURN
+    k = len(p); t = norm(flow - n * (flow * n).sum(1, keepdims=True)); t = norm(t + n * lift[:, None])
+    bend = rng.normal(0, 1, (k, 3)) * curl; pts = [p - n * .0004]; q = p.copy(); dirs = []
+    for s in range(seg):
+        dirs.append(t); q = q + t * (length / seg)[:, None]; pts.append(q)
+        t = norm(t + bend / seg + np.array([0, -1, 0]) * droop / seg - n * (lift[:, None] * .9 / seg))
+    dirs.append(t); pts = np.stack(pts, 1); dirs = np.stack(dirs, 1)
+    roll = rng.normal(0, .35, (k, 1)); side = norm(np.cross(dirs[:, 0], n)); side = norm(side + n * roll)
+    taper = np.linspace(1, .55, seg + 1)[None, :, None]
+    a, b = pts - side[:, None] * width[:, None, None] / 2 * taper, pts + side[:, None] * width[:, None, None] / 2 * taper
+    V = np.stack([a, b], 2).reshape(-1, 3)
+    nn = np.repeat(n, (seg + 1) * 2, 0)
+    base = np.arange(k)[:, None] * (seg + 1) * 2 + np.arange(seg)[None] * 2
+    F = np.stack([base, base + 1, base + 3, base + 2], -1).reshape(-1, 4)
+    col = rng.integers(0, 4, k); y = np.linspace(1, 0, seg + 1)
+    u0, u1 = col / 4 + .01, (col + 1) / 4 - .01
+    UV = np.zeros((k, seg, 4, 2))
+    for s in range(seg):
+        UV[:, s] = np.stack([np.stack([u0, np.full(k, y[s])], -1), np.stack([u1, np.full(k, y[s])], -1), np.stack([u1, np.full(k, y[s + 1])], -1), np.stack([u0, np.full(k, y[s + 1])], -1)], 1)
+    g = np.clip(grey + rng.normal(0, .22, k), 0, 1) if np.isscalar(grey) or len(grey) == k else grey
+    c = np.repeat(np.c_[g, rng.random(k)], (seg + 1) * 2, 0)
+    if name not in out:
+        out[name] = [[], [], [], [], [], 0, []]
+    o = out[name]; o[0].append(V); o[1].append(F + o[5]); o[2].append(UV.reshape(-1, 4, 2)); o[3].append(nn); o[4].append(c); o[5] += len(V); o[6].append(np.repeat(p, (seg + 1) * 2, 0))
+
+
+R = lambda k, m, s: np.clip(rng.normal(m, s, k), m * .45, m * 1.7)
+mir = lambda a: [(2047 - x, y) for x, y in a]
+# 수염
+beard = poly([(548, 640), (592, 640), (606, 850), (640, 965), (720, 1035), (830, 1068), (905, 1072), (918, 1100), (955, 1128), (1000, 1132), (1024, 1125), (1025, 1385), (860, 1372), (700, 1322), (590, 1232), (532, 1120), (512, 1000), (524, 870)], 9)
+beard *= 1 - np.clip(poly([(945, 1090), (1024, 1090), (1025, 1150), (985, 1148), (945, 1125)], 4) * 1.4, 0, 1)
+lip = poly([(912, 1086), (950, 1056), (988, 1046), (1025, 1044), (1025, 1120), (985, 1122), (945, 1112)], 2) > .3
+beard[lip | (poly([(925, 1080), (1025, 1080), (1025, 1158), (975, 1156), (935, 1132)], 3) > .12)] = 0
+# 아랫입술 바로 밑은 비워 둔다
+p, n, x, y = scatter(beard, 27); m = (np.abs(x - 512) > 60) | (y > 580) | (y < 520); p, n, x, y = p[m], n[m], x[m], y[m]; k = len(p); sg = side_of(x)
+chin = np.exp(-(((x - 512) / 150) ** 2 + ((y - 620) / 60) ** 2)); edge = np.clip(beard[y, x], .25, 1)
+ribbons("hair__beard", p, n, np.stack([sg * .10 * (1 - chin), -np.ones(k), .25 + chin * .3], -1) + rng.normal(0, .18, (k, 3)), R(k, .0085, .002) * (1 + chin * 1.0) * edge, R(k, .0025, .0005), R(k, .50, .16), .38, .35, seg=4, grey=.34 + chin * .30)
+must = poly([(1025, 1012), (975, 1014), (935, 1004), (905, 1030), (882, 1080), (893, 1120), (922, 1092), (950, 1064), (988, 1052), (1025, 1052)], 4); must[lip] = 0
+p, n, x, y = scatter(must, 62); m = (np.abs(x - 512) > 62) | (y < 531); p, n, x, y = p[m], n[m], x[m], y[m]; k = len(p); sg = side_of(x); mid = np.clip(np.abs(x - 511.5) * MM / .012, 0, 1)
+ribbons("hair__beard", p, n, np.stack([sg * (.25 + .85 * mid), -.95 + .15 * mid, .25 * np.ones(k)], -1) + rng.normal(0, .14, (k, 3)), R(k, .0105, .002), R(k, .0020, .0004), R(k, .42, .12), .30, .35, grey=.40)
+# 눈썹
+for a in (LM[17:22], LM[22:27]):
+    s = rng.random(560) ** .9; inner = a[-1][0] < 512
+    q = a if inner else a[::-1]                       # 바깥쪽에서 안쪽으로
+    xs, ys = np.interp(s, np.linspace(0, 1, 5), q[:, 0]), np.interp(s, np.linspace(0, 1, 5), q[:, 1])
+    th = np.interp(s, [0, .25, .7, 1], [1.2, 3.0, 4.6, 4.2]); off = rng.normal(0, .5, len(s)); ys = ys - 1 + off * th; xs = xs + rng.normal(0, 1.5, len(s)) + (3 if inner else -3)
+    yi, xi = ys.round().astype(int), xs.round().astype(int); p, n = P[yi, xi] + rng.normal(0, .0002, (len(s), 3)), norm(NN[yi, xi]); k = len(p); sg = side_of(xi)
+    ribbons("hair__brow", p, n, np.stack([sg * (1.0 - .75 * np.clip((s - .75) / .25, 0, 1)), .55 * s ** 2 * 1.4 - off * .35 - .15, 0 * s], -1) + rng.normal(0, .12, (k, 3)), R(k, .0082, .0014) * np.interp(s, [0, .3, 1], [.7, 1, .85]), R(k, .0010, .0002), R(k, .16, .06), .16, .12, seg=4, grey=.22)
+# 속눈썹: 눈꺼풀 가장자리를 따라
+for side, up, lo in ((-1, (36, 37, 38, 39), (36, 41, 40, 39)), (1, (45, 44, 43, 42), (45, 46, 47, 42))):
+    for idx, L, cnt in ((up, .0085, 95), (lo, .0050, 60)):
+        a = LM[list(idx)]; s = np.sort(rng.uniform(.03, .9, cnt)); isup = idx is up
+        xs, ys = np.interp(s, [0, .36, .72, 1], a[:, 0]), np.interp(s, [0, .36, .72, 1], a[:, 1])
+        yi, xi = ys.round().astype(int), xs.round().astype(int); p = P[yi, xi]
+        good = ~np.isnan(p[:, 0]); p, s = p[good], s[good]; k = len(p)
+        o = np.stack([side * np.interp(s, [0, 1], [.75, -.15]), np.full(k, .25 if isup else -.55), np.ones(k)], -1) + rng.normal(0, .10, (k, 3))
+        n = norm(np.stack([0 * s, np.full(k, 1. if isup else -1.), .35 * np.ones(k)], -1))
+        ribbons("lash__" + ("r" if side < 0 else "l"), p, n, o, R(k, L, L * .12) * np.interp(s, [0, .3, 1], [1, 1, .7]), R(k, .0011, .0002), np.full(k, .05), .10, -.75 if isup else .25, seg=4, grey=.1)
+# 모자 밑 옆머리와 뒷머리
+scalp = poly([(548, 660), (590, 655), (625, 540), (690, 420), (770, 330), (1025, 285), (1025, -40), (-40, -40), (-40, 1185), (120, 1175), (250, 1060), (300, 1010), (300, 640), (420, 590), (500, 620)], 7)
+scalp *= 1 - np.clip(cv2.dilate(ear, np.ones((7, 7))), 0, 1)
+low = np.nan_to_num(P[..., 1]) < v[d["g_head"] > .5][:, 1].max() - .055
+p, n, x, y = scatter(scalp * low, 15)
+m = np.linalg.norm(p - np.concatenate(out["hair__beard"][0]).mean(0), axis=1) > .075; p, n, x, y = p[m], n[m], x[m], y[m]   # 입안도 이 칸에 펼쳐져 있어 뺀다
+k = len(p); sg = side_of(x)
+ribbons("hair__head", p, n, np.stack([sg * .05, -.85 * np.ones(k), -.75 * np.ones(k)], -1) + rng.normal(0, .14, (k, 3)), R(k, .021, .005), R(k, .0050, .0010), R(k, .24, .08), .22, .15, seg=4, grey=.30)
+for nm, (V, F, U, NNN, C, _, RT) in out.items():
+    np.savez(f"{B}/part_{nm}.npz", v=np.concatenate(V), f=np.concatenate(F), uv=np.concatenate(U), n=np.concatenate(NNN), c=np.concatenate(C), root=np.concatenate(RT)); print(nm, sum(map(len, F)) * 2, "tris")
+
+# 띠 그림: 칸마다 머리카락 여러 올. R 밝기, G 뿌리에서 끝까지, A 투명도
+W, H, S = 512, 512, 2; al = np.zeros((H * S, W * S), np.float32); br = np.full((H * S, W * S), .5, np.float32)
+for c in range(4):
+    x0 = c * W / 4 * S; w = W / 4 * S
+    for _ in range(9 + c):
+        a, b = x0 + w * rng.uniform(.10, .90), x0 + w * rng.uniform(.18, .82); m = (a + b) / 2 + rng.normal(0, w * .08)
+        t = np.linspace(0, 1, 60); xs = np.clip((1 - t) ** 2 * a + 2 * t * (1 - t) * m + t * t * b, x0 + 5, x0 + w - 5); e = rng.uniform(.72, 1.0); ys = (H * S - 1) * (1 - t * e); g = rng.uniform(.25, 1)
+        for i in range(59):
+            th = max(1, int(round(S * 7.5 * (1 - .75 * t[i] ** 2)))); q0, q1 = (int(xs[i]), int(ys[i])), (int(xs[i + 1]), int(ys[i + 1])); cv2.line(al, q0, q1, 1., th, cv2.LINE_AA); cv2.line(br, q0, q1, float(g), th, cv2.LINE_AA)
+al = cv2.resize(al, (W, H), interpolation=cv2.INTER_AREA); br = cv2.resize(cv2.GaussianBlur(br, (0, 0), 1.2), (W, H), interpolation=cv2.INTER_AREA)
+Image.fromarray((np.dstack([br, br, br, al]) * 255).astype(np.uint8)).save(TEX, quality=95, exact=True)

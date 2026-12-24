@@ -37,6 +37,7 @@ const PLANT_DISTANCE := 34.0
 @onready var _sun: DirectionalLight3D = $Sun
 
 var _materials := {}
+var _plants := {}                # 풀: 가장 멀리 보이는 거리
 var _lightmap: Texture2D
 
 
@@ -46,6 +47,15 @@ func _ready() -> void:
 	_dress($Static)
 	_dress($Nature)
 	_add_collision()
+	add_to_group("quality")
+	set_quality(Quality.LEVELS[Quality.level])
+
+
+## 풀이 보이는 거리와 그림자 거리를 화질 단계에 맞춘다
+func set_quality(now: Dictionary) -> void:
+	_sun.directional_shadow_max_distance = now.far
+	for plant: MeshInstance3D in _plants:
+		plant.visibility_range_end = _plants[plant] * now.grass
 
 
 func _dress(root: Node) -> void:
@@ -60,7 +70,7 @@ func _dress(root: Node) -> void:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif PLANTS.has(key) and group in ["grass", "plants", "meadow"]:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			node.visibility_range_end = PLANT_DISTANCE * (1.5 if group == "meadow" else 1.0)
+			_plants[node] = PLANT_DISTANCE * (1.5 if group == "meadow" else 1.0)
 		elif key in ["tile", "ivy", "glass", "lampglass", "land", "castle"] or group in ["far", "street"] or key == "grasscard":
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 

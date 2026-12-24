@@ -22,4 +22,4 @@ func _process(delta: float) -> void:
 	# 처음 5초는 불러오는 중이라 최저값에서 뺀다.
 	if _elapsed > 5.0:
 		_lowest = minf(_lowest, fps)
-	_label.text = "FPS %d  min %s" % [fps, "-" if _lowest == INF else str(int(_lowest))]
+	_label.text = "FPS %d  min %s  Q%d" % [fps, "-" if _lowest == INF else str(int(_lowest)), Quality.level]

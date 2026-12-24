@@ -1,6 +1,6 @@
 # 에셋 출처와 라이선스
 
-이 저장소에 든 외부 에셋은 모두 **CC0**(상업 이용, 수정, 재배포 가능, 출처 표시 의무 없음)이다.
+이 저장소에 든 외부 에셋은 아래 Google GNM(Apache-2.0), AI 음성, 글꼴을 빼면 모두 **CC0**(상업 이용, 수정, 재배포 가능, 출처 표시 의무 없음)이다.
 유료 에셋과 원본 재배포가 금지된 에셋은 넣지 않는다.
 
 ## Poly Haven (https://polyhaven.com, CC0: https://polyhaven.com/license)
@@ -24,6 +24,22 @@
 - 발소리(돌길): Fantozzi's Footsteps (Grass/Sand & Stone), https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
 - 저녁 소리: Forest Ambience, https://opengameart.org/content/forest-ambience
 
+## 사람
+
+- 몸과 얼굴의 형태, 표정, 뼈대: Google GNM, https://github.com/google/GNM (Copyright Google LLC, Apache License 2.0,
+  https://www.apache.org/licenses/LICENSE-2.0). 통계 모형에서 고른 체형에 얼굴 표본 둘을 섞고 자세와 표정을 바꿨다.
+  실제 인물을 본뜬 것이 아니다. 출처와 라이선스는 앱 안의 화면(`game/ui/credits.gd`, `licenses.json`)에도 있다.
+- 피부와 눈동자 사진: MakeHuman 에셋(CC0, http://www.makehumancommunity.org), middleage_caucasian_male,
+  onlytheghosts_old_eurasian_male, brownlight_eye. 얼굴에 맞게 옮기고 섞었다.
+
+## 목소리와 글꼴
+
+- 빵집 주인의 목소리: Supertonic 3(https://huggingface.co/Supertone/supertonic-3, OpenRAIL-M)으로 만든 AI 음성.
+  실제 성우나 인물의 목소리를 흉내 낸 것이 아니다. 사용 조건에 따라 자막에 AI로 만든 목소리임을 적어 둔다. **지우지 않는다.**
+- 글꼴: 고운바탕(Gowun Batang), SIL Open Font License 1.1, `game/ui/GowunBatang-OFL.txt`. 쓰는 글자만 남겨 줄였다.
+
 ## 직접 만든 것
+
+수염, 눈썹, 머리카락, 옷, 신발, 천 무늬, 빵, 빵 먹는 소리와 사람 셰이더는 `art/people`의 스크립트와 `game/people`에서 만들었다.
 
 집, 돌담, 아치, 문, 창, 기와, 울짱, 먼 성의 모형은 `art/alley`의 스크립트로 만들었다.

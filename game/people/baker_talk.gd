@@ -1,0 +1,165 @@
+extends Node
+## 빵집 주인이 플레이어를 알아보고, 인사하고, 이야기하고, 빵을 건네는 흐름.
+
+const TALK := "res://people/talk/"
+const NOTICE_DISTANCE := 7.0     ## 이 안에 들어오면 쳐다본다
+const HELLO_DISTANCE := 3.4      ## 이 안에 들어오면 먼저 인사한다
+const TALK_DISTANCE := 2.6       ## 이 안에서 말을 걸 수 있다
+const LEAVE_DISTANCE := 4.2      ## 이보다 멀어지면 대화가 끝난다
+const CLOSE_DISTANCE := 0.75
+const SLEEP_DISTANCE := 30.0     ## 이보다 멀면 움직임을 멈춰 힘을 아낀다
+const TOPICS := [["town", "여긴 어떤 마을이에요?"], ["life", "빵집은 오래 하셨어요?"], ["bread", "빵 냄새가 좋네요."], ["bye", "이만 가 볼게요."]]
+## 대사마다 어울리는 몸짓과 웃는 정도
+const MOODS := {
+	"hello_0": ["greet", 0.9], "again_0": ["greet", 0.8], "close_0": ["laugh", 1.0],
+	"town_0": ["explain", 0.35], "town_1": ["point", 0.05], "life_0": ["explain", 0.3], "life_1": ["laugh", 0.9],
+	"bread_0": ["offer", 0.8], "more_0": ["offer", 0.9], "enough_0": ["laugh", 0.8], "taste_0": ["nod", 0.9], "bye_0": ["nod", 0.8],
+}
+
+var _body: PersonBody
+var _ui: CanvasLayer
+var _player: Node3D
+var _lines: Dictionary
+var _mouths: Dictionary
+var _queue: Array = []           # 남은 대사 [이름, 글]
+var _after := Callable()
+var _met := false                # 한 번이라도 인사했는가
+var _greeted := false            # 이번에 다가온 뒤 인사했는가
+var _in_talk := false
+var _breads := 0
+var _close_wait := 0.0
+
+
+func setup(body: PersonBody, ui: CanvasLayer) -> void:
+	_body = body
+	_ui = ui
+	_lines = load(TALK + "baker.json").data
+	_mouths = load(TALK + "baker_mouth.json").data
+	_body.finished_talking.connect(_on_line_finished)
+	_ui.prompt_pressed.connect(_start_talk)
+	_ui.choice_pressed.connect(_choose)
+	_ui.skip_pressed.connect(_skip)
+
+
+func _process(delta: float) -> void:
+	if _body == null:
+		return
+	if _player == null:
+		_player = get_tree().get_first_node_in_group("player")
+		if _player == null:
+			return
+	var eye: Vector3 = _player.eye_position()
+	var distance := Vector2(eye.x - owner.global_position.x, eye.z - owner.global_position.z).length()
+	_body.set_process(distance < SLEEP_DISTANCE)
+	_body.looking = distance < NOTICE_DISTANCE
+	_body.target = eye
+	_close_wait -= delta
+	if _in_talk and distance > LEAVE_DISTANCE:   # 하던 말만 마치고 그만둔다
+		_queue.clear()
+		_after = Callable()
+		_end_talk()
+	if distance > NOTICE_DISTANCE:
+		_greeted = false
+	var busy := _in_talk or _body.is_talking() or not _queue.is_empty()
+	if not busy and distance < HELLO_DISTANCE and not _greeted:
+		_greeted = true
+		_say("again" if _met else "hello")
+		_met = true
+	elif not busy and distance < CLOSE_DISTANCE and _close_wait <= 0.0:
+		_close_wait = 25.0
+		_say("close")
+	_ui.show_prompt(not _in_talk and distance < TALK_DISTANCE and _player.is_facing(_body.eye_position()))
+	if not busy:
+		_body.cheer = 0.35 if distance < HELLO_DISTANCE else 0.0
+
+
+func _say(topic: String, after := Callable()) -> void:
+	_queue.clear()
+	for i in _lines[topic].size():
+		_queue.append(["%s_%d" % [topic, i], _lines[topic][i]])
+	_after = after
+	_next_line()
+
+
+func _next_line() -> void:
+	if _queue.is_empty():
+		_ui.hide_line()
+		var after := _after
+		_after = Callable()
+		if after.is_valid():
+			after.call()
+		return
+	var line: Array = _queue.pop_front()
+	var mood: Array = MOODS[line[0]]
+	_body.cheer = mood[1]
+	_body.gesture(mood[0])
+	_body.talk(load(TALK + line[0] + ".ogg"), _mouths[line[0]])
+	_ui.show_line("빵집 주인", line[1])
+
+
+func _on_line_finished() -> void:
+	await get_tree().create_timer(0.35).timeout
+	if not _body.is_talking():
+		_next_line()
+
+
+func _skip() -> void:
+	if _body.is_talking():
+		_body.hush()
+		_next_line()
+
+
+func _start_talk() -> void:
+	if _in_talk:
+		return
+	_in_talk = true
+	_greeted = true
+	_player.face(_body.eye_position())
+	if _met:
+		_body.hush()
+		_queue.clear()
+		_ui.hide_line()
+		_offer_topics()
+	else:
+		_met = true
+		_say("hello", _offer_topics)
+
+
+func _offer_topics() -> void:
+	if not _in_talk:
+		return
+	_body.cheer = 0.5
+	_ui.show_choices(TOPICS.map(func(topic: Array) -> String: return topic[1]))
+
+
+func _choose(index: int) -> void:
+	var topic: String = TOPICS[index][0]
+	_ui.hide_choices()
+	match topic:
+		"bye":
+			_say("bye", _end_talk)
+		"bread":
+			_give_bread()
+		_:
+			_say(topic, _offer_topics)
+
+
+func _give_bread() -> void:
+	if _breads >= 2 or _player.is_holding():
+		_say("enough", _offer_topics)
+		return
+	_say("bread" if _breads == 0 else "more", _offer_topics)
+	_breads += 1
+	await get_tree().create_timer(1.3).timeout
+	get_tree().call_group("bread_stand", "take_loaf")
+	_player.hold_bread(_on_bread_eaten)
+
+
+func _on_bread_eaten() -> void:
+	if _body.looking and not _body.is_talking():
+		_say("taste", _offer_topics if _in_talk else Callable())
+
+
+func _end_talk() -> void:
+	_in_talk = false
+	_ui.hide_choices()

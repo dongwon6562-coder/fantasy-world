@@ -1,0 +1,91 @@
+"""옮긴 피부 사진으로 색, 요철, 거칠기 그림을 만든다.
+
+python skin_maps.py <body.npz> <uv.npz> <MakeHuman 풀어 둔 곳> <출력 폴더> <head|arms>
+"""
+import sys
+import cv2
+import numpy as np
+from PIL import Image
+from scipy.ndimage import distance_transform_edt, map_coordinates
+
+d, U, root, out, part = np.load(sys.argv[1]), np.load(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5]
+uv, pos = U["uv"], U["pos"].astype(float)
+N = uv.shape[0]
+hole = np.isnan(uv[..., 0])
+idx = distance_transform_edt(hole, return_distances=False, return_indices=True)
+uv = uv[idx[0], idx[1]]; pos = pos[idx[0], idx[1]]
+G = lambda a, s: cv2.GaussianBlur(a, (0, 0), s * N / 2048)
+
+
+def sample(p):
+    im = np.asarray(Image.open(f"{root}/{p}").convert("RGB"), np.float32) / 255
+    h = im.shape[0]; x, y = uv[..., 0] * h - .5, (1 - uv[..., 1]) * h - .5
+    return np.stack([map_coordinates(im[..., c], [y, x], order=3, mode="nearest") for c in range(3)], -1).clip(.01, 1).astype(np.float32) ** 2.2
+
+
+mid = sample("makehuman_system_assets/skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png")
+old = sample("skins02/skins/onlytheghosts_old_eurasian_male/old_eurasian_male_diffuse.png")
+# 넓은 색은 중년 피부, 잔주름과 얼룩은 나이 든 피부에서 가져온다
+low = G(mid, 26) * .62 + G(old, 26) * .38
+det = np.log(old / G(old, 26)) * .85 + np.log(mid / G(mid, 26)) * .35
+col = low * np.exp(det)
+lum = lambda a: a @ np.array([.25, .62, .13], np.float32)
+v = d["v_neutral"].astype(float); r = d["rest"].astype(float)
+rng = np.random.default_rng(4)
+
+
+def fbm(s, o=4, seed=0):
+    g = np.random.default_rng(seed); a = np.zeros((N, N), np.float32)
+    for k in range(o):
+        n = max(2, int(N / (s * N / 2048) * 2 ** k)); a += cv2.resize(g.standard_normal((min(n, N), min(n, N))).astype(np.float32), (N, N), interpolation=cv2.INTER_CUBIC) / 1.8 ** k
+    return a / a.std()
+
+
+rough = np.full((N, N), .52, np.float32)
+flush = np.zeros((N, N), np.float32)
+if part == "head":
+    c = lambda n: r[d["g_" + n] > .5].mean(0)
+    blob = lambda p, s: np.exp(-(((pos - p) / s) ** 2).sum(-1)).astype(np.float32)
+    nose = r[d["g_nose_region"] > .5]; tip = nose[np.argmax(nose[:, 2])]
+    lch, rch = c("left_cheek_region"), c("right_cheek_region")
+    le, re = r[d["g_left_eye"] > .5].mean(0), r[d["g_right_eye"] > .5].mean(0)
+    # 화덕 앞에서 일하는 사람: 코끝과 볼, 귀가 붉다
+    for e, s in ((le, 1), (re, -1)):
+        flush += blob([e[0] + s * .012, e[1] - .040, tip[2] - .025], [.026, .020, .035]) * .85
+    flush += blob(tip, [.017, .014, .02]) * .8 + (np.abs(pos[..., 0]) > .078).astype(np.float32) * G((np.abs(pos[..., 0]) > .078).astype(np.float32), 8) * .35
+    flush *= .8 + .25 * fbm(60, 4, 1)
+    fore = c("forehead_region")
+    rough -= blob([0, fore[1], fore[2]], [.05, .03, .04]) * .10 + blob(tip, [.016, .03, .03]) * .14
+    rough += blob([0, r[d["g_chin_region"] > .5][:, 1].min(), tip[2] - .03], [.07, .045, .06]) * .05
+    # 입술은 색이 옅고 덜 마른 정도
+    lips = np.zeros((N, N), np.float32)
+    red = np.clip((col[..., 0] / col[..., 1] - 2.35) / .6, 0, 1); mouth = blob([0, (r[d["g_upper_lip_region"] > .5][:, 1].mean() + r[d["g_lower_lip_region"] > .5][:, 1].mean()) / 2, tip[2] - .02], [.033, .016, .04])
+    lips = G(red * np.clip(mouth * 2, 0, 1), 3)
+    rough -= lips * .10
+else:
+    flush += np.clip((lum(low).mean() - lum(low)) * 4, -.3, .5)
+col = col * (1 + flush[..., None] * np.array([.06, -.14, -.15], np.float32))
+# 얼룩, 잡티
+col *= np.exp(fbm(24, 4, 2)[..., None] * np.array([.020, .032, .034], np.float32) + fbm(120, 3, 3)[..., None] * np.array([.03, .035, .05], np.float32))
+sp = np.zeros((N, N), np.float32)
+for _ in range(420 if part == "head" else 300):
+    x, y = rng.integers(0, N, 2); cv2.circle(sp, (int(x), int(y)), 0 if rng.random() < .6 else int(1 + 2 * rng.random() ** 3 * N / 2048), float(rng.uniform(.2, .8)), -1)
+sp = G(sp, 1.1); col *= np.exp(-sp[..., None] * np.array([.35, .55, .65], np.float32))
+sat = lum(col)[..., None]; col = sat + (col - sat) * .93
+
+# 요철: 사진의 어두운 골을 실제 골로 본다 + 모공
+L = np.log(lum(old)); M = np.log(lum(mid))
+h = (L - G(L, 5)) * .55 + (G(L, 2) - G(L, 14)) * .9 + (M - G(M, 4)) * .35
+h = np.tanh(h * 2.2) / 2.2
+pore = cv2.resize(rng.random((N, N)).astype(np.float32), (N, N)); pore = G((pore > .965).astype(np.float32), 1.0); pore /= pore.max()
+h = h * 1.0 - pore * .05 + fbm(5, 2, 7) * .008
+h = h.astype(np.float32); s = 2.6
+gx, gy = cv2.Sobel(h, cv2.CV_32F, 1, 0, scale=1 / 8), cv2.Sobel(h, cv2.CV_32F, 0, 1, scale=1 / 8)
+n = np.stack([-gx * s, gy * s, np.ones_like(h)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True)
+rough = np.clip(rough - h * .5 + fbm(16, 3, 9) * .015, .25, .8)
+cav = np.clip(1 + (G(L, 3) - G(L, 30)) * .9, .55, 1).astype(np.float32)
+save = lambda a, nm: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(f"{out}/{part}_{nm}.png")
+save(col.clip(0, 1) ** (1 / 2.2), "color"); save(n * .5 + .5, "normal")
+save(np.stack([cav, rough, np.clip(flush, 0, 1)], -1), "orm")
+np.save(f"{out}/{part}_pos.npy", pos.astype(np.float32))
+print(part, "mean sRGB", (col.mean((0, 1)) ** (1 / 2.2) * 255).round())
