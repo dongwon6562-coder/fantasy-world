@@ -55,10 +55,10 @@ void fragment() {
 	vec3 wn = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz;
 
 	// 해를 등진 쪽에서 보면 잎을 뚫고 온 어두운 빛만 보인다
-	float facing = smoothstep(-0.35, 0.35, dot(n, VIEW));
-	ALBEDO = a * mix(0.6, 1.0, ao) * mix(vec3(0.95, 1.0, 0.35) * through, vec3(1.0), facing);
+	float facing = smoothstep(-0.6, 0.6, dot(n, VIEW));
+	ALBEDO = a * mix(0.6, 1.0, ao) * mix(vec3(0.95, 1.0, 0.48) * through, vec3(1.0), facing);
 	ROUGHNESS = clamp(d.b, 0.35, 1.0);
-	BACKLIGHT = a * vec3(1.05, 1.05, 0.30) * translucency * ao;
+	BACKLIGHT = a * vec3(1.02, 0.98, 0.40) * translucency * ao;
 	vec3 amb = mix(sky_color(vec3(0.0, -1.0, 0.0)), sky_color(normalize(wn + vec3(0.0, 0.6, 0.0))), clamp(wn.y * 0.5 + 0.6, 0.0, 1.0));
 	EMISSION = a * amb * ao * ambient * 0.75;
 }

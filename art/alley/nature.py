@@ -2,11 +2,16 @@
 import os
 
 import numpy as np
+from scipy.cluster.vq import kmeans2
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 from geo import fbm, noise, unit
 from layout import ARCH_Y, HALF, HOUSE_D, HOUSE_Y, Y0, Y1, center, ground, left_height, right_height
 
 OUT = os.environ.get("OUT_DIR", "/root/build")
+LEAF_GAP = .3   # 잎 무더기가 이보다 멀면 끊긴 것으로 본다(미터)
 CARD_CELLS = [(x, y) for y in range(2) for x in range(2)]
 
 
@@ -23,8 +28,8 @@ class Foliage:
     def scatter(self, mat, model, positions, yaw, scale, group, rng, up=.75, tilt=.08, sway=1.0):
         """같은 식물 모형을 여러 자리에 심어 한 덩어리로 합친다."""
         positions = np.asarray(positions)
-        chunk = ((positions[:, 1] - Y0) // 12).astype(int)
-        if len(np.unique(chunk)) > 1:   # 안 보이는 구간을 건너뛸 수 있게 12미터마다 나눈다
+        chunk = ((positions[:, 1] - Y0) // 5).astype(int)
+        if len(np.unique(chunk)) > 1:   # 안 보이는 구간을 건너뛸 수 있게 5미터마다 나눈다
             for i in np.unique(chunk):
                 s = chunk == i
                 self.scatter(mat, model, positions[s], yaw[s], scale[s], group, rng, up, tilt, sway)
@@ -111,6 +116,19 @@ def vertex_normals(v, t):
     return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
 
 
+def covered(v, t, uv, leaves):
+    """잎을 버린 자리에 홀로 남아 허공에 떠 보이는 가지 조각을 버린다."""
+    part = connected_components(coo_matrix((np.ones(len(t) * 2), (np.r_[t[:, 0], t[:, 1]], np.r_[t[:, 1], t[:, 2]])), (len(v),) * 2), False)[1]
+    gap = np.full(part.max() + 1, np.inf)
+    np.minimum.at(gap, part, cKDTree(leaves).query(v)[0])
+    low, high = np.full((len(gap), 3), np.inf), np.full((len(gap), 3), -np.inf)
+    np.minimum.at(low, part, v)
+    np.maximum.at(high, part, v)
+    keep = ((high - low).max(1) > .7) | (low[:, 2] < .8)   # 줄기와 큰 가지는 그대로 둔다
+    keep = (keep | (gap < LEAF_GAP * .6))[part[t[:, 0]]]
+    return t[keep], uv[keep]
+
+
 def tree(f, name, pos, yaw, scale, seed, group, keep=1.0, card=.62, low=False):
     d = np.load(f"{OUT}/foliage/{name}{'_low' if low else ''}.npz")
     rng = np.random.default_rng(seed)
@@ -124,24 +142,41 @@ def tree(f, name, pos, yaw, scale, seed, group, keep=1.0, card=.62, low=False):
         f.add("bark_tree_small_02_trunk", v * scale + pos, np.concatenate([i + [0, 1, 7], i + [0, 7, 6]]),
               np.c_[np.tile(a / 6, 2), v[:, 2] / 2], np.c_[np.tile(ring, (2, 1)), np.zeros(12)],
               np.tile([.7, 0, .5, 1], (12, 1)), group)
+    c = d["centers"]
+    near = cKDTree(c)   # 큰 덩어리와 이어지지 않아 허공에 뜬 잎은 버린다
+    part = connected_components(near.sparse_distance_matrix(near, LEAF_GAP))[1]
+    c = c[np.bincount(part)[part] >= 60]
     for i, nm in enumerate(d["names"]):
         if f"wood{i}_v" in d and not (low and pos[1] > 110):
-            v, t, uv = split_corners(d[f"wood{i}_v"], d[f"wood{i}_t"], d[f"wood{i}_uv"])
+            v, t, uv = split_corners(d[f"wood{i}_v"], *covered(d[f"wood{i}_v"], d[f"wood{i}_t"], d[f"wood{i}_uv"], c))
             n = vertex_normals(v, t)
-            c = np.ones((len(v), 4))
-            c[:, 0] = .75
-            c[:, 1] = np.clip((v[:, 2] - 1.5) / 3, 0, 1) * .5
-            f.add("bark_" + str(nm), v @ R.T * scale + pos, t, uv, n @ R.T, c, group)
-    c = d["centers"]
+            col = np.ones((len(v), 4))
+            col[:, 0] = .75
+            col[:, 1] = np.clip((v[:, 2] - 1.5) / 3, 0, 1) * .5
+            f.add("bark_" + str(nm), v @ R.T * scale + pos, t, uv, n @ R.T, col, group)
     c = c[rng.random(len(c)) < keep]
     mid = np.array([*np.median(c[:, :2], 0), np.percentile(c[:, 2], 35)])
     ext = np.percentile(np.linalg.norm(c - mid, axis=1), 90)
     c = np.concatenate([c, c[rng.random(len(c)) < .85] + rng.normal(0, .09, 3)])
     out = (c - mid) / ext
-    ao = np.clip(.3 + .7 * np.linalg.norm(out, axis=1) * (.75 + .35 * np.clip(out[:, 2], -1, 1)), .25, 1)
-    o = out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-6)
-    f.cards(c @ R.T * scale + pos, rng.uniform(.75, 1.2, len(c)) * card * scale, o @ R.T, rng, group, ao,
-            sway=.6)
+    far = np.linalg.norm(out, axis=1)
+    o = out / np.maximum(far[:, None], 1e-6)
+    # 나무 전체가 공 하나처럼 보이지 않도록 가지 뭉치마다 따로 빛을 받게 한다
+    lobes, which = kmeans2(c, c[rng.choice(len(c), 9 if low else 22, replace=False)], iter=8, minit="matrix")
+    local = c - lobes[which]
+    reach = np.sqrt((local ** 2).sum(1).mean()) * 1.4
+    ao = .3 + .7 * far * (.75 + .35 * np.clip(out[:, 2], -1, 1))
+    ao *= .82 + .3 * np.clip((local * (o + [0, 0, .6])).sum(1) / reach, -.6, 1)
+    n = o * .5 + local / reach * .75 + rng.normal(0, .16, c.shape) + [0, 0, .12]
+    size = rng.uniform(.75, 1.2, len(c)) * card
+    # 바깥으로 삐져나온 잔가지. 윤곽이 매끈한 공이 되는 것을 막는다
+    s = (far > .72) & (far < 1.2) & (o[:, 2] > -.3) & (rng.random(len(c)) < (.3 if low else .4))
+    grow = rng.uniform(.15, .45, (s.sum(), 1)) * card
+    c = np.concatenate([c, c[s] + grow * (o[s] + rng.normal(0, .35, (s.sum(), 3)) + [0, 0, .15])])
+    size = np.concatenate([size, rng.uniform(.4, .7, s.sum()) * card])
+    n, ao = np.concatenate([n, n[s]]), np.concatenate([ao, ao[s] * 1.05])
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6)
+    f.cards(c @ R.T * scale + pos, size * scale, n @ R.T, rng, group, np.clip(ao, .22, 1), sway=.6)
 
 
 def ivy(f, surface, starts, steps, rng, group, leaf=(.055, .11), spread=.55, step=.05, bounds=None):

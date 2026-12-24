@@ -105,7 +105,7 @@ func _dress(root: Node) -> void:
 	for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var parts := String(node.name).split("__")
 		var key := parts[0]
-		var group := parts[1]
+		var group := parts[1].get_slice("_", 0)   # "grass_2"의 번호는 구간일 뿐이다
 		node.material_override = _material(key)
 		if group == "wallback":   # 보이지 않는 성긴 뒷면이 그림자를 맡는다
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
@@ -114,7 +114,8 @@ func _dress(root: Node) -> void:
 		elif PLANTS.has(key) and group in ["grass", "plants", "meadow"]:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_plants[node] = PLANT_DISTANCE * (1.5 if group == "meadow" else 1.0)
-		elif key in ["tile", "ivy", "glass", "lampglass", "land", "castle"] or group in ["far", "street"] or key == "grasscard":
+		elif key in ["tile", "ivy", "glass", "lampglass", "land", "castle"] or group in ["far", "street"] or key == "grasscard" \
+				or (group == "yard" and key.ends_with("branches")):   # 마당 나무의 그림자는 잎과 줄기로 충분하다
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 

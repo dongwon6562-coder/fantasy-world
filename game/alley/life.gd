@@ -93,14 +93,42 @@ func _add_leaves() -> void:
 	leaves.scale_amount_min = 0.7
 	leaves.scale_amount_max = 1.3
 	leaves.color_initial_ramp = _colors([Color(0.55, 0.30, 0.06), Color(0.42, 0.36, 0.09), Color(0.60, 0.19, 0.05)])
-	var leaf := PrismMesh.new()   # 끝이 뾰족한 얇은 조각
-	leaf.size = Vector3(0.035, 0.06, 0.002)
 	var paper := _color_material(1.0)
 	paper.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	leaf.material = paper
+	paper.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var leaf := _leaf_mesh()
+	leaf.surface_set_material(0, paper)
 	leaves.mesh = leaf
 	add_child(leaves)
 	_leaves = leaves
+
+
+## 잎맥을 따라 접히고 끝이 말린 마른 잎. 잎맥은 밝고 가장자리는 짙다
+func _leaf_mesh() -> ArrayMesh:
+	var half := [0.0, 0.010, 0.0155, 0.0165, 0.013, 0.0075, 0.0]   # 밑동부터 끝까지의 반폭
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in half.size():
+		var along := float(i) / (half.size() - 1)
+		var y := (along - 0.5) * 0.055
+		var curl := 0.012 * along * along
+		for side: float in [-1.0, 0.0, 1.0]:
+			var shade := 1.0 if side == 0.0 else (0.62 if side < 0.0 else 0.74)
+			tool.set_color(Color(shade, shade, shade))
+			tool.add_vertex(Vector3(side * half[i], y, curl + absf(side) * half[i] * 0.45))
+	for i in half.size() - 1:
+		for k in 2:
+			var n := i * 3 + k
+			for corner: int in [n, n + 1, n + 4, n, n + 4, n + 3]:
+				tool.add_index(corner)
+	# 잎자루
+	var stem := half.size() * 3
+	for point: Vector3 in [Vector3(-0.0008, -0.0275, 0), Vector3(0.0008, -0.0275, 0), Vector3(0.002, -0.044, 0.003)]:
+		tool.set_color(Color(0.6, 0.55, 0.5))
+		tool.add_vertex(point)
+	for k in 3:
+		tool.add_index(stem + k)
+	return tool.commit()
 
 
 func _add_dust() -> void:
