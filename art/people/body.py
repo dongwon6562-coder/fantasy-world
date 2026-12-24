@@ -1,6 +1,6 @@
-"""빵집 주인의 맨몸 만들기. Google GNM(Apache-2.0)의 통계 모형에서 얼굴과 체격을 고른다.
+"""사람의 맨몸 만들기. Google GNM(Apache-2.0)의 통계 모형에서 얼굴과 체격을 고른다.
 
-python body.py <GNM 저장소> <faces.npz> <출력.npz>
+python body.py <GNM 저장소> <faces.npz> <출력.npz> [baker|neighbor]
 좌표는 GNM 그대로(미터, y가 위, 얼굴은 +z).
 """
 import sys
@@ -8,6 +8,21 @@ import numpy as np
 from scipy.spatial import cKDTree
 sys.path.insert(0, sys.argv[1])
 from gnm.shape import gnm_numpy as g, gnm_utils  # noqa: E402
+
+# 사람마다 다른 것. mix: 섞을 얼굴 표본 {번호: 비율}, body: 살집과 남녀 체형 등, pose: 뼈마다의 회전(도)
+FINGERS = {"left": (14, 18, 22, 26), "right": (14, 18, 22, 26)}
+PEOPLE = {
+    "baker": dict(  # 한 다리에 무게를 싣고 편하게 선 자세
+        mix={1: .62, 14: .50}, body=(1.25, -1.25, .8), seed=3, smile=1.0, fingers=FINGERS,
+        pose=dict(left_arm=(8, 6, -31), right_arm=(4, -10, 27), left_elbow=(-16, -20, -5), right_elbow=(-46, 26, 10), left_hand=(0, 0, -6), right_hand=(-6, 0, 8),
+                  hips=(0, 0, 2.5), spine_1=(1, 2, -2.5), spine_2=(1.5, 2, -2), spine_3=(1, 1, -.5), neck=(1, 4, 1.5), head=(1.5, 6, 3.5),
+                  left_leg=(-7, 6, 1.5), left_knee=(9, 0, 0), left_foot=(-2, 0, -3), right_leg=(0, -4, -1.5), right_foot=(0, 0, -1))),
+    "neighbor": dict(  # 걷기 좋게 곧게 선 자세. 왼팔에는 바구니를 건다
+        mix={13: .84, 2: .22}, body=(.05, 1.1, -.2), seed=8, smile=.8, fingers={"left": (30, 34, 36, 38), "right": (16, 20, 24, 28)},
+        pose=dict(left_arm=(6, 4, -31), right_arm=(4, -4, 34), left_elbow=(-80, -52, 0), right_elbow=(-15, 12, 4), left_hand=(-6, 0, -8), right_hand=(0, 0, 6),
+                  left_leg=(0, 2, -4.5), right_leg=(0, -2, 4.5), left_foot=(0, 0, 4.5), right_foot=(0, 0, -4.5))),
+}
+ME = PEOPLE[sys.argv[4] if len(sys.argv) > 4 else "baker"]
 
 V4 = g.GNMMajorVersion.V4
 body = g.GNM.from_remote(version=V4, variant=g.GNMVariant.BODY)
@@ -17,7 +32,7 @@ hv = np.asarray(body.vertex_group_indices("head"))
 
 # 얼굴: 표본 두 개를 섞어 세상에 없는 한 사람을 만든다
 I = np.load(sys.argv[2])["I"]
-target = np.asarray(head(identity=(I[1] * .62 + I[14] * .50).astype(np.float32)), float)
+target = np.asarray(head(identity=sum(I[i] * k for i, k in ME["mix"].items()).astype(np.float32)), float)
 # 머리 모형과 몸 모형은 점의 순서가 다르다. 기본형을 겹쳐 놓고 움직인 양을 옮긴다
 ht = np.asarray(head.template_vertex_positions, float)
 bt = np.asarray(body.template_vertex_positions, float)
@@ -27,10 +42,8 @@ iw = 1 / (dist + 1e-6) ** 2
 target = bt[hv] - shift + ((target - ht)[near] * (iw / iw.sum(1, keepdims=True))[..., None]).sum(1)
 
 idn = np.zeros(body.identity_dim, np.float32)
-idn[ix["body"][0]] = 1.25   # 살집
-idn[ix["body"][1]] = -1.25  # 남자 체형
-idn[ix["body"][2]] = .8
-idn[ix["skel"]] = np.random.default_rng(3).standard_normal(len(ix["skel"])).astype(np.float32) * .25 @ body.skeletal_pca_mapping
+idn[ix["body"][0]], idn[ix["body"][1]], idn[ix["body"][2]] = ME["body"]   # 살집, 남자(-)와 여자(+) 체형, 키와 비율
+idn[ix["skel"]] = np.random.default_rng(ME["seed"]).standard_normal(len(ix["skel"])).astype(np.float32) * .25 @ body.skeletal_pca_mapping
 base = np.asarray(body(identity=idn), float)
 
 
@@ -108,18 +121,13 @@ def world(n, axis_angle):
 
 
 s = np.pi / 180
-# 한쪽 다리에 무게를 싣고 편하게 선 자세
-world("left_arm", (8 * s, 6 * s, -31 * s)); world("right_arm", (4 * s, -10 * s, 27 * s))
-world("left_elbow", (-16 * s, -20 * s, -5 * s)); world("right_elbow", (-46 * s, 26 * s, 10 * s))
-world("left_hand", (0, 0, -6 * s)); world("right_hand", (-6 * s, 0, 8 * s))
-world("hips", (0, 0, 2.5 * s)); world("spine_1", (1 * s, 2 * s, -2.5 * s)); world("spine_2", (1.5 * s, 2 * s, -2 * s)); world("spine_3", (1 * s, 1 * s, -.5 * s))
-world("neck", (1 * s, 4 * s, 1.5 * s)); world("head", (1.5 * s, 6 * s, 3.5 * s))
-world("left_leg", (-7 * s, 6 * s, 1.5 * s)); world("left_knee", (9 * s, 0, 0)); world("left_foot", (-2 * s, 0, -3 * s)); world("right_leg", (0, -4 * s, -1.5 * s)); world("right_foot", (0, 0, -1 * s))
+for n, turn in ME["pose"].items():
+    world(n, tuple(t * s for t in turn))
 for side, q in (("left", 1), ("right", -1)):
-    for fi, c in (("index", 14), ("middle", 18), ("ring", 22), ("pinky", 26)):
+    for fi, c in zip(("index", "middle", "ring", "pinky"), ME["fingers"][side]):
         for j in (1, 2, 3):
             world(f"{side}_hand_{fi}_{j}", (0, 0, -q * c * s))
-CALM = smile(1) + lids(1.5, .4)   # 평소 얼굴
+CALM = smile(ME["smile"]) + lids(1.5, .4)   # 평소 얼굴
 local = np.asarray(body.world_aligned_to_bone_aligned_rotations(rot))
 body.template_vertex_positions = np.asarray(body.template_vertex_positions) + delta.astype(np.float32)
 out = {}
@@ -130,6 +138,7 @@ for a in out.values():
     a[:, 1] -= low
 rest = np.asarray(body(identity=idn))
 W = np.asarray(body.skinning_weights)
+np.save(sys.argv[3].replace("body.npz", "joints.npy"), np.asarray(body.joint_positions_bind_pose(idn[None]))[0])
 np.savez(sys.argv[3], rest=rest, W=W, joints=np.array(names), quads=body.quads, uv=body.quad_uvs_udim, tile=body.quad_udim_tiles,
          idn=idn, local=local, **{"v_" + k: v for k, v in out.items()},
          **{"g_" + n: np.asarray(body.vertex_group(n)) for n in body.vertex_group_names})

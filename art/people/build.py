@@ -1,6 +1,7 @@
-"""빵집 주인의 부품을 모아 GLB로 내보낸다.
+"""사람의 부품을 모아 GLB로 내보낸다.
 
 /root/bv/bin/python build.py <작업 폴더> <출력.glb> [표정]
+치마(part_cloth__skirt)가 있으면 치마를 움직일 뼈 여덟(skirt_0..7, 앞에서 왼쪽으로 돈다)을 더한다.
 정점 색: R 가림(AO), G 얇은 정도(귀, 콧방울), B 자유.
 """
 import glob
@@ -19,6 +20,7 @@ d = np.load(f"{B}/body.npz")
 v, r, quads, uv, tile = d["v_" + FACE].astype(float), d["rest"].astype(float), d["quads"], d["uv"].astype(float), d["tile"]
 g = lambda n: d["g_" + n] > .5
 rig = np.load(f"{B}/rig.npz"); SHAPES = [k[2:] for k in rig.files if k.startswith("d_")]
+LONG = os.path.exists(f"{B}/part_cloth__skirt.npz")   # 긴소매 옷과 치마
 parts = []  # [이름, 정점, 면, 모서리별 UV, 정점 법선 또는 None, 정점 색 G/B, 몸 정점 번호 또는 뿌리 자리]
 
 
@@ -55,7 +57,7 @@ compact("skin_head", quads[head & ~socket], quad((0, .5))(uv[head & ~socket]), t
 arms = skin & (hc[:, 0] > .5) & (hc[:, 1] > .5)
 for sd, sg in (("left", 1), ("right", -1)):
     e, h = J[JN.index(sd + "_elbow")], J[JN.index(sd + "_hand")]; ax = (h - e) / np.linalg.norm(h - e)
-    arms &= ~((rc[:, 0] * sg > 0) & ((rc - e) @ ax < .01))
+    arms &= ~((rc[:, 0] * sg > 0) & ((rc - e) @ ax < (np.linalg.norm(h - e) * .84 if LONG else .01)))
 compact("skin_arms", quads[arms], quad((.5, .5))(uv[arms]), thin)
 # 입안: 볼 안쪽, 이, 혀
 mouth_part = np.zeros((len(v), 2)); mouth_part[g("teeth"), 0] = 1; mouth_part[g("gums"), 1] = 1
@@ -85,16 +87,34 @@ for f in sorted(glob.glob(f"{B}/part_*.npz")):   # 옷과 털
     parts.append([os.path.basename(f)[5:-4], z["v"], z["f"], z["uv"], z["n"] if "n" in z else None, z["c"] if "c" in z else np.zeros((len(z["v"]), 2)), z["root"] if "root" in z else z["v"]])
 
 # 앞치마에 늘 덮여 보이지 않는 셔츠와 바지는 뺀다. 남겨 두면 멀리서 모형이 간단해질 때 앞치마를 뚫고 나온다
-P_ = {p[0]: p for p in parts}; ap = P_["cloth__apron"]; cover = BVHTree.FromPolygons([Vector(a) for a in ap[1]], [tuple(dict.fromkeys(f)) for f in ap[2].tolist()])
-for nm in ("cloth__shirt", "cloth__trousers"):
-    p, f = P_[nm][1], P_[nm][2]; n = normals(p, f); mid = np.array([p[:, 0].mean(), 0, p[:, 2].mean()]); hid = np.zeros(len(p), bool)
-    for i in range(len(p)):
-        for w in (n[i], -n[i]):   # 천은 두 겹이라 안쪽 면도 바깥으로 쏜다
-            if w[2] > .15 and cover.ray_cast(Vector(p[i] - w * .004), Vector(w), .06)[0] is not None: hid[i] = True
-    a, b = f.ravel(), np.roll(f, 1, 1).ravel(); show = ~hid
-    for _ in range(5):   # 가장자리는 넉넉히 남긴다
-        s2 = show.copy(); np.logical_or.at(s2, a, show[b]); np.logical_or.at(s2, b, show[a]); show = s2
-    keep = show[f].any(1); print(nm, "hidden faces", (~keep).sum(), "of", len(f)); P_[nm][2], P_[nm][3] = f[keep], P_[nm][3][keep]
+P_ = {p[0]: p for p in parts}
+if "cloth__apron" in P_:
+    ap = P_["cloth__apron"]; cover = BVHTree.FromPolygons([Vector(a) for a in ap[1]], [tuple(dict.fromkeys(f)) for f in ap[2].tolist()])
+    for nm in ("cloth__shirt", "cloth__trousers"):
+        p, f = P_[nm][1], P_[nm][2]; n = normals(p, f); mid = np.array([p[:, 0].mean(), 0, p[:, 2].mean()]); hid = np.zeros(len(p), bool)
+        for i in range(len(p)):
+            for w in (n[i], -n[i]):   # 천은 두 겹이라 안쪽 면도 바깥으로 쏜다
+                if w[2] > .15 and cover.ray_cast(Vector(p[i] - w * .004), Vector(w), .06)[0] is not None: hid[i] = True
+            if n[i][2] > -.2 and all(cover.ray_cast(Vector(p[i] - [0, 0, .004]), Vector(q), .4)[0] is not None for q in ((0, 0, 1), (.35, 0, .94), (-.35, 0, .94))): hid[i] = True   # 앞과 비스듬한 쪽에서 모두 가린 자리
+        a, b = f.ravel(), np.roll(f, 1, 1).ravel(); show = ~hid
+        for _ in range(3):   # 가장자리는 넉넉히 남긴다
+            s2 = show.copy(); np.logical_or.at(s2, a, show[b]); np.logical_or.at(s2, b, show[a]); show = s2
+        keep = show[f].any(1); print(nm, "hidden faces", (~keep).sum(), "of", len(f)); P_[nm][2], P_[nm][3] = f[keep], P_[nm][3][keep]
+
+if LONG:   # 두꺼운 모직은 가슴 아래에 달라붙지 않고 허리까지 곧게 내려온다
+    p = P_["cloth__gown"][1]; ids = np.where(g("skin_exterior"))[0]; wl = d["W"].astype(float).T[ids][:, [any(w in n for w in ("arm", "elbow", "hand")) for n in JN]].sum(1)
+    y0, y1 = P_["cloth__skirt"][1][:, 1].max() - .02, 1.27; on = (wl[cKDTree(v[ids]).query(p)[1]] < .3) & (p[:, 2] > .02) & (np.abs(p[:, 0]) < .17)
+    gx, gy = np.linspace(-.17, .17, 35), np.linspace(y0, y1, 28); deep = np.full((35, 28), -1.); t = cKDTree(p[on][:, :2])
+    for i, x in enumerate(gx):
+        for j, y in enumerate(gy):
+            near = t.query_ball_point([x, y], .014); deep[i, j] = p[on][near, 2].max() if near else p[on][t.query([x, y])[1], 2]
+    hull = deep.copy()
+    for i in range(35):   # 옆에서 본 윤곽의 볼록 껍질
+        for a in range(28):
+            for b in range(a + 2, 28): hull[i, a:b + 1] = np.maximum(hull[i, a:b + 1], np.linspace(deep[i, a], deep[i, b], b - a + 1))
+    from scipy.ndimage import gaussian_filter, map_coordinates
+    more = gaussian_filter(hull - deep, 1.2); w = np.clip((.17 - np.abs(p[:, 0])) / .05, 0, 1) * np.clip((p[:, 2] - .02) / .04, 0, 1)
+    p[on, 2] += (map_coordinates(more, [(p[on, 0] + .17) / .34 * 34, (p[on, 1] - y0) / (y1 - y0) * 27], order=1, mode="constant") * w[on]) * .9; print("gown", more.max().round(3))
 
 # 가림: 반구로 쏜 빛줄기 가운데 막히지 않은 비율
 solid = [p for p in parts if not p[0].startswith(("hair", "cornea", "lash"))]
@@ -109,6 +129,14 @@ H = np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1)
 
 
 W = d["W"].astype(float).T
+PJ, PAR = rig["posed_joints"].astype(float), rig["parents"].astype(int); SKIRT = 8
+waist = np.array([.02, 1.0, .015])   # 앞치마가 매달리는 허리
+if LONG:
+    top = P_["cloth__skirt"][1]; waist = np.array([top[:, 0].mean(), top[:, 1].max(), top[top[:, 1] > top[:, 1].max() - .05][:, 2].mean()])
+if LONG or "cloth__apron" in P_:
+    ang = np.arange(SKIRT) * 2 * np.pi / SKIRT
+    PJ = np.r_[PJ, waist + np.stack([np.sin(ang) * .13, 0 * ang - .03, np.cos(ang) * .11], -1)]; PAR = np.r_[PAR, np.zeros(SKIRT, int)]; W = np.c_[W, np.zeros((len(W), SKIRT))]
+    JN = JN + [f"skirt_{i}" for i in range(SKIRT)]
 skin_ids = np.where(g("skin_exterior"))[0]; tree = cKDTree(v[skin_ids])
 limb = np.array([any(w in n for w in ("arm", "elbow", "hand", "shoulder")) for n in JN]); legs = np.array([any(w in n for w in ("leg", "knee", "foot", "toe")) for n in JN])
 
@@ -125,24 +153,35 @@ def weights(name, src, f):
         return W[src]
     if name == "cloth__cap":
         return np.eye(len(JN))[np.full(len(src), JN.index("head"))]
-    armless = name in ("cloth__apron", "leather__straps", "cloth__trousers")   # 옆에 늘어뜨린 손에 끌려가지 않게
+    if name.startswith(("wicker", "cloth__liner")):
+        return np.eye(len(JN))[np.full(len(src), JN.index("left_elbow"))]
+    if name in ("cloth__skirt", "cloth__waistapron", "hang"):   # 허리에서는 엉덩이를, 아래로 갈수록 둘레의 치마 뼈를 따른다
+        o = np.zeros((len(src), len(JN))); down = np.clip((waist[1] - .03 - src[:, 1]) / .22, 0, 1); down = down * down * (3 - 2 * down); a = np.arctan2(src[:, 0] - waist[0], src[:, 2] - waist[2]) / (2 * np.pi) * SKIRT % SKIRT; k0 = a.astype(int) % SKIRT; q = a - a.astype(int); q = q * q * (3 - 2 * q)
+        r_ = np.arange(len(src)); o[r_, 64 + k0] += down * (1 - q); o[r_, 64 + (k0 + 1) % SKIRT] += down * q; o[:, 0] = 1 - down
+        return o
+    if name == "cloth__veil":
+        o = np.zeros((len(src), len(JN))); nk = PJ[JN.index("neck")][1]; k = np.clip((src[:, 1] - nk + .02) / .16, 0, 1); k = k * k * (3 - 2 * k); o[:, JN.index("head")] = k; o[:, JN.index("spine_3")] = 1 - k
+        return o
+    armless = name in ("cloth__apron", "leather__straps", "cloth__trousers", "leather__belt")   # 옆에 늘어뜨린 손에 끌려가지 않게
     i, w = follow(src, 4 if name.startswith(("hair", "lash")) else 60, (trunk, trunk_ids) if armless else (tree, skin_ids))
     if not name.startswith(("hair", "lash")):   # 옆구리 천이 가까이 있는 팔에 끌려가지 않게, 같은 쪽을 보는 살갗만 따른다
         w = w * np.clip((vn[i] * normals(src, f)[:, None]).sum(-1), .0, 1) ** 2 + 1e-9; w /= w.sum(1, keepdims=True)
     o = (W[i] * w[..., None]).sum(1)
     if armless:
         o[:, limb] = 0; o[:, 3] += 1e-4
-        if name == "cloth__apron":   # 앞치마 자락은 다리보다 허리를 따른다
-            o[:, 0] += o[:, legs].sum(1) * .75; o[:, legs] *= .25
+        if name == "cloth__apron":   # 앞치마 자락은 다리가 아니라 허리에 매달린다
+            o[:, 0] += o[:, legs].sum(1); o[:, legs] = 0
     o /= o.sum(1, keepdims=True)
     if name.startswith(("cloth", "leather")):   # 이웃끼리 고르게 편다
         a, b = f.ravel(), np.roll(f, 1, 1).ravel(); M = coo_matrix((np.ones(len(a) * 2), (np.r_[a, b], np.r_[b, a])), (len(o), len(o))).tocsr(); M = diags(1 / np.maximum(np.asarray(M.sum(1)).ravel(), 1)) @ M
         for _ in range(30): o = .5 * o + .5 * (M @ o)
+    if name == "cloth__apron":
+        h = weights("hang", src, f); k = h[:, [0]]; o = o * k + h * (1 - k); o[:, 0] -= k[:, 0] * (1 - k[:, 0]); o = np.maximum(o, 0); o /= o.sum(1, keepdims=True)
     return o
 
 
 def shapes(name, src):
-    if name.startswith(("cloth", "leather", "skin_arms", "hair__head")): return {}
+    if name.startswith(("cloth", "leather", "skin_arms", "hair__head", "wicker")): return {}
     i, w = (None, None) if src.ndim == 1 else follow(src, 4)
     o = {k: rig["d_" + k][src] if src.ndim == 1 else (rig["d_" + k][i] * w[..., None]).sum(1) for k in SHAPES}
     return {k: a for k, a in o.items() if np.linalg.norm(a, axis=1).max() > .0004}
@@ -153,9 +192,9 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bl = lambda a: np.stack([a[..., 0], -a[..., 2], a[..., 1]], -1)
 arm = bpy.data.objects.new("Rig", bpy.data.armatures.new("Rig")); bpy.context.scene.collection.objects.link(arm); bpy.context.view_layer.objects.active = arm
 bpy.ops.object.mode_set(mode="EDIT")
-for n, p in zip(JN, bl(rig["posed_joints"])):   # 뼈의 축을 모두 세상 축에 맞춰, 게임에서 돌리는 축이 헷갈리지 않게 한다
+for n, p in zip(JN, bl(PJ)):   # 뼈의 축을 모두 세상 축에 맞춰, 게임에서 돌리는 축이 헷갈리지 않게 한다
     b = arm.data.edit_bones.new(n); b.head = p; b.tail = p + [0, .03, 0]; b.roll = 0
-for n, pj in zip(JN, rig["parents"]):
+for n, pj in zip(JN, PAR):
     if pj >= 0: arm.data.edit_bones[n].parent = arm.data.edit_bones[JN[pj]]
 bpy.ops.object.mode_set(mode="OBJECT")
 for name, p, f, fuv, n, c, src in parts:
