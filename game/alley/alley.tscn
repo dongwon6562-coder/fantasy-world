@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://alley/alley.gd" id="1"]
+[ext_resource type="PackedScene" path="res://alley/models/static.glb" id="2"]
+[ext_resource type="PackedScene" path="res://alley/models/nature.glb" id="3"]
+[ext_resource type="PackedScene" path="res://alley/models/collision.glb" id="4"]
+[ext_resource type="Shader" path="res://alley/shaders/sky.gdshader" id="5"]
+[ext_resource type="Texture2D" path="res://alley/textures/sky.hdr" id="6"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="7"]
+
+[ext_resource type="Script" path="res://alley/life.gd" id="8"]
+
+[sub_resource type="ShaderMaterial" id="sky_material"]
+shader = ExtResource("5")
+shader_parameter/panorama = ExtResource("6")
+shader_parameter/coverage = 0.53125
+shader_parameter/energy = 1.0
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+radiance_size = 0
+process_mode = 1
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0, 0, 0, 1)
+reflected_light_source = 1
+tonemap_mode = 4
+tonemap_exposure = 1.0
+tonemap_white = 6.0
+glow_enabled = true
+glow_intensity = 0.22
+glow_bloom = 0.0
+glow_hdr_threshold = 1.5
+fog_enabled = true
+fog_light_color = Color(0.95, 0.52, 0.33, 1)
+fog_light_energy = 0.5
+fog_sun_scatter = 0.12
+fog_density = 0.003
+fog_sky_affect = 0.1
+fog_height = -6.0
+fog_height_density = 0.05
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 1.12
+
+[node name="Alley" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.913545, -0.088034, 0.397095, 0.000000, 0.976296, 0.216440, -0.406737, 0.197727, -0.891891, 0, 20, 0)
+light_color = Color(1, 0.72, 0.43, 1)
+light_energy = 5.0
+light_angular_distance = 0.6
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.0
+shadow_blur = 1.2
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.25
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 48.0
+
+[node name="Static" parent="." instance=ExtResource("2")]
+
+[node name="Nature" parent="." instance=ExtResource("3")]
+
+[node name="Collision" parent="." instance=ExtResource("4")]
+
+[node name="Life" type="Node3D" parent="."]
+script = ExtResource("8")
+
+[node name="Player" parent="." instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4.6)

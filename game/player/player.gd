@@ -1,0 +1,122 @@
+extends CharacterBody3D
+## 1인칭 이동과 시선.
+## 터치: 화면 왼쪽 절반을 끌면 걷고, 오른쪽 절반을 끌면 둘러본다.
+## 컴퓨터: WASD와 마우스 끌기.
+
+const WALK_SPEED := 1.7
+const RUN_SPEED := 3.4
+const ACCELERATION := 9.0
+const GRAVITY := 18.0
+const STICK_RADIUS := 64.0
+const LOOK_SPEED := 0.0052        ## 화면 1포인트를 끌 때 도는 각도(라디안)
+const LOOK_SMOOTHING := 26.0
+const PITCH_LIMIT := deg_to_rad(80)
+const EYE_HEIGHT := 1.62
+const STRIDE := 0.72              ## 한 걸음의 길이(미터)
+
+@onready var _camera: Camera3D = $Camera
+@onready var _steps: AudioStreamPlayer = $Steps
+@onready var _stick: Control = $Controls/Stick
+
+var _move_finger := -1
+var _look_finger := -1
+var _stick_center := Vector2.ZERO
+var _stick_value := Vector2.ZERO
+var _yaw := 0.0
+var _pitch := 0.0
+var _walked := 0.0
+var _bob := 0.0
+
+
+func _ready() -> void:
+	_yaw = rotation.y
+	# 같은 소리가 연달아 나지 않게 섞는다
+	var stones := AudioStreamRandomizer.new()
+	stones.random_pitch = 1.08
+	stones.random_volume_offset_db = 2.0
+	for i in range(1, 7):
+		stones.add_stream(-1, load("res://alley/sounds/step_stone_%d.ogg" % i))
+	_steps.stream = stones
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		_on_touch(event)
+	elif event is InputEventScreenDrag:
+		_on_drag(event)
+	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION \
+			and event.button_mask & MOUSE_BUTTON_MASK_LEFT and not DisplayServer.is_touchscreen_available():
+		_look(event.relative)
+
+
+func _on_touch(event: InputEventScreenTouch) -> void:
+	if event.pressed:
+		var left := event.position.x < get_viewport().get_visible_rect().size.x * 0.5
+		if left and _move_finger < 0:
+			_move_finger = event.index
+			_stick_center = event.position
+			_set_stick(Vector2.ZERO)
+		elif not left and _look_finger < 0:
+			_look_finger = event.index
+	elif event.index == _move_finger:
+		_move_finger = -1
+		_set_stick(Vector2.ZERO)
+	elif event.index == _look_finger:
+		_look_finger = -1
+
+
+func _on_drag(event: InputEventScreenDrag) -> void:
+	if event.index == _move_finger:
+		var offset := event.position - _stick_center
+		# 손가락이 원 밖으로 나가면 원이 따라온다
+		if offset.length() > STICK_RADIUS:
+			_stick_center = event.position - offset.limit_length(STICK_RADIUS)
+			offset = offset.limit_length(STICK_RADIUS)
+		_set_stick(offset / STICK_RADIUS)
+	elif event.index == _look_finger:
+		_look(event.relative)
+
+
+func _set_stick(value: Vector2) -> void:
+	_stick_value = value
+	_stick.show_stick(_stick_center, value * STICK_RADIUS, STICK_RADIUS, _move_finger >= 0)
+
+
+func _look(relative: Vector2) -> void:
+	_yaw -= relative.x * LOOK_SPEED
+	_pitch = clampf(_pitch - relative.y * LOOK_SPEED, -PITCH_LIMIT, PITCH_LIMIT)
+
+
+func _physics_process(delta: float) -> void:
+	var input := _stick_value + _keyboard()
+	var strength := clampf(input.length(), 0.0, 1.0)
+	# 살짝 밀면 걷고, 끝까지 밀면 빠르게 걷는다
+	var speed := 0.0 if strength < 0.12 else lerpf(WALK_SPEED * 0.6, RUN_SPEED, smoothstep(0.12, 1.0, strength))
+	var direction := Basis(Vector3.UP, _yaw) * Vector3(input.x, 0, input.y).normalized()
+	var target := direction * speed
+	velocity.x = lerpf(velocity.x, target.x, 1.0 - exp(-ACCELERATION * delta))
+	velocity.z = lerpf(velocity.z, target.z, 1.0 - exp(-ACCELERATION * delta))
+	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
+	move_and_slide()
+
+
+func _process(delta: float) -> void:
+	var follow := 1.0 - exp(-LOOK_SMOOTHING * delta)
+	rotation.y = lerp_angle(rotation.y, _yaw, follow)
+	_camera.rotation.x = lerp_angle(_camera.rotation.x, _pitch, follow)
+	# 걸음에 맞춘 아주 작은 흔들림
+	var speed := Vector2(velocity.x, velocity.z).length()
+	var stride_before := floori(_walked / STRIDE)
+	_walked += speed * delta
+	if floori(_walked / STRIDE) != stride_before and is_on_floor():
+		_steps.play()
+	_bob = lerpf(_bob, clampf(speed / RUN_SPEED, 0.0, 1.0), 1.0 - exp(-6.0 * delta))
+	var phase := _walked / STRIDE * PI
+	_camera.position = Vector3(cos(phase) * 0.012 * _bob, EYE_HEIGHT - absf(sin(phase)) * 0.032 * _bob, 0)
+
+
+func _keyboard() -> Vector2:
+	var v := Vector2.ZERO
+	v.x = float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A))
+	v.y = float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
+	return v.limit_length(1.0) * (1.0 if Input.is_physical_key_pressed(KEY_SHIFT) else 0.55)

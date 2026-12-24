@@ -3,10 +3,12 @@
 Godot 4.8로 만드는 모바일 3D 판타지 게임.
 
 - `game/`: Godot 프로젝트. Godot에서 이 폴더를 연다.
+- `art/`: 장면을 만드는 스크립트와 에셋 출처(`art/CREDITS.md`).
 - `tools/`: iOS 빌드와 TestFlight 업로드 스크립트.
 - `.github/workflows/ios.yml`: PR마다 클라우드 Mac에서 iOS 빌드를 확인하고, `main`에 합쳐지면 TestFlight에 올린다.
 
-지금 `game/scenes/build_check.tscn`은 빌드 확인용 임시 장면이다.
+시작 장면은 `game/alley/alley.tscn`(노을 진 골목)이다. 화면 왼쪽 절반을 끌면 걷고, 오른쪽 절반을 끌면 둘러본다.
+컴퓨터에서는 WASD와 마우스 끌기로 움직인다.
 
 ## TestFlight 업로드에 필요한 GitHub Secrets
 
