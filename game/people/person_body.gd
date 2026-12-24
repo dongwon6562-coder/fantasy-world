@@ -60,6 +60,25 @@ const GESTURES := {
 		[0.35, {"neck": Vector3(5, 0, 0), "head": Vector3(8, 0, 0), "spine_3": Vector3(3, 0, 0)}],
 		[0.9, {}],
 	],
+	# 앞치마에 손을 닦는다. 두 손이 번갈아 오르내린다
+	"wipe": [
+		[0.0, {}],
+		[0.8, {"left_arm": Vector3(-16, -35, 8), "left_elbow": Vector3(-27, -29, 1), "left_hand": Vector3(-1, -11, -9), "right_arm": Vector3(-14, 42, 11), "right_elbow": Vector3(47, 33, -24), "right_hand": Vector3(8, 11, -10), "neck": Vector3(4, 0, 0), "head": Vector3(7, 0, 0)}],
+		[1.25, {"left_arm": Vector3(-28, -49, 2), "left_elbow": Vector3(18, -28, -2), "left_hand": Vector3(2, -11, 1), "right_arm": Vector3(-12, 27, -6), "right_elbow": Vector3(6, 40, 5), "right_hand": Vector3(6, 16, -8), "neck": Vector3(5, 0, 0), "head": Vector3(8, 0, 0)}],
+		[1.7, {"left_arm": Vector3(-16, -35, 8), "left_elbow": Vector3(-27, -29, 1), "left_hand": Vector3(-1, -11, -9), "right_arm": Vector3(-14, 42, 11), "right_elbow": Vector3(47, 33, -24), "right_hand": Vector3(8, 11, -10), "neck": Vector3(5, 0, 0), "head": Vector3(8, 0, 0)}],
+		[2.15, {"left_arm": Vector3(-28, -49, 2), "left_elbow": Vector3(18, -28, -2), "left_hand": Vector3(2, -11, 1), "right_arm": Vector3(-12, 27, -6), "right_elbow": Vector3(6, 40, 5), "right_hand": Vector3(6, 16, -8), "neck": Vector3(4, 0, 0), "head": Vector3(6, 0, 0)}],
+		[2.6, {"left_arm": Vector3(-16, -35, 8), "left_elbow": Vector3(-27, -29, 1), "left_hand": Vector3(-1, -11, -9), "right_arm": Vector3(-14, 42, 11), "right_elbow": Vector3(47, 33, -24), "right_hand": Vector3(8, 11, -10), "neck": Vector3(2, 0, 0), "head": Vector3(3, 0, 0)}],
+		[3.5, {}],
+	],
+	# 오래 서 있어 뻐근한 목을 양옆으로 푼다
+	"loosen": [
+		[0.0, {}],
+		[0.9, {"spine_2": Vector3(-4, 0, 0), "neck": Vector3(-2, 0, 7), "head": Vector3(-3, 0, 9), "left_shoulder": Vector3(0, 0, 3), "right_shoulder": Vector3(0, 0, -3)}],
+		[1.5, {"spine_2": Vector3(-5, 0, 0), "neck": Vector3(-1, 0, 8), "head": Vector3(-2, 0, 10), "left_shoulder": Vector3(0, 0, 4), "right_shoulder": Vector3(0, 0, -4)}],
+		[2.5, {"spine_2": Vector3(-3, 0, 0), "neck": Vector3(-1, 0, -7), "head": Vector3(-2, 0, -9)}],
+		[3.1, {"spine_2": Vector3(-2, 0, 0), "neck": Vector3(0, 0, -7), "head": Vector3(-1, 0, -8)}],
+		[4.1, {}],
+	],
 }
 
 var skeleton: Skeleton3D
@@ -126,6 +145,10 @@ func talk(stream: AudioStream, mouth: Dictionary) -> void:
 func hush() -> void:
 	_voice.stop()
 	_talking = false
+
+
+func is_moving() -> bool:
+	return not _gesture.is_empty()
 
 
 func gesture(kind: String) -> void:

@@ -13,7 +13,7 @@ varying vec3 strand_dir;
 
 void fragment() {
 	// 털 한 올이 화소보다 가늘어지는 거리에서는 올을 따로 그리지 않고 뭉쳐 그린다. 그러지 않으면 점처럼 반짝인다
-	vec2 span = fwidth(UV) * vec2(4.0, 1.0);
+	vec2 span = fwidth(UV) * vec2(8.0, 1.0);
 	float thin = smoothstep(0.10, 0.55, max(span.x, span.y));
 	vec4 t = texture(strand_tex, UV, mix(-0.8, 0.0, thin));
 	float a = t.a * alpha_boost;
