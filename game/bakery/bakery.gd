@@ -39,6 +39,7 @@ var _inside := false
 var _time := 0.0
 var _player: Node3D
 var _glow: OmniLight3D
+var _outer_door: Array[ShaderMaterial] = []
 var _noise := FastNoiseLite.new()
 
 @onready var _door := BakeryDoor.new()
@@ -57,8 +58,7 @@ func _ready() -> void:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if parts[1] == "door":
 			_door.take(node)
-	for node: MeshInstance3D in get_parent().get_node("Static").find_children("*__door*", "MeshInstance3D", true, false):
-		_door.take(node)
+	get_parent().ready.connect(_take_outer_door)
 	_add_collision()
 	_indoors.add_child(BakeryFire.new())
 	_indoors.add_child(BakeryWork.new(room))
@@ -75,6 +75,14 @@ func _ready() -> void:
 	_make_outside_bus()
 	_door.moved.connect(_refresh)
 	_refresh()
+
+
+## 문의 바깥 면은 골목이 만든다. 골목이 재질을 다 입힌 다음에 떼어 와 함께 돌게 한다
+func _take_outer_door() -> void:
+	for node: MeshInstance3D in get_parent().get_node("Static").find_children("*__door*", "MeshInstance3D", true, false):
+		node.material_override = node.material_override.duplicate()
+		_outer_door.append(node.material_override)
+		_door.take(node)
 
 
 func _process(delta: float) -> void:
@@ -97,6 +105,8 @@ func _process(delta: float) -> void:
 
 func _refresh() -> void:
 	var closed := _door.openness <= 0.0
+	for material in _outer_door:
+		material.set_shader_parameter("ajar", smoothstep(0.0, 0.6, _door.openness))
 	_indoors.visible = _inside or not closed
 	_glow.visible = _inside
 	var alone := _inside and closed

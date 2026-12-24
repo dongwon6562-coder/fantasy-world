@@ -5,6 +5,7 @@ render_mode ambient_light_disabled;
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D detail_tex : filter_linear_mipmap_anisotropic, repeat_enable;   // 법선 XY, 거칠기, 가림
+uniform float ajar = 0.0;        // 문이 열린 정도. 닫힌 채로 구운 빛은 열리면 맞지 않는다
 uniform sampler2D lightmap : filter_linear, repeat_disable;
 uniform sampler2D nightmap : filter_linear, repeat_disable;
 uniform vec3 tint = vec3(1.0);
@@ -44,6 +45,7 @@ void fragment() {
 	NORMAL = n;
 
 	vec3 light = baked_light(lightmap, nightmap, UV2);
+	light = mix(light, dusk(vec3(0.34, 0.20, 0.13)) + vec3(0.05, 0.028, 0.012), ajar);
 	light *= clamp(1.0 + dot(bump, vec3(0.0, 0.55, 0.0) + sun_direction * 0.45), 0.35, 1.7);
 	float open = clamp(dot(light, vec3(0.5)) * 1.6, 0.0, 1.0);
 	float rough = clamp(mix(0.35, 1.0, d.b) * roughness_scale, 0.08, 1.0);
