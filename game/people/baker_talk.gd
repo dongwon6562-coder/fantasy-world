@@ -32,7 +32,8 @@ var _after := Callable()
 var _met := false                # 한 번이라도 인사했는가
 var _greeted := false            # 이번에 다가온 뒤 인사했는가
 var _in_talk := false
-var _breads := 0
+var _breads := 0                 # 오늘 거저 준 빵
+var _today := 0
 var _missing := 0                # 선반에서 사라진 빵. 다음에 마주치면 따진다
 var _grudge := false             # 거짓말을 들은 뒤, 사실대로 말할 때까지
 var _judged: Bread               # 이미 한마디 한, 직접 구운 빵
@@ -50,6 +51,19 @@ func setup(body: PersonBody, ui: CanvasLayer) -> void:
 	_ui.choice_pressed.connect(_choose)
 	_ui.skip_pressed.connect(_skip)
 	add_to_group("baker")
+	Memory.keep(self, "baker")
+
+
+func remember() -> Dictionary:
+	return {met = _met, breads = _breads, today = _today, missing = _missing, grudge = _grudge or _options == EXCUSES}
+
+
+func recall(kept: Dictionary) -> void:
+	_met = kept.get("met", false)
+	_breads = int(kept.get("breads", 0))
+	_today = int(kept.get("today", 0))
+	_missing = int(kept.get("missing", 0))
+	_grudge = kept.get("grudge", false)
 
 
 ## 선반의 빵 수가 바뀌었다
@@ -198,6 +212,9 @@ func _give_bread() -> void:
 	if _grudge:
 		_say("refuse", _offer_topics)
 		return
+	if _today != Day.count:   # 날이 바뀌면 다시 후해진다
+		_today = Day.count
+		_breads = 0
 	if _breads >= 2 or _player.is_holding():
 		_say("enough", _offer_topics)
 		return

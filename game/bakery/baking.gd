@@ -14,6 +14,7 @@ var _placed := 0                 # 작업대에 내려놓은 빵의 수
 var _moving := false
 var _steam: CPUParticles3D
 var _told := 0
+var _today := 0
 
 
 func _init(room: Node3D) -> void:
@@ -26,6 +27,16 @@ func _ready() -> void:
 	_spot(MOUTH, 1.9, _oven_label, _use_oven)
 	_steam = _make_steam()
 	add_child(_steam)
+	_today = Day.count
+	Day.changed.connect(_restock)
+
+
+## 날이 밝으면 작업대에 새 반죽이 놓인다. 플레이어가 보고 있을 때는 미룬다
+func _restock() -> void:
+	if _today != Day.count and _player().global_position.x > -1.9:
+		_today = Day.count
+		for dough in _doughs:
+			dough.visible = true
 
 
 func _process(delta: float) -> void:

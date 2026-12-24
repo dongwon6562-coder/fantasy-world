@@ -30,6 +30,7 @@ var _walked := 0.0
 var _bob := 0.0
 var _follow := LOOK_SMOOTHING
 var _seated := false
+var _stood := Vector3.ZERO         # 앉기 전에 서 있던 자리
 var _height := EYE_HEIGHT
 var _floors := {}                 # 바닥마다의 발소리
 
@@ -40,6 +41,21 @@ func _ready() -> void:
 	_floors["stone"] = _step_sounds("res://alley/sounds/step_stone_%d.ogg", 6)
 	_floors["wood"] = _step_sounds("res://bakery/sounds/step_wood_%d.ogg", 4)
 	walk_on("stone")
+	Memory.keep(self, "player")
+
+
+func remember() -> Dictionary:
+	var at := _stood if _seated else global_position
+	return {x = at.x, y = at.y, z = at.z, yaw = _yaw}
+
+
+func recall(kept: Dictionary) -> void:
+	var at := Vector3(kept.get("x", 0.0), kept.get("y", 0.0), kept.get("z", 0.0))
+	if at.y < -4.0 or at.y > 2.0:   # 이상한 곳에 있었다면 처음 자리에서 시작한다
+		return
+	global_position = at + Vector3(0, 0.05, 0)
+	_yaw = kept.get("yaw", _yaw)
+	rotation.y = _yaw
 
 
 ## 같은 소리가 연달아 나지 않게 섞는다
@@ -121,6 +137,7 @@ func face(point: Vector3) -> void:
 ## 그 자리에 앉아 정해진 쪽을 본다. 앉아 있는 동안에는 걷지 않고 둘러보기만 한다
 func sit(at: Vector3, way: Vector3) -> void:
 	_seated = true
+	_stood = global_position
 	velocity = Vector3.ZERO
 	create_tween().tween_property(self, "global_position", Vector3(at.x, global_position.y, at.z), 0.7).set_trans(Tween.TRANS_SINE)
 	face(_camera.global_position + way * 10.0)

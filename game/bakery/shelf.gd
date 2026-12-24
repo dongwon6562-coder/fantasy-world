@@ -5,6 +5,7 @@ extends Node3D
 const PLACE := Vector3(-4.30, 1.50, -11.78)
 
 var _loaves: Array[MeshInstance3D] = []
+var _today := 0
 
 
 func _init(room: Node3D) -> void:
@@ -16,6 +17,27 @@ func _ready() -> void:
 	var spot := Spot.new(PLACE, 1.8, _label)
 	spot.used.connect(_use)
 	add_child(spot)
+	_today = Day.count
+	Memory.keep(self, "shelf")
+	Day.changed.connect(_restock)
+
+
+## 날이 밝으면 주인이 새로 구운 빵으로 선반을 채운다. 플레이어가 보고 있을 때는 미룬다
+func _restock() -> void:
+	if _today != Day.count and _player().global_position.x > -1.9:
+		_today = Day.count
+		for loaf in _loaves:
+			loaf.visible = true
+
+
+func remember() -> Dictionary:
+	return {left = _loaves.filter(func(loaf: MeshInstance3D) -> bool: return loaf.visible).size(), today = _today}
+
+
+func recall(kept: Dictionary) -> void:
+	_today = int(kept.get("today", 0))
+	for i in _loaves.size():
+		_loaves[i].visible = i >= _loaves.size() - int(kept.get("left", _loaves.size()))
 
 
 func _player() -> Node3D:

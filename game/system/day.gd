@@ -9,9 +9,24 @@ const PARTS := [["dusk", 300.0, 0.0], ["nightfall", 150.0, 1.0], ["night", 420.0
 
 var night := 0.0                 ## 0 노을, 1 깊은 밤
 var part := 0
+var count := 0                   ## 지나간 밤의 수
 var hurry := 1.0                 ## 시간을 보낼 때 빨리 흐르는 배수
 var _passed := 0.0
 var _sent := 0.0
+
+
+func _ready() -> void:
+	Memory.keep(self, "day")
+
+
+func remember() -> Dictionary:
+	return {part = part, passed = _passed, count = count}
+
+
+func recall(kept: Dictionary) -> void:
+	part = clampi(int(kept.get("part", 0)), 0, PARTS.size() - 1)
+	_passed = clampf(kept.get("passed", 0.0), 0.0, PARTS[part][1])
+	count = int(kept.get("count", 0))
 
 
 func _process(delta: float) -> void:
@@ -20,6 +35,8 @@ func _process(delta: float) -> void:
 	if _passed >= length:
 		_passed -= length
 		part = (part + 1) % PARTS.size()
+		if part == 0:
+			count += 1
 		length = PARTS[part][1]
 	var from: float = PARTS[part - 1][2]
 	night = lerpf(from, PARTS[part][2], smoothstep(0.0, 1.0, minf(_passed / length, 1.0)))
