@@ -9,6 +9,10 @@ run/main_scene="res://alley/alley.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.png"
 
+[autoload]
+
+FpsOverlay="*res://debug/fps_overlay.gd"
+
 [display]
 
 window/size/viewport_width=844
