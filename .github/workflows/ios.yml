@@ -1,0 +1,55 @@
+name: iOS
+
+# PR에서는 iOS 앱으로 빌드되는지만 확인한다.
+# main에 합쳐지거나 직접 실행하면 TestFlight에도 올린다.
+on:
+  pull_request:
+    paths: ["game/**", "tools/**", ".github/workflows/ios.yml"]
+  push:
+    branches: [main]
+    paths: ["game/**", "tools/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/Library/Application Support/Godot/export_templates
+          key: godot-ios-${{ hashFiles('tools/install_godot_macos.sh') }}
+
+      - name: Godot 설치
+        run: tools/install_godot_macos.sh
+
+      - name: iOS 앱 빌드
+        run: tools/build_ios.sh
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+
+      - name: TestFlight에 올리기
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          if [[ -z "$ASC_KEY_ID" || -z "$ASC_ISSUER_ID" || -z "$ASC_PRIVATE_KEY" ]]; then
+            echo "::warning::Apple 키가 아직 GitHub Secrets에 없어서 업로드를 건너뜁니다."
+            exit 0
+          fi
+          tools/upload_testflight.sh
