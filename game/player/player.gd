@@ -28,18 +28,30 @@ var _pitch := 0.0
 var _walked := 0.0
 var _bob := 0.0
 var _follow := LOOK_SMOOTHING
+var _floors := {}                 # 바닥마다의 발소리
 
 
 func _ready() -> void:
 	add_to_group("player")
 	_yaw = rotation.y
-	# 같은 소리가 연달아 나지 않게 섞는다
-	var stones := AudioStreamRandomizer.new()
-	stones.random_pitch = 1.08
-	stones.random_volume_offset_db = 2.0
-	for i in range(1, 7):
-		stones.add_stream(-1, load("res://alley/sounds/step_stone_%d.ogg" % i))
-	_steps.stream = stones
+	_floors["stone"] = _step_sounds("res://alley/sounds/step_stone_%d.ogg", 6)
+	_floors["wood"] = _step_sounds("res://bakery/sounds/step_wood_%d.ogg", 4)
+	walk_on("stone")
+
+
+## 같은 소리가 연달아 나지 않게 섞는다
+func _step_sounds(path: String, count: int) -> AudioStreamRandomizer:
+	var steps := AudioStreamRandomizer.new()
+	steps.random_pitch = 1.08
+	steps.random_volume_offset_db = 2.0
+	for i in range(1, count + 1):
+		steps.add_stream(-1, load(path % i))
+	return steps
+
+
+## 밟는 바닥이 바뀌었다: "stone" 또는 "wood"
+func walk_on(floor_kind: String) -> void:
+	_steps.stream = _floors[floor_kind]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -87,7 +99,12 @@ func eye_position() -> Vector3:
 
 ## 그곳이 화면 가운데 쪽에 보이는가
 func is_facing(point: Vector3) -> bool:
-	return -_camera.global_basis.z.dot((point - _camera.global_position).normalized()) > 0.78
+	return facing(point) > 0.78
+
+
+## 그곳이 화면 가운데에서 얼마나 가까운가. 한가운데면 1
+func facing(point: Vector3) -> float:
+	return -_camera.global_basis.z.dot((point - _camera.global_position).normalized())
 
 
 ## 그곳으로 천천히 고개를 돌린다
@@ -102,9 +119,19 @@ func is_holding() -> bool:
 	return _hand.is_holding()
 
 
+## 손에 든 빵. 없으면 null
+func held_bread() -> Bread:
+	return _hand.held()
+
+
 ## 빵을 받아 든다. 다 먹으면 eaten을 부른다
-func hold_bread(eaten: Callable) -> void:
-	_hand.hold(eaten)
+func hold_bread(bread: Bread, eaten := Callable()) -> void:
+	_hand.hold(bread, eaten)
+
+
+## 들고 있던 빵을 내려놓는다
+func release_bread() -> Bread:
+	return _hand.release()
 
 
 func _set_stick(value: Vector2) -> void:

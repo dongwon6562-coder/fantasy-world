@@ -1,5 +1,6 @@
 // 골목 장면의 재질이 함께 쓰는 계산. 해는 실시간 빛, 나머지 빛은 라이트맵이나 간단한 식으로 받는다.
 global uniform vec3 sun_direction;   // 해가 있는 쪽
+global uniform float indoors;        // 1이면 플레이어가 문 닫힌 빵집 안에 있다
 
 float hash12(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -17,6 +18,9 @@ float value_noise(vec2 p) {
 
 // 노을 하늘을 대신하는 부드러운 색. 반사와 잎의 은은한 빛에 쓴다.
 vec3 sky_color(vec3 d) {
+	if (indoors > 0.99) {   // 방 안에서는 창 쪽의 흐린 노을빛과 화덕 쪽의 붉은빛
+		return vec3(0.16, 0.10, 0.065) + vec3(0.42, 0.27, 0.18) * pow(max(d.x, 0.0), 2.0) + vec3(0.75, 0.27, 0.07) * pow(max(-d.x, 0.0), 3.0);
+	}
 	float toward = pow(clamp(dot(d, sun_direction) * 0.5 + 0.5, 0.0, 1.0), 3.0);
 	vec3 c = mix(vec3(0.52, 0.38, 0.44), vec3(0.28, 0.29, 0.46), clamp(d.y, 0.0, 1.0));
 	c = mix(c, vec3(1.9, 0.85, 0.30), toward * 0.75);

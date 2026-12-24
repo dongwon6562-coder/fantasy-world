@@ -1,0 +1,46 @@
+"""구운 빛을 합치고 잡티를 지운다. 변하지 않는 빛은 lightmap.hdr, 일렁이는 화덕 빛은 firemap.hdr로 저장한다.
+
+/root/bv/bin/python light.py <크기>
+"""
+import os
+import sys
+
+import numpy as np
+
+from build_room import GAME, OUT   # 골목의 모듈 경로도 함께 잡힌다
+from lightmap import denoise   # noqa: E402
+from sky import write_hdr   # noqa: E402
+from textures import write_import   # noqa: E402
+
+SUN = np.array([4.6, 2.15, .72])       # 창으로 드는 노을 (색 x 세기, 선형)
+
+
+def calm(a):
+    """둘레보다 유난히 밝은 점(반딧불 잡티)을 둘레의 밝기로 누른다."""
+    near = np.stack([np.stack([np.roll(a, (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j]) ]).reshape(8, *a.shape)
+    near = np.sort(near.sum(-1), axis=0)[5]
+    own = a.sum(-1)
+    k = np.where((own > near * 1.35) & (near > 0), near * 1.1 / np.maximum(own, 1e-6), 1)
+    return a * k[..., None]
+
+
+def save(name, a, size):
+    path = f"{GAME}/textures/{name}.hdr"
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    write_hdr(path, a[::-1])
+    write_import(path, 0, False, False)
+    lit = a[a.sum(-1) > 0].mean(-1)
+    print(name, a.shape, "5/50/99%", np.percentile(lit, [5, 50, 99]).round(3))
+
+
+def main(size):
+    L = {k: np.load(f"{OUT}/lm_{k}_{size}.npy").astype(np.float32) for k in ("sky", "sun", "lamp", "fire")}
+    k = size / 2048
+    still = denoise(calm(L["sky"]), 1.8 * k) * 3.3 + denoise(L["sun"] * SUN.astype(np.float32), .9 * k) + denoise(np.minimum(L["lamp"], 8), 1.4 * k) * 2.6
+    save("lightmap", np.minimum(still, 10), size)
+    fire = denoise(calm(np.minimum(L["fire"], 14)), 1.9 * k) * 1.9
+    save("firemap", np.minimum(fire, 12), size)
+
+
+if __name__ == "__main__":
+    main(int(sys.argv[1]))

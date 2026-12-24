@@ -4,6 +4,7 @@ python voice.py <대사.json> <목소리 이름> <소리를 둘 폴더>
 사용 조건에 따라 게임 안에서 AI로 만든 목소리임을 알려야 한다.
 """
 import json
+import os
 import subprocess
 import sys
 import numpy as np
@@ -13,7 +14,8 @@ from supertonic import TTS
 LINES, VOICE, OUT = sys.argv[1:4]
 RATE = 30   # 입 모양을 1초에 몇 번 적을지
 VOWELS = {**dict.fromkeys((0, 2), "a"), **dict.fromkeys((1, 3, 4, 5, 6, 7), "e"), **dict.fromkeys((8, 9, 11, 12, 13, 14, 16, 17), "o"), **dict.fromkeys((10, 15, 18, 19, 20), "i")}
-tts = TTS(); style = tts.get_voice_style(VOICE); rate = tts.sample_rate; track = {}
+tts = TTS(); style = tts.get_voice_style(VOICE); rate = tts.sample_rate
+MOUTHS = f"{OUT}/baker_mouth.json"; track = json.load(open(MOUTHS)) if os.path.exists(MOUTHS) else {}   # 이미 만든 대사는 그대로 둔다
 
 
 def mouth(text, w):
@@ -31,10 +33,12 @@ def mouth(text, w):
 
 for name, texts in json.load(open(LINES, encoding="utf-8")).items():
     for i, text in enumerate(texts):
+        if f"{name}_{i}" in track:
+            continue
         w, _ = tts.synthesize(text, style, total_steps=20, speed=1.0, lang="ko"); w = np.squeeze(w)
         on = np.where(np.abs(w) > .012)[0]; w = w[max(on[0] - rate // 25, 0):on[-1] + rate // 6]; w = w / np.abs(w).max() * .82
         key = f"{name}_{i}"; sf.write(f"/tmp/{key}.wav", w, rate)
         # 골목에서 들리는 작은 울림을 얹는다
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"/tmp/{key}.wav", "-af", "highpass=f=70,aecho=0.9:0.5:23|41|67:0.10|0.07|0.05,equalizer=f=220:t=q:w=1:g=1.5", "-c:a", "libvorbis", "-q:a", "5", f"{OUT}/{key}.ogg"], check=True)
         shape, amount = mouth(text, w); track[key] = {"shape": shape, "open": amount}; print(key, round(len(w) / rate, 2), "s")
-json.dump(track, open(f"{OUT}/baker_mouth.json", "w"), indent="\t")
+json.dump(track, open(MOUTHS, "w"), indent="\t")

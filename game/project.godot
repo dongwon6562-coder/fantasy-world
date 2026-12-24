@@ -42,3 +42,11 @@ sun_direction={
 "type": "vec3",
 "value": Vector3(0.397, 0.216, -0.892)
 }
+hearth={
+"type": "float",
+"value": 1.0
+}
+indoors={
+"type": "float",
+"value": 0.0
+}

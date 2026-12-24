@@ -46,5 +46,53 @@
 	"bye_0": {
 		"shape": "ooooooiiiiiiiaaaooooeeeeeeeeeeeeeeeeeiiiiaaaaiiiieeeeeooooooiiieeeeoooooooooo",
 		"open": "02398557998358977764211100000000002799999972103609310898225566997654432100000"
+	},
+	"shop_0": {
+		"shape": "iiiiieeeooooooooooooooooiiiiiiieeeeeeeiiieeeeoooooiiieeeeeeeeeeeeeeeeeeeeaaaeeeeeeeeeeeeeeiiiiiioooeeeeoooooooooooo",
+		"open": "0276985055440000000000359999988699866998647754222235432211000000000000189996983300042704428676114569826065433210000"
+	},
+	"shop_1": {
+		"shape": "aaaaaeeeeeeeeeeeeeeeeaaaaoooiiiiiiiiiiiiiiiiiiiaaaaaaaaaaaaaoooooooooooooooooooooooooaaaaoooooooooooooooooooooooooiiieeeeiiiieeeeeeeeeeiiiiieeeeeeeooooooooooooooooooooooooaaaaooooaaaaeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaeeeeeeaaaaooooooooo",
+		"open": "035995890000999999113087874463487742232677741027998764322346798301137909829982661214565532211100000000000018989611298234566660432112587676412897788514543210000000000001277889861260778087532100000000221861029907971025610225987643111000"
+	},
+	"baked_good_0": {
+		"shape": "oooooiiiieeeeeeeeeeeeeeeeeeeeeeoooooooooooeeeeeeeeoooeeeeeeeeeeeeeeeeiiiiaaaaaoooooeeeeeeeeeeoooaaaaeeeeeeeeeeeeeeeeeeeeeeeeiiiioooooooeeeeaaaaaaaaaaaaaiiiiiiiiaaaaeeeeooooooooo",
+		"open": "079999875311111110000000137201093101267999858987767775200000000000123239932799887423422348629958754554444332110000000000000499990735202895698777433367114336764986547777764200000"
+	},
+	"baked_pale_0": {
+		"shape": "iiiiioooiiiiiiiiiiiiiiiiiieeeeeeeeeeeeeeoooooooiiiiiiiiiiiiiiiiiiiiiiaaaiiiieeeeeeeiiiieeeeeeeeeeeeeeooooooooo",
+		"open": "03660766543000000009839877752257103996876775433221100000000000001248449998335100249968639610173222365432110000"
+	},
+	"baked_burnt_0": {
+		"shape": "aaaaaaaaaaaaaaaaaaiiieeeeeeaaaaaaiiiaaaaiiiiaaaooooiiiiiieeeooooiiiiaaaaaaaaaaaaaaaaaaaaaaaooooaaaooooooooooooooooooeeeeeeiiieeeeiiiieeeeeeeooooooooo",
+		"open": "02229921299210122233321056309641099986678997666798333321155277588764000000000000000076524586876565410000000000001896091432990797623697223386543100000"
+	},
+	"caught_0": {
+		"shape": "aaaaaaaaaaaaaaoooiiiiiiiiiiiiiiiiiiiiaaaaaaaaaaaaaaaeeeiiiieeeeeeeeeeaaaiiiieeeeooooooooo",
+		"open": "03680319970786433321110000000002881000999865421000003888799862029766999654555556875100000"
+	},
+	"crumbs_0": {
+		"shape": "eeeeeiiiiioooooaaaaaaaaaaaaaaiiiiaaaaaaeeeeaaaaooooiiiieeeeiiiiaaaaooooeeeeiiiieeeeeeeeeeeeeeeeeeeooooeeeeaaaaeeeeeeeeaaaaaaaaaaaaaaiiiieeeeeeeeeeeeeeeeeeeooooiiiiiiooooeeeeoooooooo",
+		"open": "0698277247004753211100046211289909400999566035305699635538843243795054442566664200000000000001227888599768033796233467984599610236370867537431100000000372255476113660222888776310000"
+	},
+	"sorry_0": {
+		"shape": "ooooooooiiiiiaaaaeeeaaaaeeeeoooiiiiiiiiieeeooooeeeeeeeeeeeeeeeeeeeeoooiiiiiiieeeeeeiiiaaaaaaaaeeeooooaaaaaaaaaaaaaaaaaaaaaaaaaaiiiiiiiiiiieeeeeeeiiiiiooooeeeeeeiiiiiiiaaaaaaaaaaa",
+		"open": "0215983148403388379608987698224566514652222765402111000000000000289839000068808661267999770899868765321110000000000012487982023778077410036779848992788532464124755410255322100000"
+	},
+	"deny_0": {
+		"shape": "iiiiiieeeoooooooooooooooooooaaaeeeeeeooooiiiiiiiiiiiiiiiiiiieeeoooooooiiieeeiiieeeeooooooeeeooooooooo",
+		"open": "02759989974100000000000409998777367222255432210000000000001169953730123899637654582364101454332110000"
+	},
+	"wary_0": {
+		"shape": "oooooooooeeeoooooooooooooooooooooooiiiiiiieeeeaaaaiiiiiaaaeeeeeeeeeooooeeeeeeeoooooooooo",
+		"open": "0799999757777543211100000000000278898586522176009957751337986332599871673212364322100000"
+	},
+	"refuse_0": {
+		"shape": "iiiiiaaaaaaaiiiiaaaiiiiiiiiaaaaeeeaaaaiiiiiaaaaiiiioooeeeeaaaaaaooooiiiiiiiiiiieeeeooooooooo",
+		"open": "00089976884246890653211002357990760996630099976766709723522310255345256020012553766653110000"
+	},
+	"confess_0": {
+		"shape": "iiiiieeeeooooaaaaaaaeeeeoooooooooooooooooooooaaaeeeeooooeeeeeeeeoooaaaaooooooooooooooooooooooooaaaiiiiieeeiiiiiieeeeiiiiiiiiiiiiiiieeeooooooooo",
+		"open": "02999982128798765322225432211100000000000000309996994277337611118770975544332211000000000000138987323523894122789971575302781144338744433210000"
 	}
 }

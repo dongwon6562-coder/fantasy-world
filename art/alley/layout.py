@@ -339,7 +339,10 @@ def house(b):
         b.beam(TIMBER, [xf - .02, ya + p - .2, g + s + .09], [xf - .02, ya + q + .2, g + s + .09], .24, .2, [0, 0, 1],
                tile=.8, color=shade(.85, .1, rng), seed=60 + k, wob=.008, group="house")
         if k == 0:
+            i0 = len(b.parts)
             plank_door(b, o + [-.2, 0, .02], [0, 1, 0], q - p, s - r - .02, seed=8)
+            for part in b.parts[i0:]:   # 게임에서 열고 닫을 수 있게 따로 묶는다
+                part["group"] = "door"
             for e in (p, q):
                 b.beam(TIMBER, [xf - .12, ya + e, g], [xf - .12, ya + e, g + s], .13, .16, [1, 0, 0], tile=.8,
                        color=shade(.8), seed=70, group="house")

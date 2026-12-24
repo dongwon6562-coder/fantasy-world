@@ -37,9 +37,14 @@ func is_holding() -> bool:
 	return _bread != null
 
 
-func hold(on_eaten: Callable) -> void:
+func held() -> Bread:
+	return _bread
+
+
+func hold(bread: Bread, on_eaten: Callable) -> void:
 	_eaten_call = on_eaten
-	_bread = Bread.new()
+	_bread = bread
+	_bread.transform = Transform3D.IDENTITY
 	add_child(_bread)
 	visible = true
 	_busy = true
@@ -47,7 +52,23 @@ func hold(on_eaten: Callable) -> void:
 	_turn = HELD_TURN
 	await _move(HELD, HELD_TURN, 0.8)
 	_busy = false
-	_button.visible = true
+	_button.visible = _bread != null and _bread.is_food()
+
+
+## 들고 있던 것을 내어 준다. 손은 화면 밖으로 내려간다
+func release() -> Bread:
+	var bread := _bread
+	_bread = null
+	remove_child(bread)
+	_button.visible = false
+	_lower()
+	return bread
+
+
+func _lower() -> void:
+	await _move(AWAY, HELD_TURN, 0.5)
+	if _bread == null:
+		visible = false
 
 
 func _process(delta: float) -> void:
@@ -67,6 +88,8 @@ func _eat() -> void:
 	_button.visible = false
 	await _move(MOUTH, MOUTH_TURN, 0.42)
 	_play("bite")
+	if _bread.eaten == 0 and _bread.taste():
+		get_tree().call_group("notice", "tell", _bread.taste())
 	_bread.eaten += 1
 	_crumbs()
 	await get_tree().create_timer(0.12).timeout
