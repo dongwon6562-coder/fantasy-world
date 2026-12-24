@@ -1,6 +1,6 @@
 name: App Store Connect 확인
 
-# Apple 키가 작동하는지와 앱 등록 상태를 확인한다. 아무것도 바꾸지 않는다.
+# Apple 키가 작동하는지와 앱 등록 상태를 확인한다. 앱 ID가 없으면 등록한다.
 on:
   workflow_dispatch:
   push:
@@ -29,4 +29,4 @@ jobs:
           done
           (umask 077 && printf '%s\n' "$ASC_PRIVATE_KEY" > "$ASC_KEY_PATH")
           bundle_id="$(sed -n 's/^application\/bundle_identifier="\(.*\)"$/\1/p' game/export_presets.cfg)"
-          python3 tools/app_store_connect.py "$bundle_id" --check
+          python3 tools/app_store_connect.py "$bundle_id" --status

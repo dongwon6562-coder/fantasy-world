@@ -3,8 +3,8 @@
 - 앱 ID(번들 ID)가 등록되어 있지 않으면 등록한다.
 - App Store Connect에 앱이 아직 없으면 할 일을 알려주고 멈춘다. 앱 만들기는 API로 할 수 없다.
 
-사용법: python3 app_store_connect.py <번들 ID> [--check]
---check는 아무것도 바꾸지 않고 키가 되는지와 등록 상태만 알려준다.
+사용법: python3 app_store_connect.py <번들 ID> [--status]
+--status는 앱 ID까지만 등록하고, 팀 ID 대신 등록 상태를 알려준다.
 환경 변수: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH
 """
 
@@ -93,12 +93,6 @@ def main():
     token = make_token()
 
     registered = find(token, "bundleIds", "identifier", bundle_id)
-    if "--check" in sys.argv[2:]:
-        app = find(token, "apps", "bundleId", bundle_id)
-        print("키 확인: 정상")
-        print(f"앱 ID 등록: {'됨' if registered else '아직'}")
-        print(f"App Store Connect 앱: {'있음' if app else '아직'}")
-        return
     if registered is None:
         registered = call(token, "POST", "/bundleIds", {
             "data": {
@@ -108,7 +102,13 @@ def main():
         })["data"]
         print(f"앱 ID를 등록했습니다: {bundle_id}", file=sys.stderr)
 
-    if find(token, "apps", "bundleId", bundle_id) is None:
+    app = find(token, "apps", "bundleId", bundle_id)
+    if "--status" in sys.argv[2:]:
+        print("Apple 키: 정상")
+        print("앱 ID: 등록됨")
+        print(f"App Store Connect 앱: {'있음' if app else '아직 없음'}")
+        return
+    if app is None:
         fail(f"App Store Connect에 앱이 아직 없습니다. '나의 앱'에서 번들 ID {bundle_id}로 새 앱을 만든 뒤 다시 실행하세요.")
 
     print(registered["attributes"]["seedId"])
