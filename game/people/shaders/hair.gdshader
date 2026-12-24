@@ -17,15 +17,15 @@ void fragment() {
 	float thin = smoothstep(0.10, 0.55, max(span.x, span.y));
 	vec4 t = texture(strand_tex, UV, mix(-0.8, 0.0, thin));
 	float a = t.a * alpha_boost;
-	a = smoothstep(mix(0.12, 0.02, thin), mix(0.72, 0.36, thin), a);
+	a = smoothstep(mix(0.34, 0.02, thin), mix(0.95, 0.36, thin), a);
 	if (a < 0.05) {
 		discard;
 	}
 	ALPHA = a;
 	float root = 1.0 - UV.y;
-	vec3 c = mix(dark, bright, clamp(COLOR.b * 0.8 + (t.r - 0.6) * 0.6, 0.0, 1.0));
+	vec3 c = mix(dark, bright, clamp(COLOR.b * 0.45 + (t.r - 0.6) * 1.3 + 0.2, 0.0, 1.0));
 	// 센 털은 한 올씩 섞인다
-	c = mix(c, grey * (0.75 + 0.5 * t.r), smoothstep(0.35, 0.65, COLOR.g + (t.r - 0.6) * 0.7));
+	c = mix(c, grey * (0.75 + 0.5 * t.r), smoothstep(0.30, 0.70, mix(0.42, COLOR.g, 0.6) + (t.r - 0.6) * 1.1));
 	vec3 blend = mix(mix(dark, bright, 0.45), grey * 1.05, smoothstep(0.10, 0.80, COLOR.g) * 0.75);
 	c = mix(c, blend, thin * 0.85);
 	float o = COLOR.r * mix(1.0, 0.6, smoothstep(0.55, 1.0, UV.y));

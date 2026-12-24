@@ -154,9 +154,9 @@ func _make_material(key: String) -> ShaderMaterial:
 	material.set_shader_parameter("albedo_tex", load(texture + ".webp"))
 	var detail := texture + "_n.webp"
 	material.set_shader_parameter("detail_tex", load(detail if ResourceLoader.exists(detail) else texture + "_normal.webp"))
-	material.set_shader_parameter("lightmap", load(HERE + "textures/lightmap.hdr"))
-	material.set_shader_parameter("nightmap", load(HERE + "textures/nightmap.hdr"))
-	material.set_shader_parameter("firemap", load(HERE + "textures/firemap.hdr"))
+	material.set_shader_parameter("lightmap", load(HERE + "textures/lightmap.res"))
+	material.set_shader_parameter("nightmap", load(HERE + "textures/nightmap.res"))
+	material.set_shader_parameter("firemap", load(HERE + "textures/firemap.res"))
 	if SURFACES.has(key):
 		var values: Dictionary = SURFACES[key][1]
 		for name: String in values:

@@ -48,8 +48,8 @@ var _lamps: Array[OmniLight3D] = []
 
 func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("sun_direction", _sun.global_basis.z)
-	_lightmap = load(TEXTURES + "lightmap.hdr")
-	_nightmap = load(TEXTURES + "nightmap.hdr")
+	_lightmap = load(TEXTURES + "lightmap.res")
+	_nightmap = load(TEXTURES + "nightmap.res")
 	_dress($Static)
 	_dress($Nature)
 	_add_collision()

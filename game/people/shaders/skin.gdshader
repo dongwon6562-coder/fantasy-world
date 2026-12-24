@@ -8,7 +8,7 @@ uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic;
 uniform sampler2D orm_tex : filter_linear_mipmap;   // R 골, G 거칠기, B 붉은 기
 uniform sampler2D pore_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float pore_tiling = 52.0;
-uniform float pore_depth = 0.17;
+uniform float pore_depth = 0.26;
 uniform float normal_depth = 1.0;
 uniform float ambient = 1.0;
 uniform vec3 tint = vec3(0.86, 0.85, 0.83);
