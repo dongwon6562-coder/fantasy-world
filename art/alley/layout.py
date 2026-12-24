@@ -262,6 +262,8 @@ def roof_side(b, eave, U, slope, length, run, detailed, seed=0):
     o = np.asarray(eave, float)
     rng = np.random.default_rng(seed)
     sag = lambda u, s: -.05 * np.sin(np.pi * u / length) * np.sin(np.pi * np.clip(s / run, 0, 1)) + .02 * fbm(u * .5, s * .5, seed)
+    # 처마 밑에서 올려다보이는 널판
+    b.panel(PLANK, o + U * length - N * .07, -U, S, length, run, 1.0, .5, 0, group="house", color=(.6, .6, .6, 1))
     if not detailed:
         b.panel("tileflat", o, U, S, length, run, 2.0, .4, 0, group="house")
         return
@@ -436,7 +438,7 @@ def house(b):
         s = np.array([-np.cos(pitch), 0, np.sin(pitch)])
         b.beam(TIMBER, e, e + s * .75, .09, .12, [np.sin(pitch), 0, np.cos(pitch)], tile=.8, seed=int(y * 50) + 900, color=shade(.8, .1, rng), group="house")
     # 굴뚝
-    cx, cy, cz = mid - .9, yb - 2.2, z3 + rise - 1.6
+    cx, cy, cz = mid + .1, ya + 5.6, z3 + rise - 1.3
     for U, o in (([1, 0, 0], [cx - .4, cy - .4]), ([0, 1, 0], [cx + .4, cy - .4]), ([-1, 0, 0], [cx + .4, cy + .4]), ([0, -1, 0], [cx - .4, cy + .4])):
         b.panel(WALL2, [*o, cz], U, [0, 0, 1], .8, 2.7, 1.6, .06, .06, "stone_wall", group="house")
     for i, (dx, dy) in enumerate(((-.25, -.25), (.25, -.25), (.25, .25), (-.25, .25))):
@@ -477,17 +479,27 @@ def end_gate(b):
 def right_height(y):
     """오른쪽 돌담 높이. 집 맞은편은 무너져 낮아서 노을이 길까지 들어온다."""
     y = np.asarray(y, float)
-    full = 1.95 + .12 * np.sin(y * .33) - .25 * np.exp(-((y - 1.0) / 1.6) ** 2)
+    full = 1.95 + .12 * np.sin(y * .33)
+    # 시작하는 곳은 낮은 담으로 시작해 집 앞에서 높아진다
+    low = np.clip((4.6 - y) / 1.2, 0, 1) * np.clip((y + 7.2) / .8, 0, 1)
+    full = full * (1 - low) + (1.12 + .07 * np.sin(y * 1.1)) * low
     gap = np.clip((y - 7.7) / 1.1, 0, 1) * np.clip((13.2 - y) / 1.3, 0, 1)
     return full * (1 - gap) + (.78 + .1 * np.sin(y * 2.1)) * gap
+
+
+def left_height(y):
+    """왼쪽 돌담 높이. 집 앞마당 쪽은 낮아서 집이 다 보인다."""
+    y = np.asarray(y, float)
+    low = np.clip((y + 7.2) / .8, 0, 1)
+    return np.where(y < HOUSE_Y[0] + 1, 1.62 * (1 - low) + (.98 + .06 * np.sin(y * .9)) * low, 1.85)
 
 
 def build():
     b = Builder()
     street(b)
     garden_wall(b, 1, Y0, ARCH_Y - .3, right_height, STONE, seed=1)
-    garden_wall(b, -1, Y0, HOUSE_Y[0] - .02, lambda y: 1.62 + 0 * y, STONE, seed=2)
-    garden_wall(b, -1, HOUSE_Y[1], ARCH_Y - .3, lambda y: 1.85 + 0 * y, STONE, seed=3)
+    garden_wall(b, -1, Y0, HOUSE_Y[0] - .02, left_height, STONE, seed=2)
+    garden_wall(b, -1, HOUSE_Y[1], ARCH_Y - .3, left_height, STONE, seed=3)
     garden_wall(b, 1, ARCH_Y + .3, Y1, lambda y: 1.0 + 0 * y, STONE, seed=4)
     garden_wall(b, -1, ARCH_Y + .3, Y1, lambda y: 1.0 + 0 * y, STONE, seed=5)
     gate_arch(b)

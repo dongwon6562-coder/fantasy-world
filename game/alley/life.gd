@@ -1,0 +1,202 @@
+extends Node3D
+## 골목에 숨을 불어넣는 것들: 굴뚝 연기, 새 떼, 떨어지는 잎, 햇살 속 먼지, 저녁 소리.
+
+const CHIMNEY := Vector3(-4.44, 10.6, -9.2)
+const WIND := Vector3(1.1, 0, 0.5)
+const FLOCK_CENTER := Vector3(-6, 27, -95)
+const BIRD_COUNT := 11
+
+var _birds: MultiMesh
+var _time := 0.0
+
+
+func _ready() -> void:
+	_add_smoke()
+	_add_leaves()
+	_add_dust()
+	_add_birds()
+	_add_ambience()
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	for i in BIRD_COUNT:
+		_birds.set_instance_transform(i, _bird_transform(i, _time))
+
+
+func _add_smoke() -> void:
+	var smoke := CPUParticles3D.new()
+	smoke.position = CHIMNEY
+	smoke.amount = 26
+	smoke.lifetime = 9.0
+	smoke.preprocess = 12.0
+	smoke.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	smoke.emission_sphere_radius = 0.12
+	smoke.direction = Vector3(0.25, 1, 0.1)
+	smoke.spread = 7.0
+	smoke.gravity = WIND * 0.11
+	smoke.initial_velocity_min = 0.55
+	smoke.initial_velocity_max = 0.8
+	smoke.angle_max = 360.0
+	smoke.scale_amount_min = 0.8
+	smoke.scale_amount_max = 1.2
+	smoke.scale_amount_curve = _curve([[0.0, 0.4], [0.3, 1.2], [1.0, 3.2]])
+	smoke.color_ramp = _fade([[0.0, 0.0], [0.05, 0.7], [0.4, 0.42], [1.0, 0.0]])
+	var quad := QuadMesh.new()
+	quad.material = _shader_material("smoke")
+	smoke.mesh = quad
+	smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(smoke)
+
+
+func _add_leaves() -> void:
+	var leaves := CPUParticles3D.new()
+	leaves.position = Vector3(2.6, 5.2, -9)
+	leaves.amount = 16
+	leaves.lifetime = 9.0
+	leaves.preprocess = 9.0
+	leaves.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	leaves.emission_box_extents = Vector3(1.6, 0.8, 11)
+	leaves.direction = Vector3(-1, -0.4, 0.3)
+	leaves.spread = 35.0
+	leaves.gravity = Vector3(-0.03, -0.06, 0.02)
+	leaves.initial_velocity_min = 0.25
+	leaves.initial_velocity_max = 0.6
+	leaves.angular_velocity_min = -160.0
+	leaves.angular_velocity_max = 160.0
+	leaves.angle_max = 360.0
+	leaves.particle_flag_rotate_y = true
+	leaves.scale_amount_min = 0.7
+	leaves.scale_amount_max = 1.3
+	leaves.color_initial_ramp = _colors([Color(0.55, 0.30, 0.06), Color(0.42, 0.36, 0.09), Color(0.60, 0.19, 0.05)])
+	var leaf := PrismMesh.new()   # 끝이 뾰족한 얇은 조각
+	leaf.size = Vector3(0.035, 0.06, 0.002)
+	var paper := _color_material(1.0)
+	paper.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	leaf.material = paper
+	leaves.mesh = leaf
+	add_child(leaves)
+
+
+func _add_dust() -> void:
+	var dust := CPUParticles3D.new()
+	dust.position = Vector3(0, 1.5, -7)
+	dust.amount = 70
+	dust.lifetime = 11.0
+	dust.preprocess = 11.0
+	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	dust.emission_box_extents = Vector3(1.6, 1.3, 8)
+	dust.direction = Vector3(1, 0.2, 0.3)
+	dust.spread = 180.0
+	dust.gravity = Vector3.ZERO
+	dust.initial_velocity_min = 0.02
+	dust.initial_velocity_max = 0.09
+	dust.scale_amount_min = 0.5
+	dust.scale_amount_max = 1.2
+	dust.color = Color(1.0, 0.68, 0.36)
+	dust.color_ramp = _fade([[0.0, 0.0], [0.3, 0.5], [0.7, 0.5], [1.0, 0.0]])
+	var speck := QuadMesh.new()
+	speck.size = Vector2(0.007, 0.007)
+	var material := _color_material(1.0)
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	speck.material = material
+	dust.mesh = speck
+	dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(dust)
+
+
+func _add_birds() -> void:
+	_birds = MultiMesh.new()
+	_birds.transform_format = MultiMesh.TRANSFORM_3D
+	_birds.use_custom_data = true
+	_birds.mesh = _bird_mesh()
+	_birds.instance_count = BIRD_COUNT
+	for i in BIRD_COUNT:
+		_birds.set_instance_custom_data(i, Color(fmod(i * 0.618, 1.0), 0, 0))
+		_birds.set_instance_transform(i, _bird_transform(i, 0.0))
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = _birds
+	node.material_override = _shader_material("bird")
+	node.custom_aabb = AABB(FLOCK_CENTER - Vector3(60, 25, 60), Vector3(120, 50, 120))
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+
+
+## 무리가 함께 큰 원을 돌되, 한 마리마다 간격과 높이가 조금씩 달라진다.
+func _bird_transform(i: int, time: float) -> Transform3D:
+	var offset := fmod(i * 0.618, 1.0)
+	var here := _bird_position(i, offset, time)
+	var ahead := _bird_position(i, offset, time + 0.2)
+	return Transform3D(Basis.looking_at(ahead - here), here)
+
+
+func _bird_position(i: int, offset: float, time: float) -> Vector3:
+	var angle := time * 0.115 + i * 0.075 + sin(time * 0.23 + offset * 9.0) * 0.05
+	var radius := 30.0 + offset * 9.0 + sin(time * 0.17 + i) * 2.0
+	var height := sin(time * 0.31 + offset * 12.0) * 1.8 + offset * 6.0 + sin(angle * 2.0) * 4.0
+	return FLOCK_CENTER + Vector3(cos(angle) * radius, height, sin(angle) * radius * 0.8)
+
+
+func _bird_mesh() -> ArrayMesh:
+	# 몸통 마름모와 두 번 꺾인 날개 한 쌍. 앞은 -Z.
+	var points := PackedVector3Array()
+	for side: float in [-1.0, 1.0]:
+		points.append_array([Vector3(0, 0, -0.10), Vector3(side * 0.34, 0.05, -0.12), Vector3(0, 0, 0.10)])
+		points.append_array([Vector3(side * 0.34, 0.05, -0.12), Vector3(side * 0.72, 0, 0.08), Vector3(side * 0.30, 0.03, 0.04)])
+	points.append_array([Vector3(0, 0.02, -0.26), Vector3(-0.05, 0, 0.0), Vector3(0.05, 0, 0.0)])
+	points.append_array([Vector3(0, 0, 0.02), Vector3(-0.07, 0, 0.30), Vector3(0.07, 0, 0.30)])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+func _add_ambience() -> void:
+	var stream: AudioStreamOggVorbis = load("res://alley/sounds/evening_ambience.ogg")
+	stream.loop = true
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.volume_db = -4.0
+	add_child(player)
+	player.play()
+
+
+func _shader_material(shader: String) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = load("res://alley/shaders/%s.gdshader" % shader)
+	return material
+
+
+func _color_material(roughness: float) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.roughness = roughness
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return material
+
+
+func _curve(points: Array) -> Curve:
+	var curve := Curve.new()
+	curve.max_value = 4.0
+	for p: Array in points:
+		curve.add_point(Vector2(p[0], p[1]))
+	return curve
+
+
+func _fade(points: Array) -> Gradient:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array(points.map(func(p: Array) -> float: return p[0]))
+	gradient.colors = PackedColorArray(points.map(func(p: Array) -> Color: return Color(1, 1, 1, p[1])))
+	return gradient
+
+
+func _colors(list: Array) -> Gradient:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array(range(list.size()).map(func(i: int) -> float: return i / float(list.size() - 1)))
+	gradient.colors = PackedColorArray(list)
+	return gradient

@@ -9,6 +9,7 @@
 순서:
 
 1. `tree.py island_tree_01 900 14000 cards`, `tree.py tree_small_02 700 9000 cards`, `tree.py tree_small_02 700 900 low`(먼 나무): 나무를 휴대폰용으로 줄인다.
+   `grass.py`: 들판에 심을 풀과 들꽃 카드를 찍는다.
 2. `sky.py`: 하늘을 노을 색으로 보정한다.
 3. `textures.py`: 재질을 묶는다.
 4. `assemble.py models`, `assemble.py geometry`: 장면을 짜서 glb로 내보낸다. 배치는 `layout.py`, 식물과 풍경은 `nature.py`.

@@ -88,13 +88,18 @@ def bleed(rgb, alpha):
     return out
 
 
-def cards():
-    c = np.load(f"{OUT}/foliage/cards_tree_small_02.npz")
-    a = c["color"][..., 3] * 255
-    rgb = np.where(c["color"][..., 3:] > .02, c["color"][..., :3] / np.maximum(c["color"][..., 3:], .02), 0)
+def card_sheet(name, src):
+    c = np.load(f"{OUT}/foliage/{src}.npz")["color"]
+    a = c[..., 3] * 255
+    rgb = np.where(c[..., 3:] > .02, c[..., :3] / np.maximum(c[..., 3:], .02), 0)
     rgb = np.clip(rgb, 0, 1)
     rgb = np.where(rgb < .0031, rgb * 12.92, 1.055 * np.maximum(rgb, 1e-6) ** (1 / 2.4) - .055) * 255
-    save("leafcard", np.dstack([bleed(rgb, a), a]), 90, True, True)
+    save(name, np.dstack([bleed(rgb, a), a]), 90, True, True)
+
+
+def cards():
+    card_sheet("leafcard", "cards_tree_small_02")
+    card_sheet("grasscard", "cards_grass")
 
 
 def main():

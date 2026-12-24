@@ -19,6 +19,11 @@
 
 - 담쟁이 잎: LeafSet029
 
+## OpenGameArt (각 자료 페이지에 CC0로 표시됨)
+
+- 발소리(돌길): Fantozzi's Footsteps (Grass/Sand & Stone), https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+- 저녁 소리: Forest Ambience, https://opengameart.org/content/forest-ambience
+
 ## 직접 만든 것
 
 집, 돌담, 아치, 문, 창, 기와, 울짱, 먼 성의 모형은 `art/alley`의 스크립트로 만들었다.

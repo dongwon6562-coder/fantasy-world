@@ -15,6 +15,7 @@ const EYE_HEIGHT := 1.62
 const STRIDE := 0.72              ## 한 걸음의 길이(미터)
 
 @onready var _camera: Camera3D = $Camera
+@onready var _steps: AudioStreamPlayer = $Steps
 @onready var _stick: Control = $Controls/Stick
 
 var _move_finger := -1
@@ -29,6 +30,13 @@ var _bob := 0.0
 
 func _ready() -> void:
 	_yaw = rotation.y
+	# 같은 소리가 연달아 나지 않게 섞는다
+	var stones := AudioStreamRandomizer.new()
+	stones.random_pitch = 1.08
+	stones.random_volume_offset_db = 2.0
+	for i in range(1, 7):
+		stones.add_stream(-1, load("res://alley/sounds/step_stone_%d.ogg" % i))
+	_steps.stream = stones
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -98,7 +106,10 @@ func _process(delta: float) -> void:
 	_camera.rotation.x = lerp_angle(_camera.rotation.x, _pitch, follow)
 	# 걸음에 맞춘 아주 작은 흔들림
 	var speed := Vector2(velocity.x, velocity.z).length()
+	var stride_before := floori(_walked / STRIDE)
 	_walked += speed * delta
+	if floori(_walked / STRIDE) != stride_before and is_on_floor():
+		_steps.play()
 	_bob = lerpf(_bob, clampf(speed / RUN_SPEED, 0.0, 1.0), 1.0 - exp(-6.0 * delta))
 	var phase := _walked / STRIDE * PI
 	_camera.position = Vector3(cos(phase) * 0.012 * _bob, EYE_HEIGHT - absf(sin(phase)) * 0.032 * _bob, 0)

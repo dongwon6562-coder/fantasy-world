@@ -12,11 +12,13 @@ void vertex() {
 
 void fragment() {
 	vec3 t = texture(albedo_tex, UV).rgb;
-	vec3 grass = mix(vec3(0.085, 0.11, 0.035), vec3(0.20, 0.17, 0.075), COLOR.r);
+	vec3 grass = mix(vec3(0.085, 0.105, 0.032), vec3(0.165, 0.145, 0.055), COLOR.r);
 	grass *= 0.75 + 0.5 * COLOR.g;
 	vec3 a = grass * (0.35 + 3.2 * dot(t, vec3(0.33))) * (0.7 + 0.6 * value_noise(world_pos.xz * 0.35));
+	// 가까운 땅은 풀 포기 사이로 비치므로 풀 밑동 색에 맞춘다
+	a *= mix(vec3(0.62, 0.50, 0.24), vec3(1.0), smoothstep(22.0, 55.0, length(world_pos.xz)));
 	ALBEDO = a;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.1;
-	EMISSION = a * vec3(0.42, 0.38, 0.45);
+	EMISSION = a * vec3(0.50, 0.40, 0.46);
 }

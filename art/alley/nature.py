@@ -4,7 +4,7 @@ import os
 import numpy as np
 
 from geo import fbm, noise, unit
-from layout import ARCH_Y, HALF, HOUSE_D, HOUSE_Y, Y0, Y1, center, ground, right_height
+from layout import ARCH_Y, HALF, HOUSE_D, HOUSE_Y, Y0, Y1, center, ground, left_height, right_height
 
 OUT = os.environ.get("OUT_DIR", "/root/build")
 CARD_CELLS = [(x, y) for y in range(2) for x in range(2)]
@@ -70,6 +70,32 @@ class Foliage:
         self.add(mat, v.reshape(-1, 3), t, uv.reshape(-1, 2), n.reshape(-1, 3), c.reshape(-1, 4), group)
 
 
+    def tufts(self, P, rng):
+        """풀 무더기 카드 두 장을 엇갈려 세운다. 꽃은 군데군데 모여 핀다."""
+        far = np.clip((np.abs(P[:, 1]) - 25) / 80, 0, 1)
+        size = rng.uniform(.75, 1.25, len(P)) * (1 + far * 1.1)
+        bloom = noise(P[:, 0] * .16, P[:, 1] * .16, 88) > .28
+        cell = np.where(bloom & (rng.random(len(P)) < .55), 3, rng.integers(0, 3, len(P)))
+        yaw = rng.uniform(0, np.pi, len(P))
+        q = np.array([(-.5, 0), (.5, 0), (.5, 1), (-.5, 1)])
+        for i in np.unique((P[:, 1] + 20) // 14):
+            s = (P[:, 1] + 20) // 14 == i
+            V, UV, C = [], [], []
+            for turn in (0, np.pi / 2):
+                d = np.stack([np.cos(yaw[s] + turn), np.sin(yaw[s] + turn), 0 * yaw[s]], -1)
+                V.append(P[s][:, None] + size[s][:, None, None] * (q[None, :, :1] * d[:, None] + q[None, :, 1:] * np.array([0, 0, .92])))
+                uv = np.stack([(q[:, 0] + .5) * .98 + .01, .985 - q[:, 1] * .975], -1)[None] + np.stack([cell[s] % 2, cell[s] // 2], -1)[:, None]
+                uv = uv * .5
+                uv[..., 1] = 1 - uv[..., 1]
+                UV.append(uv)
+                c = np.ones((s.sum(), 4, 4))
+                c[..., 0], c[..., 1], c[..., 2] = .45 + .55 * q[:, 1], q[:, 1] * .8, rng.random((s.sum(), 1))
+                C.append(c)
+            V, UV, C = (np.concatenate(k) for k in (V, UV, C))
+            t = (np.array([(0, 1, 2), (0, 2, 3)])[None] + np.arange(len(V))[:, None, None] * 4).reshape(-1, 3)
+            self.add("grasscard", V.reshape(-1, 3), t, UV.reshape(-1, 2), np.tile([0, 0, 1.], (len(V) * 4, 1)), C.reshape(-1, 4), f"field{int(i)}")
+
+
 def split_corners(v, t, uv):
     """모서리마다 다른 UV를 정점별 UV로 바꾼다."""
     key = np.concatenate([t.reshape(-1, 1), np.round(uv.reshape(-1, 2) * 8192)], 1)
@@ -110,7 +136,7 @@ def tree(f, name, pos, yaw, scale, seed, group, keep=1.0, card=.62, low=False):
     c = c[rng.random(len(c)) < keep]
     mid = np.array([*np.median(c[:, :2], 0), np.percentile(c[:, 2], 35)])
     ext = np.percentile(np.linalg.norm(c - mid, axis=1), 90)
-    c = np.concatenate([c, c[rng.random(len(c)) < .45] + rng.normal(0, .1, 3)])
+    c = np.concatenate([c, c[rng.random(len(c)) < .85] + rng.normal(0, .09, 3)])
     out = (c - mid) / ext
     ao = np.clip(.3 + .7 * np.linalg.norm(out, axis=1) * (.75 + .35 * np.clip(out[:, 2], -1, 1)), .25, 1)
     o = out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-6)
@@ -285,7 +311,7 @@ def grow(f, models):
         y = rng.uniform(Y0 + .5, ARCH_Y - .5)
         if side < 0 and HOUSE_Y[0] - .2 < y < HOUSE_Y[1] + .2 or noise(y * .7, side * 3, 8) < -.1:
             continue
-        h = right_height(y) if side > 0 else (1.62 if y < 5 else 1.85)
+        h = right_height(y) if side > 0 else float(left_height(y))
         P.append((center(y) + side * (HALF + rng.uniform(.0, .4)), y, ground(y) + h + .1))
     f.scatter("grass_medium_01", models["g_small"], np.array(P), rng.uniform(0, 6.28, len(P)), rng.uniform(.6, 1.1, len(P)), "grass", rng)
 
@@ -310,28 +336,29 @@ def grow(f, models):
 
     # 나무
     T = lambda x, y: (x, y, float(land_height(x, y)) - .1)
-    tree(f, "island_tree_01", T(4.9, 13.2), 2.2, 1.55, 1, "tree1", card=.6)
-    tree(f, "tree_small_02", T(4.6, 18.6), .8, 1.55, 2, "tree2", card=.75)
-    tree(f, "island_tree_01", T(-5.4, 17.8), .4, 1.45, 3, "tree3", card=.6)
-    tree(f, "tree_small_02", T(-4.4, -1.2), 2.8, 1.35, 4, "tree4", card=.75)
-    tree(f, "tree_small_02", T(3.6, -11.0), 1.4, 1.5, 5, "tree5", card=.75)
-    tree(f, "island_tree_01", T(-3.8, -13.5), 5.0, 1.5, 6, "tree6", card=.6)
-    tree(f, "tree_small_02", T(4.6, 2.0), 4.0, 1.05, 7, "tree7", card=.75)
-    # 담 너머 풀밭
+    tree(f, "island_tree_01", T(4.9, 13.2), 2.2, 1.55, 1, "tree1", card=.5)
+    tree(f, "tree_small_02", T(4.6, 18.6), .8, 1.55, 2, "tree2", card=.62)
+    tree(f, "island_tree_01", T(-5.4, 17.8), .4, 1.45, 3, "tree3", card=.5)
+    tree(f, "tree_small_02", T(-7.6, -1.6), 2.8, 1.45, 4, "tree4", card=.62)
+    tree(f, "tree_small_02", T(3.6, -11.0), 1.4, 1.5, 5, "tree5", card=.62)
+    tree(f, "island_tree_01", T(-3.8, -13.5), 5.0, 1.5, 6, "tree6", card=.5)
+    tree(f, "tree_small_02", T(6.6, 1.6), 4.0, 1.15, 7, "tree7", card=.62)
+    # 담 너머 풀밭과 들꽃
     M = []
-    while len(M) < 1700:
-        y, side = rng.uniform(6, 62), rng.choice([-1, 1])
-        d = rng.uniform(.3, 1) ** 1.6 * 14
-        x = float(center(min(y, Y1))) + side * (HALF + .5 + d)
-        if y > Y1 + .5:
-            x = float(center(Y1)) + rng.uniform(-12, 12)
-        if side < 0 and y < 14 or noise(x * .35, y * .35, 61) < -.25:
+    while len(M) < 9000:
+        if rng.random() < .55:   # 아치 너머 들판
+            y = 26 + 85 * rng.random() ** 1.5
+            x = float(center(min(y, Y1))) + rng.uniform(-1, 1) * (9 + (y - 26) * .62)
+        else:                    # 골목 양옆
+            y, side = rng.uniform(-13, 30), rng.choice([-1, 1])
+            x = float(center(np.clip(y, Y0, Y1))) + side * (HALF + .75 + 17 * rng.random() ** 1.5)
+        off = abs(x - float(center(np.clip(y, Y0, Y1))))
+        if off < HALF + .75 and Y0 < y < Y1 + .4 or (x < -HALF and x > -HALF - HOUSE_D - .8 and HOUSE_Y[0] - .8 < y < HOUSE_Y[1] + .8):
             continue
-        M.append((x, y, float(land_height(x, y)) - .03))
-    M = np.array(M)
-    half = rng.random(len(M)) < .5
-    for s, mat, nm in ((half, "grass_medium_01", "g_tiny"), (~half, "grass_bermuda_01", "b_b")):
-        f.scatter(mat, models[nm], M[s], rng.uniform(0, 6.28, s.sum()), rng.uniform(2.0, 4.5, s.sum()), "meadow", rng)
+        if noise(x * .22, y * .22, 61) + rng.uniform(-.5, .5) < -.55:
+            continue
+        M.append((x, y, float(land_height(x, y)) - .04))
+    f.tufts(np.array(M), rng)
     k = 0
     for _ in range(4000):
         x, y = rng.uniform(-150, 150), rng.uniform(34, 290)

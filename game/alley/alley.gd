@@ -15,10 +15,12 @@ const SURFACES := {
 	"plank": ["plank", {tint = Color(1.0, 0.86, 0.70)}],
 	"tile": ["clay", {tint = Color(2.1, 2.3, 2.6), saturation = 0.35, roughness_scale = 0.9}],
 	"tileflat": ["clay", {tint = Color(0.75, 0.42, 0.3)}],
-	"iron": ["timber", {tint = Color(0.20, 0.19, 0.19), metal = 0.4, roughness_scale = 0.65, saturation = 0.1}],
+	"iron": ["timber", {tint = Color(0.20, 0.19, 0.19), metal = 0.1, roughness_scale = 1.0, saturation = 0.1}],
 }
 const PLANTS := {
-	"leafcard": {tint = Color(0.74, 0.70, 0.52), translucency = 0.42, sway = 0.07, dry_amount = 0.35, card_fade = 0.55, through = 0.45, normal_depth = 1.1},
+	"leafcard": {tint = Color(0.74, 0.62, 0.52), translucency = 0.34, sway = 0.07, dry_amount = 0.45, card_fade = 0.5, through = 0.5, ambient = 1.25, normal_depth = 1.1},
+	"grasscard": {tint = Color(0.95, 0.88, 0.55), translucency = 0.35, sway = 0.09, dry_amount = 0.55, ambient = 1.5,
+		alpha_boost = 5.0, through = 0.6, card_fade = 0.3},
 	"ivy": {tint = Color(0.44, 0.46, 0.30), translucency = 0.5, sway = 0.02, dry_amount = 0.35},
 	"grass_medium_01": {tint = Color(0.85, 0.85, 0.55), ambient = 2.2, through = 0.4, alpha_boost = 7.0, translucency = 0.4, sway = 0.05},
 	"grass_bermuda_01": {tint = Color(0.9, 0.95, 0.6), ambient = 2.0, through = 0.4, alpha_boost = 7.0, translucency = 0.35, sway = 0.03},
@@ -59,7 +61,7 @@ func _dress(root: Node) -> void:
 		elif PLANTS.has(key) and group in ["grass", "plants", "meadow"]:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			node.visibility_range_end = PLANT_DISTANCE * (1.5 if group == "meadow" else 1.0)
-		elif key in ["tile", "ivy", "glass", "lampglass", "land", "castle"] or group in ["far", "street"]:
+		elif key in ["tile", "ivy", "glass", "lampglass", "land", "castle"] or group in ["far", "street"] or key == "grasscard":
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 

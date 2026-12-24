@@ -8,6 +8,8 @@
 [ext_resource type="Texture2D" path="res://alley/textures/sky.hdr" id="6"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="7"]
 
+[ext_resource type="Script" path="res://alley/life.gd" id="8"]
+
 [sub_resource type="ShaderMaterial" id="sky_material"]
 shader = ExtResource("5")
 shader_parameter/panorama = ExtResource("6")
@@ -33,11 +35,11 @@ glow_intensity = 0.22
 glow_bloom = 0.0
 glow_hdr_threshold = 1.5
 fog_enabled = true
-fog_light_color = Color(0.86, 0.60, 0.42, 1)
-fog_light_energy = 0.55
+fog_light_color = Color(0.95, 0.52, 0.33, 1)
+fog_light_energy = 0.5
 fog_sun_scatter = 0.12
 fog_density = 0.003
-fog_sky_affect = 0.25
+fog_sky_affect = 0.1
 fog_height = -6.0
 fog_height_density = 0.05
 adjustment_enabled = true
@@ -52,8 +54,8 @@ environment = SubResource("environment")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(-0.913545, -0.088034, 0.397095, 0.000000, 0.976296, 0.216440, -0.406737, 0.197727, -0.891891, 0, 20, 0)
-light_color = Color(1, 0.79, 0.545, 1)
-light_energy = 4.6
+light_color = Color(1, 0.72, 0.43, 1)
+light_energy = 5.0
 light_angular_distance = 0.6
 shadow_enabled = true
 shadow_bias = 0.03
@@ -69,6 +71,9 @@ directional_shadow_max_distance = 48.0
 [node name="Nature" parent="." instance=ExtResource("3")]
 
 [node name="Collision" parent="." instance=ExtResource("4")]
+
+[node name="Life" type="Node3D" parent="."]
+script = ExtResource("8")
 
 [node name="Player" parent="." instance=ExtResource("7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4.6)

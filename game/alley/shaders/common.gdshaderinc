@@ -18,8 +18,8 @@ float value_noise(vec2 p) {
 // 노을 하늘을 대신하는 부드러운 색. 반사와 잎의 은은한 빛에 쓴다.
 vec3 sky_color(vec3 d) {
 	float toward = pow(clamp(dot(d, sun_direction) * 0.5 + 0.5, 0.0, 1.0), 3.0);
-	vec3 c = mix(vec3(0.62, 0.52, 0.58), vec3(0.34, 0.38, 0.55), clamp(d.y, 0.0, 1.0));
-	c = mix(c, vec3(2.2, 1.25, 0.55), toward * 0.75);
+	vec3 c = mix(vec3(0.52, 0.38, 0.44), vec3(0.28, 0.29, 0.46), clamp(d.y, 0.0, 1.0));
+	c = mix(c, vec3(1.9, 0.85, 0.30), toward * 0.75);
 	return mix(vec3(0.10, 0.075, 0.05), c, smoothstep(-0.25, 0.15, d.y));
 }
 
