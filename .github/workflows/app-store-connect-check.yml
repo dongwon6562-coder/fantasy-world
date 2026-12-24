@@ -1,0 +1,32 @@
+name: App Store Connect 확인
+
+# Apple 키가 작동하는지와 앱 등록 상태를 확인한다. 앱 ID가 없으면 등록한다.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/project-thread-tnsnty"]
+    paths: ["tools/app_store_connect.py", ".github/workflows/app-store-connect-check.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          ASC_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
+        run: |
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_PRIVATE_KEY; do
+            if [[ -z "${!name}" ]]; then echo "::error::$name 값이 GitHub Secrets에 없습니다."; exit 1; fi
+          done
+          (umask 077 && printf '%s\n' "$ASC_PRIVATE_KEY" > "$ASC_KEY_PATH")
+          bundle_id="$(sed -n 's/^application\/bundle_identifier="\(.*\)"$/\1/p' game/export_presets.cfg)"
+          python3 tools/app_store_connect.py "$bundle_id" --status

@@ -12,6 +12,8 @@ unset ASC_PRIVATE_KEY
 
 BUNDLE_ID="$(sed -n 's/^application\/bundle_identifier="\(.*\)"$/\1/p' game/export_presets.cfg)"
 TEAM_ID="$(python3 tools/app_store_connect.py "$BUNDLE_ID")"
+# 저장소가 공개라 로그도 공개된다. 팀 ID와 서명에 든 이름을 가린다.
+echo "::add-mask::$TEAM_ID"
 
 cat > "$WORK/ExportOptions.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -34,4 +36,5 @@ xcodebuild -exportArchive \
   -allowProvisioningUpdates \
   -authenticationKeyPath "$ASC_KEY_PATH" \
   -authenticationKeyID "$ASC_KEY_ID" \
-  -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+  -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 \
+  | sed -E 's/(Apple|iPhone) (Distribution|Development): [^"(]*/\1 \2: *** /g'
