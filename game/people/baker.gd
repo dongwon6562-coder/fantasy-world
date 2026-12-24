@@ -1,5 +1,5 @@
 extends Node3D
-## 빵집 주인. 모델의 부품 이름에 맞춰 재질을 입힌다.
+## 빵집 주인. 모델의 부품 이름에 맞춰 재질을 입히고, 움직임과 대화를 잇는다.
 
 const TEXTURES := "res://people/textures/"
 const SHADERS := "res://people/shaders/"
@@ -25,8 +25,11 @@ func _ready() -> void:
 		if not _materials.has(key):
 			_materials[key] = _make_material(key)
 		node.material_override = _materials[key]
-		if key == "cornea" or key == "eye" or key == "lash":
+		if key in ["cornea", "eye", "lash", "mouth"] or node.name == "hair__brow":
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	$Body.setup($Model, $Voice)
+	$Talk.setup($Body, $Ui)
 
 
 func _make_material(key: String) -> ShaderMaterial:

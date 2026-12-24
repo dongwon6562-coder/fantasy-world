@@ -26,9 +26,11 @@ var _yaw := 0.0
 var _pitch := 0.0
 var _walked := 0.0
 var _bob := 0.0
+var _follow := LOOK_SMOOTHING
 
 
 func _ready() -> void:
+	add_to_group("player")
 	_yaw = rotation.y
 	# 같은 소리가 연달아 나지 않게 섞는다
 	var stones := AudioStreamRandomizer.new()
@@ -77,6 +79,32 @@ func _on_drag(event: InputEventScreenDrag) -> void:
 		_look(event.relative)
 
 
+## 카메라가 있는 자리
+func eye_position() -> Vector3:
+	return _camera.global_position
+
+
+## 그곳이 화면 가운데 쪽에 보이는가
+func is_facing(point: Vector3) -> bool:
+	return -_camera.global_basis.z.dot((point - _camera.global_position).normalized()) > 0.78
+
+
+## 그곳으로 천천히 고개를 돌린다
+func face(point: Vector3) -> void:
+	var way := point - _camera.global_position
+	_yaw = atan2(-way.x, -way.z)
+	_pitch = atan2(way.y, Vector2(way.x, way.z).length())
+	_follow = 4.0
+
+
+func is_holding() -> bool:
+	return false
+
+
+func hold_bread(_eaten: Callable) -> void:
+	pass
+
+
 func _set_stick(value: Vector2) -> void:
 	_stick_value = value
 	_stick.show_stick(_stick_center, value * STICK_RADIUS, STICK_RADIUS, _move_finger >= 0)
@@ -101,7 +129,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	var follow := 1.0 - exp(-LOOK_SMOOTHING * delta)
+	_follow = move_toward(_follow, LOOK_SMOOTHING, delta * 12.0)
+	var follow := 1.0 - exp(-_follow * delta)
 	rotation.y = lerp_angle(rotation.y, _yaw, follow)
 	_camera.rotation.x = lerp_angle(_camera.rotation.x, _pitch, follow)
 	# 걸음에 맞춘 아주 작은 흔들림

@@ -83,8 +83,8 @@ def ribbons(name, p, n, flow, length, width, lift, curl, droop, seg=5, grey=0., 
     g = np.clip(grey + rng.normal(0, .22, k), 0, 1) if np.isscalar(grey) or len(grey) == k else grey
     c = np.repeat(np.c_[g, rng.random(k)], (seg + 1) * 2, 0)
     if name not in out:
-        out[name] = [[], [], [], [], [], 0]
-    o = out[name]; o[0].append(V); o[1].append(F + o[5]); o[2].append(UV.reshape(-1, 4, 2)); o[3].append(nn); o[4].append(c); o[5] += len(V)
+        out[name] = [[], [], [], [], [], 0, []]
+    o = out[name]; o[0].append(V); o[1].append(F + o[5]); o[2].append(UV.reshape(-1, 4, 2)); o[3].append(nn); o[4].append(c); o[5] += len(V); o[6].append(np.repeat(p, (seg + 1) * 2, 0))
 
 
 R = lambda k, m, s: np.clip(rng.normal(m, s, k), m * .45, m * 1.7)
@@ -127,8 +127,8 @@ p, n, x, y = scatter(scalp * low, 15)
 m = np.linalg.norm(p - np.concatenate(out["hair__beard"][0]).mean(0), axis=1) > .075; p, n, x, y = p[m], n[m], x[m], y[m]   # 입안도 이 칸에 펼쳐져 있어 뺀다
 k = len(p); sg = side_of(x)
 ribbons("hair__head", p, n, np.stack([sg * .05, -.85 * np.ones(k), -.75 * np.ones(k)], -1) + rng.normal(0, .14, (k, 3)), R(k, .021, .005), R(k, .0050, .0010), R(k, .24, .08), .22, .15, seg=4, grey=.30)
-for nm, (V, F, U, NNN, C, _) in out.items():
-    np.savez(f"{B}/part_{nm}.npz", v=np.concatenate(V), f=np.concatenate(F), uv=np.concatenate(U), n=np.concatenate(NNN), c=np.concatenate(C)); print(nm, sum(map(len, F)) * 2, "tris")
+for nm, (V, F, U, NNN, C, _, RT) in out.items():
+    np.savez(f"{B}/part_{nm}.npz", v=np.concatenate(V), f=np.concatenate(F), uv=np.concatenate(U), n=np.concatenate(NNN), c=np.concatenate(C), root=np.concatenate(RT)); print(nm, sum(map(len, F)) * 2, "tris")
 
 # 띠 그림: 칸마다 머리카락 여러 올. R 밝기, G 뿌리에서 끝까지, A 투명도
 W, H, S = 512, 512, 2; al = np.zeros((H * S, W * S), np.float32); br = np.full((H * S, W * S), .5, np.float32)

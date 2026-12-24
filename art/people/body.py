@@ -65,8 +65,8 @@ EB = np.asarray(body.expression_basis, float)
 en = [str(n) for n in body.expression_names]
 
 
-def move(region, targets, sigma=.0006, rows=()):
-    """targets: {얼굴점: (dx, dy, dz) mm}, rows: 두 점의 간격을 지키는 조건."""
+def move(region, targets, sigma=.0006, rows=(), extra=()):
+    """targets: {얼굴점: (dx, dy, dz) mm}, rows: 두 점의 간격을 지키는 조건, extra: (점, 점, mm 벡터) 간격을 이만큼 바꾼다."""
     c = [i for i, n in enumerate(en) if n.startswith(region)]
     J = {k: sum(EB[c][:, h2b[int(LM[k][2 * j])]] * float(LM[k][2 * j + 1]) for j in range(3)) for k in range(68)}
     A, y = [], []
@@ -77,6 +77,9 @@ def move(region, targets, sigma=.0006, rows=()):
     for i, j, gap in rows:
         for a in range(3):
             A.append((J[i] - J[j])[:, a] * 2); y.append(gap / 500 if a == 1 else 0)
+    for i, j, gap in extra:
+        for a in range(3):
+            A.append((J[i] - J[j])[:, a] * 2); y.append(gap[a] / 500)
     A, y = np.array(A) / sigma, np.array(y) / sigma
     x = np.linalg.solve(A.T @ A + np.eye(len(c)), A.T @ y)
     e = np.zeros(len(en), np.float32); e[c] = x
@@ -116,10 +119,11 @@ for side, q in (("left", 1), ("right", -1)):
     for fi, c in (("index", 14), ("middle", 18), ("ring", 22), ("pinky", 26)):
         for j in (1, 2, 3):
             world(f"{side}_hand_{fi}_{j}", (0, 0, -q * c * s))
+CALM = smile(1) + lids(1.5, .4)   # 평소 얼굴
 local = np.asarray(body.world_aligned_to_bone_aligned_rotations(rot))
 body.template_vertex_positions = np.asarray(body.template_vertex_positions) + delta.astype(np.float32)
 out = {}
-for nm, ex in (("neutral", np.zeros(len(en), np.float32)), ("smile", smile(1) + lids(1.5, .4)), ("smile2", smile(1.5) + lids(.9, .9))):
+for nm, ex in (("neutral", np.zeros(len(en), np.float32)), ("smile", CALM), ("smile2", smile(1.5) + lids(.9, .9))):
     out[nm] = np.asarray(body(identity=idn, expression=ex, rotations=local))
 low = out["smile"][:, 1].min()
 for a in out.values():
@@ -130,3 +134,34 @@ np.savez(sys.argv[3], rest=rest, W=W, joints=np.array(names), quads=body.quads, 
          idn=idn, local=local, **{"v_" + k: v for k, v in out.items()},
          **{"g_" + n: np.asarray(body.vertex_group(n)) for n in body.vertex_group_names})
 print("height", rest[:, 1].max(), W.shape)
+
+# 움직임에 쓸 뼈대와 표정. 표정은 평소 얼굴에서 움직이는 양으로 적는다
+low_y = np.array([0, low, 0])
+T = np.asarray(body.joint_transforms_world(np.asarray(body.joint_positions_bind_pose(idn[None]))[0], local.astype(np.float32), np.zeros(3, np.float32)))
+posed = T[:, :3, 3] - low_y
+calm_rest = np.asarray(body(identity=idn, expression=CALM))
+at = lambda k: sum(calm_rest[h2b[int(LM[k][2 * j])]] * float(LM[k][2 * j + 1]) for j in range(3))
+mm = lambda i, j: (at(i) - at(j)) * 1000
+
+
+def blink(side):
+    pairs = {"left": ((43, 47), (44, 46)), "right": ((37, 41), (38, 40))}[side]
+    other = {"left": (42, 45), "right": (36, 39)}[side]
+    return move(side + "_eye", {**{b: (0, 1.0, 0) for _, b in pairs}, **{k: (0, 0, 0) for k in other}}, sigma=.0003, extra=[(a, b, -mm(a, b) + (0, -.3, 0)) for a, b in pairs])
+
+
+def mouth(corner, drop, up, forward, jaw):
+    """입술 모양: 입꼬리, 아랫입술, 윗입술, 내밀기, 턱(mm)."""
+    x, y = corner
+    return move("lower_face", {48: (-x, y, forward * .3), 54: (x, y, forward * .3), 57: (0, -drop, forward), 66: (0, -drop, forward), 65: (0, -drop * .85, forward), 67: (0, -drop * .85, forward),
+                               51: (0, up, forward), 62: (0, up, forward), 61: (0, up * .8, forward), 63: (0, up * .8, forward), 8: (0, -jaw, -jaw * .25), 33: (0, 0, 0)})
+
+
+SHAPES = {"blink_l": blink("left"), "blink_r": blink("right"), "open": mouth((-1.5, -2), 12, .8, 0, 11), "wide": mouth((3, .5), 4.5, 1.0, -.5, 3),
+          "round": mouth((-7, -.5), 5, 1.0, 4.5, 4), "grin": smile(1.0) + mouth((2, 1.5), 1.5, 1.2, -.5, 1) + lids(-1.2, 1.4)}
+rig = {"posed_joints": posed, "parents": np.asarray(body.joint_parent_indices)}
+for nm, ex in SHAPES.items():
+    p = np.asarray(body(identity=idn, expression=CALM + ex, rotations=local)); p[:, 1] -= low
+    rig["d_" + nm] = p - out["smile"]
+    print(nm, "max mm", np.linalg.norm(rig["d_" + nm], axis=1).max() * 1000)
+np.savez(sys.argv[3].replace("body.npz", "rig.npz"), **rig)

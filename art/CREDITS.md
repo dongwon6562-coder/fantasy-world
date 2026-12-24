@@ -1,6 +1,6 @@
 # 에셋 출처와 라이선스
 
-이 저장소에 든 외부 에셋은 아래 Google GNM(Apache-2.0)을 빼면 모두 **CC0**(상업 이용, 수정, 재배포 가능, 출처 표시 의무 없음)이다.
+이 저장소에 든 외부 에셋은 아래 Google GNM(Apache-2.0), AI 음성, 글꼴을 빼면 모두 **CC0**(상업 이용, 수정, 재배포 가능, 출처 표시 의무 없음)이다.
 유료 에셋과 원본 재배포가 금지된 에셋은 넣지 않는다.
 
 ## Poly Haven (https://polyhaven.com, CC0: https://polyhaven.com/license)
@@ -31,6 +31,12 @@
   실제 인물을 본뜬 것이 아니다. **앱을 출시할 때 이 출처와 라이선스를 앱 안의 크레딧 화면에도 적어야 한다.**
 - 피부와 눈동자 사진: MakeHuman 에셋(CC0, http://www.makehumancommunity.org), middleage_caucasian_male,
   onlytheghosts_old_eurasian_male, brownlight_eye. 얼굴에 맞게 옮기고 섞었다.
+
+## 목소리와 글꼴
+
+- 빵집 주인의 목소리: Supertonic 3(https://huggingface.co/Supertone/supertonic-3, OpenRAIL-M)으로 만든 AI 음성.
+  실제 성우나 인물의 목소리를 흉내 낸 것이 아니다. **사용 조건에 따라 게임 안에서 AI로 만든 목소리임을 알려야 한다.**
+- 글꼴: 고운바탕(Gowun Batang), SIL Open Font License 1.1, `game/ui/GowunBatang-OFL.txt`. 쓰는 글자만 남겨 줄였다.
 
 ## 직접 만든 것
 

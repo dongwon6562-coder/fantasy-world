@@ -7,11 +7,12 @@
 
 순서(앞 단계를 바꾸면 뒤 단계를 모두 다시 돌린다):
 
-1. `body.py` 체형, 얼굴, 표정, 자세
+1. `body.py` 체형, 얼굴, 표정, 자세, 뼈대(`rig.npz`)
 2. `skin_transfer.py`, `skin_arms.py`, `skin_maps.py`, `pores.py` 피부 그림
 3. `weave.py` 천과 가죽 무늬
 4. `clothes.py` 바지 → 셔츠 → 앞치마, 모자와 신발은 아무 때나
 5. `hair.py` 수염, 눈썹, 속눈썹, 머리카락
-6. `build.py` 모두 모아 가림을 굽고 GLB로 내보내기
+6. `build.py` 모두 모아 가림을 굽고, 뼈대와 표정을 붙여 GLB로 내보내기
+7. `voice.py` 대사를 소리와 입 모양 정보로 만들기(`game/people/talk/baker.json`을 고쳤을 때)
 
 그림을 새로 가져올 때는 밉맵을 켠다. 끄면 천과 털이 멀리서 자글거린다.
