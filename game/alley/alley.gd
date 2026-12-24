@@ -33,20 +33,29 @@ const PLANTS := {
 }
 ## 이 거리보다 먼 작은 풀은 그리지 않는다
 const PLANT_DISTANCE := 34.0
+const LIVING_LAYER := 2          ## 밤에 등불의 실제 빛을 받는 것들
+## 등불과 불 켜진 창: [자리, 닿는 거리]
+const LAMPS := [[Vector3(-1.42, 1.75, -10.32), 5.0], [Vector3(1.0, 1.35, -16.2), 5.0], [Vector3(-1.35, 1.45, -7.5), 3.0]]
 
 @onready var _sun: DirectionalLight3D = $Sun
 
 var _materials := {}
 var _plants := {}                # 풀: 가장 멀리 보이는 거리
 var _lightmap: Texture2D
+var _nightmap: Texture2D
+var _lamps: Array[OmniLight3D] = []
 
 
 func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("sun_direction", _sun.global_basis.z)
 	_lightmap = load(TEXTURES + "lightmap.hdr")
+	_nightmap = load(TEXTURES + "nightmap.hdr")
 	_dress($Static)
 	_dress($Nature)
 	_add_collision()
+	_add_lamps()
+	Day.changed.connect(_follow_time)
+	_follow_time()
 	add_to_group("quality")
 	set_quality(Quality.LEVELS[Quality.level])
 
@@ -56,6 +65,40 @@ func set_quality(now: Dictionary) -> void:
 	_sun.directional_shadow_max_distance = now.far
 	for plant: MeshInstance3D in _plants:
 		plant.visibility_range_end = _plants[plant] * now.grass
+
+
+## 등불과 창에서 나오는 실제 빛. 벽과 길에는 이미 구워 넣었으므로 풀과 사람에게만 닿는다.
+func _add_lamps() -> void:
+	for spot in LAMPS:
+		var lamp := OmniLight3D.new()
+		lamp.position = spot[0]
+		lamp.light_color = Color(1.0, 0.60, 0.28)
+		lamp.omni_range = spot[1]
+		lamp.omni_attenuation = 1.3
+		lamp.light_cull_mask = LIVING_LAYER
+		add_child(lamp)
+		_lamps.append(lamp)
+	for root: Node in [$Nature, $Baker, $BreadStand]:
+		for node: VisualInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+			node.layers |= LIVING_LAYER
+
+
+## 해가 지면 햇빛이 사그라지고, 어스름이 지나면 달빛이 같은 쪽에서 비친다
+func _follow_time() -> void:
+	var night: float = Day.night
+	RenderingServer.global_shader_parameter_set("night", night)
+	var sunlight := 1.0 - smoothstep(0.0, 0.6, night)
+	var moonlight := smoothstep(0.6, 1.0, night)
+	_sun.light_color = Color(1, 0.72, 0.43).lerp(Color(1.0, 0.38, 0.16), smoothstep(0.0, 0.5, night)) if sunlight > 0.0 else Color(0.62, 0.74, 1.0)
+	_sun.light_energy = 5.0 * sunlight + 0.42 * moonlight
+	for lamp in _lamps:
+		lamp.light_energy = 1.4 * smoothstep(0.15, 0.8, night)
+		lamp.visible = night > 0.15
+	var air: Environment = $Environment.environment
+	air.fog_light_color = Color(0.95, 0.52, 0.33).lerp(Color(0.10, 0.13, 0.22), smoothstep(0.0, 0.8, night))
+	air.fog_light_energy = lerpf(0.5, 0.35, night)
+	air.tonemap_exposure = lerpf(1.0, 1.45, smoothstep(0.3, 1.0, night))   # 어둠에 눈이 익는다
+	air.adjustment_saturation = lerpf(1.12, 1.0, night)
 
 
 func _dress(root: Node) -> void:
@@ -119,6 +162,7 @@ func _make_material(key: String) -> ShaderMaterial:
 		material.set_shader_parameter("detail_tex", _detail(texture))
 	if shader in ["surface", "street"]:
 		material.set_shader_parameter("lightmap", _lightmap)
+		material.set_shader_parameter("nightmap", _nightmap)
 	if shader == "street":
 		material.set_shader_parameter("mud_tex", load(TEXTURES + "mud.webp"))
 		material.set_shader_parameter("mud_detail", load(TEXTURES + "mud_n.webp"))

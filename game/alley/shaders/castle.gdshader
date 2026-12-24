@@ -9,5 +9,5 @@ void fragment() {
 	ALBEDO = a;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.1;
-	EMISSION = a * vec3(0.40, 0.36, 0.45) + COLOR.g * vec3(1.3, 0.6, 0.18);
+	EMISSION = a * dusk(vec3(0.40, 0.36, 0.45)) + COLOR.g * vec3(1.3, 0.6, 0.18);
 }

@@ -20,26 +20,40 @@ func _ready() -> void:
 	visible = false
 	var arm: Node3D = load("res://people/models/arm.glb").instantiate()
 	PersonLook.dress(arm)
+	for mesh: MeshInstance3D in arm.find_children("*", "MeshInstance3D", true, false):
+		mesh.layers = 4   # light_spell.gd의 ARM_LAYER
 	add_child(arm)
 	var layer := CanvasLayer.new()
 	layer.layer = 9
 	_button = UiStyle.button("한 입 먹기")
-	UiStyle.place_action(_button, 0)
-	_button.offset_top = -152   # 대화 선택지의 위쪽
-	_button.offset_bottom = -106
+	make_room(false)
+	add_to_group("beside_choices")
 	_button.visible = false
 	_button.pressed.connect(_eat)
 	layer.add_child(_button)
 	add_child(layer)
 
 
+## 대화 선택지가 떠 있는 동안 단추를 그 왼쪽으로 비킨다
+func make_room(choosing: bool) -> void:
+	UiStyle.place_action(_button, 0 if choosing else -1)
+	if choosing:
+		_button.offset_left -= 230
+		_button.offset_right -= 230
+
+
 func is_holding() -> bool:
 	return _bread != null
 
 
-func hold(on_eaten: Callable) -> void:
+func held() -> Bread:
+	return _bread
+
+
+func hold(bread: Bread, on_eaten: Callable) -> void:
 	_eaten_call = on_eaten
-	_bread = Bread.new()
+	_bread = bread
+	_bread.transform = Transform3D.IDENTITY
 	add_child(_bread)
 	visible = true
 	_busy = true
@@ -47,7 +61,31 @@ func hold(on_eaten: Callable) -> void:
 	_turn = HELD_TURN
 	await _move(HELD, HELD_TURN, 0.8)
 	_busy = false
-	_button.visible = true
+	_button.visible = _bread != null and _bread.is_food()
+
+
+## 들고 있던 것을 내어 준다. 손은 화면 밖으로 내려간다
+func release() -> Bread:
+	var bread := _bread
+	_bread = null
+	remove_child(bread)
+	_button.visible = false
+	lower()
+	return bread
+
+
+## 빈손을 들어 올린다. 마법을 틔울 때 쓴다
+func reach(time: float) -> void:
+	visible = true
+	_place = AWAY
+	_turn = HELD_TURN
+	await _move(HELD + Vector3(0, -0.02, 0), HELD_TURN + Vector3(6, 0, 0), time)
+
+
+func lower() -> void:
+	await _move(AWAY, HELD_TURN, 0.5)
+	if _bread == null:
+		visible = false
 
 
 func _process(delta: float) -> void:
@@ -67,6 +105,8 @@ func _eat() -> void:
 	_button.visible = false
 	await _move(MOUTH, MOUTH_TURN, 0.42)
 	_play("bite")
+	if _bread.eaten == 0 and _bread.taste():
+		get_tree().call_group("notice", "tell", _bread.taste())
 	_bread.eaten += 1
 	_crumbs()
 	await get_tree().create_timer(0.12).timeout

@@ -197,8 +197,9 @@ def geometry():
             t.extend([(a, a + 1, a + 3), (a, a + 3, a + 2)])
     ys = np.linspace(Y0, Y1, 49)
     strip([[(center(y) - 2.4, y, ground(y) + .02), (center(y) + 2.4, y, ground(y) + .02)] for y in ys])
-    for s in (-1, 1):
-        strip([[(center(y) + s * HALF, y, ground(y) - 1), (center(y) + s * HALF, y, ground(y) + 4)] for y in ys])
+    a, c = HOUSE_Y[0] + 5.35, HOUSE_Y[0] + 6.4   # 빵집 문이 있는 자리는 비워 둔다
+    for s, part in ((1, ys), (-1, [*ys[ys < a], a]), (-1, [c, *ys[ys > c]])):
+        strip([[(center(y) + s * HALF, y, ground(y) - 1), (center(y) + s * HALF, y, ground(y) + 4)] for y in part])
     for x0, x1, y in ((-3, 3, Y0 + .3), (-5, 2, Y1 - .8)):
         strip([[(x, y, -4), (x, y, 4)] for x in (x0, x1)])
     cx, gz = float(center(ARCH_Y)), float(ground(ARCH_Y))

@@ -20,5 +20,5 @@ void fragment() {
 	ALBEDO = a;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.1;
-	EMISSION = a * vec3(0.50, 0.40, 0.46);
+	EMISSION = a * dusk(vec3(0.50, 0.40, 0.46));
 }

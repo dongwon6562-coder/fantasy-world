@@ -15,4 +15,6 @@
 4. `assemble.py models`, `assemble.py geometry`: 장면을 짜서 glb로 내보낸다. 배치는 `layout.py`, 식물과 풍경은 `nature.py`.
 5. `assemble.py bake sky|sun|lamp 2048 <샘플>`, `lightmap.py 2048`: 간접광을 굽는다. 모양을 바꾸면 다시 구워야 한다.
 
+6. `night.py 2048`: 별이 뜬 하늘과, 달빛과 등불로 섞은 밤의 라이트맵을 만든다. 5번 결과를 그대로 쓴다. 하늘 원본은 `hdri/qwantani_night_puresky.npy`(4096 x 2048).
+
 해의 방향은 `assemble.py`의 `SUN_AZ`, `SUN_EL`과 `game/alley/alley.tscn`의 Sun이 같아야 한다.

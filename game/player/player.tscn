@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://player/player.gd" id="1"]
 [ext_resource type="Script" path="res://player/stick.gd" id="2"]
 [ext_resource type="Script" path="res://player/hand.gd" id="3"]
+[ext_resource type="Script" path="res://player/light_spell.gd" id="4"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.28
@@ -24,6 +25,9 @@ far = 700.0
 
 [node name="Hand" type="Node3D" parent="Camera"]
 script = ExtResource("3")
+
+[node name="LightSpell" type="Node3D" parent="Camera"]
+script = ExtResource("4")
 
 [node name="Steps" type="AudioStreamPlayer" parent="."]
 volume_db = -14.0

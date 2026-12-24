@@ -46,10 +46,12 @@ func show_choices(texts: Array) -> void:
 		button.pressed.connect(func() -> void: choice_pressed.emit(i))
 		_choices.add_child(button)
 	_fade(_choices, true)
+	get_tree().call_group("beside_choices", "make_room", true)
 
 
 func hide_choices() -> void:
 	_fade(_choices, false)
+	get_tree().call_group("beside_choices", "make_room", false)
 
 
 func _build_line() -> void:

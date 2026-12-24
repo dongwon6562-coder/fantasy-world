@@ -30,7 +30,7 @@ void fragment() {
 	// 창 안쪽 방의 밝기: 시선에 따라 천천히 움직이는 얼룩
 	vec2 room = world_pos.zy * 1.6 - wv.zy * 0.9 + vec2(r1, r2) * 0.12;
 	float inside = 0.35 + 0.9 * smoothstep(0.25, 0.8, value_noise(room)) ;
-	vec3 warm = mix(vec3(1.0, 0.25, 0.04), vec3(1.0, 0.42, 0.10), min(inside, 1.0)) * inside * glow * (0.75 + 0.5 * r1);
+	vec3 warm = mix(vec3(1.0, 0.25, 0.04), vec3(1.0, 0.42, 0.10), min(inside, 1.0)) * inside * glow * (0.75 + 0.5 * r1) * (1.0 - 0.45 * night);
 	float fres = pow(1.0 - clamp(dot(wv, wn), 0.0, 1.0), 4.0);
 	ALBEDO = vec3(0.02);
 	ROUGHNESS = mix(0.12, 0.6, lead);

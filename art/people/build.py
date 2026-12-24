@@ -31,6 +31,17 @@ def quad(u):  # 1001 타일의 1/4칸을 0..1로 편다
     return lambda a: (a - np.array(u)) * 2
 
 
+def normals(p, f):
+    n = np.zeros_like(p)
+    if f.shape[1] == 4:
+        a = np.cross(p[f[:, 2]] - p[f[:, 0]], p[f[:, 3]] - p[f[:, 1]])
+    else:
+        a = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]])
+    for j in range(f.shape[1]):
+        np.add.at(n, f[:, j], a)
+    return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
+
+
 skin = tile == 1001
 hc = uv.mean(1)
 thin = np.zeros((len(v), 2)); thin[g("ears"), 0] = 1
@@ -73,6 +84,18 @@ for f in sorted(glob.glob(f"{B}/part_*.npz")):   # 옷과 털
     z = np.load(f, allow_pickle=True)
     parts.append([os.path.basename(f)[5:-4], z["v"], z["f"], z["uv"], z["n"] if "n" in z else None, z["c"] if "c" in z else np.zeros((len(z["v"]), 2)), z["root"] if "root" in z else z["v"]])
 
+# 앞치마에 늘 덮여 보이지 않는 셔츠와 바지는 뺀다. 남겨 두면 멀리서 모형이 간단해질 때 앞치마를 뚫고 나온다
+P_ = {p[0]: p for p in parts}; ap = P_["cloth__apron"]; cover = BVHTree.FromPolygons([Vector(a) for a in ap[1]], [tuple(dict.fromkeys(f)) for f in ap[2].tolist()])
+for nm in ("cloth__shirt", "cloth__trousers"):
+    p, f = P_[nm][1], P_[nm][2]; n = normals(p, f); mid = np.array([p[:, 0].mean(), 0, p[:, 2].mean()]); hid = np.zeros(len(p), bool)
+    for i in range(len(p)):
+        for w in (n[i], -n[i]):   # 천은 두 겹이라 안쪽 면도 바깥으로 쏜다
+            if w[2] > .15 and cover.ray_cast(Vector(p[i] - w * .004), Vector(w), .06)[0] is not None: hid[i] = True
+    a, b = f.ravel(), np.roll(f, 1, 1).ravel(); show = ~hid
+    for _ in range(5):   # 가장자리는 넉넉히 남긴다
+        s2 = show.copy(); np.logical_or.at(s2, a, show[b]); np.logical_or.at(s2, b, show[a]); show = s2
+    keep = show[f].any(1); print(nm, "hidden faces", (~keep).sum(), "of", len(f)); P_[nm][2], P_[nm][3] = f[keep], P_[nm][3][keep]
+
 # 가림: 반구로 쏜 빛줄기 가운데 막히지 않은 비율
 solid = [p for p in parts if not p[0].startswith(("hair", "cornea", "lash"))]
 off, VV, FF = 0, [], []
@@ -83,17 +106,6 @@ bvh = BVHTree.FromPolygons([Vector(a) for a in VV], [tuple(dict.fromkeys(f)) for
 rng = np.random.default_rng(0); k = 28
 i = np.arange(k) + .5; ph = np.arccos(np.sqrt(1 - i / k)); th = np.pi * (1 + 5 ** .5) * i
 H = np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1)
-
-
-def normals(p, f):
-    n = np.zeros_like(p)
-    if f.shape[1] == 4:
-        a = np.cross(p[f[:, 2]] - p[f[:, 0]], p[f[:, 3]] - p[f[:, 1]])
-    else:
-        a = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]])
-    for j in range(f.shape[1]):
-        np.add.at(n, f[:, j], a)
-    return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
 
 
 W = d["W"].astype(float).T

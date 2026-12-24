@@ -7,6 +7,13 @@ const FLOCK_CENTER := Vector3(-6, 27, -95)
 const BIRD_COUNT := 11
 
 var _birds: MultiMesh
+var _flock: MultiMeshInstance3D
+var _leaves: CPUParticles3D
+var _dust: CPUParticles3D
+var _fireflies: CPUParticles3D
+var _moths: CPUParticles3D
+var _evening: AudioStreamPlayer
+var _crickets: AudioStreamPlayer
 var _time := 0.0
 
 
@@ -15,11 +22,28 @@ func _ready() -> void:
 	_add_leaves()
 	_add_dust()
 	_add_birds()
+	_add_night_insects()
 	_add_ambience()
+	Day.changed.connect(_follow_time)
+	_follow_time()
+
+
+## 밤이 되면 새는 둥지로 가고, 반딧불이와 풀벌레가 깨어난다
+func _follow_time() -> void:
+	var night: float = Day.night
+	_flock.visible = night < 0.35
+	_leaves.color = Color.WHITE.lerp(Color(0.05, 0.065, 0.11), smoothstep(0.1, 0.8, night))
+	_dust.visible = night < 0.45
+	_fireflies.emitting = night > 0.55
+	_moths.visible = night > 0.55
+	_evening.volume_db = linear_to_db(maxf(1.0 - night, 0.001)) - 4.0
+	_crickets.volume_db = linear_to_db(maxf(smoothstep(0.2, 1.0, night), 0.001)) - 7.0
 
 
 func _process(delta: float) -> void:
 	_time += delta
+	if not _flock.visible:
+		return
 	for i in BIRD_COUNT:
 		_birds.set_instance_transform(i, _bird_transform(i, _time))
 
@@ -41,7 +65,7 @@ func _add_smoke() -> void:
 	smoke.scale_amount_min = 0.8
 	smoke.scale_amount_max = 1.2
 	smoke.scale_amount_curve = _curve([[0.0, 0.4], [0.3, 1.2], [1.0, 3.2]])
-	smoke.color_ramp = _fade([[0.0, 0.0], [0.05, 0.7], [0.4, 0.42], [1.0, 0.0]])
+	smoke.color_ramp = Speck.fade([[0.0, 0.0], [0.05, 0.7], [0.4, 0.42], [1.0, 0.0]])
 	var quad := QuadMesh.new()
 	quad.material = _shader_material("smoke")
 	smoke.mesh = quad
@@ -76,6 +100,7 @@ func _add_leaves() -> void:
 	leaf.material = paper
 	leaves.mesh = leaf
 	add_child(leaves)
+	_leaves = leaves
 
 
 func _add_dust() -> void:
@@ -94,17 +119,11 @@ func _add_dust() -> void:
 	dust.scale_amount_min = 0.5
 	dust.scale_amount_max = 1.2
 	dust.color = Color(1.0, 0.68, 0.36)
-	dust.color_ramp = _fade([[0.0, 0.0], [0.3, 0.5], [0.7, 0.5], [1.0, 0.0]])
-	var speck := QuadMesh.new()
-	speck.size = Vector2(0.007, 0.007)
-	var material := _color_material(1.0)
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	speck.material = material
-	dust.mesh = speck
+	dust.color_ramp = Speck.fade([[0.0, 0.0], [0.3, 0.5], [0.7, 0.5], [1.0, 0.0]])
+	dust.mesh = Speck.mesh(0.009)
 	dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(dust)
+	_dust = dust
 
 
 func _add_birds() -> void:
@@ -122,6 +141,7 @@ func _add_birds() -> void:
 	node.custom_aabb = AABB(FLOCK_CENTER - Vector3(60, 25, 60), Vector3(120, 50, 120))
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
+	_flock = node
 
 
 ## 무리가 함께 큰 원을 돌되, 한 마리마다 간격과 높이가 조금씩 달라진다.
@@ -156,13 +176,54 @@ func _bird_mesh() -> ArrayMesh:
 
 
 func _add_ambience() -> void:
-	var stream: AudioStreamOggVorbis = load("res://alley/sounds/evening_ambience.ogg")
+	_evening = _loop("evening_ambience")
+	_crickets = _loop("crickets")
+
+
+func _loop(sound: String) -> AudioStreamPlayer:
+	var stream: AudioStreamOggVorbis = load("res://alley/sounds/%s.ogg" % sound)
 	stream.loop = true
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
-	player.volume_db = -4.0
 	add_child(player)
 	player.play()
+	return player
+
+
+## 들판의 반딧불이와 등불에 모여든 나방
+func _add_night_insects() -> void:
+	_fireflies = CPUParticles3D.new()
+	_fireflies.position = Vector3(6.5, 0.9, -10)
+	_fireflies.amount = 34
+	_fireflies.lifetime = 6.0
+	_fireflies.randomness = 0.6
+	_fireflies.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_fireflies.emission_box_extents = Vector3(4.6, 0.7, 13)
+	_fireflies.spread = 180.0
+	_fireflies.gravity = Vector3.ZERO
+	_fireflies.initial_velocity_min = 0.08
+	_fireflies.initial_velocity_max = 0.3
+	_fireflies.color = Color(1.7, 2.4, 0.45)
+	# 몇 번 켜졌다 꺼진다
+	_fireflies.color_ramp = Speck.fade([[0.0, 0.0], [0.12, 1.0], [0.24, 0.05], [0.42, 1.0], [0.55, 0.05], [0.76, 1.0], [1.0, 0.0]])
+	_fireflies.mesh = Speck.mesh(0.022)
+	add_child(_fireflies)
+	_moths = CPUParticles3D.new()
+	_moths.position = Vector3(-1.44, 1.76, -10.32)
+	_moths.amount = 5
+	_moths.lifetime = 2.6
+	_moths.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE_SURFACE
+	_moths.emission_sphere_radius = 0.2
+	_moths.spread = 180.0
+	_moths.gravity = Vector3.ZERO
+	_moths.initial_velocity_max = 0.3
+	_moths.orbit_velocity_min = -0.5
+	_moths.orbit_velocity_max = 0.5
+	_moths.radial_accel_min = -0.9
+	_moths.radial_accel_max = -0.3
+	_moths.color = Color(0.85, 0.62, 0.38)
+	_moths.mesh = Speck.mesh(0.014)
+	add_child(_moths)
 
 
 func _shader_material(shader: String) -> ShaderMaterial:
@@ -186,13 +247,6 @@ func _curve(points: Array) -> Curve:
 	for p: Array in points:
 		curve.add_point(Vector2(p[0], p[1]))
 	return curve
-
-
-func _fade(points: Array) -> Gradient:
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array(points.map(func(p: Array) -> float: return p[0]))
-	gradient.colors = PackedColorArray(points.map(func(p: Array) -> Color: return Color(1, 1, 1, p[1])))
-	return gradient
 
 
 func _colors(list: Array) -> Gradient:

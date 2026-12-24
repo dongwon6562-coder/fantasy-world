@@ -15,7 +15,7 @@ void fragment() {
 	float lash = smoothstep(0.95, 0.45, r.y);
 	// 처마 사이로 열린 밝은 하늘이 눈동자에 맺힌다. 골목은 z축으로 뻗어 있다
 	float gap = smoothstep(0.20, 0.34, r.y) * smoothstep(0.80, 0.62, r.y) * smoothstep(0.62, 0.42, abs(r.x));
-	EMISSION = (sky_color(r) * 1.6 * lash + vec3(1.0, 0.80, 0.66) * 11.0 * gap) * f * COLOR.r;
+	EMISSION = (sky_color(r) * 1.6 * lash + mix(vec3(1.0, 0.80, 0.66) * 11.0, vec3(1.0, 0.62, 0.30) * 3.0, night) * gap) * f * COLOR.r;
 }
 
 void light() {

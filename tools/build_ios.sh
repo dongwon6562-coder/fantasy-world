@@ -21,3 +21,6 @@ xcodebuild archive \
   CURRENT_PROJECT_VERSION="${BUILD_NUMBER:-1}"
 
 test -f build/FantasyWorld.xcarchive/Products/Applications/FantasyWorld.app/FantasyWorld.pck
+
+echo "앱 크기(KB):"
+du -sk build/FantasyWorld.xcarchive/Products/Applications/FantasyWorld.app build/FantasyWorld.xcarchive/Products/Applications/FantasyWorld.app/FantasyWorld.pck

@@ -8,6 +8,7 @@ uniform sampler2D detail_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D mud_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D mud_detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D lightmap : filter_linear, repeat_disable;
+uniform sampler2D nightmap : filter_linear, repeat_disable;
 
 varying vec3 world_pos;
 
@@ -39,7 +40,7 @@ void fragment() {
 	rough = mix(rough, rough * 0.55, damp * (1.0 - m));
 	a *= 1.0 - 0.32 * damp;
 
-	vec3 light = texture(lightmap, UV2).rgb;
+	vec3 light = baked_light(lightmap, nightmap, UV2);
 	light *= clamp(1.0 + dot(bump, vec3(0.0, 0.4, 0.0) + sun_direction * 0.6), 0.35, 1.7);
 	float open = clamp(dot(light, vec3(0.5)) * 1.6, 0.0, 1.0);
 

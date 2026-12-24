@@ -28,6 +28,7 @@ static func dress(root: Node) -> void:
 		if not _materials.has(key):
 			_materials[key] = _make_material(key)
 		node.material_override = _materials[key]
+		node.lod_bias = 2.0   # 사람은 배경보다 늦게 간단해진다
 		if key in ["cornea", "eye", "lash", "mouth"] or node.name == "hair__brow":
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 

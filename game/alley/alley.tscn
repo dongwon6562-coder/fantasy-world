@@ -6,16 +6,20 @@
 [ext_resource type="PackedScene" path="res://alley/models/collision.glb" id="4"]
 [ext_resource type="Shader" path="res://alley/shaders/sky.gdshader" id="5"]
 [ext_resource type="Texture2D" path="res://alley/textures/sky.hdr" id="6"]
+[ext_resource type="Texture2D" path="res://alley/textures/sky_night.hdr" id="13"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="7"]
 
 [ext_resource type="Script" path="res://alley/life.gd" id="8"]
 [ext_resource type="PackedScene" path="res://people/baker.tscn" id="9"]
 [ext_resource type="Script" path="res://alley/bread_stand.gd" id="10"]
 [ext_resource type="Script" path="res://ui/credits.gd" id="11"]
+[ext_resource type="Script" path="res://bakery/bakery.gd" id="12"]
+[ext_resource type="Script" path="res://alley/seat.gd" id="14"]
 
 [sub_resource type="ShaderMaterial" id="sky_material"]
 shader = ExtResource("5")
 shader_parameter/panorama = ExtResource("6")
+shader_parameter/stars = ExtResource("13")
 shader_parameter/coverage = 0.53125
 shader_parameter/energy = 1.0
 
@@ -84,6 +88,13 @@ transform = Transform3D(0.891007, 0, 0.453990, 0, 1, 0, -0.453990, 0, 0.891007, 
 [node name="BreadStand" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.36, 0.93, -8.35)
 script = ExtResource("10")
+
+[node name="Bakery" type="Node3D" parent="."]
+script = ExtResource("12")
+
+[node name="Seat" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 0, -10.55)
+script = ExtResource("14")
 
 [node name="Player" parent="." instance=ExtResource("7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4.6)

@@ -12,6 +12,7 @@ const LOOK_SPEED := 0.0052        ## 화면 1포인트를 끌 때 도는 각도(
 const LOOK_SMOOTHING := 26.0
 const PITCH_LIMIT := deg_to_rad(80)
 const EYE_HEIGHT := 1.62
+const SEAT_HEIGHT := 1.16          ## 앉았을 때의 눈높이
 const STRIDE := 0.72              ## 한 걸음의 길이(미터)
 
 @onready var _camera: Camera3D = $Camera
@@ -28,18 +29,48 @@ var _pitch := 0.0
 var _walked := 0.0
 var _bob := 0.0
 var _follow := LOOK_SMOOTHING
+var _seated := false
+var _stood := Vector3.ZERO         # 앉기 전에 서 있던 자리
+var _height := EYE_HEIGHT
+var _floors := {}                 # 바닥마다의 발소리
 
 
 func _ready() -> void:
 	add_to_group("player")
 	_yaw = rotation.y
-	# 같은 소리가 연달아 나지 않게 섞는다
-	var stones := AudioStreamRandomizer.new()
-	stones.random_pitch = 1.08
-	stones.random_volume_offset_db = 2.0
-	for i in range(1, 7):
-		stones.add_stream(-1, load("res://alley/sounds/step_stone_%d.ogg" % i))
-	_steps.stream = stones
+	_floors["stone"] = _step_sounds("res://alley/sounds/step_stone_%d.ogg", 6)
+	_floors["wood"] = _step_sounds("res://bakery/sounds/step_wood_%d.ogg", 4)
+	walk_on("stone")
+	Memory.keep(self, "player")
+
+
+func remember() -> Dictionary:
+	var at := _stood if _seated else global_position
+	return {x = at.x, y = at.y, z = at.z, yaw = _yaw}
+
+
+func recall(kept: Dictionary) -> void:
+	var at := Vector3(kept.get("x", 0.0), kept.get("y", 0.0), kept.get("z", 0.0))
+	if at.y < -4.0 or at.y > 2.0:   # 이상한 곳에 있었다면 처음 자리에서 시작한다
+		return
+	global_position = at + Vector3(0, 0.05, 0)
+	_yaw = kept.get("yaw", _yaw)
+	rotation.y = _yaw
+
+
+## 같은 소리가 연달아 나지 않게 섞는다
+func _step_sounds(path: String, count: int) -> AudioStreamRandomizer:
+	var steps := AudioStreamRandomizer.new()
+	steps.random_pitch = 1.08
+	steps.random_volume_offset_db = 2.0
+	for i in range(1, count + 1):
+		steps.add_stream(-1, load(path % i))
+	return steps
+
+
+## 밟는 바닥이 바뀌었다: "stone" 또는 "wood"
+func walk_on(floor_kind: String) -> void:
+	_steps.stream = _floors[floor_kind]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -87,7 +118,12 @@ func eye_position() -> Vector3:
 
 ## 그곳이 화면 가운데 쪽에 보이는가
 func is_facing(point: Vector3) -> bool:
-	return -_camera.global_basis.z.dot((point - _camera.global_position).normalized()) > 0.78
+	return facing(point) > 0.78
+
+
+## 그곳이 화면 가운데에서 얼마나 가까운가. 한가운데면 1
+func facing(point: Vector3) -> float:
+	return -_camera.global_basis.z.dot((point - _camera.global_position).normalized())
 
 
 ## 그곳으로 천천히 고개를 돌린다
@@ -98,13 +134,36 @@ func face(point: Vector3) -> void:
 	_follow = 4.0
 
 
+## 그 자리에 앉아 정해진 쪽을 본다. 앉아 있는 동안에는 걷지 않고 둘러보기만 한다
+func sit(at: Vector3, way: Vector3) -> void:
+	_seated = true
+	_stood = global_position
+	velocity = Vector3.ZERO
+	create_tween().tween_property(self, "global_position", Vector3(at.x, global_position.y, at.z), 0.7).set_trans(Tween.TRANS_SINE)
+	face(_camera.global_position + way * 10.0)
+
+
+func stand() -> void:
+	_seated = false
+
+
 func is_holding() -> bool:
 	return _hand.is_holding()
 
 
+## 손에 든 빵. 없으면 null
+func held_bread() -> Bread:
+	return _hand.held()
+
+
 ## 빵을 받아 든다. 다 먹으면 eaten을 부른다
-func hold_bread(eaten: Callable) -> void:
-	_hand.hold(eaten)
+func hold_bread(bread: Bread, eaten := Callable()) -> void:
+	_hand.hold(bread, eaten)
+
+
+## 들고 있던 빵을 내려놓는다
+func release_bread() -> Bread:
+	return _hand.release()
 
 
 func _set_stick(value: Vector2) -> void:
@@ -118,6 +177,8 @@ func _look(relative: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _seated:
+		return
 	var input := _stick_value + _keyboard()
 	var strength := clampf(input.length(), 0.0, 1.0)
 	# 살짝 밀면 걷고, 끝까지 밀면 빠르게 걷는다
@@ -143,7 +204,8 @@ func _process(delta: float) -> void:
 		_steps.play()
 	_bob = lerpf(_bob, clampf(speed / RUN_SPEED, 0.0, 1.0), 1.0 - exp(-6.0 * delta))
 	var phase := _walked / STRIDE * PI
-	_camera.position = Vector3(cos(phase) * 0.012 * _bob, EYE_HEIGHT - absf(sin(phase)) * 0.032 * _bob, 0)
+	_height = lerpf(_height, SEAT_HEIGHT if _seated else EYE_HEIGHT, 1.0 - exp(-4.0 * delta))
+	_camera.position = Vector3(cos(phase) * 0.012 * _bob, _height - absf(sin(phase)) * 0.032 * _bob, 0)
 
 
 func _keyboard() -> Vector2:
