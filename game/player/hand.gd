@@ -24,7 +24,9 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 9
 	_button = UiStyle.button("한 입 먹기")
-	UiStyle.place_action(_button, 1)
+	UiStyle.place_action(_button, 0)
+	_button.offset_top = -152   # 대화 선택지의 위쪽
+	_button.offset_bottom = -106
 	_button.visible = false
 	_button.pressed.connect(_eat)
 	layer.add_child(_button)
