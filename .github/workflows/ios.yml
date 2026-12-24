@@ -2,6 +2,7 @@ name: iOS
 
 # PR과 작업 브랜치(claude/)에서는 iOS 앱으로 빌드되는지만 확인한다.
 # main에 합쳐지거나 main에서 직접 실행하면 TestFlight에도 올린다.
+# main이 생기기 전까지는 기반 브랜치(claude/project-thread-tnsnty)에서도 올린다.
 on:
   pull_request:
     paths: ["game/**", "tools/**", ".github/workflows/ios.yml"]
@@ -42,7 +43,7 @@ jobs:
           BUILD_NUMBER: ${{ github.run_number }}
 
       - name: TestFlight에 올리기
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/project-thread-tnsnty')
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
