@@ -30,9 +30,9 @@ void fragment() {
 	float body = shape - abs(x + sway) * mix(2.0, 1.25, wild) + (n - 0.5) * mix(0.25, 1.35, wild) * smoothstep(0.02, 0.5, y);
 	float core = smoothstep(0.05, 0.75, body);
 	float glow = smoothstep(-0.05, 0.35, body);
-	vec3 c = mix(vec3(1.0, 0.16, 0.02), vec3(1.0, 0.45, 0.09), core);
-	c = mix(c, vec3(1.0, 0.80, 0.40), core * core);
+	vec3 c = mix(vec3(1.0, 0.09, 0.008), vec3(1.0, 0.26, 0.025), core);
+	c = mix(c, mix(vec3(1.0, 0.72, 0.30), vec3(1.0, 0.50, 0.10), wild), core * core);
 	// 바닥 쪽은 푸르스름하게 비친다
-	float fade = smoothstep(0.0, 0.06, y) * smoothstep(1.0, 0.8, y) * smoothstep(1.0, 0.8, abs(x));
+	float fade = smoothstep(0.0, mix(0.06, 0.35, wild), y) * smoothstep(1.0, 0.8, y) * smoothstep(1.0, 0.8, abs(x));
 	ALBEDO = c * glow * (0.35 + 0.9 * core) * fade * strength;
 }

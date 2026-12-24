@@ -1,4 +1,4 @@
-"""구운 빛을 합치고 잡티를 지운다. 변하지 않는 빛은 lightmap.hdr, 일렁이는 화덕 빛은 firemap.hdr로 저장한다.
+"""구운 빛을 합치고 잡티를 지운다. 노을 때의 빛은 lightmap.hdr, 밤은 nightmap.hdr, 일렁이는 화덕 빛은 firemap.hdr로 저장한다.
 
 /root/bv/bin/python light.py <크기>
 """
@@ -38,7 +38,12 @@ def main(size):
     k = size / 2048
     still = denoise(calm(L["sky"]), 1.8 * k) * 3.3 + denoise(L["sun"] * SUN.astype(np.float32), .9 * k) + denoise(np.minimum(L["lamp"], 8), 1.4 * k) * 2.6
     save("lightmap", np.minimum(still, 10), size)
+    dark = denoise(calm(L["sky"]), 1.8 * k).mean(-1, keepdims=True) * np.array([.26, .35, .56], np.float32) + denoise(np.minimum(L["lamp"], 8), 1.4 * k) * 3.5
+    save("nightmap", np.minimum(dark, 10), size)
     fire = denoise(calm(np.minimum(L["fire"], 14)), 1.9 * k) * 1.9
+    # 불빛은 입구만 뜨겁고 방 안에는 너무 약하게 닿는다. 어두운 쪽을 끌어올려 방 전체가 불의 온기를 받게 한다
+    level = fire.max(-1, keepdims=True)
+    fire = fire * (.62 + 2.6 / (1 + level * 6))
     save("firemap", np.minimum(fire, 12), size)
 
 

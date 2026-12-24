@@ -144,8 +144,8 @@ def oven(b):
     lo, lw, lh = .10, .52, .60         # 아래 장작 칸: 바닥에서의 높이, 반폭, 높이
     def keep(u, v):
         y, z = u - OVEN_W / 2, v - .02
-        a = (z > MOUTH_Z - F) & (arch(y, z - (MOUTH_Z - F), half, spring, MOUTH_H) < 1)
-        c = (z > lo) & (arch(y, z - lo, lw, .26, lh - lo) < 1)
+        a = (z > MOUTH_Z - F) & (arch(y, z - (MOUTH_Z - F), half + .035, spring, MOUTH_H + .035) < 1)
+        c = (z > lo) & (arch(y, z - lo, lw + .035, .26, lh - lo + .035) < 1)
         return ~(a | c)
     bend = lambda u, v: .012 * fbm(u * 1.1, v * 1.1, 8)
     b.panel(BRICK, [OVEN_X, ya, F - .02], [0, 1, 0], Z, OVEN_W, top - F + .02, keep=keep, bulge=bend, **br)
@@ -180,12 +180,16 @@ def oven(b):
         P = P + (noise(P[..., 0] * 9, P[..., 1] * 9 + P[..., 2] * 7, seed) * .018)[..., None] * [0, 1, 1] * (s > .02)[:, None, None]
         l = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P[6], axis=0), axis=1))])
         uv = np.stack(np.broadcast_arrays(l[None] / 1.75, s[:, None] / 1.75), -1)
-        b.grid(mat, P, uv, None, color, flip=True, group="oven")
-    tunnel(BRICK, half, MOUTH_H, spring, MOUTH_Z, 1.02, .34, 5, (.75, .68, .62, 1))
-    tunnel(BRICK, lw, lh - lo, .26, F + lo, .7, 0.0, 6, (.7, .7, .7, 1))
+        # 안쪽 끝은 그을음으로 검다. 벽돌 그림이 한 점으로 모이는 자리도 함께 가려진다
+        soot = 1 - .93 * np.clip((s / depth - .55) / .33, 0, 1) ** .8
+        shades = np.ones((*P.shape[:2], 4)) * color
+        shades[..., :3] *= soot[:, None, None] * (1 - .35 * np.clip(prof[None, :, 1:] / h, 0, 1))
+        b.grid(mat, P, uv, None, shades, group="oven")
+    tunnel(BRICK, half + .035, MOUTH_H + .035, spring, MOUTH_Z, 1.02, .34, 5, (.75, .68, .62, 1))
+    tunnel(BRICK, lw + .035, lh - lo + .035, .26, F + lo, .7, 0.0, 6, (.7, .7, .7, 1))
     b.panel(CLAY, [OVEN_X - 1.05, OVEN_Y - .62, MOUTH_Z], [1, 0, 0], [0, 1, 0], 1.09, 1.24, .9, .06, color=(.55, .5, .46, 1), bulge=lambda u, v: .006 * fbm(u * 5, v * 5, 4), group="oven")
     b.panel(CLAY, [OVEN_X - .75, OVEN_Y - .56, F + lo], [1, 0, 0], [0, 1, 0], .77, 1.12, .9, .1, color=(.5, .46, .42, 1), group="oven")
-    b.rock(ROCK, [OVEN_X + .09, OVEN_Y, MOUTH_Z - .045], [.36, 1.34, .105], np.eye(3), 9, .03, 1.4, 90, shade(.95), "room")
+    b.rock(ROCK, [OVEN_X + .09, OVEN_Y, MOUTH_Z - .037], [.36, 1.34, .105], np.eye(3), 9, .03, 1.4, 90, shade(.95), "room")
     # 윗선반 들보와 벽으로 기울어 올라가는 굴뚝 후드
     b.beam(TIMBER, [OVEN_X + .03, ya - .09, top + .06], [OVEN_X + .03, yb + .09, top + .06], .24, .15, Z, seed=91, tile=.8, wob=.008, chamfer=.02, color=shade(.8), group="room")
     b.panel(PLASTER, [X1, ya - .02, top + .02], [1, 0, 0], [0, 1, 0], D, OVEN_W + .04, 1.9, .3, group="room")

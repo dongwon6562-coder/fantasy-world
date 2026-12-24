@@ -36,7 +36,7 @@ void fragment() {
 	ALBEDO = c * mix(0.55, 1.0, o);
 	ROUGHNESS = 0.45;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz;
-	EMISSION = c * o * (sky_color(normalize(wn + vec3(0.0, 0.4, 0.0))) * 0.85 + vec3(0.10, 0.065, 0.045));
+	EMISSION = c * o * (sky_color(normalize(wn + vec3(0.0, 0.4, 0.0))) * 0.85 + dusk(vec3(0.10, 0.065, 0.045)));
 }
 
 void light() {

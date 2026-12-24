@@ -12,6 +12,7 @@ config/icon="res://icon.png"
 [autoload]
 
 Quality="*res://system/quality.gd"
+Day="*res://system/day.gd"
 FpsOverlay="*res://debug/fps_overlay.gd"
 
 [display]
@@ -49,4 +50,12 @@ hearth={
 indoors={
 "type": "float",
 "value": 0.0
+}
+night={
+"type": "float",
+"value": 0.0
+}
+orb={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
 }

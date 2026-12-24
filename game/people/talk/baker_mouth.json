@@ -94,5 +94,13 @@
 	"confess_0": {
 		"shape": "iiiiieeeeooooaaaaaaaeeeeoooooooooooooooooooooaaaeeeeooooeeeeeeeeoooaaaaooooooooooooooooooooooooaaaiiiiieeeiiiiiieeeeiiiiiiiiiiiiiiieeeooooooooo",
 		"open": "02999982128798765322225432211100000000000000309996994277337611118770975544332211000000000000138987323523894122789971575302781144338744433210000"
+	},
+	"late_0": {
+		"shape": "iiiiiiiiiaaaaaaaaiiiiaaaaaaaaoooooooooeeeeooooooooeeeeeeeeeeeeeeeeeeeiiiiaaaaiiiiaaaaaaaiiiiiiiiiaaaaaaaiiiiaaaaaaaaaaaaaaaaaaaaooooooooeeeeeiiiieeeeeaaaaaaaaaaaaaaaeeeeeooooooooooooooooooooooo",
+		"open": "0465344589753279724998655653797326053326887447777632100000000000016937983797878526410099711831123655410256654211100000000000003408887899052359974983326753100000000015875209875103509997643210000"
+	},
+	"goodnight_0": {
+		"shape": "aaaaaiiiiiiooooiiiieeeeooooiiiiiiiiiiiiiiiiiiiieeeeeeeaaaaooooiiiiaaaaeeeeiiiiooooooooooooaaaaaaaiiiieeeeaaaaiiiiioooooooooo",
+		"open": "0009073028997322690454797543221110000000000003861005994999755678888779958856665532110011679973985665600454445427775433110000"
 	}
 }

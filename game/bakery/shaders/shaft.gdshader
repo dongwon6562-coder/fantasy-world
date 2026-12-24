@@ -11,10 +11,10 @@ void vertex() {
 
 void fragment() {
 	float n = value_noise(world_pos.xy * 2.2 + vec2(TIME * 0.05, world_pos.z * 2.0)) * 0.6 + value_noise(world_pos.zy * 5.0 - TIME * 0.07) * 0.4;
-	float ends = smoothstep(0.0, 0.10, UV.x) * pow(1.0 - UV.x, 1.4);
+	float ends = smoothstep(0.0, 0.10, UV.x) * pow(clamp(1.0 - UV.x, 0.0001, 1.0), 1.4);
 	float rim = smoothstep(0.0, 0.16, UV.y) * smoothstep(1.0, 0.84, UV.y);
 	// 판을 옆에서 스치듯 볼 때 줄이 보이지 않게
-	float facing = smoothstep(0.02, 0.35, abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), VIEW)));
+	float facing = smoothstep(0.02, 0.35, abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX)) + vec3(0.0, 0.0, 0.0000001)), VIEW)));
 	float near = smoothstep(0.15, 0.9, -VERTEX.z);
-	ALBEDO = vec3(1.0, 0.47, 0.17) * ends * rim * facing * near * (0.35 + n) * 0.028;
+	ALBEDO = mix(vec3(1.0, 0.47, 0.17), vec3(0.05, 0.07, 0.11), night) * ends * rim * facing * near * (0.35 + n) * 0.028;
 }

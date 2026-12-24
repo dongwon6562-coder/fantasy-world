@@ -12,6 +12,7 @@ const LOOK_SPEED := 0.0052        ## 화면 1포인트를 끌 때 도는 각도(
 const LOOK_SMOOTHING := 26.0
 const PITCH_LIMIT := deg_to_rad(80)
 const EYE_HEIGHT := 1.62
+const SEAT_HEIGHT := 1.16          ## 앉았을 때의 눈높이
 const STRIDE := 0.72              ## 한 걸음의 길이(미터)
 
 @onready var _camera: Camera3D = $Camera
@@ -28,6 +29,8 @@ var _pitch := 0.0
 var _walked := 0.0
 var _bob := 0.0
 var _follow := LOOK_SMOOTHING
+var _seated := false
+var _height := EYE_HEIGHT
 var _floors := {}                 # 바닥마다의 발소리
 
 
@@ -115,6 +118,18 @@ func face(point: Vector3) -> void:
 	_follow = 4.0
 
 
+## 그 자리에 앉아 정해진 쪽을 본다. 앉아 있는 동안에는 걷지 않고 둘러보기만 한다
+func sit(at: Vector3, way: Vector3) -> void:
+	_seated = true
+	velocity = Vector3.ZERO
+	create_tween().tween_property(self, "global_position", Vector3(at.x, global_position.y, at.z), 0.7).set_trans(Tween.TRANS_SINE)
+	face(_camera.global_position + way * 10.0)
+
+
+func stand() -> void:
+	_seated = false
+
+
 func is_holding() -> bool:
 	return _hand.is_holding()
 
@@ -145,6 +160,8 @@ func _look(relative: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _seated:
+		return
 	var input := _stick_value + _keyboard()
 	var strength := clampf(input.length(), 0.0, 1.0)
 	# 살짝 밀면 걷고, 끝까지 밀면 빠르게 걷는다
@@ -170,7 +187,8 @@ func _process(delta: float) -> void:
 		_steps.play()
 	_bob = lerpf(_bob, clampf(speed / RUN_SPEED, 0.0, 1.0), 1.0 - exp(-6.0 * delta))
 	var phase := _walked / STRIDE * PI
-	_camera.position = Vector3(cos(phase) * 0.012 * _bob, EYE_HEIGHT - absf(sin(phase)) * 0.032 * _bob, 0)
+	_height = lerpf(_height, SEAT_HEIGHT if _seated else EYE_HEIGHT, 1.0 - exp(-4.0 * delta))
+	_camera.position = Vector3(cos(phase) * 0.012 * _bob, _height - absf(sin(phase)) * 0.032 * _bob, 0)
 
 
 func _keyboard() -> Vector2:

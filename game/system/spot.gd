@@ -12,6 +12,7 @@ static var _best: Spot
 static var _frame := -1
 
 var reach := 1.7
+var always := Callable()         ## 참이면 어디를 보든 이 단추를 보여 준다
 var label := Callable()          ## 지금 단추에 쓸 글. 빈 글이면 단추를 감춘다
 
 
@@ -54,6 +55,10 @@ func _process(_delta: float) -> void:
 	if player != null:
 		var eye: Vector3 = player.eye_position()
 		for spot in _all:
+			if spot.always.is_valid() and spot.always.call():
+				_best = spot
+				text = spot.label.call()
+				break
 			if eye.distance_to(spot.global_position) > spot.reach:
 				continue
 			var facing: float = player.facing(spot.global_position)

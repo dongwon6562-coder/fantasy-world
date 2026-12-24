@@ -36,7 +36,7 @@ void fragment() {
 	// 가려진 곳도 살을 지나온 붉은빛은 남는다
 	vec3 o = pow(vec3(occ), vec3(0.75, 1.15, 1.25)) * mix(1.0, orm.r, 0.7);
 	vec3 up = sky_color(normalize(wn + vec3(0.0, 0.35, 0.0)));
-	vec3 bounce = vec3(0.34, 0.20, 0.13) * clamp(0.5 - wn.y * 0.6, 0.0, 1.0);
+	vec3 bounce = dusk(vec3(0.34, 0.20, 0.13)) * clamp(0.5 - wn.y * 0.6, 0.0, 1.0);
 	EMISSION = c * (up * vec3(0.52, 0.54, 0.50) + bounce) * o * ambient + sky_reflection(wv, wd, orm.g, occ * occ) * 0.7;
 }
 

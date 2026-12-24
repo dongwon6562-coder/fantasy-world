@@ -42,7 +42,7 @@ static func place_action(made: Button, row: int) -> void:
 	made.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 	made.offset_left = -MARGIN - 160
 	made.offset_right = -MARGIN - 36
-	made.offset_top = 26 + row * 54
+	made.offset_top = 8 + row * 54
 	made.offset_bottom = made.offset_top + 46
 
 

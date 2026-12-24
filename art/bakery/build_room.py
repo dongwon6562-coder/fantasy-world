@@ -21,6 +21,13 @@ PROPS = {"wooden_bowl_02": 2400, "brass_pan_01": 2200, "brass_pot_01": 2600, "wo
          "wine_barrel_01": 5000, "wooden_crate_01": 4500, "wooden_bucket_01": 3500, "wooden_lantern_01": 5000, "wicker_basket_01": 7000, "wooden_stool_01": 3000}
 
 
+def bottomless(v, t, uv):
+    """바닥의 꼭짓점을 둘러싼 면은 그림 자리를 통째로 덮어 구운 빛을 가린다. 선반에 닿아 보이지 않으니 뺀다."""
+    a, c, e = uv[t[:, 0]], uv[t[:, 1]], uv[t[:, 2]]
+    span = np.max([np.linalg.norm(a - c, axis=1), np.linalg.norm(c - e, axis=1), np.linalg.norm(e - a, axis=1)], 0)
+    return t[~((span > .25) & (v[t].mean(1)[:, 2] < v[:, 2].max() * .3))]
+
+
 def models():
     save = {}
     for model, target in PROPS.items():
@@ -43,9 +50,12 @@ def models():
     ob = next(o for o in bpy.data.objects if o.name.startswith("loaf_0"))
     v, t, uv, _ = alley.decimated(ob, 1300)
     v = v - [0, 0, v[:, 2].min()]
-    save.update(crust_v=v, crust_t=t, crust_uv=uv, crust_g=np.zeros(len(t), bool))
+    save.update(crust_v=v, crust_t=bottomless(v, t, uv), crust_uv=uv)
     d = np.load(f"{OUT}/loaves.npz")
-    save.update(crust_long_v=d["v"], crust_long_t=d["t"], crust_long_uv=d["uv"], crust_long_g=np.zeros(len(d["t"]), bool))
+    save.update(crust_long_v=d["v"], crust_long_t=bottomless(d["v"], d["t"], d["uv"]), crust_long_uv=d["uv"])
+    for name in ("crust", "crust_long"):
+        save[name + "_g"] = np.zeros(len(save[name + "_t"]), bool)
+        print(name, len(save[name + "_t"]))
     np.savez_compressed(f"{OUT}/models.npz", **save)
 
 

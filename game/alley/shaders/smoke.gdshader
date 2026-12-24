@@ -21,6 +21,6 @@ void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float n = value_noise(UV * 3.0 + seed) * 0.6 + value_noise(UV * 7.0 - seed) * 0.4;
 	float body = smoothstep(1.0, 0.1, length(p) + (n - 0.5) * 0.7);
-	ALBEDO = mix(smoke_color, lit_color, clamp(n * 0.7 + p.x * 0.25, 0.0, 1.0));
+	ALBEDO = dusk(mix(smoke_color, lit_color, clamp(n * 0.7 + p.x * 0.25, 0.0, 1.0)));
 	ALPHA = body * COLOR.a;
 }

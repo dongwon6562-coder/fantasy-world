@@ -20,17 +20,26 @@ func _ready() -> void:
 	visible = false
 	var arm: Node3D = load("res://people/models/arm.glb").instantiate()
 	PersonLook.dress(arm)
+	for mesh: MeshInstance3D in arm.find_children("*", "MeshInstance3D", true, false):
+		mesh.layers = 4   # light_spell.gd의 ARM_LAYER
 	add_child(arm)
 	var layer := CanvasLayer.new()
 	layer.layer = 9
 	_button = UiStyle.button("한 입 먹기")
-	UiStyle.place_action(_button, 0)
-	_button.offset_top = -152   # 대화 선택지의 위쪽
-	_button.offset_bottom = -106
+	make_room(false)
+	add_to_group("beside_choices")
 	_button.visible = false
 	_button.pressed.connect(_eat)
 	layer.add_child(_button)
 	add_child(layer)
+
+
+## 대화 선택지가 떠 있는 동안 단추를 그 왼쪽으로 비킨다
+func make_room(choosing: bool) -> void:
+	UiStyle.place_action(_button, 0 if choosing else -1)
+	if choosing:
+		_button.offset_left -= 230
+		_button.offset_right -= 230
 
 
 func is_holding() -> bool:
@@ -61,11 +70,19 @@ func release() -> Bread:
 	_bread = null
 	remove_child(bread)
 	_button.visible = false
-	_lower()
+	lower()
 	return bread
 
 
-func _lower() -> void:
+## 빈손을 들어 올린다. 마법을 틔울 때 쓴다
+func reach(time: float) -> void:
+	visible = true
+	_place = AWAY
+	_turn = HELD_TURN
+	await _move(HELD + Vector3(0, -0.02, 0), HELD_TURN + Vector3(6, 0, 0), time)
+
+
+func lower() -> void:
 	await _move(AWAY, HELD_TURN, 0.5)
 	if _bread == null:
 		visible = false

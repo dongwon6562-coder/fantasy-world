@@ -45,7 +45,7 @@ void fragment() {
 	LIGHT_VERTEX += n * 0.008;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	vec3 oo = pow(vec3(o), vec3(1.05, 1.2, 1.3));   // 접힌 곳은 천의 색으로 물든다
-	vec3 bounce = vec3(0.34, 0.20, 0.13) * clamp(0.5 - wn.y * 0.6, 0.0, 1.0);
+	vec3 bounce = dusk(vec3(0.34, 0.20, 0.13)) * clamp(0.5 - wn.y * 0.6, 0.0, 1.0);
 	EMISSION = c * (sky_color(normalize(wn + vec3(0.0, 0.35, 0.0))) * vec3(0.52, 0.54, 0.50) + bounce) * oo;
 }
 

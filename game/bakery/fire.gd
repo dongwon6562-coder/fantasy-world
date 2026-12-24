@@ -43,7 +43,7 @@ func _flame(at: Vector3, width: float, tall: float, values: Dictionary) -> void:
 
 
 func _add_flames() -> void:
-	var fire := {speed = 1.35, wild = 1.0, strength = 1.05}
+	var fire := {speed = 1.35, wild = 1.0, strength = 0.80}
 	for spot in [[0.0, 0.0, 0.34, 0.46], [0.10, 0.13, 0.26, 0.34], [0.08, -0.14, 0.28, 0.38], [-0.12, 0.10, 0.30, 0.42], [-0.10, -0.12, 0.26, 0.40], [0.17, 0.0, 0.22, 0.26]]:
 		_flame(HEARTH + Vector3(spot[0], 0, spot[1]), spot[2], spot[3], fire)
 
@@ -67,8 +67,8 @@ func _add_sparks() -> void:
 	sparks.initial_velocity_min = 0.15
 	sparks.initial_velocity_max = 0.45
 	sparks.color = Color(3.2, 1.0, 0.22)
-	sparks.color_ramp = _fade([[0.0, 1.0], [0.6, 0.8], [1.0, 0.0]])
-	sparks.mesh = _speck(0.0055)
+	sparks.color_ramp = Speck.fade([[0.0, 1.0], [0.6, 0.8], [1.0, 0.0]])
+	sparks.mesh = Speck.mesh(0.0055)
 	add_child(sparks)
 
 
@@ -88,8 +88,8 @@ func _add_flour() -> void:
 	dust.scale_amount_min = 0.5
 	dust.scale_amount_max = 1.2
 	dust.color = Color(1.0, 0.66, 0.36)
-	dust.color_ramp = _fade([[0.0, 0.0], [0.3, 0.5], [0.7, 0.5], [1.0, 0.0]])
-	dust.mesh = _speck(0.005)
+	dust.color_ramp = Speck.fade([[0.0, 0.0], [0.3, 0.5], [0.7, 0.5], [1.0, 0.0]])
+	dust.mesh = Speck.mesh(0.005)
 	add_child(dust)
 
 
@@ -119,26 +119,7 @@ func _plate(tool: SurfaceTool, a: Vector3, b: Vector3, way: Vector3) -> void:
 		tool.add_vertex(corner[0])
 
 
-func _speck(size: float) -> QuadMesh:
-	var speck := QuadMesh.new()
-	speck.size = Vector2(size, size)
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	speck.material = material
-	return speck
-
-
 func _shader(shader: String) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = load(SHADERS + shader + ".gdshader")
 	return material
-
-
-func _fade(points: Array) -> Gradient:
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array(points.map(func(p: Array) -> float: return p[0]))
-	gradient.colors = PackedColorArray(points.map(func(p: Array) -> Color: return Color(1, 1, 1, p[1])))
-	return gradient

@@ -19,7 +19,7 @@ const MOODS := {
 	"bread_0": ["offer", 0.8], "more_0": ["offer", 0.9], "enough_0": ["laugh", 0.8], "taste_0": ["nod", 0.9], "bye_0": ["nod", 0.8],
 	"shop_0": ["point", 0.6], "shop_1": ["explain", 0.5], "baked_good_0": ["laugh", 1.0], "baked_pale_0": ["explain", 0.2], "baked_burnt_0": ["laugh", 1.0],
 	"caught_0": ["point", -0.35], "crumbs_0": ["explain", -0.25], "sorry_0": ["nod", 0.5], "deny_0": ["nod", -0.4], "wary_0": ["nod", -0.2], "refuse_0": ["explain", -0.3],
-	"confess_0": ["nod", 0.6],
+	"confess_0": ["nod", 0.6], "late_0": ["explain", 0.4], "goodnight_0": ["nod", 0.5],
 }
 
 var _body: PersonBody
@@ -84,7 +84,7 @@ func _process(delta: float) -> void:
 		_met = true
 	elif not busy and distance < HELLO_DISTANCE and not _greeted:
 		_greeted = true
-		_say(("wary" if _grudge else "again") if _met else "hello")
+		_say(("wary" if _grudge else "late" if Day.is_late() else "again") if _met else "hello")
 		_met = true
 	elif not busy and distance < CLOSE_DISTANCE and _close_wait <= 0.0:
 		_close_wait = 25.0
@@ -187,7 +187,7 @@ func _choose(index: int) -> void:
 			_grudge = true
 			_say("deny", _end_talk)
 		"bye":
-			_say("bye", _end_talk)
+			_say("goodnight" if Day.is_late() else "bye", _end_talk)
 		"bread":
 			_give_bread()
 		_:
