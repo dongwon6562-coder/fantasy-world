@@ -13,7 +13,8 @@
 4. `build_room.py models`, `build_room.py geometry`: 방을 짜서 glb로 내보낸다. 배치는 `room.py`.
 5. `build_room.py bake sky|sun|lamp|fire 2048 <샘플>`, `light.py 2048`: 빛을 굽는다. 모양을 바꾸면 다시 구워야 한다.
    노을 때의 창빛과 등불은 `lightmap.hdr`, 밤의 달빛과 등불은 `nightmap.hdr`, 화덕 빛은 `firemap.hdr`이다. 화덕 빛은 게임에서 세기를 바꿔 일렁이게 한다.
-6. `sounds.sh <받은 폴더> ../../game/bakery/sounds`: 소리를 다듬는다.
+6. `../pack_light.gd`: 구운 `.hdr`를 게임이 읽는 `.res`로 압축한다. `.hdr`를 새로 만들 때마다 돌린다(명령은 파일 첫머리).
+7. `sounds.sh <받은 폴더> ../../game/bakery/sounds`: 소리를 다듬는다.
 
 `room.py`의 묶음 이름(`door`, `oven`, `dough0~5`, `take0~2`)은 `game/bakery`의 스크립트가 찾아 쓴다.
 빵집 문의 바깥 면은 `../alley/layout.py`에서 `door` 묶음으로 만든다.

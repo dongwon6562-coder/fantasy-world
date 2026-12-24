@@ -17,4 +17,6 @@
 
 6. `night.py 2048`: 별이 뜬 하늘과, 달빛과 등불로 섞은 밤의 라이트맵을 만든다. 5번 결과를 그대로 쓴다. 하늘 원본은 `hdri/qwantani_night_puresky.npy`(4096 x 2048).
 
+7. `../pack_light.gd`: `.hdr`를 게임이 읽는 `.res`로 압축한다. `.hdr`를 새로 만들 때마다 돌린다(명령은 파일 첫머리).
+
 해의 방향은 `assemble.py`의 `SUN_AZ`, `SUN_EL`과 `game/alley/alley.tscn`의 Sun이 같아야 한다.

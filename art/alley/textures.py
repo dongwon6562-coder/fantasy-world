@@ -33,6 +33,9 @@ def save(name, a, quality=90, hq=False, fix=False):
 
 def write_import(path, mode, hq, mip, fix=False):
     if not os.path.exists(path + ".import"):
+        if path.endswith(".hdr"):   # 게임에는 pack_light.gd로 만든 .res만 들어간다
+            open(path + ".import", "w").write('[remap]\n\nimporter="skip"\n')
+            return
         b = lambda x: str(bool(x)).lower()
         open(path + ".import", "w").write(IMPORT.format(mode=mode, hq=b(hq), mip=b(mip), fix=b(fix)))
 

@@ -178,7 +178,7 @@ def geometry():
         groups = {}
         for p in parts:
             ym = p["v"][:, 1].mean()
-            chunk = int((ym - Y0) // 12) if p["group"] in ("street", "walls", "wallback", "grass", "plants", "ivy", "meadow") else 0
+            chunk = int((ym - Y0) // (5 if p["group"] in ("grass", "plants") else 12)) if p["group"] in ("street", "walls", "wallback", "grass", "plants", "ivy", "meadow") else 0
             if p["group"] == "far":
                 chunk = int((p["v"][:, 0].mean() + 150) // 75)
             groups.setdefault((p["mat"], p["group"], chunk), []).append(p)

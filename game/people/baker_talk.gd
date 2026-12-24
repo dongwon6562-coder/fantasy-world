@@ -39,6 +39,7 @@ var _grudge := false             # 거짓말을 들은 뒤, 사실대로 말할 
 var _judged: Bread               # 이미 한마디 한, 직접 구운 빵
 var _options: Array = []         # 지금 화면에 띄운 선택지
 var _close_wait := 0.0
+var _chore_wait := 6.0           # 다음에 혼자 무언가 하기까지
 
 
 func setup(body: PersonBody, ui: CanvasLayer) -> void:
@@ -104,6 +105,12 @@ func _process(delta: float) -> void:
 		_close_wait = 25.0
 		_say("close")
 	_ui.show_prompt(not _in_talk and distance < TALK_DISTANCE and _player.is_facing(_body.eye_position()))
+	if busy or _body.is_moving():
+		_chore_wait = randf_range(7.0, 16.0)
+	else:
+		_chore_wait -= delta
+		if _chore_wait <= 0.0:
+			_body.gesture(["wipe", "wipe", "loosen"].pick_random())
 	if not busy:
 		_body.cheer = 0.35 if distance < HELLO_DISTANCE else 0.0
 

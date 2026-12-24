@@ -5,8 +5,8 @@
 [ext_resource type="PackedScene" path="res://alley/models/nature.glb" id="3"]
 [ext_resource type="PackedScene" path="res://alley/models/collision.glb" id="4"]
 [ext_resource type="Shader" path="res://alley/shaders/sky.gdshader" id="5"]
-[ext_resource type="Texture2D" path="res://alley/textures/sky.hdr" id="6"]
-[ext_resource type="Texture2D" path="res://alley/textures/sky_night.hdr" id="13"]
+[ext_resource type="Texture2D" path="res://alley/textures/sky.res" id="6"]
+[ext_resource type="Texture2D" path="res://alley/textures/sky_night.res" id="13"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="7"]
 
 [ext_resource type="Script" path="res://alley/life.gd" id="8"]

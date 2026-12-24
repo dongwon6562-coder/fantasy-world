@@ -2,6 +2,7 @@
 
 python hair.py <작업 폴더> <표정> <hair.webp>
 """
+import os
 import sys
 import cv2
 import numpy as np
@@ -131,13 +132,22 @@ for nm, (V, F, U, NNN, C, _, RT) in out.items():
     np.savez(f"{B}/part_{nm}.npz", v=np.concatenate(V), f=np.concatenate(F), uv=np.concatenate(U), n=np.concatenate(NNN), c=np.concatenate(C), root=np.concatenate(RT)); print(nm, sum(map(len, F)) * 2, "tris")
 
 # 띠 그림: 칸마다 머리카락 여러 올. R 밝기, G 뿌리에서 끝까지, A 투명도
-W, H, S = 512, 512, 2; al = np.zeros((H * S, W * S), np.float32); br = np.full((H * S, W * S), .5, np.float32)
+W, H, S = 1024, 1024, 2; al = np.zeros((H * S, W * S), np.float32); br = np.full((H * S, W * S), .5, np.float32)
 for c in range(4):
     x0 = c * W / 4 * S; w = W / 4 * S
-    for _ in range(9 + c):
+    for _ in range(20 + 2 * c):
         a, b = x0 + w * rng.uniform(.10, .90), x0 + w * rng.uniform(.18, .82); m = (a + b) / 2 + rng.normal(0, w * .08)
-        t = np.linspace(0, 1, 60); xs = np.clip((1 - t) ** 2 * a + 2 * t * (1 - t) * m + t * t * b, x0 + 5, x0 + w - 5); e = rng.uniform(.72, 1.0); ys = (H * S - 1) * (1 - t * e); g = rng.uniform(.25, 1)
+        t = np.linspace(0, 1, 60); xs = np.clip((1 - t) ** 2 * a + 2 * t * (1 - t) * m + t * t * b, x0 + 9, x0 + w - 9); e = rng.uniform(.72, 1.0); ys = (H * S - 1) * (1 - t * e); g = rng.uniform(.25, 1)
         for i in range(59):
-            th = max(1, int(round(S * 7.5 * (1 - .75 * t[i] ** 2)))); q0, q1 = (int(xs[i]), int(ys[i])), (int(xs[i + 1]), int(ys[i + 1])); cv2.line(al, q0, q1, 1., th, cv2.LINE_AA); cv2.line(br, q0, q1, float(g), th, cv2.LINE_AA)
-al = cv2.resize(al, (W, H), interpolation=cv2.INTER_AREA); br = cv2.resize(cv2.GaussianBlur(br, (0, 0), 1.2), (W, H), interpolation=cv2.INTER_AREA)
+            th = max(1, int(round(S * 7.0 * (1 - .8 * t[i] ** 2)))); q0, q1 = (int(xs[i]), int(ys[i])), (int(xs[i + 1]), int(ys[i + 1])); cv2.line(al, q0, q1, 1., th, cv2.LINE_AA); cv2.line(br, q0, q1, float(g), th, cv2.LINE_AA)
+al = cv2.resize(al, (W, H), interpolation=cv2.INTER_AREA); br = cv2.resize(cv2.GaussianBlur(br, (0, 0), 1.0), (W, H), interpolation=cv2.INTER_AREA)
 Image.fromarray((np.dstack([br, br, br, al]) * 255).astype(np.uint8)).save(TEX, quality=95, exact=True)
+
+# 털 밑의 살갗에 그늘과 짧은 털을 그려, 띠 사이로 맨살이 비치지 않게 한다
+skin = np.asarray(Image.open(f"{B}/head_color.png").convert("RGB")).astype(np.float32) / 255; M = skin.shape[0]
+under = cv2.resize(cv2.GaussianBlur(np.maximum(np.maximum(beard * (1 - lip), must), scalp * low * .8).astype(np.float32), (0, 0), 6), (M, M))
+hairs = np.zeros((M, M), np.float32); ys, xs = np.where(rng.random((M, M)) < under * .035)
+for x, y in zip(xs.tolist(), ys.tolist()):
+    cv2.line(hairs, (x, y), (x + int(rng.integers(-3, 4)), y + int(rng.integers(4, 10))), float(rng.uniform(.4, 1)), 1, cv2.LINE_AA)
+shade = np.clip(under * .42 + hairs * .30, 0, .75)[..., None]
+Image.fromarray((np.clip(skin * (1 - shade * np.array([.62, .66, .66])), 0, 1) * 255).astype(np.uint8)).save(os.path.join(os.path.dirname(TEX), "head_color.webp"), quality=93)
