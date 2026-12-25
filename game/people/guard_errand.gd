@@ -27,6 +27,11 @@ func _is_bedtime() -> bool:
 	return false
 
 
+## 비가 와도 순찰은 한다
+func _is_dry(_i: int) -> bool:
+	return true
+
+
 func start_day() -> void:
 	_going = false
 	resisting = false
@@ -50,6 +55,9 @@ func get_up() -> void:
 
 
 func _next() -> void:
+	if doing == "day" and Weather.is_raining():      # 비를 맞으면서도 다음 자리로 간다
+		_visit((_index + 1) % day.size())
+		return
 	if doing == "day" and Day.night > HOME_NIGHT and Day.part != 3:
 		_index = 0
 		_go(_way(_spot(night.at)), _spot(night.look))

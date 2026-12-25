@@ -18,7 +18,10 @@ const MOODS := {
 	"hearth_0": ["point", 0.1], "taste_good_0": ["nod", 0.9], "taste_plain_0": ["nod", 0.2], "taste_bad_0": ["explain", -0.4], "load_good_0": ["nod", 0.7], "load_bad_0": ["explain", -0.1],
 	"cozy_0": ["nod", 0.6], "cozy_1": ["laugh", 0.7],
 	"shelter_0": ["point", -0.3], "fire_0": ["startle", 0.0], "fire_close_0": ["startle", -0.4], "hurt_0": ["point", -0.3],
+	"rain_0": ["explain", 0.2], "friend_0": ["greet", 0.9], "gift_0": ["laugh", 0.9], "story_0": ["explain", 0.35], "story_1": ["explain", 0.35], "fish_0": ["laugh", 0.8], "fish_none_0": ["explain", 0.4], "eve_wood_0": ["nod", 0.6],
 }
+
+const TROUT := 3.0               ## 송어 한 마리의 값
 
 var owed := 0                    ## 밀린 밤의 수. 음수면 미리 치른 밤이다
 var quest := ""                  ## 늑대를 쫓아 달라는 부탁: "" 아직, "accepted", "refused", "done" 한 번 해냈다
@@ -99,6 +102,7 @@ func _remark() -> bool:
 
 
 func _reward() -> void:
+	Bonds.add("innkeeper", "work")
 	match quest:
 		"accepted":
 			quest = "done"
@@ -162,6 +166,10 @@ func _topics() -> Array:
 		options.append(["cozy", "방을 좀 꾸며 봤어요."])
 	if _errand == "":
 		options.append(["work", "시키실 일 없어요?"])
+	if Bag.count("trout") > 0:
+		options.push_front(["fish", "송어 사실래요? (한 마리에 동전 세 닢)"])
+	elif not _told.has("fish"):
+		options.append(["fish_none", "손님상에 뭐가 필요하세요?"])
 	options.append(["life", "여관은 오래 하셨어요?"])
 	return options.slice(0, MOST - 1) + [BYE]
 
@@ -192,6 +200,12 @@ func _answer(topic: String) -> void:
 		"cozy":
 			_told["cozy"] = true
 			_say("cozy", _offer_topics)
+		"fish":
+			_told["fish"] = true
+			_sell("trout", TROUT, "fish")
+		"fish_none":
+			_told["fish"] = true
+			_say("fish_none", _offer_topics)
 		"pay":
 			var was_locked := owed >= LIMIT
 			var nights := _nights()

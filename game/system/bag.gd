@@ -1,5 +1,5 @@
 extends Node
-## 가방에 든 재료. 시장에서 사서 여관 화덕에서 끓인다.
+## 가방에 든 재료. 시장에서 사거나 숲에서 얻어 여관 화덕에서 끓인다.
 
 signal changed
 
@@ -7,6 +7,7 @@ signal changed
 const ITEMS := {
 	"onion": ["양파", 2], "carrot": ["당근", 2], "turnip": ["순무", 2], "apple": ["사과", 2],
 	"thyme": ["향초", 1], "root": ["쓴 뿌리", 1],
+	"bolete": ["갈색 버섯", 1], "chanterelle": ["노란 버섯", 1], "flyagaric": ["붉은 버섯", 1], "berry": ["산딸기", 2], "trout": ["송어", 1],
 }
 const ROOM := 9                  ## 한 가지를 이만큼까지 넣는다
 

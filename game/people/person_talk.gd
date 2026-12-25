@@ -15,6 +15,9 @@ const HARM := "res://people/talk/harm/%s/"
 ## 다치고, 보고, 떠나보낸 일에 관한 말에 어울리는 몸짓
 const HARM_MOODS := {"pain": ["startle", -0.6], "beg": ["", -0.5], "saved": ["nod", 0.5], "witness": ["startle", -0.5], "murder": ["startle", -0.7], "fear": ["startle", -0.5], "victim": ["startle", -0.35], "sorry": ["nod", 0.0], "unforgiven": ["nod", -0.4], "wounded": ["nod", 0.0], "hero": ["greet", 0.8], "mourn": ["nod", -0.35]}
 const RUEFUL := [["harm_sorry", "미안해요. 제가 잘못했어요."], ["harm_leave", "가 볼게요."]]
+const GIFT := ["gift_which", "이거 드릴게요."]
+const STORY := ["story", "속이야기 좀 들려주세요."]
+const CROWD := 6                 ## 화면에 한꺼번에 뜨는 선택지의 수
 const SCARED := 75.0             ## 무서운 일을 본 뒤 숨어 있는 시간
 
 static var _floor: PersonTalk    # 플레이어에게 말하고 있는 사람
@@ -48,6 +51,8 @@ var _wolf: Wolf
 var _who := ""
 var _shouting := false           # 자막 없이 소리치는 중
 var _ached := -1                 # 상처 이야기를 한 날
+var _spoke_of := {}              # 날씨 이야기: 종류 -> 한 날
+var _warmed := -1                # 친구로 반긴 날
 ## 다치고 죽는 일
 var harm: PersonHarm
 
@@ -152,7 +157,7 @@ func _process(delta: float) -> void:
 			_met = true
 		elif near < HELLO_DISTANCE and not _greeted:
 			_greeted = true
-			_say(_greeting() if _met else "hello")
+			_say(_hail() if _met else "hello")
 			_met = true
 		elif near < CLOSE_DISTANCE and _close_wait <= 0.0:
 			_close_wait = 25.0
@@ -320,6 +325,25 @@ func _greeting() -> String:
 	return "again"
 
 
+## 늘 하는 인사 대신 날씨나 정든 마음을 먼저 꺼내기도 한다. 같은 말은 하루에 한 번
+func _hail() -> String:
+	var usual := _greeting()
+	var errand: Node = owner.get_node("Errand")
+	if errand is ResidentErrand and errand.is_at_inn() and _lines.has("evening") and _spoke_of.get("evening", -1) != Day.count:
+		_spoke_of["evening"] = Day.count
+		return "evening"
+	if usual not in ["again", "inside", "morning"]:
+		return usual
+	var sky := "rain" if Weather.is_raining() else "mist" if Weather.mist > 0.6 else ""
+	if _lines.has(sky) and _spoke_of.get(sky, -1) != Day.count and usual != "morning":
+		_spoke_of[sky] = Day.count
+		return sky
+	if Bonds.is_friend(_who) and _warmed != Day.count:
+		_warmed = Day.count
+		return "friend"
+	return usual
+
+
 ## 오늘 처음 하는 아침 인사인가
 func _is_first_morning() -> bool:
 	if Day.part != 4 or _morning == Day.count:
@@ -452,6 +476,7 @@ func _start_talk() -> void:
 	_in_talk = true
 	_greeted = true
 	_player.face(eyes())
+	Bonds.add(_who, "talk")
 	if Village.is_shunned_by(_who):   # 말을 걸어도 받아 주지 않는다
 		_met = true
 		_say("harm_fear", _offer.bind(RUEFUL))
@@ -475,7 +500,50 @@ func _offer_topics() -> void:
 	var topics := _topics()
 	if owner.get_node("Errand").get("doing") == "late":
 		topics = [["harm_go", "늑대가 와요! 얼른 들어가세요!"], topics[-1]]
+	else:
+		topics = _with_heart(topics)
 	_offer(topics)
+
+
+## 선물과 속이야기는 누구에게나 할 수 있다. 자리가 모자라면 늘 묻는 말을 뺀다
+func _with_heart(topics: Array) -> Array:
+	var more := []
+	if Bonds.is_friend(_who) and not Bonds.has_done(_who, "story"):
+		more.append(STORY)
+	if not Bag.is_empty() and not Bonds.has_done(_who, "gift"):
+		more.append(GIFT)
+	return topics.slice(0, mini(topics.size() - 1, CROWD - 1 - more.size())) + more + [topics[-1]]
+
+
+func _offer_gifts() -> void:
+	var options := []
+	for item: String in Bag.ITEMS:
+		if Bag.count(item) > 0 and options.size() < CROWD - 1:
+			options.append(["give_" + item, Bag.name_of(item)])
+	_offer(options + [["keep", "아니에요."]])
+
+
+## 숲에서 얻은 것을 산다. prices는 하나의 값. 없으면 none을 말한다
+func _offer_sale(prices: Dictionary, none: String) -> void:
+	var options := []
+	for item: String in prices:
+		var worth := floori(Bag.count(item) * prices[item])
+		if worth > 0:
+			options.append(["sell_" + item, "%s %d (동전 %s 닢)" % [Bag.name_of(item), Bag.count(item), Purse.words(worth)]])
+	if options.is_empty():
+		_say(none, _offer_topics)
+	else:
+		_offer(options + [["keep", "아니에요."]])
+
+
+## 가진 것을 모두 넘기고 값을 받는다
+func _sell(item: String, price: float, words: String) -> void:
+	var worth := floori(Bag.count(item) * price)
+	for i in ceili(worth / price):
+		Bag.take(item)
+	Purse.gain(worth)
+	Bonds.add(_who, "trade")
+	_say(words, _offer_topics)
 
 
 func _offer(options: Array) -> void:
@@ -504,6 +572,20 @@ func _choose(index: int) -> void:
 			else:
 				harm.grudge = false
 				_say("harm_sorry", _end_talk)
+		"gift_which":
+			_offer_gifts()
+		"keep":
+			_offer_topics()
+		"story":
+			Bonds.add(_who, "story")
+			_say("story", _offer_topics)
+		_ when topic.begins_with("give_"):
+			var item := topic.trim_prefix("give_")
+			if Bag.take(item):
+				Bonds.give(_who, item)
+				_say("gift", _offer_topics)
+			else:
+				_offer_topics()
 		_:
 			_answer(topic)
 

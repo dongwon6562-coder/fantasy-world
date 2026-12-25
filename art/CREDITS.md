@@ -19,6 +19,8 @@
 - 부엌과 시장: food_ginger_01(쓴 뿌리), 위의 food_apple_01, yellow_onion, wicker_basket_01, wooden_crate_01, wooden_bucket_01, wooden_bowl_02, wooden_spoon, wooden_cutting_board
 - 내 방의 물건: brass_candleholders(놋쇠 촛대), 위의 ceramic_pot(밀 이삭 항아리)
 - 하늘: kloofendal_48d_partly_cloudy_puresky (낮, 해를 지우고 보정함), kloppenheim_06_puresky (노을 색으로 보정함), qwantani_night_puresky (별과 은하수를 밤 색으로 보정함)
+- 숲: 나무 fir_tree_01, 바위와 통나무 rock_moss_set_01, rock_moss_set_02, dead_tree_trunk, tree_stump_01, 땅 forrest_ground_01, ganges_river_pebbles, 풀 nettle_plant, fern_02, grass_medium_01
+- 비 오는 하늘: overcast_soil_puresky (보정함)
 
 에셋 주소는 `https://polyhaven.com/a/<이름>`이다.
 
@@ -38,6 +40,8 @@
   100 CC0 metal and wood SFX(https://opengameart.org/content/100-cc0-metal-and-wood-sfx)의 삐걱이는 소리를 합침
 - 마루 발소리: 100 CC0 SFX #2
 - 도마에 써는 소리, 짐 내려놓는 소리, 걸대가 삐걱이는 소리: 100 CC0 metal and wood SFX
+- 숲의 새소리와 바람: 위의 Forest Ambience. 개울 물소리: 100 CC0 SFX #2 (끝이 이어지게 자름)
+- 빗소리: Rain (loopable), https://opengameart.org/content/rain-loopable
 - 늑대의 으르렁거림과 비명: Dog sounds, https://opengameart.org/content/dog-sounds (낮고 느리게 고침)
 
 ## National Park Service (퍼블릭 도메인)
@@ -70,6 +74,8 @@
 여관의 건물, 방, 벽난로, 계단, 침대와 이불은 `art/alley/inn.py`, `art/inn`의 스크립트와 `game/inn`에서 만들었다.
 
 솥, 걸대, 칼, 당근, 순무, 향초, 재료의 속살 그림, 물과 국물 소리, 그릇 부딪는 소리는 `art/kitchen`의 스크립트로 만들었다.
+
+버섯, 산딸기, 송어, 낚싯대, 나무다리, 숲의 땅과 물, 버섯 따는 소리, 흙길 발소리, 낚시 소리는 `art/forest`의 스크립트로 만들었다.
 
 빛 마법의 소리는 `art/people/spell_sound.py`로 만들었다.
 

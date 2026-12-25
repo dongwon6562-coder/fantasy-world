@@ -238,7 +238,7 @@ func _mark() -> Vector3:
 
 
 func _is_mark_inside() -> bool:
-	return Place.is_indoors(_mark()) if _prey == null else not _prey.owner_node().visible
+	return _is_player_inside() if _prey == null else not _prey.owner_node().visible
 
 
 ## 언덕의 무리가 운다. 사람들이 집에 들어갈 때까지 기다린다
@@ -507,7 +507,7 @@ func _appear(at: Vector3) -> void:
 
 
 func _is_player_inside() -> bool:
-	return Place.is_indoors(_player.global_position)
+	return Place.is_indoors(_player.global_position) or Forest.is_outside(_player.global_position)     # 마을 밖까지는 쫓지 않는다
 
 
 ## 골목이나 광장에 들어와 있는가. 거짓이면 담 밖의 들판이다

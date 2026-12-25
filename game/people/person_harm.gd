@@ -150,6 +150,7 @@ func hit(amount: float, by: String, from: Vector3) -> void:
 	if by == "player":
 		grudge = true
 		thankful = false
+		Bonds.hurt(_who)
 		Village.add_news("hurt", _who, seen + [_who])
 	if health > 0.03:
 		state = "hurt"
@@ -290,6 +291,7 @@ func _get_up() -> void:
 	_body.walk.rise()
 	if not grudge:
 		thankful = true
+		Bonds.save(_who)
 		Village.add_news("saved", _who, [_who])
 	_tell("피가 멎었다. %s 눈을 떴다." % with(name_of(_who), "이", "가"))
 	await get_tree().create_timer(PersonBody.RISE_TIME + 0.2).timeout

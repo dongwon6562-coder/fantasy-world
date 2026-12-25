@@ -136,6 +136,7 @@ func _buy_ware(who: String, what: String) -> void:
 	_show_wares()
 	_rustle()
 	seller.nod_at_sale()
+	Bonds.add(who, "trade")
 	_bought[who] = _bought.get(who, 0) + 1
 	var words := "sold_tapestry" if what == "tapestry" else "sold_more" if _bought[who] == 3 else "sold"
 	if words != _last.get(who, "") and not (words == "sold" and _seller("finn").harm.is_out()):
@@ -183,6 +184,7 @@ func _buy(who: String, item: String, pile: Node3D) -> void:
 	Bag.put(item, Bag.ITEMS[item][1])
 	_pick(item, pile)
 	seller.nod_at_sale()
+	Bonds.add(who, "trade")
 	_bought[who] = _bought.get(who, 0) + 1
 	var words := "sold_root" if item == "root" else "sold_more" if who == "helga" and _bought[who] == 4 else "sold"
 	if words != _last.get(who, ""):

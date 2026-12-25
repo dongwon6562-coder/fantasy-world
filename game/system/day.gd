@@ -24,6 +24,11 @@ func _ready() -> void:
 	Memory.keep(self, "day")
 
 
+## 지금 때가 얼마나 지났는지 0부터 1까지
+func through() -> float:
+	return clampf(_passed / PARTS[part][1], 0.0, 1.0)
+
+
 func remember() -> Dictionary:
 	return {part = part, passed = _passed, count = count}
 

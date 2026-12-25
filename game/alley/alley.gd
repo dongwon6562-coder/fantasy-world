@@ -67,6 +67,7 @@ var _people: Array[MeshInstance3D] = []
 var _lamps: Array[OmniLight3D] = []
 var _leaves: Array[MeshInstance3D] = []   # 투명한 가장자리가 있는 잎과 풀
 var _sort_in := 0.0
+var _cloud := -1.0               # 마지막으로 빛에 반영한 구름과 안개
 
 
 func _ready() -> void:
@@ -89,6 +90,8 @@ func _ready() -> void:
 
 ## 엔진은 투명한 물체를 먼 것부터 그린다. 잎은 가까운 것부터 그려야 뒤에 가려진 잎을 건너뛸 수 있어서 순서를 뒤집는다.
 func _process(delta: float) -> void:
+	if absf(Weather.overcast + Weather.mist * 2.0 - _cloud) > 0.004:
+		_follow_time()
 	_sort_in -= delta
 	var camera := get_viewport().get_camera_3d()
 	if _sort_in > 0.0 or camera == null:
@@ -122,6 +125,7 @@ func _add_lamps() -> void:
 		lamp.distance_fade_enabled = true      # 멀리 있는 등불은 풀과 사람을 비추지 않아도 티가 나지 않는다
 		lamp.distance_fade_begin = 18.0
 		lamp.distance_fade_length = 6.0
+		lamp.add_to_group("street_lamps")
 		add_child(lamp)
 		_lamps.append(lamp)
 	for root: Node in [$Nature, $Square/Nature, $Baker, $Neighbor, $Innkeeper, $BreadStand]:
@@ -151,9 +155,17 @@ func _follow_time() -> void:
 		var dusk := Color(1, 0.72, 0.43).lerp(Color(1.0, 0.38, 0.16), smoothstep(0.0, 0.5, night))
 		_sun.light_color = dusk.lerp(Color(1.0, 0.60, 0.34).lerp(DAY_SUN, up), light)
 		sunlight *= lerpf(1.0, smoothstep(-0.5, 9.0, Day.sun().y), light)
-	_sun.light_energy = 5.0 * sunlight + 0.42 * moonlight
+	var cloud: float = Weather.overcast
+	_cloud = cloud + Weather.mist * 2.0
+	var clear := 1.0 - smoothstep(0.0, 0.62, cloud)
+	sunlight *= clear
+	_sun.light_energy = 5.0 * sunlight + 0.42 * moonlight * clear
 	var shine := _sun.light_color.srgb_to_linear() * (5.0 * sunlight)
 	RenderingServer.global_shader_parameter_set("sunshine", Vector3(shine.r, shine.g, shine.b))
+	if clear <= 0.0:       # 구름 낀 날의 빛은 머리 위에서 고르게 내려온다. 발밑의 옅은 그늘만 남긴다
+		_sun.rotation = Vector3(-deg_to_rad(78.0), PI - deg_to_rad(Day.sun().x), 0.0)
+		_sun.light_color = Color(0.86, 0.93, 1.0)
+		_sun.light_energy = smoothstep(0.62, 1.0, cloud) * lerpf(lerpf(0.34, 0.05, night), 0.62, light)
 	for lamp in _lamps:
 		lamp.light_energy = 1.4 * smoothstep(0.15, 0.8, night) * (1.0 - light)
 		lamp.visible = lamp.light_energy > 0.0
@@ -163,8 +175,14 @@ func _follow_time() -> void:
 	world.fog_light_color = haze.lerp(Color(0.92, 0.66, 0.50).lerp(Color(0.66, 0.78, 0.95), up), light)
 	world.fog_light_energy = lerpf(lerpf(0.5, 0.35, night), 0.72, light)
 	world.fog_density = lerpf(0.003, lerpf(0.0045, 0.0016, up), light)      # 아침에는 엷은 안개가 낀다
+	var mist: float = Weather.mist * (1.0 - 0.45 * night)
+	var pale := Color(0.80, 0.84, 0.90).lerp(Color(0.62, 0.60, 0.66), (1.0 - light) * (1.0 - night)).lerp(Color(0.16, 0.19, 0.26), night)
+	world.fog_light_color = world.fog_light_color.lerp(pale, maxf(cloud, mist))
+	world.fog_density = lerpf(world.fog_density, 0.048, mist * mist)
+	world.fog_sky_affect = lerpf(0.1, 0.92, mist * mist)
+	world.fog_sun_scatter = 0.12 * clear
 	world.tonemap_exposure = lerpf(lerpf(1.0, 1.45, smoothstep(0.3, 1.0, night)), 1.0, light)   # 어둠에 눈이 익는다
-	world.adjustment_saturation = lerpf(lerpf(1.12, 1.0, night), 1.08, light)
+	world.adjustment_saturation = lerpf(lerpf(lerpf(1.12, 1.0, night), 1.08, light), 0.96, cloud)
 
 
 ## 해나 달이 있는 쪽으로 빛을 돌린다. x는 골목 방향에서 오른쪽으로 잰 각도, y는 높이

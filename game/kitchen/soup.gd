@@ -98,6 +98,8 @@ func has_crumbs() -> bool:
 
 
 func leave_in(eater: Node3D) -> void:
+	if dish.get("sick", 0.0) > 0.0:
+		eater.wounds.sicken(dish.sick)
 	if dish.hearty > 0.0:
 		eater.hunger.hearty = dish.hearty
 		get_tree().call_group("notice", "tell", "속이 따뜻하고 든든하다. 몸이 가볍다.")

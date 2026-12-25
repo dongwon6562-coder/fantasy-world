@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode ambient_light_disabled;
 // 라이트맵을 쓰는 단단한 물체: 돌담, 회벽, 나무, 기와, 소품.
 #include "common.gdshaderinc"
+#include "res://weather/shaders/wet.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D detail_tex : filter_linear_mipmap_anisotropic, repeat_enable;   // 법선 XY, 거칠기, 가림
@@ -18,10 +19,16 @@ uniform float grime = 0.0;   // 땅 가까운 곳과 위쪽 면에 끼는 때와
 
 varying vec3 world_pos;
 varying vec3 world_normal;
+varying float rained;        // 비가 닿는 정도
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = MODEL_NORMAL_MATRIX * NORMAL;
+	rained = 0.0;
+	if (wet > 0.01) {
+		float top = roof_height(world_pos.xz + normalize(world_normal.xz + vec2(1e-4)) * 0.12);
+		rained = wet * smoothstep(0.45, 0.25, top - world_pos.y) * smoothstep(-0.3, 0.4, world_normal.y + 0.25);
+	}
 }
 
 void fragment() {
@@ -51,6 +58,11 @@ void fragment() {
 	float open = clamp(dot(light, vec3(0.5)) * 1.6, 0.0, 1.0);
 	float rough = clamp(mix(0.35, 1.0, d.b) * roughness_scale, 0.08, 1.0);
 
+	if (rained > 0.0) {
+		float soaked = clamp(rained * (0.65 + 0.7 * broad), 0.0, 1.0);
+		a *= mix(1.0, 0.60, soaked);
+		rough = mix(rough, rough * 0.38, soaked);
+	}
 	ALBEDO = a * mix(0.55, 1.0, d.a);
 	ROUGHNESS = rough;
 	METALLIC = metal;

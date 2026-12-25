@@ -21,6 +21,7 @@ const SURFACES := {
 	"carrot": [HERE + "textures/carrot", {tint = Color(0.86, 0.80, 0.84), roughness_scale = 1.25, saturation = 0.9}],
 	"turnip": [HERE + "textures/turnip", {tint = Color(0.84, 0.82, 0.76)}],
 	"root": [HERE + "textures/root", {tint = Color(0.88, 0.76, 0.62)}],
+	"forage": ["", {soft = 0.35}],
 	"flesh": [HERE + "textures/flesh", {soft = 0.8}],
 	"wooden_spoon": [BAKERY + "wooden_spoon", {}],
 	"wooden_cutting_board": [BAKERY + "wooden_cutting_board", {}],
@@ -29,6 +30,9 @@ const SURFACES := {
 	"wooden_crate_01": [ALLEY + "wooden_crate_01", {saturation = 0.7}],
 	"wicker_basket_01": [ALLEY + "wicker_basket_01", {tint = Color(1.5, 1.4, 1.2)}],
 }
+
+## 숲에서 얻는 것. 모형은 art/forest/forage.py가 만든다
+const FORAGE := ["bolete", "chanterelle", "flyagaric", "berry", "trout"]
 
 static var _scenes := {}
 static var _materials := {}
@@ -49,7 +53,7 @@ static func food(kind: String) -> Node3D:
 	var root := Node3D.new()
 	root.name = kind
 	var slices := {}
-	for mesh: MeshInstance3D in _meshes("food"):
+	for mesh: MeshInstance3D in _meshes("forage" if kind in FORAGE else "food"):
 		if not String(mesh.name).begins_with(kind + "_"):
 			continue
 		var index := int(String(mesh.name).get_slice("_", 1))
@@ -133,7 +137,7 @@ static func cook(slice: Node3D, amount: float, shade := 0.0) -> void:
 
 ## 솥에 들어간 조각의 크기
 static func bite_scale(kind: String) -> float:
-	return {"onion": 0.62, "apple": 0.52, "turnip": 0.60, "root": 0.70, "thyme": 0.75}.get(kind, 0.92)
+	return {"onion": 0.62, "apple": 0.52, "turnip": 0.60, "root": 0.70, "thyme": 0.75, "bolete": 0.55, "chanterelle": 0.66, "flyagaric": 0.60, "trout": 0.42}.get(kind, 0.92)
 
 
 ## 모락모락 오르는 김

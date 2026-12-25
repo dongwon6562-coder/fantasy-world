@@ -78,6 +78,11 @@ func _refresh() -> void:
 		eat.custom_minimum_size.y = 42
 		eat.pressed.connect(_take_apple)
 		_rows.add_child(eat)
+	if Bag.count("berry") > 0:
+		var taste := UiStyle.button("산딸기 먹기")
+		taste.custom_minimum_size.y = 42
+		taste.pressed.connect(_eat_berry)
+		_rows.add_child(taste)
 	_panel.reset_size()
 
 
@@ -87,6 +92,12 @@ func _line(text: String, color: Color) -> void:
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.custom_minimum_size.x = 204
 	_rows.add_child(line)
+
+
+func _eat_berry() -> void:
+	if Bag.take("berry"):
+		_player.hunger.eat(0.045)
+		get_tree().call_group("notice", "tell", ["새콤하다.", "달콤하다. 하나 더 먹고 싶다.", "씨가 톡톡 씹힌다."].pick_random())
 
 
 func _take_apple() -> void:

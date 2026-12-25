@@ -102,5 +102,37 @@
 	"lost_0": {
 		"shape": "eeeeeeiiiiooooooooooooeeeeiiiiiiiiiaaaaiiiiiiiiiaaaaaaaaaeeeeaaaaaaaaaa",
 		"open": "06997596996232699800003255421000037099789643751400854988865553543210000"
+	},
+	"rain_0": {
+		"shape": "iiiiiaaaaooooooooooooaaaaiiiiiaaaaaaaaoooooooooooooooeeeeeiiiiiiooooiiiaaaaiiiiiiiiiiieeeeeeeeooooooooo",
+		"open": "0009848998999827852220083426857776576654542100000122852899097113453237997966973333002859510010532100000"
+	},
+	"mist_0": {
+		"shape": "aaaaaeeeeaaaaiiiiaaaaaaaaiiiiiiiiiiiiiiiiiiieeeeeeeaaaooooiiiiiooooiiiiaaaaiiiiiiiiiooooooooooooooooaaaaaaaaiiiiiiiiaaaaaaaaaaaaa",
+		"open": "047888869976996335200045432100000000000003693102886895332097139833999988887766412244320000000000059973995378888425560664543100000"
+	},
+	"friend_0": {
+		"shape": "eeeeeeoooooooooeeeeeeeeeeeeeeeeeeaaaaiiiiiiiieeeeeoooooaaaaiiiiiaaaaiiiiooooooiiiiiiiiii",
+		"open": "0489988998315543100000000000003789599886322570086332997047969815087767625663023454100000"
+	},
+	"gift_0": {
+		"shape": "oooooooooiiiaaaaiiiieeeeeeiiiioooooooooaaaiiiiaaaaaooooooooooaaaaaaaaaaaaaaaaa",
+		"open": "057990999879877767764882113477620002588990599887514421000011606600000543210000"
+	},
+	"story_0": {
+		"shape": "ooooooooooaaaaooooeeeiiiiiiiiiieeeeiiieeeeaaaaiiiiiiiiiiiiiiiiiiiiiiaaaaaaiiiieeeeaaaaaaoooeeeeeeeeeaaaaiiiiiiiiiiiiiiiiiiiiiiiiaaaaoooooooaaaaaaaaiiiiiiieeeeeeeeeaaaaaaaaaaaaa",
+		"open": "03188549999887225885994123784899993679879656654100342110000000000000378210698699988887110776366556412343210000000000026999998423788998773888767664766500660043376653000243210000"
+	},
+	"story_1": {
+		"shape": "iiiiiiooooooooaaaaaaeeeeiiiiaaaaaaaaaaaiiiieeeeeeeeeeeeeeeeeeeeeeaaaaaaaaiiiiaaaaiiiiiiiiiaaaaaaaaaa",
+		"open": "0399923379969906122088887888766663665553333210000000000001297799888688320788908747665333245143210000"
+	},
+	"forest_0": {
+		"shape": "ooooooooooooooiiiiooooiiiiiiiiiaaaaaiiiiiaaaaaiiiieeeeeeeeeeeeeoooooooiiiiaaaaaaaaaaaaaaaaaaaaaaaaeeeeaaaaaaaaaaaaaaaaaa",
+		"open": "019998909610289789088999962478898512599400098888533767766500776232410037244321100000000000037999438877076534545432100000"
+	},
+	"forest_1": {
+		"shape": "eeeeeeooooooaaaaeeeeeeeaaaaaiiiiiiieeeeaaaiiiiiiiiaaaaaaaaaaaaaaaaaaaiiiioooeeeeaaaaiiiieeeeeoooeeeeeaaaaooooaaaaaaaaaaaeeeeeeeaaaaaaaaa",
+		"open": "0269999961148988877687765652243410289478764100054421000000000000222584799633797379957888812677780631468890999089765666653563000343210000"
 	}
 }

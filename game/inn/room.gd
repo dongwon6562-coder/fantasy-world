@@ -68,6 +68,7 @@ func _sleep() -> void:
 	fall.tween_interval(0.6)
 	await fall.finished
 	Day.skip_to("morning", MORNING)
+	Weather.sleep_through()
 	get_tree().call_group("errands", "start_day")
 	get_tree().call_group("innkeeper", "count_night")
 	player.wounds.heal(1.0)
