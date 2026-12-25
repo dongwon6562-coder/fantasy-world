@@ -1,8 +1,10 @@
 """털 만들기: 눈썹, 속눈썹, 수염, 모자 밑 머리카락을 얇은 띠로 심는다.
 
-python hair.py <작업 폴더> <표정> <hair.webp> [baker|neighbor|innkeeper]
+python hair.py <작업 폴더> <표정> <hair.webp> [baker|neighbor|innkeeper|주민.json]
 여관 주인은 콧수염과 구레나룻을 기르고, 이마가 벗어진 센 머리를 뒤로 빗어 넘긴다. 이웃 여인은 수염 없이, 가운데 가르마를 타서 빗어 넘긴 머리를 심는다. 띠 그림(hair.webp)은 함께 쓴다.
+주민은 글에 적은 대로 고른다. 머리: capped(모자 밑) back(벗어진 머리를 뒤로) veiled(수건 밑 가르마) short(짧은 머리) bun(뒤로 틀어 올림), 수염: full whiskers stubble none
 """
+import json
 import os
 import sys
 import cv2
@@ -11,6 +13,11 @@ from PIL import Image
 from scipy.spatial import cKDTree
 
 B, FACE, TEX = sys.argv[1:4]; WHO = sys.argv[4] if len(sys.argv) > 4 else "baker"
+# 수염, 머리, 눈썹의 센 정도, 전체의 센 정도(손으로 만든 사람은 아래에 저마다 적혀 있다), 띠의 수
+STYLE = {"baker": ("full", "capped", .22), "neighbor": ("none", "veiled", .36), "innkeeper": ("whiskers", "back", .60)}
+OWN = json.load(open(WHO, encoding="utf-8"))["make"]["hair"] if WHO.endswith(".json") else {}
+BEARD, HEAD, BROW = (OWN["beard"], OWN["head"], OWN["grey"]) if OWN else STYLE[WHO]
+GREY = OWN.get("grey"); THIN = .62 if OWN else 1.   # 주민은 띠를 덜 심고 대신 넓힌다
 d = np.load(f"{B}/body.npz"); LM = np.load(f"{B}/lm_px.npy") / 2
 v, quads, uv, tile = d["v_" + FACE].astype(float), d["quads"], d["uv"].astype(float), d["tile"]
 N = 1024; rng = np.random.default_rng(11)
@@ -54,7 +61,7 @@ def poly(pts, soft):
 
 def scatter(mask, density):
     """density: 1제곱센티미터에 심는 띠의 수"""
-    w = np.where(ok & (mask > .22), mask * area, 0); n = int(w.sum() * 1e4 * density)
+    w = np.where(ok & (mask > .22), mask * area, 0); n = int(w.sum() * 1e4 * density * THIN)
     i = rng.choice(N * N, n, p=(w / w.sum()).ravel()); y, x = np.divmod(i, N)
     p = P[y, x] + (gx[y, x] * rng.uniform(-.5, .5, (n, 1)) + gy[y, x] * rng.uniform(-.5, .5, (n, 1)))
     good = ~np.isnan(p[:, 0]); return p[good], norm(NN[y, x])[good], x[good], y[good]
@@ -64,7 +71,8 @@ out = {}
 
 
 def ribbons(name, p, n, flow, length, width, lift, curl, droop, seg=5, grey=0., var=None):
-    flow = flow @ TURN
+    flow = flow @ TURN; width = width / THIN ** .7
+    if GREY is not None: grey = np.clip(GREY + (grey - np.mean(grey)), 0, 1)
     k = len(p); t = norm(flow - n * (flow * n).sum(1, keepdims=True)); t = norm(t + n * lift[:, None])
     bend = rng.normal(0, 1, (k, 3)) * curl; pts = [p - n * .0004]; q = p.copy(); dirs = []
     for s in range(seg):
@@ -99,29 +107,29 @@ lip = poly([(912, 1086), (950, 1056), (988, 1046), (1025, 1044), (1025, 1120), (
 beard[lip | (poly([(925, 1080), (1025, 1080), (1025, 1158), (975, 1156), (935, 1132)], 3) > .12)] = 0
 # 아랫입술 바로 밑은 비워 둔다
 must = poly([(1025, 1012), (975, 1014), (935, 1004), (905, 1030), (882, 1080), (893, 1120), (922, 1092), (950, 1064), (988, 1052), (1025, 1052)], 4); must[lip] = 0
-if WHO == "baker":
+if BEARD == "full":
     p, n, x, y = scatter(beard, 27); m = (np.abs(x - 512) > 60) | (y > 580) | (y < 520); p, n, x, y = p[m], n[m], x[m], y[m]; k = len(p); sg = side_of(x)
     chin = np.exp(-(((x - 512) / 150) ** 2 + ((y - 620) / 60) ** 2)); edge = np.clip(beard[y, x], .25, 1)
     ribbons("hair__beard", p, n, np.stack([sg * .10 * (1 - chin), -np.ones(k), .25 + chin * .3], -1) + rng.normal(0, .18, (k, 3)), R(k, .0085, .002) * (1 + chin * 1.0) * edge, R(k, .0025, .0005), R(k, .50, .16), .38, .35, seg=4, grey=.34 + chin * .30)
     p, n, x, y = scatter(must, 62); m = (np.abs(x - 512) > 62) | (y < 531); p, n, x, y = p[m], n[m], x[m], y[m]; k = len(p); sg = side_of(x); mid = np.clip(np.abs(x - 511.5) * MM / .012, 0, 1)
     ribbons("hair__beard", p, n, np.stack([sg * (.25 + .85 * mid), -.95 + .15 * mid, .25 * np.ones(k)], -1) + rng.normal(0, .14, (k, 3)), R(k, .0105, .002), R(k, .0020, .0004), R(k, .42, .12), .30, .35, grey=.40)
-elif WHO == "innkeeper":
+elif BEARD == "whiskers":
     stubble = beard; beard = beard * poly([(480, 600), (600, 600), (612, 760), (585, 905), (500, 905)], 7)   # 구레나룻만 기른다
     p, n, x, y = scatter(beard, 26); k = len(p); sg = side_of(x); edge = np.clip(beard[y, x], .3, 1)
     ribbons("hair__beard", p, n, np.stack([sg * .12, -np.ones(k), -.12 * np.ones(k)], -1) + rng.normal(0, .15, (k, 3)), R(k, .0090, .002) * edge, R(k, .0024, .0005), R(k, .34, .10), .30, .30, seg=4, grey=.84)
     p, n, x, y = scatter(must, 105); m = (np.abs(x - 512) > 60) | (y < 531); p, n, x, y = p[m], n[m], x[m], y[m]; k = len(p); sg = side_of(x); mid = np.clip(np.abs(x - 511.5) * MM / .014, 0, 1)
     ribbons("hair__beard", p, n, np.stack([sg * (.22 + .70 * mid), -1.0 + .05 * mid, .30 * np.ones(k)], -1) + rng.normal(0, .12, (k, 3)), R(k, .0135, .0025), R(k, .0016, .0003), R(k, .40, .10), .24, .50, grey=.86)
 else:
-    beard, must = beard * 0, must * 0
-MAN = WHO != "neighbor"
+    stubble = beard; beard, must = beard * 0, must * 0
+MAN = HEAD not in ("veiled", "bun")
 # 눈썹
 for a in (LM[17:22], LM[22:27]):
-    s = rng.random(560 if MAN else 300) ** .9; inner = a[-1][0] < 512
+    s = rng.random(int((560 if MAN else 300) * (THIN + 1) / 2)) ** .9; inner = a[-1][0] < 512
     q = a if inner else a[::-1]                       # 바깥쪽에서 안쪽으로
     xs, ys = np.interp(s, np.linspace(0, 1, 5), q[:, 0]), np.interp(s, np.linspace(0, 1, 5), q[:, 1])
     th = np.interp(s, [0, .25, .7, 1], [1.2, 3.0, 4.6, 4.2]) * (1 if MAN else .72); off = rng.normal(0, .5, len(s)); ys = ys - 1 + off * th; xs = xs + rng.normal(0, 1.5, len(s)) + (3 if inner else -3)
     yi, xi = ys.round().astype(int), xs.round().astype(int); p, n = P[yi, xi] + rng.normal(0, .0002, (len(s), 3)), norm(NN[yi, xi]); k = len(p); sg = side_of(xi)
-    ribbons("hair__brow", p, n, np.stack([sg * (1.0 - .75 * np.clip((s - .75) / .25, 0, 1)), .55 * s ** 2 * 1.4 - off * .35 - .15, 0 * s], -1) + rng.normal(0, .12, (k, 3)), R(k, .0082 if MAN else .0062, .0014) * np.interp(s, [0, .3, 1], [.7, 1, .85]), R(k, .0010 if MAN else .00055, .0001), R(k, .16, .06), .16, .12, seg=4, grey={"baker": .22, "neighbor": .36, "innkeeper": .60}[WHO])
+    ribbons("hair__brow", p, n, np.stack([sg * (1.0 - .75 * np.clip((s - .75) / .25, 0, 1)), .55 * s ** 2 * 1.4 - off * .35 - .15, 0 * s], -1) + rng.normal(0, .12, (k, 3)), R(k, .0082 if MAN else .0062, .0014) * np.interp(s, [0, .3, 1], [.7, 1, .85]), R(k, .0010 if MAN else .00055, .0001), R(k, .16, .06), .16, .12, seg=4, grey=BROW)
 # 속눈썹: 눈꺼풀 가장자리를 따라
 for side, up, lo in ((-1, (36, 37, 38, 39), (36, 41, 40, 39)), (1, (45, 44, 43, 42), (45, 46, 47, 42))):
     for idx, L, cnt in ((up, .0085, 95), (lo, .0050, 60)):
@@ -136,13 +144,16 @@ def combed(layers, length, flow, inside):
     """두피를 따라 눕혀 빗은 머리. layers: (1제곱센티미터의 띠 수, 뜬 높이, 띠의 너비, 센 정도)"""
     flat = ok & (cv2.dilate(ear, np.ones((5, 5))) < .1); surf, sn = P[flat], norm(NN[flat]); near = cKDTree(surf)
     for density, off, wid, tone in layers:
+        if GREY is not None: tone = GREY + (tone - layers[1][3]) * .5
         p, n, x, y = scatter(scalp * low, density); m = inside(p); p, n = p[m], n[m]; k = len(p); sg = np.sign((p - hc) @ TURN.T @ np.array([1., 0, 0])); sg[sg == 0] = 1
+        if HEAD == "bun":   # 반대쪽에서 가르마를 넘어와, 가르마에 맨살이 넓게 드러나지 않게 한다
+            f = flow(sg, p) @ TURN; f = norm(f - n * (f * n).sum(1, keepdims=True)); j = near.query(p - f * rng.uniform(.006, .016, (k, 1)))[1]; p, n = surf[j] + sn[j] * .0012, sn[j]
         seg, q, pts, dirs, ns = 6, p.copy(), [p - n * .0006], [], [n]; L = R(k, length, length * .165); wob = rng.normal(0, .10, (k, 3)); hang = rng.uniform(.8, 1.2, k)[:, None] * [0, 1, 0] + [1, 0, 1]
         for i in range(seg):
             f = (flow(sg, q) * hang) @ TURN + wob; m = ns[-1]; t = norm(f - m * (f * m).sum(1, keepdims=True)); dirs.append(t)
             q = q + t * (L / seg)[:, None]; j = near.query(q)[1]; m = sn[j]; lift = off * min(1, (i + 1) / 3) * rng.uniform(.8, 1.2, k); q = surf[j] + (q - surf[j]) - m * ((q - surf[j]) * m).sum(1, keepdims=True) + m * lift[:, None]
             pts.append(q); ns.append(m)
-        dirs.append(dirs[-1]); pts, dirs, ns = np.stack(pts, 1), np.stack(dirs, 1), np.stack(ns, 1); side = norm(np.cross(dirs, ns)); w = R(k, wid, wid * .2)[:, None, None] * np.linspace(.75, 1, seg + 1)[None, :, None] / 2
+        dirs.append(dirs[-1]); pts, dirs, ns = np.stack(pts, 1), np.stack(dirs, 1), np.stack(ns, 1); side = norm(np.cross(dirs, ns)); w = R(k, wid / THIN ** .7, wid * .2)[:, None, None] * np.linspace(.75, 1, seg + 1)[None, :, None] / 2
         V = np.stack([pts - side * w, pts + side * w], 2).reshape(-1, 3); base = np.arange(k)[:, None] * (seg + 1) * 2 + np.arange(seg)[None] * 2; F = np.stack([base, base + 1, base + 3, base + 2], -1).reshape(-1, 4)
         cc = rng.integers(0, 4, k); u0, u1, yy = cc / 4 + .01, (cc + 1) / 4 - .01, np.linspace(1, .12, seg + 1); UV = np.zeros((k, seg, 4, 2))
         for s in range(seg):
@@ -153,20 +164,47 @@ def combed(layers, length, flow, inside):
 
 # 모자 밑 옆머리와 뒷머리
 scalp = poly([(548, 660), (590, 655), (625, 540), (690, 420), (770, 330), (1025, 285), (1025, -40), (-40, -40), (-40, 1185), (120, 1175), (250, 1060), (300, 1010), (300, 640), (420, 590), (500, 620)], 7)
-if WHO == "innkeeper":   # 관자놀이가 깊이 벗어졌다
+if HEAD == "back":   # 관자놀이가 깊이 벗어졌다
     scalp = poly([(548, 660), (590, 655), (618, 545), (650, 430), (672, 330), (735, 268), (815, 268), (910, 312), (1025, 330), (1025, -40), (-40, -40), (-40, 1185), (120, 1175), (250, 1060), (300, 1010), (300, 640), (420, 590), (500, 620)], 9)
-if WHO == "neighbor":   # 이마의 머리선이 더 낮고 둥글다
+if HEAD in ("veiled", "bun", "short"):   # 이마의 머리선이 더 낮고 둥글다
     scalp = np.maximum(scalp, poly([(560, 760), (600, 720), (632, 610), (700, 505), (800, 435), (1025, 402), (1025, 200), (500, 200), (480, 700)], 5))
+    if HEAD == "bun": scalp = np.maximum(scalp, poly([(560, 820), (610, 800), (650, 690), (728, 590), (822, 528), (1025, 500), (1025, 200), (500, 200), (480, 700)], 5))   # 수건이 가리지 않아 이마가 넓어 보인다
 scalp *= 1 - np.clip(cv2.dilate(ear, np.ones((7, 7))), 0, 1)
 low = np.nan_to_num(P[..., 1]) < v[d["g_head"] > .5][:, 1].max() - .055
-if WHO == "baker":
+if HEAD == "capped":
     p, n, x, y = scatter(scalp * low, 15)
-    m = np.linalg.norm(p - np.concatenate(out["hair__beard"][0]).mean(0), axis=1) > .075; p, n, x, y = p[m], n[m], x[m], y[m]   # 입안도 이 칸에 펼쳐져 있어 뺀다
+    m = np.linalg.norm(p - v[d["g_mouth_sock"] > .5].mean(0), axis=1) > .075; p, n, x, y = p[m], n[m], x[m], y[m]   # 입안도 이 칸에 펼쳐져 있어 뺀다
     k = len(p); sg = side_of(x)
     ribbons("hair__head", p, n, np.stack([sg * .05, -.85 * np.ones(k), -.75 * np.ones(k)], -1) + rng.normal(0, .14, (k, 3)), R(k, .021, .005), R(k, .0050, .0010), R(k, .24, .08), .22, .15, seg=4, grey=.30)
-elif WHO == "innkeeper":   # 두피를 따라 뒤로 빗어 넘긴 짧지 않은 센 머리
+elif HEAD == "back":   # 두피를 따라 뒤로 빗어 넘긴 짧지 않은 센 머리
     hc = v[d["g_head"] > .5].mean(0); eyes, eyefront = v[d["g_left_eye"] > .5][:, 1].mean(), v[d["g_left_eye"] > .5][:, 2].max(); low = np.nan_to_num(P[..., 1]) > eyes - .085
     combed(((3.2, .0014, .0110, .66), (2.4, .0036, .0095, .78), (1.6, .0056, .0065, .90)), .058, lambda sg, q: np.stack([sg * .16, np.where(q[:, 1] > eyes + .05, .10, -.62), -.85 * np.ones(len(q))], -1), lambda p: (p[:, 1] > eyes - .085) & (p[:, 2] < eyefront - .02))
+elif HEAD == "short":   # 옆 가르마에서 넘긴 짧은 머리. 정수리는 앞으로 쓸리고 옆과 뒤는 아래로 눕는다
+    H = v[d["g_head"] > .5]; hc = H.mean(0); eyes, eyefront, crown = v[d["g_left_eye"] > .5][:, 1].mean(), v[d["g_left_eye"] > .5][:, 2].max(), H[:, 1].max(); low = np.nan_to_num(P[..., 1]) > eyes - .095
+
+    def swept(sg, q):
+        up = np.clip((q[:, 1] - eyes - .035) / .05, 0, 1); x = (q - hc) @ TURN.T @ np.array([1., 0, 0]); fore = np.clip((q[:, 2] - hc[2]) / .06, -1, 1)
+        top = np.stack([np.where(x > -.028, .85, -.75) * (1 - .85 * np.clip(fore * 1.6, 0, 1)),   # 앞머리는 갈라지지 않고 이마로 내려온다
+                         -.10 - .25 * np.clip(fore, 0, 1), .45 + .25 * fore], -1); side = np.stack([sg * .1, -np.ones(len(q)), np.where(q[:, 2] > hc[2], .15, -.35)], -1)
+        return top * up[:, None] + side * (1 - up[:, None])
+    combed(((4.2, .0020, .0110, .2), (3.8, .0050, .0095, .3), (3.2, .0085, .0080, .4), (2.0, .0120, .0065, .5)), .051, swept, lambda p: (p[:, 1] > eyes - .095) & ((p[:, 2] < eyefront - .012) | (p[:, 1] > eyes + .045)))
+elif HEAD == "bun":   # 가르마에서 뒤로 모아 틀어 올린다
+    H = v[d["g_head"] > .5]; hc = H.mean(0); eyes = v[d["g_left_eye"] > .5][:, 1].mean(); high = eyes + .030; ring = H[np.abs(H[:, 1] - high) < .01]
+    knot = np.array([hc[0], high, ring[:, 2].min() - .012]); low = np.nan_to_num(P[..., 1]) > eyes - .115; back = np.array([0, .25, -1.]) @ TURN; back /= np.linalg.norm(back)
+
+    def gathered(sg, q):
+        to = norm(knot - q); near = np.clip((knot[2] + .16 - q[:, 2]) / .10, 0, 1)[:, None]; part = np.stack([sg * .9, -.30 * np.ones(len(q)), -.75 * np.ones(len(q))], -1)
+        return (part * (1 - near) + to * near) @ TURN.T
+    combed(((3.0, .0014, .0095, .10), (2.8, .0034, .0085, .18), (2.0, .0050, .0055, .28)), .080, gathered, lambda p: (p[:, 1] > eyes - .115) & ((p[:, 1] > eyes - .05) | (p[:, 2] < hc[2] + .005)))
+    # 틀어 올린 머리: 굵은 타래가 가운데를 두 바퀴 감는다
+    A = norm(np.cross(back, [1., 0, 0])); C = np.cross(A, back)
+    for turn, (major, minor, lift, n) in enumerate(((.030, .0165, .006, 420), (.012, .0150, .020, 220))):
+        k = int(n * (1 + THIN) / 2); a0, f0 = rng.uniform(0, 2 * np.pi, k), rng.uniform(0, 2 * np.pi, k); seg = 6; t = np.linspace(0, 1, seg + 1)[None]; a = a0[:, None] + t * 1.5; f = f0[:, None] + t * .9
+        out_ = np.cos(a)[..., None] * C + np.sin(a)[..., None] * A; ns = np.cos(f)[..., None] * out_ + np.sin(f)[..., None] * back; pts = knot + back * lift + out_ * major + ns * (minor * rng.uniform(.88, 1.06, (k, 1)))[..., None]
+        side = norm(np.cross(np.gradient(pts, axis=1), ns)); w = R(k, .0072, .0014)[:, None, None] / 2; V = np.stack([pts - side * w, pts + side * w], 2).reshape(-1, 3)
+        base = np.arange(k)[:, None] * (seg + 1) * 2 + np.arange(seg)[None] * 2; F = np.stack([base, base + 1, base + 3, base + 2], -1).reshape(-1, 4); cc = rng.integers(0, 4, k); u0, u1, yy = cc / 4 + .01, (cc + 1) / 4 - .01, np.linspace(.98, .25, seg + 1)
+        UV = np.stack([np.stack([np.stack([a_, np.full(k, yy[b])], -1) for a_, b in ((u0, s), (u1, s), (u1, s + 1), (u0, s + 1))], 1) for s in range(seg)], 1)
+        o = out["hair__head"]; o[0].append(V); o[1].append(F + o[5]); o[2].append(UV.reshape(-1, 4, 2)); o[3].append(np.repeat(ns, 2, 1).reshape(-1, 3)); o[4].append(np.repeat(np.c_[np.clip((GREY or 0) + rng.normal(0, .14, k), 0, 1), rng.random(k)], (seg + 1) * 2, 0)); o[5] += len(V); o[6].append(np.repeat(np.repeat(knot[None] + [0, 0, .03], k, 0), (seg + 1) * 2, 0))
 else:   # 가운데 가르마에서 귀 뒤로, 두피를 따라 빗어 넘긴다
     low = np.nan_to_num(P[..., 2]) > np.nanpercentile(P[scalp > .5][:, 2], 38)   # 나머지는 머릿수건이 덮는다
     hc = v[d["g_head"] > .5].mean(0); eyes = v[d["g_left_eye"] > .5][:, 1].mean()   # 입안도 이 칸에 펼쳐져 있어 높이로 뺀다
@@ -174,7 +212,7 @@ else:   # 가운데 가르마에서 귀 뒤로, 두피를 따라 빗어 넘긴�
 for nm, (V, F, U, NNN, C, _, RT) in out.items():
     np.savez(f"{B}/part_{nm}.npz", v=np.concatenate(V), f=np.concatenate(F), uv=np.concatenate(U), n=np.concatenate(NNN), c=np.concatenate(C), root=np.concatenate(RT)); print(nm, sum(map(len, F)) * 2, "tris")
 
-NAME = "head_color.webp" if WHO == "baker" else WHO + "_head_color.webp"
+NAME = "head_color.webp" if WHO == "baker" else os.path.basename(WHO).split(".")[0] + "_head_color.webp"
 # 띠 그림: 칸마다 머리카락 여러 올. R 밝기, G 뿌리에서 끝까지, A 투명도
 W, H, S = 1024, 1024, 2; al = np.zeros((H * S, W * S), np.float32); br = np.full((H * S, W * S), .5, np.float32)
 for c in range(4):
@@ -190,9 +228,16 @@ if WHO == "baker": Image.fromarray((np.dstack([br, br, br, al]) * 255).astype(np
 # 털 밑의 살갗에 그늘과 짧은 털을 그려, 띠 사이로 맨살이 비치지 않게 한다
 skin = np.asarray(Image.open(f"{B}/head_color.png").convert("RGB")).astype(np.float32) / 255; M = skin.shape[0]
 under = cv2.resize(cv2.GaussianBlur(np.maximum(np.maximum(beard * (1 - lip), must), scalp * low * .8).astype(np.float32), (0, 0), 6), (M, M))
-if WHO == "innkeeper": under = np.maximum(under, cv2.resize(stubble * .22, (M, M)))   # 며칠 깎지 않은 턱
+if BEARD in ("whiskers", "stubble"): under = np.maximum(under, cv2.resize(stubble * (.22 if BEARD == "whiskers" else .34), (M, M)))   # 며칠 깎지 않은 턱
 hairs = np.zeros((M, M), np.float32); ys, xs = np.where(rng.random((M, M)) < under * .035)
 for x, y in zip(xs.tolist(), ys.tolist()):
     cv2.line(hairs, (x, y), (x + int(rng.integers(-3, 4)), y + int(rng.integers(4, 10))), float(rng.uniform(.4, 1)), 1, cv2.LINE_AA)
-shade = np.clip(under * (.24 if WHO == "innkeeper" else .42) + hairs * .30, 0, .75)[..., None]
-Image.fromarray((np.clip(skin * (1 - shade * np.array([.62, .66, .66])), 0, 1) * 255).astype(np.uint8)).save(os.path.join(os.path.dirname(TEX), NAME), quality=93)
+shade = np.clip(under * (.24 if HEAD == "back" else .42) + hairs * .30, 0, .75)[..., None]
+face = Image.fromarray((np.clip(skin * (1 - shade * np.array([.62, .66, .66])), 0, 1) * 255).astype(np.uint8))
+if OWN and HEAD != "back":   # 머리밑은 머리카락 빛으로 물들인다. 뿌리 사이로 흰 살이 비치면 가발처럼 보인다
+    dark, light = (np.array(c, np.float32) for c in json.load(open(WHO, encoding="utf-8"))["hair"][:2]); root = (dark ** 1.25 * .8 * (1 - GREY * .5) + .20 * GREY * .5) ** (1 / 2.2)
+    crown = cv2.resize(cv2.GaussianBlur((scalp * low).astype(np.float32), (0, 0), 5), (M, M)); grain = cv2.GaussianBlur(rng.random((M, M)).astype(np.float32), (0, 0), 1.6); grain = (grain - grain.mean()) / grain.std()
+    cover = np.clip(np.clip(crown * 1.5 - .25, 0, 1) * (.88 + .06 * grain), 0, .96)[..., None]
+    face = Image.fromarray((np.clip(skin * (1 - shade * np.array([.62, .66, .66])) * (1 - cover) + root * cover, 0, 1) * 255).astype(np.uint8))
+if OWN: face = face.resize((1024, 1024), Image.LANCZOS)
+face.save(os.path.join(os.path.dirname(TEX), NAME), quality=93)

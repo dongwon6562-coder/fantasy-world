@@ -1,9 +1,11 @@
 extends Node3D
-## 노을 진 골목. glb로 들어온 조각에 재질을 입힌다.
-## 모형, 라이트맵, 텍스처는 art/alley의 스크립트가 만든다.
+## 골목과 마을 광장. glb로 들어온 조각에 재질을 입힌다.
+## 모형, 라이트맵, 텍스처는 art/alley와 art/square의 스크립트가 만든다.
 
 const TEXTURES := "res://alley/textures/"
 const SHADERS := "res://alley/shaders/"
+const FOLDERS := [TEXTURES, "res://bakery/textures/", "res://inn/textures/"]     ## 재질 그림을 찾는 차례
+const PLACES := {"alley": TEXTURES, "square": "res://square/textures/"}           ## 저마다 구운 빛이 따로 있는 곳
 
 ## 재질 이름: [텍스처, 셰이더 값]
 const SURFACES := {
@@ -15,6 +17,15 @@ const SURFACES := {
 	"plank": ["plank", {tint = Color(1.0, 0.86, 0.70)}],
 	"tile": ["clay", {tint = Color(2.1, 2.3, 2.6), saturation = 0.35, roughness_scale = 0.9}],
 	"tileflat": ["clay", {tint = Color(0.75, 0.42, 0.3)}],
+	"linen": ["linen", {tint = Color(0.92, 0.88, 0.80)}],
+	"sack": ["sack", {tint = Color(1.0, 0.92, 0.78)}],
+	"rope": ["sack", {tint = Color(0.95, 0.85, 0.65)}],
+	"dark": ["mud", {tint = Color(0.04, 0.035, 0.03)}],
+	"water": ["mud", {tint = Color(0.05, 0.06, 0.055), roughness_scale = 0.12, normal_depth = 0.1}],
+	"wicker_basket_01": ["wicker_basket_01", {tint = Color(1.7, 1.6, 1.4)}],
+	"brass_pot_01": ["brass_pot_01", {metal = 0.7}],
+	"yellow_onion": ["yellow_onion", {tint = Color(0.80, 0.78, 0.70), saturation = 0.8}],
+	"wooden_bowl_02": ["wooden_bowl_02", {tint = Color(0.95, 0.85, 0.78), saturation = 0.6}],
 	"iron": ["timber", {tint = Color(0.20, 0.19, 0.19), metal = 0.1, roughness_scale = 1.0, saturation = 0.1}],
 }
 const PLANTS := {
@@ -33,18 +44,24 @@ const PLANTS := {
 }
 ## 이 거리보다 먼 작은 풀은 그리지 않는다
 const PLANT_DISTANCE := 34.0
+## 작은 물건은 이 거리까지만 그린다
+## 가판 위의 자잘한 물건. 그림자는 구운 빛에 들어 있어 실시간으로는 드리우지 않는다
+const TRINKETS := ["food_apple_01", "yellow_onion", "wicker_basket_01", "ceramic_pot", "wooden_bowl_02", "carved_wooden_plate", "brass_pot_01", "iron", "rope", "water", "dark"]
+const SMALL := ["props", "bench", "cart", "stalls"]
+const SMALL_DISTANCE := 48.0
 const DAY_SUN := Color(0.963, 0.929, 0.866)          ## 한낮의 햇빛. art/alley/day.py의 SUN과 같다
 const MORNING_SKY := Vector3(0.80, 0.62, 0.56)      ## 해가 낮을 때 낮의 빛에 곱하는 빛깔
 const LIVING_LAYER := 2          ## 밤에 등불의 실제 빛을 받는 것들
 ## 등불과 불 켜진 창: [자리, 닿는 거리]
-const LAMPS := [[Vector3(-1.42, 1.75, -10.32), 5.0], [Vector3(1.0, 1.35, -16.2), 5.0], [Vector3(-1.35, 1.45, -7.5), 3.0],
+const LAMPS := [[Vector3(2.17, 1.88, 19.6), 5.0], [Vector3(-11.75, 1.7, 16.93), 4.5], [Vector3(-11.44, 1.8, 25.97), 4.5], [Vector3(4.84, 2.0, 31.37), 4.5],
+	[Vector3(11.73, 1.75, 16.53), 4.5], [Vector3(11.7, 1.65, 26.81), 4.5], [Vector3(-1.42, 1.75, -10.32), 5.0], [Vector3(1.0, 1.35, -16.2), 5.0], [Vector3(-1.35, 1.45, -7.5), 3.0],
 	[Vector3(-4.47, 0.55, -33.67), 4.5]]
 
 @onready var _sun: DirectionalLight3D = $Sun
 
 var _materials := {}
 var _plants := {}                # 풀: 가장 멀리 보이는 거리
-var _lights := {}                # 노을, 밤, 낮에 구운 빛
+var _lights := {}                # 곳마다 노을, 밤, 낮에 구운 빛
 var _people: Array[MeshInstance3D] = []
 var _lamps: Array[OmniLight3D] = []
 var _leaves: Array[MeshInstance3D] = []   # 투명한 가장자리가 있는 잎과 풀
@@ -52,11 +69,16 @@ var _sort_in := 0.0
 
 
 func _ready() -> void:
-	for time: String in ["lightmap", "nightmap", "daymap"]:
-		_lights[time] = load(TEXTURES + time + ".res")
-	_dress($Static)
-	_dress($Nature)
-	_add_collision()
+	for place: String in PLACES:
+		_lights[place] = {}
+		for time: String in ["lightmap", "nightmap", "daymap"]:
+			_lights[place][time] = load(PLACES[place] + time + ".res")
+	_dress($Static, "alley")
+	_dress($Nature, "alley")
+	_dress($Square/Static, "square")
+	_dress($Square/Nature, "square")
+	_add_collision($Collision)
+	_add_collision($Square/Collision)
 	_add_lamps()
 	Day.changed.connect(_follow_time)
 	_follow_time()
@@ -95,12 +117,15 @@ func _add_lamps() -> void:
 		lamp.omni_range = spot[1]
 		lamp.omni_attenuation = 1.3
 		lamp.light_cull_mask = LIVING_LAYER
+		lamp.distance_fade_enabled = true      # 멀리 있는 등불은 풀과 사람을 비추지 않아도 티가 나지 않는다
+		lamp.distance_fade_begin = 18.0
+		lamp.distance_fade_length = 6.0
 		add_child(lamp)
 		_lamps.append(lamp)
-	for root: Node in [$Nature, $Baker, $Neighbor, $Innkeeper, $BreadStand]:
+	for root: Node in [$Nature, $Square/Nature, $Baker, $Neighbor, $Innkeeper, $BreadStand]:
 		for node: VisualInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 			node.layers |= LIVING_LAYER
-			if root != $Nature and node is MeshInstance3D:
+			if root not in [$Nature, $Square/Nature] and node is MeshInstance3D:
 				_people.append(node)
 
 
@@ -146,17 +171,19 @@ func _aim(at: Vector2) -> void:
 	RenderingServer.global_shader_parameter_set("sun_direction", _sun.global_basis.z)
 
 
-func _dress(root: Node) -> void:
+func _dress(root: Node, place: String) -> void:
 	for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var parts := String(node.name).split("__")
 		var key := parts[0]
 		var group := parts[1].get_slice("_", 0)   # "grass_2"의 번호는 구간일 뿐이다
-		node.material_override = _material(key)
+		node.material_override = _material(key, place)
 		if PLANTS.has(key) or key.begins_with("bark_"):
 			_leaves.append(node)
+		if group in SMALL:
+			node.visibility_range_end = SMALL_DISTANCE
 		if group == "wallback":   # 보이지 않는 성긴 뒷면이 그림자를 맡는다
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
-		elif key == "stone" and group == "walls":
+		elif key == "stone" and group == "walls" or key in TRINKETS:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif PLANTS.has(key) and group in ["grass", "plants", "meadow"]:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -166,13 +193,14 @@ func _dress(root: Node) -> void:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-func _material(key: String) -> ShaderMaterial:
-	if not _materials.has(key):
-		_materials[key] = _make_material(key)
-	return _materials[key]
+func _material(key: String, place: String) -> ShaderMaterial:
+	var id := key + "/" + place
+	if not _materials.has(id):
+		_materials[id] = _make_material(key, place)
+	return _materials[id]
 
 
-func _make_material(key: String) -> ShaderMaterial:
+func _make_material(key: String, place: String) -> ShaderMaterial:
 	var texture := key
 	var shader := "surface"
 	var values := {}
@@ -199,20 +227,17 @@ func _make_material(key: String) -> ShaderMaterial:
 		shader = "castle"
 		texture = ""
 
-	if key == "wicker_basket_01":
-		values = {tint = Color(1.7, 1.6, 1.4)}
-
 	var material := ShaderMaterial.new()
 	material.shader = load(SHADERS + shader + ".gdshader")
 	if shader == "foliage":
 		material.render_priority = -1   # 연기나 빛 구슬은 잎 위에 겹쳐야 한다
 	if texture:
-		material.set_shader_parameter("albedo_tex", load(TEXTURES + texture + ".webp"))
+		material.set_shader_parameter("albedo_tex", _picture(texture))
 	if shader in ["surface", "street", "foliage"]:
 		material.set_shader_parameter("detail_tex", _detail(texture))
 	if shader in ["surface", "street"]:
-		for time: String in _lights:
-			material.set_shader_parameter(time, _lights[time])
+		for time: String in _lights[place]:
+			material.set_shader_parameter(time, _lights[place][time])
 	if shader == "street":
 		material.set_shader_parameter("mud_tex", load(TEXTURES + "mud.webp"))
 		material.set_shader_parameter("mud_detail", load(TEXTURES + "mud_n.webp"))
@@ -224,13 +249,20 @@ func _make_material(key: String) -> ShaderMaterial:
 	return material
 
 
+func _picture(texture: String) -> Texture2D:
+	for folder: String in FOLDERS:
+		if ResourceLoader.exists(folder + texture + ".webp"):
+			return load(folder + texture + ".webp")
+	return null
+
+
 func _detail(texture: String) -> Texture2D:
-	var path := TEXTURES + texture + "_n.webp"
-	return load(path if ResourceLoader.exists(path) else TEXTURES + "plank_n.webp")
+	var found := _picture(texture + "_n")
+	return found if found else _picture("plank_n")
 
 
-func _add_collision() -> void:
-	var mesh_node: MeshInstance3D = $Collision.find_children("*", "MeshInstance3D", true, false)[0]
+func _add_collision(root: Node) -> void:
+	var mesh_node: MeshInstance3D = root.find_children("*", "MeshInstance3D", true, false)[0]
 	var shape := mesh_node.mesh.create_trimesh_shape()
 	shape.backface_collision = true
 	var collider := CollisionShape3D.new()
@@ -238,4 +270,4 @@ func _add_collision() -> void:
 	var body := StaticBody3D.new()
 	body.add_child(collider)
 	add_child(body)
-	$Collision.queue_free()
+	root.queue_free()

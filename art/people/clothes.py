@@ -3,6 +3,8 @@
 /root/bv/bin/python clothes.py <작업 폴더> <표정> shirt|trousers|apron|cap|shoes      (빵집 주인)
                                     ... gown|skirt|veil|shoes                   (이웃 여인)
                                     ... shirt|trousers|vest|apron|shoes   (여관 주인: 조끼가 있으면 허리 앞치마를 두른다)
+                                    ... hat   (주민: 챙이 있는 모자. HAT=straw면 밀짚모자)
+수건의 길이는 VEIL(옆), VEIL_HEM(목 아래)으로 바꾼다.
 Blender 좌표: (x, -z, y)
 """
 import os
@@ -298,7 +300,7 @@ elif WHAT == "vest":   # 앞을 단추로 여민 소매 없는 모직 조끼
     # 안에 받쳐 입은 셔츠의 잔주름은 두꺼운 모직에 비치지 않는다
     smooth(o, .5, 14); push_out(o, V, F, .004); collider("under", V, F, .003); simulate(o, pin, 26, grow=.01, mass=.5, bend=5.0, tension=22); smooth(o, .6, 26)
     A = co(o); t = BVHTree.FromPolygons([Vector(x) for x in A], [tuple(p.vertices) for p in o.data.polygons]); mid = np.array([0, jn["hips"][1], 0])
-    for nm in ("cloth__shirt", "cloth__trousers"): tuck(nm, t, .0045, .035, lambda q: q - Vector((0, mid[1], q.z)))
+    for nm in ("cloth__shirt", "cloth__trousers"): tuck(nm, t, .0045, .035, lambda q: q - Vector((0, mid[1], min(q.z, nk[2] - .15))))   # 어깨 위에서는 위쪽이 바깥이다
     m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = .0035; m.offset = -1; m.use_rim_only = True; activate(o); bpy.ops.object.modifier_apply(modifier="t"); out = [chunk(o)]
     # 앞섶과 단추
     front = lambda x, z: t.ray_cast(Vector((x, -.6, z)), Vector((0, 1, 0)), .8)
@@ -309,7 +311,10 @@ elif WHAT == "vest":   # 앞을 단추로 여민 소매 없는 모직 조끼
     q = np.array(q); q[:, 1] -= .0012; out.append(ribbon(q, n, .030, .0022)); save("cloth__vest", out)
     B_ = []
     for z in np.linspace(vee - .028, hem + .055, 7):   # 뿔 단추
-        h = front(.010, z); k = 14; ang = np.arange(k) * 2 * np.pi / k; cen = np.array(h[0]) + [0, -.0032, 0]; R = [(.0, -.0026), (.0045, -.0022), (.0072, -.0034), (.0085, -.0016), (.0080, .0012)]
+        h = front(.010, z)
+        if h[0] is None:   # 천이 벌어진 자리
+            continue
+        k = 14; ang = np.arange(k) * 2 * np.pi / k; cen = np.array(h[0]) + [0, -.0032, 0]; R = [(.0, -.0026), (.0045, -.0022), (.0072, -.0034), (.0085, -.0016), (.0080, .0012)]
         P = np.concatenate([cen + np.stack([np.cos(ang) * a_, 0 * ang + y_, np.sin(ang) * a_], -1) for a_, y_ in R]); FB = [[j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i] for j in range(len(R) - 1) for i in range(k)]
         f0 = np.array(FB[k:2 * k]); fn = np.cross(P[f0[:, 2]] - P[f0[:, 0]], P[f0[:, 3]] - P[f0[:, 1]])
         if fn[:, 1].sum() > 0: FB = [f[::-1] for f in FB]
@@ -412,6 +417,34 @@ elif WHAT == "cap":
     o = obj("cap", P, F); ul = o.data.uv_layers.new(name="uv"); q = P - c; UV = np.stack([q @ sd, q @ fw], -1); rad = np.linalg.norm(UV, axis=1, keepdims=True); UV = UV / (rad + 1e-9) * (np.r_[np.repeat(np.cumsum(np.r_[0, np.hypot(np.diff(hh), np.diff(rr) * .09)]), k), 0][:, None] * -1 + .17)
     ul.data.foreach_set("uv", np.concatenate([UV[f].ravel() for f in F]))
     save("cloth__cap", [(V0, F0, U0), chunk(o, False)])
+
+elif WHAT == "hat":   # 챙이 있는 모자. 펠트는 정수리가 앞뒤로 눌리고, 밀짚은 둥글다
+    straw = os.environ.get("HAT") == "straw"; H = v[d["g_head"] > .5]; ztop = H[:, 2].max(); up = norm(np.array([0, .16, 1.])); fw = norm(np.array([0, -1., .16])); sd = np.array([1., 0, 0]); c = np.array([0, H[H[:, 2] > ztop - .10][:, 1].mean(), ztop - .078])
+    ht = BVHTree.FromPolygons([Vector(a) for a in v], [tuple(map(int, f)) for f in body_faces]); k = 112; a = np.linspace(0, 2 * np.pi, k, endpoint=False); D = np.outer(np.sin(a), sd) + np.outer(np.cos(a), fw)
+
+    def head_ring(h):
+        o = []
+        for x in D:
+            z = ht.ray_cast(Vector(c + up * h + x * .25), -Vector(x), .25); o.append((.25 - z[3]) if z[0] is not None else .02)
+        o = np.array(o)
+        for _ in range(10): o = (np.roll(o, 1) + np.roll(o, -1) + 2 * o) / 4
+        return o
+    b0 = head_ring(0) + .010; rg = np.random.default_rng(4); bend = .010 * np.cos(2 * a + .3) + .006 * np.sin(3 * a + 1) + .004 * np.sin(5 * a); brim = .078 if straw else .060
+    crown = [(0, 1.0), (.030, 1.0), (.058, .965), (.080, .87), (.092, .70), (.097, .45), (.098, .15)] if straw else [(0, 1.0), (.030, .985), (.062, .94), (.088, .86), (.104, .72), (.106, .50), (.100, .28), (.096, .08)]
+    t = np.linspace(0, len(crown) - 1, 26); hh, rr = np.interp(t, range(len(crown)), [x for x, _ in crown]), np.interp(t, range(len(crown)), [x for _, x in crown])
+    rings = []
+    for s_ in (1., .985, .8, .6, .4, .2, .05): rings.append(c + D * (b0 + brim * s_)[:, None] + up * ((bend - .012 + .010 * np.cos(a * 2)) * s_ ** 1.5 + (.0 if s_ < 1 else -.0015))[:, None])   # 챙의 윗면
+    for h, x in zip(hh, rr):
+        dent = 0 if straw else .020 * np.clip(1 - np.abs(np.sin(a)) * b0 * x / .030, 0, 1) * np.clip((h - .085) / .015, 0, 1)
+        rings.append(c + D * (b0 * x * (1 + .012 * np.sin(3 * a + h * 40)))[:, None] + up * (h - dent)[:, None] if not np.isscalar(dent) else c + D * (b0 * x)[:, None] + up * h)
+    top = np.concatenate(rings); m = len(rings); under = np.concatenate([rings[i] - up * .0035 for i in range(0, 7)] + [c + D * (b0 - .004)[:, None] + up * .012]); n = 8
+    dist = np.r_[0, np.cumsum([np.linalg.norm(rings[i + 1] - rings[i], axis=1).mean() for i in range(m - 1)])]
+    F0 = [[j * k + i, (j + 1) * k + i, (j + 1) * k + (i + 1) % k, j * k + (i + 1) % k] for j in range(m - 1) for i in range(k)]; F1 = [[j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i] for j in range(n - 1) for i in range(k)]
+    U = lambda rows, off: [[(i * .0062, off[j]), (i * .0062, off[j + 1]), (i * .0062 + .0062, off[j + 1]), (i * .0062 + .0062, off[j])] for j in range(rows - 1) for i in range(k)]; U1 = [[u[0], u[3], u[2], u[1]] for u in U(n, np.arange(n) * .012)]
+    fn = np.cross(top[F0[3 * k][2]] - top[F0[3 * k][0]], top[F0[3 * k][3]] - top[F0[3 * k][1]])
+    if fn @ up < 0: F0 = [f[::-1] for f in F0]; F1 = [f[::-1] for f in F1]
+    save("cloth__hat", [(top, F0, U(m, dist)), (under, F1, U1)])
+    q = c + D * (b0 + .0022)[:, None] + up * .017; q = np.r_[q, q[:1]]; save("leather__hatband", [ribbon(q, np.r_[D, D[:1]], .018, .002)])
 
 elif WHAT == "shoes":
     out = []
@@ -519,7 +552,7 @@ elif WHAT == "skirt":
 
 elif WHAT == "veil":   # 머리에 얹어 어깨로 늘어뜨린 아마포 수건
     gv, gf = drape("cloth__gown"); H = v[(d["g_head"] > .5)]; ztop = H[:, 2].max(); face = H[H[:, 2] > ztop - .16]; yf = face[:, 1].min(); xw = np.abs(H[(H[:, 2] > ztop - .11) & (H[:, 2] < ztop - .06)][:, 0]).max()
-    nu, nv = 92, 88; R = xw + .012; topz = ztop + .008; side = .225; L = np.pi * R + 2 * side; s = np.linspace(-L / 2, L / 2, nu); a = np.clip(s, -np.pi * R / 2, np.pi * R / 2) / R; down = np.maximum(np.abs(s) - np.pi * R / 2, 0)
+    nu, nv = 92, 88; R = xw + .012; topz = ztop + .008; side = float(os.environ.get("VEIL", .225)); L = np.pi * R + 2 * side; s = np.linspace(-L / 2, L / 2, nu); a = np.clip(s, -np.pi * R / 2, np.pi * R / 2) / R; down = np.maximum(np.abs(s) - np.pi * R / 2, 0)
     X, Z = R * np.sin(a), topz - R + R * np.cos(a) - down; w = np.linspace(0, .62, nv); P = np.zeros((nv, nu, 3)); lean = np.clip((topz - Z) / .16, 0, 1.6)
     P[..., 0] = X * (1 + .10 * np.clip(down / .3, 0, 1)); P[..., 1] = yf + .046 + lean * .052 + w[:, None]; P[..., 2] = Z - .02 * np.clip(w / .1, 0, 1)[:, None] * 0
     P[..., 2] += np.clip(1 - w[:, None] / .05, 0, 1) * -.012 * np.cos(a); idx = np.arange(nu * nv).reshape(nv, nu); FF = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 4)
@@ -536,7 +569,7 @@ elif WHAT == "veil":   # 머리에 얹어 어깨로 늘어뜨린 아마포 수�
     for _ in range(70): a[1:-1, 1:-1] += k[1:-1] * ((a[:-2, 1:-1] + a[2:, 1:-1] + a[1:-1, :-2] + a[1:-1, 2:]) / 4 - a[1:-1, 1:-1])
     o.data.vertices.foreach_set("co", a.astype(np.float32).ravel()); o.data.update(); push_out(o, vb, bf, .003)
     import bmesh   # 넉넉히 늘어뜨린 다음 밑단을 고르게 자른다
-    bm = bmesh.new(); bm.from_mesh(o.data); hem = jn["neck"][2] - .115
+    bm = bmesh.new(); bm.from_mesh(o.data); hem = jn["neck"][2] - float(os.environ.get("VEIL_HEM", .115))
     bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, hem), plane_no=(0, .10, 1), clear_inner=True)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.to_mesh(o.data); bm.free(); o.data.update(); print("veil faces", len(o.data.polygons))
     save("cloth__veil", [chunk(o, False)])

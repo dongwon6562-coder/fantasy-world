@@ -454,19 +454,27 @@ def house(b):
 
 
 def start_wall(b):
-    """플레이어 뒤쪽. 문이 달린 돌담으로 막는다."""
-    y, h = Y0 + .3, 2.7
-    b.panel(STONE, [2.4, y, -.1], [-1, 0, 0], [0, 0, 1], 4.8, h, 2.3, .05, .07, "castle_wall_slates",
-            openings=[(1.8, 3.0, 0, 2.2)], uvoff=(.15, .3), group="walls")
-    plank_door(b, [.6, y - .12, 0], [-1, 0, 0], 1.2, 2.1, seed=500)
-    b.beam(TIMBER, [-.85, y, 2.2], [.85, y, 2.2], .3, .24, tile=.8, seed=700, group="house")
-    for x in (-.6, .6):
-        b.beam(TIMBER, [x, y - .05, 0], [x, y - .05, 2.1], .12, .2, [0, 1, 0], tile=.8, seed=701, group="house")
+    """마을 광장(../square)으로 나가는 문. 두 짝의 널문을 광장 쪽으로 열어 두었다."""
+    y, h, W, g, top = Y0 + .3, 3.0, 4.8, 1.25, 2.45
+    hole = [(W / 2 - g, W / 2 + g, 0, top + .1)]
+    for s in (1, -1):
+        b.panel(STONE, [s * W / 2, y + s * .21, -.1], [-s, 0, 0], [0, 0, 1], W, h, 2.3, .05, .07, "castle_wall_slates",
+                openings=hole, uvoff=(.15 + .3 * s, .3), group="walls")
+        b.panel(STONE, [s * g, y + s * .24, -.1], [0, -s, 0], [0, 0, 1], .48, top + .1, 2.3, .06, .02, "castle_wall_slates", group="walls")
+        b.panel(STONE, [s * W / 2, y - s * .21, -.1], [0, s, 0], [0, 0, 1], .42, h, 2.3, .1, .03, "castle_wall_slates", group="walls")
+        for i in range(7):         # 문 옆의 큰 돌
+            a = (.42, .28)[i % 2]
+            for f in (-1, 1):
+                b.rock(ROCK, [s * (g + a / 2 - .03), y + f * .16, .10 + i * .355], [a, .26, .345], np.eye(3), 5, .05, 1.8, 640 + i + s * 10 + f * 30, shade(1.03, .1, np.random.default_rng(i)), "walls")
+        d = unit([s * np.sin(np.radians(12)), -np.cos(np.radians(12)), 0])      # 열린 문짝
+        plank_door(b, [s * (g - .02), y - .26, .06], d * 1.0, g - .06, top - .16, 7, seed=500 + s)
+    for f in (-.15, .15):
+        b.beam(TIMBER, [-g - .3, y + f, top + .12], [g + .3, y + f, top + .12], .29, .26, tile=.8, seed=700 + int(f * 10), group="house")
     rng = np.random.default_rng(12)
     x, k = -2.4, 0
     while x < 2.35:
         w = min(rng.uniform(.3, .6), 2.4 - x)
-        b.rock(ROCK, [x + w / 2, y - .15, h - .06], [w, .6, .16], np.eye(3), 5, .1, 2.3, 600 + k, shade(.95, .1, rng), "walls")
+        b.rock(ROCK, [x + w / 2, y, h - .06], [w, .6, .16], np.eye(3), 5, .1, 2.3, 600 + k, shade(.95, .1, rng), "walls")
         x += w
         k += 1
 

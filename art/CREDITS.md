@@ -49,11 +49,12 @@
   https://www.apache.org/licenses/LICENSE-2.0). 통계 모형에서 고른 체형에 얼굴 표본 둘을 섞고 자세와 표정을 바꿨다.
   실제 인물을 본뜬 것이 아니다. 출처와 라이선스는 앱 안의 화면(`game/ui/credits.gd`, `licenses.json`)에도 있다.
 - 피부와 눈동자 사진: MakeHuman 에셋(CC0, http://www.makehumancommunity.org), middleage_caucasian_male,
-  onlytheghosts_old_eurasian_male, middleage_caucasian_female, old_caucasian_female, 눈동자는 기본 에셋의 갈색과 회록색. 얼굴에 맞게 옮기고 섞었다.
+  onlytheghosts_old_eurasian_male, young/middleage/old_caucasian_female,
+  young/old_caucasian_male, 눈동자는 기본 에셋의 여러 색. 얼굴에 맞게 옮기고 섞었다.
 
 ## 목소리와 글꼴
 
-- 빵집 주인, 이웃 마르타, 여관 주인의 목소리: Supertonic 3(https://huggingface.co/Supertone/supertonic-3, OpenRAIL-M)으로 만든 AI 음성.
+- 빵집 주인, 이웃 마르타, 여관 주인, 광장 주민들의 목소리: Supertonic 3(https://huggingface.co/Supertone/supertonic-3, OpenRAIL-M)으로 만든 AI 음성.
   실제 성우나 인물의 목소리를 흉내 낸 것이 아니다. 사용 조건에 따라 자막에 AI로 만든 목소리임을 적어 둔다. **지우지 않는다.**
 - 글꼴: 고운바탕(Gowun Batang), SIL Open Font License 1.1, `game/ui/GowunBatang-OFL.txt`. 쓰는 글자만 남겨 줄였다.
 

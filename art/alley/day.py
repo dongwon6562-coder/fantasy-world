@@ -1,7 +1,7 @@
 """한낮의 골목: 뭉게구름이 뜬 하늘과, 낮의 하늘빛과 햇빛으로 섞은 라이트맵.
 
 python day.py sky            하늘을 만든다(굽기 전에)
-python day.py light <크기>   assemble.py bake daysky, daysun 뒤에
+python day.py light <크기> [square]   assemble.py bake daysky, daysun 뒤에
 
 해는 게임에서 하늘을 따라 움직이므로 그림에서는 지운다. 튕긴 빛은 한낮의 해 하나로 어림한다.
 """
@@ -10,7 +10,7 @@ import sys
 import numpy as np
 from scipy.ndimage import gaussian_filter
 
-from assemble import DAY_AZ, GAME, OUT
+from assemble import DAY_AZ, GAME, OUT, PLACES
 from lightmap import denoise
 from sky import PH, write_hdr
 from textures import write_import
@@ -58,15 +58,16 @@ def sky():
     print("day sky mean", a[: h // 2].mean((0, 1)).round(3), "max", a.max().round(2))
 
 
-def light(size):
-    up, sun = (np.load(f"{OUT}/lm_{k}_{size}.npy").astype(np.float32) for k in ("daysky", "daysun"))
+def light(size, place="alley"):
+    out, game = PLACES[place]
+    up, sun = (np.load(f"{out}/lm_{k}_{size}.npy").astype(np.float32) for k in ("daysky", "daysun"))
     a = denoise(up, 1.7) * 1.15 + denoise(sun * SUN.astype(np.float32), 2.2)
     a = np.minimum(a, 10)
-    path = f"{GAME}/textures/daymap.hdr"
+    path = f"{game}/textures/daymap.hdr"
     write_hdr(path, a[::-1])
     write_import(path, 0, False, False)
     print("day light 5/50/99%", np.percentile(a[a.sum(-1) > 0].mean(-1), [5, 50, 99]).round(3))
 
 
 if __name__ == "__main__":
-    sky() if sys.argv[1] == "sky" else light(int(sys.argv[2]))
+    sky() if sys.argv[1] == "sky" else light(int(sys.argv[2]), *sys.argv[3:])

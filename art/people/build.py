@@ -1,6 +1,7 @@
 """사람의 부품을 모아 GLB로 내보낸다.
 
-/root/bv/bin/python build.py <작업 폴더> <출력.glb> [표정]
+/root/bv/bin/python build.py <작업 폴더> <출력.glb> [표정] [뺄 부품,뺄 부품]
+마지막 인자를 주면(없으면 "-") 도구로 만드는 주민으로 보고 천의 삼각형을 줄인다.
 치마(part_cloth__skirt)가 있으면 치마를 움직일 뼈 여덟(skirt_0..7, 앞에서 왼쪽으로 돈다)을 더한다.
 정점 색: R 가림(AO), G 얇은 정도(귀, 콧방울), B 자유.
 """
@@ -82,8 +83,26 @@ for side in ("left", "right"):
         q = quads[(sel & front)[quads].all(1)]
         p = r[q] - c
         compact(f"{nm}__{side}", q, np.stack([(p @ X) / R, (p @ Y) / R], -1) * .5 + .5)
+SKIP = sys.argv[4].split(",") if len(sys.argv) > 4 else None
+KEEP = {"cloth__shirt": 13000, "cloth__trousers": 8000, "cloth__vest": 11000, "cloth__apron": 9000, "cloth__gown": 13000, "cloth__skirt": 13000, "cloth__waistapron": 5000, "cloth__veil": 8000, "leather__shoes": 3600, "cloth__chemise": 1600, "cloth__cap": 5000}   # 주민 옷의 삼각형 수
+
+
+def lighten(name, z):
+    """주름을 남기며 삼각형을 줄인다. UV의 이음매는 지킨다."""
+    f = [list(dict.fromkeys(x)) for x in z["f"].tolist()]; n = sum(len(x) - 2 for x in f)
+    if n <= KEEP.get(name, n): return z["v"], z["f"], z["uv"]
+    me = bpy.data.meshes.new(name); me.from_pydata(z["v"].tolist(), [], f); keep = np.concatenate([[x.index(q) for q in dict.fromkeys(x)] for x in z["f"].tolist()]).astype(int); row = np.repeat(np.arange(len(f)), [len(x) for x in f])
+    me.uv_layers.new(name="uv").data.foreach_set("uv", z["uv"][row, keep].astype(np.float32).ravel()); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    m = o.modifiers.new("dec", "DECIMATE"); m.ratio = KEEP[name] / n; m.use_collapse_triangulate = True; e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+    p, t, u = np.zeros(len(e.vertices) * 3, np.float32), np.zeros(len(e.loops), np.int32), np.zeros(len(e.loops) * 2, np.float32); e.vertices.foreach_get("co", p); e.loops.foreach_get("vertex_index", t); e.uv_layers[0].data.foreach_get("uv", u); bpy.data.objects.remove(o)
+    print(name, n, "->", len(t) // 3); t, u = t.reshape(-1, 3), u.reshape(-1, 3, 2).astype(float); return p.reshape(-1, 3).astype(float), t[:, [0, 1, 2, 2]], u[:, [0, 1, 2, 2]]
+
+
 for f in sorted(glob.glob(f"{B}/part_*.npz")):   # 옷과 털
-    z = np.load(f, allow_pickle=True)
+    z = np.load(f, allow_pickle=True); nm = os.path.basename(f)[5:-4]
+    if SKIP is not None:
+        if nm in SKIP: continue
+        if "n" not in z: z = dict(zip(("v", "f", "uv"), lighten(nm, z)))
     parts.append([os.path.basename(f)[5:-4], z["v"], z["f"], z["uv"], z["n"] if "n" in z else None, z["c"] if "c" in z else np.zeros((len(z["v"]), 2)), z["root"] if "root" in z else z["v"]])
 
 # 앞치마나 조끼에 늘 덮여 보이지 않는 옷은 뺀다. 남겨 두면 멀리서 모형이 간단해질 때 겉옷을 뚫고 나온다
@@ -155,7 +174,7 @@ def follow(q, k, t=(tree, skin_ids)):   # 가까운 살갗을 따라 움직이�
 def weights(name, src, f):
     if src.ndim == 1:
         return W[src]
-    if name == "cloth__cap":
+    if name in ("cloth__cap", "cloth__hat", "leather__hatband"):
         return np.eye(len(JN))[np.full(len(src), JN.index("head"))]
     if name.startswith(("wicker", "cloth__liner")):
         return np.eye(len(JN))[np.full(len(src), JN.index("left_elbow"))]

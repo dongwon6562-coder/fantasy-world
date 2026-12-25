@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode ambient_light_disabled;
-// 자갈길. 정점 색 R이 클수록 돌이 흙과 풀에 묻힌다.
+// 자갈길. 정점 색 R이 클수록 돌이 흙과 풀에 묻히고, G는 돌의 밝기다.
 #include "common.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -37,7 +37,7 @@ void fragment() {
 	float broad = value_noise(world_pos.xz * 0.8) * 0.6 + value_noise(world_pos.xz * 2.7) * 0.4;
 	// 돌 사이 낮은 틈부터 흙이 차오른다
 	float m = smoothstep(0.30, 0.62, COLOR.r + (0.62 - d.a) * 0.55 + (broad - 0.5) * 0.35);
-	stone *= mix(vec3(0.60, 0.57, 0.54), vec3(0.98, 0.93, 0.86), broad);
+	stone *= mix(vec3(0.60, 0.57, 0.54), vec3(0.98, 0.93, 0.86), broad) * COLOR.g;
 	vec3 a = mix(stone, mud, m);
 
 	vec2 nxy = mix(d.xy, md.xy, m) * 2.0 - 1.0;

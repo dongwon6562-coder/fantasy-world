@@ -1,8 +1,9 @@
 """사람의 맨몸 만들기. Google GNM(Apache-2.0)의 통계 모형에서 얼굴과 체격을 고른다.
 
-python body.py <GNM 저장소> <faces.npz> <출력.npz> [baker|neighbor|innkeeper]
+python body.py <GNM 저장소> <faces.npz> <출력.npz> [baker|neighbor|innkeeper|주민.json]
 좌표는 GNM 그대로(미터, y가 위, 얼굴은 +z).
 """
+import json
 import sys
 import numpy as np
 from scipy.spatial import cKDTree
@@ -27,7 +28,24 @@ PEOPLE = {
                   hips=(0, 0, -2), spine_1=(1.5, 0, 1.8), spine_2=(2.5, 0, 1.2), spine_3=(3, 0, .5), neck=(3, -2, -.5), head=(-3, -3, -1),
                   right_leg=(-1, -3, 1), right_foot=(0, 0, 1), left_leg=(-6, 8, -2), left_knee=(9, 0, 0), left_foot=(-3, 0, 4))),
 }
-ME = PEOPLE[sys.argv[4] if len(sys.argv) > 4 else "baker"]
+# 도구로 만드는 주민의 선 자세. 두 팔을 편하게 내린다. 남자는 발을 조금 벌리고, 노인은 등이 굽었다
+_ARMS = dict(left_arm=(6, 4, -32), right_arm=(6, -4, 32), left_elbow=(-20, -16, -4), right_elbow=(-20, 16, 4), left_hand=(0, 0, -5), right_hand=(0, 0, 5))
+STANDS = {
+    "man": dict(_ARMS, left_leg=(-1, 5, -3.6), left_foot=(1, 0, 3.6), right_leg=(-1, -5, 3.6), right_foot=(1, 0, -3.6), spine_2=(1, 0, 0)),
+    "woman": dict(_ARMS, left_leg=(0, 2, -5.6), right_leg=(0, -2, 5.6), left_foot=(0, 0, 5.6), right_foot=(0, 0, -5.6)),
+    "old": dict(_ARMS, left_leg=(0, 2, -5.6), right_leg=(0, -2, 5.6), left_foot=(0, 0, 5.6), right_foot=(0, 0, -5.6), spine_1=(4, 0, 0), spine_2=(8, 0, 0), spine_3=(9, 0, 0), neck=(-4, 0, 0), head=(-11, 0, 0)),
+}
+
+
+def resident(path):
+    """주민 한 사람의 글(game/people/residents/*.json)을 위의 표와 같은 꼴로 바꾼다."""
+    m = json.load(open(path, encoding="utf-8"))["make"]
+    f = (18, 22, 26, 30)
+    return dict(mix={int(i): k for i, k in m["face"].items()}, body=m["body"], seed=m["seed"], smile=m["smile"], fingers={"left": f, "right": f}, pose=STANDS[m["stand"]])
+
+
+WHO = sys.argv[4] if len(sys.argv) > 4 else "baker"
+ME = resident(WHO) if WHO.endswith(".json") else PEOPLE[WHO]
 
 V4 = g.GNMMajorVersion.V4
 body = g.GNM.from_remote(version=V4, variant=g.GNMVariant.BODY)
@@ -179,3 +197,13 @@ for nm, ex in SHAPES.items():
     rig["d_" + nm] = p - out["smile"]
     print(nm, "max mm", np.linalg.norm(rig["d_" + nm], axis=1).max() * 1000)
 np.savez(sys.argv[3].replace("body.npz", "rig.npz"), **rig)
+
+if WHO.endswith(".json"):   # 게임이 알아야 할 자리: 두 눈 사이, 고개가 향한 쪽, 가운데에서 발까지
+    hd = np.asarray(body.vertex_group("head")) > .5
+    p, q = rest[hd] - rest[hd].mean(0), out["smile"][hd] - out["smile"][hd].mean(0)
+    U_, _, Vt = np.linalg.svd(p.T @ q)
+    front = np.array([0, 0, 1.]) @ (U_ @ np.diag([1, 1, np.sign(np.linalg.det(U_ @ Vt))]) @ Vt)
+    irises = out["smile"][np.asarray(body.vertex_group("irises")) > .5]
+    feet = posed[[names.index("left_foot"), names.index("right_foot")]]
+    json.dump(dict(eyes=irises.mean(0).round(4).tolist(), face=[round(float(np.degrees(np.arctan2(front[0], front[2]))), 2), round(float(np.degrees(-np.arcsin(front[1]))), 2)],
+                   stance=round(float(abs(feet[0, 0] - feet[1, 0]) / 2), 4), height=round(float(out["smile"][:, 1].max()), 3)), open(sys.argv[3].replace("body.npz", "measure.json"), "w"))

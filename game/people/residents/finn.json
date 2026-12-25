@@ -1,0 +1,152 @@
+{
+	"title": "심부름꾼 핀",
+	"make": {
+		"sex": "man",
+		"stand": "man",
+		"face": {
+			"6": 0.66,
+			"9": 0.4
+		},
+		"body": [-0.8, -1.0, 0.25],
+		"seed": 63,
+		"smile": 1.15,
+		"skin": {
+			"kind": "man_young",
+			"red": 0.75,
+			"tone": [0.86, 0.79, 0.73],
+			"freckles": 0.8
+		},
+		"hair": {
+			"head": "short",
+			"beard": "none",
+			"grey": 0.18
+		},
+		"wear": ["trousers", "shirt", "shoes"],
+		"leave_out": [],
+		"settings": {
+			"NECK": ".062"
+		},
+		"eye": "green",
+		"voice": {
+			"name": "M1",
+			"pitch": 1.03,
+			"speed": 1.08
+		}
+	},
+	"hair": [
+		[0.17, 0.095, 0.04],
+		[0.44, 0.28, 0.13],
+		[0.55, 0.42, 0.27]
+	],
+	"clothes": {
+		"cloth__shirt": [
+			"linen",
+			{
+				"tint": [0.27, 0.265, 0.18],
+				"stain": [0.25, 0.21, 0.13],
+				"stain_amount": 0.5,
+				"through": 0.1
+			}
+		],
+		"cloth__trousers": [
+			"wool",
+			{
+				"tint": [0.11, 0.082, 0.052],
+				"stain": [0.09, 0.07, 0.045],
+				"stain_amount": 0.65,
+				"sheen": 0.35
+			}
+		]
+	},
+	"day": [
+		{
+			"at": [2.95, 20.9],
+			"look": [0.6, 19.6],
+			"stay": [10, 20],
+			"do": ["loosen", "nod"]
+		},
+		{
+			"at": [5.4, 17.6],
+			"look": [7.6, 17.4],
+			"stay": [12, 20],
+			"do": ["explain"],
+			"with": "linet",
+			"script": [
+				["linet", "chat_color_0"],
+				["finn", "chat_color_0"],
+				["linet", "chat_color_end_0"]
+			]
+		},
+		{
+			"at": [-1.0, 10.4],
+			"look": [0, 7],
+			"stay": [8, 16],
+			"do": ["loosen"]
+		},
+		{
+			"at": [-5.0, 20.7],
+			"look": [-7.6, 21.0],
+			"stay": [12, 20],
+			"do": ["nod"],
+			"with": "berta",
+			"script": [
+				["finn", "chat_root_0"],
+				["berta", "chat_root_0"]
+			]
+		},
+		{
+			"at": [-1.7, 28.4],
+			"look": [-2.6, 29.4],
+			"stay": [10, 16],
+			"do": ["loosen"]
+		}
+	],
+	"home": {
+		"at": [-10.5, 25.1],
+		"look": [-12, 25.1]
+	},
+	"speed": 1.18,
+	"topics": [
+		["work", "무슨 일을 해요?"],
+		["road", "담 너머에는 뭐가 있어요?"],
+		["bye", "수고해요!"]
+	],
+	"lines": {
+		"hello": ["어, 안녕하세요! 저는 핀이에요. 시키는 건 뭐든 나르는 심부름꾼이죠!"],
+		"again": ["앗, 또 만났네요! 오늘은 다리가 바쁘네요."],
+		"morning": ["좋은 아침이요! 저는 벌써 광장을 세 바퀴 돌았어요."],
+		"late": ["오늘 일은 끝! 이제 저녁 먹으러 갈 거예요."],
+		"close": ["우왁, 부딪칠 뻔했어요!"],
+		"work": ["물도 긷고, 짐도 나르고, 편지도 전해요. 이 마을 문지방은 제가 다 닳게 했을걸요.", "제일 무거운 건 군터 아저씨 그릇이에요. 깨면 안 되니까 마음이 무겁거든요!"],
+		"road": ["큰길을 따라 사흘쯤 가면 강이 있고, 그 너머에 큰 도시가 있대요. 저는 아직 못 가 봤어요.", "그런데 멀리서 왔죠? 말투가 여기 사람 같지 않아요. 나중에 얘기해 줘요!"],
+		"bye": ["네, 또 봐요! 급한 일 있으면 부르세요!"],
+		"goodnight": ["안녕히 주무세요! 저는 눕자마자 잠들 것 같아요."],
+		"light": ["우와! 방금 그거 마법이죠? 진짜 마법이죠? 한 번만 더 보여 주면 안 돼요?"],
+		"fire": ["으아, 불이다! 무서운데, 멋있어요!"],
+		"fire_close": ["으악! 머리카락 탈 뻔했잖아요!"],
+		"hurt": ["괜찮아요? 피 나잖아요! 여관까지 부축해 드릴까요?"],
+		"howl": ["늑대다! 뛰어요, 뛰어!"],
+		"wolf_won": ["늑대를 이겼다면서요! 온 마을이 그 얘기예요. 아, 제가 다 퍼뜨렸거든요!"],
+		"chat_color": ["물이요, 물! 빵집에 두 통, 여관에 세 통이요!"],
+		"chat_root": ["할머니, 짐 있으면 제가 들어 드릴게요!"]
+	},
+	"moods": {
+		"hello": ["greet", 0.8],
+		"again": ["greet", 0.7],
+		"morning": ["greet", 0.8],
+		"late": ["nod", 0.4],
+		"close": ["startle", 0.1],
+		"work": ["explain", 0.6],
+		"road": ["explain", 0.6],
+		"bye": ["nod", 0.7],
+		"goodnight": ["nod", 0.5],
+		"light": ["explain", 0.6],
+		"fire": ["startle", 0],
+		"fire_close": ["startle", -0.5],
+		"hurt": ["startle", -0.4],
+		"howl": ["startle", -0.3],
+		"wolf_won": ["explain", 0.8],
+		"chat_color": ["explain", 0.6],
+		"chat_root": ["explain", 0.6]
+	}
+}
