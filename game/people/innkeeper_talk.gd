@@ -16,6 +16,7 @@ const MOODS := {
 	"due_0": ["explain", 0.0], "paid_0": ["nod", 0.8], "credit_0": ["explain", -0.2], "locked_0": ["explain", -0.4], "unlocked_0": ["nod", 0.4],
 	"work_0": ["point", 0.3], "work_wait_0": ["explain", 0.0], "work_done_0": ["nod", 0.8], "work_bitten_0": ["laugh", 0.6], "work_burnt_0": ["explain", -0.3], "work_enough_0": ["nod", 0.1],
 	"hearth_0": ["point", 0.1], "taste_good_0": ["nod", 0.9], "taste_plain_0": ["nod", 0.2], "taste_bad_0": ["explain", -0.4], "load_good_0": ["nod", 0.7], "load_bad_0": ["explain", -0.1],
+	"cozy_0": ["nod", 0.6], "cozy_1": ["laugh", 0.7],
 	"shelter_0": ["point", -0.3], "fire_0": ["startle", 0.0], "fire_close_0": ["startle", -0.4], "hurt_0": ["point", -0.3],
 }
 
@@ -157,6 +158,8 @@ func _topics() -> Array:
 		options.append(["accept", "늑대, 제가 쫓아 볼게요."])
 	elif quest == "":
 		options.append(["quest", "요즘 손님이 없네요."])
+	if not _told.has("cozy") and _told.has("room") and get_tree().get_first_node_in_group("home").charm() >= 4:
+		options.append(["cozy", "방을 좀 꾸며 봤어요."])
 	if _errand == "":
 		options.append(["work", "시키실 일 없어요?"])
 	options.append(["life", "여관은 오래 하셨어요?"])
@@ -186,6 +189,9 @@ func _answer(topic: String) -> void:
 		"room":
 			_told["room"] = true
 			_say("room", _offer_topics)
+		"cozy":
+			_told["cozy"] = true
+			_say("cozy", _offer_topics)
 		"pay":
 			var was_locked := owed >= LIMIT
 			var nights := _nights()

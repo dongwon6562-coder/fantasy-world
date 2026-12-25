@@ -32,6 +32,7 @@ var _follow := LOOK_SMOOTHING
 var _nod := 0.0
 var _breath := 0.0
 var _seated := false
+var arranging := false           ## 내 방을 꾸미는 중
 var _seat_height := SEAT_HEIGHT
 var _working := false             # 두 손으로 일하는 동안에는 둘러보지 않는다
 var _stood := Vector3.ZERO         # 앉기 전에 서 있던 자리
@@ -228,8 +229,9 @@ func leave_work() -> void:
 	global_position = Vector3(_stood.x, global_position.y, _stood.z)
 
 
+## 두 손으로 다른 일을 하는 중인가. 방을 꾸밀 때는 일하면서도 걷고 둘러본다
 func is_working() -> bool:
-	return _working
+	return _working or arranging
 
 
 ## 다른 손 모형이 일하는 동안 들고 있던 것을 감춘다

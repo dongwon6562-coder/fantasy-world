@@ -13,6 +13,8 @@
    하늘빛, 등불, 벽난로 빛의 밝기를 그림 하나의 빨강, 초록, 파랑에 담고(1층과 2층에 한 장씩), 빛깔은 게임이 때에 맞춰 곱한다.
    창으로 드는 햇살은 굽지 않는다. `game/inn/shaders/room.gdshader`가 해의 방향으로 창이 보이는지 따져 그린다.
    창의 자리를 옮기면 그 셰이더의 숫자도 고친다.
+   내 방의 가구처럼 옮길 수 있는 물건은 여기서 굽지 않는다. `build_inn.py probes sky|lamp|fire <샘플>`이 방 안 곳곳의 빛을 재고,
+   `../home/probe_light.py`가 그것을 표로 묶는다. 그 물건들은 `../home/README.md`에 있다.
 5. `../pack_light.gd`: 구운 `.hdr`를 게임이 읽는 `.res`로 압축한다.
 
 묶음 이름(`hall`, `loft`, `mine`, `front_door`, `room_door`)은 `game/inn/inn.gd`가 찾아 쓴다.

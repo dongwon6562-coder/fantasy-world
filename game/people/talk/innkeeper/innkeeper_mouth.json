@@ -170,5 +170,13 @@
 	"load_bad_0": {
 		"shape": "ooooooiiiiiiiiieeeeoooooeeeeaaaaaiiiiiiiiiiiiiiiieeeeeeeooooiiiiioooooooooeeeeeaaaaeeeeeeeeeeeeeeeeeeeiiiioooooooooaaaaaaaaaa",
 		"open": "00097798845397998999689887578887764110000000001459598610098697269877774566664466555421100000000000159857999878548766543100000"
+	},
+	"cozy_0": {
+		"shape": "iiiiiiaaaaaaaaaaaaaaaoooooooooaaaaaaaaaaaaaaaaaaeeeeeeeeeooooeeeeeeeeeeeeeeiiiioooooiiiiaaaaiiiiiiiiiiieeeeeooooooooo",
+		"open": "048689998732773576134041000055433221100000000000798888785487787447612748999999997457998908577677436520057522554210000"
+	},
+	"cozy_1": {
+		"shape": "aaaaaaaaaaaaaiiiioooooeeeeeaaaaaaaaaaaaaaaaaaaaaaooooaaaaaiiiiiaaaaaaaaaa",
+		"open": "0008884069820456989999999888765367764432100000007867873750553354332110000"
 	}
 }

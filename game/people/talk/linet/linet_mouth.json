@@ -74,5 +74,21 @@
 	"chat_color_end_0": {
 		"shape": "eeeeeeeeeeiiiiiiiiiaaaaaaaaaaaaaaooooiiiiiiiiiiiiiiiiiaaaaeeeeeeeeeeoooooooooooooooooooooaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaooooooooo",
 		"open": "0689909987344324799989980578766666654310000001001033799988068788773277766541000000167099776990004544267678880985376112466655544445544310000"
+	},
+	"sold_0": {
+		"shape": "ooooooaaaaaooooooooooiiiiiiiiiiiiiiiiiaaaaaaeeeeeeeeeooooooaaaaaaaaaaaaiiiiiiaaaaaaaaaaaaaaaaaaaaaooooooaaaaaaaeeeeeooooooooo",
+		"open": "03999900988887787777500000000000003367777750248855899718999003577741047762426777521048987889836877787326666300366555554200000"
+	},
+	"sold_more_0": {
+		"shape": "aaaaaaiiiiiiooooiiiiiiiiiaaaaaoooooooooooooooooooooaaaaaooooiiiieeeeeeeeeeeeeeeaaaaiiiiooooooiiiiiiiiooooiiiieeeeoooooooooo",
+		"open": "100999988610456706332578951887066676531000000000000459999988888908888548710477907977873466520325511178854777065545543100000"
+	},
+	"sold_tapestry_0": {
+		"shape": "iiiiiieeeeeeeeeeeeeaaaaaeeeeeeeooooeeeeeeeeeaaaaaaeeeeeeeeoooooeeeeiiiiiiiiiiiiiiiiiieeeeeeeeeeeiiiieeeeeaaaaiiiiieeeeeeooooiiiiieeeeeeeeeeooooaaaaaaaaaaaaaaaaaaooooaaaaaaaaaaeeeeoooooooooo",
+		"open": "047834888888763000033872897114349999977899889882047978984676776054455421000000000000469969841299789824437099035488988611798997678098875425655555431000000000001250983620366113267666654100000"
+	},
+	"broke_0": {
+		"shape": "aaaaaaoooooooooiiiiiiiooooaaaaaaaaaaeeeeoooooeeeeeeeeeeeeeeeeeiiiiiioooooeeeeoooooaaaaaaaaaaaaaaeeeeooooooooeeeeeooooooooo",
+		"open": "09999997421101377203000999836884777997776666706542000100320875425755577643366556664200000000370099497326740146754554300000"
 	}
 }
