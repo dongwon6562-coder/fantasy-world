@@ -18,7 +18,7 @@ const CLOTHES := {
 	"cloth__skirt": ["wool", {tint = Color(0.075, 0.125, 0.125), stain = Color(0.13, 0.11, 0.08), stain_amount = 0.5, sheen = 0.5}],
 	"cloth__chemise": ["linen", {tint = Color(0.60, 0.54, 0.44), stain = Color(0.42, 0.34, 0.24), stain_amount = 0.25, through = 0.12}],
 	"cloth__waistapron": ["linen", {tint = Color(0.52, 0.45, 0.34), stain = Color(0.30, 0.22, 0.14), stain_amount = 0.45, through = 0.05}],
-	"cloth__veil": ["linen", {tint = Color(0.62, 0.56, 0.46), stain = Color(0.47, 0.39, 0.29), stain_amount = 0.22, through = 0.30}],
+	"cloth__veil": ["linen", {tint = Color(0.62, 0.56, 0.46), stain = Color(0.47, 0.39, 0.29), stain_amount = 0.22, through = 0.09}],
 	"cloth__liner": ["linen", {tint = Color(0.50, 0.42, 0.31), stain = Color(0.33, 0.25, 0.16), stain_amount = 0.4, through = 0.08}],
 	"leather__belt": ["leather", {tint = Color(0.13, 0.068, 0.036), stain = Color(0.07, 0.04, 0.025), stain_amount = 0.5, tiling = 14.0, rough = 0.5, sheen = 0.05}],
 	"leather__shoes": ["leather", {tint = Color(0.115, 0.062, 0.034), stain = Color(0.19, 0.14, 0.10), stain_amount = 0.6, flour = 0.15, tiling = 12.0, rough = 0.55, sheen = 0.05}],
@@ -41,9 +41,12 @@ static func dress(root: Node, who := "baker") -> void:
 		var key := String(node.name)
 		if not CLOTHES.has(key):
 			key = key.split("__")[0]
-		var name := key if CLOTHES.has(key) else who + "/" + key
+		var is_brow := node.name == "hair__brow"
+		var name := key if CLOTHES.has(key) else who + "/" + (String(node.name) if is_brow else key)
 		if not _materials.has(name):
 			_materials[name] = _make_material(key, PEOPLE[who])
+			if is_brow:
+				_materials[name].set_shader_parameter("far_soften", 0.5)
 		node.material_override = _materials[name]
 		node.lod_bias = 2.0   # 사람은 배경보다 늦게 간단해진다
 		if key in ["cornea", "eye", "lash", "mouth"] or node.name in FLAT or (who == "neighbor" and node.name == "hair__head"):

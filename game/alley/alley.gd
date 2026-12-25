@@ -18,7 +18,7 @@ const SURFACES := {
 	"iron": ["timber", {tint = Color(0.20, 0.19, 0.19), metal = 0.1, roughness_scale = 1.0, saturation = 0.1}],
 }
 const PLANTS := {
-	"leafcard": {tint = Color(0.74, 0.62, 0.52), translucency = 0.34, sway = 0.07, dry_amount = 0.45, card_fade = 0.5, through = 0.5, ambient = 1.25, normal_depth = 1.1},
+	"leafcard": {tint = Color(0.80, 0.70, 0.56), translucency = 0.50, sway = 0.07, dry_amount = 0.45, card_fade = 0.5, through = 0.5, ambient = 1.25, normal_depth = 1.1},
 	"grasscard": {tint = Color(0.95, 0.88, 0.55), translucency = 0.35, sway = 0.09, dry_amount = 0.55, ambient = 1.5,
 		alpha_boost = 5.0, through = 0.6, card_fade = 0.3},
 	"ivy": {tint = Color(0.44, 0.46, 0.30), translucency = 0.5, sway = 0.02, dry_amount = 0.35},
@@ -44,6 +44,8 @@ var _plants := {}                # 풀: 가장 멀리 보이는 거리
 var _lightmap: Texture2D
 var _nightmap: Texture2D
 var _lamps: Array[OmniLight3D] = []
+var _leaves: Array[MeshInstance3D] = []   # 투명한 가장자리가 있는 잎과 풀
+var _sort_in := 0.0
 
 
 func _ready() -> void:
@@ -58,6 +60,18 @@ func _ready() -> void:
 	_follow_time()
 	add_to_group("quality")
 	set_quality(Quality.LEVELS[Quality.level])
+
+
+## 엔진은 투명한 물체를 먼 것부터 그린다. 잎은 가까운 것부터 그려야 뒤에 가려진 잎을 건너뛸 수 있어서 순서를 뒤집는다.
+func _process(delta: float) -> void:
+	_sort_in -= delta
+	var camera := get_viewport().get_camera_3d()
+	if _sort_in > 0.0 or camera == null:
+		return
+	_sort_in = 0.25
+	var eye := camera.global_position
+	for leaf in _leaves:
+		leaf.sorting_offset = 2.0 * eye.distance_to(leaf.global_transform * leaf.get_aabb().get_center())
 
 
 ## 풀이 보이는 거리와 그림자 거리를 화질 단계에 맞춘다
@@ -107,6 +121,8 @@ func _dress(root: Node) -> void:
 		var key := parts[0]
 		var group := parts[1].get_slice("_", 0)   # "grass_2"의 번호는 구간일 뿐이다
 		node.material_override = _material(key)
+		if PLANTS.has(key) or key.begins_with("bark_"):
+			_leaves.append(node)
 		if group == "wallback":   # 보이지 않는 성긴 뒷면이 그림자를 맡는다
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 		elif key == "stone" and group == "walls":
@@ -157,6 +173,8 @@ func _make_material(key: String) -> ShaderMaterial:
 
 	var material := ShaderMaterial.new()
 	material.shader = load(SHADERS + shader + ".gdshader")
+	if shader == "foliage":
+		material.render_priority = -1   # 연기나 빛 구슬은 잎 위에 겹쳐야 한다
 	if texture:
 		material.set_shader_parameter("albedo_tex", load(TEXTURES + texture + ".webp"))
 	if shader in ["surface", "street", "foliage"]:

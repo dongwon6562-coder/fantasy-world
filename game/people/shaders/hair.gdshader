@@ -8,6 +8,7 @@ uniform vec3 dark : source_color = vec3(0.33, 0.225, 0.15);
 uniform vec3 bright : source_color = vec3(0.52, 0.38, 0.26);
 uniform vec3 grey : source_color = vec3(0.74, 0.69, 0.63);
 uniform float alpha_boost = 1.35;
+uniform float far_soften = 0.0;   // 가는 눈썹이 멀리서 점선처럼 보이지 않게 옅어지는 정도
 
 varying vec3 strand_dir;
 
@@ -21,7 +22,7 @@ void fragment() {
 	if (a < 0.05) {
 		discard;
 	}
-	ALPHA = a;
+	ALPHA = a * (1.0 - far_soften * thin);
 	float root = 1.0 - UV.y;
 	vec3 c = mix(dark, bright, clamp(COLOR.b * 0.45 + (t.r - 0.6) * 1.3 + 0.2, 0.0, 1.0));
 	// 센 털은 한 올씩 섞인다

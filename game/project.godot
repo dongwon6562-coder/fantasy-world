@@ -40,6 +40,10 @@ scaling_3d/scale=0.8
 
 [shader_globals]
 
+noise_tex={
+"type": "sampler2D",
+"value": "res://alley/textures/noise.png"
+}
 sun_direction={
 "type": "vec3",
 "value": Vector3(0.397, 0.216, -0.892)
