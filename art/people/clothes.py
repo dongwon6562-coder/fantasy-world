@@ -447,8 +447,8 @@ elif WHAT == "skirt":
 
 elif WHAT == "veil":   # 머리에 얹어 어깨로 늘어뜨린 아마포 수건
     gv, gf = drape("cloth__gown"); H = v[(d["g_head"] > .5)]; ztop = H[:, 2].max(); face = H[H[:, 2] > ztop - .16]; yf = face[:, 1].min(); xw = np.abs(H[(H[:, 2] > ztop - .11) & (H[:, 2] < ztop - .06)][:, 0]).max()
-    nu, nv = 96, 72; R = xw + .012; topz = ztop + .008; side = .225; L = np.pi * R + 2 * side; s = np.linspace(-L / 2, L / 2, nu); a = np.clip(s, -np.pi * R / 2, np.pi * R / 2) / R; down = np.maximum(np.abs(s) - np.pi * R / 2, 0)
-    X, Z = R * np.sin(a), topz - R + R * np.cos(a) - down; w = np.linspace(0, .42, nv); P = np.zeros((nv, nu, 3)); lean = np.clip((topz - Z) / .16, 0, 1.6)
+    nu, nv = 92, 88; R = xw + .012; topz = ztop + .008; side = .225; L = np.pi * R + 2 * side; s = np.linspace(-L / 2, L / 2, nu); a = np.clip(s, -np.pi * R / 2, np.pi * R / 2) / R; down = np.maximum(np.abs(s) - np.pi * R / 2, 0)
+    X, Z = R * np.sin(a), topz - R + R * np.cos(a) - down; w = np.linspace(0, .62, nv); P = np.zeros((nv, nu, 3)); lean = np.clip((topz - Z) / .16, 0, 1.6)
     P[..., 0] = X * (1 + .10 * np.clip(down / .3, 0, 1)); P[..., 1] = yf + .046 + lean * .052 + w[:, None]; P[..., 2] = Z - .02 * np.clip(w / .1, 0, 1)[:, None] * 0
     P[..., 2] += np.clip(1 - w[:, None] / .05, 0, 1) * -.012 * np.cos(a); idx = np.arange(nu * nv).reshape(nv, nu); FF = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 4)
     UV = np.stack(np.meshgrid(s, w), -1).reshape(-1, 2)[FF]; o = obj("veil", P.reshape(-1, 3), FF); ul = o.data.uv_layers.new(name="uv"); ul.data.foreach_set("uv", UV.ravel())
@@ -463,4 +463,8 @@ elif WHAT == "veil":   # 머리에 얹어 어깨로 늘어뜨린 아마포 수�
     a = co(o).reshape(nv, nu, 3); k = np.clip((w - .10) / .12, 0, 1)[:, None, None] * .5   # 뒤쪽의 엉킨 주름을 편다
     for _ in range(16): a[1:-1, 1:-1] += k[1:-1] * ((a[:-2, 1:-1] + a[2:, 1:-1] + a[1:-1, :-2] + a[1:-1, 2:]) / 4 - a[1:-1, 1:-1])
     o.data.vertices.foreach_set("co", a.astype(np.float32).ravel()); o.data.update(); push_out(o, vb, bf, .003)
+    import bmesh   # 넉넉히 늘어뜨린 다음 밑단을 고르게 자른다
+    bm = bmesh.new(); bm.from_mesh(o.data); hem = jn["neck"][2] - .115
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, hem), plane_no=(0, .10, 1), clear_inner=True)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.to_mesh(o.data); bm.free(); o.data.update(); print("veil faces", len(o.data.polygons))
     save("cloth__veil", [chunk(o, False)])

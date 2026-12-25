@@ -2,7 +2,7 @@ class_name NeighborErrand
 extends PersonErrand
 ## 이웃 마르타의 하루. 해 질 녘에 골목을 내려와 빵을 사고, 담 너머를 보며 쉬고, 어두워지면 아치 너머 집으로 간다.
 
-const HOME := Vector3(-1.9, 0, -39.0)
+const HOME := Vector3(-4.0, 0, -39.0)
 const START := Vector3(0.2, 0, -17.5)         ## 처음 만나는 사람이 볼 수 있는 자리
 const CUSTOMER := Vector3(0.12, 0, -7.70)     ## 빵집 주인의 앞
 const RESTS := [[Vector3(1.05, 0, -3.6), Vector3(4.0, 0, -5.0), 26.0], [Vector3(0.55, 0, 2.2), Vector3(-1.5, 0, 5.0), 20.0], [Vector3(0.75, 0, -13.2), Vector3(3.0, 0, -15.5), 24.0]]
@@ -35,7 +35,7 @@ func setup(body: PersonBody, talk: PersonTalk) -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	# 어두워지면 하던 일을 접는다
-	if Day.night > HOME_NIGHT and Day.part != 3 and doing not in ["home", "away"] and _talk.partner == null and not _talk.is_busy():
+	if Day.night > HOME_NIGHT and Day.part != 3 and doing not in ["home", "away", "talk"] and _talk.partner == null and not _talk.is_busy():
 		_head_home()
 
 
@@ -90,6 +90,7 @@ func _rest() -> void:
 func _leave() -> void:
 	doing = "away"
 	_going = false
+	_body.walk.stop()
 	_stay = randf_range(45.0, 80.0)
 	for loaf in _basket.get_children():
 		loaf.queue_free()

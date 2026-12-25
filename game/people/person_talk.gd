@@ -95,6 +95,8 @@ func _process(delta: float) -> void:
 		_end_talk()
 	if _distance > NOTICE_DISTANCE:
 		_greeted = false
+	if partner != null and near < HELLO_DISTANCE and _is_urgent():
+		_part()
 	var busy := is_busy()
 	if busy:
 		_floor = self
@@ -122,6 +124,11 @@ func _wants_prompt() -> bool:
 
 func _is_floor_free() -> bool:
 	return not is_instance_valid(_floor) or _floor == self or not _floor.is_busy()
+
+
+## 다른 주민과 이야기하다가도 끊고 할 말이 있는가
+func _is_urgent() -> bool:
+	return false
 
 
 ## 다시 만났을 때 할 인사

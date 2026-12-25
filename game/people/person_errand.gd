@@ -102,4 +102,5 @@ func _on_step(at: Vector3) -> void:
 ## 플레이어의 눈에 띄지 않는가
 func _is_unseen(point: Vector3) -> bool:
 	var player: Node3D = get_tree().get_first_node_in_group("player")
-	return player.global_position.distance_to(point) > 9.0 and (player.facing(point + Vector3.UP) < 0.35 or player.global_position.x < PersonTalk.DOORWAY)
+	var away := player.global_position.distance_to(point)
+	return away > 32.0 or away > 9.0 and (player.facing(point + Vector3.UP) < 0.35 or player.global_position.x < PersonTalk.DOORWAY)

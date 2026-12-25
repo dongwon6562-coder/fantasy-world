@@ -60,6 +60,10 @@ func excuse_himself() -> void:
 		_say("errand")
 
 
+func _is_urgent() -> bool:
+	return _missing > 0
+
+
 func _greeting() -> String:
 	if is_inside():
 		return "inside"

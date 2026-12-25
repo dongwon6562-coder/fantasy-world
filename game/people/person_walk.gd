@@ -8,6 +8,7 @@ signal arrived
 signal stepped(at: Vector3)
 
 const SIDES := ["left", "right"]
+const PASS := 0.95                ## 사람 옆을 지날 때 띄우는 거리
 const TURN_RATE := 2.6            ## 걸으면서 도는 빠르기(라디안/초)
 const SLOWING := 0.75             ## 멈추기 전에 줄이는 빠르기(m/s²)
 const LOOK_AHEAD := 0.55          ## 길에서 이만큼 앞을 보고 방향을 튼다
@@ -38,6 +39,8 @@ var _hips_rest := Vector3.ZERO
 var _skirt: Array[Vector2] = []    # 치마 조각마다 [벌어진 각도, 속도]
 var _skirt_center := Vector3.ZERO
 var _width := 0.08
+var _passing := 0.0                # 비켜 가는 쪽
+var _waiting := 0.0                # 앞이 막혀 기다린 시간
 var _cloth: Array = []             # 치마를 미는 곳. PersonPoses의 cloth
 var _basket := false
 
@@ -128,7 +131,7 @@ func _travel(delta: float) -> void:
 	var turn := 0.0
 	if not _path.is_empty():
 		var left := _flat(_path[0] - here)
-		while _path.size() > 1 and left.length() < LOOK_AHEAD:
+		while _path.size() > 1 and (left.length() < LOOK_AHEAD or _is_taken(_path[0], left.length())):
 			_path.pop_front()
 			left = _flat(_path[0] - here)
 		var rest := left.length()
@@ -136,7 +139,8 @@ func _travel(delta: float) -> void:
 			rest += _flat(_path[i + 1] - _path[i]).length()
 		left = _dodge(left)
 		var off := angle_difference(_yaw, atan2(left.x, left.z))
-		if _path.size() == 1 and (rest < 0.10 or (rest < 0.45 and absf(off) > 1.2)):
+		if _path.size() == 1 and (rest < 0.10 or (rest < 0.45 and absf(off) > 1.2) or (rest < 1.7 and _waiting > 1.2)):
+			_waiting = 0.0
 			_path.clear()
 			arrived.emit()
 		else:
@@ -145,6 +149,9 @@ func _travel(delta: float) -> void:
 			wish = minf(speed, sqrt(2.0 * SLOWING * maxf(rest - 0.05, 0.0)) + 0.12) * clampf(1.15 - absf(off) * 0.75, 0.12, 1.0)
 			if _is_blocked():
 				wish = 0.0
+				_waiting += delta
+			else:
+				_waiting = 0.0
 	elif not is_nan(_facing):
 		turn = clampf(angle_difference(_yaw, _facing) * 2.6, -1.9, 1.9)
 	_velocity = move_toward(_velocity, wish, delta * (1.1 if wish > _velocity else 1.6))
@@ -156,19 +163,29 @@ func _travel(delta: float) -> void:
 	_root.global_rotation = Vector3(0, _yaw, 0)
 
 
-## 앞에 사람이 있으면 골목이 넓은 쪽으로 비켜 간다
+## 앞에 사람이 있으면 그 옆을 지나는 쪽으로 튼다. 한번 고른 쪽은 지나갈 때까지 바꾸지 않는다
 func _dodge(way: Vector3) -> Vector3:
+	var here := _root.global_position
 	var ahead := way.normalized()
 	var side := Vector3(ahead.z, 0, -ahead.x)
 	for point in obstacles:
-		var gap := _flat(point - _root.global_position)
+		var gap := _flat(point - here)
 		var front := gap.dot(ahead)
-		var across := gap.dot(side)
-		if front > 0.0 and front < 1.6 and absf(across) < 0.62 and way.length() > front:
-			var middle := PersonRoute.center(_root.global_position.z) - _root.global_position.x
-			var turn := -signf(across) if absf(across) > 0.25 else signf(middle * side.x) if absf(middle) > 0.2 else 1.0
-			way += side * turn * (0.75 - absf(across)) * way.length() / maxf(front, 0.5)
+		if front < 0.0 or front > way.length() + 0.4 or absf(gap.dot(side)) > 0.75:
+			continue
+		if _passing == 0.0:
+			var room := func(sign_: float) -> float:
+				var spot := point + side * sign_ * PASS
+				return absf(spot.x - PersonRoute.center(spot.z)) + _flat(spot - here).length() * 0.5
+			_passing = 1.0 if room.call(1.0) < room.call(-1.0) else -1.0
+		return gap + side * _passing * PASS
+	_passing = 0.0
 	return way
+
+
+## 지나갈 자리에 누가 서 있으면 그 자리는 건너뛴다
+func _is_taken(point: Vector3, away: float) -> bool:
+	return away < 1.8 and obstacles.any(func(other: Vector3) -> bool: return _flat(other - point).length() < 0.8)
 
 
 ## 바로 앞에 사람이 서 있으면 기다린다
@@ -260,7 +277,7 @@ func _ideal(i: int, offset: Vector3) -> Vector3:
 
 
 func _ground(point: Vector3) -> float:
-	var query := PhysicsRayQueryParameters3D.create(Vector3(point.x, _root.global_position.y + 0.55, point.z), Vector3(point.x, _root.global_position.y - 1.2, point.z))
+	var query := PhysicsRayQueryParameters3D.create(Vector3(point.x, _root.global_position.y + 0.55, point.z), Vector3(point.x, _root.global_position.y - 4.0, point.z))
 	query.exclude = _root.find_children("*", "CollisionObject3D", true, false).map(func(node: CollisionObject3D) -> RID: return node.get_rid())
 	var hit := _root.get_world_3d().direct_space_state.intersect_ray(query)
 	return hit.position.y if hit and hit.normal.y > 0.5 else _root.global_position.y
