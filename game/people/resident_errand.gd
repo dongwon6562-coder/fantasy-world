@@ -108,6 +108,8 @@ func be_late(at: Vector3) -> void:
 func start_day() -> void:
 	if _talk.is_busy():
 		return
+	if _talk.partner != null:        # 밤에 나누던 이야기를 아침까지 끌지 않는다
+		_talk.stop_short()
 	_leave()
 	_body.walk.stand_at(_spot(home.at), 0.0)
 	_stay = randf_range(0.0, 6.0)
