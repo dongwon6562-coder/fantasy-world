@@ -96,6 +96,7 @@ if "cloth__apron" in P_:
             for w in (n[i], -n[i]):   # 천은 두 겹이라 안쪽 면도 바깥으로 쏜다
                 if w[2] > .15 and cover.ray_cast(Vector(p[i] - w * .004), Vector(w), .06)[0] is not None: hid[i] = True
             if n[i][2] > -.2 and all(cover.ray_cast(Vector(p[i] - [0, 0, .004]), Vector(q), .4)[0] is not None for q in ((0, 0, 1), (.35, 0, .94), (-.35, 0, .94))): hid[i] = True   # 앞과 비스듬한 쪽에서 모두 가린 자리
+        p[hid] -= [0, 0, .018]   # 남는 가장자리도 앞치마에서 물러난다
         a, b = f.ravel(), np.roll(f, 1, 1).ravel(); show = ~hid
         for _ in range(3):   # 가장자리는 넉넉히 남긴다
             s2 = show.copy(); np.logical_or.at(s2, a, show[b]); np.logical_or.at(s2, b, show[a]); show = s2

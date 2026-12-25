@@ -9,7 +9,7 @@
   old_planks_02, clay_plaster, brown_mud_leaves_01
 - 나무와 풀: island_tree_01, tree_small_02, fern_02, grass_bermuda_01, grass_medium_01, celandine_01,
   periwinkle_plant, dandelion_01, nettle_plant, weed_plant_02
-- 소품: wine_barrel_01, wooden_crate_01, wooden_bucket_01, wooden_lantern_01, wicker_basket_01, planter_box_01,
+- 소품(마르타의 바구니도 wicker_basket_01을 줄여 썼다): wine_barrel_01, wooden_crate_01, wooden_bucket_01, wooden_lantern_01, wicker_basket_01, planter_box_01,
   wooden_stool_01
 - 빵집 안: 재질 castle_brick_02_red, hessian_230, bark_brown_02, 소품 wooden_bowl_02, brass_pan_01, brass_pot_01,
   wooden_candlestick, ceramic_pot, wooden_cutting_board, carved_wooden_plate, wooden_spoon, wooden_axe_03, tree_stump_01,
@@ -39,11 +39,11 @@
   https://www.apache.org/licenses/LICENSE-2.0). 통계 모형에서 고른 체형에 얼굴 표본 둘을 섞고 자세와 표정을 바꿨다.
   실제 인물을 본뜬 것이 아니다. 출처와 라이선스는 앱 안의 화면(`game/ui/credits.gd`, `licenses.json`)에도 있다.
 - 피부와 눈동자 사진: MakeHuman 에셋(CC0, http://www.makehumancommunity.org), middleage_caucasian_male,
-  onlytheghosts_old_eurasian_male, brownlight_eye. 얼굴에 맞게 옮기고 섞었다.
+  onlytheghosts_old_eurasian_male, middleage_caucasian_female, old_caucasian_female, 눈동자는 기본 에셋의 갈색과 회록색. 얼굴에 맞게 옮기고 섞었다.
 
 ## 목소리와 글꼴
 
-- 빵집 주인의 목소리: Supertonic 3(https://huggingface.co/Supertone/supertonic-3, OpenRAIL-M)으로 만든 AI 음성.
+- 빵집 주인과 이웃 마르타의 목소리: Supertonic 3(https://huggingface.co/Supertone/supertonic-3, OpenRAIL-M)으로 만든 AI 음성.
   실제 성우나 인물의 목소리를 흉내 낸 것이 아니다. 사용 조건에 따라 자막에 AI로 만든 목소리임을 적어 둔다. **지우지 않는다.**
 - 글꼴: 고운바탕(Gowun Batang), SIL Open Font License 1.1, `game/ui/GowunBatang-OFL.txt`. 쓰는 글자만 남겨 줄였다.
 

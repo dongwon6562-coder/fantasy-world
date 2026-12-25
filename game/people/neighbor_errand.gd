@@ -7,21 +7,19 @@ const START := Vector3(0.2, 0, -17.5)         ## 처음 만나는 사람이 볼 
 const CUSTOMER := Vector3(0.12, 0, -7.70)     ## 빵집 주인의 앞
 const RESTS := [[Vector3(1.05, 0, -3.6), Vector3(4.0, 0, -5.0), 26.0], [Vector3(0.55, 0, 2.2), Vector3(-1.5, 0, 5.0), 20.0], [Vector3(0.75, 0, -13.2), Vector3(3.0, 0, -15.5), 24.0]]
 const HOME_NIGHT := 0.42                      ## 이만큼 어두워지면 집으로 간다
-const BASKET := Vector3(0.10, -0.115, 0.055)  ## 왼쪽 팔꿈치에서 본 바구니 속
+const BASKET := Vector3(0.105, -0.135, 0.085)  ## 왼쪽 팔꿈치에서 본 바구니 속
 const PATIENCE := 40.0                        ## 빵집 주인을 기다리는 시간
 
 var doing := "arrive"
 var _rests := 0                   # 이번 나들이에서 쉰 횟수
-var _basket: BoneAttachment3D
+var _basket: Node3D
 var _baker: BakerTalk
 var _waited := 0.0
 
 
 func setup(body: PersonBody, talk: PersonTalk) -> void:
 	super(body, talk)
-	_basket = BoneAttachment3D.new()
-	_basket.bone_name = "left_elbow"
-	_body.skeleton.add_child(_basket)
+	_basket = _body.add_holder("left_elbow", BASKET)
 	if Day.night > HOME_NIGHT:
 		_body.walk.stand_at(HOME, 0.0)
 		_leave()
@@ -128,7 +126,6 @@ func _take_bread() -> void:
 	get_tree().call_group("bread_stand", "take_loaf")
 	await get_tree().create_timer(1.1).timeout
 	var loaf := Bread.new()
-	loaf.position = BASKET + Vector3(0, 0.03, 0)
 	loaf.rotation = Vector3(0.2, randf() * TAU, 0.1)
 	loaf.scale = Vector3.ONE * 0.92
 	_basket.add_child(loaf)

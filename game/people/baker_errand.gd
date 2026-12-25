@@ -7,19 +7,17 @@ const POST_LOOK := Vector3(0.33, 0, -7.27)
 const OUTSIDE := Vector3(-1.15, 0, -9.52)       ## 문 앞
 const SHELF := Vector3(-4.05, 0, -10.95)
 const STAND := Vector3(-0.72, 0, -8.55)         ## 술통 옆
-const HAND := Vector3(0.0, -0.10, 0.05)         ## 오른손에서 본, 든 빵의 자리
+const HAND := Vector3(0.02, -0.11, 0.05)         ## 오른손에서 본, 든 빵의 자리
 
 var doing := "post"
 var _door: BakeryDoor
-var _hand: BoneAttachment3D
+var _hand: Node3D
 var _loaf: Bread
 
 
 func setup(body: PersonBody, talk: PersonTalk) -> void:
 	super(body, talk)
-	_hand = BoneAttachment3D.new()
-	_hand.bone_name = "right_hand"
-	_body.skeleton.add_child(_hand)
+	_hand = _body.add_holder("right_hand", HAND)
 	_body.walk.stand_at(POST, atan2(POST_LOOK.x - POST.x, POST_LOOK.z - POST.z))
 	_look_at = POST_LOOK
 	_stay = randf_range(50.0, 80.0)
@@ -91,7 +89,6 @@ func _is_expecting() -> bool:
 
 func _take_loaf() -> void:
 	_loaf = Bread.new()
-	_loaf.position = HAND
 	_hand.add_child(_loaf)
 	for node: VisualInstance3D in _loaf.find_children("*", "MeshInstance3D", true, false):
 		node.layers |= 2

@@ -461,7 +461,7 @@ elif WHAT == "veil":   # 머리에 얹어 어깨로 늘어뜨린 아마포 수�
     c = obj("head", vb, bf); m = c.modifiers.new("dec", "DECIMATE"); m.ratio = .3; m.use_collapse_triangulate = True; activate(c); bpy.ops.object.modifier_apply(modifier="dec"); m = c.modifiers.new("c", "COLLISION"); c.collision.thickness_outer = .004; c.collision.cloth_friction = 12; c.collision.damping = .5
     simulate(o, pin.ravel(), 50, mass=.16, bend=2.0, tension=12, quality=5); smooth(o, .5, 6); push_out(o, vb, bf, .003)
     a = co(o).reshape(nv, nu, 3); k = np.clip((w - .10) / .12, 0, 1)[:, None, None] * .5   # 뒤쪽의 엉킨 주름을 편다
-    for _ in range(16): a[1:-1, 1:-1] += k[1:-1] * ((a[:-2, 1:-1] + a[2:, 1:-1] + a[1:-1, :-2] + a[1:-1, 2:]) / 4 - a[1:-1, 1:-1])
+    for _ in range(70): a[1:-1, 1:-1] += k[1:-1] * ((a[:-2, 1:-1] + a[2:, 1:-1] + a[1:-1, :-2] + a[1:-1, 2:]) / 4 - a[1:-1, 1:-1])
     o.data.vertices.foreach_set("co", a.astype(np.float32).ravel()); o.data.update(); push_out(o, vb, bf, .003)
     import bmesh   # 넉넉히 늘어뜨린 다음 밑단을 고르게 자른다
     bm = bmesh.new(); bm.from_mesh(o.data); hem = jn["neck"][2] - .115

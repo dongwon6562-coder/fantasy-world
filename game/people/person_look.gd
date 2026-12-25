@@ -30,6 +30,9 @@ const PEOPLE := {
 	"neighbor": {prefix = "neighbor_", hair = [Color(0.20, 0.115, 0.065), Color(0.40, 0.25, 0.15), Color(0.50, 0.42, 0.35)]},
 }
 
+## 다른 옷에 붙어 있어 그림자가 따로 보이지 않는 것
+const FLAT := ["hair__brow", "cloth__chemise", "cloth__liner", "leather__belt", "leather__straps"]
+
 static var _materials := {}
 
 
@@ -43,7 +46,7 @@ static func dress(root: Node, who := "baker") -> void:
 			_materials[name] = _make_material(key, PEOPLE[who])
 		node.material_override = _materials[name]
 		node.lod_bias = 2.0   # 사람은 배경보다 늦게 간단해진다
-		if key in ["cornea", "eye", "lash", "mouth"] or node.name == "hair__brow":
+		if key in ["cornea", "eye", "lash", "mouth"] or node.name in FLAT or (who == "neighbor" and node.name == "hair__head"):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 

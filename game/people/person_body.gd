@@ -116,6 +116,18 @@ func gesture(kind: String) -> void:
 	_gesture_time = 0.0
 
 
+## 뼈에 물건을 매달 자리를 만든다. 자리의 축은 모델 축과 같다
+func add_holder(bone: String, at: Vector3) -> Node3D:
+	var attachment := BoneAttachment3D.new()
+	attachment.bone_name = bone
+	skeleton.add_child(attachment)
+	var holder := Node3D.new()
+	holder.basis = Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN)
+	holder.position = holder.basis * at
+	attachment.add_child(holder)
+	return holder
+
+
 func eye_position() -> Vector3:
 	return skeleton.global_transform * _eyes
 
