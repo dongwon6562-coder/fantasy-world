@@ -116,7 +116,9 @@ def trim(o, field):
     """field가 0보다 큰 곳을 그 경계선을 따라 매끈하게 잘라 낸다."""
     bm = bmesh.new(); bm.from_mesh(o.data); val = {w: field(w.co) for w in bm.verts}; cut = set()
     for e in [e for e in bm.edges if val[e.verts[0]] * val[e.verts[1]] < 0]:
-        a, b = e.verts; t = val[a] / (val[a] - val[b])
+        a, b = e.verts
+        if val[a] * val[b] >= 0: continue   # 앞에서 경계로 옮겨진 점
+        t = val[a] / (val[a] - val[b])
         if t < .04 or t > .96: w = a if t < .04 else b   # 모서리에 아주 가까우면 있던 점을 쓴다
         else: _, w = bmesh.utils.edge_split(e, a, t)
         val[w] = 0.; cut.add(w)
@@ -457,7 +459,7 @@ elif WHAT == "cuirass":   # 망치로 두드려 편 가슴받이와 등판. 허�
     for i, z in enumerate(zs):
         for j, a in enumerate(th):
             D = Vector((np.sin(a), -np.cos(a), 0)); h = t.ray_cast(Vector((0, yc, z)) + D * .6, -D, .6); rad[i, j] = (.6 - h[3]) if h[0] is not None else 0
-    rad = np.maximum(rad, .085); soft = gaussian_filter(rad, (3.5, 4), mode=("nearest", "wrap")); rad = np.maximum(soft, gaussian_filter(np.maximum(rad, soft), (2, 3), mode=("nearest", "wrap")))
+    rad = np.maximum(rad, .085); soft = gaussian_filter(rad, (3.5, 4), mode=("nearest", "wrap")); rad = gaussian_filter(np.maximum(rad, soft), (5, 6), mode=("nearest", "wrap")) + .004   # 셔츠의 주름이 쇠판에 배어 나오지 않게 고르게 편다
     front = np.clip(np.cos(th), 0, 1); up = np.clip((zs - wz) / (top - wz), 0, 1)[:, None]
     rad = rad + .013 + .016 * front[None] ** 2 * np.clip(np.sin(np.pi * np.clip(up * 1.05, 0, 1)), 0, 1) ** .8   # 가운데가 불룩해 칼끝이 미끄러진다
     rad += .005 * np.exp(-(th / .07) ** 2)[None] * np.clip(up * 6, 0, 1) * np.clip((1 - up) * 6, 0, 1)      # 가슴 한가운데의 능선
@@ -480,13 +482,14 @@ elif WHAT == "cuirass":   # 망치로 두드려 편 가슴받이와 등판. 허�
     save("leather__belt", out); save("steel__buckle", [(Q, FB, [[tuple(Q[i][[0, 2]]) for i in f] for f in FB])])
 
 elif WHAT == "mail":   # 목과 어깨를 덮는 사슬. 가슴받이 위에 걸친다
-    c = r[quads].mean(1); nk = jn["neck"]; keep = skin & (c[:, 2] > nk[2] - .20) & (c[:, 2] < nk[2] + .13) & (np.abs(c[:, 0]) < jn["left_arm"][0] + .13)
+    c = r[quads].mean(1); nk = jn["neck"]; keep = skin & (c[:, 2] > nk[2] - .26) & (c[:, 2] < nk[2] + .13) & (np.abs(c[:, 0]) < jn["left_arm"][0] + .13)
     reach = lambda p: nk[2] - .118 - .022 * np.clip(abs(p.x) / .16, 0, 1)
     cuts = [(Vector(nk + [0, 0, .080]), Vector((0, -.55, 1)).normalized(), lambda p: abs(p.x) < .16 and p.z > nk[2] - .10)] + [(Vector((sg * (jn["left_arm"][0] + .085), 0, 0)), Vector((sg, 0, -.25)).normalized(), lambda p: True) for sg in (1, -1)]
-    o = pattern("mail", quads[keep], cuts, .020); back = cKDTree(v); trim(o, lambda x: reach(x) + .012 * np.sin(np.arctan2(x.x, -x.y + nk[1]) * 9) * .3 - x.z)
+    o = pattern("mail", quads[keep], cuts, .020); back = cKDTree(v); trim(o, lambda x: reach(x) - .045 - x.z)
     sv, sf = drape("cloth__shirt"); cv, cf = drape("steel__cuirass"); V = np.concatenate([sv, cv]); F = [q for q in (list(dict.fromkeys(q)) for q in np.concatenate([sf, cf + len(sv)]).tolist()) if len(q) > 2]
+    side = lambda f: np.cross(V[f[1]] - V[f[0]], V[f[2]] - V[f[0]]) @ (V[list(f)].mean(0) - [0, nk[1], V[f[0]][2]]) > 0; F = [f for f in F if f[0] < len(sv) or side(f)]   # 쇠판의 안쪽 면에 걸리면 사슬이 거꾸로 밀려 들어간다
     for k_ in range(5): smooth(o, .6, 14 - 2 * k_); push_out(o, V, F, .014)
-    smooth(o, .5, 5)
+    smooth(o, .5, 5); trim(o, lambda x: reach(x) - x.z)   # 넉넉히 늘어뜨린 다음 끝을 가지런히 자른다
     A = BVHTree.FromPolygons([Vector(x) for x in co(o)], [tuple(p.vertices) for p in o.data.polygons])
     rims = [l for l, _ in split_loops(o)]
     # 원뿔처럼 등 뒤를 갈라 편다. 고리의 크기가 어디서나 비슷해야 사슬로 보인다

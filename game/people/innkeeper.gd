@@ -4,6 +4,7 @@ extends Node3D
 
 func _ready() -> void:
 	PersonLook.dress($Model, "innkeeper")
+	PersonLook.lighten($Model, "innkeeper")
 	$Body.setup($Model, $Voice, "innkeeper", true)
 	$Talk.title = "여관 주인 브루노"
 	$Talk.moods = InnkeeperTalk.MOODS
