@@ -58,6 +58,11 @@ func recall(kept: Dictionary) -> void:
 		_stay = kept.stay
 
 
+func get_up() -> void:
+	super()
+	_visit(0)
+
+
 func is_at_post() -> bool:
 	return doing == "day" and not _going and day[_index].get("post", false)
 
@@ -66,6 +71,15 @@ func take_shelter() -> void:
 	if doing not in ["home", "away"]:
 		_head_home()
 	_body.walk.speed = maxf(HURRY * pace, 1.0)
+
+
+## 늑대가 우는데 아직 밖에 있다. 누가 들여보내 주거나 늑대가 올 때까지 두리번거린다
+func be_late(at: Vector3) -> void:
+	doing = "late"
+	_set_present(true)
+	_body.walk.stand_at(at, 0.0)
+	_look_at = at + Vector3(-1.0, 0, -2.0)
+	_stay = 9999.0
 
 
 func start_day() -> void:
@@ -103,12 +117,16 @@ func _visit(index: int) -> void:
 	doing = "day"
 	_chatted = false
 	_body.walk.speed = pace
-	_go(SquareRoute.along(owner.global_position, _spot(day[index].at)), _spot(day[index].look))
+	_go(_way(_spot(day[index].at)), _spot(day[index].look))
+
+
+func _way(to: Vector3) -> Array[Vector3]:
+	return SquareRoute.along(owner.global_position, to)
 
 
 func _head_home() -> void:
 	doing = "home"
-	_go(SquareRoute.along(owner.global_position, _spot(home.at)), _spot(home.look))
+	_go(_way(_spot(home.at)), _spot(home.look))
 
 
 func _reached() -> void:
@@ -140,7 +158,7 @@ func _next() -> void:
 				_leave()
 		"away":
 			var fine := Day.night < HOME_NIGHT or (Day.part == 3 and Day.night < 0.7)
-			if fine and _is_unseen(_spot(home.at)) and not get_tree().get_first_node_in_group("wolf").is_here():
+			if fine and _scared <= 0.0 and _is_unseen(_spot(home.at)) and not get_tree().get_first_node_in_group("wolf").is_here():
 				_set_present(true)
 				_visit(0)
 

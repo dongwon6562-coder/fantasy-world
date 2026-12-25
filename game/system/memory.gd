@@ -8,10 +8,13 @@ const PICTURE := "user://save_%d.jpg"
 const SLOTS := 3
 const VERSION := 1
 const EVERY := 15.0
+const BEFORE := 0                ## 누가 다치기 바로 전을 저절로 남겨 두는 칸
+const INCIDENT := 90.0           ## 이 안에 잇달아 벌어진 일은 한 사고로 본다
 
 var _all := {}
 var _wait := EVERY
 var risky := false               ## 늑대에게 쫓기는 동안에는 저절로 저장하지 않는다
+var _incident := -INF            # 마지막으로 남겨 둔 때
 var _changing := false           # 다른 때로 넘어가는 동안에는 저장하지 않는다
 
 
@@ -60,6 +63,14 @@ func save_slot(slot: int, title: String, picture: Image) -> bool:
 	return true
 
 
+## 사고가 나기 바로 전을 남긴다. 한 사고가 이어지는 동안에는 처음 것을 지킨다
+func keep_before() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _incident > INCIDENT:
+		save_slot(BEFORE, "사고가 나기 전", null)
+	_incident = now
+
+
 ## 칸에 담긴 것: {title, time}. 비었으면 빈 사전
 func look_into(slot: int) -> Dictionary:
 	return _read(SLOT % slot)
@@ -94,6 +105,7 @@ func start_over() -> void:
 func _change_to(kept: Dictionary) -> void:
 	_changing = true
 	risky = false
+	_incident = -INF
 	_all = kept
 	_all.erase("title")
 	_all.erase("time")

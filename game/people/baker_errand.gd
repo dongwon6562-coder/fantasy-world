@@ -41,11 +41,19 @@ func is_at_post() -> bool:
 ## 늑대가 돌아갈 때까지 가게 안에 있는다
 func take_shelter() -> void:
 	_stay = minf(_stay, 1.0)
+	if doing == "return" and not _going:
+		doing = "post"
 
 
 func _is_unsafe() -> bool:
 	var wolf: Wolf = get_tree().get_first_node_in_group("wolf")
-	return wolf.is_here()
+	return wolf.is_here() or _scared > 0.0
+
+
+func get_up() -> void:
+	super()
+	doing = "return"
+	_stay = 0.0
 
 
 func _next() -> void:

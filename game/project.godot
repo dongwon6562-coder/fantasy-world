@@ -14,6 +14,7 @@ config/icon="res://icon.png"
 Memory="*res://system/memory.gd"
 Quality="*res://system/quality.gd"
 Day="*res://system/day.gd"
+Village="*res://people/village.gd"
 Purse="*res://system/purse.gd"
 FpsOverlay="*res://debug/fps_overlay.gd"
 

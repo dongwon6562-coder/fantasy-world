@@ -74,5 +74,9 @@
 	"chat_price_end_0": {
 		"shape": "eeeeeeeeooooeeeeeeeeeeeaaaaiiiiiiiiiiieeeeooooooeeeeiiiiaaaaaooooaaaaaiiiiiiiaaaaaaaaaa",
 		"open": "025774160655543311011040889977761275570655558516999899997668806899476666310146554200000"
+	},
+	"chat_guard_0": {
+		"shape": "eeeeeeeeeeoooooeeeeeooooooooooooooooooaaaaaaaaaaaaaaaoooooaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeaaaaaeeeeeoooooooeeeeeeeeeeeeeeeeeeoooooooooo",
+		"open": "03761000480077665544433100000000001172776554311016992588259987578886554432000001000239978899670099877851257998751016655544443443200000"
 	}
 }

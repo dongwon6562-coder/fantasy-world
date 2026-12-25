@@ -8,6 +8,8 @@ signal finished_talking
 const LEG := 0.86
 const MOUTH_RATE := 30.0
 const TURN_LIMIT := 72.0
+const FALL_TIME := 1.15          ## 쓰러지는 데 걸리는 시간
+const RISE_TIME := 3.2
 
 var skeleton: Skeleton3D
 ## 바라볼 곳(세상 좌표). looking이 거짓이면 혼자 두리번거린다.
@@ -20,6 +22,15 @@ var asleep := false
 ## 걸어 다니는 사람이면 다리와 치마를 맡는다
 var walk: PersonWalk
 
+## 다친 정도 0~1. 몸을 웅크리고 다리를 전다
+var hurt := 0.0
+## 땅에 쓰러져 있다
+var fallen := false
+## 숨이 끊어졌다
+var lifeless := false
+
+var _lying := 0.0                   # 쓰러진 정도. 0 서 있음, 1 누움
+var _still := 0.0                   # 숨이 끊어진 뒤 굳어 가는 정도
 var _face_yaw := 0.0
 var _face_pitch := 0.0
 var _eyes := Vector3.ZERO
@@ -130,7 +141,34 @@ func add_holder(bone: String, at: Vector3) -> Node3D:
 
 
 func eye_position() -> Vector3:
+	if _lying > 0.05:   # 누운 사람의 눈은 머리뼈를 따라간다
+		var head: int = _bones["head"]
+		return skeleton.global_transform * skeleton.get_bone_global_pose(head) * skeleton.get_bone_global_rest(head).affine_inverse() * _eyes
 	return skeleton.global_transform * _eyes
+
+
+## 몸통의 가운데
+func chest() -> Vector3:
+	return skeleton.global_transform * skeleton.get_bone_global_pose(_bones["spine_3"]).origin
+
+
+## 쓰러진다. at_once면 이미 누워 있는 모습에서 시작한다
+func fall(at_once := false) -> void:
+	fallen = true
+	_gesture = ""
+	if at_once:
+		_lying = 1.0
+		_still = float(lifeless)
+
+
+func rise() -> void:
+	fallen = false
+	lifeless = false
+	_still = 0.0
+
+
+func is_lying() -> bool:
+	return _lying > 0.0
 
 
 func _process(delta: float) -> void:
@@ -142,7 +180,12 @@ func _process(delta: float) -> void:
 		if walk:
 			walk.drift_along(delta)
 		return
-	_time += delta
+	if _still >= 1.0 and _lying >= 1.0:   # 더는 움직이지 않는다
+		return
+	_time += delta * (1.0 - _still)
+	_lying = move_toward(_lying, float(fallen), delta / (FALL_TIME if fallen else RISE_TIME))
+	if lifeless:
+		_still = move_toward(_still, 1.0, delta / 2.5)
 	_turns.clear()
 	for bone: String in _rest_pose:
 		_turns[bone] = _rest_pose[bone]
@@ -154,10 +197,49 @@ func _process(delta: float) -> void:
 	_gaze(delta)
 	_speak(delta)
 	_face(delta)
+	if hurt > 0.01 and _lying <= 0.0:
+		_stoop()
+	if _lying > 0.0:
+		_lie_down()
 	for bone: String in _turns:
 		_apply(bone, _turns[bone])
 	if walk:
 		walk.place_legs(_turns.get("hips", Vector3.ZERO), delta)
+
+
+## 다친 옆구리를 감싸고 구부정하게 선다
+func _stoop() -> void:
+	add("spine_1", Vector3(7.0, 0, 3.0) * hurt)
+	add("spine_2", Vector3(6.0, 0, 3.0) * hurt)
+	add("neck", Vector3(-6.0, 0, 0) * hurt)
+	if _gesture.is_empty():
+		add("right_arm", Vector3(-12.0, 26.0, 4.0) * hurt)
+		add("right_elbow", Vector3(-62.0, 36.0, 0) * hurt)
+
+
+## 무릎이 꺾이고 뒤로 눕는다. 서 있는 자세에서 누운 자세로 옮겨 간다
+func _lie_down() -> void:
+	var flat := smoothstep(0.30, 1.0, _lying)
+	for bone: String in _turns:
+		if bone in ["left_eye", "right_eye"]:
+			_turns[bone] *= 1.0 - _still
+		elif bone in ["neck", "head"]:
+			_turns[bone] *= lerpf(1.0, 0.55, flat) * (1.0 - _still)
+		else:
+			_turns[bone] *= 1.0 - 0.8 * flat
+	var buckle := sin(PI * clampf(_lying / 0.8, 0.0, 1.0))   # 꺾이는 동안 몸이 앞으로 접힌다
+	add("spine_1", Vector3(16.0 * buckle, 0, 0))
+	add("spine_3", Vector3(12.0 * buckle - 3.0 * flat, 0, 0))
+	add("neck", Vector3(14.0 * buckle - 4.0 * flat, 0, 0))
+	add("head", Vector3(-7.0 * flat, 22.0 * _still, 5.0 * _still))
+	var pain := (1.0 - _still) * flat
+	add("spine_2", Vector3(_drift(0.9, 21.0) * 2.0, _drift(0.7, 22.0) * 3.0, 0) * pain)
+	add("neck", Vector3(0, _drift(0.6, 23.0) * 9.0, 0) * pain)
+	# 왼팔은 옆으로 떨어지고, 오른손은 숨이 붙어 있는 동안 배를 누른다
+	add("left_arm", Vector3(6.0, 0, 38.0) * flat)
+	add("left_elbow", Vector3(-24.0, 0, 0) * flat)
+	add("right_arm", Vector3(-6.0, 0, -30.0) * flat * _still + Vector3(-10.0, 22.0, -8.0) * pain)
+	add("right_elbow", Vector3(-16.0, 0, 0) * flat * _still + Vector3(-70.0, 48.0, 0) * pain)
 
 
 ## 이번 프레임에 뼈를 더 돌린다
@@ -185,6 +267,7 @@ func _breathe() -> void:
 	# 들숨은 짧고 날숨은 길다
 	var phase := fmod(_time / 4.1, 1.0)
 	var air := smoothstep(0.0, 0.40, phase) * (1.0 - smoothstep(0.46, 0.98, phase))
+	air *= 1.0 + 1.6 * maxf(hurt, _lying)
 	add("spine_2", Vector3(-0.7 * air, 0, 0))
 	add("spine_3", Vector3(-1.1 * air, 0, 0))
 	add("neck", Vector3(1.0 * air, 0, 0))
@@ -202,7 +285,7 @@ func _shift_weight() -> void:
 	var shift := Vector3(side, 0, fore)
 	if walk:
 		shift = shift * (1.0 - walk.pace) + walk.hips
-	skeleton.set_bone_pose_position(_bones["hips"], rest.origin + shift)
+	skeleton.set_bone_pose_position(_bones["hips"], rest.origin + shift if _lying <= 0.0 else walk.lay_hips(rest.origin + shift, _lying))
 	var lean := Vector3(rad_to_deg(fore / LEG), 0, -rad_to_deg(side / LEG))
 	for leg in ["left", "right"] if walk == null else []:
 		add(leg + "_leg", lean)
@@ -317,11 +400,13 @@ func _face(delta: float) -> void:
 	var lid := clampf(_eye.y * 0.022, -0.12, 0.35)
 	_smile = lerpf(_smile, cheer, 1.0 - exp(-5.0 * delta))
 	var grin := _smile * (1.0 - 0.5 * float(_talking))
+	shut = maxf(shut, maxf(0.30 * _lying, _still))
 	_values["blink_l"] = clampf(maxf(shut, lid + ease), -0.1, 1.0)
 	_values["blink_r"] = _values["blink_l"]
 	_values["grin"] = grin
 	for shape: String in _mouth:
 		_values[shape] = _mouth[shape]
+	_values["open"] = maxf(_values["open"], 0.10 * _lying + 0.08 * hurt)
 	for face in _faces:
 		for shape: String in face.shapes:
 			face.mesh.set_blend_shape_value(face.shapes[shape], _values.get(shape, 0.0))

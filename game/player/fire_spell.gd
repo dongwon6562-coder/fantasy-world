@@ -1,7 +1,7 @@
 class_name FireSpell
 extends Node3D
 ## 불 마법. 손바닥 위에 불길을 모아 바라보는 쪽으로 던진다. 늑대를 물러나게 하고, 본 사람을 놀라게 한다.
-## 사람에게 닿기 전에는 흩어진다.
+## 사람도 맞으면 다친다. 두 번 맞으면 쓰러진다.
 
 const PALM := Vector3(0.13, -0.155, -0.46)
 const GATHER := 0.5              ## 모으는 시간
@@ -12,6 +12,9 @@ const RANGE := 34.0
 const AIM := 0.955               ## 늑대가 화면 가운데에서 이만큼 안에 있으면 그쪽으로 날아간다
 const COLOR := Color(1.0, 0.46, 0.14)
 const ARM_LAYER := 4
+const BURN := 0.55               ## 사람이 한 번 맞았을 때 다치는 만큼
+const TOUCH := 0.36              ## 사람의 몸에서 이만큼 안을 지나면 맞는다
+const CLOSE := 1.0               ## 이만큼 가까이 스치면 놀란다
 const HEAR := 14.0               ## 이 안에 있는 사람은 불을 본다
 
 var _button: Button
@@ -33,6 +36,7 @@ var _flown := 0.0
 var _power := 0.0
 var _flash := 0.0
 var _time := 0.0
+var _dodged := {}                # 이번 불에 이미 놀란 사람
 
 
 func _ready() -> void:
@@ -102,6 +106,7 @@ func _throw() -> void:
 	_flying = true
 	_flown = 0.0
 	_flash = 0.0
+	_dodged.clear()
 	_trail.emitting = true
 	get_tree().call_group("talkers", "see_fire", from, HEAR)
 
@@ -119,20 +124,37 @@ func _physics_process(delta: float) -> void:
 		wolf.burn(from)
 		return
 	for person: PersonTalk in get_tree().get_nodes_in_group("talkers"):
-		var chest := person.eyes() - Vector3(0, 0.35, 0)
-		if person.owner.visible and Geometry3D.get_closest_point_to_segment(chest, from, to).distance_to(chest) < 0.95:
-			_fizzle()
-			person.dodge_fire()
+		if not person.owner.visible:
+			continue
+		var near := Geometry3D.get_closest_points_between_segments(from, to, person.owner.global_position + Vector3(0, 0.2, 0), person.eyes())
+		var gap := near[0].distance_to(near[1])
+		if gap < TOUCH:
+			_explode(near[1] - _velocity.normalized() * 0.4)
+			_scorch(person.harm, from)
 			return
+		if gap < CLOSE and not _dodged.has(person):
+			_dodged[person] = true
+			person.dodge_fire()
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.exclude = [owner.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit:
 		_explode(hit.position + hit.normal * 0.08)
+		for harm: PersonHarm in get_tree().get_nodes_in_group("harm"):   # 쓰러져 있는 사람
+			if harm.state == "down" and harm.chest().distance_to(hit.position) < 0.8:
+				_scorch(harm, from)
+				break
 	elif _flown > RANGE or to.y < -4.0:
 		_fizzle()
 	else:
 		_ball.global_position = to
+
+
+## 되돌리고 싶을 때를 위해 맞기 바로 전을 남겨 두고 다치게 한다
+func _scorch(harm: PersonHarm, from: Vector3) -> void:
+	if harm.state != "down":
+		Memory.keep_before()
+	harm.hit(BURN, "player", from)
 
 
 func _process(delta: float) -> void:

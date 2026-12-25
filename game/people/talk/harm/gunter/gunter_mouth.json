@@ -1,0 +1,78 @@
+{
+	"pain_0": {
+		"shape": "iiiiiiiiiiiiiiiiieeeeeeaaaaaaaaaaaaaa",
+		"open": "0899998731009958962048066777873100000"
+	},
+	"beg_0": {
+		"shape": "oooooooooiiiiiiiiaaaaaaaiiiiiiiiooooooooooooooooooooooooooeeeeeeeoooooooooooooo",
+		"open": "0345399009876317400989999587778653478987735987654100049723665980098886322110000"
+	},
+	"saved_0": {
+		"shape": "oooooaaaaooooiiiiiiiiiiiieeeeiiiiiiiiiiiiiooooiiioooooaaaaaaeeeeeooooooooo",
+		"open": "03998061045443221000189888888777734989756778888890951177202062015534100000"
+	},
+	"witness_0": {
+		"shape": "iiiiiaaaaaaaaiiiiooooooooooeeeeiiiaaaaaaaaiiiiaaaaaeeeeooooooooo",
+		"open": "0499706776766589974200000887558555976875703597616980455997200000"
+	},
+	"murder_0": {
+		"shape": "oooooeeeeooooaaaaaaaaaaaaaaaiiiiiiiaaaaiiiiiiiioooooooo",
+		"open": "0449478644446552000000000297897679998799656664654310000"
+	},
+	"fear_0": {
+		"shape": "aaaaaaaaaaaeeeeooooooooaaaaiiiiiooooooooo",
+		"open": "04798909978933065763200488987779876300000"
+	},
+	"victim_0": {
+		"shape": "eeeeeeaaaaoooooiiiiaaaaaooooaaaaaaaaaaaaaaaaaeeeeeeeeeiiiiaaaaaaaaaaaaaeeeeeeeeeeiiiiiiiii",
+		"open": "049889798867759999987700965787520000000000989887765475475553244477087777524755652344200000"
+	},
+	"sorry_0": {
+		"shape": "aaaaaeeeeoooiiiiiaaaaiiiiiiioooooiiiiiiiiiiiaaaiiiiiiaaaaaaaaa",
+		"open": "05554574434354300999697998976148546764867666677620365444100000"
+	},
+	"unforgiven_0": {
+		"shape": "eeeeeeiiiieeeeaaaaiiiiioooooiiiiaaaaoooooaaaaaaaaiiiieeeeeiiiieeeeeeoooooooooo",
+		"open": "088775899899895987667720840367988856548766546788087899948997397851325753100000"
+	},
+	"wounded_0": {
+		"shape": "oooooiiioooooeeeaaaaiiiaaaaoooeeeeiiiooooiiiooooiiiooooooooo",
+		"open": "037738900972908895568870889098888847887886333554444543210000"
+	},
+	"hero_0": {
+		"shape": "aaaaaaaaaiiiooooeeeaaaaaoooooiiieeeeoooooooooooooooooooooooooiiiiiiiaaaiiiiooooooooo",
+		"open": "045476660667873339995129737615677454454310000000000002456978999877877667776654100000"
+	},
+	"mourn_baker_0": {
+		"shape": "ooooooooooaaaaoooooooaaaaaaaooooooiiiiiiiiiiiiaaaaaoooooooeeeeoooooooooooooooooiiiieeeooooooooeeeooooaaaaoooooooo",
+		"open": "08960497498746799098887480997771069696654035666331788635755433554200000000000039799896338898548544477666665210000"
+	},
+	"mourn_neighbor_0": {
+		"shape": "aaaaaiiiiaaaaaaaeeeoooooooooooiiiiiiieeeeooooooooooooooaaaaooooeeeooooooooooooooooooooo",
+		"open": "000768427977739726699759984099865766455454321000000000044877956987784048775455564110000"
+	},
+	"mourn_innkeeper_0": {
+		"shape": "iiiiiooooooooiiiiaaaaiiieeeeaaaaaaaaiiiieeeeoooiiiiiiiiiiiiiiiaaaaeeeeaaaaaaaaaaaaaaaaooooooooooooooooooooo",
+		"open": "00079999888873547788899999739888079877675444354210000000000379689878865999898817888972563898755544553100000"
+	},
+	"mourn_helga_0": {
+		"shape": "eeeeeaaaaaaaeeeeiiiiiiieeeeiiiiiiiiiiieeeaaaaoooeeeeeeeeeeeeeeeooooiiiieeeeeeeoooooooaaaaeeeeeeeeiiiooooooooo",
+		"open": "0296667985992088759888778567500999510897099756674554454100000007978416845699877776673346666477404276543100000"
+	},
+	"mourn_linet_0": {
+		"shape": "iiiiieeeeeiiiiiiiaaaaiiiioooeeeeooooiiioooooeeeeooooooooooooiiieeeeaaaaaaoooeeeeiiiioooooooo",
+		"open": "06899977403587745776675479989864656677700076455344210000003987978446682089569999886543310000"
+	},
+	"mourn_finn_0": {
+		"shape": "iiiiiiiiiieeeeeeeeeeeeeeeeeiiiiiiiiiiiiiaaaaaeeeeooooeeeeeeiiiiiiiiieeeeiiiieeeeeooooooooo",
+		"open": "000877874399987563741000059872379896556766423049997978966117851395999576355540450455300000"
+	},
+	"mourn_berta_0": {
+		"shape": "aaaaaeeeeiiiiaaaaaaaaaiiiiiiiieeeeaaaaaaaiiiiaaaaeeeeaaaaeeeeiiiiaaaaaaaiiiieeeeoooooooooooooeeeeiiiieeeeeeeiiiiiiiii",
+		"open": "038660887788888872139989799899999997798877886877676998777088546476555066565645444432000048989854767877610234553100000"
+	},
+	"mourn_lothar_0": {
+		"shape": "ooooooaaaaiiiaaaaoooiiiieeeeeiiieeeeeoooeeeeaaaaeeeaaaaiiieeeeeeeeeeooooeeeiiiiaaaaaaaiiiieeeeeeeeoooooooo",
+		"open": "0887239868887389897689989841986451598097598875778777744445643100001498999977677076457666575133435054210000"
+	}
+}

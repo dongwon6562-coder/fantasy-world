@@ -4,6 +4,7 @@
                                     ... gown|skirt|veil|shoes                   (이웃 여인)
                                     ... shirt|trousers|vest|apron|shoes   (여관 주인: 조끼가 있으면 허리 앞치마를 두른다)
                                     ... hat   (주민: 챙이 있는 모자. HAT=straw면 밀짚모자)
+                                    ... shirt|trousers|cuirass|mail|shoes|helm   (경비병: 가슴받이, 사슬 어깨 덮개, 챙 달린 투구)
 수건의 길이는 VEIL(옆), VEIL_HEM(목 아래)으로 바꾼다.
 Blender 좌표: (x, -z, y)
 """
@@ -445,6 +446,95 @@ elif WHAT == "hat":   # 챙이 있는 모자. 펠트는 정수리가 앞뒤로 �
     if fn @ up < 0: F0 = [f[::-1] for f in F0]; F1 = [f[::-1] for f in F1]
     save("cloth__hat", [(top, F0, U(m, dist)), (under, F1, U1)])
     q = c + D * (b0 + .0022)[:, None] + up * .017; q = np.r_[q, q[:1]]; save("leather__hatband", [ribbon(q, np.r_[D, D[:1]], .018, .002)])
+
+elif WHAT == "cuirass":   # 망치로 두드려 편 가슴받이와 등판. 허리는 가죽띠로 조인다
+    from scipy.ndimage import gaussian_filter
+    sv, sf = drape("cloth__shirt"); tv, tf = drape("cloth__trousers"); nk = jn["neck"]; V = np.concatenate([sv, tv]); arm_x = jn["left_arm"][0]
+    F = [q for q in (list(dict.fromkeys(q)) for q in np.concatenate([sf, tf + len(sv)]).tolist()) if len(q) > 2]
+    far = np.abs(V[:, 0]) > arm_x + .012; t = BVHTree.FromPolygons([Vector(a) for a in V], [f for f in F if not far[f].any()])
+    wz, top, hem = jn["hips"][2] + .075, nk[2] - .035, jn["hips"][2] - .055; yc = jn["hips"][1] + .005
+    nz, nt = 64, 144; zs = np.linspace(top, hem, nz); th = np.linspace(-np.pi, np.pi, nt, endpoint=False); rad = np.zeros((nz, nt))
+    for i, z in enumerate(zs):
+        for j, a in enumerate(th):
+            D = Vector((np.sin(a), -np.cos(a), 0)); h = t.ray_cast(Vector((0, yc, z)) + D * .6, -D, .6); rad[i, j] = (.6 - h[3]) if h[0] is not None else 0
+    rad = np.maximum(rad, .085); soft = gaussian_filter(rad, (3.5, 4), mode=("nearest", "wrap")); rad = np.maximum(soft, gaussian_filter(np.maximum(rad, soft), (2, 3), mode=("nearest", "wrap")))
+    front = np.clip(np.cos(th), 0, 1); up = np.clip((zs - wz) / (top - wz), 0, 1)[:, None]
+    rad = rad + .013 + .016 * front[None] ** 2 * np.clip(np.sin(np.pi * np.clip(up * 1.05, 0, 1)), 0, 1) ** .8   # 가운데가 불룩해 칼끝이 미끄러진다
+    rad += .005 * np.exp(-(th / .07) ** 2)[None] * np.clip(up * 6, 0, 1) * np.clip((1 - up) * 6, 0, 1)      # 가슴 한가운데의 능선
+    low = np.clip((wz - zs) / (wz - hem), 0, 1)[:, None]; rad += .026 * low ** 1.2 + .004 * (np.floor(low * 2.999) % 2) * (low > 0)      # 허리 아래로 벌어지는 두 단
+    P = np.stack([rad * np.sin(th), yc - rad * np.cos(th), np.repeat(zs[:, None], nt, 1)], -1); idx = np.arange(nz * nt).reshape(nz, nt); nx_ = np.roll(idx, -1, 1)
+    FF = np.stack([idx[:-1], idx[1:], nx_[1:], nx_[:-1]], -1).reshape(-1, 4); arc = np.linspace(0, .95, nt + 1); UV = np.stack([np.stack([np.broadcast_to(arc[:-1], (nz - 1, nt)), np.repeat(zs[:-1, None], nt, 1)], -1), np.stack([np.broadcast_to(arc[:-1], (nz - 1, nt)), np.repeat(zs[1:, None], nt, 1)], -1),
+        np.stack([np.broadcast_to(arc[1:], (nz - 1, nt)), np.repeat(zs[1:, None], nt, 1)], -1), np.stack([np.broadcast_to(arc[1:], (nz - 1, nt)), np.repeat(zs[:-1, None], nt, 1)], -1)], 2).reshape(-1, 4, 2)
+    o = obj("cuirass", P.reshape(-1, 3), FF); o.data.uv_layers.new(name="uv").data.foreach_set("uv", UV.ravel())
+    pit = nk[2] - .185   # 겨드랑이
+    trim(o, lambda x: abs(x.x) - (arm_x - .012 + .10 * float(np.clip((pit + .03 - x.z) / .05, 0, 1)) ** 1.5))
+    m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = .003; m.offset = -1; activate(o); bpy.ops.object.modifier_apply(modifier="t")
+    save("steel__cuirass", [chunk(o, False)])
+    A = BVHTree.FromPolygons([Vector(x) for x in P.reshape(-1, 3)], [tuple(map(int, q)) for q in FF])
+    for nm in ("cloth__shirt", "cloth__trousers"): tuck(nm, A, .006, .04, lambda q: q - Vector((0, yc, q.z)))
+    i = int(np.argmin(abs(zs - wz))); q = np.r_[P[i], P[i][:1]]; n = np.r_[P[i] - [0, yc, zs[i]], P[i][:1] - [0, yc, zs[i]]]; n /= np.linalg.norm(n, axis=1, keepdims=True); out = [ribbon(q + n * .002, n, .042, .0035)]
+    k0 = nt // 2; c = P[i, k0] + [0, -.0062, 0]; w, h_, b = .034, .031, .0045   # 앞의 네모난 쇠고리
+    ring = [np.array([[sx * w, 0, sz * h_], [sx * (w - b), 0, sz * (h_ - b)]]) for sx, sz in ((1, 1), (1, -1), (-1, -1), (-1, 1))]; Q = np.concatenate([np.stack([a * 1.0 + c, a + c - [0, .004, 0]]).reshape(-1, 3) for a in ring]); FB = []
+    for a in range(4):
+        x, y = a * 4, (a + 1) % 4 * 4; FB += [[x + 3, y + 3, y + 2, x + 2], [x + 2, y + 2, y, x], [y + 1, y + 3, x + 3, x + 1]]
+    save("leather__belt", out); save("steel__buckle", [(Q, FB, [[tuple(Q[i][[0, 2]]) for i in f] for f in FB])])
+
+elif WHAT == "mail":   # 목과 어깨를 덮는 사슬. 가슴받이 위에 걸친다
+    c = r[quads].mean(1); nk = jn["neck"]; keep = skin & (c[:, 2] > nk[2] - .20) & (c[:, 2] < nk[2] + .13) & (np.abs(c[:, 0]) < jn["left_arm"][0] + .13)
+    reach = lambda p: nk[2] - .118 - .022 * np.clip(abs(p.x) / .16, 0, 1)
+    cuts = [(Vector(nk + [0, 0, .080]), Vector((0, -.55, 1)).normalized(), lambda p: abs(p.x) < .16 and p.z > nk[2] - .10)] + [(Vector((sg * (jn["left_arm"][0] + .085), 0, 0)), Vector((sg, 0, -.25)).normalized(), lambda p: True) for sg in (1, -1)]
+    o = pattern("mail", quads[keep], cuts, .020); back = cKDTree(v); trim(o, lambda x: reach(x) + .012 * np.sin(np.arctan2(x.x, -x.y + nk[1]) * 9) * .3 - x.z)
+    sv, sf = drape("cloth__shirt"); cv, cf = drape("steel__cuirass"); V = np.concatenate([sv, cv]); F = [q for q in (list(dict.fromkeys(q)) for q in np.concatenate([sf, cf + len(sv)]).tolist()) if len(q) > 2]
+    for k_ in range(5): smooth(o, .6, 14 - 2 * k_); push_out(o, V, F, .014)
+    smooth(o, .5, 5)
+    A = BVHTree.FromPolygons([Vector(x) for x in co(o)], [tuple(p.vertices) for p in o.data.polygons])
+    rims = [l for l, _ in split_loops(o)]
+    # 원뿔처럼 등 뒤를 갈라 편다. 고리의 크기가 어디서나 비슷해야 사슬로 보인다
+    from scipy.sparse import coo_matrix, diags
+    from scipy.sparse.csgraph import dijkstra
+    M = co(o); E = np.array([e.vertices for e in o.data.edges]); L3 = np.linalg.norm(M[E[:, 0]] - M[E[:, 1]], axis=1); G = coo_matrix((np.r_[L3, L3], (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (len(M), len(M))).tocsr()
+    neck = max((l for l in rims if abs(M[l].mean(0)[0]) < .06), key=lambda l: M[l][:, 2].mean()); slant = dijkstra(G, indices=neck, min_only=True) * .93; N_ = diags(1 / np.asarray((G > 0).sum(1)).ravel()) @ (G > 0).astype(float)
+    for _ in range(30): slant = .5 * slant + .5 * (N_ @ slant)
+    slant += .105; turn = np.arctan2(M[:, 0], nk[1] - M[:, 1]); U_ = []
+    for f in o.data.polygons:
+        g = turn[list(f.vertices)]; g = g[0] + (g - g[0] + np.pi) % (2 * np.pi) - np.pi; r_ = slant[list(f.vertices)]; U_.append(np.stack([r_ * np.sin(.70 * g), r_ * np.cos(.70 * g)], -1))
+    o.data.uv_layers[0].data.foreach_set("uv", np.concatenate(U_).astype(np.float32).ravel()); q = np.array([np.linalg.norm(u[1] - u[0]) / np.linalg.norm(M[f.vertices[1]] - M[f.vertices[0]]) for u, f in zip(U_, o.data.polygons)]); print("mail stretch", np.percentile(q, (5, 50, 95)).round(2))
+    m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = .004; m.offset = -1; m.use_rim_only = True; activate(o); bpy.ops.object.modifier_apply(modifier="t"); save("steel__mail", [chunk(o, False)])
+    M = co(o); rim = cKDTree(np.concatenate([M[l] for l in rims]))
+    for nm in ("cloth__shirt", "steel__cuirass"):   # 사슬에 덮인 천과 쇠는 들어낸다. 목둘레의 깃과 소매는 남긴다
+        z = dict(np.load(f"{B}/part_{nm}.npz")); w = np.stack([z["v"][:, 0], -z["v"][:, 2], z["v"][:, 1]], -1); near, at = cKDTree(M).query(w); off = rim.query(M[at])[0]
+        gone = (near < .095) & (off > (.022 if nm == "cloth__shirt" else .050)) & (w[:, 2] < nk[2] + .045); fk = ~gone[z["f"]].all(1); z["f"], z["uv"] = z["f"][fk], z["uv"][fk]; np.savez(f"{B}/part_{nm}.npz", **z); print(nm, "covered", (~fk).sum())
+        tuck(nm, A, .009, .03, lambda q: q - Vector((0, nk[1], min(q.z, nk[2] - .15)))) if nm != "cloth__shirt" else None
+
+elif WHAT == "helm":   # 챙이 비스듬히 내려온 투구
+    H = v[d["g_head"] > .5]; ztop = H[:, 2].max(); up = norm(np.array([0, .10, 1.])); fw = norm(np.array([0, -1., .10])); sd = np.array([1., 0, 0]); c = np.array([0, H[H[:, 2] > ztop - .10][:, 1].mean(), ztop - .080])
+    ht = BVHTree.FromPolygons([Vector(a) for a in v], [tuple(map(int, f)) for f in body_faces]); k = 128; a = np.linspace(0, 2 * np.pi, k, endpoint=False); D = np.outer(np.sin(a), sd) + np.outer(np.cos(a), fw); b0 = []
+    for x in D:
+        z = ht.ray_cast(Vector(c + x * .25), -Vector(x), .25); b0.append((.25 - z[3]) if z[0] is not None else .08)
+    b0 = np.array(b0)
+    for _ in range(14): b0 = (np.roll(b0, 1) + np.roll(b0, -1) + 2 * b0) / 4
+    b0 = b0 + .014; brim = lambda s: c + D * (b0 + .062 * s)[:, None] - up * (.034 * s ** 1.25)
+    t = np.linspace(0, np.pi / 2 - .03, 22); keel = np.exp(-(np.sin(a) / .10) ** 2)   # 정수리의 능선
+    rings = [brim(1) - up * .004, brim(1.02) - up * .001, brim(1.02) + up * .0035, brim(.97) + up * .0045, brim(.92) + up * .001] + [brim(s) for s in (.75, .5, .25, .06)] + [c + D * (b0 * np.cos(x) ** .72)[:, None] + up * (.112 * np.sin(x) ** 1.05 + .0060 * keel * np.sin(x) ** 2)[:, None] for x in t]
+    top = np.concatenate(rings); m = len(rings); under = np.concatenate([brim(1) - up * .004] + [brim(s) - up * .003 for s in (.7, .4, .1)] + [c + D * (b0 - .005)[:, None] + up * .02]); n = 5
+    dist = np.r_[0, np.cumsum([np.linalg.norm(rings[i + 1] - rings[i], axis=1).mean() for i in range(m - 1)])]
+    F0 = [[j * k + i, (j + 1) * k + i, (j + 1) * k + (i + 1) % k, j * k + (i + 1) % k] for j in range(m - 1) for i in range(k)]; F1 = [[j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i] for j in range(n - 1) for i in range(k)]
+    f0 = F0[14 * k]; fn = np.cross(top[f0[2]] - top[f0[0]], top[f0[3]] - top[f0[1]])
+    if fn @ D[0] < 0: F0 = [f[::-1] for f in F0]; F1 = [f[::-1] for f in F1]
+    turn = lambda f, off: [[(np.sin(a[i % k]) * off[i // k], np.cos(a[i % k]) * off[i // k]) for i in q] for q in f]   # 정수리에서 둥글게 펴야 무늬가 늘어나지 않는다
+    out = [(top, F0, turn(F0, dist[-1] - dist + .01)), (under, F1, turn(F1, .30 - np.arange(n) * .02))]
+    q = c + D * (b0 + .0008)[:, None] + up * .010; q = np.r_[q, q[:1]]; out.append(ribbon(q, np.r_[D, D[:1]], .020, .0022))
+    for x in np.linspace(0, 2 * np.pi, 14, endpoint=False) + .22:   # 테를 박은 못
+        i = int(x / (2 * np.pi) * k) % k; e = D[i]; s = np.cross(up, e); p0 = c + e * (b0[i] + .0028) + up * .010; kk = 10; g = np.arange(kk) * 2 * np.pi / kk
+        R = np.concatenate([p0 + np.outer(np.cos(g), s) * w + np.outer(np.sin(g), up) * w + e * h_ for w, h_ in ((.0052, 0), (.0042, .0020), (.0020, .0032), (.0003, .0034))]); FB = [[j * kk + i, j * kk + (i + 1) % kk, (j + 1) * kk + (i + 1) % kk, (j + 1) * kk + i] for j in range(3) for i in range(kk)]
+        out.append((R, FB, [[(g[f_ % kk] * .004, (f_ // kk) * .002) for f_ in f] for f in FB]))
+    save("steel__helm", out)
+    ch = v[d["g_head"] > .5]; low = ch[ch[:, 2] < ztop - .17]; chin = low[np.argmin(low[:, 1] + low[:, 2] * .6)]; pts = []   # 턱끈
+    for x in np.linspace(-1, 1, 41):
+        e = np.array([0, c[1] - .005 + (chin[1] + .022 - c[1]) * (1 - abs(x)) ** .8, 0]); z = c[2] - .02 - (c[2] - .02 - chin[2] + .012) * (1 - abs(x) ** 2.2); g = np.array([np.sign(x) * abs(x) ** .55 * .085, e[1], z]); h = ht.find_nearest(Vector(g)); pts.append((np.array(h[0]) + np.array(h[1]) * .0045, np.array(h[1])))
+    P = np.array([x for x, _ in pts]); N = np.array([x for _, x in pts])
+    for _ in range(4): P[1:-1] = (P[:-2] + P[2:] + 2 * P[1:-1]) / 4; N[1:-1] = (N[:-2] + N[2:] + 2 * N[1:-1]) / 4
+    save("leather__chinstrap", [ribbon(P, N, .013, .002)])
 
 elif WHAT == "shoes":
     out = []

@@ -21,6 +21,23 @@ const CLOTHES := {
 	"cloth__veil": ["linen", {tint = Color(0.62, 0.56, 0.46), stain = Color(0.47, 0.39, 0.29), stain_amount = 0.22, through = 0.09}],
 	"cloth__liner": ["linen", {tint = Color(0.50, 0.42, 0.31), stain = Color(0.33, 0.25, 0.16), stain_amount = 0.4, through = 0.08}],
 	"leather__belt": ["leather", {tint = Color(0.13, 0.068, 0.036), stain = Color(0.07, 0.04, 0.025), stain_amount = 0.5, tiling = 14.0, rough = 0.5, sheen = 0.05}],
+	"leather__chinstrap": ["leather", {tint = Color(0.11, 0.058, 0.032), stain = Color(0.06, 0.035, 0.02), stain_amount = 0.5, tiling = 14.0, rough = 0.5, sheen = 0.05}],
+	"steel__cuirass": ["steel", {}],
+	"steel__helm": ["steel", {}],
+	"steel__buckle": ["steel", {}],
+	"steel__mail": ["mail", {tint = Color(0.19, 0.187, 0.18), tiling = 3.5, gaps = 1.0, depth = 1.3}],
+	"steel__chape": ["steel", {}],
+	"steel__guard": ["steel", {}],
+	"leather__scabbard": ["leather", {tint = Color(0.060, 0.032, 0.020), stain = Color(0.10, 0.07, 0.05), stain_amount = 0.4, tiling = 14.0, rough = 0.42, sheen = 0.05}],
+	"leather__grip": ["leather", {tint = Color(0.085, 0.045, 0.028), stain = Color(0.03, 0.02, 0.015), stain_amount = 0.6, tiling = 20.0, rough = 0.5, sheen = 0.05}],
+	"cloth__pall": ["wool", {tint = Color(0.030, 0.028, 0.032), stain = Color(0.07, 0.06, 0.05), stain_amount = 0.3, sheen = 0.5}],
+	"cloth__tie": ["linen", {tint = Color(0.50, 0.43, 0.32), stain_amount = 0.2}],
+	"wax": ["linen", {tint = Color(0.70, 0.60, 0.40), stain = Color(0.52, 0.40, 0.22), stain_amount = 0.35, depth = 0.05, rough = 0.45, through = 0.35}],
+	"wick": ["linen", {tint = Color(0.03, 0.025, 0.02), stain_amount = 0.0}],
+	"stem": ["linen", {tint = Color(0.085, 0.14, 0.040), stain = Color(0.16, 0.15, 0.05), stain_amount = 0.5, depth = 0.1, through = 0.3}],
+	"petal__pale": ["linen", {tint = Color(0.72, 0.70, 0.64), stain = Color(0.60, 0.48, 0.42), stain_amount = 0.3, depth = 0.1, through = 0.4}],
+	"petal__violet": ["linen", {tint = Color(0.20, 0.12, 0.42), stain = Color(0.32, 0.16, 0.40), stain_amount = 0.5, depth = 0.1, through = 0.4}],
+	"petal__heart": ["linen", {tint = Color(0.62, 0.40, 0.05), stain = Color(0.35, 0.18, 0.03), stain_amount = 0.6, depth = 0.4}],
 	"leather__shoes": ["leather", {tint = Color(0.115, 0.062, 0.034), stain = Color(0.19, 0.14, 0.10), stain_amount = 0.6, flour = 0.15, tiling = 12.0, rough = 0.55, sheen = 0.05}],
 }
 
@@ -42,7 +59,7 @@ const PEOPLE := {
 }
 
 ## 다른 옷에 붙어 있어 그림자가 따로 보이지 않는 것
-const FLAT := ["hair__brow", "cloth__chemise", "cloth__liner", "leather__belt", "leather__straps", "leather__buttons"]
+const FLAT := ["hair__brow", "cloth__chemise", "cloth__liner", "leather__belt", "leather__straps", "leather__buttons", "leather__chinstrap", "steel__buckle"]
 
 static var _materials := {}
 
@@ -51,6 +68,8 @@ static var _materials := {}
 static func person(who: String) -> Dictionary:
 	if PEOPLE.has(who):
 		return PEOPLE[who]
+	if not Resident.is_known(who):   # 물건
+		return {prefix = ""}
 	var spec := Resident.spec(who)
 	var color := func(c: Array) -> Color: return Color(c[0], c[1], c[2])
 	var clothes := {}
@@ -97,7 +116,7 @@ static func _make_material(key: String, person: Dictionary, cloth: Array) -> Sha
 	if not cloth.is_empty():
 		var weave: String = cloth[0]
 		var values: Dictionary = cloth[1]
-		material.shader = load(SHADERS + "cloth.gdshader")
+		material.shader = load(SHADERS + ("steel" if weave in ["steel", "mail"] else "cloth") + ".gdshader")
 		material.set_shader_parameter("weave_tex", load(TEXTURES + weave + ".webp"))
 		material.set_shader_parameter("weave_normal", load(TEXTURES + weave + "_normal.webp"))
 		for name: String in values:

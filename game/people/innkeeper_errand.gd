@@ -33,6 +33,13 @@ func start_day() -> void:
 	_stay = randf_range(45.0, 80.0)
 
 
+func get_up() -> void:
+	super()
+	_look_at = _at(BAR_LOOK)
+	doing = "bar"
+	_go([_at(BAR)] as Array[Vector3], _look_at)
+
+
 func _at(point: Vector3) -> Vector3:
 	return Place.INN * point
 

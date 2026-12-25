@@ -3,6 +3,7 @@ extends Node
 ## 하루 일과의 바탕. 정한 곳으로 걸어가 머물다가 다음 일을 한다. 플레이어가 말을 걸면 멈춰 서서 듣고, 끝나면 가던 길을 간다.
 
 const NEAR := 1.7                ## 이 안의 사람은 비켜 간다
+const RUN_AWAY := 2.3            ## 겁에 질려 달아나는 빠르기
 
 var _body: PersonBody
 var _talk: PersonTalk
@@ -13,6 +14,8 @@ var _stay := 0.0
 var _look_at := Vector3.ZERO     # 도착해서 볼 곳
 var _steps := AudioStreamPlayer3D.new()
 var _stuck := 0.0
+var _scared := 0.0               # 이만큼 더 숨어 있는다
+var _usual := 1.0                # 겁먹기 전의 걸음
 
 
 func setup(body: PersonBody, talk: PersonTalk) -> void:
@@ -35,9 +38,47 @@ func _go(path: Array[Vector3], look: Vector3) -> void:
 	_body.walk.go(_path)
 
 
+## 자리를 잡고 하루를 시작했는가
+func is_set() -> bool:
+	return _body != null and _body.walk != null
+
+
+## 무서운 일을 보거나 당했다. 하던 일을 버리고 달아나 얼마 동안 나오지 않는다
+func flee(how_long: float) -> void:
+	if _scared <= 0.0:
+		_usual = _body.walk.speed
+	_scared = maxf(_scared, how_long)
+	_paused = false
+	take_shelter()
+	_body.walk.speed = RUN_AWAY
+
+
+func is_fleeing() -> bool:
+	return _scared > 0.0 and _going
+
+
+## 쓰러졌다. 일어날 때까지 아무 일도 하지 않는다
+func lie_down() -> void:
+	_going = false
+	_paused = false
+	_body.walk.stop()
+	remove_from_group("errands")
+	set("doing", "out")
+	set_process(false)
+
+
+func get_up() -> void:
+	add_to_group("errands")
+	set_process(true)
+
+
 func _process(delta: float) -> void:
 	if _body == null:
 		return
+	if _scared > 0.0:
+		_scared -= delta
+		if _scared <= 0.0:
+			_body.walk.speed = _usual
 	var player: Node3D = get_tree().get_first_node_in_group("player")
 	if player == null:
 		return

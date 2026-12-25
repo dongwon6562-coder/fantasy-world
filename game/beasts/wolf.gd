@@ -10,6 +10,11 @@ const LOOKOUT := Vector3(5.9, 0, -11.6)           ## 처음 모습을 드러내�
 const AWAY := Vector3(34.0, 0, -31.0)
 const FAR_SOUND := Vector3(70, 6, -80)            ## 무리가 우는 언덕
 const LIVING_LAYER := 2
+## 밤늦게까지 밖에 남아 있을 수 있는 사람과 그 자리
+const STRAGGLERS := {
+	"finn": [Vector3(3.0, 0, 13.4), Vector3(-2.4, 0, 18.2)], "helga": [Vector3(5.4, 0, 10.6)], "linet": [Vector3(5.6, 0, 19.2)],
+	"gunter": [Vector3(3.2, 0, 21.4)], "neighbor": [Vector3(0.3, 0, -16.5), Vector3(0.5, 0, 1.5)],
+}
 
 const STALK := 0.85              ## 빠르기(m/s)
 const TROT := 2.6
@@ -17,6 +22,9 @@ const CHARGE := 5.6
 const FLEE := 7.0
 const BITE_RANGE := 1.55
 const BITE_HURT := 0.27
+const BITE_PERSON := 0.5         ## 주민이 한 번 물렸을 때 다치는 만큼
+const REACH := 40.0              ## 이 안에 있는 사람을 노린다
+const LATE := 0.4                ## 늑대가 우는 밤에 누군가 밖에 남아 있을 가능성
 const BITE_TIME := 0.55
 const LEAP_TIME := 0.72
 const BURNS := 2                 ## 이만큼 데면 달아난다
@@ -51,6 +59,8 @@ var _howls := 0
 var _breath := 0.0
 var _outward := false            # 담을 넘어 나가는 중
 var _smoke: CPUParticles3D
+var _prey: PersonHarm            # 노리는 주민. 없으면 플레이어를 노린다
+var _fed := false                # 누군가를 쓰러뜨렸다. 더 싸우지 않고 돌아간다
 
 
 func _ready() -> void:
@@ -107,7 +117,7 @@ func is_here() -> bool:
 
 ## 골목에서 플레이어를 노리는 중인가
 func is_hunting() -> bool:
-	return state in ["prowl", "charge", "bite", "retreat", "flinch", "crouch", "leap"]
+	return _prey == null and state in ["prowl", "charge", "bite", "retreat", "flinch", "crouch", "leap"]
 
 
 ## 불을 겨눌 자리
@@ -166,6 +176,9 @@ func _rest(delta: float) -> void:
 	if _wait > 0.0:
 		return
 	Memory.save()                # 쓰러지면 돌아올 때
+	Memory.keep_before()
+	_prey = null
+	_fed = false
 	Memory.risky = true
 	_burns = 0
 	_bites = 0
@@ -176,6 +189,56 @@ func _rest(delta: float) -> void:
 	get_tree().call_group("notice", "tell", "멀리서 늑대가 운다.")
 	get_tree().call_group("talkers", "hear_howl")
 	_begin("call")
+	if last_night >= 0 and randf() < LATE:   # 처음 오는 밤에는 아무도 남지 않는다
+		_leave_someone_out()
+
+
+## 누군가 미처 집에 들어가지 못했다. 플레이어가 들여보내거나 지켜 주지 않으면 늑대가 노린다
+func _leave_someone_out() -> void:
+	var errands := []
+	for who: String in STRAGGLERS:
+		if Village.is_well(who) and Village.harm_of(who).state == "well":
+			var errand: PersonErrand = get_tree().get_first_node_in_group(who).owner.get_node("Errand")
+			if errand.get("doing") == "away":
+				errands.append([errand, STRAGGLERS[who]])
+	errands.shuffle()
+	for found: Array in errands:
+		var at: Vector3 = found[1].pick_random()
+		if found[0]._is_unseen(at):
+			found[0].be_late(at)
+			await get_tree().create_timer(4.5).timeout
+			get_tree().call_group("notice", "tell", "%s 아직 누가 남아 있다." % ("광장에" if at.z > SquareRoute.GATE_Z else "골목 아래쪽에"))
+			return
+
+
+## 가장 가까운 먹이를 고른다. 문 안에 있는 사람은 노리지 못한다
+func _choose_prey(anew: bool) -> void:
+	if _prey != null and _prey.state == "down":
+		_prey = null
+		_fed = true
+		return
+	if _prey != null and not anew and _prey.owner_node().visible:
+		return
+	var was := _prey
+	_prey = null
+	var least := INF if Place.is_indoors(_player.global_position) else _flat(_player.global_position - global_position).length()
+	for talk: PersonTalk in get_tree().get_nodes_in_group("talkers"):
+		var away := _flat(talk.owner.global_position - global_position).length()
+		if talk.owner.visible and not talk.is_inside() and not talk is GuardTalk and away < minf(least, REACH):
+			least = away
+			_prey = talk.harm
+	if _prey != null and _prey != was:
+		get_tree().call_group("notice", "tell", "늑대가 %s 노린다!" % PersonHarm.with(PersonHarm.name_of(_prey.who()), "을", "를"))
+		_prey.owner_node().get_node("Errand").flee(60.0)
+
+
+## 노리는 상대가 있는 자리
+func _mark() -> Vector3:
+	return _player.global_position if _prey == null else _prey.owner_node().global_position
+
+
+func _is_mark_inside() -> bool:
+	return Place.is_indoors(_mark()) if _prey == null else not _prey.owner_node().visible
 
 
 ## 언덕의 무리가 운다. 사람들이 집에 들어갈 때까지 기다린다
@@ -188,7 +251,7 @@ func _call() -> void:
 
 func _is_street_busy() -> bool:
 	return get_tree().get_nodes_in_group("talkers").any(func(person: PersonTalk) -> bool:
-		return person.owner.visible and not person.is_inside() and person.owner.global_position.z > -30.0)
+		return person.owner.visible and not person is GuardTalk and not person.is_inside() and person.owner.global_position.z > -30.0)
 
 
 ## 담 너머에서 한 번 울고, 이쪽을 바라본다
@@ -200,7 +263,7 @@ func _watch(delta: float) -> void:
 		_howls = 1
 		_play("howl_near", 9.0)
 	if not crying:
-		_turn_to(_player.global_position, 1.6 * delta)
+		_turn_to(_mark(), 1.6 * delta)
 		_stare(delta, 1.0)
 	if _time > 11.0:
 		_body.howl = 0.0
@@ -209,9 +272,9 @@ func _watch(delta: float) -> void:
 
 func _come(delta: float) -> void:
 	_stare(delta, 0.6)
-	var hidden := _is_player_inside()
+	var hidden := _is_mark_inside()
 	# 플레이어가 바로 앞에 있으면 넘어오지 않고 노려본다
-	if _walk_to(OUTSIDE, TROT if global_position.distance_to(OUTSIDE) > 3.0 else STALK * 1.4, delta) and (hidden or _flat(_player.global_position - INSIDE).length() > 2.0 or _time > 14.0):
+	if _walk_to(OUTSIDE, TROT if global_position.distance_to(OUTSIDE) > 3.0 else STALK * 1.4, delta) and (hidden or _flat(_mark() - INSIDE).length() > 2.0 or _time > 14.0):
 		_outward = false
 		_begin("crouch")
 
@@ -253,8 +316,12 @@ func _leap() -> void:
 
 ## 낮게 엎드려 다가오며 틈을 본다. 빛이 있으면 더 멀리서 오래 머뭇거린다
 func _prowl(delta: float) -> void:
-	var gap := _flat(_player.global_position - global_position)
-	if _is_player_inside():
+	_choose_prey(_time <= delta * 1.5)
+	if _fed:
+		_begin("leave")
+		return
+	var gap := _flat(_mark() - global_position)
+	if _is_mark_inside():
 		_besiege(delta)
 		return
 	_hidden = 0.0
@@ -266,14 +333,14 @@ func _prowl(delta: float) -> void:
 	if _time > _wait * 0.5 and fmod(_time, 2.3) < delta:
 		_side = -_side
 	if gap.length() > room + 0.5:
-		_walk_to(_along(_player.global_position), TROT if gap.length() > 10.0 else STALK * 1.5, delta)
+		_walk_to(_along(_mark()), TROT if gap.length() > 10.0 else STALK * 1.5, delta)
 	elif gap.length() < room - 1.2 and bright:   # 빛에서 뒷걸음질하는 대신 옆으로 비킨다
 		_walk_to(_along(global_position - gap.normalized() * 3.0), STALK * 1.6, delta)
 	else:
 		# 정면을 보면서 좌우로 천천히 옮겨 다닌다
 		var goal := global_position + Vector3(_side * 0.8, 0, 0)
 		_slide(goal, STALK * 0.55, delta)
-		_turn_to(_player.global_position, 2.4 * delta)
+		_turn_to(_mark(), 2.4 * delta)
 	_snarl(delta)
 	if _time > _wait and gap.length() < room + 1.5 and _faces_player(0.5):
 		_bitten = false
@@ -298,30 +365,33 @@ func _besiege(delta: float) -> void:
 
 
 func _charge(delta: float) -> void:
-	var gap := _flat(_player.global_position - global_position)
+	var gap := _flat(_mark() - global_position)
 	_body.stalk = move_toward(_body.stalk, 0.0, delta * 4.0)
 	_body.growl = 1.0
 	_body.gaze = _body.gaze.lerp(Vector2.ZERO, 1.0 - exp(-8.0 * delta))
-	if _is_player_inside() or _time > 2.6:
+	if _is_mark_inside() or _time > 2.6:
 		_step_back()
 	elif gap.length() < BITE_RANGE + 0.25 and _faces_player(0.6):
 		_begin("bite")
 	else:
-		_walk_to(_player.global_position, CHARGE, delta, 7.0)
+		_walk_to(_mark(), CHARGE, delta, 7.0)
 
 
 func _bite(delta: float) -> void:
-	var gap := _flat(_player.global_position - global_position)
+	var gap := _flat(_mark() - global_position)
 	_body.bite = clampf(_time / BITE_TIME, 0.0, 1.0)
 	_speed = move_toward(_speed, 2.2 if gap.length() > 1.05 else 0.0, delta * 16.0)
-	_turn_to(_player.global_position, 4.0 * delta)
+	_turn_to(_mark(), 4.0 * delta)
 	_move(delta)
 	if not _bitten and _time > BITE_TIME * 0.45:
 		_bitten = true
-		if gap.length() < BITE_RANGE and not _is_player_inside():
+		if gap.length() < BITE_RANGE and not _is_mark_inside():
 			_bites += 1
 			_play("bite", 5.0)
-			_player.wounds.hurt(BITE_HURT * randf_range(0.9, 1.15), global_position + Vector3(0, 0.8, 0))
+			if _prey != null:
+				_prey.hit(BITE_PERSON, "wolf", global_position)
+			else:
+				_player.wounds.hurt(BITE_HURT * randf_range(0.9, 1.15), global_position + Vector3(0, 0.8, 0))
 	if _time > BITE_TIME:
 		_body.bite = 0.0
 		_step_back()
@@ -335,13 +405,13 @@ func _step_back() -> void:
 
 
 func _retreat(delta: float) -> void:
-	var away := signf(global_position.z - _player.global_position.z)
+	var away := signf(global_position.z - _mark().z)
 	if away == 0.0:
 		away = -1.0
-	var z := clampf(_player.global_position.z + away * 6.0, -24.0, 5.5)
+	var z := clampf(_mark().z + away * 6.0, -24.0, 5.5)
 	var goal := Vector3(PersonRoute.center(z) + _side * 0.5, 0, z)
-	if SquareRoute.has(_player.global_position):
-		goal = _player.global_position + _flat(global_position - _player.global_position).normalized().rotated(Vector3.UP, _side * 0.5) * 6.0
+	if SquareRoute.has(_mark()):
+		goal = _mark() + _flat(global_position - _mark()).normalized().rotated(Vector3.UP, _side * 0.5) * 6.0
 	_body.growl = move_toward(_body.growl, 0.2, delta * 2.0)
 	_body.stalk = move_toward(_body.stalk, 0.0, delta * 3.0)
 	_body.gaze = _body.gaze.lerp(Vector2.ZERO, 1.0 - exp(-5.0 * delta))
@@ -350,13 +420,14 @@ func _retreat(delta: float) -> void:
 
 
 ## 불에 데었다. 처음에는 움찔해 물러나고, 더 데면 달아난다
-func burn(from: Vector3) -> void:
+func burn(from: Vector3, fire := true) -> void:
 	if state in ["gone", "call", "flee", "leap"]:
 		return
 	_burns += 1
 	_body.bite = 0.0
 	_body.howl = 0.0
-	_smoke.restart()
+	if fire:
+		_smoke.restart()
 	_play("yelp", 5.0)
 	if state in ["watch", "come", "leave"]:   # 담 밖에 있거나 돌아가던 중이면 그대로 달아난다
 		_finish("won")
@@ -413,6 +484,7 @@ func _go_away(delta: float) -> void:
 
 func _finish(how: String) -> void:
 	ending = how
+	_prey = null
 	last_night = Day.count - int(Day.part in [0, 4, 5])   # 날이 샌 뒤에 물러가도 지난밤의 일이다
 	Memory.risky = false
 
@@ -444,11 +516,11 @@ func _is_in_street() -> bool:
 
 
 func _is_bright() -> bool:
-	return _player.find_child("LightSpell", true, false).lit
+	return _player.find_child("LightSpell", true, false).lit and _flat(_player.global_position - global_position).length() < 8.0
 
 
 func _faces_player(narrow: float) -> bool:
-	var way := _flat(_player.global_position - global_position)
+	var way := _flat(_mark() - global_position)
 	return absf(angle_difference(_yaw, atan2(way.x, way.z))) < narrow
 
 
@@ -519,7 +591,7 @@ func _turn_to(goal: Vector3, most: float) -> float:
 
 ## 머리를 플레이어에게 고정한다
 func _stare(delta: float, much: float) -> void:
-	var way: Vector3 = _player.eye_position() - (global_position + Vector3(0, 0.8, 0))
+	var way: Vector3 = (_player.eye_position() if _prey == null else _prey.eyes()) - (global_position + Vector3(0, 0.8, 0))
 	var goal := Vector2(clampf(angle_difference(_yaw, atan2(way.x, way.z)), -1.2, 1.2), clampf(atan2(way.y, _flat(way).length()), -0.3, 0.5)) * much
 	_body.gaze = _body.gaze.lerp(goal, 1.0 - exp(-5.0 * delta))
 

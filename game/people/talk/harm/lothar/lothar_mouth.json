@@ -1,0 +1,78 @@
+{
+	"pain_0": {
+		"shape": "iiiiiiiiiiiiiiiiiiiieeeiiiieeeaaaaaeeeooooiiieeeeeeeee",
+		"open": "054920000000000000269980949088852563348986535886100000"
+	},
+	"beg_0": {
+		"shape": "aaaaaaiiiiiiiiiiiiiiiieeeeaaaaaaaaaaaaaaaaaaaaaaiiiieeeeeeeeee",
+		"open": "00099888577621244820327987554321000000000116899988657643210000"
+	},
+	"saved_0": {
+		"shape": "eeeeeeeeeooooeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeiiiieeeiiiiiiioooeeeeiiiiaaaaiiiiiiiiiieeeeeeeeiiiiaaaiiiiaaaiiiiiiooooooooo",
+		"open": "049711018099953377774103542110000000000002688860864088888511189995344177665554200000000329909999990878576555544114433200000"
+	},
+	"witness_0": {
+		"shape": "aaaaaaaaaaaaaeeeeeeoooooaaaaaaaaoooooooaaaaaaaaaaaaaaaaa",
+		"open": "03778968877880067000896998741069795130056799908863100000"
+	},
+	"murder_0": {
+		"shape": "aaaaaaaaaaaaiiiioooooeeeeeeaaaaaaaaaaaaaaaaaaaiiieeeeeeeiiiiaaaiiiioooeeeeeeeaaaaaaaaaaaaa",
+		"open": "112189979870765123237631003321000000000000057437982227889899987678809999907366543332100000"
+	},
+	"fear_0": {
+		"shape": "eeeeeaaaaaaaiiiiiiaaaaaaaiiiieeeeeeeeeeeeeeoooooooiiiaaaaaaaaaaaaaa",
+		"open": "0569969985359999986877656644432110000023310078467546551001432100000"
+	},
+	"victim_0": {
+		"shape": "eeeeeeaaaaoooeeeeiiiiiiiiiiiiaaaaoooiiiiiiiiiiiiiiaaaaaaaaaaaaaaaaaaaa",
+		"open": "0699923360549953699313299998898833466257410154002487655540003432100000"
+	},
+	"sorry_0": {
+		"shape": "oooooooaaaaaaaaaaaaaaaaaaaaaaaeeeeoooaaaaaaaaaaaiiiiiiiiieeeeeooooeeeeeaaaaaaaaa",
+		"open": "03498113360420000000000005899799996876764256466544320001342059069678410253210000"
+	},
+	"unforgiven_0": {
+		"shape": "aaaaaaaaaoooiiiioooeeeaaaaaeeeeeeeeeeaaaaaaaaa",
+		"open": "0122886189899997083999887004763357674543100000"
+	},
+	"wounded_0": {
+		"shape": "iiiiiiiiiieeeeoooooaaaaaaaaaaaaooooaaaaiiiieeeeiiiiiiiiaaaaiiiiaaaaaaaaa",
+		"open": "029971369976988575253210000012269940289698732897983587555555544543200000"
+	},
+	"hero_0": {
+		"shape": "eeeeeaaaaaaaaaaaaiiiiaaaeeeeaaaaaooooooiiiiiiiieeeeeeeeeeeeeeeeeeeaaaaoooooooaaaaaaaaaaaaaaaaaeeeiiiiiiiieeeeiiiieeeoooooooooooooooo",
+		"open": "157996799632589809999743388997107967822656510014311000000000000013889873100150421000000000599988968886137773378888726741013543200000"
+	},
+	"mourn_baker_0": {
+		"shape": "eeeeeeeeeeeeooooaaaaiiiiiiiiiiaaaaeeeeiiiiooooooooiiiiiiaaaaiiiiiieeeeeeiiiieeeeeiiiiiiiiiiiiiiiiiiiiiiiiiieeeeaaaaaeeeeeeaaaaeeeeeeeeeooooooooo",
+		"open": "022399500723328900479889412999989900888777689986457871020099851070787123649951455565101223320000000000000575499812588611898489776111010753210000"
+	},
+	"mourn_neighbor_0": {
+		"shape": "aaaaaiiiiiaaaaaaaaaaaiiiiiiiioooeeeaaaaaaaoooeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaaaoooeeeeeiiiiieeeaaaaaaaaaaaaa",
+		"open": "0099978103985993130908404969906653082128856873235322234210000000000026869866883255212555223465200143210000"
+	},
+	"mourn_innkeeper_0": {
+		"shape": "iiiiiiooooooooiiiioooooaaaaiiiiiiaaaaooooooooooaaaaaaaaaaaaaeeeeeeoooooiiiiaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeaaaaoooooooooooooiiiieeeeeeeeee",
+		"open": "000899999999999985232590342997214889999962898787742577607666541357412488987765500477546522222343200000000000004678009579887084762465443100000"
+	},
+	"mourn_helga_0": {
+		"shape": "eeeeeeaaaaaaaaoooaaaaooooiiiioooeeeeeeeeeeeeeeeeeooooooooo",
+		"open": "0189957984897257753577389788506700997105630056413433100000"
+	},
+	"mourn_linet_0": {
+		"shape": "iiiiieeeeeeiiiiiaaaeeeeeaaaaooooiiiiieeeeaaaooooeeeeeoooooooooooooooooeeeeeeeeiiiioooooooooooaaaeeeeeeeiiiiiiiiiiiiiiiiiieeeiiiiiiaaaaaaaaiiiieeeeeeeaaaaaaaaa",
+		"open": "05999999411262999679961357880332768710246398068647642442100000000000008998994579837874686065555642222233210000000000000274388212678776132688997104761443100000"
+	},
+	"mourn_gunter_0": {
+		"shape": "ooooooooeeeeaaaaaooooeeeiiiieeeeeeiiiioooooooaaaaeeeeeooooaaaaaaaaeeeeeeeeeiiiiiiiiiiiiiiiiiiiiiiiiiiiioooaaaaooooaaaaaaaaaaaaaaaaaa",
+		"open": "022899713899998428897778588841079974457761225780024772777666666455322253002233210000000002467399908851699949998766653344432433100000"
+	},
+	"mourn_finn_0": {
+		"shape": "iiiiiieeeeeeeeeaaaaeeeeeaaaaaaaaiiiieeeeiiiiaaaaeeeeooooiiiiooooeeeeeeeeeeeaaaaaaaaaa",
+		"open": "0009999999437512587326510428997097880980587367666565787324435355553223541004543100000"
+	},
+	"mourn_berta_0": {
+		"shape": "aaaaaaaeeeeiiiiiieeeeooooiiiiiiiiiiiiiiiooooeeeeiiiiiiiaaaaooooiiiiaaaaaaaaeeeeeeeeeeeeeeeeeeiiiiiiiiiiiiieeeeeeeeeee",
+		"open": "027889909996118767776076655432101338579085990078799971008006346635776655434021000000000000057766533442665322554200000"
+	}
+}

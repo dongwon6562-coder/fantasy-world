@@ -16,6 +16,22 @@ static func spec(name: String) -> Dictionary:
 	return _specs[name]
 
 
+static func is_known(name: String) -> bool:
+	return ResourceLoader.exists(FOLDER + name + ".json")
+
+
+## 허리 왼쪽에 칼을 찬다
+func _gird() -> void:
+	var hold: Node3D = $Body.add_holder("hips", Vector3(0.205, 0.055, 0.035))
+	var sword: Node3D = load("res://people/models/sword.glb").instantiate()
+	PersonLook.dress(sword, "sword")
+	hold.add_child(sword)
+	sword.rotation = Vector3(0.42, 0.10, 0.10)
+	for mesh: GeometryInstance3D in sword.find_children("*", "MeshInstance3D", true, false):
+		mesh.layers |= 2
+		mesh.visibility_range_end = FAR
+
+
 func _ready() -> void:
 	var me := spec(who)
 	var model: Node3D = load("res://people/models/%s.glb" % who).instantiate()
@@ -37,6 +53,10 @@ func _ready() -> void:
 	$Errand.day = me.day
 	$Errand.home = me.home
 	$Errand.pace = me.get("speed", 1.0)
+	if me.has("night"):
+		$Errand.night = me.night
+	if me.get("sword", false):
+		_gird()
 	_begin.call_deferred()
 
 

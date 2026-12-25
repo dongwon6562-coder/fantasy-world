@@ -11,6 +11,12 @@ const CLOSE_DISTANCE := 0.75
 const HEAR_DISTANCE := 9.0       ## 주민끼리 하는 말의 자막이 보이는 거리
 const SLEEP_DISTANCE := 30.0     ## 이보다 멀면 움직임을 멈춰 힘을 아낀다
 
+const HARM := "res://people/talk/harm/%s/"
+## 다치고, 보고, 떠나보낸 일에 관한 말에 어울리는 몸짓
+const HARM_MOODS := {"pain": ["startle", -0.6], "beg": ["", -0.5], "saved": ["nod", 0.5], "witness": ["startle", -0.5], "murder": ["startle", -0.7], "fear": ["startle", -0.5], "victim": ["startle", -0.35], "sorry": ["nod", 0.0], "unforgiven": ["nod", -0.4], "wounded": ["nod", 0.0], "hero": ["greet", 0.8], "mourn": ["nod", -0.35]}
+const RUEFUL := [["harm_sorry", "미안해요. 제가 잘못했어요."], ["harm_leave", "가 볼게요."]]
+const SCARED := 75.0             ## 무서운 일을 본 뒤 숨어 있는 시간
+
 static var _floor: PersonTalk    # 플레이어에게 말하고 있는 사람
 
 ## 화면에 보일 이름
@@ -39,6 +45,11 @@ var _alarm := false              # 늑대 울음을 듣고 아직 말하지 않�
 var _fire := ""                  # 불을 본 일: "" 못 봄, "seen" 보고 아직 말하지 않음, "told" 말함
 var _cared := false              # 다친 플레이어를 이미 챙겼다
 var _wolf: Wolf
+var _who := ""
+var _shouting := false           # 자막 없이 소리치는 중
+var _ached := -1                 # 상처 이야기를 한 날
+## 다치고 죽는 일
+var harm: PersonHarm
 
 
 ## 대사는 folder/who.json에, 입 모양은 folder/who_mouth.json에 있다
@@ -55,11 +66,23 @@ func setup(body: PersonBody, ui: CanvasLayer, folder: String, who: String) -> vo
 	add_to_group("talkers")
 	add_to_group(who)
 	Memory.keep(self, who)
+	_who = who
+	var more: Dictionary = load(HARM % who + who + ".json").data
+	_lines = _lines.duplicate()
+	for topic: String in more:
+		_lines["harm_" + topic] = more[topic]
+	_mouths = _mouths.duplicate()
+	more = load(HARM % who + who + "_mouth.json").data
+	for key: String in more:
+		_mouths["harm_" + key] = more[key]
+	harm = PersonHarm.new()
+	owner.add_child.call_deferred(harm)
+	harm.ready.connect(func() -> void: harm.setup(who, _body, self), CONNECT_ONE_SHOT)
 
 
 ## 플레이어와 이야기하는 중인가
 func is_busy() -> bool:
-	return _in_talk or not _queue.is_empty() or (_body.is_talking() and partner == null)
+	return _in_talk or not _queue.is_empty() or (_body.is_talking() and partner == null and not _shouting)
 
 
 func is_inside() -> bool:
@@ -104,8 +127,8 @@ func _process(delta: float) -> void:
 	var busy := is_busy()
 	if busy:
 		_floor = self
-	elif partner == null and _is_floor_free():
-		if near < HELLO_DISTANCE and _remark():
+	elif partner == null and _is_floor_free() and not _is_fleeing():
+		if near < HELLO_DISTANCE and (_reckon() or _remark()):
 			_greeted = true
 			_met = true
 		elif near < HELLO_DISTANCE and not _greeted:
@@ -123,7 +146,12 @@ func _process(delta: float) -> void:
 
 
 func _wants_prompt() -> bool:
-	return _player != null and not _in_talk and _distance < TALK_DISTANCE and _is_together() and _player.is_facing(eyes())
+	return _player != null and not _in_talk and not _is_fleeing() and _distance < TALK_DISTANCE and _is_together() and _player.is_facing(eyes())
+
+
+## 달아나는 사람은 말을 섞지 않는다
+func _is_fleeing() -> bool:
+	return owner.get_node("Errand").is_fleeing()
 
 
 func _is_floor_free() -> bool:
@@ -142,6 +170,93 @@ func hear_howl() -> void:
 	owner.get_node("Errand").take_shelter()
 
 
+## 하던 말과 이야기를 뚝 그친다
+func stop_short() -> void:
+	_part()
+	_queue.clear()
+	_after = Callable()
+	_end_talk()
+	_body.hush()
+	_ui.hide_line()
+
+
+## 대화가 아니라 누구에게나 들리게 외친다
+func shout(topic: String) -> void:
+	if not owner.visible or harm.state == "dead" or not _mouths.has("harm_%s_0" % topic):
+		return
+	stop_short()
+	_shouting = true
+	_utter("harm_%s_0" % topic, _text_of("harm_%s_0" % topic), _can_be_heard() and _is_floor_free())
+
+
+## 사람이 다치거나 죽는 것을 보았다. topic이 비었으면 쓰러진 사람을 뒤늦게 발견한 것이다
+func see_crime(topic: String, _at: Vector3) -> void:
+	stop_short()
+	_body.gesture("startle")
+	await get_tree().create_timer(randf_range(0.2, 1.1)).timeout
+	if harm.is_out():
+		return
+	if topic:
+		shout(topic)
+	owner.get_node("Errand").flee(SCARED)
+
+
+## 쓰러져 있는 동안에는 말을 걸 수 없다
+func fall_silent() -> void:
+	stop_short()
+	_ui.show_prompt(false)
+	_alarm = false
+	remove_from_group("talkers")
+	set_process(false)
+
+
+func speak_again() -> void:
+	add_to_group("talkers")
+	set_process(true)
+
+
+## 살려 준 사람에게 인사하고 집으로 간다
+func thank() -> void:
+	var home := func() -> void: owner.get_node("Errand").flee(PersonHarm.HIDE)
+	if _player != null and _player.global_position.distance_to(owner.global_position) < LEAVE_DISTANCE and _is_floor_free():
+		_met = true
+		_greeted = true
+		_say("harm_saved", home)
+	else:
+		home.call()
+
+
+## 다친 일, 죽은 사람, 플레이어가 한 짓을 아는 만큼 먼저 꺼낸다
+func _reckon() -> bool:
+	if Village.is_shunned_by(_who):
+		if _greeted:
+			return false
+		_say("harm_fear")
+		return true
+	if harm.grudge:
+		if _greeted:
+			return false
+		_in_talk = true
+		_say("harm_victim", _offer.bind(RUEFUL))
+		return true
+	if not _met:
+		return false
+	for item: Dictionary in Village.untold(_who, "death"):
+		if item.told.is_empty() or not _greeted:   # 같은 자리에서 잇달아 늘어놓지 않는다
+			item.told.append(_who)
+			_say("harm_mourn_" + item.whom)
+			return true
+	for item: Dictionary in Village.untold(_who, "saved"):
+		item.told.append(_who)
+		_say("harm_hero")
+		return true
+	if harm.state == "hurt" and _ached != Day.count and not _greeted:
+		_ached = Day.count
+		_say("harm_wounded")
+		return true
+	return false
+
+
 ## 플레이어가 불을 던졌다
 func see_fire(at: Vector3, reach: float) -> void:
 	if not owner.visible or not _is_together() or eyes().distance_to(at) > reach:
@@ -155,10 +270,7 @@ func see_fire(at: Vector3, reach: float) -> void:
 ## 불이 코앞까지 날아왔다
 func dodge_fire() -> void:
 	_part()
-	_in_talk = false
-	_options = []
-	_ui.hide_choices()
-	_body.hush()
+	stop_short()
 	if _fire == "":
 		_fire = "seen"
 	_say("fire_close")
@@ -223,6 +335,7 @@ func _live(_delta: float, _busy: bool) -> void:
 
 
 func _say(topic: String, after := Callable()) -> void:
+	_shouting = false
 	_floor = self   # 같은 순간에 다른 사람도 입을 열지 않게 바로 알린다
 	_queue.clear()
 	for i in _lines[topic].size():
@@ -244,16 +357,22 @@ func _next_line() -> void:
 
 
 func _utter(key: String, text: String, shown: bool) -> void:
-	var mood: Array = moods[key]
+	var own := not key.begins_with("harm_")
+	var mood: Array = moods[key] if own else HARM_MOODS[key.trim_prefix("harm_").get_slice("_", 0)]
 	_body.cheer = mood[1]
-	_body.gesture(mood[0])
-	_body.talk(load(_folder + key + ".ogg"), _mouths[key])
+	if mood[0]:
+		_body.gesture(mood[0])
+	_body.talk(load(_folder + key + ".ogg" if own else HARM % _who + key.trim_prefix("harm_") + ".ogg"), _mouths[key])
 	if shown:
 		_ui.show_line(title, text)
 
 
 func _on_line_finished() -> void:
 	if partner != null:
+		return
+	if _shouting:
+		_shouting = false
+		_ui.hide_line()
 		return
 	await get_tree().create_timer(0.35).timeout
 	if not _body.is_talking() and partner == null:
@@ -277,9 +396,13 @@ func converse(other: PersonTalk, script: Array) -> bool:
 		speaker._utter(key, speaker._text_of(key), speaker._can_be_heard())
 		while partner == other and speaker._body.is_talking():
 			await get_tree().process_frame
+			if not is_inside_tree():   # 그사이 다른 때를 불러왔다
+				return false
 		speaker._ui.hide_line()
 		if partner == other:
 			await get_tree().create_timer(0.3).timeout
+			if not is_inside_tree():
+				return false
 		if partner != other:
 			return false
 	_part()
@@ -310,7 +433,13 @@ func _start_talk() -> void:
 	_in_talk = true
 	_greeted = true
 	_player.face(eyes())
-	if _met:
+	if Village.is_shunned_by(_who):   # 말을 걸어도 받아 주지 않는다
+		_met = true
+		_say("harm_fear", _offer.bind(RUEFUL))
+	elif harm.grudge:
+		_met = true
+		_say("harm_victim", _offer.bind(RUEFUL))
+	elif _met:
 		_body.hush()
 		_queue.clear()
 		_ui.hide_line()
@@ -324,7 +453,10 @@ func _offer_topics() -> void:
 	if not _in_talk:
 		return
 	_body.cheer = 0.5
-	_offer(_topics())
+	var topics := _topics()
+	if owner.get_node("Errand").get("doing") == "late":
+		topics = [["harm_go", "늑대가 와요! 얼른 들어가세요!"], topics[-1]]
+	_offer(topics)
 
 
 func _offer(options: Array) -> void:
@@ -340,7 +472,21 @@ func _choose(index: int) -> void:
 	var topic: String = _options[index][0]
 	_options = []
 	_ui.hide_choices()
-	_answer(topic)
+	match topic:
+		"harm_leave":
+			_end_talk()
+		"harm_go":
+			_say("howl", func() -> void:
+				_end_talk()
+				owner.get_node("Errand").flee(SCARED))
+		"harm_sorry":
+			if Village.is_shunned_by(_who):
+				_say("harm_unforgiven", _end_talk)
+			else:
+				harm.grudge = false
+				_say("harm_sorry", _end_talk)
+		_:
+			_answer(topic)
 
 
 func _end_talk() -> void:

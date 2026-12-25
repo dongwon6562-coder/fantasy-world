@@ -209,6 +209,13 @@ const PEOPLE := {
 				[2.4, {"right_arm": Vector3(-33, 5, 2), "right_elbow": Vector3(-34, 8, 0), "right_hand": Vector3(0, 0, 5), "spine_2": Vector3(3, 0, 0)}],
 				[3.2, {}],
 			],
+			# 팔을 치켜들었다가 내리친다
+			"strike": [
+				[0.0, {}],
+				[0.24, {"right_arm": Vector3(-105, 0, -30), "right_elbow": Vector3(-70, 0, 0), "spine_3": Vector3(-6, -14, 0), "spine_2": Vector3(-3, -8, 0)}],
+				[0.42, {"right_arm": Vector3(-52, 20, 4), "right_elbow": Vector3(-18, 0, 0), "spine_3": Vector3(10, 16, 0), "spine_2": Vector3(6, 8, 0)}],
+				[1.1, {}],
+			],
 			# 두 손을 불에 쬔다
 			"warm": [
 				[0.0, {}],

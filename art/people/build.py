@@ -84,7 +84,7 @@ for side in ("left", "right"):
         p = r[q] - c
         compact(f"{nm}__{side}", q, np.stack([(p @ X) / R, (p @ Y) / R], -1) * .5 + .5)
 SKIP = sys.argv[4].split(",") if len(sys.argv) > 4 else None
-KEEP = {"cloth__shirt": 13000, "cloth__trousers": 8000, "cloth__vest": 11000, "cloth__apron": 9000, "cloth__gown": 13000, "cloth__skirt": 13000, "cloth__waistapron": 5000, "cloth__veil": 8000, "leather__shoes": 3600, "cloth__chemise": 1600, "cloth__cap": 5000}   # 주민 옷의 삼각형 수
+KEEP = {"cloth__shirt": 13000, "cloth__trousers": 8000, "cloth__vest": 11000, "cloth__apron": 9000, "cloth__gown": 13000, "cloth__skirt": 13000, "cloth__waistapron": 5000, "cloth__veil": 8000, "leather__shoes": 3600, "cloth__chemise": 1600, "cloth__cap": 5000, "steel__cuirass": 6500, "steel__mail": 4500, "steel__helm": 7000}   # 주민 옷의 삼각형 수
 
 
 def lighten(name, z):
@@ -107,7 +107,7 @@ for f in sorted(glob.glob(f"{B}/part_*.npz")):   # 옷과 털
 
 # 앞치마나 조끼에 늘 덮여 보이지 않는 옷은 뺀다. 남겨 두면 멀리서 모형이 간단해질 때 겉옷을 뚫고 나온다
 P_ = {p[0]: p for p in parts}
-for over, unders, behind, back in (("cloth__vest", ("cloth__shirt", "cloth__trousers"), True, 0.), ("cloth__apron", ("cloth__shirt", "cloth__vest", "cloth__trousers"), False, .018)):
+for over, unders, behind, back in (("cloth__vest", ("cloth__shirt", "cloth__trousers"), True, 0.), ("steel__cuirass", ("cloth__shirt", "cloth__trousers"), True, 0.), ("steel__mail", ("cloth__shirt", "steel__cuirass"), True, 0.), ("cloth__apron", ("cloth__shirt", "cloth__vest", "cloth__trousers"), False, .018)):
     if over not in P_: continue
     ap = P_[over]; cover = BVHTree.FromPolygons([Vector(a) for a in ap[1]], [tuple(dict.fromkeys(f)) for f in ap[2].tolist()])
     for nm in unders:
@@ -174,7 +174,7 @@ def follow(q, k, t=(tree, skin_ids)):   # 가까운 살갗을 따라 움직이�
 def weights(name, src, f):
     if src.ndim == 1:
         return W[src]
-    if name in ("cloth__cap", "cloth__hat", "leather__hatband"):
+    if name in ("cloth__cap", "cloth__hat", "leather__hatband", "steel__helm"):
         return np.eye(len(JN))[np.full(len(src), JN.index("head"))]
     if name.startswith(("wicker", "cloth__liner")):
         return np.eye(len(JN))[np.full(len(src), JN.index("left_elbow"))]
@@ -185,7 +185,7 @@ def weights(name, src, f):
     if name == "cloth__veil":
         o = np.zeros((len(src), len(JN))); nk = PJ[JN.index("neck")][1]; k = np.clip((src[:, 1] - nk + .02) / .16, 0, 1); k = k * k * (3 - 2 * k); o[:, JN.index("head")] = k; o[:, JN.index("spine_3")] = 1 - k
         return o
-    armless = name in ("cloth__apron", "leather__straps", "cloth__trousers", "cloth__vest", "leather__buttons", "leather__belt")   # 옆에 늘어뜨린 손에 끌려가지 않게
+    armless = name in ("cloth__apron", "leather__straps", "cloth__trousers", "cloth__vest", "leather__buttons", "leather__belt", "steel__cuirass", "steel__buckle")   # 옆에 늘어뜨린 손에 끌려가지 않게
     i, w = follow(src, 4 if name.startswith(("hair", "lash")) else 60, (trunk, trunk_ids) if armless else (tree, skin_ids))
     if not name.startswith(("hair", "lash")):   # 옆구리 천이 가까이 있는 팔에 끌려가지 않게, 같은 쪽을 보는 살갗만 따른다
         w = w * np.clip((vn[i] * normals(src, f)[:, None]).sum(-1), .0, 1) ** 2 + 1e-9; w /= w.sum(1, keepdims=True)
@@ -195,7 +195,7 @@ def weights(name, src, f):
         if name == "cloth__apron":   # 앞치마 자락은 다리가 아니라 허리에 매달린다
             o[:, 0] += o[:, legs].sum(1); o[:, legs] = 0
     o /= o.sum(1, keepdims=True)
-    if name.startswith(("cloth", "leather")):   # 이웃끼리 고르게 편다
+    if name.startswith(("cloth", "leather", "steel")):   # 이웃끼리 고르게 편다
         a, b = f.ravel(), np.roll(f, 1, 1).ravel(); M = coo_matrix((np.ones(len(a) * 2), (np.r_[a, b], np.r_[b, a])), (len(o), len(o))).tocsr(); M = diags(1 / np.maximum(np.asarray(M.sum(1)).ravel(), 1)) @ M
         for _ in range(30): o = .5 * o + .5 * (M @ o)
     if name == "cloth__apron":
@@ -204,7 +204,7 @@ def weights(name, src, f):
 
 
 def shapes(name, src):
-    if name.startswith(("cloth", "leather", "skin_arms", "hair__head", "wicker")): return {}
+    if name.startswith(("cloth", "steel", "leather__belt", "leather__shoes", "leather__straps", "leather__buttons", "leather__hatband", "skin_arms", "hair__head", "wicker")): return {}
     i, w = (None, None) if src.ndim == 1 else follow(src, 4)
     o = {k: rig["d_" + k][src] if src.ndim == 1 else (rig["d_" + k][i] * w[..., None]).sum(1) for k in SHAPES}
     return {k: a for k, a in o.items() if np.linalg.norm(a, axis=1).max() > .0004}

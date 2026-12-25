@@ -158,6 +158,33 @@ func fall() -> void:
 	create_tween().tween_property(self, "_fall", 1.0, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
+## 무릎을 꿇고 앉아 그곳을 들여다본다
+func kneel(at: Vector3, time: float) -> void:
+	_seated = true
+	_seat_height = 0.98
+	velocity = Vector3.ZERO
+	_stood = global_position
+	face(at)
+	await get_tree().create_timer(time).timeout
+	_seated = false
+
+
+## 갇혔다가 풀려나 그 자리에 선다
+func release(at: Vector3, look: Vector3) -> void:
+	var query := PhysicsRayQueryParameters3D.create(at + Vector3(0, 2.5, 0), at - Vector3(0, 3, 0))
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	global_position = (hit.position if hit else at) + Vector3(0, 0.05, 0)
+	velocity = Vector3.ZERO
+	_seated = false
+	_fall = 0.0
+	wounds.fallen = false
+	wounds.heal(1.0)
+	var way := look - global_position
+	_yaw = atan2(-way.x, -way.z)
+	_pitch = 0.0
+
+
 ## 그 자리에 앉아 정해진 쪽을 본다. 앉아 있는 동안에는 걷지 않고 둘러보기만 한다
 func sit(at: Vector3, way: Vector3, eye_height := SEAT_HEIGHT) -> void:
 	_seated = true

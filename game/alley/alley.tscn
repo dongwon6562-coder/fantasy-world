@@ -26,6 +26,8 @@
 [ext_resource type="PackedScene" path="res://square/models/collision.glb" id="24"]
 [ext_resource type="PackedScene" path="res://people/innkeeper.tscn" id="21"]
 [ext_resource type="PackedScene" path="res://people/resident.tscn" id="30"]
+[ext_resource type="PackedScene" path="res://people/guard.tscn" id="31"]
+[ext_resource type="Script" path="res://people/memorials.gd" id="32"]
 
 [sub_resource type="ShaderMaterial" id="sky_material"]
 shader = ExtResource("5")
@@ -127,6 +129,13 @@ who = "finn"
 [node name="Berta" parent="." instance=ExtResource("30")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0, 21.02)
 who = "berta"
+
+[node name="Lothar" parent="." instance=ExtResource("31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, 28.2)
+who = "lothar"
+
+[node name="Memorials" type="Node3D" parent="."]
+script = ExtResource("32")
 
 [node name="BreadStand" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.36, 0.93, -8.35)
