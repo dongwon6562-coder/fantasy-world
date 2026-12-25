@@ -40,6 +40,7 @@ var _parts := {}                 # 묶음 이름: 그 안의 모형들
 var _where := "street"
 var _time := 0.0
 var _player: Node3D
+var _hall_seen := false
 var _glow := OmniLight3D.new()
 var _outer_door: Array[ShaderMaterial] = []
 var _shut: Array[Node3D] = []    # 밖에서 본 내 방 창의 유리. 방 안에서는 열려 있다
@@ -112,6 +113,11 @@ func _process(delta: float) -> void:
 	_glow.light_energy = 2.2 * flicker
 
 
+## 주점이 보이는 자리에 플레이어가 있는가
+func is_hall_seen() -> bool:
+	return _hall_seen
+
+
 func _refresh() -> void:
 	var inside := _where in Room.INSIDE
 	var street_open := front_door.openness > 0.0
@@ -119,6 +125,7 @@ func _refresh() -> void:
 	for material in _outer_door:
 		material.set_shader_parameter("ajar", smoothstep(0.0, 0.6, front_door.openness))
 	var hall := _where in ["hall", "loft"] or street_open or (_where == "room" and room_open)
+	_hall_seen = hall
 	var mine := _where == "room" or (room_open and hall)
 	for name: String in _parts:
 		var on := mine if name == "mine" else hall if name in ["hall", "front_door"] else hall or mine

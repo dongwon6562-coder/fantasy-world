@@ -14,6 +14,8 @@ var openness := 0.0:
 
 ## 주인이 드나드는 동안에는 닫히지 않는다
 var held := false
+## 잠겨 있으면 그 까닭. 방 안에서는 잠겨 있어도 나갈 수 있다
+var locked := ""
 var _hinge: Vector3
 var _middle: Vector3              # 닫힌 문의 가운데. 문이 돌아도 그대로다
 var _angle: float
@@ -45,7 +47,7 @@ func _init(hinge: Vector3, width: Vector3, angle: float, label := "문 열기") 
 func _ready() -> void:
 	var spot := Spot.new(Vector3.ZERO, REACH, func() -> String: return "" if _opening or openness > 0.0 else _label)
 	spot.top_level = true     # 문이 돌아도 자리는 그대로
-	spot.used.connect(open)
+	spot.used.connect(_use)
 	add_child(spot)
 	_middle = (get_parent() as Node3D).to_global(_middle)
 	spot.global_position = _middle
@@ -55,6 +57,14 @@ func _ready() -> void:
 func take(node: MeshInstance3D) -> void:
 	node.reparent(self, false)
 	node.transform = Transform3D(Basis.IDENTITY, -_hinge)
+
+
+func _use() -> void:
+	if locked and Place.of(get_tree().get_first_node_in_group("player").global_position) != "room":
+		_play("door_close")
+		get_tree().call_group("notice", "tell", locked)
+	else:
+		open()
 
 
 func open() -> void:

@@ -150,4 +150,92 @@ const PEOPLE := {
 			],
 		},
 	},
+	"innkeeper": {
+		face = Vector2(-4.4, 7.7),
+		eyes = Vector3(-0.014, 1.603, 0.182),
+		stance = 0.11,
+		basket = false,
+		cloth = [["thigh", 0.10, 0.155], ["knee", 0.09, 0.145]],
+		rest = {
+			"left_arm": Vector3(2, 0, 2),
+			"right_arm": Vector3(2, 0, -2),
+			"left_hand": Vector3(0, 0, -4),
+			"right_hand": Vector3(0, 0, 4),
+		},
+		gestures = {
+			# 놀라 한 손을 들어 막는다
+			"startle": [
+				[0.0, {}],
+				[0.20, {"spine_2": Vector3(-6, 0, 0), "spine_3": Vector3(-4, 0, 0), "neck": Vector3(3, 0, 0), "right_arm": Vector3(-34, 0, -8), "right_elbow": Vector3(-72, 6, 10)}],
+				[1.1, {"spine_2": Vector3(-5, 0, 0), "spine_3": Vector3(-3, 0, 0), "neck": Vector3(2, 0, 0), "right_arm": Vector3(-30, 0, -8), "right_elbow": Vector3(-64, 6, 8)}],
+				[2.2, {}],
+			],
+			# 짧게 손을 들어 보이고 고개를 끄덕인다
+			"greet": [
+				[0.0, {}],
+				[0.45, {"right_arm": Vector3(-20, 0, -8), "right_elbow": Vector3(-78, 0, 8), "right_hand": Vector3(-6, 0, 0), "neck": Vector3(3, 0, 0), "head": Vector3(5, 0, 0)}],
+				[1.0, {"right_arm": Vector3(-20, 0, -8), "right_elbow": Vector3(-76, 0, 6), "right_hand": Vector3(-6, 0, -4)}],
+				[1.8, {}],
+			],
+			"explain": [
+				[0.0, {}],
+				[0.6, {"right_arm": Vector3(-14, 0, -5), "right_elbow": Vector3(-42, -10, 4), "right_hand": Vector3(-4, 0, 6)}],
+				[1.4, {"right_arm": Vector3(-16, -4, -6), "right_elbow": Vector3(-50, -20, 6), "right_hand": Vector3(2, 0, 2)}],
+				[2.3, {"right_arm": Vector3(-12, 0, -5), "right_elbow": Vector3(-38, -8, 4), "right_hand": Vector3(-4, 0, 6)}],
+				[3.3, {}],
+			],
+			"point": [
+				[0.0, {}],
+				[0.6, {"left_arm": Vector3(-24, 8, 14), "left_elbow": Vector3(-40, 0, 14), "spine_3": Vector3(0, 6, 0)}],
+				[1.9, {"left_arm": Vector3(-26, 9, 15), "left_elbow": Vector3(-38, 0, 15), "spine_3": Vector3(0, 7, 0)}],
+				[2.8, {}],
+			],
+			"laugh": [
+				[0.0, {}],
+				[0.3, {"spine_2": Vector3(-3, 0, 0), "neck": Vector3(-3, 0, 0), "head": Vector3(-4, 0, 0)}],
+				[0.55, {"spine_2": Vector3(-1, 0, 0), "neck": Vector3(-1, 0, 0), "head": Vector3(-1, 0, 0)}],
+				[0.8, {"spine_2": Vector3(-3, 0, 0), "neck": Vector3(-2, 0, 0), "head": Vector3(-3, 0, 0)}],
+				[1.6, {}],
+			],
+			"nod": [
+				[0.0, {}],
+				[0.4, {"neck": Vector3(5, 0, 0), "head": Vector3(8, 0, 0), "spine_3": Vector3(3, 0, 0)}],
+				[1.0, {}],
+			],
+			# 동전을 건넨다
+			"offer": [
+				[0.0, {}],
+				[0.7, {"right_arm": Vector3(-34, 4, 2), "right_elbow": Vector3(-34, 8, 0), "right_hand": Vector3(2, 0, 4), "spine_2": Vector3(3, 0, 0)}],
+				[2.4, {"right_arm": Vector3(-33, 5, 2), "right_elbow": Vector3(-34, 8, 0), "right_hand": Vector3(0, 0, 5), "spine_2": Vector3(3, 0, 0)}],
+				[3.2, {}],
+			],
+			# 두 손을 불에 쬔다
+			"warm": [
+				[0.0, {}],
+				[1.1, {"right_arm": Vector3(-43, 17, -13), "right_elbow": Vector3(-7, 49, 1), "right_hand": Vector3(4, -2, -55), "left_arm": Vector3(-43, -17, 13), "left_elbow": Vector3(-7, -49, -1), "left_hand": Vector3(4, 2, 55), "spine_2": Vector3(4, 0, 0)}],
+				[2.4, {"right_arm": Vector3(-45, 15, -12), "right_elbow": Vector3(-9, 49, 1), "right_hand": Vector3(8, -2, -52), "left_arm": Vector3(-45, -15, 12), "left_elbow": Vector3(-9, -49, -1), "left_hand": Vector3(8, 2, 52), "spine_2": Vector3(4, 0, 0)}],
+				[4.2, {"right_arm": Vector3(-43, 17, -13), "right_elbow": Vector3(-7, 49, 1), "right_hand": Vector3(4, -2, -55), "left_arm": Vector3(-43, -17, 13), "left_elbow": Vector3(-7, -49, -1), "left_hand": Vector3(4, 2, 55), "spine_2": Vector3(4, 0, 0)}],
+				[5.4, {}],
+			],
+			# 앞에 있는 술청을 둥글게 닦는다
+			"wipe": [
+				[0.0, {}],
+				[0.9, {"right_arm": Vector3(-31, -16, -18), "right_elbow": Vector3(-38, 58, -15), "right_hand": Vector3(-13, 33, -39), "spine_2": Vector3(7, 0, 0), "spine_3": Vector3(6, 0, 0), "neck": Vector3(6, 0, 0), "head": Vector3(8, 0, 0)}],
+				[1.32, {"right_arm": Vector3(-51, 13, -16), "right_elbow": Vector3(-16, 71, -27), "right_hand": Vector3(8, 13, -26), "spine_2": Vector3(7, 0, 0), "spine_3": Vector3(6, 0, 0), "neck": Vector3(6, 0, 0), "head": Vector3(8, 0, 0)}],
+				[1.74, {"right_arm": Vector3(-58, 25, 0), "right_elbow": Vector3(-10, 82, -27), "right_hand": Vector3(20, 12, -23), "spine_2": Vector3(7, 0, 0), "spine_3": Vector3(6, 0, 0), "neck": Vector3(6, 0, 0), "head": Vector3(8, 0, 0)}],
+				[2.16, {"right_arm": Vector3(-24, 0, 16), "right_elbow": Vector3(-29, 80, -72), "right_hand": Vector3(-5, 16, -25), "spine_2": Vector3(7, 0, 0), "spine_3": Vector3(6, 0, 0), "neck": Vector3(6, 0, 0), "head": Vector3(8, 0, 0)}],
+				[2.58, {"right_arm": Vector3(-31, -16, -18), "right_elbow": Vector3(-38, 58, -15), "right_hand": Vector3(-13, 33, -39), "spine_2": Vector3(7, 0, 0), "spine_3": Vector3(6, 0, 0), "neck": Vector3(6, 0, 0), "head": Vector3(8, 0, 0)}],
+				[3., {"right_arm": Vector3(-51, 13, -16), "right_elbow": Vector3(-16, 71, -27), "right_hand": Vector3(8, 13, -26), "spine_2": Vector3(7, 0, 0), "spine_3": Vector3(6, 0, 0), "neck": Vector3(6, 0, 0), "head": Vector3(8, 0, 0)}],
+				[3.42, {"right_arm": Vector3(-58, 25, 0), "right_elbow": Vector3(-10, 82, -27), "right_hand": Vector3(20, 12, -23), "spine_2": Vector3(7, 0, 0), "spine_3": Vector3(6, 0, 0), "neck": Vector3(6, 0, 0), "head": Vector3(8, 0, 0)}],
+				[4.4, {}],
+			],
+			# 뻐근한 허리를 편다
+			"loosen": [
+				[0.0, {}],
+				[1.0, {"spine_1": Vector3(-4, 0, 0), "spine_2": Vector3(-7, 0, 0), "spine_3": Vector3(-4, 0, 0), "neck": Vector3(-1, 0, 6), "left_shoulder": Vector3(0, 0, 3), "right_shoulder": Vector3(0, 0, -3)}],
+				[2.0, {"spine_1": Vector3(-4, 0, 0), "spine_2": Vector3(-7, 0, 0), "spine_3": Vector3(-4, 0, 0), "neck": Vector3(-1, 0, -6)}],
+				[3.2, {}],
+			],
+		},
+	},
 }

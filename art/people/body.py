@@ -1,6 +1,6 @@
 """사람의 맨몸 만들기. Google GNM(Apache-2.0)의 통계 모형에서 얼굴과 체격을 고른다.
 
-python body.py <GNM 저장소> <faces.npz> <출력.npz> [baker|neighbor]
+python body.py <GNM 저장소> <faces.npz> <출력.npz> [baker|neighbor|innkeeper]
 좌표는 GNM 그대로(미터, y가 위, 얼굴은 +z).
 """
 import sys
@@ -21,6 +21,11 @@ PEOPLE = {
         mix={13: .84, 2: .22}, body=(.05, 1.1, -.2), seed=8, smile=.8, fingers={"left": (30, 34, 36, 38), "right": (16, 20, 24, 28)},
         pose=dict(left_arm=(6, 4, -31), right_arm=(4, -4, 34), left_elbow=(-80, -52, 0), right_elbow=(-15, 12, 4), left_hand=(-6, 0, -8), right_hand=(0, 0, 6),
                   left_leg=(0, 2, -4.5), right_leg=(0, -2, 4.5), left_foot=(0, 0, 4.5), right_foot=(0, 0, -4.5))),
+    "innkeeper": dict(  # 야윈 노인. 왼쪽 무릎이 성치 않아 오른 다리에 무게를 싣는다
+        mix={10: .66, 17: .46}, body=(-.55, -1.15, 1.0), seed=21, smile=.55, fingers={"left": (16, 20, 24, 28), "right": (18, 22, 26, 30)},
+        pose=dict(left_arm=(6, 4, -33), right_arm=(6, -6, 33), left_elbow=(-22, -18, -4), right_elbow=(-24, 18, 5), left_hand=(0, 0, -5), right_hand=(-2, 0, 6),
+                  hips=(0, 0, -2), spine_1=(1.5, 0, 1.8), spine_2=(2.5, 0, 1.2), spine_3=(3, 0, .5), neck=(3, -2, -.5), head=(-3, -3, -1),
+                  right_leg=(-1, -3, 1), right_foot=(0, 0, 1), left_leg=(-6, 8, -2), left_knee=(9, 0, 0), left_foot=(-3, 0, 4))),
 }
 ME = PEOPLE[sys.argv[4] if len(sys.argv) > 4 else "baker"]
 

@@ -103,9 +103,15 @@ func _process(delta: float) -> void:
 ## 닫힌 문 너머에 있는 사람은 그리지 않는다. 하던 일은 계속한다
 func _cull_people() -> void:
 	var street_seen: bool = not get_tree().get_first_node_in_group("outside").is_hidden()
+	var inn: Inn = get_tree().get_first_node_in_group("inn")
 	for talk: PersonTalk in get_tree().get_nodes_in_group("talkers"):
-		var in_shop := Place.of(talk.owner.global_position) == "bakery"
-		talk.owner.get_node("Model").visible = in_shop == _inside and (in_shop or street_seen) or _door.openness > 0.0
+		var where := Place.of(talk.owner.global_position)
+		var seen := street_seen and not _inside
+		if where == "bakery":
+			seen = _inside
+		elif where in Room.INSIDE:
+			seen = inn.is_hall_seen()
+		talk.owner.get_node("Model").visible = seen or (_door.openness > 0.0 and where not in Room.INSIDE)
 
 
 func _refresh() -> void:

@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Fantasy World"
-config/version="0.1.6"
+config/version="0.1.7"
 run/main_scene="res://alley/alley.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.png"
@@ -14,6 +14,7 @@ config/icon="res://icon.png"
 Memory="*res://system/memory.gd"
 Quality="*res://system/quality.gd"
 Day="*res://system/day.gd"
+Purse="*res://system/purse.gd"
 FpsOverlay="*res://debug/fps_overlay.gd"
 
 [display]

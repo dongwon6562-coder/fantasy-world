@@ -24,27 +24,40 @@ const CLOTHES := {
 	"leather__shoes": ["leather", {tint = Color(0.115, 0.062, 0.034), stain = Color(0.19, 0.14, 0.10), stain_amount = 0.6, flour = 0.15, tiling = 12.0, rough = 0.55, sheen = 0.05}],
 }
 
-## 사람마다 다른 것. prefix: 피부와 눈 그림의 앞 이름, hair: [어두운 올, 밝은 올, 센 올]
+## 사람마다 다른 것. prefix: 피부와 눈 그림의 앞 이름, hair: [어두운 올, 밝은 올, 센 올], clothes: 같은 부품이라도 다른 천
 const PEOPLE := {
 	"baker": {prefix = ""},
 	"neighbor": {prefix = "neighbor_", hair = [Color(0.20, 0.115, 0.065), Color(0.40, 0.25, 0.15), Color(0.50, 0.42, 0.35)]},
+	"innkeeper": {
+		prefix = "innkeeper_",
+		hair = [Color(0.15, 0.125, 0.10), Color(0.33, 0.29, 0.25), Color(0.56, 0.53, 0.49)],
+		clothes = {
+			"cloth__shirt": ["linen", {tint = Color(0.63, 0.57, 0.46), stain = Color(0.44, 0.36, 0.25), stain_amount = 0.3, through = 0.10}],
+			"cloth__vest": ["wool", {tint = Color(0.085, 0.040, 0.034), stain = Color(0.065, 0.040, 0.030), stain_amount = 0.4, sheen = 0.45}],
+			"cloth__apron": ["linen", {tint = Color(0.16, 0.138, 0.105), stain = Color(0.115, 0.092, 0.062), stain_amount = 0.5, tiling = 20.0, depth = 1.0}],
+			"cloth__trousers": ["wool", {tint = Color(0.085, 0.080, 0.072), stain = Color(0.10, 0.085, 0.065), stain_amount = 0.5, sheen = 0.4}],
+			"leather__buttons": ["leather", {tint = Color(0.21, 0.145, 0.085), stain = Color(0.10, 0.06, 0.035), stain_amount = 0.5, tiling = 14.0, rough = 0.32, sheen = 0.05}],
+		},
+	},
 }
 
 ## 다른 옷에 붙어 있어 그림자가 따로 보이지 않는 것
-const FLAT := ["hair__brow", "cloth__chemise", "cloth__liner", "leather__belt", "leather__straps"]
+const FLAT := ["hair__brow", "cloth__chemise", "cloth__liner", "leather__belt", "leather__straps", "leather__buttons"]
 
 static var _materials := {}
 
 
 static func dress(root: Node, who := "baker") -> void:
+	var own: Dictionary = PEOPLE[who].get("clothes", {})
 	for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var key := String(node.name)
-		if not CLOTHES.has(key):
+		var cloth: Array = own.get(key, CLOTHES.get(key, []))
+		if cloth.is_empty():
 			key = key.split("__")[0]
 		var is_brow := node.name == "hair__brow"
-		var name := key if CLOTHES.has(key) else who + "/" + (String(node.name) if is_brow else key)
+		var name := key if CLOTHES.has(key) and not own.has(key) else who + "/" + (String(node.name) if is_brow else key)
 		if not _materials.has(name):
-			_materials[name] = _make_material(key, PEOPLE[who])
+			_materials[name] = _make_material(key, PEOPLE[who], cloth)
 			if is_brow:
 				_materials[name].set_shader_parameter("far_soften", 0.5)
 		node.material_override = _materials[name]
@@ -53,12 +66,12 @@ static func dress(root: Node, who := "baker") -> void:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-static func _make_material(key: String, person: Dictionary) -> ShaderMaterial:
+static func _make_material(key: String, person: Dictionary, cloth: Array) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	var kind := key.split("_")[0]
-	if CLOTHES.has(key):
-		var weave: String = CLOTHES[key][0]
-		var values: Dictionary = CLOTHES[key][1]
+	if not cloth.is_empty():
+		var weave: String = cloth[0]
+		var values: Dictionary = cloth[1]
 		material.shader = load(SHADERS + "cloth.gdshader")
 		material.set_shader_parameter("weave_tex", load(TEXTURES + weave + ".webp"))
 		material.set_shader_parameter("weave_normal", load(TEXTURES + weave + "_normal.webp"))

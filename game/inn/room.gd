@@ -69,6 +69,7 @@ func _sleep() -> void:
 	await fall.finished
 	Day.skip_to("morning", MORNING)
 	get_tree().call_group("errands", "start_day")
+	get_tree().call_group("innkeeper", "count_night")
 	player.wounds.heal(1.0)
 	player.face(to_global(WINDOW))
 	_words.text = "눈을 감자 금세 아침이 되었다."
