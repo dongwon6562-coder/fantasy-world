@@ -16,5 +16,5 @@ void fragment() {
 	// 판을 옆에서 스치듯 볼 때 줄이 보이지 않게
 	float facing = smoothstep(0.02, 0.35, abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX)) + vec3(0.0, 0.0, 0.0000001)), VIEW)));
 	float near = smoothstep(0.15, 0.9, -VERTEX.z);
-	ALBEDO = mix(vec3(1.0, 0.47, 0.17), vec3(0.05, 0.07, 0.11), night) * ends * rim * facing * near * (0.35 + n) * 0.028;
+	ALBEDO = mix(mix(vec3(1.0, 0.47, 0.17), vec3(0.05, 0.07, 0.11), night), vec3(0.62, 0.62, 0.60) * day_tint, daylight) * ends * rim * facing * near * (0.35 + n) * 0.028;
 }

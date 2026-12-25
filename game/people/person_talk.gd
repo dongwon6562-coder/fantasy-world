@@ -10,7 +10,6 @@ const LEAVE_DISTANCE := 4.2      ## 이보다 멀어지면 대화가 끝난다
 const CLOSE_DISTANCE := 0.75
 const HEAR_DISTANCE := 9.0       ## 주민끼리 하는 말의 자막이 보이는 거리
 const SLEEP_DISTANCE := 30.0     ## 이보다 멀면 움직임을 멈춰 힘을 아낀다
-const DOORWAY := -1.9            ## 이보다 x가 작으면 빵집 안이다
 
 static var _floor: PersonTalk    # 플레이어에게 말하고 있는 사람
 
@@ -32,6 +31,7 @@ var _after := Callable()
 var _met := false                # 한 번이라도 인사했는가
 var _greeted := false            # 이번에 다가온 뒤 인사했는가
 var _in_talk := false
+var _morning := 0                # 아침 인사를 한 마지막 날
 var _options: Array = []         # 지금 화면에 띄운 선택지
 var _close_wait := 0.0
 var _distance := INF             # 플레이어까지
@@ -63,7 +63,7 @@ func is_busy() -> bool:
 
 
 func is_inside() -> bool:
-	return owner.global_position.x < DOORWAY
+	return Place.is_indoors(owner.global_position)
 
 
 func eyes() -> Vector3:
@@ -72,7 +72,7 @@ func eyes() -> Vector3:
 
 ## 플레이어와 같은 쪽(골목 또는 가게 안)에 있는가
 func _is_together() -> bool:
-	return owner.visible and is_inside() == (_player.eye_position().x < DOORWAY)
+	return owner.visible and Place.is_together(owner.global_position, _player.global_position)
 
 
 func _process(delta: float) -> void:
@@ -187,6 +187,14 @@ func _alert() -> String:
 ## 다시 만났을 때 할 인사
 func _greeting() -> String:
 	return "again"
+
+
+## 오늘 처음 하는 아침 인사인가
+func _is_first_morning() -> bool:
+	if Day.part != 4 or _morning == Day.count:
+		return false
+	_morning = Day.count
+	return true
 
 
 ## 먼저 꺼낼 말이 있으면 하고 참을 돌려준다

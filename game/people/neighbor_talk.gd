@@ -5,7 +5,7 @@ extends PersonTalk
 const TOPICS := [["walk", "어디 가는 길이에요?"], ["baker", "빵집 주인은 어떤 분이에요?"], ["rumor", "마을에 별일은 없어요?"], ["bye", "또 봐요."]]
 const ACCUSED := [["admit", "제가 가져갔어요."], ["deny", "저는 모르는 일이에요."]]
 const MOODS := {
-	"hello_0": ["greet", 0.8], "again_0": ["greet", 0.7], "late_0": ["nod", 0.3], "close_0": ["laugh", 0.5],
+	"hello_0": ["greet", 0.8], "again_0": ["greet", 0.7], "morning_0": ["greet", 0.8], "walk_day_0": ["explain", 0.7], "late_0": ["nod", 0.3], "close_0": ["laugh", 0.5],
 	"walk_0": ["explain", 0.5], "walk_1": ["explain", 0.0], "baker_0": ["explain", 0.7], "rumor_0": ["whisper", 0.3],
 	"bye_0": ["nod", 0.7], "goodnight_0": ["nod", 0.5], "suspect_0": ["explain", -0.3], "admit_0": ["explain", 0.2], "deny_0": ["nod", -0.4],
 	"wary_0": ["nod", -0.3], "settled_0": ["explain", 0.8], "light_0": ["explain", 0.6], "buy_0": ["explain", 0.6], "thanks_0": ["laugh", 0.9],
@@ -66,7 +66,7 @@ func learn(script: Array) -> void:
 
 
 func _greeting() -> String:
-	return "wary" if heard == "accused" else "late" if Day.is_late() else "again"
+	return "wary" if heard == "accused" else "late" if Day.is_late() else "morning" if _is_first_morning() else "again"
 
 
 func _remark() -> bool:
@@ -106,5 +106,7 @@ func _answer(topic: String) -> void:
 			_say(topic, _end_talk)
 		"bye":
 			_say("goodnight" if Day.is_late() else "bye", _end_talk)
+		"walk":
+			super("walk_day" if Day.light > 0.5 else "walk")
 		_:
 			super(topic)

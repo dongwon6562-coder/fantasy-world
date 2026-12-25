@@ -14,7 +14,9 @@
 - 빵집 안: 재질 castle_brick_02_red, hessian_230, bark_brown_02, 소품 wooden_bowl_02, brass_pan_01, brass_pot_01,
   wooden_candlestick, ceramic_pot, wooden_cutting_board, carved_wooden_plate, wooden_spoon, wooden_axe_03, tree_stump_01,
   food_apple_01, yellow_onion
-- 하늘: kloppenheim_06_puresky (노을 색으로 보정함), qwantani_night_puresky (별과 은하수를 밤 색으로 보정함)
+- 여관: 재질 rough_linen, fabric_pattern_05, dirty_carpet, 소품 WoodenTable_01, wooden_stool_02, treasure_chest,
+  painted_wooden_nightstand, spinning_wheel_01, gallinera_chair, wooden_bucket_02
+- 하늘: kloofendal_48d_partly_cloudy_puresky (낮, 해를 지우고 보정함), kloppenheim_06_puresky (노을 색으로 보정함), qwantani_night_puresky (별과 은하수를 밤 색으로 보정함)
 
 에셋 주소는 `https://polyhaven.com/a/<이름>`이다.
 
@@ -26,6 +28,7 @@
 
 - 발소리(돌길): Fantozzi's Footsteps (Grass/Sand & Stone), https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
 - 저녁 소리: Forest Ambience, https://opengameart.org/content/forest-ambience
+- 아침 새소리: Ambient Bird Sounds, https://opengameart.org/content/ambient-bird-sounds (자르고 겹쳐 울림을 더함)
 - 밤의 풀벌레 소리: Crickets Ambient Noise (loopable), https://opengameart.org/content/crickets-ambient-noise-loopable
 - 화덕의 장작 소리: Fireplace Sound Loop, https://opengameart.org/content/fireplace-sound-loop
 - 문 닫히는 소리: Door Open, Door Close, https://opengameart.org/content/door-open-door-close
@@ -59,6 +62,8 @@
 수염, 눈썹, 머리카락, 옷, 신발, 천 무늬, 빵, 빵 먹는 소리와 사람 셰이더는 `art/people`의 스크립트와 `game/people`에서 만들었다.
 
 빵집 안의 방, 화덕, 가구, 밀가루 자루, 길쭉한 빵, 불꽃은 `art/bakery`의 스크립트와 `game/bakery`에서 만들었다.
+
+여관의 건물, 방, 벽난로, 계단, 침대와 이불은 `art/alley/inn.py`, `art/inn`의 스크립트와 `game/inn`에서 만들었다.
 
 빛 마법의 소리는 `art/people/spell_sound.py`로 만들었다.
 

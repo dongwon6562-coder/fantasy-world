@@ -9,6 +9,7 @@ uniform sampler2D mud_tex : source_color, filter_linear_mipmap_anisotropic, repe
 uniform sampler2D mud_detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D lightmap : filter_linear, repeat_disable;
 uniform sampler2D nightmap : filter_linear, repeat_disable;
+uniform sampler2D daymap : filter_linear, repeat_disable;
 
 global uniform vec4 beast;     // 늑대의 자리(x, z), 향한 각도, 땅에 붙은 정도
 varying vec3 world_pos;
@@ -52,7 +53,7 @@ void fragment() {
 	rough = mix(rough, rough * 0.55, damp * (1.0 - m));
 	a *= 1.0 - 0.32 * damp;
 
-	vec3 light = baked_light(lightmap, nightmap, UV2);
+	vec3 light = baked_light(lightmap, nightmap, daymap, UV2);
 	if (beast.w > 0.01) {
 		light *= under_beast(world_pos.xz);
 	}

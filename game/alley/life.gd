@@ -1,7 +1,7 @@
 extends Node3D
-## 골목에 숨을 불어넣는 것들: 굴뚝 연기, 새 떼, 떨어지는 잎, 햇살 속 먼지, 저녁 소리.
+## 골목에 숨을 불어넣는 것들: 굴뚝 연기, 새 떼, 떨어지는 잎, 햇살 속 먼지, 때에 맞는 소리.
 
-const CHIMNEY := Vector3(-4.44, 10.6, -9.2)
+const CHIMNEYS := [Vector3(-4.44, 10.6, -9.2), Vector3(-10.62, 9.35, -33.75)]     ## 빵집, 여관
 const WIND := Vector3(1.1, 0, 0.5)
 const FLOCK_CENTER := Vector3(-6, 27, -95)
 const BIRD_COUNT := 11
@@ -14,11 +14,13 @@ var _fireflies: CPUParticles3D
 var _moths: CPUParticles3D
 var _evening: AudioStreamPlayer
 var _crickets: AudioStreamPlayer
+var _songbirds: AudioStreamPlayer
 var _time := 0.0
 
 
 func _ready() -> void:
-	_add_smoke()
+	for at: Vector3 in CHIMNEYS:
+		_add_smoke(at)
 	_add_leaves()
 	_add_dust()
 	_add_birds()
@@ -28,15 +30,17 @@ func _ready() -> void:
 	_follow_time()
 
 
-## 밤이 되면 새는 둥지로 가고, 반딧불이와 풀벌레가 깨어난다
+## 밤이 되면 새는 둥지로 가고, 반딧불이와 풀벌레가 깨어난다. 동이 트면 새가 운다
 func _follow_time() -> void:
 	var night: float = Day.night
 	_flock.visible = night < 0.35
 	_leaves.color = Color.WHITE.lerp(Color(0.05, 0.065, 0.11), smoothstep(0.1, 0.8, night))
-	_dust.visible = night < 0.45
+	_dust.visible = night < 0.45 and Day.light < 0.6     # 먼지는 낮은 햇살에서만 반짝인다
 	_fireflies.emitting = night > 0.55
 	_moths.visible = night > 0.55
-	_evening.volume_db = linear_to_db(maxf(1.0 - night, 0.001)) - 4.0
+	var singing := smoothstep(0.1, 0.5, Day.light) * (1.0 if Day.part < 5 else 0.55)     # 새는 아침에 가장 많이 운다
+	_evening.volume_db = linear_to_db(maxf(1.0 - maxf(night, Day.light * 0.7), 0.001)) - 4.0
+	_songbirds.volume_db = linear_to_db(maxf(singing, 0.001)) - 6.0
 	_crickets.volume_db = linear_to_db(maxf(smoothstep(0.2, 1.0, night), 0.001)) - 7.0
 
 
@@ -48,9 +52,9 @@ func _process(delta: float) -> void:
 		_birds.set_instance_transform(i, _bird_transform(i, _time))
 
 
-func _add_smoke() -> void:
+func _add_smoke(at: Vector3) -> void:
 	var smoke := CPUParticles3D.new()
-	smoke.position = CHIMNEY
+	smoke.position = at
 	smoke.amount = 26
 	smoke.lifetime = 9.0
 	smoke.preprocess = 12.0
@@ -206,6 +210,7 @@ func _bird_mesh() -> ArrayMesh:
 func _add_ambience() -> void:
 	_evening = _loop("evening_ambience")
 	_crickets = _loop("crickets")
+	_songbirds = _loop("birds")
 
 
 func _loop(sound: String) -> AudioStreamPlayer:

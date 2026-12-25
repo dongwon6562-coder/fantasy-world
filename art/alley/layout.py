@@ -169,8 +169,8 @@ def plank_door(b, origin, U, w, h, boards=6, seed=0, arched=False):
     b.rock(IRON, ring + [0, 0, .065] - N * .02, [.05, .05, .05], np.eye(3), 3, .02, .5, 1, group="house")
 
 
-def window(b, origin, U, w, h, lit=True, shutters=True, seed=0, depth=.1):
-    """창틀, 납선 유리, 덧창. origin은 창구멍 왼쪽 아래(벽 바깥면)."""
+def window(b, origin, U, w, h, lit=True, shutters=True, seed=0, depth=.1, paint=(.62, .72, .66), opened=False):
+    """창틀, 납선 유리, 덧창. origin은 창구멍 왼쪽 아래(벽 바깥면). opened면 유리와 살을 게임에서 감출 수 있게 따로 묶는다."""
     U, Z = unit(U), np.array([0, 0, 1.])
     N = np.cross(U, Z)
     o = np.asarray(origin, float)
@@ -179,15 +179,16 @@ def window(b, origin, U, w, h, lit=True, shutters=True, seed=0, depth=.1):
     g = o - N * depth
     v = np.array([g, g + U * w, g + U * w + Z * h, g + Z * h])
     b.add(GLASS, v, [(0, 1, 2, 3)], [(0, 0), (w / .5, 0), (w / .5, h / .5), (0, h / .5)],
-          [(0, 0), (w, 0), (w, h), (0, h)], (1, 1, 1, 1) if lit else (.0, .0, .0, 1), "glass")
+          [(0, 0), (w, 0), (w, h), (0, h)], (1, 1, 1, 1) if lit else (.0, .0, .0, 1), "shut" if opened else "glass")
     kw = dict(chamfer=.01, wob=.002, color=shade(.8), tile=.7, group="house")
+    bar = {**kw, "group": "shut"} if opened else kw
     m = o - N * (depth - .03)
     b.beam(TIMBER, m + U * f / 2, m + U * f / 2 + Z * h, f, .08, N, seed=seed + 1, **kw)
     b.beam(TIMBER, m + U * (w - f / 2), m + U * (w - f / 2) + Z * h, f, .08, N, seed=seed + 2, **kw)
-    b.beam(TIMBER, m + U * w / 2, m + U * w / 2 + Z * h, .05, .07, N, seed=seed + 3, **kw)
+    b.beam(TIMBER, m + U * w / 2, m + U * w / 2 + Z * h, .05, .07, N, seed=seed + 3, **bar)
     b.beam(TIMBER, m + Z * (h - f / 2), m + U * w + Z * (h - f / 2), f, .085, N, seed=seed + 4, **kw)
     b.beam(TIMBER, m + Z * f / 2, m + U * w + Z * f / 2, f, .085, N, seed=seed + 5, **kw)
-    b.beam(TIMBER, m + Z * h * .62, m + U * w + Z * h * .62, .04, .06, N, seed=seed + 6, **kw)
+    b.beam(TIMBER, m + Z * h * .62, m + U * w + Z * h * .62, .04, .06, N, seed=seed + 6, **bar)
     s = o + N * .05 - Z * .035
     b.beam(TIMBER, s - U * .1, s + U * (w + .1), .2, .07, Z, seed=seed + 7, chamfer=.015, wob=.003, color=shade(.85),
            tile=.7, group="house")
@@ -200,14 +201,14 @@ def window(b, origin, U, w, h, lit=True, shutters=True, seed=0, depth=.1):
             for i in range(3):
                 c = o + U * hinge + N * .05 + D * (sw / 3 * (i + .5) + .02)
                 b.beam(PLANK, c - Z * .02, c + Z * (h + .02), sw / 3 * .98, .03, M, .5, chamfer=.005, wob=.001,
-                       color=shade((.62, .72, .66), .1, rng), seed=seed + 20 + i, group="house")
+                       color=shade(paint, .1, rng), seed=seed + 20 + i, group="house")
             for z in (.18, h - .18):
                 c = o + U * hinge + N * .05 + Z * z + M * .025
                 b.beam(PLANK, c + D * .03, c + D * sw, .022, .08, Z, .3, chamfer=.004, wob=.001,
-                       color=shade((.55, .65, .6)), seed=seed + 30, group="house")
+                       color=shade(np.array(paint) * .9), seed=seed + 30, group="house")
 
 
-def timber_wall(b, origin, U, w, h, bays, windows=(), braces=(), seed=0, sill=True, rail=.46):
+def timber_wall(b, origin, U, w, h, bays, windows=(), braces=(), seed=0, sill=True, rail=.46, shutter=(.62, .72, .66), opened={}, res=.05):
     """기둥, 도리, 가새로 뼈대를 짜고 사이를 회벽으로 채운 벽."""
     U, Z = unit(U), np.array([0, 0, 1.])
     N = np.cross(U, Z)
@@ -218,16 +219,16 @@ def timber_wall(b, origin, U, w, h, bays, windows=(), braces=(), seed=0, sill=Tr
     holes, win = [], []
     for i in windows:
         a, c = xs[i] + .1, xs[i + 1] - .1
-        holes.append((a, c, h * rail + .07, h - .3))
+        holes.append((a, c, *opened.get(i, (h * rail + .07, h - .3))))
         win.append(holes[-1])
-    b.panel(PLASTER, o - N * .045, U, Z, w, h, 1.9, .05, .018, "white_rough_plaster", openings=holes,
+    b.panel(PLASTER, o - N * .045, U, Z, w, h, 1.9, res, .018, "white_rough_plaster", openings=holes,
             uvoff=rng.random(2), bulge=lambda u, v: .012 * fbm(u * 1.3, v * 1.3, seed + 3), group="house")
     for k, (a, c, d, e) in enumerate(win):
         for P0, P1, Q in ((o + U * a + Z * d, Z * (e - d), 1), (o + U * c + Z * d, Z * (e - d), -1)):
             r = np.array([P0, P0 + P1, P0 + P1 - N * .2, P0 - N * .2])
             b.add(PLASTER, r, [(0, 1, 2, 3)[:: -Q]], [(0, 0), (0, .5), (.1, .5), (.1, 0)],
                   [(0, 0), (0, e - d), (.2, e - d), (.2, 0)], group="house")
-        window(b, o + U * a + Z * d, U, c - a, e - d, True, True, seed * 10 + k)
+        window(b, o + U * a + Z * d, U, c - a, e - d, True, True, seed * 10 + k, paint=shutter, opened=windows[k] in opened)
     B = lambda p, q, ww, dd, **k: b.beam(TIMBER, o + U * p[0] + Z * p[1], o + U * q[0] + Z * q[1], ww, dd, N,
                                          color=shade(.92, .16, rng), seed=int(rng.integers(1e6)), wob=.005,
                                          tile=.8, chamfer=.018, group="house", **k)
@@ -237,6 +238,10 @@ def timber_wall(b, origin, U, w, h, bays, windows=(), braces=(), seed=0, sill=Tr
     for x in xs:
         B((np.clip(x, .1, w - .1), .18), (np.clip(x, .1, w - .1), h - .16), .19, .15)
     for i in range(len(xs) - 1):
+        if i in opened:      # 낮은 창턱에 맞춰 가로대를 내린다
+            B((xs[i] + .08, opened[i][0] - .09), (xs[i + 1] - .08, opened[i][0] - .09), .15, .125)
+            B((xs[i] + .08, opened[i][1] + .07), (xs[i + 1] - .08, opened[i][1] + .07), .12, .13)
+            continue
         B((xs[i] + .08, h * rail), (xs[i + 1] - .08, h * rail), .15, .125)
         if i in windows:
             B((xs[i] + .08, h - .27), (xs[i + 1] - .08, h - .27), .12, .13)
@@ -255,19 +260,19 @@ def timber_wall(b, origin, U, w, h, bays, windows=(), braces=(), seed=0, sill=Tr
                     group="house")
 
 
-def roof_side(b, eave, U, slope, length, run, detailed, seed=0):
-    """기와를 한 장씩 겹쳐 얹은 지붕면. eave는 처마 왼쪽 끝."""
+def roof_side(b, eave, U, slope, length, run, detailed, seed=0, group="roof", skip=None):
+    """기와를 한 장씩 겹쳐 얹은 지붕면. eave는 처마 왼쪽 끝. skip(u, s)가 참인 자리는 비워 둔다."""
     U, S = unit(U), unit(slope)
     N = np.cross(U, S)
     o = np.asarray(eave, float)
     rng = np.random.default_rng(seed)
     sag = lambda u, s: -.05 * np.sin(np.pi * u / length) * np.sin(np.pi * np.clip(s / run, 0, 1)) + .02 * fbm(u * .5, s * .5, seed)
     # 처마 밑에서 올려다보이는 널판
-    b.panel(PLANK, o + U * length - N * .07, -U, S, length, run, 1.0, .5, 0, group="house", color=(.6, .6, .6, 1))
+    b.panel(PLANK, o + U * length - N * .07, -U, S, length, run, 1.0, .5 if skip is None else .16, 0, keep=(lambda u, s: ~skip(length - u, s)) if skip else None, group="house", color=(.6, .6, .6, 1))
     if not detailed:
         b.panel("tileflat", o, U, S, length, run, 2.0, .4, 0, group="house")
         return
-    b.panel(PLANK, o - N * .06, U, S, length, run, 1.0, .5, 0, group="house", color=(.5, .5, .5, 1))
+    b.panel(PLANK, o - N * .06, U, S, length, run, 1.0, .5 if skip is None else .16, 0, keep=(lambda u, s: ~skip(u, s)) if skip else None, group="house", color=(.5, .5, .5, 1))
     expose, tw, tl = .165, .175, .27
     rows, cols = int(run / expose), int(length / tw)
     t = np.linspace(-1, 1, 5)
@@ -276,7 +281,7 @@ def roof_side(b, eave, U, slope, length, run, detailed, seed=0):
         for c in range(cols + (r % 2)):
             u = (c + .5 - (r % 2) * .5) * tw
             u0, u1 = max(0, u - tw / 2 * .97), min(length, u + tw / 2 * .97)
-            if u1 - u0 < .03:
+            if u1 - u0 < .03 or skip is not None and skip(u, r * expose + tl / 2):
                 continue
             j = jitter[c]
             if abs(j[0]) > 2.75:   # 군데군데 빠진 기와
@@ -300,7 +305,7 @@ def roof_side(b, eave, U, slope, length, run, detailed, seed=0):
             i = np.arange(4)[:, None]
             f = np.concatenate([i + [0, 1, 6, 5], i + [10, 11, 1, 0]])
             b.add(TILE, P, f, np.concatenate([uv(0), uv(tl / .55), uv(-.04)]),
-                  np.concatenate([lm(.03), lm(tl), lm(0)]), (*col, 1), "roof", .45)
+                  np.concatenate([lm(.03), lm(tl), lm(0)]), (*col, 1), group, .45)
 
 
 def house(b):
@@ -498,15 +503,18 @@ def left_height(y):
 
 
 def build():
+    import inn   # 여관은 이 파일의 문과 창을 가져다 쓴다
     b = Builder()
     street(b)
     garden_wall(b, 1, Y0, ARCH_Y - .3, right_height, STONE, seed=1)
     garden_wall(b, -1, Y0, HOUSE_Y[0] - .02, left_height, STONE, seed=2)
     garden_wall(b, -1, HOUSE_Y[1], ARCH_Y - .3, left_height, STONE, seed=3)
     garden_wall(b, 1, ARCH_Y + .3, Y1, lambda y: 1.0 + 0 * y, STONE, seed=4)
-    garden_wall(b, -1, ARCH_Y + .3, Y1, lambda y: 1.0 + 0 * y, STONE, seed=5)
+    garden_wall(b, -1, ARCH_Y + .3, inn.AT_Y + .15, lambda y: 1.0 + 0 * y, STONE, seed=5)
+    garden_wall(b, -1, inn.AT_Y + inn.L * np.cos(inn.ANGLE) - .1, Y1, lambda y: 1.0 + 0 * y, STONE, seed=6)
     gate_arch(b)
     house(b)
+    inn.build(b)
     start_wall(b)
     end_gate(b)
     return b

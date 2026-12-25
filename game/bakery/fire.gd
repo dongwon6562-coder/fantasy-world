@@ -8,22 +8,31 @@ const CANDLES := [Vector3(-4.84, 1.195, -7.24), Vector3(-5.33, 2.185, -9.65), Ve
 const SUN_WAY := Vector3(-0.80, -0.30, 0.60)      ## 햇살이 뻗는 방향 (art/bakery/build_room.py의 SUN_FROM과 같다)
 const WINDOWS := [[7.05, 7.95], [10.95, 11.8]]    ## 창의 양 끝 (-z)
 
+const CANDLE := {speed = 0.8, wild = 0.12, strength = 4.0}
+
+var _into: Node3D = self          # 불꽃을 달아 둘 곳
+
 
 func _ready() -> void:
 	_add_flames()
 	_add_candles()
-	_add_sparks()
+	_add_sparks(HEARTH + Vector3(0, 0.1, 0))
 	_add_shafts()
 	_add_flour()
+	_add_sound(HEARTH)
+
+
+func _add_sound(at: Vector3) -> AudioStreamPlayer3D:
 	var sound := AudioStreamPlayer3D.new()
 	var stream: AudioStreamOggVorbis = load("res://bakery/sounds/fire.ogg")
 	stream.loop = true
 	sound.stream = stream
-	sound.position = HEARTH
+	sound.position = at
 	sound.unit_size = 2.2
 	sound.volume_db = 2.0
 	sound.autoplay = true
-	add_child(sound)
+	_into.add_child(sound)
+	return sound
 
 
 func _flame(at: Vector3, width: float, tall: float, values: Dictionary) -> void:
@@ -39,7 +48,7 @@ func _flame(at: Vector3, width: float, tall: float, values: Dictionary) -> void:
 	node.position = at
 	node.scale = Vector3(width, tall, width)
 	node.custom_aabb = AABB(Vector3(-1, 0, -1), Vector3(2, 1.2, 2))
-	add_child(node)
+	_into.add_child(node)
 
 
 func _add_flames() -> void:
@@ -50,12 +59,12 @@ func _add_flames() -> void:
 
 func _add_candles() -> void:
 	for at: Vector3 in CANDLES:
-		_flame(at, 0.026, 0.055, {speed = 0.8, wild = 0.12, strength = 4.0})
+		_flame(at, 0.026, 0.055, CANDLE)
 
 
-func _add_sparks() -> void:
+func _add_sparks(at: Vector3) -> void:
 	var sparks := CPUParticles3D.new()
-	sparks.position = HEARTH + Vector3(0, 0.1, 0)
+	sparks.position = at
 	sparks.amount = 14
 	sparks.lifetime = 1.1
 	sparks.randomness = 1.0
@@ -69,7 +78,7 @@ func _add_sparks() -> void:
 	sparks.color = Color(3.2, 1.0, 0.22)
 	sparks.color_ramp = Speck.fade([[0.0, 1.0], [0.6, 0.8], [1.0, 0.0]])
 	sparks.mesh = Speck.mesh(0.0055)
-	add_child(sparks)
+	_into.add_child(sparks)
 
 
 ## 떠다니는 밀가루 먼지

@@ -21,6 +21,7 @@ void fragment() {
 	c = mix(c, vec3(0.012, 0.009, 0.008) + c * 0.05, char_ * mix(1.0, 0.45, soft));
 	nxy *= mix(0.35, 1.0, clamp(baked, 0.0, 1.0));
 	NORMAL = normalize(NORMAL + (TANGENT * nxy.x + BINORMAL * nxy.y));
+	c = calm_in_sun(c);
 	ALBEDO = c;
 	ROUGHNESS = mix(0.55, 0.95, soft);
 	SPECULAR = mix(0.4, 0.15, soft);

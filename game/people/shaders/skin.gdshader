@@ -28,6 +28,7 @@ void fragment() {
 	smooth_normal = normalize(NORMAL + (TANGENT * n1.x + BINORMAL * n1.y) * normal_depth * 0.3);
 	NORMAL = normalize(NORMAL + TANGENT * nxy.x + BINORMAL * nxy.y);
 	LIGHT_VERTEX += smooth_normal * 0.022;   // 굴곡진 얼굴에 얼룩 그림자가 생기지 않게 띄운다
+	c = calm_in_sun(c);
 	ALBEDO = c;
 	ROUGHNESS = orm.g;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(smooth_normal, 0.0)).xyz;

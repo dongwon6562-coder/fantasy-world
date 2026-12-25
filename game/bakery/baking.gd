@@ -63,7 +63,7 @@ func _place(bread: Bread) -> void:
 
 ## 날이 밝으면 작업대에 새 반죽이 놓인다. 플레이어가 보고 있을 때는 미룬다
 func _restock() -> void:
-	if is_inside_tree() and _today != Day.count and _player().global_position.x > -1.9:
+	if is_inside_tree() and _today != Day.count and Place.of(_player().global_position) != "bakery":
 		_today = Day.count
 		for dough in _doughs:
 			dough.visible = true

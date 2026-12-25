@@ -11,7 +11,7 @@ const MOODS := {
 	"bread_0": ["offer", 0.8], "more_0": ["offer", 0.9], "enough_0": ["laugh", 0.8], "taste_0": ["nod", 0.9], "bye_0": ["nod", 0.8],
 	"shop_0": ["point", 0.6], "shop_1": ["explain", 0.5], "baked_good_0": ["laugh", 1.0], "baked_pale_0": ["explain", 0.2], "baked_burnt_0": ["laugh", 1.0],
 	"caught_0": ["point", -0.35], "crumbs_0": ["explain", -0.25], "sorry_0": ["nod", 0.5], "deny_0": ["nod", -0.4], "wary_0": ["nod", -0.2], "refuse_0": ["explain", -0.3],
-	"confess_0": ["nod", 0.6], "late_0": ["explain", 0.4], "goodnight_0": ["nod", 0.5],
+	"confess_0": ["nod", 0.6], "morning_0": ["greet", 0.8], "late_0": ["explain", 0.4], "goodnight_0": ["nod", 0.5],
 	"errand_0": ["point", 0.4], "inside_0": ["greet", 0.7], "redhanded_0": ["point", -0.3],
 	"sell_0": ["offer", 0.8], "gossip_theft_0": ["explain", -0.2], "gossip_theft_1": ["nod", -0.15], "gossip_settled_0": ["explain", 0.5],
 	"gossip_light_0": ["laugh", 0.9], "gossip_wolf_0": ["nod", 0.0], "gossip_wolfwon_0": ["explain", 0.5], "gossip_wolfleft_0": ["explain", -0.2], "gossip_fire_0": ["laugh", 0.3],
@@ -72,7 +72,7 @@ func _is_urgent() -> bool:
 func _greeting() -> String:
 	if is_inside():
 		return "inside"
-	return "wary" if _grudge else "late" if Day.is_late() else "again"
+	return "wary" if _grudge else "late" if Day.is_late() else "morning" if _is_first_morning() else "again"
 
 
 ## 할 말이 있으면 한다. 밖에서는 가게에서 나온 사람에게, 안에서는 눈앞에서 빵을 집은 사람에게

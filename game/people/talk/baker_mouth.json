@@ -178,5 +178,9 @@
 	"gossip_fire_0": {
 		"shape": "eeeeeoooeeeeeeeoooooooiiiooooaaaaaaaaaaaaaaaiiiiaaaaaaaiiiiiiiiiiiiiiiiiiieeeeeeeaaaooooiiiaaaaiiieeeeeeeeeeeeeaaaaooooooeeeeeeoooooooooo",
 		"open": "10997763597985309611156566897020000000000014999776100244311100000000000147987679776698834985434699073441242636722550611342222554322110000"
+	},
+	"morning_0": {
+		"shape": "ooooooiiiiaaaaiiiiiiieeeeoooooooooooooooooooooeeeeeeaaaiiiiaaaaaaaooooooeeeeeeeeeeeeeeeeeoooeeeeeeeoooooooooooooo",
+		"open": "03199999898640043076543322221110000000000000420200890567789044476675222233221110000000001398774093387134994200000"
 	}
 }

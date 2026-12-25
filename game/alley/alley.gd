@@ -21,7 +21,7 @@ const PLANTS := {
 	"leafcard": {tint = Color(0.80, 0.70, 0.56), translucency = 0.50, sway = 0.07, dry_amount = 0.45, card_fade = 0.5, through = 0.5, ambient = 1.25, normal_depth = 1.1},
 	"grasscard": {tint = Color(0.95, 0.88, 0.55), translucency = 0.35, sway = 0.09, dry_amount = 0.55, ambient = 1.5,
 		alpha_boost = 5.0, through = 0.6, card_fade = 0.3},
-	"ivy": {tint = Color(0.44, 0.46, 0.30), translucency = 0.5, sway = 0.02, dry_amount = 0.35},
+	"ivy": {tint = Color(0.44, 0.46, 0.30), translucency = 0.5, sway = 0.02, dry_amount = 0.35, day_calm = 0.34},
 	"grass_medium_01": {tint = Color(0.85, 0.85, 0.55), ambient = 2.2, through = 0.4, alpha_boost = 7.0, translucency = 0.4, sway = 0.05},
 	"grass_bermuda_01": {tint = Color(0.9, 0.95, 0.6), ambient = 2.0, through = 0.4, alpha_boost = 7.0, translucency = 0.35, sway = 0.03},
 	"fern_02": {translucency = 0.7, sway = 0.03},
@@ -33,25 +33,26 @@ const PLANTS := {
 }
 ## 이 거리보다 먼 작은 풀은 그리지 않는다
 const PLANT_DISTANCE := 34.0
+const DAY_SUN := Color(0.963, 0.929, 0.866)          ## 한낮의 햇빛. art/alley/day.py의 SUN과 같다
+const MORNING_SKY := Vector3(0.80, 0.62, 0.56)      ## 해가 낮을 때 낮의 빛에 곱하는 빛깔
 const LIVING_LAYER := 2          ## 밤에 등불의 실제 빛을 받는 것들
 ## 등불과 불 켜진 창: [자리, 닿는 거리]
-const LAMPS := [[Vector3(-1.42, 1.75, -10.32), 5.0], [Vector3(1.0, 1.35, -16.2), 5.0], [Vector3(-1.35, 1.45, -7.5), 3.0]]
+const LAMPS := [[Vector3(-1.42, 1.75, -10.32), 5.0], [Vector3(1.0, 1.35, -16.2), 5.0], [Vector3(-1.35, 1.45, -7.5), 3.0],
+	[Vector3(-4.47, 0.55, -33.67), 4.5]]
 
 @onready var _sun: DirectionalLight3D = $Sun
 
 var _materials := {}
 var _plants := {}                # 풀: 가장 멀리 보이는 거리
-var _lightmap: Texture2D
-var _nightmap: Texture2D
+var _lights := {}                # 노을, 밤, 낮에 구운 빛
 var _lamps: Array[OmniLight3D] = []
 var _leaves: Array[MeshInstance3D] = []   # 투명한 가장자리가 있는 잎과 풀
 var _sort_in := 0.0
 
 
 func _ready() -> void:
-	RenderingServer.global_shader_parameter_set("sun_direction", _sun.global_basis.z)
-	_lightmap = load(TEXTURES + "lightmap.res")
-	_nightmap = load(TEXTURES + "nightmap.res")
+	for time: String in ["lightmap", "nightmap", "daymap"]:
+		_lights[time] = load(TEXTURES + time + ".res")
 	_dress($Static)
 	_dress($Nature)
 	_add_collision()
@@ -97,22 +98,46 @@ func _add_lamps() -> void:
 			node.layers |= LIVING_LAYER
 
 
-## 해가 지면 햇빛이 사그라지고, 어스름이 지나면 달빛이 같은 쪽에서 비친다
+## 해가 하늘을 가로지르고, 지면 어스름을 지나 달빛이 같은 쪽에서 비친다
 func _follow_time() -> void:
+	if not is_inside_tree():
+		return
 	var night: float = Day.night
+	var light: float = Day.light
+	var up := smoothstep(2.0, 32.0, Day.sun().y)            # 해가 얼마나 높은가
 	RenderingServer.global_shader_parameter_set("night", night)
+	RenderingServer.global_shader_parameter_set("daylight", light)
+	RenderingServer.global_shader_parameter_set("day_tint", MORNING_SKY.lerp(Vector3.ONE, up))
 	var sunlight := 1.0 - smoothstep(0.0, 0.6, night)
 	var moonlight := smoothstep(0.6, 1.0, night)
-	_sun.light_color = Color(1, 0.72, 0.43).lerp(Color(1.0, 0.38, 0.16), smoothstep(0.0, 0.5, night)) if sunlight > 0.0 else Color(0.62, 0.74, 1.0)
+	if moonlight > 0.0:
+		_aim(Day.DUSK_SUN)
+		_sun.light_color = Color(0.62, 0.74, 1.0)
+	else:
+		_aim(Day.sun())
+		var dusk := Color(1, 0.72, 0.43).lerp(Color(1.0, 0.38, 0.16), smoothstep(0.0, 0.5, night))
+		_sun.light_color = dusk.lerp(Color(1.0, 0.60, 0.34).lerp(DAY_SUN, up), light)
+		sunlight *= lerpf(1.0, smoothstep(-0.5, 9.0, Day.sun().y), light)
 	_sun.light_energy = 5.0 * sunlight + 0.42 * moonlight
+	var shine := _sun.light_color.srgb_to_linear() * (5.0 * sunlight)
+	RenderingServer.global_shader_parameter_set("sunshine", Vector3(shine.r, shine.g, shine.b))
 	for lamp in _lamps:
-		lamp.light_energy = 1.4 * smoothstep(0.15, 0.8, night)
-		lamp.visible = night > 0.15
-	var air: Environment = $Environment.environment
-	air.fog_light_color = Color(0.95, 0.52, 0.33).lerp(Color(0.10, 0.13, 0.22), smoothstep(0.0, 0.8, night))
-	air.fog_light_energy = lerpf(0.5, 0.35, night)
-	air.tonemap_exposure = lerpf(1.0, 1.45, smoothstep(0.3, 1.0, night))   # 어둠에 눈이 익는다
-	air.adjustment_saturation = lerpf(1.12, 1.0, night)
+		lamp.light_energy = 1.4 * smoothstep(0.15, 0.8, night) * (1.0 - light)
+		lamp.visible = lamp.light_energy > 0.0
+	var world: Environment = $Environment.environment
+	world.sky.sky_material.set_shader_parameter("dawn", 1.0 if Day.part in [3, 4] else 0.0)
+	var haze := Color(0.95, 0.52, 0.33).lerp(Color(0.10, 0.13, 0.22), smoothstep(0.0, 0.8, night))
+	world.fog_light_color = haze.lerp(Color(0.92, 0.66, 0.50).lerp(Color(0.66, 0.78, 0.95), up), light)
+	world.fog_light_energy = lerpf(lerpf(0.5, 0.35, night), 0.72, light)
+	world.fog_density = lerpf(0.003, lerpf(0.0045, 0.0016, up), light)      # 아침에는 엷은 안개가 낀다
+	world.tonemap_exposure = lerpf(lerpf(1.0, 1.45, smoothstep(0.3, 1.0, night)), 1.0, light)   # 어둠에 눈이 익는다
+	world.adjustment_saturation = lerpf(lerpf(1.12, 1.0, night), 1.08, light)
+
+
+## 해나 달이 있는 쪽으로 빛을 돌린다. x는 골목 방향에서 오른쪽으로 잰 각도, y는 높이
+func _aim(at: Vector2) -> void:
+	_sun.rotation = Vector3(-deg_to_rad(at.y), PI - deg_to_rad(at.x), 0.0)
+	RenderingServer.global_shader_parameter_set("sun_direction", _sun.global_basis.z)
 
 
 func _dress(root: Node) -> void:
@@ -180,8 +205,8 @@ func _make_material(key: String) -> ShaderMaterial:
 	if shader in ["surface", "street", "foliage"]:
 		material.set_shader_parameter("detail_tex", _detail(texture))
 	if shader in ["surface", "street"]:
-		material.set_shader_parameter("lightmap", _lightmap)
-		material.set_shader_parameter("nightmap", _nightmap)
+		for time: String in _lights:
+			material.set_shader_parameter(time, _lights[time])
 	if shader == "street":
 		material.set_shader_parameter("mud_tex", load(TEXTURES + "mud.webp"))
 		material.set_shader_parameter("mud_detail", load(TEXTURES + "mud_n.webp"))

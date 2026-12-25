@@ -3,11 +3,13 @@ render_mode unshaded;
 // 빵집 안의 물체. 구운 빛 두 장(변하지 않는 빛, 일렁이는 화덕 빛)으로만 밝힌다.
 // 실시간 빛은 받지 않는 대신, 빛이 오는 쪽을 알고 있어 표면의 굴곡과 윤기가 살아난다.
 #include "res://alley/shaders/common.gdshaderinc"
+#include "res://bakery/shaders/room.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D detail_tex : filter_linear_mipmap_anisotropic, repeat_enable;   // 법선 XY, 거칠기, 가림
 uniform sampler2D lightmap : filter_linear, repeat_disable;
 uniform sampler2D nightmap : filter_linear, repeat_disable;
+uniform sampler2D daymap : filter_linear, repeat_disable;
 uniform sampler2D firemap : filter_linear, repeat_disable;
 uniform vec3 tint = vec3(1.0);
 uniform float saturation = 1.0;
@@ -33,22 +35,6 @@ void vertex() {
 	along = (MODELVIEW_MATRIX * vec4(TANGENT, 0.0)).xyz;
 	across = (MODELVIEW_MATRIX * vec4(BINORMAL, 0.0)).xyz;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-}
-
-// 거친 정도에 따라 번지는 하이라이트
-float glint(vec3 n, vec3 v, vec3 to_light, float rough) {
-	vec3 h = normalize(to_light + v + vec3(0.0003, 0.0002, 0.0001));
-	float a = max(rough * rough, 0.02);
-	a *= a;
-	float nh = clamp(dot(n, h), 0.0, 1.0);
-	float d = max(nh * nh * (a - 1.0) + 1.0, 0.0001);
-	float f = 0.04 + 0.96 * pow(1.0 - clamp(dot(v, h), 0.0, 1.0), 5.0);
-	return min(a / (PI * d * d), 40.0) * f * clamp(dot(n, to_light) * 3.0, 0.0, 1.0);
-}
-
-// 굴곡이 빛 쪽을 보면 밝고 등지면 어둡게
-float relief(vec3 bumped, vec3 plain, vec3 to_light) {
-	return clamp((max(dot(bumped, to_light), 0.0) + 0.30) / (max(dot(plain, to_light), 0.0) + 0.30), 0.25, 2.2);
 }
 
 void fragment() {
@@ -78,10 +64,10 @@ void fragment() {
 	vec3 qa = WINDOW_A - world_pos;
 	vec3 qb = WINDOW_B - world_pos;
 	vec3 ql = LANTERN - world_pos;
-	float windows = 1.0 - 0.9 * night;
+	float windows = 1.0 - 0.9 * night * (1.0 - daylight);
 	vec3 to_day = normalize((qa / pow(dot(qa, qa), 1.5) + qb / pow(dot(qb, qb), 1.5)) * windows + 0.35 * ql / pow(dot(ql, ql) + 0.05, 1.5) + vec3(0.0, 0.12, 0.0));
 	vec3 to_fire = normalize(MOUTH - world_pos);
-	vec3 still = baked_light(lightmap, nightmap, UV2);
+	vec3 still = baked_light(lightmap, nightmap, daymap, UV2);
 	vec3 fire = texture(firemap, UV2).rgb * hearth;
 	vec3 light = still * relief(wn, plain, to_day) + fire * relief(wn, plain, to_fire);
 

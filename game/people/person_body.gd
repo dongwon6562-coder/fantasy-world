@@ -93,7 +93,7 @@ func talk(stream: AudioStream, mouth: Dictionary) -> void:
 
 ## 플레이어가 가게 안에 있으면 골목의 소리는 문밖에서 들린다
 func bus() -> StringName:
-	return &"Outside" if owner.global_position.x > PersonTalk.DOORWAY and AudioServer.get_bus_index("Outside") >= 0 else &"Master"
+	return &"Outside" if not Place.is_indoors(owner.global_position) and AudioServer.get_bus_index("Outside") >= 0 else &"Master"
 
 
 func _finish_voice() -> void:
