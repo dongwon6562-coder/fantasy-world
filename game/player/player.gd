@@ -46,10 +46,13 @@ func _ready() -> void:
 
 func remember() -> Dictionary:
 	var at := _stood if _seated else global_position
-	return {x = at.x, y = at.y, z = at.z, yaw = _yaw}
+	var bread := held_bread()
+	return {x = at.x, y = at.y, z = at.z, yaw = _yaw, bread = bread.remember() if bread else {}}
 
 
 func recall(kept: Dictionary) -> void:
+	if kept.get("bread", {}):
+		hold_bread(Bread.revive(kept.bread), func() -> void: get_tree().call_group("baker", "hear_taste"))
 	var at := Vector3(kept.get("x", 0.0), kept.get("y", 0.0), kept.get("z", 0.0))
 	if at.y < -4.0 or at.y > 2.0:   # 이상한 곳에 있었다면 처음 자리에서 시작한다
 		return

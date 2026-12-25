@@ -37,6 +37,19 @@ func _init() -> void:
 	eaten = 0
 
 
+func remember() -> Dictionary:
+	return {eaten = eaten, baked = baked, origin = origin}
+
+
+## 기억해 둔 빵을 되살린다
+static func revive(kept: Dictionary) -> Bread:
+	var bread := Bread.new()
+	bread.eaten = clampi(int(kept.get("eaten", 0)), 0, BITES - 1)
+	bread.baked = kept.get("baked", 1.0)
+	bread.origin = kept.get("origin", "gift")
+	return bread
+
+
 func is_food() -> bool:
 	return origin != "dough"
 

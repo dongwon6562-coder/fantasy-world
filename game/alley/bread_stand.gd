@@ -28,6 +28,16 @@ func _ready() -> void:
 		add_child(loaf)
 		_loaves.append(loaf)
 		_places.append(loaf.transform)
+	Memory.keep(self, "stand")
+
+
+func remember() -> Dictionary:
+	return {left = _loaves.size()}
+
+
+func recall(kept: Dictionary) -> void:
+	while _loaves.size() > int(kept.get("left", MOST)):
+		_loaves.pop_back().queue_free()
 
 
 ## 맨 위의 빵 하나를 집어 간다

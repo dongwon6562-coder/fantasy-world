@@ -21,6 +21,17 @@ func setup(body: PersonBody, talk: PersonTalk) -> void:
 	_body.walk.stand_at(POST, atan2(POST_LOOK.x - POST.x, POST_LOOK.z - POST.z))
 	_look_at = POST_LOOK
 	_stay = randf_range(50.0, 80.0)
+	Memory.keep(self, "baker_errand")
+
+
+## 기억을 되살리면 문 앞에서 시작한다. 들고 나오던 빵은 이미 올려 둔 것으로 한다
+func remember() -> Dictionary:
+	return {loaf = _loaf != null}
+
+
+func recall(kept: Dictionary) -> void:
+	if kept.get("loaf", false):
+		get_tree().call_group.call_deferred("bread_stand", "add_loaf")
 
 
 func is_at_post() -> bool:
