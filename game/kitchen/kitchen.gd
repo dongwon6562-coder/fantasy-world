@@ -273,7 +273,7 @@ func _refresh_screen() -> void:
 		if _loaf() != null:
 			_ingredient("들고 있는 빵", _tear_bread)
 	if contents.is_empty():
-		_hint.text = "넣을 재료를 고르기" if _shelf.get_child_count() > 0 else "가방에 재료가 없다. 시장의 헬가와 베르타가 판다"
+		_hint.text = "넣을 재료를 고르기" if _shelf.get_child_count() > 0 else "가방에 재료가 없다. 시장에서 사거나 숲에서 구하자"
 	else:
 		if left == 0:
 			_hint.text = "솥에 든 것: " + _list()
@@ -587,7 +587,7 @@ func _chop() -> void:
 		down.tween_property(_knife, "position", low, 0.085).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		down.tween_method(func(lean: float) -> void: _knife.basis = _knife_turn(lean), -0.16, 0.0, 0.085)
 		await down.finished
-		var soft := _kind in ["thyme", "apple"]
+		var soft := _kind in ["thyme", "apple", "bolete", "chanterelle", "flyagaric", "berry", "trout"]
 		_play(("soft_%d" if soft else "chop_%d") % randi_range(1, 4), BOARD, -3.0)
 		Input.vibrate_handheld(18)
 		_part_slice(_whole.get_child(_whole.get_child_count() - 1 - _cuts), _cuts)
@@ -607,7 +607,7 @@ func _chop() -> void:
 func _part_slice(slice: Node3D, order: int) -> void:
 	var size: Vector3 = slice.get_meta("size")
 	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	var flat := order > 0 and _kind != "thyme" and _kind != "root" and size.x < size.y
+	var flat := order > 0 and _kind != "thyme" and _kind != "root" and _kind != "berry" and size.x < size.y
 	var spread := 0.022 + 0.004 * order
 	var rest := Vector3(slice.position.x + spread, size.x * 0.5 + 0.004 * order if flat else slice.position.y, slice.position.z + randf_range(-0.018, 0.018))
 	if flat:

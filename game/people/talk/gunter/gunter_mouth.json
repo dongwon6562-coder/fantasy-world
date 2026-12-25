@@ -82,5 +82,33 @@
 	"broke_0": {
 		"shape": "oooooiiiooooaaaaaaaaoooiiiiiiiiiiiiiiiiiiiiiiiaaaooooaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeeeeoooeeeeeeeee",
 		"open": "049998980998687676514554100000000000399996688766898860766366567000000000000009879755878754764200000"
+	},
+	"rain_0": {
+		"shape": "iiiiiiiiiieeeeaaaaaaaaaaaaaaaiiieeeeeeeeeoooaaaaaaaaaaaaaaaaaaeeeeoooaaaaaaaaiiiiiiiiioooiiiieeeooooeeeeeeee",
+		"open": "079872078878825477098857953877566106961017755310000000000002497788759061655980899950498973979998437655310000"
+	},
+	"friend_0": {
+		"shape": "iiiiiiaaaaeeeeooooooaaaaaaaaaeeeeaaaaaaaaaaaaaaaaaeeeeiiiiiiiiiaaaaeeeeoooooooooooeeeeooooiiiiiiiiii",
+		"open": "0799908777676653205466777776666543210000000000048767877848877609996978889204902299888435523554100000"
+	},
+	"gift_0": {
+		"shape": "eeeeeiiiiiiiiiiiiiiiiieeeeeeeaaaaiiiieeeooooaaaaooooeeeaaaaaaaaaaaaaaaaooooaaaaeeeeeeeee",
+		"open": "0238967510000000000009989898907389859089099788787647776655544442100003988760870555200000"
+	},
+	"story_0": {
+		"shape": "oooooiiiiiiiiiiiiiiiiiiiiaaaaiiiiiiiaaaaaaaaaaooooooeeeeeeeeeeeeeeeeeiiiiiiioooaaaaaaaiiiiiaaaaaaaiiiiiaaaiiiiiiieeeeeeeeeeeee",
+		"open": "079998466214908867885577773054990967960187547777201445521000000000000696899999877788984077768777537605774608756643454543100000"
+	},
+	"story_1": {
+		"shape": "eeeeeiiiiooooeeeeeeeeiiiieeeeeeeeiiiiiiiaaaaiiieeeeaaaaaaeeeeaaaaaaaaaaeeeeaaaaaaaaiiiiaaaaiiiiaaaaaaaaaa",
+		"open": "056978789099865687889979998998998720016549888998756651026755432210000247778098784397766066665534432100000"
+	},
+	"evening_0": {
+		"shape": "aaaaaaooooooooiiiiiiiiaaaaaaaaeeeeeeeeeeeiiiiiiiooooiiiiaaaaiiiiiooooooooooooooooaaaaaaaaaaaaeeeeooooeeeeeeeeee",
+		"open": "036656648879987599999909990099696107877766531004097468670664641555444100000000013899888778766766656655543100000"
+	},
+	"eve_mushroom_0": {
+		"shape": "iiiiiaaaoooooooaaaaooooeeeeeeeeeeiiiiaaaaaaaeeeeooooooooo",
+		"open": "008839888999598987452009830698578766806743664751445200000"
 	}
 }

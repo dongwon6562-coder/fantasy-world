@@ -36,4 +36,4 @@ static func is_together(a: Vector3, b: Vector3) -> bool:
 ## "빵집 안", "아치 너머"처럼 읽는 이름
 static func describe(at: Vector3) -> String:
 	var name := of(at)
-	return NAMES[name] if NAMES.has(name) else "아치 너머" if at.z < -25.0 else "마을 광장" if at.z > 8.0 else "골목"
+	return NAMES[name] if NAMES.has(name) else "숲" if at.z < Forest.EDGE else "마을 밖 들판" if at.z < Forest.GATE else "아치 너머" if at.z < -25.0 else "마을 광장" if at.z > 8.0 else "골목"

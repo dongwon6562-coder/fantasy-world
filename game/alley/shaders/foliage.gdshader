@@ -16,13 +16,15 @@ uniform float alpha_boost = 1.0;
 uniform float sway = 0.05;
 uniform float through = 0.7;
 uniform float card_fade = 0.0;
+global uniform float wet;
+global uniform float rain;
 
 varying float ao;
 varying float vary_color;
 
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	float gust = 0.55 + 0.45 * sin(TIME * 0.45 + w.x * 0.12 + w.z * 0.09);
+	float gust = 0.55 + 0.6 * rain + 0.45 * sin(TIME * 0.45 + w.x * 0.12 + w.z * 0.09);
 	vec2 wave = vec2(sin(TIME * 1.7 + w.x * 1.3 + w.y * 0.9 + COLOR.b * 6.0), cos(TIME * 1.35 + w.z * 1.1 + COLOR.b * 5.0));
 	VERTEX.xz += wave * gust * sway * COLOR.g;
 	ao = COLOR.r;
@@ -49,6 +51,8 @@ void fragment() {
 	a = mix(a, a * dry_tint, smoothstep(0.45, 1.0, vary_color) * dry_amount);
 	a *= 0.9 + 0.2 * fract(vary_color * 7.3);
 	a = mix(a, vec3(dot(a, vec3(0.3, 0.59, 0.11))) * vec3(0.80, 0.86, 0.62), day_calm * daylight);
+
+	a *= 1.0 - 0.22 * wet;
 
 	vec2 nxy = d.xy * 2.0 - 1.0;
 	vec3 base = FRONT_FACING ? NORMAL : -NORMAL;   // 뒷면이라고 뒤집힌 법선을 되돌린다

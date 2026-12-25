@@ -27,18 +27,20 @@ func _ready() -> void:
 	_add_night_insects()
 	_add_ambience()
 	Day.changed.connect(_follow_time)
+	Weather.rain_began.connect(_follow_time)
+	Weather.rain_ended.connect(_follow_time)
 	_follow_time()
 
 
 ## 밤이 되면 새는 둥지로 가고, 반딧불이와 풀벌레가 깨어난다. 동이 트면 새가 운다
 func _follow_time() -> void:
 	var night: float = Day.night
-	_flock.visible = night < 0.35
+	_flock.visible = night < 0.35 and not Weather.is_raining()
 	_leaves.color = Color.WHITE.lerp(Color(0.05, 0.065, 0.11), smoothstep(0.1, 0.8, night))
-	_dust.visible = night < 0.45 and Day.light < 0.6     # 먼지는 낮은 햇살에서만 반짝인다
-	_fireflies.emitting = night > 0.55
+	_dust.visible = not Weather.is_raining() and night < 0.45 and Day.light < 0.6     # 먼지는 낮은 햇살에서만 반짝인다
+	_fireflies.emitting = night > 0.55 and not Weather.is_raining()
 	_moths.visible = night > 0.55
-	var singing := smoothstep(0.1, 0.5, Day.light) * (1.0 if Day.part < 5 else 0.55)     # 새는 아침에 가장 많이 운다
+	var singing := smoothstep(0.1, 0.5, Day.light) * (1.0 if Day.part < 5 else 0.55) * (0.35 if Weather.is_raining() else 1.0)     # 새는 아침에 가장 많이 운다
 	_evening.volume_db = linear_to_db(maxf(1.0 - maxf(night, Day.light * 0.7), 0.001)) - 4.0
 	_songbirds.volume_db = linear_to_db(maxf(singing, 0.001)) - 6.0
 	_crickets.volume_db = linear_to_db(maxf(smoothstep(0.2, 1.0, night), 0.001)) - 7.0

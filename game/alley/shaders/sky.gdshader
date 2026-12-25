@@ -7,6 +7,8 @@ global uniform vec3 day_tint;
 uniform sampler2D panorama : filter_linear, repeat_enable;
 uniform sampler2D stars : filter_linear, repeat_enable;
 uniform sampler2D clouds : filter_linear, repeat_enable;   // 낮 하늘. 해는 그려져 있지 않다
+global uniform float overcast;
+uniform sampler2D rainclouds : filter_linear, repeat_enable;   // 비구름
 uniform vec3 sunset = vec3(0.397, 0.216, -0.892);          // 노을의 해와 달이 있는 쪽
 uniform float dawn = 0.0;     // 1이면 노을 그림을 반대쪽으로 돌려 해가 뜨는 하늘로 쓴다
 uniform float coverage = 0.53125;   // 그림이 담은 세로 범위(천정에서부터)
@@ -57,6 +59,14 @@ void sky() {
 		lit += warm * (exp(-ang * 7.0) * 0.55 + exp(-ang * 24.0) * 1.6);
 		lit += warm * 14.0 * smoothstep(0.0085, 0.0070, ang);
 		c = mix(c, lit, smoothstep(0.0, 1.0, daylight));
+	}
+	if (overcast > 0.0) {
+		vec3 cloud = textureLod(rainclouds, vec2(u, v), 0.0).rgb;
+		float toward = pow(clamp(dot(EYEDIR, sun_direction) * 0.5 + 0.5, 0.0, 1.0), 3.0);
+		vec3 tone = mix(mix(vec3(0.58, 0.55, 0.60) * (1.0 + 0.35 * toward), vec3(0.034, 0.040, 0.056), smoothstep(0.0, 0.9, night)), mix(day_tint, vec3(dot(day_tint, vec3(0.3, 0.59, 0.11))), 0.6), daylight);
+		// 구름은 옅은 자리부터 덮인다
+		float cover = smoothstep(0.0, 0.35, overcast * 1.35 - (1.0 - clamp(cloud.g, 0.0, 1.0)) * 0.35);
+		c = mix(c, cloud * tone, cover);
 	}
 	COLOR = c;
 }

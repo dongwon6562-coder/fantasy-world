@@ -12,6 +12,7 @@ static var _woke := false        # 쓰러졌다가 돌아온 참이다
 
 var health := 1.0
 var fallen := false
+var queasy := 0.0                ## 독버섯에 취한 정도
 
 var _pain := 0.0                 # 방금 물린 아픔
 var _side := 0.0                 # 다친 쪽
@@ -99,6 +100,16 @@ func hurt(amount: float, from: Vector3, by := "wolf") -> void:
 		get_tree().call_group("notice", "tell", "피가 멎지 않는다. 더 물리면 위험하다.")
 
 
+## 독버섯을 먹었다. 죽을 만큼은 아니지만 한동안 어지럽고 아프다
+func sicken(amount: float) -> void:
+	health = maxf(health - amount, minf(health, 0.18))
+	_eased = false
+	queasy = 1.0
+	Input.vibrate_handheld(120)
+	_say("gasp")
+	get_tree().call_group("notice", "tell", "속이 뒤집힌다. 그 붉은 버섯 때문이다.")
+
+
 func heal(amount: float) -> void:
 	if not fallen:
 		health = minf(health + amount, 1.0)
@@ -106,6 +117,7 @@ func heal(amount: float) -> void:
 
 func _process(delta: float) -> void:
 	_pain = move_toward(_pain, 0.0, delta * 0.8)
+	queasy = move_toward(queasy, 0.0, delta / 75.0)
 	var wolf: Wolf = get_tree().get_first_node_in_group("wolf")
 	if health < 1.0 and not fallen and (wolf == null or not wolf.is_hunting()):
 		heal(delta * Day.hurry / HEAL_TIME * get_parent().hunger.mending())

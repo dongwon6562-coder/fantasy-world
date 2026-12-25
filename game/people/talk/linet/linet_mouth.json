@@ -90,5 +90,37 @@
 	"broke_0": {
 		"shape": "aaaaaaoooooooooiiiiiiiooooaaaaaaaaaaeeeeoooooeeeeeeeeeeeeeeeeeiiiiiioooooeeeeoooooaaaaaaaaaaaaaaeeeeooooooooeeeeeooooooooo",
 		"open": "09999997421101377203000999836884777997776666706542000100320875425755577643366556664200000000370099497326740146754554300000"
+	},
+	"rain_0": {
+		"shape": "eeeeeeeiiiiieeeeeiiiiieeeeeeeeeeiiiiiiieeeeeeeeeoooooiiiiieeeeeeeeeeeeeeeeeaaaaaiiiiiaaaaaooooooooooiiiiiaaaaaiiiiiaaaaaooooooeeeeeiiiiiooooooooo",
+		"open": "0000778776349973378998088874422751365130899983777777676654310000010000069799999998378889852346666524989987744457766079980337527742676555654300000"
+	},
+	"friend_0": {
+		"shape": "aaaaaaiiiiiiiiaaaaaeeeeeeeeeoooooaaaaaaaaaaaaaaaaiiiiiiiiioooooeeeeeiiiiaaaaaaiiiiiiooooooooooeeeeeeeeeeooooooooo",
+		"open": "09997542022583998797443347776666654210000000013599995347887899909887995332422886666236700034766565357665555300000"
+	},
+	"gift_0": {
+		"shape": "eeeeeaaaaaeeeeooooooooooooooooooeeeeaaaaaoooooaaaaooooooooooooooooooooeeeeaaaaaaiiiiiaaaaaaaeeeeooooooooo",
+		"open": "033899998134666554210000000000112589098713179909987876655654310000000677776226785340335500255544543200000"
+	},
+	"story_0": {
+		"shape": "eeeeeeiiiiiieeeeeeeeeiiiiiiiiiiiieeeeeeeeeiiiiiiiiiiiiiiiiiiooooeeeeeeeeiiiieeeeeeeeeeiiiiaaaaaiiiioooooeeeeeeeeeeoooooaaaaiiiiieeeeooooooooo",
+		"open": "000996961179879822678788432750105096777767643100000000000007995765200177777763079999985888833327447008743662248998005870880776555455554200000"
+	},
+	"story_1": {
+		"shape": "eeeeeeiiiiiiiiiiiiiieeeeeeeeeeeeeeaaaaaaaaaaoooooiiiiiiiiiiiiiiiiiieeeeeeeeeaaaaaaaaaooooooaaaaaaaiiiiieeeeiiiiiiaaaaaaaaaaoooooooooooooo",
+		"open": "07999998888789988436786560889968654235567766666653200000000000026788643367765420002347300275334410269990777488613799879951808766665310000"
+	},
+	"evening_0": {
+		"shape": "eeeeeeeeeeeeeeeeiiiieeeeeeiiiiaaaaaooooooooooooiiiieeeeiiiiiooooaaaaaooooeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaiiiiiiiiiieeeeooooooooo",
+		"open": "032799988358899899999887523788769889995111056663324789884334778777655566431100000000002787100068778789834633266666666676310000"
+	},
+	"eve_red_0": {
+		"shape": "eeeeeeiiiiiiaaaaaaaaaeeeeiiiiiiaaaaooooiiiiieeeeeeeeeiiiioooooooooooeeeeiiiiaaaaaeeeeoooooooooo",
+		"open": "00099971059979867776703299993034999038888548064266444688873315675672587246780066766555654200000"
+	},
+	"eve_cold_0": {
+		"shape": "iiiiiioooooooooaaaaeeeeeeeeiiiiiiiiiiiiiaaaaaooooeeeeaaaaaaaaaooooooooeeeeeeeeeeeeeeoooooeeeeooooooooo",
+		"open": "000878887799973663222227887654310010011049999989876674434789837410037098687779988742343346555554200000"
 	}
 }

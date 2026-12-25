@@ -77,6 +77,8 @@ func _process(delta: float) -> void:
 	# 어두워지면 하던 일을 접는다
 	if Day.night > HOME_NIGHT and Day.part != 3 and doing not in ["home", "away", "talk", "late"] and _talk.partner == null and not _talk.is_busy():
 		_head_home()
+	elif Weather.is_raining() and doing in ["buy", "rest"] and _talk.partner == null and not _talk.is_busy():
+		take_shelter()
 
 
 func _visit() -> void:
@@ -139,7 +141,7 @@ func _next() -> void:
 				_leave()
 		"away":
 			var fine := Day.night < HOME_NIGHT or (Day.part == 3 and Day.night < 0.7)
-			if fine and _scared <= 0.0 and _is_unseen(HOME) and not get_tree().get_first_node_in_group("wolf").is_here():
+			if fine and not Weather.is_raining() and _scared <= 0.0 and _is_unseen(HOME) and not get_tree().get_first_node_in_group("wolf").is_here():
 				_set_present(true)
 				_visit()
 

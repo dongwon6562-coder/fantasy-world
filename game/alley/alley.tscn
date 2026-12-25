@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://alley/textures/sky.res" id="6"]
 [ext_resource type="Texture2D" path="res://alley/textures/sky_night.res" id="13"]
 [ext_resource type="Texture2D" path="res://alley/textures/sky_day.res" id="18"]
+[ext_resource type="Texture2D" path="res://weather/textures/sky_rain.res" id="rain_sky"]
 [ext_resource type="Script" path="res://alley/outside.gd" id="19"]
 [ext_resource type="Script" path="res://inn/inn.gd" id="20"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="7"]
@@ -31,11 +32,14 @@
 [ext_resource type="Script" path="res://market/market.gd" id="33"]
 [ext_resource type="Script" path="res://market/porter.gd" id="34"]
 [ext_resource type="Script" path="res://ui/bag_menu.gd" id="35"]
+[ext_resource type="Script" path="res://weather/rain.gd" id="rain"]
+[ext_resource type="Script" path="res://forest/forest.gd" id="forest"]
 
 [sub_resource type="ShaderMaterial" id="sky_material"]
 shader = ExtResource("5")
 shader_parameter/panorama = ExtResource("6")
 shader_parameter/stars = ExtResource("13")
+shader_parameter/rainclouds = ExtResource("rain_sky")
 shader_parameter/clouds = ExtResource("18")
 shader_parameter/coverage = 0.53125
 shader_parameter/energy = 1.0
@@ -103,6 +107,9 @@ directional_shadow_max_distance = 48.0
 [node name="Nature" parent="Square" instance=ExtResource("23")]
 
 [node name="Collision" parent="Square" instance=ExtResource("24")]
+
+[node name="Forest" type="Node3D" parent="."]
+script = ExtResource("forest")
 
 [node name="Life" type="Node3D" parent="."]
 script = ExtResource("8")
@@ -180,3 +187,6 @@ script = ExtResource("16")
 
 [node name="BagMenu" type="CanvasLayer" parent="."]
 script = ExtResource("35")
+
+[node name="Rain" type="Node3D" parent="."]
+script = ExtResource("rain")

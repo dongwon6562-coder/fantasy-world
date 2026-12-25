@@ -165,4 +165,5 @@ func _deliver() -> void:
 		Purse.gain(pay)
 	else:
 		_tell("남은 것이 거의 없다. 품삯은 받지 못했다.")
+	Bonds.add("finn", "work")
 	get_tree().call_group(place.who, "remark_on", "load_good" if health > PAY[1][0] else "load_bad")

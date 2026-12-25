@@ -33,7 +33,7 @@ func _remark() -> bool:
 	if _spell == null:
 		_spell = _player.find_child("LightSpell", true, false)
 	var alert := _alert()
-	if alert:
+	if _lines.has(alert):            # 여관 안에서는 늑대 소리에 딴말을 하지 않는다
 		_say(alert)
 		return true
 	if not _saw_light and _spell.lit:
@@ -52,7 +52,18 @@ func _topics() -> Array:
 	return topics
 
 
+## 베르타가 숲에서 딴 것을 사는 값
+const FORAGE := {"bolete": 0.5, "chanterelle": 2.0, "flyagaric": 1.0, "berry": 0.5}
+
+
 func _answer(topic: String) -> void:
+	if topic == "bought":
+		_offer_sale(FORAGE, "bought_none")
+		return
+	if topic.begins_with("sell_"):
+		var item := topic.trim_prefix("sell_")
+		_sell(item, FORAGE[item], "bought_red" if item == "flyagaric" else "bought")
+		return
 	if topic == "bye":
 		_say("goodnight" if Day.is_late() else "bye", _end_talk)
 	else:

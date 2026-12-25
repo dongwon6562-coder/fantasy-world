@@ -126,5 +126,29 @@
 	"walk_day_0": {
 		"shape": "aaaaaaaaaaeeeeaaaaaoooooooooooaaaaaaaaaaaaaaaaiiiiaaaaaaaaaooooiiiieeeeeeeaaaaeeeeeiiiiiaaaaiiiiiieeeeeeiiiiooooooooo",
 		"open": "000699964598899998877741014466003000000000006867998998436999876776456741276257714389988809775541036752788877665410000"
+	},
+	"rain_0": {
+		"shape": "eeeeeeeeeeeeeeeeeeeaaaaaaeeeeeeeeeeeeeoooooaaaaaaaaaaaaaaaaiiiieeeeeeaaaaiiiiiiiiiiioooooiiiieeeeeeaaaaoooooooooo",
+		"open": "07799805431000000004656625587578999997777770764000000000000666700731602890089997103367753377772466655555543100000"
+	},
+	"mist_0": {
+		"shape": "aaaaaaeeeeaaaaaiiiieeeeeeeeeeeeeiiiieeeeeoooooooiiiiiiiiiiiiiiiiioooooooooaaaaoooooeeeeooooooooooooooooooeeeeiiiiiaaaaaiiiiaaaaaaaaaooooooooo",
+		"open": "068999978983899889899214850036899989008986520028979844561000457260097586667996008877666554431000000000000098887762367456898005666554444200000"
+	},
+	"friend_0": {
+		"shape": "aaaaaaaaaaaaaaaaaaaiiiiiiiiiooooooooooooooiiiiiiiiiiiiiiiiiiiiaaaaiiiiiiiiiooooooeeeeeeeaaaaaaaaaaaeeeeeooooooooo",
+		"open": "05888653210000001549998657999952887777655431000000000029999857897346897648900424982068513661235432356666666410000"
+	},
+	"gift_0": {
+		"shape": "eeeeeeeeeeeaaaaaoooooaaaaaooooooooooiiiiiiiiiiiiiiiiieeeeeeeeeeaaaaaaaaaaaoooooeeeeeeeeeeeaaaaaaaaaaiiiiiiiiiiiiiii",
+		"open": "0779980098773235989970077777766655543100000000000798898996984340828862678805466530488999980997707767753345554200000"
+	},
+	"story_0": {
+		"shape": "aaaaaaeeeeeeiiiiooooooeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiieeeeeeeeeaaaaeeeeeooooooooooaaaaaoooooooooooooooooaaaaaooooeeeeeeiiiiiiiiiaaaaaaaaeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaoooooooooooeeeeeaaaaooooooooooiiiiieeeeeeeeeoooooooooo",
+		"open": "078780003787888986203888899877899657789877763101528886489999909843876566799753653322255555544310000000000025977777799777518886333378871002566664200000000000246890879998762666511009999986277876677603267877764555444444443200000"
+	},
+	"story_1": {
+		"shape": "ooooooiiiiiiiioooooooooooaaaaaaaaaeeeeaaaaaooooaaaaaiiiieeeeeaaaaaiiiiiiiiiieeeeeeeeeoooooooooo",
+		"open": "07865561000460875100000780999536979999888999858778876566754560961247900008997387665555554100000"
 	}
 }

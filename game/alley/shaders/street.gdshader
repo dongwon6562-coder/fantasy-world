@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode ambient_light_disabled;
 // 자갈길. 정점 색 R이 클수록 돌이 흙과 풀에 묻히고, G는 돌의 밝기다.
 #include "common.gdshaderinc"
+#include "res://weather/shaders/wet.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D detail_tex : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -43,6 +44,7 @@ void fragment() {
 	vec2 nxy = mix(d.xy, md.xy, m) * 2.0 - 1.0;
 	vec3 nm = vec3(nxy, sqrt(max(1.0 - dot(nxy, nxy), 0.05)));
 	vec3 n = normalize(TANGENT * nm.x + BINORMAL * nm.y + NORMAL * nm.z);
+	vec3 flat_normal = NORMAL;
 	vec3 bump = (INV_VIEW_MATRIX * vec4(n - NORMAL, 0.0)).xyz;
 	NORMAL = n;
 
@@ -52,6 +54,25 @@ void fragment() {
 	float rough = mix(clamp(d.b * 0.82, 0.0, 1.0), 0.95, m);
 	rough = mix(rough, rough * 0.55, damp * (1.0 - m));
 	a *= 1.0 - 0.32 * damp;
+	float soaked = 0.0;
+	float pool = 0.0;
+	if (wet > 0.01) {
+		soaked = wet * (1.0 - shelter(world_pos.xz));
+		// 낮은 틈과 움푹한 자리부터 물이 고인다
+		float hollow = value_noise(world_pos.xz * 0.42 + 11.0) * 0.62 + value_noise(world_pos.xz * 1.3 + 3.0) * 0.38 + (0.5 - d.a) * 0.34 * (1.0 - m);
+		pool = smoothstep(0.50, 0.60, hollow + (soaked - 1.0) * 0.35) * smoothstep(0.2, 0.7, soaked);
+		a *= mix(1.0, mix(0.58, 0.46, m), soaked);
+		rough = mix(rough, mix(0.20 + 0.16 * d.b, 0.50, m), soaked);
+		rough = mix(rough, 0.05, pool);
+		n = normalize(mix(n, flat_normal, pool * 0.97));
+		if (pool > 0.05 && rain > 0.02) {
+			vec2 ring = ripples(world_pos.xz) * rain * pool;
+			n = normalize(n + (VIEW_MATRIX * vec4(ring.x, 0.0, ring.y, 0.0)).xyz);
+		}
+		a *= 1.0 - 0.35 * pool;
+		ao = mix(ao, 1.0, pool);
+		NORMAL = n;
+	}
 
 	vec3 light = baked_light(lightmap, nightmap, daymap, UV2);
 	if (beast.w > 0.01) {
@@ -65,5 +86,8 @@ void fragment() {
 	SPECULAR = 0.45;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz;
 	vec3 wv = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
-	EMISSION = a * light * ao + sky_reflection(wv, wn, rough, open * ao);
+	EMISSION = a * light * ao + sky_reflection(wv, wn, rough, open * ao) * (1.0 + 0.9 * soaked);
+	if (soaked > 0.05 && glint_a.w > 0.01) {
+		EMISSION += lamp_glints(world_pos, wv, normalize(mix(wn, vec3(0.0, 1.0, 0.0), 0.6)), mix(14.0, 260.0, pool)) * soaked * mix(0.16 * d.a, 0.9, pool);
+	}
 }

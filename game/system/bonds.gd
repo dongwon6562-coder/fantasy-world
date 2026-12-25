@@ -1,0 +1,71 @@
+extends Node
+## 주민 저마다와 쌓은 정. 날마다 말을 걸고, 물건을 사고, 선물을 주고, 도우면 쌓이고 해치면 무너진다.
+## 정이 들면 인사가 달라지고 속이야기를 들려준다.
+
+const FRIEND := 6.0              ## 이만큼 쌓이면 친구로 대한다
+const MOST := 20.0
+## 일마다 쌓이는 정. 하루에 한 번씩만 센다
+const WORTH := {"talk": 1.0, "trade": 0.5, "work": 1.0, "gift": 1.5, "fond": 3.0, "story": 1.0}
+const HARMED := -8.0             ## 다치게 했다
+const SAVED := 6.0               ## 목숨을 구했다
+## 저마다 특히 반기는 것
+const FOND := {
+	"baker": ["apple", "berry"], "neighbor": ["berry", "thyme"], "innkeeper": ["trout", "bolete"], "helga": ["berry", "trout"], "linet": ["berry", "chanterelle"],
+	"gunter": ["trout", "root"], "finn": ["apple", "berry"], "berta": ["chanterelle", "flyagaric"], "lothar": ["trout", "apple"],
+}
+
+var points := {}                 ## 이름: 쌓인 정
+var _done := {}                  # "이름 일": 마지막으로 센 날
+
+
+func _ready() -> void:
+	Memory.keep(self, "bonds")
+
+
+func remember() -> Dictionary:
+	return {points = points.duplicate(), done = _done.duplicate()}
+
+
+func recall(kept: Dictionary) -> void:
+	points = kept.get("points", {}).duplicate()
+	_done = {}
+	for key: String in kept.get("done", {}):
+		_done[key] = int(kept.done[key])
+
+
+func of(who: String) -> float:
+	return points.get(who, 0.0)
+
+
+func is_friend(who: String) -> bool:
+	return of(who) >= FRIEND
+
+
+## 오늘 이미 센 일인가
+func has_done(who: String, deed: String) -> bool:
+	return _done.get(who + " " + deed, -1) == Day.count
+
+
+func add(who: String, deed: String) -> void:
+	if has_done(who, deed):
+		return
+	_done[who + " " + deed] = Day.count
+	_change(who, WORTH[deed])
+
+
+func give(who: String, item: String) -> void:
+	add(who, "gift")
+	if item in FOND.get(who, []):
+		add(who, "fond")
+
+
+func hurt(who: String) -> void:
+	_change(who, HARMED)
+
+
+func save(who: String) -> void:
+	_change(who, SAVED)
+
+
+func _change(who: String, amount: float) -> void:
+	points[who] = clampf(of(who) + amount, -MOST, MOST)

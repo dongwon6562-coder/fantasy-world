@@ -38,6 +38,8 @@ var _working := false             # 두 손으로 일하는 동안에는 둘러�
 var _stood := Vector3.ZERO         # 앉기 전에 서 있던 자리
 var _height := EYE_HEIGHT
 var _floors := {}                 # 바닥마다의 발소리
+var _puddles := AudioStreamPlayer.new()     # 젖은 땅을 밟는 소리
+var _on_earth := false
 var _jolt := Vector3.ZERO         # 부딪혀 꺾인 고개(위아래, 좌우, 기울기)
 var _fall := 0.0                  # 쓰러진 정도
 
@@ -51,7 +53,10 @@ func _ready() -> void:
 	add_to_group("player")
 	_yaw = rotation.y
 	_floors["stone"] = _step_sounds("res://alley/sounds/step_stone_%d.ogg", 6)
+	_puddles.stream = _step_sounds("res://weather/sounds/step_wet_%d.ogg", 3)
+	add_child(_puddles)
 	_floors["wood"] = _step_sounds("res://bakery/sounds/step_wood_%d.ogg", 4)
+	_floors["earth"] = _step_sounds("res://forest/sounds/step_earth_%d.ogg", 4)
 	walk_on("stone")
 	Memory.keep(self, "player")
 
@@ -66,7 +71,7 @@ func recall(kept: Dictionary) -> void:
 	if kept.get("bread", {}):
 		hold_bread(Food.revive(kept.bread), func() -> void: get_tree().call_group("baker", "hear_taste"))
 	var at := Vector3(kept.get("x", 0.0), kept.get("y", 0.0), kept.get("z", 0.0))
-	if at.y < -4.0 or at.y > 4.0:   # 이상한 곳에 있었다면 처음 자리에서 시작한다
+	if at.y < (-9.0 if Forest.is_outside(at) else -4.0) or at.y > 4.0:   # 이상한 곳에 있었다면 처음 자리에서 시작한다
 		return
 	global_position = at + Vector3(0, 0.05, 0)
 	_yaw = kept.get("yaw", _yaw)
@@ -83,7 +88,7 @@ func _step_sounds(path: String, count: int) -> AudioStreamRandomizer:
 	return steps
 
 
-## 밟는 바닥이 바뀌었다: "stone" 또는 "wood"
+## 밟는 바닥이 바뀌었다: "stone", "wood", "earth"
 func walk_on(floor_kind: String) -> void:
 	_steps.stream = _floors[floor_kind]
 
@@ -330,7 +335,14 @@ func _process(delta: float) -> void:
 	var stride_before := floori(_walked / STRIDE)
 	_walked += speed * delta
 	if floori(_walked / STRIDE) != stride_before and is_on_floor():
+		var outside := Forest.is_outside(global_position)
+		if outside != _on_earth:
+			_on_earth = outside
+			walk_on("earth" if outside else "stone")
 		_steps.play()
+		if Weather.wet > 0.35 and not Place.is_indoors(global_position):
+			_puddles.volume_db = linear_to_db(Weather.wet) - 13.0
+			_puddles.play()
 	_bob = lerpf(_bob, clampf(speed / RUN_SPEED, 0.0, 1.0), 1.0 - exp(-6.0 * delta))
 	var phase := _walked / STRIDE * PI
 	_height = lerpf(_height, _seat_height if _seated else EYE_HEIGHT, 1.0 - exp(-4.0 * delta))
@@ -341,6 +353,7 @@ func _process(delta: float) -> void:
 	_jolt = _jolt.lerp(Vector3.ZERO, 1.0 - exp(-5.0 * delta))
 	_breath += delta
 	var sway := Vector2(sin(_breath * 1.9), sin(_breath * 1.1)) * 0.011 * limp
+	sway += Vector2(sin(_breath * 0.9) * 0.05, sin(_breath * 0.63) * 0.11) * smoothstep(0.0, 0.5, wounds.queasy)      # 독버섯에 취했다
 	_camera.rotation = Vector3(lerpf(_nod + _jolt.x + sway.x, 0.12, _fall), _jolt.y, _jolt.z + sway.y - hobble * 0.6 + 1.25 * _fall)
 
 

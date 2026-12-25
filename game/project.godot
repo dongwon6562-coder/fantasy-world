@@ -14,9 +14,11 @@ config/icon="res://icon.png"
 Memory="*res://system/memory.gd"
 Quality="*res://system/quality.gd"
 Day="*res://system/day.gd"
+Weather="*res://weather/weather.gd"
 Village="*res://people/village.gd"
 Purse="*res://system/purse.gd"
 Bag="*res://system/bag.gd"
+Bonds="*res://system/bonds.gd"
 FpsOverlay="*res://debug/fps_overlay.gd"
 
 [display]
@@ -54,6 +56,34 @@ sun_direction={
 hearth={
 "type": "float",
 "value": 1.0
+}
+overcast={
+"type": "float",
+"value": 0.0
+}
+wet={
+"type": "float",
+"value": 0.0
+}
+rain={
+"type": "float",
+"value": 0.0
+}
+roofs={
+"type": "sampler2D",
+"value": "res://weather/textures/roofs.png"
+}
+glint_a={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+glint_b={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+glint_c={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
 }
 indoors={
 "type": "float",

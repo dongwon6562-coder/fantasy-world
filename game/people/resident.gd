@@ -55,6 +55,7 @@ func _ready() -> void:
 	$Talk.setup($Body, $Ui, "res://people/talk/%s/" % who, who)
 	$Errand.day = me.day
 	$Errand.home = me.home
+	$Errand.inn = me.get("inn", {})
 	$Errand.pace = me.get("speed", 1.0)
 	if me.has("night"):
 		$Errand.night = me.night
