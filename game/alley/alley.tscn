@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://people/neighbor.tscn" id="15"]
 [ext_resource type="Script" path="res://alley/bread_stand.gd" id="10"]
 [ext_resource type="Script" path="res://ui/credits.gd" id="11"]
+[ext_resource type="Script" path="res://ui/save_menu.gd" id="16"]
 [ext_resource type="Script" path="res://bakery/bakery.gd" id="12"]
 [ext_resource type="Script" path="res://alley/seat.gd" id="14"]
 
@@ -105,3 +106,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4.6)
 
 [node name="Credits" type="CanvasLayer" parent="."]
 script = ExtResource("11")
+
+[node name="SaveMenu" type="CanvasLayer" parent="."]
+script = ExtResource("16")

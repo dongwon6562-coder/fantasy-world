@@ -28,6 +28,47 @@ func setup(body: PersonBody, talk: PersonTalk) -> void:
 		var at := HOME if player != null and player.global_position.distance_to(START) < 9.0 else START
 		_body.walk.stand_at(at, 0.0)
 		_visit()
+	Memory.keep(self, "neighbor_errand")
+
+
+func remember() -> Dictionary:
+	var at: Vector3 = owner.global_position
+	return {doing = doing, x = at.x, z = at.z, yaw = _body.walk.heading(), rests = _rests, stay = _stay, going = _going, loaf = _basket.get_child_count() > 0}
+
+
+## 하던 일을 있던 자리에서 이어 간다
+func recall(kept: Dictionary) -> void:
+	var doing_then: String = kept.get("doing", "")
+	if doing_then in ["", "arrive"]:
+		return
+	_going = false
+	_body.walk.stop()
+	if doing_then == "away":
+		_body.walk.stand_at(HOME, 0.0)
+		_leave()
+		_stay = kept.get("stay", 45.0)
+		return
+	_set_present(true)
+	_body.walk.stand_at(Vector3(kept.x, _height_at(kept.z), kept.z), kept.get("yaw", 0.0))
+	if kept.get("loaf", false):
+		_fill_basket()
+	_rests = clampi(int(kept.get("rests", 0)), 0, RESTS.size())
+	if doing_then == "home":
+		_head_home()
+	elif doing_then == "rest" and _rests > 0 and not kept.get("going", true):
+		doing = "rest"
+		_stay = kept.get("stay", 0.0)
+		_look_at = RESTS[_rests - 1][1]
+	elif doing_then == "rest" or kept.get("loaf", false):
+		_rests = maxi(_rests - 1, 0) if doing_then == "rest" else 0
+		_rest()
+	else:
+		_visit()
+
+
+## 아치 너머로 내려가는 길의 높이. 정확한 높이는 발이 땅에서 다시 찾는다
+func _height_at(z: float) -> float:
+	return lerpf(0.0, -2.0, clampf((-z - 14.0) / 25.0, 0.0, 1.0))
 
 
 func _process(delta: float) -> void:
@@ -125,10 +166,14 @@ func _take_bread() -> void:
 	await get_tree().create_timer(1.0).timeout
 	get_tree().call_group("bread_stand", "take_loaf")
 	await get_tree().create_timer(1.1).timeout
+	_fill_basket()
+	await get_tree().create_timer(1.2).timeout
+
+
+func _fill_basket() -> void:
 	var loaf := Bread.new()
 	loaf.rotation = Vector3(0.2, randf() * TAU, 0.1)
 	loaf.scale = Vector3.ONE * 0.92
 	_basket.add_child(loaf)
 	for node: VisualInstance3D in loaf.find_children("*", "MeshInstance3D", true, false):
 		node.layers |= 2
-	await get_tree().create_timer(1.2).timeout

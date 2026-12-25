@@ -162,6 +162,7 @@ func _live(_delta: float, _busy: bool) -> void:
 
 
 func _say(topic: String, after := Callable()) -> void:
+	_floor = self   # 같은 순간에 다른 사람도 입을 열지 않게 바로 알린다
 	_queue.clear()
 	for i in _lines[topic].size():
 		_queue.append(["%s_%d" % [topic, i], _lines[topic][i]])

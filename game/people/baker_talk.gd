@@ -143,9 +143,10 @@ func _give_bread() -> void:
 	_breads += 1
 	await get_tree().create_timer(1.3).timeout
 	get_tree().call_group("bread_stand", "take_loaf")
-	_player.hold_bread(Bread.new(), _on_bread_eaten)
+	_player.hold_bread(Bread.new(), hear_taste)
 
 
-func _on_bread_eaten() -> void:
+## 건넨 빵을 손님이 다 먹었다
+func hear_taste() -> void:
 	if _body.looking and not _body.is_talking() and partner == null:
 		_say("taste", _offer_topics if _in_talk else Callable())

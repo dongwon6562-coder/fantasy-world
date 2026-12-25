@@ -10,7 +10,7 @@ const DOUGHS := 6
 
 var _doughs: Array[MeshInstance3D] = []
 var _loaf: Bread                 # 화덕 속의 빵
-var _placed := 0                 # 작업대에 내려놓은 빵의 수
+var _placed: Array[Bread] = []   # 작업대에 내려놓은 빵
 var _moving := false
 var _steam: CPUParticles3D
 var _told := 0
@@ -28,12 +28,42 @@ func _ready() -> void:
 	_steam = _make_steam()
 	add_child(_steam)
 	_today = Day.count
+	Memory.keep(self, "oven")
 	Day.changed.connect(_restock)
+
+
+func remember() -> Dictionary:
+	return {
+		doughs = _doughs.filter(func(dough: MeshInstance3D) -> bool: return dough.visible).size(), today = _today,
+		loaf = _loaf.remember() if _loaf else {}, placed = _placed.map(func(bread: Bread) -> Dictionary: return bread.remember()),
+	}
+
+
+func recall(kept: Dictionary) -> void:
+	_today = int(kept.get("today", 0))
+	for i in DOUGHS:
+		_doughs[i].visible = i >= DOUGHS - int(kept.get("doughs", DOUGHS))
+	for bread: Dictionary in kept.get("placed", []):
+		_place(Bread.revive(bread))
+	if kept.get("loaf", {}):
+		_loaf = Bread.revive(kept.loaf)
+		_loaf.position = BAKE_PLACE
+		_loaf.rotation = Vector3(0, 0.6, 0)
+		_told = 0 if _loaf.baked < Bread.PALE else 1 if _loaf.baked < Bread.BURNT else 2
+		add_child(_loaf)
+
+
+func _place(bread: Bread) -> void:
+	var i := _placed.size()
+	bread.position = Vector3(-3.92 + 0.17 * (i % 3), 0.983 + 0.075 * floorf(i / 3.0), -7.25 - 0.02 * (i % 2))
+	bread.rotation = Vector3(0, i * 1.7, 0)
+	_placed.append(bread)
+	add_child(bread)
 
 
 ## 날이 밝으면 작업대에 새 반죽이 놓인다. 플레이어가 보고 있을 때는 미룬다
 func _restock() -> void:
-	if _today != Day.count and _player().global_position.x > -1.9:
+	if is_inside_tree() and _today != Day.count and _player().global_position.x > -1.9:
 		_today = Day.count
 		for dough in _doughs:
 			dough.visible = true
@@ -95,10 +125,7 @@ func _use_table() -> void:
 				dough.visible = true
 				break
 	else:   # 작업대 앞쪽에 나란히 놓는다
-		held.position = Vector3(-3.92 + 0.17 * (_placed % 3), 0.983, -7.25 - 0.02 * (_placed % 2))
-		held.rotation = Vector3(0, _placed * 1.7, 0)
-		_placed += 1
-		add_child(held)
+		_place(held)
 
 
 func _oven_label() -> String:

@@ -27,6 +27,7 @@ func recall(kept: Dictionary) -> void:
 	part = clampi(int(kept.get("part", 0)), 0, PARTS.size() - 1)
 	_passed = clampf(kept.get("passed", 0.0), 0.0, PARTS[part][1])
 	count = int(kept.get("count", 0))
+	hurry = 1.0
 
 
 func _process(delta: float) -> void:

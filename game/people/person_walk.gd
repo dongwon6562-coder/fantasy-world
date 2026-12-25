@@ -75,7 +75,8 @@ func _at(bone: String) -> Vector3:
 
 ## 그 자리에 바로 세운다
 func stand_at(point: Vector3, yaw: float) -> void:
-	_root.global_position = Vector3(point.x, _ground(point), point.z)
+	_root.global_position = point   # 땅은 지금 서 있는 높이에서 찾는다
+	_root.global_position.y = _ground(point)
 	_yaw = yaw
 	_root.global_rotation = Vector3(0, yaw, 0)
 	_path.clear()
