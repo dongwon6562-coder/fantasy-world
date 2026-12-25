@@ -33,6 +33,7 @@ var _nod := 0.0
 var _breath := 0.0
 var _seated := false
 var _seat_height := SEAT_HEIGHT
+var _working := false             # 두 손으로 일하는 동안에는 둘러보지 않는다
 var _stood := Vector3.ZERO         # 앉기 전에 서 있던 자리
 var _height := EYE_HEIGHT
 var _floors := {}                 # 바닥마다의 발소리
@@ -41,6 +42,8 @@ var _fall := 0.0                  # 쓰러진 정도
 
 ## 다친 몸
 @onready var wounds: Wounds = $Wounds
+## 배고픔
+@onready var hunger: Hunger = $Hunger
 
 
 func _ready() -> void:
@@ -54,13 +57,13 @@ func _ready() -> void:
 
 func remember() -> Dictionary:
 	var at := _stood if _seated else global_position
-	var bread := held_bread()
+	var bread: Food = _hand.held()
 	return {x = at.x, y = at.y, z = at.z, yaw = _yaw, bread = bread.remember() if bread else {}}
 
 
 func recall(kept: Dictionary) -> void:
 	if kept.get("bread", {}):
-		hold_bread(Bread.revive(kept.bread), func() -> void: get_tree().call_group("baker", "hear_taste"))
+		hold_bread(Food.revive(kept.bread), func() -> void: get_tree().call_group("baker", "hear_taste"))
 	var at := Vector3(kept.get("x", 0.0), kept.get("y", 0.0), kept.get("z", 0.0))
 	if at.y < -4.0 or at.y > 4.0:   # 이상한 곳에 있었다면 처음 자리에서 시작한다
 		return
@@ -85,6 +88,8 @@ func walk_on(floor_kind: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _working:
+		return
 	if event is InputEventScreenTouch:
 		_on_touch(event)
 	elif event is InputEventScreenDrag:
@@ -148,6 +153,8 @@ func face(point: Vector3) -> void:
 ## 물리거나 부딪혀 고개가 꺾이고 몸이 밀린다
 func jolt(turn: Vector3, push: Vector3) -> void:
 	_jolt = turn
+	if held_load() != null:
+		held_load().shake(0.35)
 	velocity += Vector3(push.x, 0, push.z).normalized() * 3.2
 
 
@@ -176,6 +183,7 @@ func release(at: Vector3, look: Vector3) -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	global_position = (hit.position if hit else at) + Vector3(0, 0.05, 0)
 	velocity = Vector3.ZERO
+	_working = false
 	_seated = false
 	_fall = 0.0
 	wounds.fallen = false
@@ -195,6 +203,45 @@ func sit(at: Vector3, way: Vector3, eye_height := SEAT_HEIGHT) -> void:
 	face(_camera.global_position + way * 10.0)
 
 
+## 일하는 자리에 서서 그곳을 들여다본다. leave_work를 부를 때까지 걷거나 둘러보지 않는다
+func work_at(at: Vector3, look: Vector3, eye_height := EYE_HEIGHT, time := 0.6) -> void:
+	if not _working:
+		_stood = global_position
+	_working = true
+	_move_finger = -1
+	_look_finger = -1
+	_seated = true
+	_seat_height = eye_height
+	velocity = Vector3.ZERO
+	_set_stick(Vector2.ZERO)
+	create_tween().tween_property(self, "global_position", Vector3(at.x, global_position.y, at.z), time).set_trans(Tween.TRANS_SINE)
+	# 옮겨 갈 자리에서 본 방향으로 고개를 돌린다
+	var way := look - Vector3(at.x, global_position.y + eye_height, at.z)
+	_yaw = atan2(-way.x, -way.z)
+	_pitch = atan2(way.y, Vector2(way.x, way.z).length())
+	_follow = 4.0
+
+
+func leave_work() -> void:
+	_working = false
+	_seated = false
+	global_position = Vector3(_stood.x, global_position.y, _stood.z)
+
+
+func is_working() -> bool:
+	return _working
+
+
+## 다른 손 모형이 일하는 동안 들고 있던 것을 감춘다
+func hide_hand(on: bool) -> void:
+	_hand.tuck(on)
+
+
+## 카메라. 손으로 하는 일을 화면에 맞출 때 쓴다
+func camera() -> Camera3D:
+	return _camera
+
+
 ## 일어난다. 내려설 자리를 주면 그리로 간 다음에 걷는다
 func stand(at := Vector3.INF) -> void:
 	if at.is_finite():
@@ -211,16 +258,34 @@ func is_holding() -> bool:
 
 ## 손에 든 빵. 없으면 null
 func held_bread() -> Bread:
+	return _hand.held() as Bread
+
+
+## 손에 든 먹을 것. 없으면 null
+func held_food() -> Food:
 	return _hand.held()
 
 
-## 빵을 받아 든다. 다 먹으면 eaten을 부른다
-func hold_bread(bread: Bread, eaten := Callable()) -> void:
+## 두 손으로 나르는 짐. 없으면 null
+func held_load() -> Load:
+	return _hand.load_held()
+
+
+func carry(load_: Load) -> void:
+	_hand.carry(load_)
+
+
+func put_load_down() -> Load:
+	return _hand.put_load_down()
+
+
+## 먹을 것을 받아 든다. 다 먹으면 eaten을 부른다
+func hold_bread(bread: Food, eaten := Callable()) -> void:
 	_hand.hold(bread, eaten)
 
 
 ## 들고 있던 빵을 내려놓는다
-func release_bread() -> Bread:
+func release_bread() -> Food:
 	return _hand.release()
 
 
@@ -230,7 +295,7 @@ func _set_stick(value: Vector2) -> void:
 
 
 func _look(relative: Vector2) -> void:
-	if wounds.fallen:
+	if wounds.fallen or _working:
 		return
 	_yaw -= relative.x * LOOK_SPEED
 	_pitch = clampf(_pitch - relative.y * LOOK_SPEED, -PITCH_LIMIT, PITCH_LIMIT)
@@ -242,7 +307,9 @@ func _physics_process(delta: float) -> void:
 	var input := _stick_value + _keyboard() if not wounds.fallen else Vector2.ZERO
 	var strength := clampf(input.length(), 0.0, 1.0)
 	# 살짝 밀면 걷고, 끝까지 밀면 빠르게 걷는다
-	var speed := 0.0 if strength < 0.12 else lerpf(WALK_SPEED * 0.6, RUN_SPEED, smoothstep(0.12, 1.0, strength)) * wounds.pace()
+	var speed := 0.0 if strength < 0.12 else lerpf(WALK_SPEED * 0.6, RUN_SPEED, smoothstep(0.12, 1.0, strength)) * wounds.pace() * hunger.pace()
+	if held_load() != null:
+		speed = minf(speed, held_load().top_speed())
 	var direction := Basis(Vector3.UP, _yaw) * Vector3(input.x, 0, input.y).normalized()
 	var target := direction * speed
 	velocity.x = lerpf(velocity.x, target.x, 1.0 - exp(-ACCELERATION * delta))

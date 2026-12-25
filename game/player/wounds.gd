@@ -108,7 +108,7 @@ func _process(delta: float) -> void:
 	_pain = move_toward(_pain, 0.0, delta * 0.8)
 	var wolf: Wolf = get_tree().get_first_node_in_group("wolf")
 	if health < 1.0 and not fallen and (wolf == null or not wolf.is_hunting()):
-		heal(delta * Day.hurry / HEAL_TIME)
+		heal(delta * Day.hurry / HEAL_TIME * get_parent().hunger.mending())
 	if health > 0.97 and not _eased:
 		_eased = true
 		get_tree().call_group("notice", "tell", "이제 아프지 않다.")

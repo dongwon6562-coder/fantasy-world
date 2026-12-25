@@ -2,6 +2,8 @@ class_name Notice
 extends CanvasLayer
 ## 화면 가운데 아래에 잠깐 떴다 사라지는 혼잣말.
 
+const ABOVE_LINE := 48.0
+
 var _label: Label
 var _tween: Tween
 
@@ -19,6 +21,18 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_to_group("notice")
+
+
+## 누가 말하고 있으면 자막 위로 비킨다
+func _process(_delta: float) -> void:
+	if _label.modulate.a <= 0.0:
+		return
+	var up := 0.0
+	for person: PersonTalk in get_tree().get_nodes_in_group("talkers"):
+		if person.is_showing_line():
+			up = ABOVE_LINE
+	_label.offset_top = -86 - up
+	_label.offset_bottom = -56 - up
 
 
 func tell(text: String) -> void:

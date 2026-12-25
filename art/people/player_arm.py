@@ -1,8 +1,8 @@
-"""플레이어의 손: 손바닥을 위로 하고 빵을 받쳐 든 오른팔과 소매.
+"""플레이어의 손: 손바닥을 위로 하고 빵을 받쳐 든 오른팔과 소매(cup), 자루를 쥔 손(grip), 재료를 누르는 손(claw), 짐의 옆을 받치는 손(hold).
 
-1) python player_arm.py mesh <GNM 저장소> <arm.npz>
+1) python player_arm.py mesh <GNM 저장소> <arm.npz> [cup|grip|claw|hold]
 2) /root/bv/bin/python player_arm.py glb <arm.npz> <arm.glb>
-원점은 빵 바닥의 가운데, y가 위(손바닥이 보는 쪽), -z가 손끝 쪽.
+원점은 빵 바닥의 가운데, y가 위(손바닥이 보는 쪽), -z가 손끝 쪽. 왼손은 게임에서 좌우로 뒤집어 쓴다.
 """
 import sys
 import numpy as np
@@ -13,7 +13,13 @@ if sys.argv[1] == "mesh":
     from gnm.shape import gnm_numpy as g
     b = g.GNM.from_remote(version=g.GNMMajorVersion.V4, variant=g.GNMVariant.BODY); names = [str(n) for n in b.joint_names]
     rot = np.zeros((b.num_joints, 3), np.float32); s = np.pi / 180
-    for f, c in (("index", (10, 24, 16)), ("middle", (13, 26, 18)), ("ring", (17, 28, 20)), ("pinky", (22, 28, 20))):
+    pose = sys.argv[4] if len(sys.argv) > 4 else "cup"
+    CURL = {"hold": ((6, 16, 12), (8, 17, 13), (11, 19, 14), (15, 20, 15)), "cup": ((10, 24, 16), (13, 26, 18), (17, 28, 20), (22, 28, 20)),
+            "grip": ((52, 78, 44), (62, 84, 48), (68, 84, 50), (72, 82, 50)),
+            "claw": ((34, 52, 36), (38, 56, 38), (42, 56, 38), (46, 52, 36))}[pose]
+    THUMB = {"hold": (), "cup": (), "grip": ((30, 30, 0), (40, 0, 0), (40, 0, 0)), "claw": ((14, 0, 0), (12, 0, 0), (12, 0, 0))}[pose]
+    for j, turn in enumerate(THUMB): rot[names.index(f"right_hand_thumb_{j + 1}")] = np.array(turn) * s
+    for f, c in zip(("index", "middle", "ring", "pinky"), CURL):
         for j in range(3): rot[names.index(f"right_hand_{f}_{j + 1}")] = (0, 0, c[j] * s)
     rot[names.index("right_hand_index_1")] += np.array([0, -5, 0]) * s; rot[names.index("right_hand_pinky_1")] += np.array([0, 9, 0]) * s; rot[names.index("right_hand_ring_1")] += np.array([0, 4, 0]) * s
     idn = np.zeros(b.identity_dim, np.float32)
@@ -31,7 +37,7 @@ if sys.argv[1] == "mesh":
     palm = p[np.unique(q[keep])]; near = palm[(np.abs(palm[:, 0]) < .035) & (np.abs(palm[:, 2]) < .035)]; p[:, 1] -= near[:, 1].max() - .004
     u, inv = np.unique(q[keep], return_inverse=True)
     el, wr = [((j(n) - o) @ M) - [0, near[:, 1].max() - .004, 0] for n in ("elbow", "hand")]
-    np.savez(sys.argv[3], v=p[u], f=inv.reshape(-1, 4), uv=(uv[keep] - .5) * 2, elbow=el, wrist=wr); print("verts", len(u), "elbow", el, "wrist", wr, "det", np.linalg.det(M))
+    np.savez(sys.argv[3], pose=pose, v=p[u], f=inv.reshape(-1, 4), uv=(uv[keep] - .5) * 2, elbow=el, wrist=wr); print("verts", len(u), "elbow", el, "wrist", wr, "det", np.linalg.det(M))
 else:
     import bpy
     from mathutils import Vector
@@ -39,10 +45,10 @@ else:
     d = np.load(sys.argv[2]); v, f, uv, el, wr = d["v"], d["f"], d["uv"], d["elbow"], d["wrist"]; ax = norm(el - wr); rng = np.random.default_rng(4)
     t = BVHTree.FromPolygons([Vector(a) for a in v], [tuple(map(int, a)) for a in f]); L = np.linalg.norm(el - wr)
     X = norm(np.cross(ax, [0, 1, 0])); Y = np.cross(ax, X); k = 72; a = np.linspace(0, 2 * np.pi, k, endpoint=False); D = np.outer(np.cos(a), X) + np.outer(np.sin(a), Y)
-    st = np.linspace(.30, 1.02, 54); rad = np.array([[(lambda h: .16 - h[3] if h[0] is not None else .04)(t.ray_cast(Vector(wr + ax * L * min(s, .90) + x * .16), Vector(-x), .16)) for x in D] for s in st])
+    st = np.linspace(.30, 1.02, 54) if str(d["pose"]) == "cup" else np.linspace(.30, 1.75, 84); rad = np.array([[(lambda h: .16 - h[3] if h[0] is not None else .04)(t.ray_cast(Vector(wr + ax * L * min(s, .90) + x * .16), Vector(-x), .16)) for x in D] for s in st])
     for _ in range(8): rad = (np.roll(rad, 1, 1) + np.roll(rad, -1, 1) + 2 * rad) / 4
     F = sum(rng.uniform(.4, 1) * np.sin(st[:, None] * w + a[None] * m + rng.uniform(0, 6)) for w, m in ((38, 1), (55, 2), (71, 1), (29, 3))) / 3     # 팔을 따라 접힌 주름
-    out = rad + .009 + .012 * np.linspace(0, 1, len(st))[:, None] + .0045 * np.sign(F) * np.abs(F) ** .7
+    out = rad + .009 + .012 * np.clip((st - .30) / .72, 0, 1)[:, None] + .0045 * np.sign(F) * np.abs(F) ** .7
     prof = [(st[0] + .012, rad[0] + .003), (st[0], rad[0] + .006), (st[0] - .004, rad[0] + .0085)]                     # 말려 들어간 끝단
     R = np.concatenate([np.stack([p[1] for p in prof]), out]); S = np.r_[[p[0] for p in prof], st]
     sv = (wr + ax * (S[:, None, None] * L) + D[None] * R[..., None]).reshape(-1, 3); m = len(S); sf = np.array([[i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j] for i in range(m - 1) for j in range(k)])
@@ -72,6 +78,6 @@ else:
         for j in range(4): np.add.at(n, q[:, j], z)
         n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
         me = bpy.data.meshes.new(name); me.from_pydata(np.stack([p[:, 0], -p[:, 2], p[:, 1]], -1).tolist(), [], q.tolist()); me.polygons.foreach_set("use_smooth", [True] * len(q)); me.uv_layers.new(name="uv").data.foreach_set("uv", np.ascontiguousarray(u).ravel())
-        ca = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT"); o = ao(p, n, name == "skin_arms"); ca.data.foreach_set("color", np.c_[o, 0 * o, 0 * o, np.ones(len(p))].astype(np.float32).ravel()); me.materials.append(bpy.data.materials.new(name.split("__")[0]))
+        ca = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT"); o = ao(p, n, name == "skin_arms" and str(d["pose"]) == "cup"); ca.data.foreach_set("color", np.c_[o, 0 * o, 0 * o, np.ones(len(p))].astype(np.float32).ravel()); me.materials.append(bpy.data.materials.new(name.split("__")[0]))
         bpy.context.scene.collection.objects.link(bpy.data.objects.new(name, me)); print(name, len(p), "ao", o.mean())
     bpy.ops.export_scene.gltf(filepath=sys.argv[3], export_format="GLB", export_yup=True, export_tangents=False, export_vertex_color="ACTIVE", export_all_vertex_colors=True, export_animations=False)

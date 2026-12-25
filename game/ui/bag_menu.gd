@@ -1,0 +1,96 @@
+extends CanvasLayer
+## 가방: 가진 돈, 배고픈 정도, 재료. 사과는 바로 꺼내 먹을 수 있다.
+
+var _open: Button
+var _panel: PanelContainer
+var _rows: VBoxContainer
+var _player: Node3D
+var _wait := 0.0
+
+
+func _ready() -> void:
+	layer = 9
+	_open = UiStyle.button("가방")
+	_open.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_open.offset_left = -UiStyle.MARGIN - 190
+	_open.offset_right = -UiStyle.MARGIN - 122
+	_open.offset_top = 14
+	_open.offset_bottom = 48
+	_open.modulate.a = 0.55
+	_open.pressed.connect(_toggle)
+	add_child(_open)
+	_panel = PanelContainer.new()
+	var box := UiStyle.panel(0.86)
+	box.content_margin_top = 10
+	box.content_margin_bottom = 12
+	_panel.add_theme_stylebox_override("panel", box)
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_panel.offset_right = -UiStyle.MARGIN
+	_panel.offset_left = -UiStyle.MARGIN - 236
+	_panel.offset_top = 56
+	_panel.visible = false
+	add_child(_panel)
+	_rows = VBoxContainer.new()
+	_rows.add_theme_constant_override("separation", 5)
+	_panel.add_child(_rows)
+	Bag.changed.connect(_refresh)
+
+
+func _toggle() -> void:
+	_panel.visible = not _panel.visible
+	_open.modulate.a = 1.0 if _panel.visible else 0.55
+	_refresh()
+
+
+func _process(delta: float) -> void:
+	if _player == null:
+		_player = get_tree().get_first_node_in_group("player")
+		return
+	var working: bool = _player.is_working()      # 일하는 동안에는 화면을 비워 준다
+	_open.visible = not working
+	if working and _panel.visible:
+		_toggle()
+	_wait -= delta
+	if _panel.visible and _wait <= 0.0:
+		_refresh()
+
+
+func _refresh() -> void:
+	if not _panel.visible or _player == null:
+		return
+	_wait = 1.0
+	for row in _rows.get_children():
+		_rows.remove_child(row)
+		row.queue_free()
+	_line("동전 %s 닢" % Purse.words(Purse.coins) if Purse.coins > 0 else "동전이 없다", UiStyle.GOLD)
+	_line(_player.hunger.words(), UiStyle.INK)
+	if Bag.is_empty():
+		_line("재료가 없다", Color(UiStyle.INK, 0.65))
+	else:
+		var words := []
+		for item: String in Bag.ITEMS:
+			if Bag.count(item) > 0:
+				words.append("%s %d" % [Bag.name_of(item), Bag.count(item)])
+		_line(", ".join(words), UiStyle.INK)
+	if Bag.count("apple") > 0 and not _player.is_holding():
+		var eat := UiStyle.button("사과 꺼내 먹기")
+		eat.custom_minimum_size.y = 42
+		eat.pressed.connect(_take_apple)
+		_rows.add_child(eat)
+	_panel.reset_size()
+
+
+func _line(text: String, color: Color) -> void:
+	var line := UiStyle.label(UiStyle.REGULAR, 16, color)
+	line.text = text
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.custom_minimum_size.x = 204
+	_rows.add_child(line)
+
+
+func _take_apple() -> void:
+	if _player.is_holding() or not Bag.take("apple"):
+		return
+	_toggle()
+	_player.hold_bread(Apple.new())

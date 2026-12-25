@@ -19,6 +19,12 @@ func recall(kept: Dictionary) -> void:
 	_thanked = int(kept.get("thanked", -1))
 
 
+## 물건을 건네며 고개를 끄덕인다
+func nod_at_sale() -> void:
+	if not _body.is_talking():
+		_body.gesture("nod")
+
+
 func _greeting() -> String:
 	return "late" if Day.is_late() else "morning" if _is_first_morning() else "again"
 

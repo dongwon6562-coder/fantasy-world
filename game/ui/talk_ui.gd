@@ -19,7 +19,12 @@ func _ready() -> void:
 	_build_choices()
 
 
+## 자막이 떠 있는가
+var speaking := false
+
+
 func show_line(who: String, text: String) -> void:
+	speaking = true
 	_name.text = who
 	_text.text = text
 	_fade(_line, true)
@@ -30,6 +35,7 @@ func show_line(who: String, text: String) -> void:
 
 
 func hide_line() -> void:
+	speaking = false
 	_fade(_line, false)
 
 

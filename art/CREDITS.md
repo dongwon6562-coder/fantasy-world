@@ -16,6 +16,7 @@
   food_apple_01, yellow_onion
 - 여관: 재질 rough_linen, fabric_pattern_05, dirty_carpet, 소품 WoodenTable_01, wooden_stool_02, treasure_chest,
   painted_wooden_nightstand, spinning_wheel_01, gallinera_chair, wooden_bucket_02
+- 부엌과 시장: food_ginger_01(쓴 뿌리), 위의 food_apple_01, yellow_onion, wicker_basket_01, wooden_crate_01, wooden_bucket_01, wooden_bowl_02, wooden_spoon, wooden_cutting_board
 - 하늘: kloofendal_48d_partly_cloudy_puresky (낮, 해를 지우고 보정함), kloppenheim_06_puresky (노을 색으로 보정함), qwantani_night_puresky (별과 은하수를 밤 색으로 보정함)
 
 에셋 주소는 `https://polyhaven.com/a/<이름>`이다.
@@ -35,6 +36,7 @@
 - 문 여는 소리: 100 CC0 SFX #2(https://opengameart.org/content/100-cc0-sfx-2)의 빗장 소리와
   100 CC0 metal and wood SFX(https://opengameart.org/content/100-cc0-metal-and-wood-sfx)의 삐걱이는 소리를 합침
 - 마루 발소리: 100 CC0 SFX #2
+- 도마에 써는 소리, 짐 내려놓는 소리, 걸대가 삐걱이는 소리: 100 CC0 metal and wood SFX
 - 늑대의 으르렁거림과 비명: Dog sounds, https://opengameart.org/content/dog-sounds (낮고 느리게 고침)
 
 ## National Park Service (퍼블릭 도메인)
@@ -65,6 +67,8 @@
 빵집 안의 방, 화덕, 가구, 밀가루 자루, 길쭉한 빵, 불꽃은 `art/bakery`의 스크립트와 `game/bakery`에서 만들었다.
 
 여관의 건물, 방, 벽난로, 계단, 침대와 이불은 `art/alley/inn.py`, `art/inn`의 스크립트와 `game/inn`에서 만들었다.
+
+솥, 걸대, 칼, 당근, 순무, 향초, 재료의 속살 그림, 물과 국물 소리, 그릇 부딪는 소리는 `art/kitchen`의 스크립트로 만들었다.
 
 빛 마법의 소리는 `art/people/spell_sound.py`로 만들었다.
 

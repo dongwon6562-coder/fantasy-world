@@ -35,6 +35,11 @@ const SURFACES := {
 	"wicker_basket_01": [ALLEY + "wicker_basket_01", {tint = Color(1.7, 1.6, 1.4)}],
 }
 
+const GLOW := Vector3(-4.9, 0.6, -6.85)           ## 플레이어의 손에 닿는 벽난로 빛
+const GLOW_COOKING := Vector3(-5.36, 0.62, -6.85) ## 솥을 꺼내 놓았을 때는 불 쪽으로 물린다
+
+var kitchen := Kitchen.new()
+
 var _materials := {}
 var _parts := {}                 # 묶음 이름: 그 안의 모형들
 var _where := "street"
@@ -71,7 +76,8 @@ func _ready() -> void:
 	_add_collision()
 	add_child(_fire)
 	add_child(Room.new())
-	_glow.position = Vector3(-4.9, 0.6, -6.85)    # 플레이어의 손에 닿는 벽난로 빛
+	add_child(kitchen)
+	_glow.position = GLOW
 	_glow.light_color = Color(1.0, 0.45, 0.16)
 	_glow.omni_range = 5.5
 	_glow.omni_attenuation = 1.2
@@ -110,6 +116,8 @@ func _process(delta: float) -> void:
 	_time += delta
 	var flicker := 1.0 + _noise.get_noise_1d(_time * 7.0) * 0.22 + _noise.get_noise_1d(_time * 1.3 + 90.0) * 0.18
 	RenderingServer.global_shader_parameter_set("hearth", flicker)
+	var cooking := kitchen.is_busy()
+	_glow.position = _glow.position.move_toward(GLOW_COOKING if cooking else GLOW, delta * 0.8)
 	_glow.light_energy = 2.2 * flicker
 
 
@@ -132,6 +140,7 @@ func _refresh() -> void:
 		for node: Node3D in _parts[name]:
 			node.visible = on
 	_fire.show_parts(hall, mine)
+	kitchen.visible = hall
 	_glow.visible = _where in ["hall", "loft"]
 	for node in _shut:
 		node.visible = not mine
