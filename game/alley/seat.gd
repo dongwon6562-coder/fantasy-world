@@ -12,7 +12,7 @@ var _seen := 0
 
 func _ready() -> void:
 	add_to_group("seat")
-	var spot := Spot.new(Vector3(0, 0.45, 0), 1.9, func() -> String: return "일어나기" if _sitting else "앉아서 쉬기")
+	var spot := Spot.new(Vector3(0, 0.45, 0), 1.9, func() -> String: return "일어나기" if _sitting else "앉아서 쉬기" if get_tree().get_first_node_in_group("player").held_load() == null else "")
 	spot.used.connect(_toggle)
 	spot.always = func() -> bool: return _sitting
 	add_child(spot)

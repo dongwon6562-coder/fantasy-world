@@ -34,7 +34,7 @@
 
 - `bread.py` 빵 껍질과 속살 그림, 베어 문 모형, 술통에 덮는 천
 - `coins.py` 동전 소리(`game/system/coins.ogg`)
-- `player_arm.py` 빵을 받쳐 든 오른손과 소매(`mesh`로 모양을 뽑고 `glb`로 내보낸다)
+- `player_arm.py` 플레이어의 손과 소매. 빵을 받쳐 든 `cup`(`arm.glb`), 자루를 쥔 `grip`, 재료를 누르는 `claw`, 짐을 든 `hold`(`arm_<자세>.glb`) (`mesh`로 모양을 뽑고 `glb`로 내보낸다)
 
 게임 쪽:
 

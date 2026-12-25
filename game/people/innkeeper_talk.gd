@@ -15,6 +15,7 @@ const MOODS := {
 	"wolf_won_0": ["offer", 1.0], "wolf_unasked_0": ["offer", 0.6], "wolf_again_0": ["offer", 0.7], "wolf_left_0": ["explain", -0.1],
 	"due_0": ["explain", 0.0], "paid_0": ["nod", 0.8], "credit_0": ["explain", -0.2], "locked_0": ["explain", -0.4], "unlocked_0": ["nod", 0.4],
 	"work_0": ["point", 0.3], "work_wait_0": ["explain", 0.0], "work_done_0": ["nod", 0.8], "work_bitten_0": ["laugh", 0.6], "work_burnt_0": ["explain", -0.3], "work_enough_0": ["nod", 0.1],
+	"hearth_0": ["point", 0.1], "taste_good_0": ["nod", 0.9], "taste_plain_0": ["nod", 0.2], "taste_bad_0": ["explain", -0.4], "load_good_0": ["nod", 0.7], "load_bad_0": ["explain", -0.1],
 	"shelter_0": ["point", -0.3], "fire_0": ["startle", 0.0], "fire_close_0": ["startle", -0.4], "hurt_0": ["point", -0.3],
 }
 
@@ -54,6 +55,12 @@ func count_night() -> void:
 ## 빵집에 심부름을 보내고 기다리는 중인가
 func is_waiting_for_bread() -> bool:
 	return _errand == "out"
+
+
+## 플레이어가 화덕 앞에 섰다. 처음 한 번은 한마디 한다
+func see_cooking() -> void:
+	if not _told.has("hearth") and remark_on("hearth"):
+		_told["hearth"] = true
 
 
 func _lock() -> void:
@@ -136,6 +143,8 @@ func _payment() -> Array:
 
 func _topics() -> Array:
 	var options := []
+	if _player.held_food() is Soup:
+		options.append(["taste", "수프 한 입 드셔 보실래요?"])
 	if _errand == "out":
 		options.append(["bring", "빵 받아 왔어요."] if _has_bread() else ["work_wait", "무슨 심부름이었죠?"])
 	if owed > 0 and Purse.has(NIGHT):
@@ -194,8 +203,23 @@ func _answer(topic: String) -> void:
 				_say("work", _offer_topics)
 		"bring":
 			_take_bread()
+		"taste":
+			_taste_soup()
 		_:
 			super(topic)
+
+
+## 한 모금 맛보고 솔직하게 말한다
+func _taste_soup() -> void:
+	var soup := _player.held_food() as Soup
+	if soup == null:
+		_offer_topics()
+		return
+	var good: float = soup.dish.good
+	soup.eaten += 1
+	if soup.eaten >= soup.bites():
+		_player.release_bread().queue_free()
+	_say("taste_good" if good >= Recipe.TASTY else "taste_plain" if good > 0.32 else "taste_bad", _offer_topics)
 
 
 func _ask_quest() -> void:

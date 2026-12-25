@@ -74,5 +74,37 @@
 	"chat_root_0": {
 		"shape": "aaaaaaeeeiiiiiiiiiiiiiieeeeeeaaaaiiieeeeeeiiiiiieeeeeooooooooo",
 		"open": "02899509868751205879632056996513479398227896375751046432110000"
+	},
+	"job_water_0": {
+		"shape": "iiiiiaaaaaaoooaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooaaaaeeeoooooooooiiiiiiieeeoooooooooooooooooooooeeeeoooooooeeeeeeeeeeeeeeaaaaaaaaaaoooeeeeeooooooooooo",
+		"open": "02366611399999930000000000000122497941017531100000000000002588890941289888750698312677776332246433221110000000000000499939985533846930369510146222531078433322443221110000"
+	},
+	"job_water_1": {
+		"shape": "oooooeeeeeaaaaoooaaaaiiiiiiiiiiaaaooooooooooooooeeeeeeeeeeeeeiiiioooooooooo",
+		"open": "068670964167742249939943567610277604211235739810897510329044388777642110000"
+	},
+	"job_crate_0": {
+		"shape": "iiiiieeeeiiiieeeeeeeeooooooooooooooooeeeeeeeaaaaeeeeiiiiiiiiiiiiiiaaaaaaaaaaooooaaaaeeeeeeeeeeeeeeeeeiiiiaaaaaaaaaaeeeeeeeeeeiiiieeeeeeooooaaaaiiiiiiiiiiiiiiiiiiiiiaaaaaaeeeeaaaaaaaaaaooooeeeeeoooooooooo",
+		"open": "03979976056520977898543211000000002278761126999998269433336510329898122336787479997542110000000000003782794330584103440610299779961158653220665432211100000000000090866412363997883357215972332245432110000"
+	},
+	"job_crate_1": {
+		"shape": "iiiiiiiiiiiieeeeeeeeeeeeeooooooooooooooooooeeeeoooiiiieeeeeeeiiieeeeiiiioooooooaaaaoooeeeeooooooooo",
+		"open": "149759767777086217886389864311000000000001299394327499528841198576433346650998666444378986642211100"
+	},
+	"job_apples_0": {
+		"shape": "eeeeeaaaaaaaoooooeeeeiiiiaaaaaaaaaaeeeeeeeeeeeaaaoooooaaaaooooooiiiiaaaiiiieeeoooooaaaaaaaaaaaaaaaaaaiiiaaaaaaeeeaaaaaaaaaaaaaaooooeeeeoooooooooo",
+		"open": "0289995799998624609856613358101407557800004775423223790099811378337667378643222266503321110000000002996041138869855532015711099623422354322111000"
+	},
+	"job_apples_1": {
+		"shape": "oooooeeeeeeeoooooooooeeeeooooooooeeeeeeeeeeeeeeeeeeeeeoooeeeeeeeeeeeeeeeeeeeeeeeeeeoooooooaaaaiiiiaaaaiiiiiiioooooooaaaaaaaaeeeeooooooiiiieeeeeoooooooooo",
+		"open": "058860998554321000159837995299339873112367798116968742554332211100000000000001358577510225865663986216811079725411269513496697638310165422226765421110000"
+	},
+	"job_wait_0": {
+		"shape": "aaaaaiiiiiiieeeeaaaaaaaaaooooooooooooooooooiiiaaaaaaaoooeeeeeeeeeeeeeeeiiiaaaaeeeooooooooooooooooooooooiiieeeeeeeeeaaaaaaaaaeeeooooooooo",
+		"open": "0497374100269966997786102488420000000000001996056969776600000000329705596999732564221100000000000167798769984421329968998611387543210000"
+	},
+	"job_enough_0": {
+		"shape": "oooooiiiiiiiiiiiiiiieeeeeeeeeeeeeeoooeeeeeeeeeeeeeeeeeeeoooooooeeeiiiiiiiiiiiiiiaaaaeeeeeoooooooooooooooooooeeeeiiiiiioooooooooooooooooiiiiieeeeeooooooooo",
+		"open": "0489899723408889765552499770003329986533211000000000000204101678864683138511496789732226543211100000000000034899887311399712189998233345621267237753100000"
 	}
 }

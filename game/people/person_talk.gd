@@ -85,6 +85,25 @@ func is_busy() -> bool:
 	return _in_talk or not _queue.is_empty() or (_body.is_talking() and partner == null and not _shouting)
 
 
+## 플레이어가 고를 말이 화면에 떠 있는가
+func is_choosing() -> bool:
+	return _in_talk
+
+
+func is_showing_line() -> bool:
+	return _ui.speaking
+
+
+## 곁에 있고 한가하면 한마디 한다
+func remark_on(topic: String) -> bool:
+	if is_busy() or partner != null or not _is_floor_free() or not _is_together() or _distance > HEAR_DISTANCE or harm.is_out() or _is_fleeing():
+		return false
+	_greeted = true
+	_met = true
+	_say(topic)
+	return true
+
+
 func is_inside() -> bool:
 	return Place.is_indoors(owner.global_position)
 

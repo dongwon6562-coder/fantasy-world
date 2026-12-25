@@ -16,6 +16,7 @@ Quality="*res://system/quality.gd"
 Day="*res://system/day.gd"
 Village="*res://people/village.gd"
 Purse="*res://system/purse.gd"
+Bag="*res://system/bag.gd"
 FpsOverlay="*res://debug/fps_overlay.gd"
 
 [display]

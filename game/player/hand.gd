@@ -1,5 +1,5 @@
 extends Node3D
-## 플레이어의 오른손. 받은 빵을 들고 있다가 한 입씩 먹는다. 카메라에 붙어 있다.
+## 플레이어의 오른손. 먹을 것을 들고 있다가 한 입씩 먹고, 두 손으로 짐을 나른다. 카메라에 붙어 있다.
 
 const HELD := Vector3(0.135, -0.165, -0.44)     ## 들고 있을 때 빵 바닥의 자리
 const MOUTH := Vector3(0.035, -0.135, -0.235)  ## 베어 물 때의 자리
@@ -7,7 +7,8 @@ const AWAY := Vector3(0.26, -0.62, -0.30)      ## 화면 밖
 const HELD_TURN := Vector3(24, 20, 4)
 const MOUTH_TURN := Vector3(34, 6, -2)
 
-var _bread: Bread
+var _bread: Food
+var _load: Load                  # 나르는 짐
 var _eaten_call := Callable()
 var _button: Button
 var _time := 0.0
@@ -42,16 +43,41 @@ func make_room(choosing: bool) -> void:
 		_button.offset_right -= 230
 
 
+## 두 손으로 일하는 동안 들고 있던 것을 감춘다
+func tuck(on: bool) -> void:
+	visible = not on and _bread != null
+	_button.visible = visible and _bread.is_food() or _load != null and not on
+
+
 func is_holding() -> bool:
-	return _bread != null
+	return _bread != null or _load != null
 
 
-func held() -> Bread:
+func held() -> Food:
 	return _bread
 
 
-func hold(bread: Bread, on_eaten: Callable) -> void:
+func load_held() -> Load:
+	return _load
+
+
+## 짐을 두 손으로 든다. 짐의 손과 흔들림은 Load가 맡는다
+func carry(load_: Load) -> void:
+	_load = load_
+	_button.text = "내려놓기"
+	_button.visible = true
+
+
+func put_load_down() -> Load:
+	var was := _load
+	_load = null
+	_button.visible = false
+	return was
+
+
+func hold(bread: Food, on_eaten: Callable) -> void:
 	_eaten_call = on_eaten
+	_button.text = bread.verb()
 	_bread = bread
 	_bread.transform = Transform3D.IDENTITY
 	add_child(_bread)
@@ -61,11 +87,11 @@ func hold(bread: Bread, on_eaten: Callable) -> void:
 	_turn = HELD_TURN
 	await _move(HELD, HELD_TURN, 0.8)
 	_busy = false
-	_button.visible = _bread != null and _bread.is_food()
+	_button.visible = visible and _bread != null and _bread.is_food()
 
 
 ## 들고 있던 것을 내어 준다. 손은 화면 밖으로 내려간다
-func release() -> Bread:
+func release() -> Food:
 	var bread := _bread
 	_bread = null
 	remove_child(bread)
@@ -99,23 +125,32 @@ func _process(delta: float) -> void:
 
 
 func _eat() -> void:
+	if _load != null:
+		get_tree().call_group("porter", "put_down")
+		return
 	if _busy or _bread == null:
 		return
 	_busy = true
 	_button.visible = false
 	await _move(MOUTH, MOUTH_TURN, 0.42)
-	_play("bite")
+	_play(_bread.sounds()[0])
 	if _bread.eaten == 0 and _bread.taste():
 		get_tree().call_group("notice", "tell", _bread.taste())
 	_bread.eaten += 1
-	get_tree().get_first_node_in_group("player").wounds.heal(Wounds.MEAL)
-	_crumbs()
+	var player := get_tree().get_first_node_in_group("player")
+	player.wounds.heal(_bread.healing())
+	player.hunger.eat(_bread.filling())
+	if _bread.has_crumbs():
+		_crumbs()
+	var swallow: String = _bread.sounds()[1]
 	await get_tree().create_timer(0.12).timeout
-	if _bread.eaten >= Bread.BITES:
+	if _bread.eaten >= _bread.bites():
+		_bread.leave_in(player)
 		_bread.queue_free()
 		_bread = null
 	await _move(AWAY if _bread == null else HELD, HELD_TURN, 0.6)
-	_play("chew")
+	if swallow:
+		_play(swallow)
 	if _bread == null:
 		visible = false
 		_busy = false
@@ -134,9 +169,9 @@ func _move(place: Vector3, turn: Vector3, time: float) -> void:
 	await tween.finished
 
 
-func _play(kind: String) -> void:
+func _play(sound: String) -> void:
 	var player := AudioStreamPlayer.new()
-	player.stream = load("res://player/%s.ogg" % kind)
+	player.stream = load(sound)
 	player.pitch_scale = randf_range(0.94, 1.06)
 	player.finished.connect(player.queue_free)
 	add_child(player)

@@ -37,7 +37,7 @@ func _ready() -> void:
 
 
 func _label() -> String:
-	if _asleep:
+	if _asleep or get_tree().get_first_node_in_group("player").held_load() != null:
 		return ""
 	return "일어나기" if _lying else "침대에서 자기"
 
@@ -71,6 +71,7 @@ func _sleep() -> void:
 	get_tree().call_group("errands", "start_day")
 	get_tree().call_group("innkeeper", "count_night")
 	player.wounds.heal(1.0)
+	player.hunger.sleep()
 	player.face(to_global(WINDOW))
 	_words.text = "눈을 감자 금세 아침이 되었다."
 	var show_words := create_tween()

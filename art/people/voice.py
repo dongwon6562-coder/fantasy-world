@@ -40,8 +40,8 @@ for name, texts in json.load(open(LINES, encoding="utf-8")).items():
         w, _ = tts.synthesize(text, style, total_steps=20, speed=SPEED / PITCH, lang="ko"); w = np.squeeze(w)
         if PITCH != 1: w = np.interp(np.arange(0, len(w) - 1, PITCH), np.arange(len(w)), w)
         on = np.where(np.abs(w) > .012)[0]; w = w[max(on[0] - rate // 25, 0):on[-1] + rate // 6]; w = w / np.abs(w).max() * .82
-        key = f"{name}_{i}"; sf.write(f"/tmp/{key}.wav", w, rate)
+        key = f"{name}_{i}"; sf.write(f"/tmp/{os.getpid()}_{key}.wav", w, rate)
         # 골목에서 들리는 작은 울림을 얹는다
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"/tmp/{key}.wav", "-af", "highpass=f=70,aecho=0.9:0.5:23|41|67:0.10|0.07|0.05,equalizer=f=220:t=q:w=1:g=1.5", "-c:a", "libvorbis", "-q:a", "5", f"{OUT}/{key}.ogg"], check=True)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"/tmp/{os.getpid()}_{key}.wav", "-af", "highpass=f=70,aecho=0.9:0.5:23|41|67:0.10|0.07|0.05,equalizer=f=220:t=q:w=1:g=1.5", "-c:a", "libvorbis", "-q:a", "5", f"{OUT}/{key}.ogg"], check=True)
         shape, amount = mouth(text, w); track[key] = {"shape": shape, "open": amount}; print(key, round(len(w) / rate, 2), "s")
 json.dump(track, open(MOUTHS, "w"), indent="\t")

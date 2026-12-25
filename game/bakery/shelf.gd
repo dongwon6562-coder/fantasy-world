@@ -46,6 +46,8 @@ func _player() -> Node3D:
 
 func _label() -> String:
 	var held: Bread = _player().held_bread()
+	if held == null and _player().is_holding():
+		return ""
 	if held == null:
 		return "빵 슬쩍하기" if _loaves.any(func(loaf: MeshInstance3D) -> bool: return loaf.visible) else ""
 	return "제자리에 돌려놓기" if held.origin == "stolen" and held.eaten == 0 else ""

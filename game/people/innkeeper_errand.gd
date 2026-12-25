@@ -57,7 +57,7 @@ func _next() -> void:
 			if get_tree().get_first_node_in_group("wolf").is_here():   # 늑대가 문밖에 있으면 자리를 지킨다
 				_stay = 5.0
 				return
-			if randf() < 0.5:
+			if randf() < 0.5 or get_tree().get_first_node_in_group("player").is_working():
 				doing = "table"
 				_walk(WAY_OUT + ([Vector3(-1.7, 0, -3.0), TABLE] as Array[Vector3]), TABLE_LOOK)
 			else:

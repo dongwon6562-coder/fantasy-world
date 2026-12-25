@@ -1,5 +1,5 @@
 class_name Bread
-extends Node3D
+extends Food
 ## 둥근 빵. 베어 문 만큼 모형이 바뀐다.
 
 const BITES := 3   ## 세 번 베어 물면 다 먹는다
@@ -7,13 +7,6 @@ const PALE := 0.72         ## 이보다 덜 구우면 속이 덜 익었다
 const BURNT := 1.40        ## 이보다 더 구우면 탔다
 
 static var _materials := {}
-
-var eaten := 0:
-	set(value):
-		eaten = value
-		for i in BITES:
-			var node: Node3D = _model.find_child("loaf_%d" % i, true, false)
-			node.visible = i == value
 
 ## 구운 정도. 0은 반죽, 1은 노릇하게 구운 빵, 2는 숯
 var baked := 1.0:
@@ -23,8 +16,7 @@ var baked := 1.0:
 			node.set_instance_shader_parameter("baked", value)
 		_model.scale = Vector3(1.0, lerpf(0.74, 1.0, smoothstep(0.05, 0.6, value)), 1.0)
 
-var origin := "gift"       ## 어디서 났는가: gift 받은 빵, stolen 훔친 빵, baked 직접 구운 빵, dough 아직 굽지 않은 반죽
-
+## origin은 gift 받은 빵, stolen 훔친 빵, baked 직접 구운 빵, dough 아직 굽지 않은 반죽
 var _model: Node3D = preload("res://people/models/bread.glb").instantiate()
 
 
@@ -37,8 +29,22 @@ func _init() -> void:
 	eaten = 0
 
 
+func _show_eaten() -> void:
+	for i in BITES:
+		var node: Node3D = _model.find_child("loaf_%d" % i, true, false)
+		node.visible = i == eaten
+
+
+func bites() -> int:
+	return BITES
+
+
+func filling() -> float:
+	return 0.05 if baked > BURNT else 0.09 if baked < PALE else 0.14
+
+
 func remember() -> Dictionary:
-	return {eaten = eaten, baked = baked, origin = origin}
+	return {kind = "bread", eaten = eaten, baked = baked, origin = origin}
 
 
 ## 기억해 둔 빵을 되살린다
