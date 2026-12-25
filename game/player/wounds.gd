@@ -70,7 +70,7 @@ func limp() -> float:
 	return 1.0 - smoothstep(0.25, 0.85, health)
 
 
-func hurt(amount: float, from: Vector3) -> void:
+func hurt(amount: float, from: Vector3, by := "wolf") -> void:
 	if fallen:
 		return
 	var first := health > 0.95
@@ -83,8 +83,16 @@ func hurt(amount: float, from: Vector3) -> void:
 	player.jolt(Vector3(0.16, 0.10 * _side, 0.14 * signf(_side + 0.001)), player.global_position - from)
 	Input.vibrate_handheld(180)
 	_say("gasp")
-	if health <= 0.0:
+	if health <= 0.0 and by == "guard":   # 경비병은 죽이지 않고 가둔다
+		fallen = true
+		health = 0.3
+		_say("collapse")
+		get_parent().fall()
+		Village.lock_up()
+	elif health <= 0.0:
 		_collapse()
+	elif by == "guard":
+		get_tree().call_group("notice", "tell", "경비병에게 맞았다. 버티면 더 맞는다.")
 	elif first:
 		get_tree().call_group("notice", "tell", "물렸다. 팔이 뜨겁다.")
 	elif health < FAINT:

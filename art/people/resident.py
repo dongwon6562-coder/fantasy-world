@@ -55,7 +55,7 @@ def make(name, steps):
     def cloth():
         if "cloth" in steps:
             for f in os.listdir(box):
-                if f.startswith(("part_cloth", "part_leather")):
+                if f.startswith(("part_cloth", "part_leather", "part_steel")):
                     os.remove(f"{box}/{f}")
             for part in me["wear"]:       # 겉옷은 속옷 위에 입히므로 차례로
                 run([BPY, f"{HERE}/clothes.py", box, "smile", part], log(part), **me["settings"])

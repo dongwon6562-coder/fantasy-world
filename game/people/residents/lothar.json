@@ -1,0 +1,187 @@
+{
+	"title": "경비병 로타르",
+	"make": {
+		"sex": "man",
+		"stand": "man",
+		"face": {
+			"6": 0.6,
+			"14": 0.46
+		},
+		"body": [0.9, -1.3, 0.9],
+		"seed": 77,
+		"smile": 0.45,
+		"lids": 0.18,
+		"skin": {
+			"kind": "man_middle",
+			"red": 0.95,
+			"tone": [0.84, 0.76, 0.7]
+		},
+		"hair": {
+			"head": "capped",
+			"beard": "whiskers",
+			"grey": 0.35
+		},
+		"wear": ["trousers", "shirt", "cuirass", "mail", "shoes", "helm"],
+		"leave_out": [],
+		"settings": {
+			"NECK": ".066"
+		},
+		"eye": "brown",
+		"voice": {
+			"name": "M4",
+			"pitch": 0.97,
+			"speed": 1.02
+		}
+	},
+	"hair": [
+		[0.14, 0.095, 0.065],
+		[0.30, 0.215, 0.145],
+		[0.46, 0.42, 0.37]
+	],
+	"clothes": {
+		"cloth__shirt": [
+			"wool",
+			{
+				"tint": [0.095, 0.032, 0.026],
+				"stain": [0.08, 0.065, 0.05],
+				"stain_amount": 0.5,
+				"sheen": 0.4,
+				"tiling": 20.0
+			}
+		],
+		"cloth__trousers": [
+			"wool",
+			{
+				"tint": [0.06, 0.055, 0.05],
+				"stain": [0.08, 0.065, 0.05],
+				"stain_amount": 0.5,
+				"sheen": 0.4
+			}
+		],
+		"leather__shoes": [
+			"leather",
+			{
+				"tint": [0.052, 0.034, 0.024],
+				"stain": [0.13, 0.10, 0.075],
+				"stain_amount": 0.45,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		],
+		"leather__belt": [
+			"leather",
+			{
+				"tint": [0.1, 0.052, 0.028],
+				"stain": [0.06, 0.035, 0.02],
+				"stain_amount": 0.5,
+				"tiling": 14.0,
+				"rough": 0.45,
+				"sheen": 0.05
+			}
+		]
+	},
+	"day": [
+		{
+			"at": [-1.9, 28.2],
+			"look": [0, 22.0],
+			"stay": [25, 45],
+			"do": ["nod", "loosen"],
+			"post": true
+		},
+		{
+			"at": [5.0, 11.7],
+			"look": [7.0, 12.4],
+			"stay": [9, 14],
+			"do": ["nod"],
+			"with": "helga",
+			"script": [
+				["lothar", "chat_quiet_0"],
+				["helga", "chat_guard_0"],
+				["lothar", "chat_quiet_end_0"]
+			]
+		},
+		{
+			"at": [0.2, 11.2],
+			"look": [0, 4.0],
+			"stay": [20, 35],
+			"do": ["nod", "loosen"],
+			"post": true
+		},
+		{
+			"at": [-4.6, 20.6],
+			"look": [-1.0, 19.6],
+			"stay": [14, 24],
+			"do": ["nod", "loosen"]
+		}
+	],
+	"home": {
+		"at": [-4.6, 28.6],
+		"look": [-5.6, 30.0]
+	},
+	"speed": 1.12,
+	"sword": true,
+	"night": {
+		"at": [-3.2, 28.4],
+		"look": [0, 20.0]
+	},
+	"topics": [
+		["duty", "무슨 일을 하세요?"],
+		["wolves", "늑대가 자주 나와요?"],
+		["bye", "가 볼게요."]
+	],
+	"lines": {
+		"hello": ["처음 보는 얼굴이군. 경비병 로타르다. 이 마을에서 말썽만 안 부리면 나를 볼 일은 없을 거다."],
+		"again": ["별일 없지? 그러면 됐다."],
+		"morning": ["아침이군. 밤새 아무 일도 없었다. 그게 제일 좋은 소식이지."],
+		"late": ["해가 지면 집에 들어가라. 늑대는 사람을 안 가린다."],
+		"close": ["한 걸음 물러서라."],
+		"duty": ["낮에는 광장을 돌고, 밤에는 종탑을 지킨다. 이 마을에 경비병은 나 하나뿐이거든.", "사람을 다치게 하면 벌금, 죽이면 감옥이다. 간단하지."],
+		"wolves": ["불을 무서워한다. 혼자 밖에 나온 사람을 노리지. 늑대가 우는데 밖에 있는 사람을 보면, 집에 들여보내 줘라."],
+		"bye": ["그래. 조심해서 다녀라."],
+		"goodnight": ["문단속 잘해라."],
+		"light": ["손에서 빛이… 마법인가. 사람들을 놀라게 하지는 마라."],
+		"fire": ["방금 그 불, 네가 낸 거냐? 사람한테 향하는 순간 가만있지 않겠다."],
+		"fire_close": ["지금 나한테 쏜 거냐?"],
+		"hurt": ["피가 나는군. 여관으로 가서 누워라. 지금."],
+		"howl": ["늑대다! 모두 안으로 들어가! 문을 잠가!"],
+		"wolf_won": ["늑대를 쫓은 게 너라면서. 제법이군. 창을 줘도 되겠어."],
+		"chat_quiet": ["헬가, 별일 없소?"],
+		"chat_quiet_end": ["그건 순찰 중에 먹겠소. 고맙소."],
+		"halt": ["거기 서! 꼼짝 마라!"],
+		"charge_hurt": ["사람을 다치게 했지. 벌금은 동전 다섯 닢이다. 돈이 없으면 종탑에서 하룻밤 자는 거고."],
+		"charge_kill": ["네가 사람을 죽였다. 돈으로 끝날 일이 아니다. 종탑에 갇혀 사흘을 보내야 한다."],
+		"fined": ["받았다. 다친 사람 약값으로 쓰겠다. 두 번은 없다."],
+		"arrest": ["따라와라. 허튼짓은 하지 말고."],
+		"resist": ["좋다. 네가 고른 거다!"],
+		"release": ["나가도 좋다. 사람들이 너를 어떻게 볼지는, 나도 어쩔 수 없다."],
+		"lost": ["어디로 숨었지. 반드시 찾아낸다."]
+	},
+	"moods": {
+		"hello": ["greet", 0.15],
+		"again": ["nod", 0.2],
+		"morning": ["nod", 0.25],
+		"late": ["explain", 0],
+		"close": ["startle", -0.1],
+		"duty": ["explain", 0.1],
+		"wolves": ["explain", -0.1],
+		"bye": ["nod", 0.2],
+		"goodnight": ["nod", 0.15],
+		"light": ["startle", 0],
+		"fire": ["startle", -0.2],
+		"fire_close": ["startle", -0.35],
+		"hurt": ["point", -0.1],
+		"howl": ["point", -0.3],
+		"wolf_won": ["nod", 0.4],
+		"chat_quiet": ["explain", 0.2],
+		"chat_quiet_end": ["nod", 0.4],
+		"halt": ["point", -0.5],
+		"charge_hurt": ["explain", -0.35],
+		"charge_kill": ["point", -0.45],
+		"fined": ["nod", -0.1],
+		"arrest": ["point", -0.25],
+		"resist": ["point", -0.6],
+		"release": ["explain", -0.2],
+		"lost": ["explain", -0.3]
+	}
+}

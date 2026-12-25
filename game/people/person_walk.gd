@@ -15,6 +15,8 @@ const LOOK_AHEAD := 0.55          ## 길에서 이만큼 앞을 보고 방향을
 const HEEL := Vector3(0, -0.07, -0.05)
 const TOE := Vector3(0.01, -0.03, 0.20)
 const SKIRT := 8
+const RUN := 1.25                 ## 이보다 빠르면 보폭을 넓혀 달린다
+const BACK_DEPTH := 0.125         ## 등을 대고 누웠을 때 골반의 높이
 
 ## 지금 걷는 정도. 0이면 멈춰 섰다
 var pace := 0.0
@@ -43,6 +45,9 @@ var _passing := 0.0                # 비켜 가는 쪽
 var _waiting := 0.0                # 앞이 막혀 기다린 시간
 var _cloth: Array = []             # 치마를 미는 곳. PersonPoses의 cloth
 var _basket := false
+var _lying := 0.0                  # 쓰러진 정도
+var _tilt := Quaternion.IDENTITY   # 쓰러지며 골반이 기운 만큼
+var _slope := 0.0                  # 누운 땅의 기울기
 
 
 func _init(root: Node3D, body: PersonBody, person: Dictionary) -> void:
@@ -147,7 +152,7 @@ func _travel(delta: float) -> void:
 		else:
 			turn = clampf(off * 3.2, -TURN_RATE, TURN_RATE)
 			# 많이 틀어야 하면 느리게 돌아 나간다
-			wish = minf(speed, sqrt(2.0 * SLOWING * maxf(rest - 0.05, 0.0)) + 0.12) * clampf(1.15 - absf(off) * 0.75, 0.12, 1.0)
+			wish = minf(speed * (1.0 - 0.42 * _body.hurt), sqrt(2.0 * SLOWING * maxf(rest - 0.05, 0.0)) + 0.12) * clampf(1.15 - absf(off) * 0.75, 0.12, 1.0)
 			if _is_blocked():
 				wish = 0.0
 				_waiting += delta
@@ -210,7 +215,60 @@ func drift_along(delta: float) -> void:
 
 ## 빠르기에 맞는 한 걸음의 길이
 func _stride() -> float:
-	return lerpf(0.24, 0.60, clampf(_velocity / 1.05, 0.0, 1.15))
+	return lerpf(0.24, 0.60, clampf(_velocity / 1.05, 0.0, 1.15)) + maxf(_velocity - RUN, 0.0) * 0.38
+
+
+## 쓰러질 때 골반이 지나는 자리. 무릎이 꺾여 주저앉았다가 뒤로 눕는다
+func lay_hips(standing: Vector3, lying: float) -> Vector3:
+	_lying = lying
+	var sink := smoothstep(0.0, 0.62, lying)
+	var back := smoothstep(0.22, 1.0, lying)
+	var flat := smoothstep(0.30, 1.0, lying)
+	if _skirt:   # 치마를 입은 사람은 발꿈치를 축으로 곧게 넘어간다
+		var over := smoothstep(0.08, 1.0, lying) ** 1.5
+		var angle := (PI / 2.0 + _slope) * over
+		_tilt = Quaternion(Vector3.RIGHT, -angle)
+		return Vector3(standing.x * (1.0 - over), maxf(standing.y * cos(angle), 0.0) + BACK_DEPTH * over - 0.10 * sin(PI * over), standing.z * (1.0 - over) - sin(angle) * (standing.y - 0.06))
+	_tilt = Quaternion(Vector3.RIGHT, -(PI / 2.0 + _slope) * flat)
+	return Vector3(standing.x * (1.0 - flat), lerpf(standing.y, BACK_DEPTH, sink * 0.62 + flat * 0.38) , lerpf(standing.z, -0.62, back)) + Vector3(0, sin(_slope) * -0.62 * flat, 0)
+
+
+## 누울 쪽을 정한다. 뒤로 몸길이만큼 빈 쪽 가운데 바라는 쪽에 가장 가까운 데로 돌아선다
+func clear_way(wish: float) -> float:
+	var space := _root.get_world_3d().direct_space_state
+	var mine := _root.find_children("*", "CollisionObject3D", true, false).map(func(node: CollisionObject3D) -> RID: return node.get_rid())
+	var best := wish
+	var least := INF
+	for i in 16:
+		var yaw := wish + TAU * i / 16.0
+		var way := -Vector3(sin(yaw), 0, cos(yaw))
+		var room := 2.1
+		for side: float in [-0.28, 0.28]:
+			var from := _root.global_position + Vector3(way.z, 0, -way.x) * side + Vector3.UP * 0.35
+			var query := PhysicsRayQueryParameters3D.create(from, from + way * 2.1)
+			query.exclude = mine
+			var hit := space.intersect_ray(query)
+			if hit:
+				room = minf(room, from.distance_to(hit.position))
+		var cost := absf(angle_difference(wish, yaw)) + maxf(1.95 - room, 0.0) * 6.0
+		if cost < least:
+			least = cost
+			best = yaw
+	return best
+
+
+## 그쪽을 등지고 눕는다. 땅이 기울었으면 몸도 그만큼 기운다
+func fall_toward(yaw: float) -> void:
+	_path.clear()
+	_velocity = 0.0
+	_facing = yaw
+	var way := -Vector3(sin(yaw), 0, cos(yaw))
+	var here := _root.global_position
+	_slope = clampf(atan2(_ground(here + way * 1.45) - _ground(here + way * 0.35), 1.1), -0.25, 0.25)
+
+
+func rise() -> void:
+	_facing = NAN
 
 
 func _step(delta: float) -> void:
@@ -265,7 +323,7 @@ func _step(delta: float) -> void:
 			foot.from_yaw = foot.yaw
 			foot.from_pitch = foot.pitch
 			foot.time = 0.0
-			foot.length = clampf(stride / maxf(_velocity, 0.1) * 0.80, 0.34, 0.62) if moving else 0.42
+			foot.length = clampf(stride / maxf(_velocity, 0.1) * 0.80, 0.34 if _velocity < RUN else 0.24, 0.62) if moving else 0.42
 			_last = next
 
 
@@ -297,6 +355,15 @@ func _sway(delta: float) -> void:
 	hips.x = lerpf(hips.x, weight * lerpf(0.030, 0.017, pace), 1.0 - exp(-9.0 * delta))
 	hips.y = -_drop
 	hips.z = 0.012 * pace
+	if _body.hurt > 0.01:   # 다친 다리로 디딜 때 몸이 꺼진다
+		hips.y -= _body.hurt * (0.035 * pace * maxf(sin(PI * clampf(_feet[0].time / _feet[0].length, 0.0, 1.0)), 0.0) + 0.02)
+	var run := clampf((_velocity - RUN) / 1.0, 0.0, 1.0)
+	if run > 0.0:   # 달릴 때는 몸을 숙이고 팔꿈치를 굽힌다
+		_body.add("spine_1", Vector3(7.0 * run, 0, 0))
+		_body.add("neck", Vector3(-6.0 * run, 0, 0))
+		_body.add("right_elbow", Vector3(-55.0 * run, 0, 0))
+		if not _basket:
+			_body.add("left_elbow", Vector3(-55.0 * run, 0, 0))
 	_body.add("hips", Vector3(1.5 * pace, -_spread * 5.0, -hips.x * 110.0))
 	_body.add("spine_1", Vector3(1.0 * pace, _spread * 3.0, hips.x * 70.0))
 	_body.add("spine_3", Vector3(0, _spread * 6.0, hips.x * 40.0))
@@ -313,6 +380,12 @@ func _sway(delta: float) -> void:
 func place_legs(hips_turn: Vector3, delta: float) -> void:
 	var angle := deg_to_rad(hips_turn.length())
 	var tilt := Quaternion.IDENTITY if angle < 1e-5 else Quaternion(hips_turn.normalized(), angle)
+	if _body.is_lying():
+		tilt = _tilt * tilt
+		_body.spin("hips", tilt)
+	else:
+		_lying = 0.0
+	var flat := smoothstep(0.25, 0.95, _lying)
 	var pelvis := _body.skeleton.get_bone_pose_position(_body.skeleton.find_bone("hips"))
 	var inward := _root.global_transform.affine_inverse()
 	var places := {thigh = [], knee = [], ankle = [], toe = []}
@@ -333,15 +406,33 @@ func place_legs(hips_turn: Vector3, delta: float) -> void:
 		var knee: Vector3 = hip + (line * bend + pole * sqrt(1.0 - bend * bend)) * leg.thigh
 		var thigh: Quaternion = (_frame(knee - hip, front) * leg.thigh_rest.inverse()).get_rotation_quaternion()
 		var shin: Quaternion = (_frame(ankle - knee, front) * leg.shin_rest.inverse()).get_rotation_quaternion()
-		_body.spin(SIDES[i] + "_leg", tilt.inverse() * thigh)
-		_body.spin(SIDES[i] + "_knee", thigh.inverse() * shin)
-		_body.spin(SIDES[i] + "_foot", shin.inverse() * (twist * roll))
+		var turns: Array[Quaternion] = [tilt.inverse() * thigh, thigh.inverse() * shin, shin.inverse() * (twist * roll)]
+		if flat > 0.0:   # 누우면 땅을 딛지 않는다. 한쪽 무릎은 굽힌 채 다리가 풀린다
+			var out := 1.0 if i == 0 else -1.0
+			var knee_up := 0.62 if i == 0 else 0.10
+			if _skirt:
+				out *= 0.15
+				knee_up = 0.16 if i == 0 else 0.04
+			var limp: Array[Quaternion] = [Quaternion(Vector3.BACK, 0.10 * out) * Quaternion(Vector3.UP, 0.30 * out) * Quaternion(Vector3.RIGHT, -knee_up * 0.62), Quaternion(Vector3.RIGHT, knee_up * 1.12), Quaternion(Vector3.UP, 0.18 * out) * Quaternion(Vector3.RIGHT, 0.45 - knee_up * 0.3)]
+			for part in 3:
+				turns[part] = turns[part].slerp(limp[part], flat)
+			var thigh_way := tilt * turns[0]
+			knee = hip + thigh_way * (leg.thigh_rest * Vector3.DOWN) * leg.thigh
+			ankle = knee + thigh_way * turns[1] * (leg.shin_rest * Vector3.DOWN) * leg.shin
+		_body.spin(SIDES[i] + "_leg", turns[0])
+		_body.spin(SIDES[i] + "_knee", turns[1])
+		_body.spin(SIDES[i] + "_foot", turns[2])
 		_body.spin(SIDES[i] + "_toe_base", Quaternion(Vector3.RIGHT, deg_to_rad(-maxf(foot.pitch, 0.0) * 0.8)))
 		places.thigh.append(hip.lerp(knee, 0.55))
 		places.knee.append(knee)
 		places.ankle.append(ankle)
 		places.toe.append(ankle + twist * (roll * TOE))
 	if _skirt:
+		if flat > 0.0:   # 치마가 밀리는 정도는 골반을 기준으로 잰다
+			for kind: String in places:
+				for i in places[kind].size():
+					places[kind][i] = places[kind][i].lerp(_hips_rest + tilt.inverse() * (places[kind][i] - pelvis), flat)
+			pelvis = pelvis.lerp(_hips_rest, flat)
 		_hang_skirt(places, pelvis - _hips_rest, delta)
 
 
@@ -367,6 +458,10 @@ func _hang_skirt(places: Dictionary, moved: Vector3, delta: float) -> void:
 		state.x = clampf(state.x + state.y * delta, -0.10, 0.75)
 		if state.x < push:   # 다리가 천을 뚫고 나가지 않게
 			state.x = lerpf(state.x, push, 0.6)
+		if _lying > 0.0 and out.z < 0.0:   # 등 밑의 자락은 땅에 눌린다
+			state.x = lerpf(state.x, minf(state.x, 0.02), _lying)
+		if _lying > 0.0:
+			state.x = minf(state.x, lerpf(0.75, 0.14, smoothstep(0.0, 0.4, _lying)))
 		_skirt[i] = state
 		_body.spin("skirt_%d" % i, Quaternion(Vector3(-out.z, 0, out.x), state.x))
 

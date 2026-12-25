@@ -75,7 +75,7 @@ func _height_at(z: float) -> float:
 func _process(delta: float) -> void:
 	super(delta)
 	# 어두워지면 하던 일을 접는다
-	if Day.night > HOME_NIGHT and Day.part != 3 and doing not in ["home", "away", "talk"] and _talk.partner == null and not _talk.is_busy():
+	if Day.night > HOME_NIGHT and Day.part != 3 and doing not in ["home", "away", "talk", "late"] and _talk.partner == null and not _talk.is_busy():
 		_head_home()
 
 
@@ -89,6 +89,20 @@ func _visit() -> void:
 func _head_home() -> void:
 	doing = "home"
 	_go(PersonRoute.along(owner.global_position, HOME), HOME + Vector3(0, 0, -5))
+
+
+## 늑대가 우는데 아직 밖에 있다. 누가 들여보내 주거나 늑대가 올 때까지 두리번거린다
+func be_late(at: Vector3) -> void:
+	doing = "late"
+	_set_present(true)
+	_body.walk.stand_at(at, PI)
+	_look_at = at + Vector3(1.0, 0, 2.0)
+	_stay = 9999.0
+
+
+func get_up() -> void:
+	super()
+	_visit()
 
 
 ## 서둘러 집으로 간다
@@ -125,7 +139,7 @@ func _next() -> void:
 				_leave()
 		"away":
 			var fine := Day.night < HOME_NIGHT or (Day.part == 3 and Day.night < 0.7)
-			if fine and _is_unseen(HOME) and not get_tree().get_first_node_in_group("wolf").is_here():
+			if fine and _scared <= 0.0 and _is_unseen(HOME) and not get_tree().get_first_node_in_group("wolf").is_here():
 				_set_present(true)
 				_visit()
 

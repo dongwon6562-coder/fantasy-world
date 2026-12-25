@@ -11,6 +11,7 @@ var _note: Label
 var _picture: Image              # 화면을 열기 직전의 모습
 var _asked: Button               # 한 번 눌러 확인을 기다리는 단추
 var _asked_text := ""
+var _before: Button              # 누가 다치기 전으로 돌아가는 단추
 
 
 func _ready() -> void:
@@ -84,6 +85,9 @@ func _build() -> void:
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(words)
+	_before = _make_button("사고 전으로", 150)
+	_before.pressed.connect(func() -> void: _ask(_before, "되돌릴까요?", _load.bind(Memory.BEFORE)))
+	bottom.add_child(_before)
 	var again := _make_button("처음부터 시작", 176)
 	again.pressed.connect(func() -> void: _ask(again, "정말 처음부터?", _start_over))
 	bottom.add_child(again)
@@ -131,6 +135,7 @@ func _make_button(text: String, width: float, action := Callable()) -> Button:
 
 
 func _refresh() -> void:
+	_before.visible = Village.has_harm() and not Memory.look_into(Memory.BEFORE).is_empty()
 	for i in _rows.size():
 		var row := _rows[i]
 		var kept := Memory.look_into(i + 1)
