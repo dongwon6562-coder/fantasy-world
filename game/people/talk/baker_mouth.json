@@ -254,5 +254,9 @@
 	"story_1": {
 		"shape": "aaaaaaaiiiiaaaaaaaiiiiiieeeeeooooooooooooooeeeaaaaeeeeoooooooooooooooooiiiiaaaaaaaiiiiiiieeeeeeooooooooo",
 		"open": "07971140570099829984022900026811008990343025760054525654321100000000000368974389679401245435412442110000"
+	},
+	"house_0": {
+		"shape": "iiiiiiiiiiiiieeeaaaaaaeeeeeeeooooeeeeeeeeeeeeeeeeeeeeiiiieeeiiiiaaaaaoooooooooooaaaaaeeeeeeeaaaaiiiieeeaaaaoooooooooooooooooooooaaaaaoooooiiiieeeeooooooooo",
+		"open": "02360479973454998106960665422677764200000000000011179836049968776134494000147998040799560787634838863334876541232100000000000000226832551155679976432110000"
 	}
 }

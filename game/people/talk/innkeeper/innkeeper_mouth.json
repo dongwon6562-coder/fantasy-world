@@ -210,5 +210,9 @@
 	"eve_wood_0": {
 		"shape": "aaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeiiiioooooaaaaoooooeeeeaaaaaooooooaaaaaeeeeeeeeee",
 		"open": "069888778776543321000000000004987659999969939889998997646876366106476236544200000"
+	},
+	"house_0": {
+		"shape": "eeeeeeooooiiiiioooooiiiiiiiiiiiiieeeeeeaaaaaaaooooooooooooooooeeeeaaaaaaaaaaooooooooooooooooooooiiiiieeeeooooooooooiiiieeeeeaaaaaaaaeeeeeeeeeeeeeeeeeeeiiiiioooooeeeeeeeeeee",
+		"open": "0359884349999989962567809997465886200475421298962000000000000477627777644124332111000000000001498865974448512395499077789888788766760000000067889736762466644441354432100000"
 	}
 }

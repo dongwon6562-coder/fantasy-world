@@ -39,7 +39,7 @@ var _stood := Vector3.ZERO         # 앉기 전에 서 있던 자리
 var _height := EYE_HEIGHT
 var _floors := {}                 # 바닥마다의 발소리
 var _puddles := AudioStreamPlayer.new()     # 젖은 땅을 밟는 소리
-var _on_earth := false
+var _ground := ""                 # 마을 밖에서 밟는 바닥. 마을 안에서는 빈 글
 var _jolt := Vector3.ZERO         # 부딪혀 꺾인 고개(위아래, 좌우, 기울기)
 var _fall := 0.0                  # 쓰러진 정도
 
@@ -335,10 +335,10 @@ func _process(delta: float) -> void:
 	var stride_before := floori(_walked / STRIDE)
 	_walked += speed * delta
 	if floori(_walked / STRIDE) != stride_before and is_on_floor():
-		var outside := Forest.is_outside(global_position)
-		if outside != _on_earth:
-			_on_earth = outside
-			walk_on("earth" if outside else "stone")
+		var ground := "" if not Forest.is_outside(global_position) else "wood" if House.standing() and House.mine.has_floor(global_position) else "earth"
+		if ground != _ground:
+			_ground = ground
+			walk_on(ground if ground else "stone")
 		_steps.play()
 		if Weather.wet > 0.35 and not Place.is_indoors(global_position):
 			_puddles.volume_db = linear_to_db(Weather.wet) - 13.0

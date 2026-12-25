@@ -334,6 +334,8 @@ func _hail() -> String:
 		return "evening"
 	if usual not in ["again", "inside", "morning"]:
 		return usual
+	if _lines.has("house") and House.standing() and House.mine.is_news_to(_who):
+		return "house"
 	var sky := "rain" if Weather.is_raining() else "mist" if Weather.mist > 0.6 else ""
 	if _lines.has(sky) and _spoke_of.get(sky, -1) != Day.count and usual != "morning":
 		_spoke_of[sky] = Day.count

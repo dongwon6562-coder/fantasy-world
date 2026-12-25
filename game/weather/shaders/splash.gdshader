@@ -16,7 +16,7 @@ void vertex() {
 	seed = h.z;
 	vec3 eye = CAMERA_POSITION_WORLD;
 	vec2 at = eye.xz + mod(h.xy * 18.0 - eye.xz, 18.0) - 9.0;
-	float top = roof_height(at);
+	float top = top_height(at);
 	vec3 p = vec3(at.x, top, at.y);
 	float size = (0.028 + 0.030 * h.z) * (0.5 + life) * step(h.z, rain * 1.1) * step(top, eye.y + 6.0) * step(-15.0, top);
 	vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), eye - p));

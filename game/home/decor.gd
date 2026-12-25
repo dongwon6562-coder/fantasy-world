@@ -67,9 +67,9 @@ var _body: StaticBody3D
 var _shadow: MeshInstance3D
 
 
-func _init(what: String) -> void:
+func _init(what: String, where := "room") -> void:
 	kind = what
-	add_child(Decor.model(kind, true))
+	add_child(Decor.model(kind, where))
 	var size: Vector3 = KINDS[kind].size
 	if KINDS[kind].on in ["floor", "top", "wall"]:
 		_shadow = MeshInstance3D.new()
@@ -112,8 +112,8 @@ static func is_for_sale(what: String) -> bool:
 	return KINDS[what].has("price")
 
 
-## 물건의 모형. indoors면 내 방의 빛을, 아니면 바깥의 진짜 빛을 받는다
-static func model(what: String, indoors: bool) -> Node3D:
+## 물건의 모형. where가 room이면 여관의 내 방, cabin이면 내가 지은 집의 빛을, 빈 글이면 바깥의 진짜 빛을 받는다
+static func model(what: String, where: String) -> Node3D:
 	if _meshes.is_empty():
 		_meshes = load(HERE + "models/home.glb").instantiate().find_children("*", "MeshInstance3D", true, false)
 	var root := Node3D.new()
@@ -124,15 +124,18 @@ static func model(what: String, indoors: bool) -> Node3D:
 			continue
 		var copy := MeshInstance3D.new()
 		copy.mesh = mesh.mesh
-		copy.material_override = material("wool_" + what if parts[1] == "wool" else parts[1], indoors)
+		copy.material_override = material("wool_" + what if parts[1] == "wool" else parts[1], where)
 		copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(copy)
-	if what == "candle" and indoors:
+	if what == "candle" and where:
 		root.add_child(Flames.new())
 	return root
 
 
-static func material(key: String, indoors: bool) -> ShaderMaterial:
+static func material(key: String, where: String) -> ShaderMaterial:
+	if where == "cabin":
+		return HouseModel.material("goods/" + key, SURFACES[key][0], SURFACES[key][1], true)
+	var indoors := where == "room"
 	var id := key + ("/in" if indoors else "/out")
 	if _materials.has(id):
 		return _materials[id]

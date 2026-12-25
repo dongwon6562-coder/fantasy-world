@@ -5,6 +5,7 @@ global uniform sampler2D roofs : filter_linear, repeat_disable;     // RG 가장
 global uniform vec4 glint_a;             // 젖은 바닥에 비치는 가까운 등불: 자리, 밝기
 global uniform vec4 glint_b;
 global uniform vec4 glint_c;
+global uniform vec4 my_roof;             // 내가 지은 집: x, z, 돌린 각도, 처마의 높이(지붕이 없으면 아주 낮다)
 
 #include "ripples.gdshaderinc"
 
@@ -20,6 +21,21 @@ float roof_height(vec2 at) {
 	}
 	vec2 h = floor(texelFetch(roofs, cell, 0).rg * 255.0 + 0.5);
 	return (h.x * 256.0 + h.y) / 65535.0 * 40.0 - 10.0;
+}
+
+// 내가 지은 집의 지붕까지 셈한 높이. 크기는 house_model.gd와 같다
+float top_height(vec2 at) {
+	float top = roof_height(at);
+	if (my_roof.w > -50.0) {
+		vec2 d = at - my_roof.xy;
+		float c = cos(my_roof.z);
+		float s = sin(my_roof.z);
+		vec2 p = abs(vec2(c * d.x - s * d.y, s * d.x + c * d.y));
+		if (p.x < 3.7 && p.y < 3.0) {
+			top = max(top, my_roof.w + (2.4 - p.y) * 0.93);
+		}
+	}
+	return top;
 }
 
 float shelter(vec2 at) {

@@ -110,5 +110,9 @@
 	"eve_mushroom_0": {
 		"shape": "iiiiiaaaoooooooaaaaooooeeeeeeeeeeiiiiaaaaaaaeeeeooooooooo",
 		"open": "008839888999598987452009830698578766806743664751445200000"
+	},
+	"house_0": {
+		"shape": "eeeeeooooiiiiooooiiiiiiiiiiiiiiaaaaiiiiiiiiiiiiiiiiiiiaaaaeeeeeeeeeeeiiiieeeeiiiiaaaaiiiiaaaaaaaaiiiieeeeeeeee",
+		"open": "06987658999989636696095554007766764311000000000000035866664310000008975866679899606675556656556003455532100000"
 	}
 }

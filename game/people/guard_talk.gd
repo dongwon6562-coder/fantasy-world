@@ -4,6 +4,9 @@ extends ResidentTalk
 
 const RESIST := ["resist", "잡히지 않겠다."]
 
+const PLOT := ["plot", "집을 짓고 싶은데, 빈터가 있을까요?"]
+const PLOT_SEEN := ["plot", "숲 가장자리 빈터를 사고 싶어요."]
+
 var _charging := false           # 죄를 묻는 중이다
 
 
@@ -40,8 +43,24 @@ func _offer_terms() -> void:
 	_offer(options)
 
 
+func _topics() -> Array:
+	if not House.standing() or House.mine.is_mine():
+		return topics
+	return [PLOT_SEEN if House.seen else PLOT] + topics
+
+
 func _answer(topic: String) -> void:
 	match topic:
+		"plot":
+			_say("plot", _offer.bind([["plot_buy", "살게요. (동전 %d 닢)" % House.PRICE], ["plot_later", "다음에요."]]))
+		"plot_buy":
+			if Purse.pay(House.PRICE):
+				House.mine.own()
+				_say("plot_sold", _end_talk)
+			else:
+				_say("plot_poor", _offer_topics)
+		"plot_later":
+			_offer_topics()
 		"pay":
 			_charging = false
 			if Purse.pay(Village.FINE):

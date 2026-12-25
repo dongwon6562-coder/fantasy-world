@@ -23,6 +23,7 @@ var _left: Load                  # 다 나른 짐. 플레이어가 자리를 뜨
 
 func _ready() -> void:
 	add_to_group("porter")
+	add_to_group("carriers")
 	_start = Spot.new(Vector3.ZERO, 2.1, func() -> String: return JOBS[_job].take if _job and not _carried and not _player().is_holding() else "")
 	_start.used.connect(_lift)
 	add_child(_start)

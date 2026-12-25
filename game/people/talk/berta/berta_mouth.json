@@ -130,5 +130,9 @@
 	"bought_none_0": {
 		"shape": "iiiiiioooooiiiiioooooaaaaaiiiiiiiiiiiiiiiioooooaaaaiiiiiaaaaaoooooeeeeeeeeaaaaaaoooooeeeeeeeeee",
 		"open": "00099999499999983175466665041000000000237897776767777750666888830041028961576258067543440000000"
+	},
+	"house_0": {
+		"shape": "oooooooooaaaaaaaaaaaaiiiieeeeiiiiiiiiiiiiieeeeeeeaaaaaaiiiiiiiiiiiiiiiiiiaaaaaaaooooaaaaooooaaaaaaiiiiiiiieeeeooooaaaaaaaaaaaaaaaaaaoooooooeeeeaaaaeeeeaaaaaaaaa",
+		"open": "0233000003338837977876999799993204738994239871117761267773100000000000002797111308399766088887212046971004645544344200000000000002480951008877079999776656300000"
 	}
 }

@@ -1,7 +1,7 @@
 class_name Home
 extends Node3D
 ## 내 방 꾸미기. 시장에서 산 물건을 궤짝에서 꺼내 놓고, 있던 가구도 옮긴다.
-## 고른 물건은 바라보는 곳을 따라온다. 이 노드 아래의 좌표는 여관 건물에서 본 자리다.
+## 내 손으로 지은 집도 같은 방법으로 꾸민다(game/house/cabin.gd). 고른 물건은 바라보는 곳을 따라온다. 이 노드 아래의 좌표는 여관 건물에서 본 자리다.
 
 const UP := Room.UP
 const LOW := Vector2(-4.05, -3.82)            ## 물건이 놓이는 바닥의 두 모서리(x, z)
@@ -30,6 +30,17 @@ const RAIL := 1.12                            ## 안쪽 벽을 가로지르는 �
 const WINDOW := Vector3(0.235, 2.03, -1.575)  ## 커튼을 다는 자리
 const SILL := [1.024, Vector2(-2.425, -0.30), 0.40, 0.09]     ## 열린 창의 턱: 높이, 가운데, 반폭, 반깊이
 
+var up := UP
+var low := LOW
+var high := HIGH
+var first := FIRST
+var taken := TAKEN
+var walls := WALLS
+var rail := RAIL
+var where := "room"                           ## 이 방의 이름(Place)
+var key := "home"                             ## 저장할 때의 이름
+var guest: Home                               ## 궤짝을 함께 쓰는 다른 집
+
 var _things: Array[Decor] = []
 var _stored := {}                             # 궤짝에 든 것: 개수
 var _blanket := ""                            # 침대에 편 담요. 빈 글이면 여관의 붉은 담요
@@ -52,14 +63,14 @@ var _hint: Label
 
 
 func _ready() -> void:
-	add_to_group("home")
+	add_to_group("home" if where == "room" else "cabin_home")
 	_chest.used.connect(start)
 	add_child(_chest)
 	add_child(_seat)
 	_build_screen()
-	for one: Array in FIRST:
+	for one: Array in first:
 		_put(one[0], Vector3(one[1], 0, one[2]), one[3], _things[one[4]] if one[4] >= 0 else null)
-	Memory.keep(self, "home")
+	Memory.keep(self, key)
 	_settle()
 
 
@@ -79,10 +90,13 @@ func remember() -> Dictionary:
 		if not at.is_finite():
 			continue
 		var on := thing.resting if thing != _held else _was.get("on") as Decor
-		kept.append([thing.kind, at.x, at.y - UP, at.z, turn, _things.find(on), thing.wall if thing != _held else _was.get("wall", -1)])
+		kept.append([thing.kind, at.x, at.y - up, at.z, turn, _things.find(on), thing.wall if thing != _held else _was.get("wall", -1)])
+	if where != "room":                       # 궤짝에 든 것은 여관의 방이 기억한다
+		return {things = kept, blanket = _blanket}
 	var stored := _stored.duplicate()
-	if _held != null and _was.is_empty():
-		stored[_held.kind] = stored.get(_held.kind, 0) + 1
+	for home: Home in [self, guest]:
+		if home != null and home._held != null and home._was.is_empty():
+			stored[home._held.kind] = stored.get(home._held.kind, 0) + 1
 	return {things = kept, stored = stored, blanket = _blanket, fresh = _fresh}
 
 
@@ -101,18 +115,20 @@ func recall(kept: Dictionary) -> void:
 		var on := int(kept.things[i][5])
 		if on >= 0 and on < _things.size():
 			_things[i].resting = _things[on]
-	_stored = {}
+	if where == "room":
+		_stored.clear()
 	for what: String in kept.get("stored", {}):
 		if Decor.KINDS.has(what):
 			_stored[what] = int(kept.stored[what])
 	_blanket = kept.get("blanket", "")
-	_fresh = kept.get("fresh", false)
+	if where == "room":
+		_fresh = kept.get("fresh", false)
 	_settle()
 
 
 func _put(what: String, at: Vector3, yaw: float, on: Decor = null, wall := -1) -> Decor:
-	var thing := Decor.new(what)
-	thing.position = at + Vector3(0, UP + (Decor.KINDS[on.kind].desk[0] if on != null else 0.0), 0)
+	var thing := Decor.new(what, where)
+	thing.position = at + Vector3(0, up + (Decor.KINDS[on.kind].desk[0] if on != null else 0.0), 0)
 	thing.rotation.y = yaw
 	thing.resting = on
 	thing.wall = wall
@@ -131,9 +147,14 @@ func _settle() -> void:
 	_dress_bed.call_deferred()
 
 
+## 상이 없을 때 걸상에서 바라볼 곳
+func _view(_stool: Decor) -> Vector3:
+	return Vector3(SILL[1].x, up + 1.3, SILL[1].y)
+
+
 ## 걸상에 앉으면 상이 있는 쪽, 없으면 열린 창 쪽을 본다
 func _outlook(stool: Decor) -> Vector3:
-	var to := Vector3(SILL[1].x, UP + 1.3, SILL[1].y)
+	var to := _view(stool)
 	for thing in _things:
 		if thing.kind == "table" and thing.position.distance_to(stool.position) < 0.95:
 			to = thing.position + Vector3(0, 0.75, 0)
@@ -143,7 +164,12 @@ func _outlook(stool: Decor) -> Vector3:
 # ---------------------------------------------------------------- 사고 받기
 
 func count(what: String) -> int:
-	return _stored.get(what, 0) + _things.filter(func(thing: Decor) -> bool: return thing.kind == what).size() + (1 if _blanket == what else 0)
+	return (guest.placed(what) if guest != null else 0) + _stored.get(what, 0) + placed(what)
+
+
+## 이 방에 꺼내 놓은 개수
+func placed(what: String) -> int:
+	return _things.filter(func(thing: Decor) -> bool: return thing.kind == what).size() + (1 if _blanket == what else 0)
 
 
 ## 산 물건은 핀이 방의 궤짝에 넣어 둔다
@@ -168,9 +194,9 @@ func _player() -> Node3D:
 
 
 func _chest_label() -> String:
-	if _on or _place != "room" or _player().held_load() != null:
+	if _on or _place != where or _player().held_load() != null:
 		return ""
-	return "방 꾸미기"
+	return "방 꾸미기" if where == "room" else "집 꾸미기"
 
 
 func is_on() -> bool:
@@ -212,7 +238,7 @@ func _process(delta: float) -> void:
 	var now := Place.of(player.global_position)
 	if now != _place:
 		_place = now
-		if now == "room" and _fresh:
+		if now == where and _fresh:
 			var finn: Node = get_tree().get_first_node_in_group("finn")
 			var gone: bool = finn == null or finn.harm.is_out()
 			get_tree().call_group("notice", "tell", "산 물건이 궤짝에 들어 있다." if gone else "핀이 산 물건을 궤짝에 넣어 두었다.")
@@ -220,7 +246,7 @@ func _process(delta: float) -> void:
 	_light(delta)
 	if not _on:
 		return
-	if now != "room" or player.wounds.fallen:
+	if now != where or player.wounds.fallen:
 		stop()
 		return
 	if _held == null:
@@ -230,7 +256,7 @@ func _process(delta: float) -> void:
 	var why := _refuse(_held, _goal)
 	_goal.why = why
 	var near := 1.0 - exp(-14.0 * delta)
-	_held.position = _held.position.lerp(_goal.at + _goal.out * 0.03 + Vector3(0, UP + _goal.get("over", 0.0), 0), near)
+	_held.position = _held.position.lerp(_goal.at + _goal.out * 0.03 + Vector3(0, up + _goal.get("over", 0.0), 0), near)
 	_held.rotation.y = lerp_angle(_held.rotation.y, _goal.yaw, near)
 	_held.mark(-1.0 if why else 0.0)
 	_tell(why if why else "둘 곳을 바라보기")
@@ -288,9 +314,22 @@ func _lift() -> void:
 	_take(thing)
 
 
+## 커튼을 다는 자리. 달 창이 없으면 INF
+func _window() -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, -PI / 2), WINDOW)
+
+
+## 작은 것을 올릴 수 있는 창턱
+func _sills() -> Array[Dictionary]:
+	return [{y = SILL[0], at = SILL[1], yaw = 0.0, half = Vector2(SILL[2], SILL[3]), thing = null, sill = true}]
+
+
 ## 궤짝에서 꺼낸다. 담요는 바로 침대에 펴고 커튼은 바로 창에 단다
 func _bring_out(what: String) -> void:
 	if _held != null:
+		return
+	if what and Decor.KINDS[what].on == "window" and not _window().origin.is_finite():
+		get_tree().call_group("notice", "tell", "커튼을 달 창이 없다.")
 		return
 	if what == "":
 		_store_blanket()
@@ -303,14 +342,14 @@ func _bring_out(what: String) -> void:
 				_store_blanket()
 				_blanket = what
 			"window":
-				_put(what, WINDOW, -PI / 2)
+				_put(what, _window().origin, _window().basis.get_euler().y)
 			_:
 				_look_at_thing(null)
 				_was = {}
 				var eye: Vector3 = to_local(_player().eye_position())
 				var ahead: Vector3 = global_basis.inverse() * -_player().camera().global_basis.z
 				var way := atan2(-ahead.x, -ahead.z)
-				_take(_put(what, eye - Vector3(0, UP + 0.6, 0) + ahead * 0.6, snappedf(way, PI / 2)))
+				_take(_put(what, eye - Vector3(0, up + 0.6, 0) + ahead * 0.6, snappedf(way, PI / 2)))
 				return
 	_play("cloth", -7.0)
 	_dress_bed()
@@ -361,7 +400,7 @@ func _set_down() -> void:
 	drop.tween_method(func(t: float) -> void:
 		thing.position = _goal_at(thing, t)
 		follow.call(), 1.0, 0.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	thing.set_meta("goal", [_goal.at + Vector3(0, UP, 0), _goal.out])
+	thing.set_meta("goal", [_goal.at + Vector3(0, up, 0), _goal.out])
 	drop.tween_callback(func() -> void:
 		_play({"rug": "cloth", "wall": "knock", "top": "set"}.get(Decor.KINDS[thing.kind].on, "thud"), -6.0)
 		_settle())
@@ -416,7 +455,7 @@ func _cancel() -> void:
 ## 바라보는 곳에서 이 물건이 놓일 자리: at 자리(2층 바닥에서 잰 높이), yaw, on 받친 상, wall 벽, out 떠 있는 쪽
 func _aim(thing: Decor) -> Dictionary:
 	var camera: Camera3D = _player().camera()
-	var from := to_local(camera.global_position) - Vector3(0, UP, 0)
+	var from := to_local(camera.global_position) - Vector3(0, up, 0)
 	var way: Vector3 = global_basis.inverse() * -camera.global_basis.z
 	if Decor.KINDS[thing.kind].on == "wall":
 		return _aim_wall(thing, from, way)
@@ -444,7 +483,7 @@ func _aim(thing: Decor) -> Dictionary:
 		reach = minf(reach, -from.y / way.y)
 	var flat := Vector2(from.x + way.x * reach, from.z + way.z * reach)
 	var took := _spread(half, _spin)
-	flat = flat.clamp(LOW + took, HIGH - took)
+	flat = flat.clamp(low + took, high - took)
 	return {at = Vector3(flat.x, 0, flat.y), yaw = _spin, on = null, wall = -1, out = Vector3.UP}
 
 
@@ -457,7 +496,7 @@ func _spread(half: Vector2, yaw: float) -> Vector2:
 
 ## 작은 것을 올릴 수 있는 곳: 상과 걸상, 열린 창의 턱
 func _desks(except: Decor) -> Array[Dictionary]:
-	var found: Array[Dictionary] = [{y = SILL[0], at = SILL[1], yaw = 0.0, half = Vector2(SILL[2], SILL[3]), thing = null, sill = true}]
+	var found := _sills()
 	for thing in _things:
 		if thing != except and Decor.KINDS[thing.kind].has("desk"):
 			var desk: Array = Decor.KINDS[thing.kind].desk
@@ -468,12 +507,12 @@ func _desks(except: Decor) -> Array[Dictionary]:
 ## [벽까지의 거리, 벽의 번호]
 func _to_wall(from: Vector3, way: Vector3) -> Array:
 	var best := [INF, 0]
-	for i in WALLS.size():
-		var out: Vector2 = WALLS[i][1]
+	for i in walls.size():
+		var out: Vector2 = walls[i][1]
 		var speed := Vector2(way.x, way.z).dot(out)
 		if speed > -0.001:
 			continue
-		var t := (Vector2(from.x, from.z) - (WALLS[i][0] as Vector2)).dot(out) / -speed
+		var t := (Vector2(from.x, from.z) - (walls[i][0] as Vector2)).dot(out) / -speed
 		if t < best[0]:
 			best = [maxf(t, 0.0), i]
 	return best
@@ -482,19 +521,19 @@ func _to_wall(from: Vector3, way: Vector3) -> Array:
 func _aim_wall(thing: Decor, from: Vector3, way: Vector3) -> Dictionary:
 	var hit := _to_wall(from, way)
 	var index: int = hit[1]
-	var out: Vector2 = WALLS[index][1]
+	var out: Vector2 = walls[index][1]
 	var size: Vector3 = Decor.KINDS[thing.kind].size
 	var spot := from + way * minf(hit[0], 12.0)
-	var high := clampf(spot.y, size.y * 0.5 + 0.12, 2.22 - size.y * 0.5)
-	var at := Vector2(spot.x, spot.z).clamp(LOW + Vector2.ONE * size.x * 0.5, HIGH - Vector2.ONE * size.x * 0.5)
-	var face: Vector2 = WALLS[index][0]
+	var tall := clampf(spot.y, size.y * 0.5 + 0.12, 2.22 - size.y * 0.5)
+	var at := Vector2(spot.x, spot.z).clamp(low + Vector2.ONE * size.x * 0.5, high - Vector2.ONE * size.x * 0.5)
+	var face: Vector2 = walls[index][0]
 	if out.x == 0.0:
 		at.y = face.y
 	else:
 		at.x = face.x
-	if index == 0 and absf(high - RAIL) < size.y * 0.5 + 0.06:      # 가로지르는 나무 위로 늘어뜨린다
+	if index == 0 and absf(tall - rail) < size.y * 0.5 + 0.06:      # 가로지르는 나무 위로 늘어뜨린다
 		at.y += 0.085
-	return {at = Vector3(at.x, high, at.y), yaw = atan2(out.x, out.y), on = null, wall = index, out = Vector3(out.x, 0, out.y)}
+	return {at = Vector3(at.x, tall, at.y), yaw = atan2(out.x, out.y), on = null, wall = index, out = Vector3(out.x, 0, out.y)}
 
 
 ## 놓을 수 없으면 그 까닭, 놓을 수 있으면 빈 글
@@ -503,26 +542,26 @@ func _refuse(thing: Decor, goal: Dictionary) -> String:
 	var at := Vector2(goal.at.x, goal.at.z)
 	if on == "wall":
 		var size: Vector3 = Decor.KINDS[thing.kind].size
-		var along := func(p: Vector2) -> float: return p.x if (WALLS[goal.wall][1] as Vector2).x == 0.0 else p.y
+		var along := func(p: Vector2) -> float: return p.x if (walls[goal.wall][1] as Vector2).x == 0.0 else p.y
 		var u: float = along.call(at)
-		for block: Array in WALLS[goal.wall][2]:
+		for block: Array in walls[goal.wall][2]:
 			if u + size.x * 0.5 > block[0] and u - size.x * 0.5 < block[1] and goal.at.y + size.y * 0.5 > block[2] and goal.at.y - size.y * 0.5 < block[3]:
 				return "여기에는 걸 자리가 없다"
 		for other in _things:
 			if other == thing or other.wall != goal.wall:
 				continue
 			var gap: Vector3 = (Decor.KINDS[other.kind].size + size) * 0.5
-			if absf(along.call(Vector2(other.position.x, other.position.z)) - u) < gap.x and absf(other.position.y - UP - goal.at.y) < gap.y:
+			if absf(along.call(Vector2(other.position.x, other.position.z)) - u) < gap.x and absf(other.position.y - up - goal.at.y) < gap.y:
 				return "%s 겹친다" % _with(other.kind)
 		return ""
 	var half := thing.half()
 	if goal.on != null or goal.has("desk"):
 		for other in _things:
-			if other != thing and Decor.KINDS[other.kind].on == "top" and absf(other.position.y - UP - goal.at.y) < 0.05 \
+			if other != thing and Decor.KINDS[other.kind].on == "top" and absf(other.position.y - up - goal.at.y) < 0.05 \
 					and _overlap(at, half, goal.yaw, Vector2(other.position.x, other.position.z), other.half(), other.rotation.y):
 				return "%s 겹친다" % _with(other.kind)
 		return ""
-	for block: Array in TAKEN:
+	for block: Array in taken:
 		if on == "rug" and block[2] != "문이 열리는 자리다":
 			continue
 		if _overlap(at, half, goal.yaw, block[0], block[1], 0.0):
@@ -530,7 +569,7 @@ func _refuse(thing: Decor, goal: Dictionary) -> String:
 			return block[2]
 	for other in _things:
 		var rug: bool = Decor.KINDS[other.kind].on == "rug"
-		if other == thing or other.resting != null or other.wall >= 0 or other.position.y > UP + 0.1 or Decor.KINDS[other.kind].on == "window" or rug != (on == "rug"):
+		if other == thing or other.resting != null or other.wall >= 0 or other.position.y > up + 0.1 or Decor.KINDS[other.kind].on == "window" or rug != (on == "rug"):
 			continue
 		if _overlap(at, half, goal.yaw, Vector2(other.position.x, other.position.z), other.half(), other.rotation.y):
 			goal.over = 0.03 if rug else (Decor.KINDS[other.kind].size as Vector3).y       # 파묻혀 안 보이지 않게 그 위에 띄운다
@@ -564,10 +603,14 @@ func _light(delta: float) -> void:
 	for thing in _things:
 		if thing.kind == "candle":
 			lamp = thing
-	if lamp == null or Day.light >= 0.3 or not is_visible_in_tree():
+	_flicker += delta
+	_shine(lamp if Day.light < 0.3 and is_visible_in_tree() else null)
+
+
+func _shine(lamp: Decor) -> void:
+	if lamp == null:
 		RenderingServer.global_shader_parameter_set("my_lamp", Vector4.ZERO)
 		return
-	_flicker += delta
 	var at := lamp.global_position + Vector3(0, 0.42, 0)
 	var power := 0.44 * (1.0 + 0.05 * sin(_flicker * 9.0) + 0.04 * sin(_flicker * 23.0 + 1.0))
 	RenderingServer.global_shader_parameter_set("my_lamp", Vector4(at.x, at.y, at.z, power))
