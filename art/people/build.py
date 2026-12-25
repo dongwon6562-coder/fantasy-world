@@ -86,21 +86,24 @@ for f in sorted(glob.glob(f"{B}/part_*.npz")):   # 옷과 털
     z = np.load(f, allow_pickle=True)
     parts.append([os.path.basename(f)[5:-4], z["v"], z["f"], z["uv"], z["n"] if "n" in z else None, z["c"] if "c" in z else np.zeros((len(z["v"]), 2)), z["root"] if "root" in z else z["v"]])
 
-# 앞치마에 늘 덮여 보이지 않는 셔츠와 바지는 뺀다. 남겨 두면 멀리서 모형이 간단해질 때 앞치마를 뚫고 나온다
+# 앞치마나 조끼에 늘 덮여 보이지 않는 옷은 뺀다. 남겨 두면 멀리서 모형이 간단해질 때 겉옷을 뚫고 나온다
 P_ = {p[0]: p for p in parts}
-if "cloth__apron" in P_:
-    ap = P_["cloth__apron"]; cover = BVHTree.FromPolygons([Vector(a) for a in ap[1]], [tuple(dict.fromkeys(f)) for f in ap[2].tolist()])
-    for nm in ("cloth__shirt", "cloth__trousers"):
-        p, f = P_[nm][1], P_[nm][2]; n = normals(p, f); mid = np.array([p[:, 0].mean(), 0, p[:, 2].mean()]); hid = np.zeros(len(p), bool)
+for over, unders, behind, back in (("cloth__vest", ("cloth__shirt", "cloth__trousers"), True, 0.), ("cloth__apron", ("cloth__shirt", "cloth__vest", "cloth__trousers"), False, .018)):
+    if over not in P_: continue
+    ap = P_[over]; cover = BVHTree.FromPolygons([Vector(a) for a in ap[1]], [tuple(dict.fromkeys(f)) for f in ap[2].tolist()])
+    for nm in unders:
+        if nm not in P_: continue
+        p, f = P_[nm][1], P_[nm][2]; n = normals(p, f); hid = np.zeros(len(p), bool)
         for i in range(len(p)):
             for w in (n[i], -n[i]):   # 천은 두 겹이라 안쪽 면도 바깥으로 쏜다
-                if w[2] > .15 and cover.ray_cast(Vector(p[i] - w * .004), Vector(w), .06)[0] is not None: hid[i] = True
-            if n[i][2] > -.2 and all(cover.ray_cast(Vector(p[i] - [0, 0, .004]), Vector(q), .4)[0] is not None for q in ((0, 0, 1), (.35, 0, .94), (-.35, 0, .94))): hid[i] = True   # 앞과 비스듬한 쪽에서 모두 가린 자리
-        p[hid] -= [0, 0, .018]   # 남는 가장자리도 앞치마에서 물러난다
+                out = w @ (p[i] - [0, p[i][1], .02]) > 0 if behind else w[2] > .15
+                if out and cover.ray_cast(Vector(p[i] - w * .004), Vector(w), .03 if behind else .06)[0] is not None: hid[i] = True
+            if not behind and n[i][2] > -.2 and all(cover.ray_cast(Vector(p[i] - [0, 0, .004]), Vector(q), .4)[0] is not None for q in ((0, 0, 1), (.35, 0, .94), (-.35, 0, .94))): hid[i] = True   # 앞과 비스듬한 쪽에서 모두 가린 자리
+        p[hid] -= [0, 0, back]   # 남는 가장자리도 앞치마에서 물러난다
         a, b = f.ravel(), np.roll(f, 1, 1).ravel(); show = ~hid
         for _ in range(3):   # 가장자리는 넉넉히 남긴다
             s2 = show.copy(); np.logical_or.at(s2, a, show[b]); np.logical_or.at(s2, b, show[a]); show = s2
-        keep = show[f].any(1); print(nm, "hidden faces", (~keep).sum(), "of", len(f)); P_[nm][2], P_[nm][3] = f[keep], P_[nm][3][keep]
+        keep = show[f].any(1); print(over, nm, "hidden faces", (~keep).sum(), "of", len(f)); P_[nm][2], P_[nm][3] = f[keep], P_[nm][3][keep]
 
 if LONG:   # 두꺼운 모직은 가슴 아래에 달라붙지 않고 허리까지 곧게 내려온다
     p = P_["cloth__gown"][1]; ids = np.where(g("skin_exterior"))[0]; wl = d["W"].astype(float).T[ids][:, [any(w in n for w in ("arm", "elbow", "hand")) for n in JN]].sum(1)
@@ -163,7 +166,7 @@ def weights(name, src, f):
     if name == "cloth__veil":
         o = np.zeros((len(src), len(JN))); nk = PJ[JN.index("neck")][1]; k = np.clip((src[:, 1] - nk + .02) / .16, 0, 1); k = k * k * (3 - 2 * k); o[:, JN.index("head")] = k; o[:, JN.index("spine_3")] = 1 - k
         return o
-    armless = name in ("cloth__apron", "leather__straps", "cloth__trousers", "leather__belt")   # 옆에 늘어뜨린 손에 끌려가지 않게
+    armless = name in ("cloth__apron", "leather__straps", "cloth__trousers", "cloth__vest", "leather__buttons", "leather__belt")   # 옆에 늘어뜨린 손에 끌려가지 않게
     i, w = follow(src, 4 if name.startswith(("hair", "lash")) else 60, (trunk, trunk_ids) if armless else (tree, skin_ids))
     if not name.startswith(("hair", "lash")):   # 옆구리 천이 가까이 있는 팔에 끌려가지 않게, 같은 쪽을 보는 살갗만 따른다
         w = w * np.clip((vn[i] * normals(src, f)[:, None]).sum(-1), .0, 1) ** 2 + 1e-9; w /= w.sum(1, keepdims=True)

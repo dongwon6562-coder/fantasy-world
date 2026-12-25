@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## 테스트 버전에서 iPhone 성능을 재기 위한 작은 표시. 출시 전에 지운다.
 
-var _label := Label.new()
+var _label := Button.new()       # 누르면 무엇이 무거운지 잰다
+var _test: CanvasLayer = preload("res://debug/speed_test.gd").new()
 var _lowest := INF
 var _elapsed := 0.0
 
@@ -9,7 +10,10 @@ var _elapsed := 0.0
 func _ready() -> void:
 	layer = 100
 	_label.position = Vector2(64, 12)
-	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_label.flat = true
+	_label.focus_mode = Control.FOCUS_NONE
+	_label.pressed.connect(_test.run)
+	add_child(_test)
 	_label.add_theme_font_size_override("font_size", 14)
 	_label.add_theme_constant_override("outline_size", 4)
 	_label.add_theme_color_override("font_outline_color", Color.BLACK)

@@ -6,20 +6,24 @@ const TARGET_FPS := 60.0
 const SETTLE_TIME := 6.0         ## 장면을 막 불러왔을 때는 재지 않는다
 const WINDOW := 2.5              ## 이만큼씩 모아 판단한다
 const SLOW := 0.92               ## 목표의 이 비율보다 느리면 버거운 것으로 본다
+const VERY_SLOW := 0.70          ## 이보다도 느리면 기다리지 않고 두 단계를 낮춘다
 const HITCHES := 0.05            ## 가장 느린 장면 이만큼은 잠깐 덜컥인 것으로 보고 뺀다
 const STRIKES := 2               ## 이만큼 연달아 버거워야 낮춘다
 const PATIENCE := 15.0           ## 이만큼 계속 여유로우면 올려 본다
 const MAX_PATIENCE := 240.0
 const ROOM := 13.0               ## 한 단계 올려도 그래픽 칩이 한 장을 이 시간(ms) 안에 그릴 것 같으면 기다리지 않는다
 
-## 뒤로 갈수록 가볍다. scale: 그리는 해상도, grass: 풀이 보이는 거리 배율, shadow: 그림자 해상도와 거리
+## 뒤로 갈수록 가볍다. scale: 그리는 해상도, grass: 풀이 보이는 거리 배율, shadow와 far: 그림자 해상도와 거리,
+## near: 가까운 곳의 그림자를 따로 그리는가, detail: 이 픽셀만큼 어긋나도 되면 모형을 간단히 한다
 const LEVELS := [
-	{scale = 0.90, grass = 1.0, shadow = 4096, far = 48.0, msaa = Viewport.MSAA_4X},
-	{scale = 0.80, grass = 1.0, shadow = 4096, far = 48.0, msaa = Viewport.MSAA_2X},
-	{scale = 0.72, grass = 0.8, shadow = 3072, far = 40.0, msaa = Viewport.MSAA_2X},
-	{scale = 0.64, grass = 0.6, shadow = 2048, far = 32.0, msaa = Viewport.MSAA_2X},
-	{scale = 0.56, grass = 0.4, shadow = 2048, far = 24.0, msaa = Viewport.MSAA_2X},
+	{scale = 0.90, grass = 1.0, shadow = 4096, far = 48.0, near = true, detail = 1.0, msaa = Viewport.MSAA_4X},
+	{scale = 0.80, grass = 1.0, shadow = 4096, far = 48.0, near = true, detail = 1.5, msaa = Viewport.MSAA_2X},
+	{scale = 0.72, grass = 0.8, shadow = 3072, far = 40.0, near = true, detail = 2.0, msaa = Viewport.MSAA_2X},
+	{scale = 0.64, grass = 0.6, shadow = 2048, far = 32.0, near = false, detail = 3.0, msaa = Viewport.MSAA_2X},
+	{scale = 0.56, grass = 0.4, shadow = 2048, far = 24.0, near = false, detail = 4.0, msaa = Viewport.MSAA_2X},
 ]
+
+const KEPT := "user://quality.json"      ## 지난번에 이 기기에 맞았던 화질
 
 signal changed(level: int)
 
@@ -37,6 +41,8 @@ var _since_raise := INF
 
 
 func _ready() -> void:
+	if active and FileAccess.file_exists(KEPT):
+		level = clampi(int(JSON.parse_string(FileAccess.get_file_as_string(KEPT))), 0, LEVELS.size() - 1)
 	var view := get_viewport()
 	RenderingServer.viewport_set_measure_render_time(view.get_viewport_rid(), true)
 	var device := RenderingServer.get_rendering_device()
@@ -70,11 +76,12 @@ func _process(delta: float) -> void:
 	if fps < TARGET_FPS * SLOW:
 		_calm = 0.0
 		_strikes += 1
-		if _strikes >= STRIKES and level < LEVELS.size() - 1:
+		var very := fps < TARGET_FPS * VERY_SLOW
+		if (_strikes >= STRIKES or very) and level < LEVELS.size() - 1:
 			if _since_raise < 30.0:   # 올리자마자 버거워졌으니 다음에는 더 오래 지켜본다
 				_patience = minf(_patience * 2.0, MAX_PATIENCE)
 			_since_raise = INF
-			_set_level(level + 1)
+			_set_level(mini(level + (2 if very else 1), LEVELS.size() - 1))
 		return
 	_strikes = 0
 	_calm += WINDOW
@@ -103,6 +110,9 @@ func _set_level(value: int) -> void:
 	_start_over(1.5)   # 바꾼 직후의 덜컥임은 재지 않는다
 	_apply()
 	changed.emit(level)
+	var file := FileAccess.open(KEPT, FileAccess.WRITE)
+	if file:
+		file.store_string(str(level))
 
 
 func _start_over(rest: float) -> void:
@@ -119,5 +129,6 @@ func _apply() -> void:
 	var view := get_viewport()
 	view.scaling_3d_scale = now.scale
 	view.msaa_3d = now.msaa
+	view.mesh_lod_threshold = now.detail
 	RenderingServer.directional_shadow_atlas_set_size(now.shadow, true)
 	get_tree().call_group("quality", "set_quality", now)

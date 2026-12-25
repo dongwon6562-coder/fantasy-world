@@ -31,14 +31,6 @@
 		"shape": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaiiiiiieeeooooooooooooooooooooooeeeiiiiooooooooiiiiaaaaaeeeeiiiiiiooooaaaaaaaaaaaaooooooooo",
 		"open": "03599754211110000000000129699812899963005443210000000000043209987708862177788708651155665420137868654409815664443210000"
 	},
-	"more_0": {
-		"shape": "aaaaaaaaaaeeeeoooooooooooooooooaaaeeeeiiiiiiiiiioooiiiiooooeeeeeeeeeeeeeeeeeeiiieeeeeeeeoooiiiiaaaaaaeeeeeaaaooooooooo",
-		"open": "0177897259987864200000000000032998089965977721187356235555543211000000000000175994119612478885433457339961765433210000"
-	},
-	"enough_0": {
-		"shape": "eeeeeiiiiiiiooooooooooooiiiieeeeaaaaaaaeeeoooaaaaaaeeeeeeeeeoooooooooooooooooooeeeiiiooooooooooooooooooooooooeeeoooooooooo",
-		"open": "05999610122885211000002478975971445645975509678300572221655442210000000000002289988886110899411159997235510158776542110000"
-	},
 	"taste_0": {
 		"shape": "eeeeeeeeeeooooooooooooooooooeeeiiiaaaaaaaaaaaoooooooiiioooooooooooaaaoooooooo",
 		"open": "07710599983000000000000289216886690437602484583218569730210130003682296300000"
@@ -182,5 +174,33 @@
 	"morning_0": {
 		"shape": "ooooooiiiiaaaaiiiiiiieeeeoooooooooooooooooooooeeeeeeaaaiiiiaaaaaaaooooooeeeeeeeeeeeeeeeeeoooeeeeeeeoooooooooooooo",
 		"open": "03199999898640043076543322221110000000000000420200890567789044476675222233221110000000001398774093387134994200000"
+	},
+	"enough_0": {
+		"shape": "oooooooooeeeeeiiiieeeeeooooooeeeeeeeeeeooooooooooooooooooaaaaiiieeeeeiiiaaaaaaaiiiiiiaaaoooooooooo",
+		"open": "01212989995123688799310040027766063376532211100000000000909668776797299864443974430025533332100000"
+	},
+	"sold_0": {
+		"shape": "ooooooaaaooooooeeeeeeeeeeeeeeeiiiiaaaoooooooooiiieeeooooooooooaaaeeeeeooooooooooo",
+		"open": "018999098875554321000000022899874233888411289972466477656111554742221443221100000"
+	},
+	"tab_0": {
+		"shape": "ooooooiiieeeeeeeeeoooiiiiiiiiiiiiiiiiiiiiiaaaaaaoooooooooooooooooooooooaaaiiiioooaaaaaaaaaaooooooeeeeeeeeeeeeeeeeeeooooeeeiiiiiiiiiiieeeaaaaiiiooooooooo",
+		"open": "01789999875112059988741000000000000000179804378686433211000000000000189973797567992247989712431014432110000000000017995439786564256780775443687542100000"
+	},
+	"tab_full_0": {
+		"shape": "oooooaaaaiiieeeeeeeeeeeeeeeeeeeeooooiiiiiiiiiiiiiiiiiiaaaaaaaiiiiaaaiiiieeeeeeeeeeeeeeeeeooooooeeeeeeeaaaaaaaaaaaooooeeeeooooooooo",
+		"open": "0499943886770059822296332279725987540322110000000000023899866883206998664311000000000126409710261149322600006961232216664433110000"
+	},
+	"tab_paid_0": {
+		"shape": "aaaaaiiiiiiiiooooooaaaaaaaooooeeeeooooooooooooooooooaaaaoooeeeeeeeeeeeeeeeeiiiiiiiiiiiiooooeeeeoooooooooo",
+		"open": "168789710199133461139902755555544432110000000000002298780599983394108981029643641443799832225754432100000"
+	},
+	"inn_bread_0": {
+		"shape": "aaaaaiiiooooooooooooooooeeeiiiiiiiaaaaiiiioooeeeeeeeeeeeeeeeeeiiiiiieeeeoooaaaaaaaaaaaaaaaaaiiiiiaaaaaeeeeeaaaaaaaaiiiiieeeooooooooo",
+		"open": "038990753211110001568998999997784407407985652268520000000000003996368522236544210000000000019920771258820894387107851526754433210000"
+	},
+	"inn_again_0": {
+		"shape": "aaaaaaaaaaaaiiiieeeiiiieeeooooooooooooooooooooeeeaaaaeeeeeeeeeeooooooooooooooooaaaaaaaaaaaaaaaaaaaaiiieeeeaaaeeeeaaaiiiieeeooooooooooo",
+		"open": "06951069711246875554425678753000000000000011297790599088333899762000000000001583335973110000000000177309754450499076874443332222100000"
 	}
 }

@@ -2,8 +2,10 @@
 
 /root/bv/bin/python clothes.py <작업 폴더> <표정> shirt|trousers|apron|cap|shoes      (빵집 주인)
                                     ... gown|skirt|veil|shoes                   (이웃 여인)
+                                    ... shirt|trousers|vest|apron|shoes   (여관 주인: 조끼가 있으면 허리 앞치마를 두른다)
 Blender 좌표: (x, -z, y)
 """
+import os
 import sys
 import bpy  # bmesh와 mathutils보다 먼저 불러야 한다
 import bmesh
@@ -13,13 +15,13 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 B, FACE, WHAT = sys.argv[1:4]
-NECK = .076   # 목둘레의 높이(목 관절 기준)
 d = np.load(f"{B}/body.npz"); J = np.load(f"{B}/joints.npy")
 conv = lambda a: np.stack([a[..., 0], -a[..., 2], a[..., 1]], -1)
 v, r, J = conv(d["v_" + FACE].astype(float)), conv(d["rest"].astype(float)), conv(J)
 quads, uv, tile = d["quads"], d["uv"].astype(float), d["tile"]
 jn = {str(n): J[i] for i, n in enumerate(d["joints"])}
 skin = tile == 1001
+NECK = float(os.environ.get("NECK", .076))   # 목둘레의 높이(목 관절 기준)
 norm = lambda a: a / np.linalg.norm(a)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -105,6 +107,34 @@ def simulate(o, pin, frames, grow=0., mass=.25, bend=.6, tension=12, selfc=False
 
 def smooth(o, k=.5, it=2):
     m = o.modifiers.new("sm", "SMOOTH"); m.factor = k; m.iterations = it; activate(o); bpy.ops.object.modifier_apply(modifier="sm")
+
+
+def trim(o, field):
+    """field가 0보다 큰 곳을 그 경계선을 따라 매끈하게 잘라 낸다."""
+    bm = bmesh.new(); bm.from_mesh(o.data); val = {w: field(w.co) for w in bm.verts}; cut = set()
+    for e in [e for e in bm.edges if val[e.verts[0]] * val[e.verts[1]] < 0]:
+        a, b = e.verts; t = val[a] / (val[a] - val[b])
+        if t < .04 or t > .96: w = a if t < .04 else b   # 모서리에 아주 가까우면 있던 점을 쓴다
+        else: _, w = bmesh.utils.edge_split(e, a, t)
+        val[w] = 0.; cut.add(w)
+    for f in list(bm.faces):
+        c = [w for w in f.verts if w in cut]
+        if len(c) == 2 and not any(set(e.verts) == set(c) for e in f.edges): bmesh.utils.face_split(f, c[0], c[1])
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if sum(val[w] for w in f.verts) > 0], context="FACES")
+    bmesh.ops.delete(bm, geom=[w for w in bm.verts if not w.link_faces], context="VERTS")
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.to_mesh(o.data); bm.free(); o.data.update()
+
+
+def tuck(nm, t, gap, reach, outward):
+    """겉옷(t)에 눌리는 속옷을 그 밑으로 밀어 넣는다."""
+    z = dict(np.load(f"{B}/part_{nm}.npz")); w = z["v"]; c = 0
+    for i in range(len(w)):
+        x = Vector((w[i, 0], -w[i, 2], w[i, 1])); q, n, _, dist = t.find_nearest(x, reach)
+        if q is None: continue
+        n = n if n.dot(outward(q)) > 0 else -n; h = (x - q).dot(n)
+        if h > -gap and (x - q - n * h).length < .008:
+            y = q - n * gap; w[i] = (y.x, y.z, -y.y); c += 1
+    np.savez(f"{B}/part_{nm}.npz", **z); print(nm, "tucked", c)
 
 
 def push_out(o, V, F, gap):
@@ -248,12 +278,54 @@ elif WHAT == "trousers":
     body_col(); simulate(o, pin, 34, grow=.10, mass=.35, bend=1.2, tension=16); smooth(o, .4, 1); push_out(o, v, body_faces, .004)
     save("cloth__trousers", [chunk(o)])
 
+elif WHAT == "vest":   # 앞을 단추로 여민 소매 없는 모직 조끼
+    c = r[quads].mean(1); nk = jn["neck"]; hem = jn["hips"][2] - .045; ax = jn["left_arm"][0] + .004
+    armhand = (d["g_right_hand"] + d["g_left_hand"] + d["g_right_forearm"] + d["g_left_forearm"])[quads].max(1) > .5
+    keep = skin & ~armhand & (c[:, 2] > hem - .06) & (c[:, 2] < nk[2] + .08) & (np.abs(c[:, 0]) < ax + .05)
+    vee = nk[2] - .165   # 가슴의 V자 끝
+    cuts = [(Vector((0, 0, hem)), Vector((0, 0, -1)), lambda p: True)] + [(Vector((sg * ax, 0, 0)), Vector((sg, 0, 0)), lambda p: True) for sg in (1, -1)]
+
+    def opening(p):   # 앞은 V자로 깊고 뒤는 목덜미까지만 파인 목둘레
+        k = np.clip((p.y - nk[1] + .055) / .09, 0, 1); k = k * k * (3 - 2 * k); z0 = vee + (nk[2] + .002 - vee) * k
+        return .080 * np.clip((p.z - z0) / (nk[2] + .035 - z0), 0, 1) ** (1 - .45 * k) - abs(p.x) if p.z > z0 else -1e-3 - abs(p.x)
+    o = pattern("vest", quads[keep], cuts, lambda P: .019 + .006 * np.clip((jn["hips"][2] + .10 - P[:, 2]) / .1, 0, 1)); back = cKDTree(v)
+
+    def at_rest(x):
+        i = back.query(np.array(x))[1]; return Vector(r[i] - v[i] + np.array(x))
+    trim(o, lambda x: opening(at_rest(x)))
+    a = co(o); pin = np.zeros(len(a)); pin[(a[:, 2] > nk[2] - .06)] = .6; sv, sf = drape("cloth__shirt"); tv, tf = drape("cloth__trousers")
+    V = np.concatenate([sv, tv]); F = [q for q in (list(dict.fromkeys(q)) for q in np.concatenate([sf, tf + len(sv)]).tolist()) if len(q) > 2]
+    # 안에 받쳐 입은 셔츠의 잔주름은 두꺼운 모직에 비치지 않는다
+    smooth(o, .5, 14); push_out(o, V, F, .004); collider("under", V, F, .003); simulate(o, pin, 26, grow=.01, mass=.5, bend=5.0, tension=22); smooth(o, .6, 26)
+    A = co(o); t = BVHTree.FromPolygons([Vector(x) for x in A], [tuple(p.vertices) for p in o.data.polygons]); mid = np.array([0, jn["hips"][1], 0])
+    for nm in ("cloth__shirt", "cloth__trousers"): tuck(nm, t, .0045, .035, lambda q: q - Vector((0, mid[1], q.z)))
+    m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = .0035; m.offset = -1; m.use_rim_only = True; activate(o); bpy.ops.object.modifier_apply(modifier="t"); out = [chunk(o)]
+    # 앞섶과 단추
+    front = lambda x, z: t.ray_cast(Vector((x, -.6, z)), Vector((0, 1, 0)), .8)
+    zs = np.linspace(vee - .004, hem + .002, 70); q, n = [], []
+    for z in zs:
+        h = front(.012, z)
+        if h[0] is not None: q.append(np.array(h[0])); n.append(np.array([0, -1., 0]))
+    q = np.array(q); q[:, 1] -= .0012; out.append(ribbon(q, n, .030, .0022)); save("cloth__vest", out)
+    B_ = []
+    for z in np.linspace(vee - .028, hem + .055, 7):   # 뿔 단추
+        h = front(.010, z); k = 14; ang = np.arange(k) * 2 * np.pi / k; cen = np.array(h[0]) + [0, -.0032, 0]; R = [(.0, -.0026), (.0045, -.0022), (.0072, -.0034), (.0085, -.0016), (.0080, .0012)]
+        P = np.concatenate([cen + np.stack([np.cos(ang) * a_, 0 * ang + y_, np.sin(ang) * a_], -1) for a_, y_ in R]); FB = [[j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i] for j in range(len(R) - 1) for i in range(k)]
+        f0 = np.array(FB[k:2 * k]); fn = np.cross(P[f0[:, 2]] - P[f0[:, 0]], P[f0[:, 3]] - P[f0[:, 1]])
+        if fn[:, 1].sum() > 0: FB = [f[::-1] for f in FB]
+        B_.append((P, FB, [[tuple(P[i][[0, 2]]) for i in f] for f in FB]))
+    save("leather__buttons", B_)
+
 elif WHAT == "apron":
-    sv, sf = drape("cloth__shirt"); tv, tf = drape("cloth__trousers")
+    sv, sf = drape("cloth__shirt"); tv, tf = drape("cloth__trousers"); VEST = os.path.exists(f"{B}/part_cloth__vest.npz")
+    if VEST:
+        gv, gf = drape("cloth__vest"); sf = np.concatenate([sf, gf + len(sv)]); sv = np.concatenate([sv, gv])
     V = np.concatenate([v, sv, tv]); F = [list(dict.fromkeys(q)) for q in np.concatenate([body_faces[(d['g_right_hand'] + d['g_left_hand'] + d['g_right_forearm'] + d['g_left_forearm'])[body_faces].max(1) < .5], sf + len(v), tf + len(v) + len(sv)]).tolist()]
     F = [f for f in F if len(f) > 2]; far = (np.abs(V[:, 0]) > .235) & (V[:, 2] > .75)   # 팔은 앞치마가 닿지 않는다
     F = [f for f in F if not far[f].any()]; t = BVHTree.FromPolygons([Vector(a) for a in V], F)
-    top, wz, hem = jn["neck"][2] - .135, jn["hips"][2] + .085, .47; yc = jn["hips"][1] - .01
+    top, wz, hem = jn["neck"][2] - .135, jn["hips"][2] + .085, .47
+    if VEST: wz = jn["hips"][2] + .065; top, hem = wz, .40   # 가슴받이 없이 허리에서 내려온다
+    yc = jn["hips"][1] - .01
     nz, nx = 96, 72; zs = np.linspace(top, hem, nz); th = np.linspace(-1.75, 1.75, 121); rad = np.zeros((nz, len(th)))
     for i, z in enumerate(zs):
         for j, a in enumerate(th):
@@ -263,15 +335,21 @@ elif WHAT == "apron":
     for i in range(1, nz): rad[i] = np.maximum(rad[i], rad[i - 1] - (.0012 if zs[i] < wz else .002))   # 배에서 곧게 떨어진다
     rad = gaussian_filter(rad, (1.2, 3)) + .015
     ring = np.stack([rad * np.sin(th), yc - rad * np.cos(th)], -1); arc = np.concatenate([np.zeros((nz, 1)), np.cumsum(np.linalg.norm(np.diff(ring, axis=1), axis=-1), 1)], 1); arc -= arc[:, [60]]
-    half = np.interp(zs, [hem, wz - .02, wz + .05, top], [.335, .315, .215, .128]); P = np.zeros((nz, nx, 3)); UV = np.zeros((nz, nx, 2))
+    half = np.interp(zs, [hem, wz], [.36, .33]) if VEST else np.interp(zs, [hem, wz - .02, wz + .05, top], [.335, .315, .215, .128]); P = np.zeros((nz, nx, 3)); UV = np.zeros((nz, nx, 2))
     for i in range(nz):
         s = np.linspace(-half[i], half[i], nx); P[i, :, 0], P[i, :, 1], P[i, :, 2] = np.interp(s, arc[i], ring[i, :, 0]), np.interp(s, arc[i], ring[i, :, 1]), zs[i]; UV[i] = np.stack([s, np.full(nx, zs[i])], -1)
     idx = np.arange(nz * nx).reshape(nz, nx); FF = np.stack([idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]], -1).reshape(-1, 4)
     o = obj("apron", P.reshape(-1, 3), FF); ul = o.data.uv_layers.new(name="uv"); ul.data.foreach_set("uv", UV.reshape(-1, 2)[FF].ravel())
     pin = np.zeros((nz, nx)); pin[0, :5] = pin[0, -5:] = 1; w0 = int(np.argmin(abs(zs - wz))); pin[w0 - 1:w0 + 2, :3] = pin[w0 - 1:w0 + 2, -3:] = 1; pin[w0] = np.maximum(pin[w0], .25); pin[:2] = np.maximum(pin[:2], .85)
-    UV[..., 0] *= np.interp(zs, [hem, wz - .10, wz], [1.13, 1.09, 1.0])[:, None]   # 허리 아래는 천이 넉넉해 주름이 진다
+    if VEST: pin[:2] = 1
+    UV[..., 0] *= np.interp(zs, [hem, wz - .10, wz], [1.04, 1.02, 1.0] if VEST else [1.13, 1.09, 1.0])[:, None]   # 허리 아래는 천이 넉넉해 주름이 진다
     rg = np.random.default_rng(2); P[w0:, :, 1] -= (.006 * np.sin(np.linspace(0, 1, nx)[None] * 52 + 1.3 * np.sin(np.linspace(0, 9, nx))[None]) + .003) * np.linspace(0, 1, nz - w0)[:, None]
-    hang(P, UV, pin, t, .0085); o.data.vertices.foreach_set("co", P.astype(np.float32).ravel()); o.data.update()
+    if VEST:   # 허리 앞치마는 천이 곧게 떨어진다. 허리에서 잡힌 주름이 아래로 갈수록 깊어진다
+        ph = np.cumsum(rg.uniform(.4, 1.6, nx)); ph = ph / ph[-1] * 2 * np.pi * 7; fall = np.clip((wz - .015 - zs) / (wz - hem), 0, 1)[:, None] ** .7
+        wave = (.5 + .5 * np.sin(ph[None] + .6 * np.sin(zs * 7)[:, None])) ** 1.8 * (.7 + .3 * np.sin(ph * .37 + 1))[None]; D = P - np.array([0, yc, 0]); D[..., 2] = 0
+        P += D / np.linalg.norm(D, axis=-1, keepdims=True) * (.036 * fall * wave)[..., None]
+    else: hang(P, UV, pin, t, .0085)
+    o.data.vertices.foreach_set("co", P.astype(np.float32).ravel()); o.data.update()
     m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = .0022; m.offset = 1; activate(o); bpy.ops.object.modifier_apply(modifier="t")
     A = co(o)[:nz * nx].reshape(nz, nx, 3); out = [chunk(o, False)]; t0 = t2 = BVHTree.FromPolygons([Vector(a) for a in V], F)
 
@@ -284,7 +362,7 @@ elif WHAT == "apron":
             q[1:-1] = (q[:-2] + q[2:] + 2 * q[1:-1]) / 4; n[1:-1] = (n[:-2] + n[2:] + 2 * n[1:-1]) / 4
         return q, n
     nk = jn["neck"]; path = []
-    for sg, c0 in ((-1, A[0, 2]), (1, A[0, -3])):   # 어깨끈: 어깨를 넘어 등에서 엇갈려 허리끈으로 간다
+    for sg, c0 in () if VEST else ((-1, A[0, 2]), (1, A[0, -3])):   # 어깨끈: 어깨를 넘어 등에서 엇갈려 허리끈으로 간다
         K = np.array([c0 + [0, -.002, -.012], c0 + [0, .012, .05], nk + [sg * .125, -.03, .06], nk + [sg * .125, .03, .06], [sg * .075, .16, nk[2] - .06], [0, .17, nk[2] - .19], [-sg * .10, .17, wz]])
         L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(K, axis=0), axis=1))]; x = np.linspace(0, L[-1], 90); q, n = hug(np.stack([np.interp(x, L, K[:, i]) for i in range(3)], -1), .0100); q[0] = K[0]; out.append(ribbon(q, n, .022)); path.append(q)
     t3 = BVHTree.FromPolygons([Vector(x) for x in np.concatenate([V, A.reshape(-1, 3)])], F + [[int(i) + len(V) for i in q] for q in FF])
@@ -296,19 +374,13 @@ elif WHAT == "apron":
     q[:, :2] = cen[:2] - D[:, :2] * rr[:, None]; out.append(ribbon(q, -D, .026))
     # 앞치마에 눌리는 셔츠와 바지는 그만큼 안으로 들어간다
     at = BVHTree.FromPolygons([Vector(x) for x in P.reshape(-1, 3)], [tuple(map(int, q)) for q in FF])
-    for nm in ("cloth__shirt", "cloth__trousers"):
-        z = dict(np.load(f"{B}/part_{nm}.npz")); w = z["v"]; c = 0
-        for i in range(len(w)):
-            x = Vector((w[i, 0], -w[i, 2], w[i, 1])); q, n, _, dist = at.find_nearest(x, .03)
-            if q is None: continue
-            n = n if n.dot(q - Vector((0, yc, q.z))) > 0 else -n; h = (x - q).dot(n)
-            if h > -.007 and (x - q - n * h).length < .008:
-                y = q - n * .007; w[i] = (y.x, y.z, -y.y); c += 1
-        if nm == "cloth__shirt":   # 어깨끈 밑의 셔츠도 눌린다
-            W2 = np.stack([w[:, 0], -w[:, 2], w[:, 1]], -1); far, _ = cKDTree(np.concatenate(path)).query(W2); i = np.where(far < .022)[0]
-            for j in i:
-                q, n, _, _ = t0.find_nearest(Vector(W2[j])); y = np.array(q) - np.array(n) * .004 * min(1, (.022 - far[j]) / .006); w[j] = (y[0], y[2], -y[1])
-        np.savez(f"{B}/part_{nm}.npz", **z); print(nm, "tucked", c)
+    for nm in ("cloth__shirt", "cloth__trousers") + (("cloth__vest", "leather__buttons") if VEST else ()):
+        tuck(nm, at, .007, .03, lambda q: q - Vector((0, yc, q.z)))
+    if path:   # 어깨끈 밑의 셔츠도 눌린다
+        z = dict(np.load(f"{B}/part_cloth__shirt.npz")); w = z["v"]; W2 = np.stack([w[:, 0], -w[:, 2], w[:, 1]], -1); far, _ = cKDTree(np.concatenate(path)).query(W2)
+        for j in np.where(far < .022)[0]:
+            q, n, _, _ = t0.find_nearest(Vector(W2[j])); y = np.array(q) - np.array(n) * .004 * min(1, (.022 - far[j]) / .006); w[j] = (y[0], y[2], -y[1])
+        np.savez(f"{B}/part_cloth__shirt.npz", **z)
     save("cloth__apron", out[:1]); save("leather__straps", out[1:])
 
 elif WHAT == "cap":

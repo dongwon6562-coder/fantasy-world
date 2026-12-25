@@ -2,13 +2,16 @@ class_name BakerTalk
 extends PersonTalk
 ## 빵집 주인의 말. 빵을 건네고, 없어진 빵을 따지고, 거짓말을 기억한다.
 
-const TOPICS := [["town", "여긴 어떤 마을이에요?"], ["life", "빵집은 오래 하셨어요?"], ["shop", "가게 안을 봐도 돼요?"], ["bread", "빵 냄새가 좋네요."], ["bye", "이만 가 볼게요."]]
+const TOPICS := [["town", "여긴 어떤 마을이에요?"], ["life", "빵집은 오래 하셨어요?"], ["shop", "가게 안을 봐도 돼요?"], ["bye", "이만 가 볼게요."]]
+const PRICE := 1                 ## 빵 하나의 값
+const CREDIT := 3                ## 외상으로 줄 수 있는 빵
+const MOST := 5                  ## 한 번에 보여 주는 선택지
 const CONFESS := ["confess", "아까 그 빵, 제가 가져갔어요."]
 const EXCUSES := [["sorry", "미안해요. 제가 가져갔어요."], ["deny", "글쎄요, 모르겠는데요."]]
 const MOODS := {
 	"hello_0": ["greet", 0.9], "again_0": ["greet", 0.8], "close_0": ["laugh", 1.0],
 	"town_0": ["explain", 0.35], "town_1": ["point", 0.05], "life_0": ["explain", 0.3], "life_1": ["laugh", 0.9],
-	"bread_0": ["offer", 0.8], "more_0": ["offer", 0.9], "enough_0": ["laugh", 0.8], "taste_0": ["nod", 0.9], "bye_0": ["nod", 0.8],
+	"bread_0": ["offer", 0.8], "sold_0": ["offer", 0.8], "tab_0": ["offer", 0.5], "tab_full_0": ["explain", -0.1], "tab_paid_0": ["nod", 0.9], "inn_bread_0": ["offer", 0.8], "inn_again_0": ["laugh", 0.6], "enough_0": ["laugh", 0.8], "taste_0": ["nod", 0.9], "bye_0": ["nod", 0.8],
 	"shop_0": ["point", 0.6], "shop_1": ["explain", 0.5], "baked_good_0": ["laugh", 1.0], "baked_pale_0": ["explain", 0.2], "baked_burnt_0": ["laugh", 1.0],
 	"caught_0": ["point", -0.35], "crumbs_0": ["explain", -0.25], "sorry_0": ["nod", 0.5], "deny_0": ["nod", -0.4], "wary_0": ["nod", -0.2], "refuse_0": ["explain", -0.3],
 	"confess_0": ["nod", 0.6], "morning_0": ["greet", 0.8], "late_0": ["explain", 0.4], "goodnight_0": ["nod", 0.5],
@@ -19,8 +22,9 @@ const MOODS := {
 	"wolf_won_0": ["explain", 0.8], "wolf_left_0": ["explain", -0.1],
 }
 
-var _breads := 0                 # 오늘 거저 준 빵
-var _today := 0
+var _breads := 0                 # 0이면 아직 거저 준 빵이 없다. 처음 하나는 돈을 받지 않는다
+var _tab := 0                    # 외상으로 가져간 빵
+var _inn_day := -1               # 여관 심부름 빵을 내준 날
 var _missing := 0                # 선반에서 사라진 빵. 다음에 마주치면 따진다
 var _grudge := false             # 거짓말을 들은 뒤, 사실대로 말할 때까지
 var _settled := false            # 훔친 일을 털어놓아 풀렸다
@@ -30,13 +34,14 @@ var _chore_wait := 6.0           # 다음에 혼자 무언가 하기까지
 
 
 func remember() -> Dictionary:
-	return {met = _met, breads = _breads, today = _today, missing = _missing, grudge = _grudge or _options == EXCUSES, settled = _settled, fire = _fire, told_wolf = _told_wolf}
+	return {met = _met, breads = _breads, tab = _tab, inn_day = _inn_day, missing = _missing, grudge = _grudge or _options == EXCUSES, settled = _settled, fire = _fire, told_wolf = _told_wolf}
 
 
 func recall(kept: Dictionary) -> void:
 	_met = kept.get("met", false)
 	_breads = int(kept.get("breads", 0))
-	_today = int(kept.get("today", 0))
+	_tab = int(kept.get("tab", 0))
+	_inn_day = int(kept.get("inn_day", -1))
 	_missing = int(kept.get("missing", 0))
 	_grudge = kept.get("grudge", false)
 	_settled = kept.get("settled", false)
@@ -128,7 +133,20 @@ func _live(delta: float, busy: bool) -> void:
 
 
 func _topics() -> Array:
-	return [CONFESS] + TOPICS.filter(func(topic: Array) -> bool: return topic[0] != "life") if _grudge else TOPICS
+	var options := []
+	if _grudge:
+		options.append(CONFESS)
+	if _keeper().is_waiting_for_bread() and not _player.is_holding():
+		options.append(["inn_bread", "여관 심부름으로 왔어요."])
+	if _tab > 0 and Purse.has(_tab * PRICE):
+		options.append(["tab_paid", "외상값 갚을게요. (동전 %s 닢)" % Purse.words(_tab * PRICE)])
+	options.append(["bread", "빵 냄새가 좋네요." if _breads == 0 else "빵 하나 주세요. (동전 한 닢)"])
+	options += TOPICS.slice(0, -1).filter(func(topic: Array) -> bool: return not _grudge or topic[0] != "life")
+	return options.slice(0, MOST - 1) + [TOPICS[-1]]
+
+
+func _keeper() -> InnkeeperTalk:
+	return get_tree().get_first_node_in_group("innkeeper")
 
 
 func _offer_topics() -> void:
@@ -150,23 +168,37 @@ func _answer(topic: String) -> void:
 		"bye":
 			_say("goodnight" if Day.is_late() else "bye", _end_talk)
 		"bread":
-			_give_bread()
+			_sell_bread()
+		"inn_bread":   # 값은 여관에서 이미 치렀다
+			_hand_over("inn_again" if _inn_day == Day.count else "inn_bread")
+			_inn_day = Day.count
+		"tab_paid":
+			if Purse.pay(_tab * PRICE):
+				_tab = 0
+			_say("tab_paid", _offer_topics)
 		_:
 			super(topic)
 
 
-func _give_bread() -> void:
+func _sell_bread() -> void:
 	if _grudge:
 		_say("refuse", _offer_topics)
-		return
-	if _today != Day.count:   # 날이 바뀌면 다시 후해진다
-		_today = Day.count
-		_breads = 0
-	if _breads >= 2 or _player.is_holding():
+	elif _player.is_holding():
 		_say("enough", _offer_topics)
-		return
-	_say("bread" if _breads == 0 else "more", _offer_topics)
-	_breads += 1
+	elif _breads == 0:
+		_breads = 1
+		_hand_over("bread")
+	elif Purse.pay(PRICE):
+		_hand_over("sold")
+	elif _tab < CREDIT:
+		_tab += 1
+		_hand_over("tab")
+	else:
+		_say("tab_full", _offer_topics)
+
+
+func _hand_over(topic: String) -> void:
+	_say(topic, _offer_topics)
 	await get_tree().create_timer(1.3).timeout
 	get_tree().call_group("bread_stand", "take_loaf")
 	_player.hold_bread(Bread.new(), hear_taste)

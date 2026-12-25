@@ -45,6 +45,7 @@ const LAMPS := [[Vector3(-1.42, 1.75, -10.32), 5.0], [Vector3(1.0, 1.35, -16.2),
 var _materials := {}
 var _plants := {}                # 풀: 가장 멀리 보이는 거리
 var _lights := {}                # 노을, 밤, 낮에 구운 빛
+var _people: Array[MeshInstance3D] = []
 var _lamps: Array[OmniLight3D] = []
 var _leaves: Array[MeshInstance3D] = []   # 투명한 가장자리가 있는 잎과 풀
 var _sort_in := 0.0
@@ -78,6 +79,9 @@ func _process(delta: float) -> void:
 ## 풀이 보이는 거리와 그림자 거리를 화질 단계에 맞춘다
 func set_quality(now: Dictionary) -> void:
 	_sun.directional_shadow_max_distance = now.far
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if now.near else DirectionalLight3D.SHADOW_ORTHOGONAL
+	for person: MeshInstance3D in _people:   # 사람은 옷이 겹겹이라 간단해지면 속옷이 비친다
+		person.lod_bias = 2.0 * now.detail
 	for plant: MeshInstance3D in _plants:
 		plant.visibility_range_end = _plants[plant] * now.grass
 
@@ -93,9 +97,11 @@ func _add_lamps() -> void:
 		lamp.light_cull_mask = LIVING_LAYER
 		add_child(lamp)
 		_lamps.append(lamp)
-	for root: Node in [$Nature, $Baker, $Neighbor, $BreadStand]:
+	for root: Node in [$Nature, $Baker, $Neighbor, $Innkeeper, $BreadStand]:
 		for node: VisualInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 			node.layers |= LIVING_LAYER
+			if root != $Nature and node is MeshInstance3D:
+				_people.append(node)
 
 
 ## 해가 하늘을 가로지르고, 지면 어스름을 지나 달빛이 같은 쪽에서 비친다

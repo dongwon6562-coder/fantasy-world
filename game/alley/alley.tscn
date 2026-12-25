@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://bakery/bakery.gd" id="12"]
 [ext_resource type="Script" path="res://alley/seat.gd" id="14"]
 [ext_resource type="Script" path="res://beasts/wolf.gd" id="17"]
+[ext_resource type="PackedScene" path="res://people/innkeeper.tscn" id="21"]
 
 [sub_resource type="ShaderMaterial" id="sky_material"]
 shader = ExtResource("5")
@@ -107,6 +108,9 @@ script = ExtResource("12")
 
 [node name="Inn" type="Node3D" parent="."]
 script = ExtResource("20")
+
+[node name="Innkeeper" parent="." instance=ExtResource("21")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.44, -1.2, -29.3)
 
 [node name="Seat" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 0, -10.55)

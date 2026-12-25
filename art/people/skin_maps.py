@@ -1,6 +1,6 @@
 """옮긴 피부 사진으로 색, 요철, 거칠기 그림을 만든다.
 
-python skin_maps.py <body.npz> <uv.npz> <MakeHuman 풀어 둔 곳> <출력 폴더> <head|arms> [baker|neighbor]
+python skin_maps.py <body.npz> <uv.npz> <MakeHuman 풀어 둔 곳> <출력 폴더> <head|arms> [baker|neighbor|innkeeper]
 """
 import sys
 import cv2
@@ -15,6 +15,7 @@ S1, S2 = "makehuman_system_assets/skins/", "skins02/skins/"
 MID, OLD, AGE, RED = {
     "baker": (S1 + "middleage_caucasian_male/middleage_lightskinned_male_diffuse.png", S2 + "onlytheghosts_old_eurasian_male/old_eurasian_male_diffuse.png", 1.0, 1.0),
     "neighbor": (S1 + "middleage_caucasian_female/middleage_lightskinned_female_diffuse.png", S1 + "old_caucasian_female/old_lightskinned_female_diffuse.png", .26, .62),
+    "innkeeper": (S1 + "old_caucasian_male/old_lightskinned_male_diffuse.png", S2 + "onlytheghosts_old_eurasian_male/old_eurasian_male_diffuse.png", 1.0, .55),
 }[who]
 uv, pos = U["uv"], U["pos"].astype(float)
 N = uv.shape[0]
