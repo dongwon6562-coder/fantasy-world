@@ -54,13 +54,13 @@
 
 ## 목소리와 글꼴
 
-- 빵집 주인, 이웃 마르타, 여관 주인, 광장 주민들의 목소리: Supertonic 3(https://huggingface.co/Supertone/supertonic-3, OpenRAIL-M)으로 만든 AI 음성.
+- 빵집 주인, 이웃 마르타, 여관 주인, 광장 주민들과 경비병의 목소리: Supertonic 3(https://huggingface.co/Supertone/supertonic-3, OpenRAIL-M)으로 만든 AI 음성.
   실제 성우나 인물의 목소리를 흉내 낸 것이 아니다. 사용 조건에 따라 자막에 AI로 만든 목소리임을 적어 둔다. **지우지 않는다.**
 - 글꼴: 고운바탕(Gowun Batang), SIL Open Font License 1.1, `game/ui/GowunBatang-OFL.txt`. 쓰는 글자만 남겨 줄였다.
 
 ## 직접 만든 것
 
-수염, 눈썹, 머리카락, 옷, 신발, 천 무늬, 빵, 빵 먹는 소리와 사람 셰이더는 `art/people`의 스크립트와 `game/people`에서 만들었다.
+수염, 눈썹, 머리카락, 옷, 신발, 갑옷과 투구와 칼, 꽃과 초, 천 무늬, 빵, 빵 먹는 소리와 사람 셰이더는 `art/people`의 스크립트와 `game/people`에서 만들었다.
 
 빵집 안의 방, 화덕, 가구, 밀가루 자루, 길쭉한 빵, 불꽃은 `art/bakery`의 스크립트와 `game/bakery`에서 만들었다.
 

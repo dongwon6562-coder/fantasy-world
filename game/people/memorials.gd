@@ -63,6 +63,17 @@ func _lay(who: String) -> void:
 		flame.scale = Vector3(0.020, 0.042, 0.020)
 		gift.add_child(flame)
 		_flames.append(flame)
+	var glow := OmniLight3D.new()    # 촛불이 꽃과 돌바닥을 비춘다
+	glow.position = Vector3(0.10, 0.24, -0.02)
+	glow.light_color = Color(1.0, 0.60, 0.27)
+	glow.light_energy = 0.55
+	glow.omni_range = 1.9
+	glow.omni_attenuation = 1.3
+	glow.distance_fade_enabled = true
+	glow.distance_fade_begin = 14.0
+	glow.distance_fade_length = 4.0
+	gift.add_child(glow)
+	_flames.append(glow)
 	for mesh: GeometryInstance3D in gift.find_children("*", "MeshInstance3D", true, false):
 		mesh.visibility_range_end = 26.0
 	var spot := Spot.new(Vector3(0, 0.1, 0), 2.2, func() -> String: return "꽃 살펴보기")
