@@ -1,0 +1,150 @@
+class_name Wounds
+extends CanvasLayer
+## 플레이어의 다친 몸. 숫자로 보여 주지 않고 화면, 소리, 걸음으로 느끼게 한다.
+## 쉬거나 먹으면 낫고, 쓰러지면 마지막으로 저절로 저장된 때로 돌아간다.
+
+const HEAL_TIME := 260.0         ## 가만히 두면 다 낫는 데 걸리는 시간(게임 속 초)
+const MEAL := 0.09               ## 한 입 먹을 때 낫는 만큼
+const FAINT := 0.45              ## 이보다 다치면 심장 소리가 들린다
+const WAKE := 0.75               ## 쓰러졌다 돌아왔을 때 적어도 이만큼은 성하다
+
+static var _woke := false        # 쓰러졌다가 돌아온 참이다
+
+var health := 1.0
+var fallen := false
+
+var _pain := 0.0                 # 방금 물린 아픔
+var _side := 0.0                 # 다친 쪽
+var _veil := ColorRect.new()
+var _dark := ColorRect.new()
+var _words: Label
+var _heart := AudioStreamPlayer.new()
+var _voice := AudioStreamPlayer.new()
+var _beat := 0.0
+var _pulse := 0.0
+var _eased := true               # 다 나았다고 이미 말했다
+
+
+func _ready() -> void:
+	layer = 7
+	for rect: ColorRect in [_veil, _dark]:
+		rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rect.visible = false
+		add_child(rect)
+	var material := ShaderMaterial.new()
+	material.shader = load("res://player/wounds.gdshader")
+	_veil.material = material
+	_dark.color = Color(0, 0, 0, 0)
+	_words = UiStyle.label(UiStyle.REGULAR, 20, UiStyle.INK)
+	_words.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_words.modulate.a = 0.0
+	add_child(_words)
+	_heart.stream = load("res://player/heartbeat.ogg")
+	add_child(_heart)
+	add_child(_voice)
+	Memory.keep(self, "wounds")
+	if _woke:
+		_woke = false
+		health = maxf(health, WAKE)
+		get_tree().call_group.call_deferred("notice", "tell", "정신이 들었다. 늑대가 울기 전이다.")
+
+
+func remember() -> Dictionary:
+	return {health = health}
+
+
+func recall(kept: Dictionary) -> void:
+	health = clampf(kept.get("health", 1.0), 0.1, 1.0)
+	_eased = health > 0.95
+
+
+## 성한 정도에 따라 걸음이 느려진다
+func pace() -> float:
+	return lerpf(0.55, 1.0, smoothstep(0.1, 0.75, health))
+
+
+func limp() -> float:
+	return 1.0 - smoothstep(0.25, 0.85, health)
+
+
+func hurt(amount: float, from: Vector3) -> void:
+	if fallen:
+		return
+	var first := health > 0.95
+	health = maxf(health - amount, 0.0)
+	_pain = 1.0
+	_eased = false
+	var player: Node3D = get_parent()
+	var way: Vector3 = player.global_basis.inverse() * (from - player.global_position)
+	_side = clampf(way.x, -1.0, 1.0)
+	player.jolt(Vector3(0.16, 0.10 * _side, 0.14 * signf(_side + 0.001)), player.global_position - from)
+	Input.vibrate_handheld(180)
+	_say("gasp")
+	if health <= 0.0:
+		_collapse()
+	elif first:
+		get_tree().call_group("notice", "tell", "물렸다. 팔이 뜨겁다.")
+	elif health < FAINT:
+		get_tree().call_group("notice", "tell", "피가 멎지 않는다. 더 물리면 위험하다.")
+
+
+func heal(amount: float) -> void:
+	if not fallen:
+		health = minf(health + amount, 1.0)
+
+
+func _process(delta: float) -> void:
+	_pain = move_toward(_pain, 0.0, delta * 0.8)
+	var wolf: Wolf = get_tree().get_first_node_in_group("wolf")
+	if health < 1.0 and not fallen and (wolf == null or not wolf.is_hunting()):
+		heal(delta * Day.hurry / HEAL_TIME)
+	if health > 0.97 and not _eased:
+		_eased = true
+		get_tree().call_group("notice", "tell", "이제 아프지 않다.")
+	_follow_heart(delta)
+	var weak := 1.0 - smoothstep(0.15, 0.9, health)
+	_veil.visible = weak > 0.01 or _pain > 0.01
+	if _veil.visible:
+		_veil.material.set_shader_parameter("weak", weak)
+		_veil.material.set_shader_parameter("pain", _pain * _pain)
+		_veil.material.set_shader_parameter("pulse", _pulse)
+		_veil.material.set_shader_parameter("side", _side)
+
+
+func _follow_heart(delta: float) -> void:
+	_pulse = move_toward(_pulse, 0.0, delta * 2.2)
+	if health > FAINT or fallen:
+		return
+	_beat -= delta
+	if _beat <= 0.0:
+		_beat = lerpf(0.62, 1.05, health / FAINT)
+		_pulse = 1.0
+		_heart.volume_db = lerpf(2.0, -9.0, health / FAINT)
+		_heart.play()
+
+
+func _collapse() -> void:
+	fallen = true
+	Memory.risky = true
+	_say("collapse")
+	get_parent().fall()
+	_dark.visible = true
+	var fade := create_tween()
+	fade.tween_interval(0.7)
+	fade.tween_property(_dark, "color:a", 1.0, 1.9)
+	await fade.finished
+	_words.text = "눈앞이 캄캄해졌다."
+	var show_words := create_tween()
+	show_words.tween_property(_words, "modulate:a", 1.0, 0.6)
+	show_words.tween_interval(1.6)
+	await show_words.finished
+	_woke = true
+	Memory.go_back()
+
+
+func _say(sound: String) -> void:
+	_voice.stream = load("res://player/%s.ogg" % sound)
+	_voice.play()

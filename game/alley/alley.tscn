@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://ui/save_menu.gd" id="16"]
 [ext_resource type="Script" path="res://bakery/bakery.gd" id="12"]
 [ext_resource type="Script" path="res://alley/seat.gd" id="14"]
+[ext_resource type="Script" path="res://beasts/wolf.gd" id="17"]
 
 [sub_resource type="ShaderMaterial" id="sky_material"]
 shader = ExtResource("5")
@@ -100,6 +101,9 @@ script = ExtResource("12")
 [node name="Seat" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 0, -10.55)
 script = ExtResource("14")
+
+[node name="Wolf" type="Node3D" parent="."]
+script = ExtResource("17")
 
 [node name="Player" parent="." instance=ExtResource("7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4.6)

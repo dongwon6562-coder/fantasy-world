@@ -21,5 +21,5 @@ void fragment() {
 	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	vec3 wv = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
 	EMISSION = c * sky_color(normalize(wn + vec3(0.0, 0.5, 0.0))) * 0.45 + sky_reflection(wv, wn, 0.06, 0.7);
-	EMISSION += vec3(0.75, 1.0, 0.45) * shine * smoothstep(0.62, 0.1, r) * pow(clamp(dot(NORMAL, VIEW), 0.0, 1.0), 6.0);
+	EMISSION += vec3(0.95, 0.95, 0.45) * shine * smoothstep(0.62, 0.1, r) * pow(clamp(dot(NORMAL, VIEW), 0.0, 1.0), 6.0);
 }

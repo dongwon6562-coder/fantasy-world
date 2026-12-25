@@ -10,7 +10,19 @@ uniform sampler2D mud_detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D lightmap : filter_linear, repeat_disable;
 uniform sampler2D nightmap : filter_linear, repeat_disable;
 
+global uniform vec4 beast;     // 늑대의 자리(x, z), 향한 각도, 땅에 붙은 정도
 varying vec3 world_pos;
+
+// 늑대의 배와 발이 가리는 하늘빛. 그늘에서도 땅에 붙어 보이게 한다
+float under_beast(vec2 at) {
+	vec2 d = at - beast.xy;
+	float s = sin(beast.z);
+	float c = cos(beast.z);
+	vec2 q = vec2(d.x * c - d.y * s, d.x * s + d.y * c);   // x 옆, y 머리 쪽
+	float belly = exp(-dot(q * vec2(3.6, 1.75), q * vec2(3.6, 1.75)));
+	vec2 paw = vec2(abs(q.x) - 0.10, abs(q.y - 0.02) - 0.40) * 9.0;
+	return 1.0 - beast.w * clamp(belly * 0.55 + exp(-dot(paw, paw)) * 0.45, 0.0, 0.85);
+}
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -41,6 +53,9 @@ void fragment() {
 	a *= 1.0 - 0.32 * damp;
 
 	vec3 light = baked_light(lightmap, nightmap, UV2);
+	if (beast.w > 0.01) {
+		light *= under_beast(world_pos.xz);
+	}
 	light *= clamp(1.0 + dot(bump, vec3(0.0, 0.4, 0.0) + sun_direction * 0.6), 0.35, 1.7);
 	float open = clamp(dot(light, vec3(0.5)) * 1.6, 0.0, 1.0);
 

@@ -23,6 +23,7 @@ var stalk := 0.0                 ## 몸을 낮추고 노려보는 정도
 var growl := 0.0                 ## 이를 드러내고 으르렁거리는 정도
 var howl := 0.0                  ## 고개를 들고 우는 정도
 var bite := 0.0                  ## 달려들어 무는 정도
+var shine := 0.0                 ## 어둠에서 눈이 빛나는 정도
 var gaze := Vector2.ZERO         ## 머리를 돌리는 각도(왼쪽 +, 위 +)
 
 var skeleton: Skeleton3D
@@ -37,8 +38,9 @@ var _phase := 0.0
 var _going := 0.0                # 걷는 정도. 멈추면 발을 모은다
 var _time := 0.0
 var _bound := 0.0                 # 두 발씩 모아 뛰는 정도
+var _glints: Array[MeshInstance3D] = []   # 멀리서도 보이는 눈빛
+var _eyes: Array[Vector3] = []
 var _down := [true, true, true, true]
-var _wag := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -55,10 +57,44 @@ func _ready() -> void:
 		_rest[bone] = skeleton.get_bone_global_rest(i).origin
 		var up := skeleton.get_bone_parent(i)
 		_parent[bone] = skeleton.get_bone_name(up) if up >= 0 else ""
+	_add_glints(model)
 
 
 func _process(delta: float) -> void:
 	move(delta)
+
+
+## 두 눈의 자리에 번지는 빛을 단다
+func _add_glints(model: Node3D) -> void:
+	var box: AABB = model.find_child("eye", true, false).mesh.get_aabb()
+	for side: float in [-1.0, 1.0]:
+		var glint := MeshInstance3D.new()
+		glint.mesh = Speck.mesh(0.06)
+		glint.mesh.material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		glint.mesh.material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		glint.mesh.material.billboard_keep_scale = true
+		glint.mesh.material.no_depth_test = false
+		glint.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		model.add_child(glint)
+		_glints.append(glint)
+		_eyes.append(Vector3(side * box.size.x * 0.44, box.get_center().y, box.end.z + 0.012))
+
+
+## 이쪽을 볼 때만 번쩍인다
+func _glow() -> void:
+	_eye.set_shader_parameter("shine", shine)
+	var camera := get_viewport().get_camera_3d()
+	for i in 2:
+		_glints[i].visible = shine > 0.05 and camera != null
+		if not _glints[i].visible:
+			continue
+		var at: Vector3 = _at.head + _spin.head * (_eyes[i] - _rest.head)
+		_glints[i].position = at
+		var way := (camera.global_position - _glints[i].global_position)
+		var facing := maxf((global_basis * (_spin.head * Vector3(0, -0.1, 1))).normalized().dot(way.normalized()), 0.0)
+		var far := smoothstep(2.0, 9.0, way.length())
+		_glints[i].scale = Vector3.ONE * lerpf(0.6, 1.1, far)
+		_glints[i].mesh.material.albedo_color = Color(1.0, 0.88, 0.42) * (shine * pow(facing, 5.0) * lerpf(0.10, 0.75, far))
 
 
 func move(delta: float) -> void:
@@ -162,6 +198,7 @@ func _pose(gait: Dictionary) -> void:
 		if not _spin.has(bone):
 			_bend(bone, 0.0, 0.0, 0.0)
 	_apply()
+	_glow()
 
 
 ## 고개 숙임(+가 아래), 왼쪽으로 돌림, 기울임

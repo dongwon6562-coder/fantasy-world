@@ -20,6 +20,13 @@ const PEOPLE := {
 			"right_hand": Vector3(4, 0, -6),
 		},
 		gestures = {
+			# 놀라 뒤로 물러나며 두 손을 든다
+			"startle": [
+				[0.0, {}],
+				[0.18, {"spine_2": Vector3(-6, 0, 0), "spine_3": Vector3(-4, 0, 0), "neck": Vector3(3, 0, 0), "right_arm": Vector3(-18, 4, -8), "right_elbow": Vector3(-52, 6, 10), "left_arm": Vector3(-18, -4, 8), "left_elbow": Vector3(-52, -6, -10)}],
+				[1.1, {"spine_2": Vector3(-5, 0, 0), "spine_3": Vector3(-3, 0, 0), "neck": Vector3(2, 0, 0), "right_arm": Vector3(-15, 4, -7), "right_elbow": Vector3(-44, 6, 8), "left_arm": Vector3(-15, -4, 7), "left_elbow": Vector3(-44, -6, -8)}],
+				[2.2, {}],
+			],
 			"greet": [
 				[0.0, {}],
 				[0.45, {"right_arm": Vector3(-16, 4, -10), "right_elbow": Vector3(-50, 6, 14), "right_hand": Vector3(-14, 0, 4)}],
@@ -92,6 +99,13 @@ const PEOPLE := {
 			"left_hand": Vector3(10, 0, -14),
 		},
 		gestures = {
+			# 놀라 몸을 젖히며 한 손으로 가슴을 가린다
+			"startle": [
+				[0.0, {}],
+				[0.18, {"spine_2": Vector3(-6, 0, 0), "spine_3": Vector3(-5, 0, 0), "neck": Vector3(3, 0, 0), "right_arm": Vector3(-20, 0, -6), "right_elbow": Vector3(-104, 30, 6)}],
+				[1.4, {"spine_2": Vector3(-5, 0, 0), "spine_3": Vector3(-4, 0, 0), "neck": Vector3(2, 0, 0), "right_arm": Vector3(-18, 0, -6), "right_elbow": Vector3(-100, 30, 6)}],
+				[2.4, {}],
+			],
 			"greet": [
 				[0.0, {}],
 				[0.5, {"right_arm": Vector3(-22, 0, -14), "right_elbow": Vector3(-96, 0, 14), "right_hand": Vector3(-8, 0, 0)}],
