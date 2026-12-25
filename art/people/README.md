@@ -17,6 +17,13 @@
 
 그림을 새로 가져올 때는 밉맵을 켠다. 끄면 천과 털이 멀리서 자글거린다.
 
+주민을 많이 만드는 도구:
+
+- `resident.py <이름>`은 `game/people/residents/<이름>.json`에 적은 대로 위의 모든 순서를 돌린다. 한 사람에 5분쯤 걸리고 손으로 고칠 것이 없다.
+- `resident.py --draw <이름> [씨앗]`은 어울리는 것끼리 묶어 둔 표에서 얼굴, 몸집, 나이, 머리, 옷감을 골라 새 글을 쓴다. 이름, 대사, 하루 일은 사람이 채운다.
+- 피부 사진의 자리는 누구나 같으므로 빵집 주인과 마르타의 것을 다시 쓴다. 요철 그림은 살결(`skin.kind`)마다 한 벌, 손과 눈도 나눠 쓴다. 한 사람에 새로 드는 그림은 얼굴색 한 장뿐이다.
+- 오토, 마르타, 브루노처럼 중요한 인물은 손으로 만든다. 도구로 만든 사람은 몸짓을 함께 쓰고 표정과 옷의 세밀함이 덜하다.
+
 빵과 플레이어의 손:
 
 - `bread.py` 빵 껍질과 속살 그림, 베어 문 모형, 술통에 덮는 천
@@ -26,7 +33,11 @@
 게임 쪽:
 
 - `person_look.gd` 재질, `person_poses.gd` 사람마다 다른 자세와 몸짓, `person_body.gd` 움직임, `person_walk.gd` 걷기와 치마
+- `resident.gd`, `resident_talk.gd`, `resident_errand.gd` 도구로 만든 주민. 광장에서 걷는 길은 `square_route.gd`
 - `person_talk.gd` 대화의 바탕. 사람마다의 말은 `baker_talk.gd`, `neighbor_talk.gd`, `innkeeper_talk.gd`(방값, 심부름, 늑대 의뢰). 돈은 `system/purse.gd`
 - `person_errand.gd` 일과의 바탕. 하루 일은 `baker_errand.gd`, `neighbor_errand.gd`, `innkeeper_errand.gd`
 
 뼈는 모두 모델 축에 맞춰져 있다. 치마나 앞치마는 허리에 매단 뼈 여덟(`skirt_0`이 앞, 왼쪽으로 돈다)이 다리에 밀려 움직인다.
+
+남자 주민의 셔츠 목둘레(`NECK`)는 `.060` 아래로 내리지 않는다. 자르는 면이 어깨를 지나 옷깃이 벌어진다(`shirt.log`의 첫 줄에서 목둘레 고리가 270점을 넘으면 의심한다).
+주민의 `make.lids`(기본 .15)는 평소 눈꺼풀이 내려온 정도다.

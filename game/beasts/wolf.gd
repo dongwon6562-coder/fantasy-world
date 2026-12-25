@@ -142,7 +142,7 @@ func _process(delta: float) -> void:
 	if state in ["gone", "call"]:
 		RenderingServer.global_shader_parameter_set("beast", Vector4.ZERO)
 		return
-	if is_here() and Day.part == 3 and Day.night < 0.55 and state in ["watch", "come", "prowl", "retreat"]:
+	if is_here() and (Day.part in [0, 4, 5] or (Day.part == 3 and Day.night < 0.55)) and state in ["watch", "come", "prowl", "retreat"]:
 		_begin("leave")
 	_breathe(delta)
 	_body.speed = _speed if state != "leap" else 7.5
@@ -340,6 +340,8 @@ func _retreat(delta: float) -> void:
 		away = -1.0
 	var z := clampf(_player.global_position.z + away * 6.0, -24.0, 5.5)
 	var goal := Vector3(PersonRoute.center(z) + _side * 0.5, 0, z)
+	if SquareRoute.has(_player.global_position):
+		goal = _player.global_position + _flat(global_position - _player.global_position).normalized().rotated(Vector3.UP, _side * 0.5) * 6.0
 	_body.growl = move_toward(_body.growl, 0.2, delta * 2.0)
 	_body.stalk = move_toward(_body.stalk, 0.0, delta * 3.0)
 	_body.gaze = _body.gaze.lerp(Vector2.ZERO, 1.0 - exp(-5.0 * delta))
@@ -411,7 +413,7 @@ func _go_away(delta: float) -> void:
 
 func _finish(how: String) -> void:
 	ending = how
-	last_night = Day.count
+	last_night = Day.count - int(Day.part in [0, 4, 5])   # 날이 샌 뒤에 물러가도 지난밤의 일이다
 	Memory.risky = false
 
 
@@ -436,8 +438,9 @@ func _is_player_inside() -> bool:
 	return Place.is_indoors(_player.global_position)
 
 
+## 골목이나 광장에 들어와 있는가. 거짓이면 담 밖의 들판이다
 func _is_in_street() -> bool:
-	return absf(global_position.x - PersonRoute.center(global_position.z)) < 2.0
+	return SquareRoute.has(global_position) or absf(global_position.x - PersonRoute.center(global_position.z)) < 2.0
 
 
 func _is_bright() -> bool:
@@ -452,7 +455,11 @@ func _faces_player(narrow: float) -> bool:
 ## 휜 골목을 따라가도록 조금 앞의 자리를 돌려준다
 func _along(goal: Vector3) -> Vector3:
 	var far := goal.z - global_position.z
-	if absf(far) < 3.5:
+	if SquareRoute.has(global_position) != SquareRoute.has(goal):   # 광장의 문으로
+		if SquareRoute.has(global_position):
+			return Vector3(0, 0, 9.0 if absf(global_position.x) > 0.6 and global_position.z > 9.4 else 5.5)
+		return Vector3(0, 0, minf(global_position.z + 3.0, 10.0))
+	if absf(far) < 3.5 or SquareRoute.has(goal):
 		return goal
 	var z := global_position.z + signf(far) * 3.0
 	return Vector3(PersonRoute.center(z), 0, z)
@@ -488,10 +495,12 @@ func _move(delta: float) -> void:
 ## 골목에서는 벽과 술통에 닿지 않게 하고, 발밑의 땅에 맞춘다
 func _settle() -> void:
 	var at := global_position
-	if _is_in_street():
+	if SquareRoute.has(at):
+		at = SquareRoute.clear(at)
+	elif _is_in_street():
 		var middle := PersonRoute.center(at.z)
 		at.x = clampf(at.x, middle - (0.75 if at.z < -5.5 and at.z > -12.0 else EDGE), middle + EDGE)
-		at.z = clampf(at.z, -38.0, 6.6)
+		at.z = maxf(at.z, -38.0)
 	at.y = lerpf(at.y, _ground(at), 0.35)
 	global_position = at
 	global_rotation = Vector3(0, _yaw, 0)
@@ -569,7 +578,7 @@ func _learn_land() -> void:
 
 
 func _ground(at: Vector3) -> float:
-	if absf(at.x - PersonRoute.center(at.z)) < 1.75:
+	if SquareRoute.has(at) or absf(at.x - PersonRoute.center(at.z)) < 1.75:
 		var query := PhysicsRayQueryParameters3D.create(Vector3(at.x, 1.0, at.z), Vector3(at.x, -4.0, at.z))
 		query.exclude = [_solid.get_rid(), _player.get_rid()] if _player != null else [_solid.get_rid()]
 		var hit := get_world_3d().direct_space_state.intersect_ray(query)

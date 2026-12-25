@@ -14,6 +14,7 @@
 3. `textures.py`: 재질을 묶는다.
 4. `assemble.py models`, `assemble.py geometry`: 장면을 짜서 glb로 내보낸다. 배치는 `layout.py`, 식물과 풍경은 `nature.py`.
 5. `assemble.py bake sky|sun|lamp 2048 <샘플>`, `lightmap.py 2048`: 간접광을 굽는다. 모양을 바꾸면 다시 구워야 한다.
+   골목과 광장은 서로의 빛을 가리므로, 광장(`../square`)의 모양을 먼저 뽑아 둔다. `lightmap.py`, `night.py`, `day.py light`는 끝에 `square`를 붙이면 광장의 것을 섞는다.
 
 6. `night.py 2048`: 별이 뜬 하늘과, 달빛과 등불로 섞은 밤의 라이트맵을 만든다. 5번 결과를 그대로 쓴다. 하늘 원본은 `hdri/qwantani_night_puresky.npy`(4096 x 2048).
 

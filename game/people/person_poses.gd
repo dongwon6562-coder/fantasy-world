@@ -239,3 +239,20 @@ const PEOPLE := {
 		},
 	},
 }
+
+
+## 도구로 만든 주민은 서로 같은 몸짓을 나눠 쓴다. 눈높이와 발 너비는 만들 때 잰 값이다
+static func of(who: String) -> Dictionary:
+	if PEOPLE.has(who):
+		return PEOPLE[who]
+	var measure: Dictionary = load(Resident.FOLDER + "measure/" + who + ".json").data
+	var lady: bool = Resident.spec(who).make.sex == "woman"
+	return {
+		face = Vector2(measure.face[0], measure.face[1]),
+		eyes = Vector3(measure.eyes[0], measure.eyes[1], measure.eyes[2]),
+		stance = measure.stance,
+		basket = false,
+		cloth = PEOPLE.neighbor.cloth if lady else [],
+		rest = {"left_arm": Vector3(2, 0, 1), "right_arm": Vector3(2, 0, -1)},
+		gestures = PEOPLE.innkeeper.gestures,
+	}

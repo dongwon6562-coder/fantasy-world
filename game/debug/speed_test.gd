@@ -2,7 +2,7 @@ extends CanvasLayer
 ## 테스트 버전에서 무엇이 무거운지 iPhone에서 직접 잰다. 왼쪽 위 숫자를 누르면 30초쯤 걸려 표를 보여 준다. 출시 전에 지운다.
 ## 같은 자리에서 한 가지씩 빼고 그려 보고, 줄어든 시간을 적는다.
 
-const VIEWS := {"골목": [Vector3(0, 1.6, -6), Vector3(0, 1.6, -20)], "여관 앞": [Vector3(-0.9, 0.45, -26.6), Vector3(-4, 1.6, -33)]}
+const VIEWS := {"골목": [Vector3(0, 1.6, -6), Vector3(0, 1.6, -20)], "여관 앞": [Vector3(-0.9, 0.45, -26.6), Vector3(-4, 1.6, -33)], "광장": [Vector3(0, 1.4, 8.8), Vector3(1.5, 1.4, 22)]}
 const LEVEL := 2                 ## 견줄 수 있게 늘 같은 화질로 잰다
 var settle := 0.5
 var span := 0.8
@@ -56,16 +56,18 @@ func run() -> void:
 	scene.add_child(camera)
 	camera.current = true
 	var sun: DirectionalLight3D = scene.get_node("Sun")
-	var leaves := scene.get_node("Nature").find_children("*", "MeshInstance3D", true, false).filter(func(node: MeshInstance3D) -> bool:
+	var leaves := (scene.get_node("Nature").find_children("*", "MeshInstance3D", true, false) + scene.get_node("Square/Nature").find_children("*", "MeshInstance3D", true, false)).filter(func(node: MeshInstance3D) -> bool:
 		return node.material_override is ShaderMaterial and node.material_override.shader.resource_path.ends_with("foliage.gdshader"))
+	var people := get_tree().get_nodes_in_group("talkers").map(func(talk: Node) -> Node: return talk.owner).filter(func(person: Node3D) -> bool: return person.visible)
 	var tests := [
 		["전체", func(_on: bool) -> void: pass],
 		["잎과 풀", func(on: bool) -> void:
 			for leaf: Node3D in leaves: leaf.visible = on],
 		["그림자", func(on: bool) -> void: sun.shadow_enabled = on],
 		["사람", func(on: bool) -> void:
-			for talk: Node in get_tree().get_nodes_in_group("talkers"): talk.owner.visible = on],
-		["벽과 길", func(on: bool) -> void: scene.get_node("Static").visible = on],
+			for person: Node3D in people: person.visible = on],
+		["벽과 길", func(on: bool) -> void:
+			for walls: String in ["Static", "Square/Static"]: scene.get_node(walls).visible = on],
 		["가장자리 다듬기", func(on: bool) -> void: view.msaa_3d = Quality.LEVELS[LEVEL].msaa if on else Viewport.MSAA_DISABLED],
 		["화면 크기 절반", func(on: bool) -> void: view.scaling_3d_scale = Quality.LEVELS[LEVEL].scale * (1.0 if on else 0.7071)],
 	]

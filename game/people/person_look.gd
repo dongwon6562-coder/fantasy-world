@@ -47,8 +47,33 @@ const FLAT := ["hair__brow", "cloth__chemise", "cloth__liner", "leather__belt", 
 static var _materials := {}
 
 
+## 손으로 만든 사람은 위의 표에서, 도구로 만든 주민은 글에서 읽는다
+static func person(who: String) -> Dictionary:
+	if PEOPLE.has(who):
+		return PEOPLE[who]
+	var spec := Resident.spec(who)
+	var color := func(c: Array) -> Color: return Color(c[0], c[1], c[2])
+	var clothes := {}
+	for part: String in spec.clothes:
+		var values := {}
+		for name: String in spec.clothes[part][1]:
+			var value: Variant = spec.clothes[part][1][name]
+			values[name] = color.call(value) if value is Array else value
+		clothes[part] = [spec.clothes[part][0], values]
+	var lady: bool = spec.make.sex == "woman"
+	return {
+		prefix = "neighbor_" if lady else "",   # 손과 팔은 나눠 쓴다
+		head = {"color": who + "_head_color", "normal": "skin_%s_normal" % spec.make.skin.kind, "orm": "skin_%s_orm" % spec.make.skin.kind},
+		eye = "eye_" + spec.make.eye,
+		tone = color.call(spec.make.skin.tone),
+		hair = spec.hair.map(color),
+		clothes = clothes,
+	}
+
+
 static func dress(root: Node, who := "baker") -> void:
-	var own: Dictionary = PEOPLE[who].get("clothes", {})
+	var me := person(who)
+	var own: Dictionary = me.get("clothes", {})
 	for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var key := String(node.name)
 		var cloth: Array = own.get(key, CLOTHES.get(key, []))
@@ -57,12 +82,12 @@ static func dress(root: Node, who := "baker") -> void:
 		var is_brow := node.name == "hair__brow"
 		var name := key if CLOTHES.has(key) and not own.has(key) else who + "/" + (String(node.name) if is_brow else key)
 		if not _materials.has(name):
-			_materials[name] = _make_material(key, PEOPLE[who], cloth)
+			_materials[name] = _make_material(key, me, cloth)
 			if is_brow:
 				_materials[name].set_shader_parameter("far_soften", 0.5)
 		node.material_override = _materials[name]
 		node.lod_bias = 2.0   # 사람은 배경보다 늦게 간단해진다
-		if key in ["cornea", "eye", "lash", "mouth"] or node.name in FLAT or (who == "neighbor" and node.name == "hair__head"):
+		if key in ["cornea", "eye", "lash", "mouth"] or node.name in FLAT or (me.prefix == "neighbor_" and node.name == "hair__head"):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -88,9 +113,9 @@ static func _make_material(key: String, person: Dictionary, cloth: Array) -> Sha
 	match kind:
 		"skin":
 			var part := key.split("_")[1]
-			material.set_shader_parameter("color_tex", load(TEXTURES + person.prefix + part + "_color.webp"))
-			material.set_shader_parameter("normal_tex", load(TEXTURES + person.prefix + part + "_normal.webp"))
-			material.set_shader_parameter("orm_tex", load(TEXTURES + person.prefix + part + "_orm.webp"))
+			for map: String in ["color", "normal", "orm"]:
+				var file: String = person.head[map] if part == "head" and person.has("head") else person.prefix + part + "_" + map
+				material.set_shader_parameter(map + "_tex", load(TEXTURES + file + ".webp"))
 			material.set_shader_parameter("pore_tex", load(TEXTURES + "pore_normal.webp"))
 			if part == "arms":
 				material.set_shader_parameter("pore_tiling", 64.0)
@@ -99,9 +124,12 @@ static func _make_material(key: String, person: Dictionary, cloth: Array) -> Sha
 			if kind == "lash":
 				material.set_shader_parameter("bright", Vector3(0.16, 0.10, 0.07))
 				material.set_shader_parameter("dark", Vector3(0.09, 0.06, 0.045))
+				if person.has("clothes"):   # 머리가 세어도 속눈썹은 덜 센다
+					material.set_shader_parameter("grey", Vector3(0.20, 0.17, 0.15))
 			elif person.has("hair"):
 				for i in 3:
 					material.set_shader_parameter(["dark", "bright", "grey"][i], person.hair[i])
+				material.set_shader_parameter("shade_glow", 2.0)
 		"eye":
-			material.set_shader_parameter("color_tex", load(TEXTURES + person.prefix + "eye.webp"))
+			material.set_shader_parameter("color_tex", load(TEXTURES + person.get("eye", person.prefix + "eye") + ".webp"))
 	return material

@@ -3,7 +3,7 @@ extends Node
 ## 바깥세상. 창 없는 실내에 있는 동안에는 골목을 통째로 쉬게 하고, 바깥의 소리를 먹먹하게 한다.
 ## 빵집과 여관이 저마다 제 사정을 알려 온다.
 
-const PARTS := ["Static", "Nature", "Life", "BreadStand", "Sun"]
+const PARTS := ["Static", "Nature", "Square", "Life", "BreadStand", "Sun"]
 
 static var _hiders := {}         # 바깥을 가린 건물
 static var _walls := {}          # 건물마다 소리를 막는 정도

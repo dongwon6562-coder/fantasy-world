@@ -37,6 +37,7 @@ var _dart := Vector2.ZERO
 var _dart_wait := 0.0
 var _idle_look := Vector2.ZERO
 var _idle_wait := 0.0
+var ease := 0.0                  ## 눈꺼풀이 늘 이만큼 내려와 있다
 var _blink := -1.0
 var _blink_wait := 2.0
 var _gesture := ""
@@ -52,7 +53,7 @@ var _values := {}
 
 ## walks가 참이면 owner를 옮기며 걸어 다닐 수 있다
 func setup(model: Node3D, voice: AudioStreamPlayer3D, who := "baker", walks := false) -> void:
-	var person: Dictionary = PersonPoses.PEOPLE[who]
+	var person: Dictionary = PersonPoses.of(who)
 	_face_yaw = person.face.x
 	_face_pitch = person.face.y
 	_eyes = person.eyes
@@ -316,7 +317,7 @@ func _face(delta: float) -> void:
 	var lid := clampf(_eye.y * 0.022, -0.12, 0.35)
 	_smile = lerpf(_smile, cheer, 1.0 - exp(-5.0 * delta))
 	var grin := _smile * (1.0 - 0.5 * float(_talking))
-	_values["blink_l"] = clampf(maxf(shut, lid), -0.1, 1.0)
+	_values["blink_l"] = clampf(maxf(shut, lid + ease), -0.1, 1.0)
 	_values["blink_r"] = _values["blink_l"]
 	_values["grin"] = grin
 	for shape: String in _mouth:

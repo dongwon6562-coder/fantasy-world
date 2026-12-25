@@ -7,6 +7,7 @@ uniform sampler2D strand_tex : filter_linear_mipmap_anisotropic;
 uniform vec3 dark : source_color = vec3(0.33, 0.225, 0.15);
 uniform vec3 bright : source_color = vec3(0.52, 0.38, 0.26);
 uniform vec3 grey : source_color = vec3(0.74, 0.69, 0.63);
+uniform float shade_glow = 1.0;   // 그늘에서 받는 하늘빛. 어두운 머리가 새까맣게 뭉치지 않게 한다
 uniform float alpha_boost = 1.35;
 uniform float far_soften = 0.0;   // 가는 눈썹이 멀리서 점선처럼 보이지 않게 옅어지는 정도
 
@@ -37,7 +38,7 @@ void fragment() {
 	ALBEDO = c * mix(0.55, 1.0, o);
 	ROUGHNESS = 0.45;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz;
-	EMISSION = c * o * (sky_color(normalize(wn + vec3(0.0, 0.4, 0.0))) * 0.85 + dusk(vec3(0.10, 0.065, 0.045)));
+	EMISSION = c * o * shade_glow * (sky_color(normalize(wn + vec3(0.0, 0.4, 0.0))) * 0.85 + dusk(vec3(0.10, 0.065, 0.045)));
 }
 
 void light() {
@@ -52,5 +53,5 @@ void light() {
 	float th2 = dot(normalize(strand_dir - NORMAL * 0.10), h);
 	float s2 = pow(sqrt(max(1.0 - th2 * th2, 0.0)), 18.0);
 	float g = clamp(nl + 0.2, 0.0, 1.0);
-	SPECULAR_LIGHT += (s * 0.045 + s2 * 0.10 * ALBEDO) * g * ATTENUATION * LIGHT_COLOR;
+	SPECULAR_LIGHT += (s * 0.016 + s2 * 0.09 * ALBEDO) * g * ATTENUATION * LIGHT_COLOR;
 }

@@ -21,7 +21,11 @@
 [ext_resource type="Script" path="res://bakery/bakery.gd" id="12"]
 [ext_resource type="Script" path="res://alley/seat.gd" id="14"]
 [ext_resource type="Script" path="res://beasts/wolf.gd" id="17"]
+[ext_resource type="PackedScene" path="res://square/models/static.glb" id="22"]
+[ext_resource type="PackedScene" path="res://square/models/nature.glb" id="23"]
+[ext_resource type="PackedScene" path="res://square/models/collision.glb" id="24"]
 [ext_resource type="PackedScene" path="res://people/innkeeper.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://people/resident.tscn" id="30"]
 
 [sub_resource type="ShaderMaterial" id="sky_material"]
 shader = ExtResource("5")
@@ -87,6 +91,14 @@ directional_shadow_max_distance = 48.0
 
 [node name="Collision" parent="." instance=ExtResource("4")]
 
+[node name="Square" type="Node3D" parent="."]
+
+[node name="Static" parent="Square" instance=ExtResource("22")]
+
+[node name="Nature" parent="Square" instance=ExtResource("23")]
+
+[node name="Collision" parent="Square" instance=ExtResource("24")]
+
 [node name="Life" type="Node3D" parent="."]
 script = ExtResource("8")
 
@@ -95,6 +107,26 @@ transform = Transform3D(0.891007, 0, 0.453990, 0, 1, 0, -0.453990, 0, 0.891007, 
 
 [node name="Neighbor" parent="." instance=ExtResource("15")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, -17.5)
+
+[node name="Helga" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.0, 0, 12.25)
+who = "helga"
+
+[node name="Linet" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.82, 0, 17.37)
+who = "linet"
+
+[node name="Gunter" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.67, 0, 26.61)
+who = "gunter"
+
+[node name="Finn" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 20.6)
+who = "finn"
+
+[node name="Berta" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0, 21.02)
+who = "berta"
 
 [node name="BreadStand" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.36, 0.93, -8.35)

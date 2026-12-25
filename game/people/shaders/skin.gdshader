@@ -28,9 +28,10 @@ void fragment() {
 	smooth_normal = normalize(NORMAL + (TANGENT * n1.x + BINORMAL * n1.y) * normal_depth * 0.3);
 	NORMAL = normalize(NORMAL + TANGENT * nxy.x + BINORMAL * nxy.y);
 	LIGHT_VERTEX += smooth_normal * 0.022;   // 굴곡진 얼굴에 얼룩 그림자가 생기지 않게 띄운다
+	float root = 1.0 - smoothstep(0.03, 0.09, c.g);   // 머리밑은 번들거리지 않는다
 	c = calm_in_sun(c);
 	ALBEDO = c;
-	ROUGHNESS = orm.g;
+	ROUGHNESS = mix(orm.g, 0.95, root);
 	vec3 wn = (INV_VIEW_MATRIX * vec4(smooth_normal, 0.0)).xyz;
 	vec3 wv = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
 	vec3 wd = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
@@ -38,7 +39,7 @@ void fragment() {
 	vec3 o = pow(vec3(occ), vec3(0.75, 1.15, 1.25)) * mix(1.0, orm.r, 0.7);
 	vec3 up = sky_color(normalize(wn + vec3(0.0, 0.35, 0.0)));
 	vec3 bounce = dusk(vec3(0.34, 0.20, 0.13)) * clamp(0.5 - wn.y * 0.6, 0.0, 1.0);
-	EMISSION = c * (up * vec3(0.72, 0.70, 0.60) + bounce * 1.4) * o * ambient + sky_reflection(wv, wd, orm.g, occ * occ) * 0.7;
+	EMISSION = c * (up * vec3(0.72, 0.70, 0.60) + bounce * 1.4) * o * ambient + sky_reflection(wv, wd, ROUGHNESS, occ * occ) * 0.7 * (1.0 - root);
 }
 
 float ggx(float nh, float r) {

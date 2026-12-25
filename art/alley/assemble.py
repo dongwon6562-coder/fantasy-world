@@ -17,6 +17,7 @@ from tree import arrays
 
 OUT = os.environ.get("OUT_DIR", "/root/build")
 GAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../game/alley")
+PLACES = {"alley": (OUT, GAME), "square": (OUT + "/square", GAME + "/../square")}      # 구운 빛을 두는 곳과 게임의 폴더
 LM = 2048
 SUN_AZ, SUN_EL = 24.0, 12.5   # 골목 방향에서 오른쪽으로 잰 각도, 고도
 DAY_AZ, DAY_EL = 114.0, 48.0  # 한낮의 해
@@ -208,12 +209,14 @@ def geometry():
             a = base + i * 2
             t.extend([(a, a + 1, a + 3), (a, a + 3, a + 2)])
     ys = np.linspace(Y0, Y1, 49)
+    for s in (-1, 1):      # 광장으로 나가는 문의 두께와 열린 문짝
+        strip([[(s * 1.22, y, -1), (s * 1.22, y, 4)] for y in (Y0 + .55, Y0 - .1)])
     strip([[(center(y) - 2.4, y, ground(y) + .02), (center(y) + 2.4, y, ground(y) + .02)] for y in ys])
     door = sorted(float(inn.place((0, y, 0))[1]) for y in inn.DOOR[:2])     # 여관 문
     a, c = HOUSE_Y[0] + 5.35, HOUSE_Y[0] + 6.4   # 빵집 문이 있는 자리는 비워 둔다
     for s, part in ((1, ys), (-1, [*ys[ys < a], a]), (-1, [c, *ys[(ys > c) & (ys < door[0])], door[0]]), (-1, [door[1], *ys[ys > door[1]]])):
         strip([[(center(y) + s * HALF, y, ground(y) - 1), (center(y) + s * HALF, y, ground(y) + 4)] for y in part])
-    for x0, x1, y in ((-3, 3, Y0 + .3), (-5, 2, Y1 - .8)):
+    for x0, x1, y in ((-3, -1.22, Y0 + .3), (1.22, 3, Y0 + .3), (-5, 2, Y1 - .8)):
         strip([[(x, y, -4), (x, y, 4)] for x in (x0, x1)])
     cx, gz = float(center(ARCH_Y)), float(ground(ARCH_Y))
     for s in (-1, 1):
@@ -239,11 +242,16 @@ def geometry():
 
 ALBEDO = dict(cobble=(.20, .17, .13), stone=(.24, .21, .16), stone2=(.33, .28, .21), rock=(.27, .23, .18), plaster=(.52, .46, .36),
               timber=(.09, .065, .045), plank=(.12, .09, .065), tile=(.8, .8, .8), tileflat=(.3, .15, .09), iron=(.04, .04, .04),
-              glass=(.02, .02, .02), land=(.11, .11, .05))
+              glass=(.02, .02, .02), land=(.11, .11, .05),
+              linen=(.45, .42, .36), sack=(.30, .24, .15), rope=(.3, .24, .15), water=(.01, .015, .015), dark=(.01, .01, .01))   # 이 줄은 광장에만 있다
 
 
-def bake(kind, size, samples):
-    bpy.ops.wm.open_mainfile(filepath=f"{OUT}/alley.blend")
+PLANT_MATS = {v[0] for v in PLANTS.values()} | {"ivy", "grasscard", "castle"}
+
+
+def bake(kind, size, samples, blend=f"{OUT}/alley.blend", out_dir=OUT, beside=f"{OUT}/square/square.blend", albedo=ALBEDO):
+    """blend의 static에 빛을 굽는다. beside의 물체도 그림자를 드리우고 빛을 튕기지만 굽지는 않는다."""
+    bpy.ops.wm.open_mainfile(filepath=blend)
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.samples, sc.cycles.use_denoising = samples, False
@@ -254,6 +262,12 @@ def bake(kind, size, samples):
             if not (o.name.startswith("bark") or o.name.startswith("land") or o.name.startswith("leafcard__tree")):
                 bpy.data.objects.remove(o)
     bpy.data.objects.remove(bpy.data.objects["collision"])
+    mine = list(bpy.data.collections["static"].objects)
+    if beside and os.path.exists(beside):
+        with bpy.data.libraries.load(beside) as (there, here):
+            here.objects = [n for n in there.objects if "__" in n and n.split("__")[0] not in PLANT_MATS and not n.startswith("land")]
+        for o in here.objects:
+            sc.collection.objects.link(o)
     img = bpy.data.images.new("lm", size, size, alpha=False, float_buffer=True, is_data=True)
     for m in bpy.data.materials:
         m.use_nodes = True
@@ -264,19 +278,20 @@ def bake(kind, size, samples):
         t.image = img
         nt.nodes.active = t
         df = nt.nodes.new("ShaderNodeBsdfDiffuse")
-        df.inputs[0].default_value = (*ALBEDO.get(m.name, (.18, .13, .08)), 1)
+        df.inputs[0].default_value = (*albedo.get(m.name.split(".")[0], (.18, .13, .08)), 1)
         src = df
-        if m.name in ("tile", "timber", "plank", "rock"):
+        base = m.name.split(".")[0]      # 옆 장면에서 온 재질에는 .001이 붙는다
+        if base in ("tile", "timber", "plank", "rock", "linen", "plaster"):
             vc, mx = nt.nodes.new("ShaderNodeVertexColor"), nt.nodes.new("ShaderNodeVectorMath")
             vc.layer_name, mx.operation = "Color", "MULTIPLY"
             nt.links.new(vc.outputs[0], mx.inputs[0])
-            mx.inputs[1].default_value = ALBEDO[m.name]
+            mx.inputs[1].default_value = albedo[base]
             nt.links.new(mx.outputs[0], df.inputs[0])
-        if kind == "lamp" and m.name in ("glass", "lampglass"):
+        if kind == "lamp" and base in ("glass", "lampglass"):
             src = nt.nodes.new("ShaderNodeEmission")
             src.inputs[0].default_value = (1, .50, .17, 1)
-            src.inputs[1].default_value = 5.0 if m.name == "glass" else 60.0
-        if m.name == "leafcard":   # 잎 카드는 반쯤 비치는 가림막으로 둔다
+            src.inputs[1].default_value = 5.0 if base == "glass" else 60.0
+        if base == "leafcard":   # 잎 카드는 반쯤 비치는 가림막으로 둔다
             tr, mix = nt.nodes.new("ShaderNodeBsdfTransparent"), nt.nodes.new("ShaderNodeMixShader")
             df.inputs[0].default_value = (.12, .16, .05, 1)
             mix.inputs[0].default_value = .45
@@ -301,18 +316,19 @@ def bake(kind, size, samples):
         o = bpy.data.objects.new("sun", l)
         o.rotation_euler = (np.radians(90 - el), 0, np.radians(180 - az))
         sc.collection.objects.link(o)
-    obs = list(bpy.data.collections["static"].objects)
+    obs = mine
     for o in bpy.data.objects:
         o.select_set(o in obs)
     for o in obs:
         o.data.uv_layers.active = o.data.uv_layers["Lightmap"]
         o.data.uv_layers["Lightmap"].active_render = True
     bpy.context.view_layer.objects.active = obs[0]
+    bpy.ops.object.join()      # 물체마다 장면을 다시 읽지 않게 한 덩어리로 굽는다
     passes = {"INDIRECT"} if kind in ("sun", "daysun") else {"DIRECT", "INDIRECT"}
     bpy.ops.object.bake(type="DIFFUSE", pass_filter=passes, margin=3, use_clear=True, uv_layer="Lightmap")
     a = np.empty(size * size * 4, np.float32)
     img.pixels.foreach_get(a)
-    np.save(f"{OUT}/lm_{kind}_{size}.npy", a.reshape(size, size, 4)[..., :3].astype(np.float16))
+    np.save(f"{out_dir}/lm_{kind}_{size}.npy", a.reshape(size, size, 4)[..., :3].astype(np.float16))
     print(kind, "mean", a.reshape(-1, 4)[:, :3].mean(0))
 
 

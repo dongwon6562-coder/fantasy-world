@@ -225,6 +225,13 @@ def ivy(f, surface, starts, steps, rng, group, leaf=(.055, .11), spread=.55, ste
     f.add("ivy", V.reshape(-1, 3), t, uv.reshape(-1, 2), nn.reshape(-1, 3), c.reshape(-1, 4), group)
 
 
+SQUARE = (-14.5, 14.5, -36.0, -7.9)      # 마을 광장(../square)이 차지하는 네모. 이 안에는 심지 않는다
+
+
+def in_square(x, y, margin=0.0):
+    return (x > SQUARE[0] - margin) & (x < SQUARE[1] + margin) & (y > SQUARE[2] - margin) & (y < SQUARE[3] + margin)
+
+
 def land_height(x, y):
     """골목 바깥 땅. 아치 너머로는 골짜기로 내려갔다가 먼 언덕으로 올라간다."""
     x, y = np.asarray(x, float), np.asarray(y, float)
@@ -236,13 +243,13 @@ def land_height(x, y):
     hills = far**1.4 * (26 + 20 * fbm(x * .006 + 3, y * .006, 71, 3)) + far * 5 * fbm(x * .03, y * .03, 72)
     swell = .5 * fbm(x * .06, y * .06, 73, 3) * np.clip((d - 4) / 10, 0, 1) * (1 + 2 * t)
     side = np.clip((d - 14) / 60, 0, 1) ** 1.5 * 4 * (1 - t)
-    under = -1.6 * np.clip(inn.depth_inside(x, y) / .35, 0, 1) - .7 * np.clip((2.1 - d) / .25, 0, 1) * (y < Y1 - .2) * (y > Y0 - .5)
+    under = -1.6 * np.clip(inn.depth_inside(x, y) / .35, 0, 1) - .7 * np.clip((2.1 - d) / .25, 0, 1) * (y < Y1 - .2) * (y > Y0 - .5) - .7 * in_square(x, y, -.5)
     return base + hills + swell + side + under + .06
 
 
 def land(f):
     a = np.concatenate([-np.geomspace(260, 2.2, 50), np.linspace(-2.0, 2.0, 9), np.geomspace(2.2, 260, 50)])
-    yy = np.concatenate([-np.geomspace(140, 9, 22), np.linspace(-8, 48, 70), 48 + np.geomspace(1, 300, 64)])
+    yy = np.concatenate([-np.geomspace(140, 38, 10), np.linspace(-36.6, -9, 35), np.linspace(-8, 48, 70), 48 + np.geomspace(1, 300, 64)])
     X, Y = np.meshgrid(a, yy)
     X = X + center(np.clip(Y, Y0, Y1))
     Z = land_height(X, Y)
@@ -376,8 +383,8 @@ def grow(f, models):
     tree(f, "tree_small_02", T(4.6, 18.6), .8, 1.55, 2, "tree2", card=.62)
     tree(f, "island_tree_01", T(-5.4, 17.8), .4, 1.45, 3, "tree3", card=.5)
     tree(f, "tree_small_02", T(-7.6, -1.6), 2.8, 1.45, 4, "tree4", card=.62)
-    tree(f, "tree_small_02", T(3.6, -11.0), 1.4, 1.5, 5, "tree5", card=.62)
-    tree(f, "island_tree_01", T(-3.8, -13.5), 5.0, 1.5, 6, "tree6", card=.5)
+    tree(f, "tree_small_02", T(17.6, -22.4), 1.4, 1.5, 5, "tree5", card=.62)
+    tree(f, "island_tree_01", T(-16.6, -10.2), 5.0, 1.5, 6, "tree6", card=.5)
     tree(f, "tree_small_02", T(6.6, 1.6), 4.0, 1.15, 7, "tree7", card=.62)
     # 담 너머 풀밭과 들꽃
     M = []
@@ -389,7 +396,7 @@ def grow(f, models):
             y, side = rng.uniform(-13, 30), rng.choice([-1, 1])
             x = float(center(np.clip(y, Y0, Y1))) + side * (HALF + .75 + 17 * rng.random() ** 1.5)
         off = abs(x - float(center(np.clip(y, Y0, Y1))))
-        if inn.depth_inside(x, y) > -.4 or off < HALF + .75 and Y0 < y < Y1 + .4 or (x < -HALF and x > -HALF - HOUSE_D - .8 and HOUSE_Y[0] - .8 < y < HOUSE_Y[1] + .8):
+        if in_square(x, y) or inn.depth_inside(x, y) > -.4 or off < HALF + .75 and Y0 < y < Y1 + .4 or (x < -HALF and x > -HALF - HOUSE_D - .8 and HOUSE_Y[0] - .8 < y < HOUSE_Y[1] + .8):
             continue
         if noise(x * .22, y * .22, 61) + rng.uniform(-.5, .5) < -.55:
             continue
@@ -411,8 +418,13 @@ def grow(f, models):
         side = rng.choice([-1, 1])
         y = rng.uniform(-14, 44)
         x = center(np.clip(y, Y0, Y1)) + side * rng.uniform(5.5, 16)
-        if inn.depth_inside(x, y) > -1.6 or side < 0 and HOUSE_Y[0] - 2 < y < HOUSE_Y[1] + 1 and abs(x) < 10:
+        if in_square(x, y, 2.0) or inn.depth_inside(x, y) > -1.6 or side < 0 and HOUSE_Y[0] - 2 < y < HOUSE_Y[1] + 1 and abs(x) < 10:
             continue
         tree(f, "tree_small_02", T(x, y), rng.uniform(0, 6.28), rng.uniform(.7, 1.3), 500 + i, "yard", keep=.22, card=1.2, low=True)
+    for i in range(34):   # 광장의 집들 뒤로 보이는 나무
+        t = rng.uniform(np.radians(150), np.radians(390))
+        r = rng.uniform(26, 46)
+        x, y = r * np.cos(t), -20 + r * np.sin(t)
+        tree(f, "tree_small_02", T(x, y), rng.uniform(0, 6.28), rng.uniform(1.5, 2.3), 700 + i, "far", keep=.24, card=1.15, low=True)
     land(f)
     castle(f, (-17, 248, float(land_height(-17, 248)) + 1), 1.0)

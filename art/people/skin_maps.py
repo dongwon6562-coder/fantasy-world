@@ -1,7 +1,8 @@
 """옮긴 피부 사진으로 색, 요철, 거칠기 그림을 만든다.
 
-python skin_maps.py <body.npz> <uv.npz> <MakeHuman 풀어 둔 곳> <출력 폴더> <head|arms> [baker|neighbor|innkeeper]
+python skin_maps.py <body.npz> <uv.npz> <MakeHuman 풀어 둔 곳> <출력 폴더> <head|arms> [baker|neighbor|innkeeper|주민.json]
 """
+import json
 import sys
 import cv2
 import numpy as np
@@ -12,11 +13,21 @@ d, U, root, out, part = np.load(sys.argv[1]), np.load(sys.argv[2]), sys.argv[3],
 who = sys.argv[6] if len(sys.argv) > 6 else "baker"
 S1, S2 = "makehuman_system_assets/skins/", "skins02/skins/"
 # [바탕 피부, 나이 든 피부, 나이 든 피부를 섞는 정도, 붉은 기]
-MID, OLD, AGE, RED = {
+KINDS = {
     "baker": (S1 + "middleage_caucasian_male/middleage_lightskinned_male_diffuse.png", S2 + "onlytheghosts_old_eurasian_male/old_eurasian_male_diffuse.png", 1.0, 1.0),
     "neighbor": (S1 + "middleage_caucasian_female/middleage_lightskinned_female_diffuse.png", S1 + "old_caucasian_female/old_lightskinned_female_diffuse.png", .26, .62),
     "innkeeper": (S1 + "old_caucasian_male/old_lightskinned_male_diffuse.png", S2 + "onlytheghosts_old_eurasian_male/old_eurasian_male_diffuse.png", 1.0, .55),
-}[who]
+    # 도구로 만드는 주민이 나눠 쓰는 살결
+    "man_young": (S1 + "young_caucasian_male/young_lightskinned_male_diffuse.png", S1 + "middleage_caucasian_male/middleage_lightskinned_male_diffuse.png", .25, .7),
+    "man_middle": (S1 + "middleage_caucasian_male/middleage_lightskinned_male_diffuse.png", S1 + "old_caucasian_male/old_lightskinned_male_diffuse.png", .5, .8),
+    "woman_young": (S1 + "young_caucasian_female/young_lightskinned_female_diffuse.png", S1 + "middleage_caucasian_female/middleage_lightskinned_female_diffuse.png", .3, .5),
+    "woman_middle": (S1 + "middleage_caucasian_female/middleage_lightskinned_female_diffuse.png", S1 + "old_caucasian_female/old_lightskinned_female_diffuse.png", .5, .8),
+    "woman_old": (S1 + "old_caucasian_female/old_lightskinned_female_diffuse.png", S1 + "old_caucasian_female/old_lightskinned_female_diffuse.png", 1.0, .5),
+}
+OWN = json.load(open(who, encoding="utf-8"))["make"]["skin"] if who.endswith(".json") else {}
+MID, OLD, AGE, RED = KINDS[OWN.get("kind", who)]
+RED = OWN.get("red", RED)
+LADY = who == "neighbor" or OWN.get("kind", "").startswith("woman")
 uv, pos = U["uv"], U["pos"].astype(float)
 N = uv.shape[0]
 hole = np.isnan(uv[..., 0])
@@ -73,7 +84,7 @@ if part == "head":
 else:
     flush += np.clip((lum(low).mean() - lum(low)) * 4, -.3, .5)
 flush *= RED
-if part == "head" and who == "neighbor":   # 사진에 남은 눈화장을 지운다
+if part == "head" and LADY:   # 사진에 남은 눈화장을 지운다
     paint = np.clip(sum(blob([e[0] + s * .002, e[1] + .017, e[2] + .012], [.024, .011, .03]) for e, s in ((le, 1), (re, -1))) * 1.3, 0, .9)[..., None]
     wide = G(low, 110); tone = wide * (lum(wide) * .93 / lum(wide))[..., None]; col = col * (1 - paint) + tone * (col / G(col, 14)) * paint
 col = col * (1 + flush[..., None] * np.array([.06, -.14, -.15], np.float32))
@@ -84,6 +95,12 @@ for _ in range(420 if part == "head" else 300):
     x, y = rng.integers(0, N, 2); cv2.circle(sp, (int(x), int(y)), 0 if rng.random() < .6 else int(1 + 2 * rng.random() ** 3 * N / 2048), float(rng.uniform(.2, .8)), -1)
 sp = G(sp, 1.1); col *= np.exp(-sp[..., None] * np.array([.35, .55, .65], np.float32))
 sat = lum(col)[..., None]; col = sat + (col - sat) * .93
+if OWN.get("freckles") and part == "head":   # 볼과 콧등의 주근깨
+    where = np.clip(sum(blob([e[0] + s * .010, e[1] - .030, tip[2] - .02], [.030, .020, .04]) for e, s in ((le, 1), (re, -1))) + blob([0, e[1] - .02, tip[2]], [.02, .02, .03]), 0, 1); dots = np.zeros((N, N), np.float32)
+    for x, y in rng.integers(0, N, (26000, 2)):
+        if rng.random() < where[y, x] * .5: cv2.circle(dots, (int(x), int(y)), int(rng.integers(1, 4) * N / 2048), float(rng.uniform(.2, .9)), -1)
+    col *= np.exp(-G(dots, 1.4)[..., None] * np.array([.22, .42, .55], np.float32) * OWN["freckles"])
+col = col * np.array(OWN.get("tone", (1, 1, 1)), np.float32)   # 볕에 그을리거나 흰 정도
 
 # 요철: 사진의 어두운 골을 실제 골로 본다 + 모공
 L = np.log(lum(old)); M = np.log(lum(mid))

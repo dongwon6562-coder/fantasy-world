@@ -1,6 +1,6 @@
 """밤의 골목: 별과 은하수가 뜬 하늘, 달빛과 등불로 다시 섞은 라이트맵.
 
-python night.py <라이트맵 크기>
+python night.py <라이트맵 크기> [square]
 노을 때 구운 빛 세 장을 그대로 쓰므로 새로 굽지 않는다. 달은 해가 지던 자리에 떠서 그림자의 방향이 같다.
 """
 import sys
@@ -8,7 +8,7 @@ import sys
 import numpy as np
 from scipy.ndimage import gaussian_filter
 
-from assemble import GAME, OUT, SUN_AZ
+from assemble import GAME, PLACES, SUN_AZ
 from lightmap import denoise
 from sky import PH, write_hdr
 from textures import write_import
@@ -41,18 +41,20 @@ def sky():
     print("night sky", out[: h // 2].mean((0, 1)).round(3), "stars", int((star > .4).sum()))
 
 
-def light(size):
-    day, sun, lamp = (np.load(f"{OUT}/lm_{k}_{size}.npy").astype(np.float32) for k in ("sky", "sun", "lamp"))
+def light(size, place="alley"):
+    out, game = PLACES[place]
+    day, sun, lamp = (np.load(f"{out}/lm_{k}_{size}.npy").astype(np.float32) for k in ("sky", "sun", "lamp"))
     grey = day.mean(-1, keepdims=True)
     a = denoise(grey, 1.7) * np.array([.20, .27, .42], np.float32) + denoise(sun.mean(-1, keepdims=True), 2.2) * np.array([.22, .29, .42], np.float32)
     a = a + denoise(np.minimum(lamp, 12), 1.3) * 1.15
     a = np.minimum(a, 10)
-    path = f"{GAME}/textures/nightmap.hdr"
+    path = f"{game}/textures/nightmap.hdr"
     write_hdr(path, a[::-1])
     write_import(path, 0, False, False)
     print("night light 5/50/99%", np.percentile(a[a.sum(-1) > 0].mean(-1), [5, 50, 99]).round(3))
 
 
 if __name__ == "__main__":
-    sky()
-    light(int(sys.argv[1]))
+    if len(sys.argv) < 3:
+        sky()
+    light(int(sys.argv[1]), *sys.argv[2:])

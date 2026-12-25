@@ -1,7 +1,7 @@
 extends Node3D
 ## 골목에 숨을 불어넣는 것들: 굴뚝 연기, 새 떼, 떨어지는 잎, 햇살 속 먼지, 때에 맞는 소리.
 
-const CHIMNEYS := [Vector3(-4.44, 10.6, -9.2), Vector3(-10.62, 9.35, -33.75)]     ## 빵집, 여관
+const CHIMNEYS := [Vector3(-4.44, 10.6, -9.2), Vector3(-10.62, 9.35, -33.75), Vector3(7.08, 11.2, 35.86), Vector3(16.7, 10.2, 15.24)]     ## 빵집, 여관, 광장의 두 집
 const WIND := Vector3(1.1, 0, 0.5)
 const FLOCK_CENTER := Vector3(-6, 27, -95)
 const BIRD_COUNT := 11

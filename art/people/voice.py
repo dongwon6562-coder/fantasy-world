@@ -1,6 +1,7 @@
 """대사를 소리로 만들고, 입 모양을 맞출 정보를 함께 적는다. Supertonic 3(OpenRAIL-M)을 쓴다.
 
 python voice.py <대사.json> <목소리 이름> <소리를 둘 폴더>
+환경 변수 PITCH(높낮이, 1이 그대로)와 SPEED(빠르기)로 같은 목소리를 사람마다 조금씩 다르게 한다.
 사용 조건에 따라 게임 안에서 AI로 만든 목소리임을 알려야 한다.
 """
 import json
@@ -12,6 +13,7 @@ import soundfile as sf
 from supertonic import TTS
 
 LINES, VOICE, OUT = sys.argv[1:4]
+PITCH, SPEED = float(os.environ.get("PITCH", 1)), float(os.environ.get("SPEED", 1))
 RATE = 30   # 입 모양을 1초에 몇 번 적을지
 VOWELS = {**dict.fromkeys((0, 2), "a"), **dict.fromkeys((1, 3, 4, 5, 6, 7), "e"), **dict.fromkeys((8, 9, 11, 12, 13, 14, 16, 17), "o"), **dict.fromkeys((10, 15, 18, 19, 20), "i")}
 tts = TTS(); style = tts.get_voice_style(VOICE); rate = tts.sample_rate
@@ -35,7 +37,8 @@ for name, texts in json.load(open(LINES, encoding="utf-8")).items():
     for i, text in enumerate(texts):
         if f"{name}_{i}" in track:
             continue
-        w, _ = tts.synthesize(text, style, total_steps=20, speed=1.0, lang="ko"); w = np.squeeze(w)
+        w, _ = tts.synthesize(text, style, total_steps=20, speed=SPEED / PITCH, lang="ko"); w = np.squeeze(w)
+        if PITCH != 1: w = np.interp(np.arange(0, len(w) - 1, PITCH), np.arange(len(w)), w)
         on = np.where(np.abs(w) > .012)[0]; w = w[max(on[0] - rate // 25, 0):on[-1] + rate // 6]; w = w / np.abs(w).max() * .82
         key = f"{name}_{i}"; sf.write(f"/tmp/{key}.wav", w, rate)
         # 골목에서 들리는 작은 울림을 얹는다

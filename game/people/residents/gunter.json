@@ -1,0 +1,173 @@
+{
+	"title": "그릇 장수 군터",
+	"make": {
+		"sex": "man",
+		"stand": "man",
+		"face": {
+			"11": 0.58,
+			"2": 0.48
+		},
+		"body": [0.55, -1.2, 0.35],
+		"seed": 52,
+		"smile": 0.5,
+		"skin": {
+			"kind": "man_middle",
+			"red": 0.8,
+			"tone": [0.82, 0.75, 0.69]
+		},
+		"hair": {
+			"head": "capped",
+			"beard": "full",
+			"grey": 0.16
+		},
+		"wear": ["trousers", "shirt", "vest", "shoes", "hat"],
+		"leave_out": [],
+		"settings": {
+			"NECK": ".070"
+		},
+		"eye": "brown",
+		"voice": {
+			"name": "M3",
+			"pitch": 0.96,
+			"speed": 0.98
+		}
+	},
+	"hair": [
+		[0.15, 0.10, 0.07],
+		[0.27, 0.18, 0.12],
+		[0.4, 0.34, 0.29]
+	],
+	"clothes": {
+		"cloth__shirt": [
+			"linen",
+			{
+				"tint": [0.42, 0.37, 0.28],
+				"stain": [0.28, 0.22, 0.14],
+				"stain_amount": 0.45,
+				"through": 0.08
+			}
+		],
+		"cloth__vest": [
+			"wool",
+			{
+				"tint": [0.06, 0.08, 0.045],
+				"stain": [0.07, 0.06, 0.04],
+				"stain_amount": 0.4,
+				"sheen": 0.45
+			}
+		],
+		"cloth__trousers": [
+			"wool",
+			{
+				"tint": [0.09, 0.066, 0.046],
+				"stain": [0.13, 0.1, 0.07],
+				"stain_amount": 0.65,
+				"sheen": 0.35
+			}
+		],
+		"cloth__hat": [
+			"wool",
+			{
+				"tint": [0.085, 0.062, 0.043],
+				"stain": [0.06, 0.045, 0.035],
+				"stain_amount": 0.5,
+				"sheen": 0.35
+			}
+		],
+		"leather__hatband": [
+			"leather",
+			{
+				"tint": [0.1, 0.05, 0.028],
+				"stain": [0.05, 0.03, 0.02],
+				"stain_amount": 0.4,
+				"tiling": 14.0,
+				"rough": 0.45,
+				"sheen": 0.05
+			}
+		],
+		"leather__buttons": [
+			"leather",
+			{
+				"tint": [0.21, 0.145, 0.085],
+				"stain": [0.1, 0.06, 0.035],
+				"stain_amount": 0.5,
+				"tiling": 14.0,
+				"rough": 0.32,
+				"sheen": 0.05
+			}
+		]
+	},
+	"day": [
+		{
+			"at": [5.67, 26.61],
+			"look": [5.3, 24.0],
+			"stay": [60, 100],
+			"do": ["loosen", "wipe", "nod"],
+			"post": true
+		},
+		{
+			"at": [-5.2, 21.3],
+			"look": [-7.7, 21.0],
+			"stay": [9, 15],
+			"do": ["nod"],
+			"with": "berta",
+			"script": [
+				["gunter", "chat_clay_0"],
+				["berta", "chat_clay_0"]
+			]
+		},
+		{
+			"at": [3.4, 25.6],
+			"look": [5.6, 25.9],
+			"stay": [10, 18],
+			"do": ["loosen"]
+		}
+	],
+	"home": {
+		"at": [10.9, 27.6],
+		"look": [12.5, 27.6]
+	},
+	"topics": [
+		["trade", "직접 구운 그릇이에요?"],
+		["gossip", "마을 사람들은 어때요?"],
+		["bye", "가 볼게요."]
+	],
+	"lines": {
+		"hello": ["음. 처음 보는 얼굴이군. 군터라고 하네. 그릇을 굽지."],
+		"again": ["또 왔군. 천천히 보게."],
+		"morning": ["아침부터 부지런하군. 나쁘지 않아."],
+		"late": ["어두우면 금 간 것도 안 보여. 오늘은 그만 접어야지."],
+		"close": ["뒤로 물러서게. 깨지면 자네가 사는 거야."],
+		"trade": ["내가 직접 구웠지. 흙은 강가에서 퍼 오고, 사흘 밤낮 불을 지켜야 하네.", "금이 간 건 안 팔아. 그건 우리 집에서 쓰지. 그래서 우리 집엔 성한 그릇이 없어."],
+		"gossip": ["다들 말이 많아. 특히 저기 사과 파는 헬가. 하지만 겨울에 장작을 나눠 준 것도 헬가였지."],
+		"bye": ["그래. 발밑 조심하고."],
+		"goodnight": ["들어가게. 밤에는 밖에 있을 일이 없어."],
+		"light": ["자네, 방금 그건. 허, 살다 보니 별걸 다 보는군."],
+		"fire": ["손에서 불을 내다니. 가마에 불 피울 때 자네 같은 사람이 있으면 편하겠군."],
+		"fire_close": ["이보게! 정신 나갔나!"],
+		"hurt": ["다쳤군. 허세 부리지 말고 어서 여관에 가서 눕게."],
+		"howl": ["늑대야. 다들 안으로 들어가게, 어서!"],
+		"wolf_won": ["늑대를 혼자 쫓았다지. 음. 자네, 다시 봤네."],
+		"chat_price": ["사과 냄새 나는 그릇을 누가 사겠나. 음, 한번 해 보든가."],
+		"chat_clay": ["할멈, 부탁한 약탕기 구워 놨소. 이번엔 손잡이를 크게 달았지."]
+	},
+	"moods": {
+		"hello": ["greet", 0.4],
+		"again": ["greet", 0.35],
+		"morning": ["greet", 0.4],
+		"late": ["nod", 0.2],
+		"close": ["startle", 0.05],
+		"trade": ["explain", 0.3],
+		"gossip": ["explain", 0.3],
+		"bye": ["nod", 0.35],
+		"goodnight": ["nod", 0.25],
+		"light": ["explain", 0.3],
+		"fire": ["startle", 0.0],
+		"fire_close": ["startle", -0.25],
+		"hurt": ["startle", -0.2],
+		"howl": ["startle", -0.15],
+		"wolf_won": ["explain", 0.4],
+		"chat_price": ["explain", 0.3],
+		"chat_clay": ["explain", 0.3]
+	}
+}
