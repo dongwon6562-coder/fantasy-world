@@ -60,6 +60,7 @@ const LAMPS := [[Vector3(2.17, 1.88, 19.6), 5.0], [Vector3(-11.75, 1.7, 16.93), 
 @onready var _sun: DirectionalLight3D = $Sun
 
 var _materials := {}
+var _shade := StandardMaterial3D.new()
 var _plants := {}                # 풀: 가장 멀리 보이는 거리
 var _lights := {}                # 곳마다 노을, 밤, 낮에 구운 빛
 var _people: Array[MeshInstance3D] = []
@@ -102,8 +103,9 @@ func _process(delta: float) -> void:
 func set_quality(now: Dictionary) -> void:
 	_sun.directional_shadow_max_distance = now.far
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if now.near else DirectionalLight3D.SHADOW_ORTHOGONAL
-	for person: MeshInstance3D in _people:   # 사람은 옷이 겹겹이라 간단해지면 속옷이 비친다
-		person.lod_bias = 2.0 * now.detail
+	for person in _people:   # 가까운 사람은 화질이 낮아져도 그대로 둔다. 다 먹은 빵처럼 사라진 것도 있다
+		if is_instance_valid(person):
+			person.lod_bias = now.detail * (0.45 if person.name.begins_with("hair") else 0.8)
 	for plant: MeshInstance3D in _plants:
 		plant.visibility_range_end = _plants[plant] * now.grass
 
@@ -125,7 +127,7 @@ func _add_lamps() -> void:
 	for root: Node in [$Nature, $Square/Nature, $Baker, $Neighbor, $Innkeeper, $BreadStand]:
 		for node: VisualInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 			node.layers |= LIVING_LAYER
-			if root not in [$Nature, $Square/Nature] and node is MeshInstance3D:
+			if root not in [$Nature, $Square/Nature] and not node.is_in_group("light"):
 				_people.append(node)
 
 
@@ -172,11 +174,13 @@ func _aim(at: Vector2) -> void:
 
 
 func _dress(root: Node, place: String) -> void:
+	var shades := _shades(place) if root.name == "Static" else {}
 	for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var parts := String(node.name).split("__")
 		var key := parts[0]
 		var group := parts[1].get_slice("_", 0)   # "grass_2"의 번호는 구간일 뿐이다
 		node.material_override = _material(key, place)
+		node.lod_bias = 0.4 if group in ["far", "land"] else 1.0 if group in SMALL or key == "tile" else 0.5
 		if PLANTS.has(key) or key.begins_with("bark_"):
 			_leaves.append(node)
 		if group in SMALL:
@@ -191,6 +195,24 @@ func _dress(root: Node, place: String) -> void:
 		elif key in ["tile", "ivy", "glass", "lampglass", "land", "castle"] or group in ["far", "street"] or key == "grasscard" \
 				or (group == "yard" and key.ends_with("branches")):   # 마당 나무의 그림자는 잎과 줄기로 충분하다
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif shades.has(String(node.name)):   # 그림자는 간단한 모형이 대신 드리운다
+			var shade := MeshInstance3D.new()
+			shade.mesh = shades[String(node.name)]
+			shade.material_override = _shade
+			shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			shade.visibility_range_end = node.visibility_range_end
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			node.add_child(shade)
+
+
+## art/light/shade.py가 만든, 그림자만 드리우는 모형
+func _shades(place: String) -> Dictionary:
+	var model: Node = load("res://%s/models/shade.glb" % place).instantiate()
+	var found := {}
+	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		found[String(node.name)] = node.mesh
+	model.free()
+	return found
 
 
 func _material(key: String, place: String) -> ShaderMaterial:

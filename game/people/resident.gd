@@ -41,6 +41,7 @@ func _ready() -> void:
 	for mesh: GeometryInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mesh.layers |= 2
 		mesh.visibility_range_end = FAR
+	PersonLook.lighten(model, who)
 	$Body.setup(model, $Voice, who, true)
 	$Body.ease = me.make.get("lids", 0.15)
 	$Talk.title = me.title

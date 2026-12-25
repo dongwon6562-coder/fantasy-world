@@ -22,7 +22,7 @@ const CLOTHES := {
 	"cloth__liner": ["linen", {tint = Color(0.50, 0.42, 0.31), stain = Color(0.33, 0.25, 0.16), stain_amount = 0.4, through = 0.08}],
 	"leather__belt": ["leather", {tint = Color(0.13, 0.068, 0.036), stain = Color(0.07, 0.04, 0.025), stain_amount = 0.5, tiling = 14.0, rough = 0.5, sheen = 0.05}],
 	"leather__chinstrap": ["leather", {tint = Color(0.11, 0.058, 0.032), stain = Color(0.06, 0.035, 0.02), stain_amount = 0.5, tiling = 14.0, rough = 0.5, sheen = 0.05}],
-	"steel__cuirass": ["steel", {}],
+	"steel__cuirass": ["steel", {tiling = 2.6, depth = 0.38}],
 	"steel__helm": ["steel", {}],
 	"steel__buckle": ["steel", {}],
 	"steel__mail": ["mail", {tint = Color(0.19, 0.187, 0.18), tiling = 3.5, gaps = 1.0, depth = 1.3}],
@@ -61,7 +61,11 @@ const PEOPLE := {
 ## 다른 옷에 붙어 있어 그림자가 따로 보이지 않는 것
 const FLAT := ["hair__brow", "cloth__chemise", "cloth__liner", "leather__belt", "leather__straps", "leather__buttons", "leather__chinstrap", "steel__buckle"]
 
+## 이보다 멀면 가벼운 몸으로 그린다. 깜빡임과 입 모양이 보이지 않는 거리다
+const LIGHT_FROM := 6.5
+
 static var _materials := {}
+static var _shade: StandardMaterial3D
 
 
 ## 손으로 만든 사람은 위의 표에서, 도구로 만든 주민은 글에서 읽는다
@@ -108,6 +112,50 @@ static func dress(root: Node, who := "baker") -> void:
 		node.lod_bias = 2.0   # 사람은 배경보다 늦게 간단해진다
 		if key in ["cornea", "eye", "lash", "mouth"] or node.name in FLAT or (me.prefix == "neighbor_" and node.name == "hair__head"):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## 멀리서는 가벼운 모형으로 바꿔 그리고, 그림자는 간단한 한 덩어리가 맡는다. 모형은 art/light/light.gd가 만든다.
+## 부품의 보이는 층과 거리를 정한 다음에 부른다
+static func lighten(root: Node, who: String) -> void:
+	var file := "res://people/models/%s_light.res" % who
+	if not ResourceLoader.exists(file):
+		return
+	var light: Resource = load(file)
+	var parts: Dictionary = light.get_meta("parts")
+	if _shade == null:
+		_shade = StandardMaterial3D.new()
+		_shade.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var first: MeshInstance3D
+	for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if first == null:
+			first = node
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if parts.has(String(node.name)):
+			var far := _twin(node, parts[String(node.name)], "far_" + node.name)
+			far.material_override = node.material_override
+			far.visibility_range_begin = LIGHT_FROM
+			far.visibility_range_end = node.visibility_range_end
+			far.lod_bias = 1.0
+		node.visibility_range_end = LIGHT_FROM
+		if node.name.begins_with("hair"):
+			node.lod_bias = 1.0
+	var shade := _twin(first, light.get_meta("shade"), "shade")
+	shade.material_override = _shade
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	shade.lod_bias = 0.5
+
+
+static func _twin(node: MeshInstance3D, mesh: Mesh, name: String) -> MeshInstance3D:
+	var twin := MeshInstance3D.new()
+	twin.name = name
+	twin.mesh = mesh
+	twin.skin = node.skin
+	twin.layers = node.layers
+	twin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	twin.add_to_group("light")
+	node.get_parent().add_child(twin)
+	twin.skeleton = node.skeleton
+	return twin
 
 
 static func _make_material(key: String, person: Dictionary, cloth: Array) -> ShaderMaterial:

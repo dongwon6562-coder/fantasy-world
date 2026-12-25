@@ -50,6 +50,23 @@ func _is_unsafe() -> bool:
 	return wolf.is_here() or _scared > 0.0
 
 
+## 밤에 가게로 피해 있었어도 아침이면 문 앞에 나와 있다
+func start_day() -> void:
+	if doing == "post" or _talk.is_busy():
+		return
+	if _loaf != null:
+		_put_loaf()
+	if _door != null:
+		_door.held = false
+	_going = false
+	_paused = false
+	doing = "post"
+	_scared = 0.0
+	_body.walk.stand_at(POST, atan2(POST_LOOK.x - POST.x, POST_LOOK.z - POST.z))
+	_look_at = POST_LOOK
+	_stay = randf_range(50.0, 80.0)
+
+
 func get_up() -> void:
 	super()
 	doing = "return"
