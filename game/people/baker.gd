@@ -1,8 +1,11 @@
 extends Node3D
-## 빵집 주인. 재질, 움직임, 대화를 잇는다.
+## 빵집 주인. 재질, 움직임, 대화, 하루 일을 잇는다.
 
 
 func _ready() -> void:
 	PersonLook.dress($Model)
-	$Body.setup($Model, $Voice)
-	$Talk.setup($Body, $Ui)
+	$Body.setup($Model, $Voice, "baker", true)
+	$Talk.title = "빵집 주인"
+	$Talk.moods = BakerTalk.MOODS
+	$Talk.setup($Body, $Ui, "res://people/talk/", "baker")
+	$Errand.setup($Body, $Talk)

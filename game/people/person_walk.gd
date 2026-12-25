@@ -20,8 +20,8 @@ var pace := 0.0
 ## 골반을 옮긴 양
 var hips := Vector3.ZERO
 var speed := 1.0
-## 앞을 막은 사람이 있으면 참. 걸음을 멈추고 기다린다
-var blocked := false
+## 비켜 갈 사람들의 자리
+var obstacles: Array[Vector3] = []
 
 var _root: Node3D
 var _body: PersonBody
@@ -96,6 +96,11 @@ func stop() -> void:
 	_path.clear()
 
 
+## 아직 걷지 않은 길
+func rest_of_path() -> Array[Vector3]:
+	return _path.duplicate()
+
+
 func is_going() -> bool:
 	return not _path.is_empty()
 
@@ -129,6 +134,7 @@ func _travel(delta: float) -> void:
 		var rest := left.length()
 		for i in _path.size() - 1:
 			rest += _flat(_path[i + 1] - _path[i]).length()
+		left = _dodge(left)
 		var off := angle_difference(_yaw, atan2(left.x, left.z))
 		if _path.size() == 1 and (rest < 0.10 or (rest < 0.45 and absf(off) > 1.2)):
 			_path.clear()
@@ -137,10 +143,10 @@ func _travel(delta: float) -> void:
 			turn = clampf(off * 3.2, -TURN_RATE, TURN_RATE)
 			# 많이 틀어야 하면 느리게 돌아 나간다
 			wish = minf(speed, sqrt(2.0 * SLOWING * maxf(rest - 0.05, 0.0)) + 0.12) * clampf(1.15 - absf(off) * 0.75, 0.12, 1.0)
+			if _is_blocked():
+				wish = 0.0
 	elif not is_nan(_facing):
 		turn = clampf(angle_difference(_yaw, _facing) * 2.6, -1.9, 1.9)
-	if blocked:
-		wish = 0.0
 	_velocity = move_toward(_velocity, wish, delta * (1.1 if wish > _velocity else 1.6))
 	_yaw += turn * delta
 	here += Vector3(sin(_yaw), 0, cos(_yaw)) * _velocity * delta
@@ -148,6 +154,40 @@ func _travel(delta: float) -> void:
 	here.y = lerpf(here.y, floor_y, 1.0 - exp(-7.0 * delta))
 	_root.global_position = here
 	_root.global_rotation = Vector3(0, _yaw, 0)
+
+
+## 앞에 사람이 있으면 골목이 넓은 쪽으로 비켜 간다
+func _dodge(way: Vector3) -> Vector3:
+	var ahead := way.normalized()
+	var side := Vector3(ahead.z, 0, -ahead.x)
+	for point in obstacles:
+		var gap := _flat(point - _root.global_position)
+		var front := gap.dot(ahead)
+		var across := gap.dot(side)
+		if front > 0.0 and front < 1.6 and absf(across) < 0.62 and way.length() > front:
+			var middle := PersonRoute.center(_root.global_position.z) - _root.global_position.x
+			var turn := -signf(across) if absf(across) > 0.25 else signf(middle * side.x) if absf(middle) > 0.2 else 1.0
+			way += side * turn * (0.75 - absf(across)) * way.length() / maxf(front, 0.5)
+	return way
+
+
+## 바로 앞에 사람이 서 있으면 기다린다
+func _is_blocked() -> bool:
+	var ahead := Vector3(sin(_yaw), 0, cos(_yaw))
+	return obstacles.any(func(point: Vector3) -> bool: return _flat(point - _root.global_position - ahead * 0.38).length() < 0.40)
+
+
+## 멀리 있어 보이지 않는 동안에는 자리만 옮긴다
+func drift_along(delta: float) -> void:
+	_travel(delta)
+	var here := _root.global_position
+	here.y = _ground(here)
+	_root.global_position = here
+	pace = 0.0
+	for i in 2:
+		_feet[i].at = _ideal(i, Vector3.ZERO)
+		_feet[i].yaw = _yaw
+		_feet[i].time = -1.0
 
 
 ## 빠르기에 맞는 한 걸음의 길이

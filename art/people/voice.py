@@ -15,7 +15,7 @@ LINES, VOICE, OUT = sys.argv[1:4]
 RATE = 30   # 입 모양을 1초에 몇 번 적을지
 VOWELS = {**dict.fromkeys((0, 2), "a"), **dict.fromkeys((1, 3, 4, 5, 6, 7), "e"), **dict.fromkeys((8, 9, 11, 12, 13, 14, 16, 17), "o"), **dict.fromkeys((10, 15, 18, 19, 20), "i")}
 tts = TTS(); style = tts.get_voice_style(VOICE); rate = tts.sample_rate
-MOUTHS = f"{OUT}/baker_mouth.json"; track = json.load(open(MOUTHS)) if os.path.exists(MOUTHS) else {}   # 이미 만든 대사는 그대로 둔다
+MOUTHS = f"{OUT}/{os.path.splitext(os.path.basename(LINES))[0]}_mouth.json"; track = json.load(open(MOUTHS)) if os.path.exists(MOUTHS) else {}   # 이미 만든 대사는 그대로 둔다
 
 
 def mouth(text, w):

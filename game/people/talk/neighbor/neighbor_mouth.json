@@ -1,0 +1,90 @@
+{
+	"hello_0": {
+		"shape": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiioooooiiiieeeeeoooooooiiiieeeeeooooaaaaaaaaaaaaaaaaaiiiiiaaaaiiiiiiaaaaaeeeeoooooaaaaaaaaaaaaaaaaaaaaiiiieeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiieeeeeaaaaaaaaaooooooooo",
+		"open": "078999076542000000000001044698990094989999987778721773677765555566542000000000000599899990876749412367766656555555420000000000003881106799988908615006106809515893347468044237566665555554200000"
+	},
+	"again_0": {
+		"shape": "ooooooaaaaaaaaaeeeeeoooooooooooooooiiiiiiiiiiaaaaaaaaaiiiiiiaaaaooooooooooooooooo",
+		"open": "088797089998898887766665520000007999984889863036678890713534097077102527765100000"
+	},
+	"late_0": {
+		"shape": "eeeeeeeeeeeeeeeoooooooooeeeeeeeeeooooaaaaaaaaaaaaaaaaaaiiiiiiiieeeeeiiiiieeeeeaaaaoooooaaaaaeeeeeeeeeooooooooo",
+		"open": "00097544478766999449999955789988776666654200000000000069889888665457404607398734980888887266343335555554200000"
+	},
+	"close_0": {
+		"shape": "eeeeeeeeeeeeeaaaaaaaaaaaaiiiiaaaaaaaaaaaaaaaoooooiiiiaaaaaeeeeeeeeeeeeeoooooeeeeooooooooo",
+		"open": "06899706510097890006888227766665410000000000449828990088506665773576245666676677897310000"
+	},
+	"walk_0": {
+		"shape": "eeeeeeeeeeeeeeeeeeiiiiiaaaaeeeeeaaaaaaaoooooaaaaaaaaaaoooooeeeeiiiiieeeeeeeeeooooooooooooooooooeeeeiiiiiiiiieeeeiiiiiiioooooooooooiiiiiieeeeeiiiiieeeeiiiiiiiiieeeeeiiiiiooooooooo",
+		"open": "0639999861007766755237688998788761004763266666213678736490099999975666554444444431000000000001398545875100166655420048873031600889977514641425666665560000086287724666665554300000"
+	},
+	"walk_1": {
+		"shape": "eeeeeeooooooooiiiieeeeiiiieeeeaaaaooooooooooooooooooiiiiiiiieeeeooooiiiiooooiiiiiiiiiiiiiiiiiieeeeeeeeaaaaiiiiaaaaoooooeeeeooooooooo",
+		"open": "088863799886457999095336787337766665420000000000009961000988999999997325849737751356677776656500000434689076556887754256555443210000"
+	},
+	"baker_0": {
+		"shape": "ooooooooooooiiiieeeeiiiiaaaaaaaaooooeeeeeooooooooooooooooooiiiiiiaaaaoooooaaaaeeeeiiiiiaaaaooooooooooooeeeeiiiiaaaaaaaaaiiiieeeeooooooooo",
+		"open": "09961045999999984459999809866788777600554320000000000002799088112428761665677706666135897770088800007879877887642455666065554445554200000"
+	},
+	"rumor_0": {
+		"shape": "oooooooooooeeeeeeooooooeeeeeooooooooooooooooiiiiiaaaaaaaaaoooooooaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooeeeeeiiiiieeeeeaaaaaiiiiiiiiiiaaaaaiiiiiaaaaaiiiiieeeeeaaaaaaiiiiiaaaaaaooooooooo",
+		"open": "0559989899878319900988159873327899989880873343768099847530000046677877006665554200000000000599736854586433999988669988775145478899999776077777777630335772876666777513456655200000"
+	},
+	"bye_0": {
+		"shape": "iiiiieeeoooooooooooooooooooooo",
+		"open": "035999988610895298088888300000"
+	},
+	"goodnight_0": {
+		"shape": "eeeeeeiiiiiiiieeeeeaaaaooooaaaaaaaaaaaeeeeeiiiiaaaaaaaaaiiiiiiaaaaoooooooooo",
+		"open": "0978898899944667633655555540000000037099888878603466660065015306766665200000"
+	},
+	"suspect_0": {
+		"shape": "aaaaaaiiiiiiiioooooooooooooooooooooooooooooeeeeaaaaaaiiiieeeeeeeeeeeeeeeeaaaaeeeeeeeeeeeeeeeeooooiiiiaaaaiiiieeeeiiiieeeeoooooooooo",
+		"open": "03689996658998416777766544310000000007981036997000777987774230895682178648899847665420000001863665788779999986777333236677886100000"
+	},
+	"admit_0": {
+		"shape": "aaaaaaaaaaaeeeeaaaaooooooooooooooooooaaaaaeeeeaaaaaeeeeoooooooooooooooooeeeeeiiiiaaaaiiiiiieeeeeeeeeooooiiiiiiiiiieeeeaaaaaaaaaiiiiiiiiiiiiaaaaaaaaa",
+		"open": "0898888996137890777771177763599213288898138899007576666555431000000012378988835676677998720377666555554431000004399999973377670887766410025554210000"
+	},
+	"deny_0": {
+		"shape": "iiiiiieeeeooooooooooooooooiiiioooooooooooiiiiaaaaiiiieeeeeeeeaaaaaaaaaeeeeeeeeooooooooo",
+		"open": "037877777777500000000000089990751697103789999544575862774368755222644667645555555300000"
+	},
+	"wary_0": {
+		"shape": "aaaaaaiiiiiiioooooooooooooooaaaaeeeeaaaaaaaaaaaeeeeeeeeeeeeeeeeeeoooooooooooooiiiiiiiiaaaaooooaaaaoooooooooo",
+		"open": "079946610028895796103698994249889776067886410136887410000000000013388998808992469985800963576766665543100000"
+	},
+	"settled_0": {
+		"shape": "ooooooooooooaaaaeeeeeiiiieeeeeeeeooooooooooooooooooooiiiiiaaaaeeeeaaaaaaeeeeaaaaeeeeeeeeeoooooooooooooooooooooooooiiiiiiiiaaaaaiiiieeeeeeeeeeaaaaaiiiiooooeeeeooooooooo",
+		"open": "09971033988992497138698433357666665531000000001229951651489388998809810687988885006667897300000000000013566999999875977689888746554310000033766452774303357666555200000"
+	},
+	"light_0": {
+		"shape": "eeeeeeaaaaeeeeiiiiiiiiiiiiiiiiiiiiiiiiiooooooeeeeeeeeeiiiiiiiiiiaaaaaaeeeeeeeeeooooaaaaeeeeeeeeeeeeeeeeeeaaaaaiiiiiiiiiieeeeeeooooooiiiiieeeeeeeeeiiiiiiiiieeeeoooooooooo",
+		"open": "0352797647999999877654000000000000035844989715298436990074383133711556987788566655505670000000000000009707397245899798268710300302799998477871042388900987766555554100000"
+	},
+	"buy_0": {
+		"shape": "oooooooooooooooooaaaaaaaaaaaaaaooooooooooooooooooooiiiiioooooooaaaaiiiiiiiiiieeeeooooooooooooooo",
+		"open": "089810033997620010679975799996448887776654100000059999887168714334785994499876777666655544200000"
+	},
+	"thanks_0": {
+		"shape": "iiiiiieeeeeeeeeeeeeeooooeeeeeeeeeeeeeaaaaaaaaaaeeeeiiiiiiaaaaiiiiooooaaaaiiiiiiaaaaoooooooooo",
+		"open": "079999889084782006770888877624579999808897716767778438410487435767985877862004666555554100000"
+	},
+	"gossip_theft_0": {
+		"shape": "eeeeeeeeeeeeeeeeeeooooaaaaaiiiieeeeiiiiiiiaaaaaaaaaaaaaaaaaaooooiiiiiiiiiieeeeooooooooaaaaaaaaaaaaiiiieeeeooooooooo",
+		"open": "0799970654200000007996498823658533335510146654210000000000008326557613894439889999997437677890667777766667787400000"
+	},
+	"gossip_settled_0": {
+		"shape": "iiiiiieeeeooooooooooooooooiiiieeeeeaaaaaaiiiiiaaaaaaaaaiiiiaaaaiiiiieeeeeeeeeeeeoooooiiiiiiiiiiiiiiiiiieeeeeeeeeeeee",
+		"open": "03586766666762000000000003799899980410499063676889988005678888866555555420000000239888999878875547987007776554310000"
+	},
+	"gossip_light_0": {
+		"shape": "ooooooooooooooiiiiiiiiiiieeeeeoooooeeeeooooeeeeeeeeeeeeeeeeeeoooooooooaaaaaaaaoooooeeeeeeeeeeiiiiiiiiiiaaaaeeeeooooooooo",
+		"open": "099610032787654200000049779822004333477778850000000000000143685888889856978890752899975457204061466998633326666555300000"
+	},
+	"gossip_wolf_0": {
+		"shape": "eeeeeeeeeeeaaaaeeeeiiiiiiiieeeeooooiiiiiiiieeeeeeeeoooooooooooooooooiiiiiaaaaaaaaaaaiiiiooooeeeeeaaaaaaaeeeeeeeeeeeee",
+		"open": "099857850070090887898100199753896972375764332266666776200000000000089887143771106999999889977730365100678874655310000"
+	}
+}

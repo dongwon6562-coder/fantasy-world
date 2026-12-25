@@ -15,6 +15,8 @@ var target := Vector3.ZERO
 var looking := false
 ## 웃는 정도 0~1
 var cheer := 0.0
+## 멀리 있거나 가려져 보이지 않는다. 걷던 길만 마저 간다
+var asleep := false
 ## 걸어 다니는 사람이면 다리와 치마를 맡는다
 var walk: PersonWalk
 
@@ -85,7 +87,19 @@ func talk(stream: AudioStream, mouth: Dictionary) -> void:
 	_voice.play()
 	_shape = mouth.shape
 	_open = mouth.open
+	_voice.bus = bus()
 	_talking = true
+
+
+## 플레이어가 가게 안에 있으면 골목의 소리는 문밖에서 들린다
+func bus() -> StringName:
+	return &"Outside" if owner.global_position.x > PersonTalk.DOORWAY and AudioServer.get_bus_index("Outside") >= 0 else &"Master"
+
+
+func _finish_voice() -> void:
+	if _talking and not _voice.playing:
+		_talking = false
+		finished_talking.emit()
 
 
 func hush() -> void:
@@ -110,6 +124,11 @@ func _process(delta: float) -> void:
 	if skeleton == null:
 		return
 	delta = minf(delta, 0.05)
+	if asleep or not skeleton.is_visible_in_tree():
+		_finish_voice()
+		if walk:
+			walk.drift_along(delta)
+		return
 	_time += delta
 	_turns.clear()
 	for bone: String in _rest_pose:
