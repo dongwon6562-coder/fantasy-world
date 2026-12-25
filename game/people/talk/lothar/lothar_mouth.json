@@ -134,5 +134,25 @@
 	"forest_1": {
 		"shape": "eeeeeeooooooaaaaeeeeeeeaaaaaiiiiiiieeeeaaaiiiiiiiiaaaaaaaaaaaaaaaaaaaiiiioooeeeeaaaaiiiieeeeeoooeeeeeaaaaooooaaaaaaaaaaaeeeeeeeaaaaaaaaa",
 		"open": "0269999961148988877687765652243410289478764100054421000000000000222584799633797379957888812677780631468890999089765666653563000343210000"
+	},
+	"plot_0": {
+		"shape": "eeeeeeeiiiiaaaaaiiiiiiiiiaaaaiiiiiiiiiiiiiiiiiiiiiiiaaaaiiiiiiiaaaaiiiiiiiiiiiiioooooiiiiaaaaeeeeeeeeeeeeeeaaaaiiiiiioooooeeeeeeeeeeoooooaaaaaaaaaa",
+		"open": "000962346834268897378888754775664123322000000000000509888886106977777777676323240999999800998777770665544433789511498888979823675377423460443100000"
+	},
+	"plot_sold_0": {
+		"shape": "ooooooooaaaaaaaaaaaaaaaaaiiieeeeeeeaaaaaaiiiiiaaaaaaaaaaaaaaaaaaiiiiiioooeeeeiiiieeeeaaaaaaaaoooooooooiiiiiiiiiiaaaeeeeaaaaaeeeeaaaaaaaaa",
+		"open": "03597110344210000000000004845999888821399876525432000000000000029999213897379997136860998289994673102878765423276367556522237755532100000"
+	},
+	"plot_sold_1": {
+		"shape": "aaaaaooooiiiiiieeeeeooooeeeeiiieeeeeaaaaooooiiiieeeeeoooooooooooooooooooooiiiiooooeeeeiiiieeeeeeeaaaaaaaaaaaaiiiiiiiiiiiiiiiiiiiiiiiiiieeeeeeeeeeeiiiiiiiieeeeeaaaaaaaaa",
+		"open": "058990999998610327994498888999971447777707776566004553145431000000000001489798077756569853577743255655555554232110000000000014084599861257982127723477766553542232210000"
+	},
+	"plot_poor_0": {
+		"shape": "aaaaaaiiiiooooaaaaaaaaiiiiiooooaaaaaaaaaaaaaaaaaaaaaaiiiieeeeeiiiiaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooaaaaeeeeooooeeeeaaaaaaaaaa",
+		"open": "06995486240689949998999999956655543210000000000001887788777775587666545544423321100000000000000089987854389987876645543210000"
+	},
+	"house_0": {
+		"shape": "iiiiiooooaaaaiiiooooeeeeeeeeeooooooooooooooooooooooooooaaaaaaaaaaaoooiiiiaaaaeeeeooooiiiieeeeeeeeeeeeiiiieeeeeeaaaaoooooooooooooooooooiiioooooaaaaaaaaaaaaaaaaaa",
+		"open": "0338808996279946999888951067522555432210000000000000121097338989980996477077773130238999920227576112286268862104553032100000000000001674365234555520003332100000"
 	}
 }

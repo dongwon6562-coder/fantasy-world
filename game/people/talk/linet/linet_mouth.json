@@ -122,5 +122,9 @@
 	"eve_cold_0": {
 		"shape": "iiiiiioooooooooaaaaeeeeeeeeiiiiiiiiiiiiiaaaaaooooeeeeaaaaaaaaaooooooooeeeeeeeeeeeeeeoooooeeeeooooooooo",
 		"open": "000878887799973663222227887654310010011049999989876674434789837410037098687779988742343346555554200000"
+	},
+	"house_0": {
+		"shape": "eeeeeeiiiiiiiaaaaaeeeeiiiieeeeeeeeeeeeeeeeeeiiiiiiiiiieeeeeooooiiiiiaaaaaaooooaaaaaaaaaaaaaaaaaaoooooooiiiiiieeeeaaaaaaaaaaaaaeeeeeeeiiiioooooooooo",
+		"open": "024298247100000767789999999998631029941039989462661134999998898888769861136776766521100000000000328611257741468578868009999998627715866666543100000"
 	}
 }

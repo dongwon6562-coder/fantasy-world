@@ -48,6 +48,7 @@ var _eye := Vector3.INF
 var _way := Vector3.ZERO
 var _reach := 1.0
 var _body := StaticBody3D.new()
+var _posts := {}                 # 나무마다의 부딪히는 기둥
 
 
 func _ready() -> void:
@@ -66,7 +67,7 @@ func _ready() -> void:
 	_add_obstacles()
 	_open_gate()
 	_lay_bridge()
-	for part: Node3D in [Gather.new(), Fishing.new(), ForestSounds.new()]:
+	for part: Node3D in [Gather.new(), Fishing.new(), ForestSounds.new(), House.new()]:
 		add_child(part)
 	set_quality(Quality.LEVELS[Quality.level])
 
@@ -142,6 +143,30 @@ func on_stream(at: Vector3) -> Vector3:
 			var middle := lerpf(line[i + 1], line[i + 3], clampf((at.x - line[i]) / (line[i + 2] - line[i]), 0.0, 1.0))
 			return Vector3(at.x, -6.05 - 0.006 * (at.x + 10.0), clampf(at.z, middle - 0.9, middle + 0.9))
 	return at
+
+
+## 벨 만한 전나무: 가운데에서 가까운 차례로 {kind, index, at}
+func trees_near(middle: Vector3, low: float, high: float, most: int) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for stand: Dictionary in _stands:
+		if not stand.kind.begins_with("fir"):
+			continue
+		for i: int in stand.rows.size():
+			var at: Transform3D = stand.rows[i][0]
+			var away := Vector2(at.origin.x - middle.x, at.origin.z - middle.z).length()
+			if away > low and away < high and at.basis.get_scale().x < 1.15:
+				found.append({kind = stand.kind, index = i, at = at, away = away})
+	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.away < b.away)
+	return found.slice(0, most)
+
+
+## 나무 한 그루를 숲에서 뺀다
+func take_tree(kind: String, index: int) -> void:
+	for stand: Dictionary in _stands:
+		if stand.kind == kind and stand.rows[index].size() < 3:
+			stand.rows[index].append(true)
+	_posts[kind][index].set_deferred("disabled", true)
+	_eye = Vector3.INF
 
 
 ## 물에 번지는 둥근 물결
@@ -222,7 +247,7 @@ func _plant_stand(kind: String) -> void:
 			node.multimesh.visible_instance_count = 0
 			level.append(node)
 		layers.append(level)
-	_stands.append({rows = all, layers = layers, upto = TREES[kind][1]})
+	_stands.append({kind = kind, rows = all, layers = layers, upto = TREES[kind][1]})
 
 
 func _plant_patches(kind: String) -> void:
@@ -254,7 +279,7 @@ func _add_obstacles() -> void:
 			var post := CylinderShape3D.new()
 			post.radius = 0.30 * size
 			post.height = 4.0
-			_block(post, Transform3D(Basis(), row[0].origin + Vector3(0, 1.6, 0)))
+			_posts.get_or_add(kind, []).append(_block(post, Transform3D(Basis(), row[0].origin + Vector3(0, 1.6, 0))))
 	for pair: Array in [["boulder", "boulder__1"], ["stump", "stump__0"], ["log", "log__0"], ["step", "step__0"]]:
 		var hull: Shape3D = _meshes[pair[1]].create_convex_shape(true, true)
 		for row: Array in rows(plan.plants[pair[0]]):
@@ -274,11 +299,12 @@ func _add_obstacles() -> void:
 		_block(wall, Transform3D(Basis(), side[0]))
 
 
-func _block(shape: Shape3D, at: Transform3D) -> void:
+func _block(shape: Shape3D, at: Transform3D) -> CollisionShape3D:
 	var node := CollisionShape3D.new()
 	node.shape = shape
 	node.transform = at
 	_body.add_child(node)
+	return node
 
 
 func _process(_delta: float) -> void:
@@ -303,6 +329,8 @@ func _sort_stand(stand: Dictionary) -> void:
 	counts.resize(layers.size())
 	var upto: Array = stand.upto
 	for row: Array in stand.rows:
+		if row.size() > 2:           # 베어 냈다
+			continue
 		var to: Vector3 = row[0].origin - _eye
 		to.y = 0.0
 		var away := to.length()

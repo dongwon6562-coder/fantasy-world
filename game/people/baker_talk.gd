@@ -23,7 +23,7 @@ const MOODS := {
 	"wolf_won_0": ["explain", 0.8], "wolf_left_0": ["explain", -0.1],
 	"job_0": ["point", 0.6], "job_1": ["explain", 0.5], "job_wait_0": ["laugh", 0.6], "job_good_0": ["laugh", 1.0], "job_some_0": ["nod", 0.6], "job_bad_0": ["explain", 0.2],
 	"load_good_0": ["nod", 0.9], "load_bad_0": ["explain", 0.2],
-	"rain_0": ["explain", 0.2], "friend_0": ["greet", 0.9], "gift_0": ["laugh", 0.9], "story_0": ["explain", 0.35], "story_1": ["explain", 0.35],
+	"house_0": ["greet", 0.8], "rain_0": ["explain", 0.2], "friend_0": ["greet", 0.9], "gift_0": ["laugh", 0.9], "story_0": ["explain", 0.35], "story_1": ["explain", 0.35],
 }
 
 var _breads := 0                 # 0이면 아직 거저 준 빵이 없다. 처음 하나는 돈을 받지 않는다

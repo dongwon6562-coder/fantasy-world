@@ -70,7 +70,7 @@ func _set_out_wares(old: Node3D) -> void:
 			var pile := Node3D.new()
 			pile.position = Vector3(goods[1], goods[2], -goods[0])
 			stall.add_child(pile)
-			var piece := Decor.model(goods[4], false)
+			var piece := Decor.model(goods[4], "")
 			piece.rotation = Vector3(0, goods[5], goods[6])
 			pile.add_child(piece)
 			for mesh: GeometryInstance3D in pile.find_children("*", "MeshInstance3D", true, false):

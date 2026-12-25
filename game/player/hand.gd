@@ -126,7 +126,7 @@ func _process(delta: float) -> void:
 
 func _eat() -> void:
 	if _load != null:
-		get_tree().call_group("porter", "put_down")
+		get_tree().call_group("carriers", "put_down")
 		return
 	if _busy or _bread == null:
 		return

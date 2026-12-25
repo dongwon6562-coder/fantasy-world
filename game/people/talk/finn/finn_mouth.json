@@ -134,5 +134,9 @@
 	"eve_fall_0": {
 		"shape": "ooooooeeeiiioooiiiiiiiiiiiiiiiiiiiieeeooooiiiiiiiiiiiaaaaaaooooaaaaaeeeeeeeooooooooooo",
 		"open": "02587409867876432110000000000002989739612296863365532236699369986521683222643221100000"
+	},
+	"house_0": {
+		"shape": "ooooooaaaaooooiiiiioooooeeeeooooooooooooooooooooiiiiiaaaaiiiieeeaaaaiiiiiieeeeoooeeeeeeoooooooooooooooooooeeeeoooaaaaaooooeeeeeiiiieeeeiiiiiiiiiiiiiiieeeeooooooooo",
+		"open": "0246779987073661150022237654332111000000000000379921399629874234983992126899788622224543322111100000000013983795798852467993113589976336211123078876678654332110000"
 	}
 }

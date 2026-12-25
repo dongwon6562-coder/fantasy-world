@@ -25,7 +25,7 @@ void vertex() {
 	float away = length(to_eye);
 	vec3 side = normalize(cross(fall, to_eye));
 	thick = smoothstep(0.5, 1.6, away) * (1.0 - smoothstep(box * 0.36, box * 0.5, away)) * (0.6 + 0.4 * h.w);
-	thick *= step(h.w, rain * 1.2) * step(roof_height(at), p.y);
+	thick *= step(h.w, rain * 1.2) * step(top_height(at), p.y);
 	float width = max(far ? 0.011 : 0.0042, away * 0.0011);
 	float len = (far ? 0.75 : 0.42) * (0.7 + 0.5 * h.x);
 	p += side * VERTEX.x * width * step(0.001, thick) - fall * (VERTEX.y + 0.5) * len;
