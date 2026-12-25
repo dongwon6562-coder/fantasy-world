@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled, ambient_light_disabled, alpha_to_coverage, specular_disabled;
+render_mode cull_disabled, ambient_light_disabled, depth_draw_always, alpha_to_coverage_and_one, specular_disabled;   // 깊이를 남겨 뒤에 가려진 잎은 그리지 않는다
 // 잎과 풀. 정점 색: R 가림, G 바람에 흔들리는 정도, B 포기마다 다른 색.
 #include "common.gdshaderinc"
 

@@ -1,67 +1,117 @@
 extends Node
-## 기기가 버거워하면 화질을 한 단계씩 낮추고, 여유가 오래 이어지면 한 단계 올린다.
-## 사람과 가까운 곳의 선명함을 가장 늦게 포기한다.
+## 기기가 버거워하면 화질을 한 단계씩 낮추고, 여유가 있으면 다시 올린다.
+## 잠깐 덜컥인 것과 정말 버거운 것을 구분하고, 올렸다가 버거우면 다음 시도를 더 오래 미룬다.
 
 const TARGET_FPS := 60.0
 const SETTLE_TIME := 6.0         ## 장면을 막 불러왔을 때는 재지 않는다
-const WINDOW := 2.5              ## 이만큼씩 모아 평균을 낸다
-const SLOW := 0.90               ## 목표의 이 비율보다 느리면 낮춘다
-const PATIENCE := 45.0           ## 이만큼 계속 여유로우면 올려 본다
+const WINDOW := 2.5              ## 이만큼씩 모아 판단한다
+const SLOW := 0.92               ## 목표의 이 비율보다 느리면 버거운 것으로 본다
+const HITCHES := 0.05            ## 가장 느린 장면 이만큼은 잠깐 덜컥인 것으로 보고 뺀다
+const STRIKES := 2               ## 이만큼 연달아 버거워야 낮춘다
+const PATIENCE := 15.0           ## 이만큼 계속 여유로우면 올려 본다
+const MAX_PATIENCE := 240.0
+const ROOM := 13.0               ## 한 단계 올려도 그래픽 칩이 한 장을 이 시간(ms) 안에 그릴 것 같으면 기다리지 않는다
 
 ## 뒤로 갈수록 가볍다. scale: 그리는 해상도, grass: 풀이 보이는 거리 배율, shadow: 그림자 해상도와 거리
 const LEVELS := [
 	{scale = 0.90, grass = 1.0, shadow = 4096, far = 48.0, msaa = Viewport.MSAA_4X},
 	{scale = 0.80, grass = 1.0, shadow = 4096, far = 48.0, msaa = Viewport.MSAA_2X},
-	{scale = 0.72, grass = 0.7, shadow = 3072, far = 40.0, msaa = Viewport.MSAA_2X},
-	{scale = 0.64, grass = 0.5, shadow = 2048, far = 32.0, msaa = Viewport.MSAA_2X},
-	{scale = 0.55, grass = 0.35, shadow = 2048, far = 24.0, msaa = Viewport.MSAA_DISABLED},
+	{scale = 0.72, grass = 0.8, shadow = 3072, far = 40.0, msaa = Viewport.MSAA_2X},
+	{scale = 0.64, grass = 0.6, shadow = 2048, far = 32.0, msaa = Viewport.MSAA_2X},
+	{scale = 0.56, grass = 0.4, shadow = 2048, far = 24.0, msaa = Viewport.MSAA_2X},
 ]
 
 signal changed(level: int)
 
 var active := not OS.has_feature("editor")   ## 개발 화면에서는 재지 않는다
 var level := 1
-var _elapsed := 0.0
-var _frames := 0
+var gpu_ms := 0.0                ## 그래픽 칩이 한 장을 그리는 데 쓴 시간. 기기가 알려 주지 않으면 0
+var _rest := SETTLE_TIME
+var _frames := PackedFloat32Array()
 var _span := 0.0
+var _gpu_sum := 0.0
+var _strikes := 0
 var _calm := 0.0
-var _raise_limit := 0            # 느려서 내려온 단계로는 바로 돌아가지 않는다
+var _patience := PATIENCE
+var _since_raise := INF
 
 
 func _ready() -> void:
+	var view := get_viewport()
+	RenderingServer.viewport_set_measure_render_time(view.get_viewport_rid(), true)
+	var device := RenderingServer.get_rendering_device()
+	if device and device.has_feature(RenderingDevice.SUPPORTS_METALFX_SPATIAL):   # Apple 기기는 낮은 해상도를 또렷하게 키워 준다
+		view.scaling_3d_mode = Viewport.SCALING_3D_MODE_METALFX_SPATIAL
 	_apply()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED:   # 다른 앱에 다녀온 직후도 재지 않는다
+		_start_over(SETTLE_TIME)
+
+
 func _process(delta: float) -> void:
-	_elapsed += delta
-	if not active or _elapsed < SETTLE_TIME:
+	if not active:
 		return
-	_frames += 1
+	if _rest > 0.0:
+		_rest -= delta
+		return
+	_frames.append(delta)
 	_span += delta
+	_gpu_sum += RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
 	if _span < WINDOW:
 		return
-	var fps := _frames / _span
-	_frames = 0
+	gpu_ms = _gpu_sum / _frames.size()
+	var fps := _steady_fps()
+	_since_raise += _span
+	_frames.clear()
 	_span = 0.0
+	_gpu_sum = 0.0
 	if fps < TARGET_FPS * SLOW:
 		_calm = 0.0
-		if level < LEVELS.size() - 1:
-			_raise_limit = level + 1
+		_strikes += 1
+		if _strikes >= STRIKES and level < LEVELS.size() - 1:
+			if _since_raise < 30.0:   # 올리자마자 버거워졌으니 다음에는 더 오래 지켜본다
+				_patience = minf(_patience * 2.0, MAX_PATIENCE)
+			_since_raise = INF
 			_set_level(level + 1)
-	else:
-		_calm += WINDOW
-		if _calm > PATIENCE and level > _raise_limit:
-			_set_level(level - 1)
-		elif _calm > PATIENCE * 4.0 and level > 0:   # 잠깐 느렸던 것일 수도 있으니 한참 뒤에 다시 해 본다
-			_raise_limit = level - 1
+		return
+	_strikes = 0
+	_calm += WINDOW
+	if level > 0 and _calm >= (WINDOW * 2.0 if _has_room() else _patience):
+		_since_raise = 0.0
+		_set_level(level - 1)
+
+
+func _steady_fps() -> float:
+	_frames.sort()
+	var count := maxi(_frames.size() - ceili(_frames.size() * HITCHES), 1)
+	var total := 0.0
+	for i in count:
+		total += _frames[i]
+	return count / total
+
+
+func _has_room() -> bool:
+	if gpu_ms <= 0.0 or _patience > PATIENCE:   # 한 번 올렸다 실패한 뒤에는 재촉하지 않는다
+		return false
+	return gpu_ms * pow(LEVELS[level - 1].scale / LEVELS[level].scale, 2.0) * 1.1 < ROOM
 
 
 func _set_level(value: int) -> void:
 	level = value
-	_calm = 0.0
-	_elapsed = SETTLE_TIME - 1.5   # 바꾼 직후의 덜컥임은 재지 않는다
+	_start_over(1.5)   # 바꾼 직후의 덜컥임은 재지 않는다
 	_apply()
 	changed.emit(level)
+
+
+func _start_over(rest: float) -> void:
+	_rest = rest
+	_frames.clear()
+	_span = 0.0
+	_gpu_sum = 0.0
+	_strikes = 0
+	_calm = 0.0
 
 
 func _apply() -> void:

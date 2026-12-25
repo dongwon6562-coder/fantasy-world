@@ -1,5 +1,6 @@
 // 골목 장면의 재질이 함께 쓰는 계산. 해는 실시간 빛, 나머지 빛은 라이트맵이나 간단한 식으로 받는다.
 global uniform vec3 sun_direction;   // 해가 있는 쪽
+global uniform sampler2D noise_tex : filter_linear, repeat_enable;
 global uniform float night;          // 0 노을, 1 깊은 밤
 global uniform float indoors;        // 1이면 플레이어가 문 닫힌 빵집 안에 있다
 
@@ -9,12 +10,12 @@ float hash12(vec2 p) {
 	return fract((q.x + q.y) * q.z);
 }
 
+// 격자점마다 정해 둔 난수를 그림에서 읽는다. 식으로 만들면 화소마다 수십 번 계산해야 한다
 float value_noise(vec2 p) {
 	vec2 i = floor(p);
-	vec2 f = fract(p);
+	vec2 f = p - i;
 	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), f.x),
-			mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), f.x), f.y);
+	return textureLod(noise_tex, (i + f + 0.5) / 256.0, 0.0).r;
 }
 
 // 노을 하늘을 대신하는 부드러운 색. 반사와 잎의 은은한 빛에 쓴다.

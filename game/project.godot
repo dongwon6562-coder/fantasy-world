@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Fantasy World"
-config/version="0.1.3"
+config/version="0.1.4"
 run/main_scene="res://alley/alley.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.png"
@@ -40,6 +40,10 @@ scaling_3d/scale=0.8
 
 [shader_globals]
 
+noise_tex={
+"type": "sampler2D",
+"value": "res://alley/textures/noise.png"
+}
 sun_direction={
 "type": "vec3",
 "value": Vector3(0.397, 0.216, -0.892)
