@@ -68,6 +68,11 @@ func _process(delta: float) -> void:
 		_next()
 
 
+## 늑대가 울었다
+func take_shelter() -> void:
+	pass
+
+
 ## 머무는 동안 매 프레임
 func _wait(_delta: float) -> void:
 	pass

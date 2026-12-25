@@ -108,6 +108,7 @@ func _eat() -> void:
 	if _bread.eaten == 0 and _bread.taste():
 		get_tree().call_group("notice", "tell", _bread.taste())
 	_bread.eaten += 1
+	get_tree().get_first_node_in_group("player").wounds.heal(Wounds.MEAL)
 	_crumbs()
 	await get_tree().create_timer(0.12).timeout
 	if _bread.eaten >= Bread.BITES:

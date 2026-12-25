@@ -8,6 +8,7 @@ const CUSTOMER := Vector3(0.12, 0, -7.70)     ## 빵집 주인의 앞
 const RESTS := [[Vector3(1.05, 0, -3.6), Vector3(4.0, 0, -5.0), 26.0], [Vector3(0.55, 0, 2.2), Vector3(-1.5, 0, 5.0), 20.0], [Vector3(0.75, 0, -13.2), Vector3(3.0, 0, -15.5), 24.0]]
 const HOME_NIGHT := 0.42                      ## 이만큼 어두워지면 집으로 간다
 const BASKET := Vector3(0.105, -0.135, 0.085)  ## 왼쪽 팔꿈치에서 본 바구니 속
+const HURRY := 1.45                           ## 늑대 소리를 듣고 걷는 빠르기
 const PATIENCE := 40.0                        ## 빵집 주인을 기다리는 시간
 
 var doing := "arrive"
@@ -90,6 +91,13 @@ func _head_home() -> void:
 	_go(PersonRoute.along(owner.global_position, HOME), HOME + Vector3(0, 0, -5))
 
 
+## 서둘러 집으로 간다
+func take_shelter() -> void:
+	if doing not in ["home", "away"]:
+		_head_home()
+	_body.walk.speed = HURRY
+
+
 func _reached() -> void:
 	match doing:
 		"rest": _stay = RESTS[_rests - 1][2] * randf_range(0.8, 1.3)
@@ -109,7 +117,7 @@ func _next() -> void:
 				_leave()
 		"away":
 			var fine := Day.night < HOME_NIGHT or (Day.part == 3 and Day.night < 0.7)
-			if fine and _is_unseen(HOME):
+			if fine and _is_unseen(HOME) and not get_tree().get_first_node_in_group("wolf").is_here():
 				_set_present(true)
 				_visit()
 
@@ -128,6 +136,7 @@ func _rest() -> void:
 ## 집에 들어가 있는 동안에는 보이지도 부딪히지도 않는다
 func _leave() -> void:
 	doing = "away"
+	_body.walk.speed = 1.0
 	_going = false
 	_body.walk.stop()
 	_stay = randf_range(45.0, 80.0)
@@ -158,7 +167,8 @@ func _buy() -> void:
 		if _talk.partner == null and not _talk.is_busy() and not _baker.is_busy() and await _talk.converse(_baker, script):
 			(_talk as NeighborTalk).learn(script)
 			await _talk.converse(_baker, [[_talk, "thanks_0"]])
-	_rest.call_deferred()
+	if doing == "talk":   # 늑대 울음에 놀라 집으로 가는 중이 아니면
+		_rest.call_deferred()
 
 
 func _take_bread() -> void:

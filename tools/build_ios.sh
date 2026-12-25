@@ -18,6 +18,7 @@ xcodebuild archive \
   -archivePath build/FantasyWorld.xcarchive \
   -quiet \
   CODE_SIGNING_ALLOWED=NO \
+  OTHER_LDFLAGS='$(inherited) -weak_framework MetalFX' \
   CURRENT_PROJECT_VERSION="${BUILD_NUMBER:-1}"
 
 test -f build/FantasyWorld.xcarchive/Products/Applications/FantasyWorld.app/FantasyWorld.pck

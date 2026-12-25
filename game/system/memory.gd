@@ -11,6 +11,7 @@ const EVERY := 15.0
 
 var _all := {}
 var _wait := EVERY
+var risky := false               ## 늑대에게 쫓기는 동안에는 저절로 저장하지 않는다
 var _changing := false           # 다른 때로 넘어가는 동안에는 저장하지 않는다
 
 
@@ -40,7 +41,7 @@ func keep(node: Node, key: String) -> void:
 ## 자동 저장
 func save() -> void:
 	_wait = EVERY
-	if _changing or not is_inside_tree():
+	if _changing or risky or not is_inside_tree():
 		return
 	_gather()
 	_write(PATH, _all)
@@ -80,6 +81,11 @@ func load_slot(slot: int) -> bool:
 	return true
 
 
+## 저절로 저장된 마지막 때로 돌아간다. 쓰러졌을 때 쓴다
+func go_back() -> void:
+	_change_to(_read(PATH))
+
+
 ## 모두 잊고 처음부터 시작한다. 칸에 저장한 것은 남는다
 func start_over() -> void:
 	_change_to({})
@@ -87,6 +93,7 @@ func start_over() -> void:
 
 func _change_to(kept: Dictionary) -> void:
 	_changing = true
+	risky = false
 	_all = kept
 	_all.erase("title")
 	_all.erase("time")

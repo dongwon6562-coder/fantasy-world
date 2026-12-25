@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://player/stick.gd" id="2"]
 [ext_resource type="Script" path="res://player/hand.gd" id="3"]
 [ext_resource type="Script" path="res://player/light_spell.gd" id="4"]
+[ext_resource type="Script" path="res://player/fire_spell.gd" id="5"]
+[ext_resource type="Script" path="res://player/wounds.gd" id="6"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.28
@@ -28,6 +30,12 @@ script = ExtResource("3")
 
 [node name="LightSpell" type="Node3D" parent="Camera"]
 script = ExtResource("4")
+
+[node name="FireSpell" type="Node3D" parent="Camera"]
+script = ExtResource("5")
+
+[node name="Wounds" type="CanvasLayer" parent="."]
+script = ExtResource("6")
 
 [node name="Steps" type="AudioStreamPlayer" parent="."]
 volume_db = -14.0

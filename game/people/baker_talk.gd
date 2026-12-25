@@ -14,7 +14,9 @@ const MOODS := {
 	"confess_0": ["nod", 0.6], "late_0": ["explain", 0.4], "goodnight_0": ["nod", 0.5],
 	"errand_0": ["point", 0.4], "inside_0": ["greet", 0.7], "redhanded_0": ["point", -0.3],
 	"sell_0": ["offer", 0.8], "gossip_theft_0": ["explain", -0.2], "gossip_theft_1": ["nod", -0.15], "gossip_settled_0": ["explain", 0.5],
-	"gossip_light_0": ["laugh", 0.9], "gossip_wolf_0": ["nod", 0.0],
+	"gossip_light_0": ["laugh", 0.9], "gossip_wolf_0": ["nod", 0.0], "gossip_wolfwon_0": ["explain", 0.5], "gossip_wolfleft_0": ["explain", -0.2], "gossip_fire_0": ["laugh", 0.3],
+	"howl_0": ["point", -0.2], "shelter_0": ["explain", 0.0], "fire_0": ["startle", 0.1], "fire_close_0": ["startle", -0.2], "hurt_0": ["offer", -0.3],
+	"wolf_won_0": ["explain", 0.8], "wolf_left_0": ["explain", -0.1],
 }
 
 var _breads := 0                 # 오늘 거저 준 빵
@@ -23,11 +25,12 @@ var _missing := 0                # 선반에서 사라진 빵. 다음에 마주�
 var _grudge := false             # 거짓말을 들은 뒤, 사실대로 말할 때까지
 var _settled := false            # 훔친 일을 털어놓아 풀렸다
 var _judged: Bread               # 이미 한마디 한, 직접 구운 빵
+var _told_wolf := -1             # 늑대 이야기를 한 밤
 var _chore_wait := 6.0           # 다음에 혼자 무언가 하기까지
 
 
 func remember() -> Dictionary:
-	return {met = _met, breads = _breads, today = _today, missing = _missing, grudge = _grudge or _options == EXCUSES, settled = _settled}
+	return {met = _met, breads = _breads, today = _today, missing = _missing, grudge = _grudge or _options == EXCUSES, settled = _settled, fire = _fire, told_wolf = _told_wolf}
 
 
 func recall(kept: Dictionary) -> void:
@@ -37,6 +40,8 @@ func recall(kept: Dictionary) -> void:
 	_missing = int(kept.get("missing", 0))
 	_grudge = kept.get("grudge", false)
 	_settled = kept.get("settled", false)
+	_fire = kept.get("fire", "")
+	_told_wolf = int(kept.get("told_wolf", -1))
 
 
 ## 선반의 빵 수가 바뀌었다
@@ -73,6 +78,14 @@ func _greeting() -> String:
 ## 할 말이 있으면 한다. 밖에서는 가게에서 나온 사람에게, 안에서는 눈앞에서 빵을 집은 사람에게
 func _remark() -> bool:
 	var held: Bread = _player.held_bread()
+	var alert := _alert()
+	if alert == "hurt":   # 따지는 것보다 다친 사람이 먼저다
+		_say("hurt")
+		_feed()
+		return true
+	if alert:
+		_say(alert)
+		return true
 	if _missing > 0:
 		_missing = 0
 		_in_talk = true
@@ -83,7 +96,20 @@ func _remark() -> bool:
 		_judged = held
 		_say("baked_pale" if held.baked < Bread.PALE else "baked_burnt" if held.baked > Bread.BURNT else "baked_good")
 		return true
+	if _wolf.news() and _told_wolf != _wolf.last_night:
+		_told_wolf = _wolf.last_night
+		_say("wolf_" + _wolf.news())
+		return true
 	return false
+
+
+## 다친 손님에게 빵을 쥐여 준다
+func _feed() -> void:
+	if _player.is_holding():
+		return
+	await get_tree().create_timer(2.6).timeout
+	if not _player.is_holding():
+		_player.hold_bread(Bread.new())
 
 
 func _walked_away() -> void:

@@ -11,6 +11,7 @@ var _seen := 0
 
 
 func _ready() -> void:
+	add_to_group("seat")
 	var spot := Spot.new(Vector3(0, 0.45, 0), 1.9, func() -> String: return "일어나기" if _sitting else "앉아서 쉬기")
 	spot.used.connect(_toggle)
 	spot.always = func() -> bool: return _sitting
@@ -36,6 +37,11 @@ func _process(_delta: float) -> void:
 			_slow_down()
 
 
+## 무슨 일이 생기면 시간을 보내던 것을 멈춘다
+func rouse() -> void:
+	_slow_down()
+
+
 func _toggle() -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	_sitting = not _sitting
@@ -50,6 +56,9 @@ func _toggle() -> void:
 func _hurry() -> void:
 	if Day.hurry > 1.0:
 		_slow_down()
+		return
+	if get_tree().get_first_node_in_group("wolf").is_here():
+		get_tree().call_group("notice", "tell", "늑대가 가까이 있다. 쉴 수 없다.")
 		return
 	Day.hurry = HURRY
 	_pass.text = "잠시 멈추기"

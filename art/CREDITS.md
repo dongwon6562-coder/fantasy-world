@@ -32,6 +32,13 @@
 - 문 여는 소리: 100 CC0 SFX #2(https://opengameart.org/content/100-cc0-sfx-2)의 빗장 소리와
   100 CC0 metal and wood SFX(https://opengameart.org/content/100-cc0-metal-and-wood-sfx)의 삐걱이는 소리를 합침
 - 마루 발소리: 100 CC0 SFX #2
+- 늑대의 으르렁거림과 비명: Dog sounds, https://opengameart.org/content/dog-sounds (낮고 느리게 고침)
+
+## National Park Service (퍼블릭 도메인)
+
+- 늑대 울음: Yellowstone Sound Library, https://www.nps.gov/yell/learn/photosmultimedia/sounds-wolves.htm
+  (NPS & MSU Acoustic Atlas/Jennifer Jerrett). "The files available here were recorded in the park and are in the public domain.
+  They may be downloaded and used without limitation", 가능하면 출처를 밝혀 달라고 하여 앱 안의 화면에도 적었다.
 
 ## 사람
 
@@ -56,3 +63,8 @@
 빛 마법의 소리는 `art/people/spell_sound.py`로 만들었다.
 
 집, 돌담, 아치, 문, 창, 기와, 울짱, 먼 성의 모형은 `art/alley`의 스크립트로 만들었다.
+
+## 늑대
+
+모형, 털, 무늬, 움직임을 모두 `art/beasts`의 스크립트로 직접 만들었다. 가져온 모형이나 그림은 없다. 발소리, 숨소리, 무는 소리와
+불 마법, 심장, 쓰러지는 소리는 `art/beasts/sounds.py`로 만들었고, 울음과 으르렁거림의 출처는 위에 적었다.

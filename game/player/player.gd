@@ -29,10 +29,17 @@ var _pitch := 0.0
 var _walked := 0.0
 var _bob := 0.0
 var _follow := LOOK_SMOOTHING
+var _nod := 0.0
+var _breath := 0.0
 var _seated := false
 var _stood := Vector3.ZERO         # 앉기 전에 서 있던 자리
 var _height := EYE_HEIGHT
 var _floors := {}                 # 바닥마다의 발소리
+var _jolt := Vector3.ZERO         # 부딪혀 꺾인 고개(위아래, 좌우, 기울기)
+var _fall := 0.0                  # 쓰러진 정도
+
+## 다친 몸
+@onready var wounds: Wounds = $Wounds
 
 
 func _ready() -> void:
@@ -137,6 +144,19 @@ func face(point: Vector3) -> void:
 	_follow = 4.0
 
 
+## 물리거나 부딪혀 고개가 꺾이고 몸이 밀린다
+func jolt(turn: Vector3, push: Vector3) -> void:
+	_jolt = turn
+	velocity += Vector3(push.x, 0, push.z).normalized() * 3.2
+
+
+## 쓰러진다. 더는 움직일 수 없다
+func fall() -> void:
+	_seated = false
+	_set_stick(Vector2.ZERO)
+	create_tween().tween_property(self, "_fall", 1.0, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
 ## 그 자리에 앉아 정해진 쪽을 본다. 앉아 있는 동안에는 걷지 않고 둘러보기만 한다
 func sit(at: Vector3, way: Vector3) -> void:
 	_seated = true
@@ -175,6 +195,8 @@ func _set_stick(value: Vector2) -> void:
 
 
 func _look(relative: Vector2) -> void:
+	if wounds.fallen:
+		return
 	_yaw -= relative.x * LOOK_SPEED
 	_pitch = clampf(_pitch - relative.y * LOOK_SPEED, -PITCH_LIMIT, PITCH_LIMIT)
 
@@ -182,10 +204,10 @@ func _look(relative: Vector2) -> void:
 func _physics_process(delta: float) -> void:
 	if _seated:
 		return
-	var input := _stick_value + _keyboard()
+	var input := _stick_value + _keyboard() if not wounds.fallen else Vector2.ZERO
 	var strength := clampf(input.length(), 0.0, 1.0)
 	# 살짝 밀면 걷고, 끝까지 밀면 빠르게 걷는다
-	var speed := 0.0 if strength < 0.12 else lerpf(WALK_SPEED * 0.6, RUN_SPEED, smoothstep(0.12, 1.0, strength))
+	var speed := 0.0 if strength < 0.12 else lerpf(WALK_SPEED * 0.6, RUN_SPEED, smoothstep(0.12, 1.0, strength)) * wounds.pace()
 	var direction := Basis(Vector3.UP, _yaw) * Vector3(input.x, 0, input.y).normalized()
 	var target := direction * speed
 	velocity.x = lerpf(velocity.x, target.x, 1.0 - exp(-ACCELERATION * delta))
@@ -198,7 +220,7 @@ func _process(delta: float) -> void:
 	_follow = move_toward(_follow, LOOK_SMOOTHING, delta * 12.0)
 	var follow := 1.0 - exp(-_follow * delta)
 	rotation.y = lerp_angle(rotation.y, _yaw, follow)
-	_camera.rotation.x = lerp_angle(_camera.rotation.x, _pitch, follow)
+	_nod = lerp_angle(_nod, _pitch, follow)
 	# 걸음에 맞춘 아주 작은 흔들림
 	var speed := Vector2(velocity.x, velocity.z).length()
 	var stride_before := floori(_walked / STRIDE)
@@ -208,7 +230,14 @@ func _process(delta: float) -> void:
 	_bob = lerpf(_bob, clampf(speed / RUN_SPEED, 0.0, 1.0), 1.0 - exp(-6.0 * delta))
 	var phase := _walked / STRIDE * PI
 	_height = lerpf(_height, SEAT_HEIGHT if _seated else EYE_HEIGHT, 1.0 - exp(-4.0 * delta))
-	_camera.position = Vector3(cos(phase) * 0.012 * _bob, _height - absf(sin(phase)) * 0.032 * _bob, 0)
+	# 다치면 한쪽 다리를 절고, 숨이 거칠어 시야가 흔들린다
+	var limp := wounds.limp()
+	var hobble := maxf(sin(phase), 0.0) * 0.05 * _bob * limp
+	_camera.position = Vector3(cos(phase) * 0.012 * _bob, lerpf(_height - absf(sin(phase)) * 0.032 * _bob - hobble, 0.24, _fall), 0)
+	_jolt = _jolt.lerp(Vector3.ZERO, 1.0 - exp(-5.0 * delta))
+	_breath += delta
+	var sway := Vector2(sin(_breath * 1.9), sin(_breath * 1.1)) * 0.011 * limp
+	_camera.rotation = Vector3(lerpf(_nod + _jolt.x + sway.x, 0.12, _fall), _jolt.y, _jolt.z + sway.y - hobble * 0.6 + 1.25 * _fall)
 
 
 func _keyboard() -> Vector2:

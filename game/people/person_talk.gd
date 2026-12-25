@@ -35,6 +35,10 @@ var _in_talk := false
 var _options: Array = []         # 지금 화면에 띄운 선택지
 var _close_wait := 0.0
 var _distance := INF             # 플레이어까지
+var _alarm := false              # 늑대 울음을 듣고 아직 말하지 않았다
+var _fire := ""                  # 불을 본 일: "" 못 봄, "seen" 보고 아직 말하지 않음, "told" 말함
+var _cared := false              # 다친 플레이어를 이미 챙겼다
+var _wolf: Wolf
 
 
 ## 대사는 folder/who.json에, 입 모양은 folder/who_mouth.json에 있다
@@ -129,6 +133,55 @@ func _is_floor_free() -> bool:
 ## 다른 주민과 이야기하다가도 끊고 할 말이 있는가
 func _is_urgent() -> bool:
 	return false
+
+
+## 늑대가 울었다. 하던 이야기를 그만두고 몸을 피한다
+func hear_howl() -> void:
+	_part()
+	_alarm = owner.visible
+	owner.get_node("Errand").take_shelter()
+
+
+## 플레이어가 불을 던졌다
+func see_fire(at: Vector3, reach: float) -> void:
+	if not owner.visible or not _is_together() or eyes().distance_to(at) > reach:
+		return
+	if _fire == "":
+		_fire = "seen"
+	if not is_busy():
+		_body.gesture("startle")
+
+
+## 불이 코앞까지 날아왔다
+func dodge_fire() -> void:
+	_part()
+	_in_talk = false
+	_options = []
+	_ui.hide_choices()
+	_body.hush()
+	if _fire == "":
+		_fire = "seen"
+	_say("fire_close")
+
+
+## 누구나 하는 급한 말: 다친 사람, 늑대 울음, 맨손의 불
+func _alert() -> String:
+	if _wolf == null:
+		_wolf = get_tree().get_first_node_in_group("wolf")
+	var health: float = _player.wounds.health
+	if health > 0.9:
+		_cared = false
+	elif health < 0.7 and not _cared:
+		_cared = true
+		return "hurt"
+	if _alarm:
+		_alarm = false
+		if _wolf.is_here():
+			return "shelter" if is_inside() else "howl"
+	if _fire == "seen":
+		_fire = "told"
+		return "fire"
+	return ""
 
 
 ## 다시 만났을 때 할 인사

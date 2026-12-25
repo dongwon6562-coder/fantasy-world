@@ -38,15 +38,26 @@ func is_at_post() -> bool:
 	return doing == "post" and not _going
 
 
+## 늑대가 돌아갈 때까지 가게 안에 있는다
+func take_shelter() -> void:
+	_stay = minf(_stay, 1.0)
+
+
+func _is_unsafe() -> bool:
+	var wolf: Wolf = get_tree().get_first_node_in_group("wolf")
+	return wolf.is_here()
+
+
 func _next() -> void:
 	if _door == null:
 		_door = get_tree().get_first_node_in_group("bakery_door")
 	match doing:
 		"post":
-			if _talk.is_busy() or _talk.partner != null or _is_expecting():
+			if _talk.is_busy() or _talk.partner != null or (_is_expecting() and not _is_unsafe()):
 				_stay = 4.0
 				return
-			(_talk as BakerTalk).excuse_himself()
+			if not _is_unsafe():
+				(_talk as BakerTalk).excuse_himself()
 			doing = "go_in"
 			_go([OUTSIDE], OUTSIDE + Vector3(-3, 0, 0))
 		"go_in":
@@ -55,6 +66,9 @@ func _next() -> void:
 				_go([Vector3(-2.75, 0, -9.55), Vector3(-3.7, 0, -10.0), SHELF], SHELF + Vector3(-0.25, 0, -2))
 		"shelf":
 			_door.held = false
+			if _is_unsafe():
+				_stay = 3.0
+				return
 			_take_loaf()
 			doing = "go_out"
 			_go([Vector3(-3.7, 0, -10.0), Vector3(-2.95, 0, -9.55)], Vector3(0, 0, -9.5))
