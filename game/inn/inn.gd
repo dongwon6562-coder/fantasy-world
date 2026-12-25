@@ -39,6 +39,7 @@ const GLOW := Vector3(-4.9, 0.6, -6.85)           ## 플레이어의 손에 닿�
 const GLOW_COOKING := Vector3(-5.36, 0.62, -6.85) ## 솥을 꺼내 놓았을 때는 불 쪽으로 물린다
 
 var kitchen := Kitchen.new()
+var home := Home.new()
 
 var _materials := {}
 var _parts := {}                 # 묶음 이름: 그 안의 모형들
@@ -77,6 +78,7 @@ func _ready() -> void:
 	add_child(_fire)
 	add_child(Room.new())
 	add_child(kitchen)
+	add_child(home)
 	_glow.position = GLOW
 	_glow.light_color = Color(1.0, 0.45, 0.16)
 	_glow.omni_range = 5.5
@@ -141,6 +143,7 @@ func _refresh() -> void:
 			node.visible = on
 	_fire.show_parts(hall, mine)
 	kitchen.visible = hall
+	home.visible = mine
 	_glow.visible = _where in ["hall", "loft"]
 	for node in _shut:
 		node.visible = not mine
@@ -196,6 +199,12 @@ func _make_material(key: String, which: int) -> ShaderMaterial:
 			var value: Variant = values[name]
 			material.set_shader_parameter(name, Vector3(value.r, value.g, value.b) if value is Color else value)
 	return material
+
+
+## 내 방 침대의 담요를 다른 빛깔로 바꾼다. 빈 사전이면 여관의 붉은 담요
+func dye_blanket(values: Dictionary) -> void:
+	var wool: ShaderMaterial = _materials["wool/2/upper"]
+	Decor.apply(wool, values if values else {saturation = 1.0, tint = Color(1, 1, 1)})
 
 
 func _add_collision() -> void:

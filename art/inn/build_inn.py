@@ -134,12 +134,7 @@ def props(b, info, d):
         put("wooden_candlestick", [x, y, z], .5, group="mine" if z > U else "hall")
     # 내 방
     put("painted_wooden_nightstand", [CANDLES[1][0] - .02, CANDLES[1][1], U], np.pi, 1.0, color=(.85, .82, .78, 1), group="mine")
-    put("treasure_chest", [-3.66, 3.52, U + .02], 0, .92, color=(.85, .8, .75, 1), group="mine")
-    put("WoodenTable_01", [-.18, 1.55, U], np.pi / 2, .92, color=(.80, .72, .66, 1), group="mine")
-    put("wooden_stool_02", [-.72, 1.52, U], .3, 2.3, group="mine")
-    put("wooden_bowl_02", [-.16, 1.18, U + .506], .4, 1.9, group="mine")
-    put("ceramic_pot", [-.14, 1.92, U + .506], 1.2, .60, group="mine")
-    put("wooden_bucket_02", [-3.80, 2.32, U], 1.1, .62, group="mine")
+    # 옮길 수 있는 가구는 굽지 않는다. art/home/goods.py가 따로 만들고 game/home이 놓는다
 
 
 def lathe_tap(b, x, y):
@@ -202,9 +197,6 @@ def collision():
     box(-5.4, 8.35, 1.4, .7, 0, 1)
     box(*BED, 1.2, 2.1, U, U + 1)
     box(CANDLES[1][0], CANDLES[1][1], .52, .52, U, U + .8)
-    box(-3.66, 3.52, .95, .56, U, U + .8)
-    box(-.18, 1.55, .64, 1.7, U, U + .8)
-    box(-3.80, 2.32, .4, .4, U, U + .5)
     return np.concatenate(q), t
 
 
@@ -297,6 +289,54 @@ def scene(kind):
     return sc
 
 
+PROBES = [np.linspace(MX + .14, XR - .14, 9), np.linspace(YG + .14, MY - .14, 8), np.linspace(U + .06, UC - .20, 6)]
+
+
+def probes(kind, samples):
+    """내 방에 띄운 작은 주사위들의 여섯 면에 빛을 굽는다. 옮길 수 있는 물건은 이 빛을 받는다. 차례는 +x -x +y -y +z -z"""
+    bpy.ops.wm.open_mainfile(filepath=f"{OUT}/inn.blend")
+    bpy.data.objects.remove(bpy.data.objects["collision"])
+    sc = scene(kind)
+    sc.render.engine = "CYCLES"
+    sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.use_adaptive_sampling = samples, False, False
+    sc.cycles.max_bounces = sc.cycles.diffuse_bounces = 6
+    sc.cycles.sample_clamp_indirect = 8
+    at = np.stack(np.meshgrid(*PROBES, indexing="ij"), -1).reshape(-1, 3)
+    side = int(np.ceil(np.sqrt(len(at) * 6)))
+    V, F, uv = [], [], []
+    for i, p in enumerate(at):
+        for k in range(6):
+            n = np.zeros(3)
+            n[k // 2] = 1 - 2 * (k % 2)
+            a = np.roll(np.abs(n), 1)
+            c = np.cross(n, a)
+            j = i * 6 + k
+            F.append([len(V) + q for q in range(4)])
+            V += [p + .012 * (n + a * s + c * t) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            uv += [((j % side + s) / side, (j // side + t) / side) for s, t in ((0, 0), (1, 0), (1, 1), (0, 1))]
+    me = bpy.data.meshes.new("probes")
+    me.from_pydata(np.array(V).tolist(), [], F)
+    me.uv_layers.new(name="Lightmap").data.foreach_set("uv", np.array(uv).ravel())
+    o = bpy.data.objects.new("probes", me)
+    sc.collection.objects.link(o)
+    m = bpy.data.materials.new("probe")
+    m.use_nodes = True
+    me.materials.append(m)
+    img = bpy.data.images.new("lm", side * 4, side * 4, alpha=False, float_buffer=True, is_data=True)
+    t = m.node_tree.nodes.new("ShaderNodeTexImage")
+    t.image = img
+    m.node_tree.nodes.active = t
+    for q in bpy.data.objects:
+        q.select_set(q == o)
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, margin=0, use_clear=True, uv_layer="Lightmap")
+    a = np.empty((side * 4)**2 * 4, np.float32)
+    img.pixels.foreach_get(a)
+    a = a.reshape(side, 4, side, 4, 4)[..., :3].mean((1, 3, 4)).ravel()[:len(at) * 6].reshape(*map(len, PROBES), 6)
+    np.save(f"{OUT}/probes_{kind}.npy", a)
+    print("probes", kind, a.shape, np.percentile(a, [1, 50, 99]).round(4))
+
+
 def bake(kind, size, samples, only=None):
     bpy.ops.wm.open_mainfile(filepath=f"{OUT}/inn.blend")
     bpy.data.objects.remove(bpy.data.objects["collision"])
@@ -336,5 +376,7 @@ if __name__ == "__main__":
         models()
     elif sys.argv[1] == "geometry":
         geometry()
+    elif sys.argv[1] == "probes":
+        probes(sys.argv[2], int(sys.argv[3]))
     else:
         bake(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), *sys.argv[5:])

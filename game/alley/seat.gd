@@ -1,12 +1,16 @@
+class_name Seat
 extends Node3D
-## 문 옆의 의자. 앉아서 쉬면서 시간을 흘려보낼 수 있다.
+## 문 옆의 의자, 내 방의 걸상. 앉아서 쉬면서 시간을 흘려보낼 수 있다.
 
 const VIEW := Vector3(0.36, 0.10, -0.93)     ## 앉으면 바라보는 쪽: 골목 끝과 해 지는 하늘
 const HURRY := 22.0
 const ARRIVALS := {"nightfall": "해가 담장 너머로 넘어간다.", "night": "밤이 깊었다. 풀벌레가 운다.", "dawn": "하늘 끝이 밝아 온다.", "morning": "해가 떴다. 아침 공기가 차다.", "day": "해가 높이 올랐다.", "dusk": "골목에 노을이 든다."}
 
+var view := VIEW                 ## 앉아서 바라보는 쪽
+
 var _pass: Button
 var _sitting := false
+var _from := Vector3.ZERO        # 앉기 전에 서 있던 자리
 var _seen := 0
 
 
@@ -30,7 +34,7 @@ func _process(_delta: float) -> void:
 	if Day.part == _seen:
 		return
 	_seen = Day.part
-	if Day.hurry > 1.0:
+	if Day.hurry > 1.0 and _sitting:
 		var now: String = Day.PARTS[Day.part][0]
 		get_tree().call_group("notice", "tell", ARRIVALS[now])
 		if now in ["night", "morning", "dusk"]:   # 한밤중, 아침, 노을에 닿으면 다시 제 빠르기로 흐른다
@@ -42,15 +46,22 @@ func rouse() -> void:
 	_slow_down()
 
 
+## 걸상을 옮겼다. to는 앉아서 볼 쪽
+func move(at: Vector3, to: Vector3) -> void:
+	position = at
+	view = to.normalized()
+
+
 func _toggle() -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	_sitting = not _sitting
 	_pass.visible = _sitting
 	if _sitting:
-		player.sit(global_position, VIEW)
+		_from = player.global_position
+		player.sit(global_position, view)
 	else:
 		_slow_down()
-		player.stand()
+		player.stand(_from)
 
 
 func _hurry() -> void:

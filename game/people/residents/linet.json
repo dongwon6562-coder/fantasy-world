@@ -40,7 +40,7 @@
 		"cloth__gown": [
 			"wool",
 			{
-				"tint": [0.040, 0.062, 0.100],
+				"tint": [0.04, 0.062, 0.1],
 				"stain": [0.06, 0.06, 0.07],
 				"stain_amount": 0.25,
 				"sheen": 0.55
@@ -49,7 +49,7 @@
 		"cloth__skirt": [
 			"wool",
 			{
-				"tint": [0.040, 0.062, 0.100],
+				"tint": [0.04, 0.062, 0.1],
 				"stain": [0.1, 0.09, 0.08],
 				"stain_amount": 0.35,
 				"sheen": 0.55
@@ -97,7 +97,11 @@
 		"howl": ["방금 들으셨어요? 저, 저는 들어갈게요. 빨리 들어가세요!"],
 		"wolf_won": ["늑대를 쫓아 주셨다고 들었어요. 정말 고맙습니다. 어젯밤엔 처음으로 푹 잤어요."],
 		"chat_color": ["핀, 오늘은 또 뭘 그렇게 들고 뛰어요?"],
-		"chat_color_end": ["넘어지지나 말아요. 지난번에도 우물 앞에서 넘어졌잖아요."]
+		"chat_color_end": ["넘어지지나 말아요. 지난번에도 우물 앞에서 넘어졌잖아요."],
+		"sold": ["고마워요! 핀한테 여관 방까지 날라 달라고 할게요."],
+		"sold_more": ["방을 꾸미시나 봐요. 다 놓으면 어떤 방이 될지 궁금해요."],
+		"sold_tapestry": ["그거, 제가 겨울 내내 짠 거예요. 별이 떨어지던 밤을 떠올리면서요. 잘 부탁해요."],
+		"broke": ["아, 조금 모자라네요. 천천히 오세요. 남겨 둘게요."]
 	},
 	"moods": {
 		"hello": ["greet", 0.8],
@@ -116,6 +120,10 @@
 		"howl": ["startle", -0.3],
 		"wolf_won": ["explain", 0.8],
 		"chat_color": ["explain", 0.6],
-		"chat_color_end": ["explain", 0.6]
+		"chat_color_end": ["explain", 0.6],
+		"sold": ["nod", 0.8],
+		"sold_more": ["laugh", 0.8],
+		"sold_tapestry": ["explain", 0.7],
+		"broke": ["explain", 0.2]
 	}
 }

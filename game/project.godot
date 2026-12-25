@@ -79,6 +79,14 @@ orb={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+my_lamp={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+my_lamp_rest={
+"type": "float",
+"value": 0.3
+}
 beast={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

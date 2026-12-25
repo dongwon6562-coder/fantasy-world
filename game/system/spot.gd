@@ -10,6 +10,7 @@ static var _all: Array[Spot] = []
 static var _button: Button
 static var _best: Spot
 static var _frame := -1
+static var hushed := false       ## 다른 일을 하는 동안에는 단추를 모두 감춘다
 
 var reach := 1.7
 var always := Callable()         ## 참이면 어디를 보든 이 단추를 보여 준다
@@ -50,6 +51,9 @@ func _process(_delta: float) -> void:
 	_frame = Engine.get_process_frames()
 	var player := get_tree().get_first_node_in_group("player")
 	_best = null
+	if hushed:
+		_button.visible = false
+		return
 	var text := ""
 	var closest := FACING
 	if player != null:

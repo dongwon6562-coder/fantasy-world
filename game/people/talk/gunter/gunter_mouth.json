@@ -70,5 +70,17 @@
 	"chat_clay_0": {
 		"shape": "aaaaaeeeeooooooooooooooaaaaaaaaaaaaaaaaaaaiiioooooooooooooooiiiiiiiiiiiiiiiieeeeeeeooooaaaiiiiiiiiiiiieeeeaaaaaaaaaiiiiiiiii",
 		"open": "1587709800841000000000198279615999887210498978941999866646554553100000000000098998997529908974857416555983776740054464100000"
+	},
+	"sold_0": {
+		"shape": "aaaaaaooooaaaaeeeeeiiiiiiiiiiiiiaaaaeeeeeaaaaeeeeaaaaaaaaaiiiiiiiieeeeeooooeeeeiiiiiiiii",
+		"open": "0467774497888779876074000000000779989943988364787075978388756436999994607777534676300000"
+	},
+	"sold_more_0": {
+		"shape": "iiiiieeeeaaaeeeeaaaaaaaaaiiiiaaaaeeeaaaaiiiioooiiiiaaaaaaaeeeeeeoooooooo",
+		"open": "079888398899997479710708798974778899079878868767545754664662025545310000"
+	},
+	"broke_0": {
+		"shape": "oooooiiiooooaaaaaaaaoooiiiiiiiiiiiiiiiiiiiiiiiaaaooooaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeeeeoooeeeeeeeee",
+		"open": "049998980998687676514554100000000000399996688766898860766366567000000000000009879755878754764200000"
 	}
 }

@@ -17,6 +17,7 @@
 - 여관: 재질 rough_linen, fabric_pattern_05, dirty_carpet, 소품 WoodenTable_01, wooden_stool_02, treasure_chest,
   painted_wooden_nightstand, spinning_wheel_01, gallinera_chair, wooden_bucket_02
 - 부엌과 시장: food_ginger_01(쓴 뿌리), 위의 food_apple_01, yellow_onion, wicker_basket_01, wooden_crate_01, wooden_bucket_01, wooden_bowl_02, wooden_spoon, wooden_cutting_board
+- 내 방의 물건: brass_candleholders(놋쇠 촛대), 위의 ceramic_pot(밀 이삭 항아리)
 - 하늘: kloofendal_48d_partly_cloudy_puresky (낮, 해를 지우고 보정함), kloppenheim_06_puresky (노을 색으로 보정함), qwantani_night_puresky (별과 은하수를 밤 색으로 보정함)
 
 에셋 주소는 `https://polyhaven.com/a/<이름>`이다.

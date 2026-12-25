@@ -421,7 +421,7 @@ def build():
     loft(b)
     mine(b)
     rug(b, -4.55, 6.85, 0, 1.0, 1.7, "hall", 5, ((.95, .32, .22), (.95, .80, .52)))
-    rug(b, -2.55, 2.45, U, .75, 1.5, "mine", 6, ((.35, .48, .62), (.95, .82, .58)))
+
     a, c, top = inn.DOOR
     room.X0, room.F, keep = XF, 0.0, (room.X0, room.F, room.DOOR)      # 빵집 문의 뒷면을 그대로 쓴다
     room.DOOR = (a, c, top)
