@@ -3,7 +3,7 @@ extends Node3D
 
 const VIEW := Vector3(0.36, 0.10, -0.93)     ## 앉으면 바라보는 쪽: 골목 끝과 해 지는 하늘
 const HURRY := 22.0
-const ARRIVALS := {"nightfall": "해가 담장 너머로 넘어간다.", "night": "밤이 깊었다. 풀벌레가 운다.", "dawn": "하늘 끝이 밝아 온다.", "dusk": "다시 골목에 볕이 든다."}
+const ARRIVALS := {"nightfall": "해가 담장 너머로 넘어간다.", "night": "밤이 깊었다. 풀벌레가 운다.", "dawn": "하늘 끝이 밝아 온다.", "morning": "해가 떴다. 아침 공기가 차다.", "day": "해가 높이 올랐다.", "dusk": "골목에 노을이 든다."}
 
 var _pass: Button
 var _sitting := false
@@ -33,7 +33,7 @@ func _process(_delta: float) -> void:
 	if Day.hurry > 1.0:
 		var now: String = Day.PARTS[Day.part][0]
 		get_tree().call_group("notice", "tell", ARRIVALS[now])
-		if now in ["night", "dusk"]:   # 한밤중이나 노을에 닿으면 다시 제 빠르기로 흐른다
+		if now in ["night", "morning", "dusk"]:   # 한밤중, 아침, 노을에 닿으면 다시 제 빠르기로 흐른다
 			_slow_down()
 
 

@@ -8,6 +8,7 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 from geo import fbm, noise, unit
+import inn
 from layout import ARCH_Y, HALF, HOUSE_D, HOUSE_Y, Y0, Y1, center, ground, left_height, right_height
 
 OUT = os.environ.get("OUT_DIR", "/root/build")
@@ -235,7 +236,7 @@ def land_height(x, y):
     hills = far**1.4 * (26 + 20 * fbm(x * .006 + 3, y * .006, 71, 3)) + far * 5 * fbm(x * .03, y * .03, 72)
     swell = .5 * fbm(x * .06, y * .06, 73, 3) * np.clip((d - 4) / 10, 0, 1) * (1 + 2 * t)
     side = np.clip((d - 14) / 60, 0, 1) ** 1.5 * 4 * (1 - t)
-    under = -.7 * np.clip((2.1 - d) / .25, 0, 1) * (y < Y1 - .2) * (y > Y0 - .5)
+    under = -1.6 * np.clip(inn.depth_inside(x, y) / .35, 0, 1) - .7 * np.clip((2.1 - d) / .25, 0, 1) * (y < Y1 - .2) * (y > Y0 - .5)
     return base + hills + swell + side + under + .06
 
 
@@ -301,7 +302,7 @@ def grow(f, models):
     pos, kind = [], []
     for side in (-1, 1):
         for y in np.arange(Y0 + .6, Y1, .034):
-            if side < 0 and HOUSE_Y[0] + 5.2 < y < HOUSE_Y[0] + 6.6:
+            if side < 0 and (HOUSE_Y[0] + 5.2 < y < HOUSE_Y[0] + 6.6 or 32.0 < y < 33.5):
                 continue
             clump = noise(y * .8, side * 5, 31) * .5 + .5
             if rng.random() > .25 + .85 * clump:
@@ -388,7 +389,7 @@ def grow(f, models):
             y, side = rng.uniform(-13, 30), rng.choice([-1, 1])
             x = float(center(np.clip(y, Y0, Y1))) + side * (HALF + .75 + 17 * rng.random() ** 1.5)
         off = abs(x - float(center(np.clip(y, Y0, Y1))))
-        if off < HALF + .75 and Y0 < y < Y1 + .4 or (x < -HALF and x > -HALF - HOUSE_D - .8 and HOUSE_Y[0] - .8 < y < HOUSE_Y[1] + .8):
+        if inn.depth_inside(x, y) > -.4 or off < HALF + .75 and Y0 < y < Y1 + .4 or (x < -HALF and x > -HALF - HOUSE_D - .8 and HOUSE_Y[0] - .8 < y < HOUSE_Y[1] + .8):
             continue
         if noise(x * .22, y * .22, 61) + rng.uniform(-.5, .5) < -.55:
             continue
@@ -410,7 +411,7 @@ def grow(f, models):
         side = rng.choice([-1, 1])
         y = rng.uniform(-14, 44)
         x = center(np.clip(y, Y0, Y1)) + side * rng.uniform(5.5, 16)
-        if side < 0 and HOUSE_Y[0] - 2 < y < HOUSE_Y[1] + 1 and abs(x) < 10:
+        if inn.depth_inside(x, y) > -1.6 or side < 0 and HOUSE_Y[0] - 2 < y < HOUSE_Y[1] + 1 and abs(x) < 10:
             continue
         tree(f, "tree_small_02", T(x, y), rng.uniform(0, 6.28), rng.uniform(.7, 1.3), 500 + i, "yard", keep=.22, card=1.2, low=True)
     land(f)

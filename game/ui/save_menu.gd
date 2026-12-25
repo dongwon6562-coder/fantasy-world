@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## 저장과 불러오기 화면. 열려 있는 동안 세상은 멈춘다. 되돌릴 수 없는 단추는 두 번 눌러야 한다.
 
-const PARTS := {"dusk": "저녁", "nightfall": "해 질 무렵", "night": "밤", "dawn": "새벽"}
+const PARTS := {"dusk": "저녁", "nightfall": "해 질 무렵", "night": "밤", "dawn": "새벽", "morning": "아침", "day": "낮"}
 const PICTURE_SIZE := Vector2i(296, 144)
 
 var _open: Button
@@ -189,7 +189,7 @@ func _cover(text: String) -> void:
 ## "2일째 밤, 빵집 안"
 func _describe() -> String:
 	var at: Vector3 = get_tree().get_first_node_in_group("player").global_position
-	var place := "빵집 안" if at.x < PersonTalk.DOORWAY and at.z > -13.0 else "아치 너머" if at.z < -25.0 else "골목"
+	var place := Place.describe(at)
 	return "%d일째 %s, %s" % [Day.count + 1, PARTS[Day.PARTS[Day.part][0]], place]
 
 

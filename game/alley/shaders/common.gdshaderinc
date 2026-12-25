@@ -2,6 +2,8 @@
 global uniform vec3 sun_direction;   // 해가 있는 쪽
 global uniform sampler2D noise_tex : filter_linear, repeat_enable;
 global uniform float night;          // 0 노을, 1 깊은 밤
+global uniform float daylight;       // 1이면 환한 낮, 0이면 노을이나 밤
+global uniform vec3 day_tint;        // 낮의 빛깔과 세기. 아침과 저녁 무렵에는 붉고 약하다
 global uniform float indoors;        // 1이면 플레이어가 문 닫힌 빵집 안에 있다
 
 float hash12(vec2 p) {
@@ -22,14 +24,21 @@ float value_noise(vec2 p) {
 vec3 sky_color(vec3 d) {
 	if (indoors > 0.99) {   // 방 안에서는 창 쪽의 흐린 노을빛과 화덕 쪽의 붉은빛
 		vec3 room = mix(vec3(0.62, 0.42, 0.30), vec3(0.34, 0.20, 0.11), night) * (0.75 + 0.25 * d.y);
-		return room + mix(vec3(0.95, 0.60, 0.40), vec3(0.06, 0.08, 0.13), night) * max(d.x, 0.0) + vec3(1.15, 0.42, 0.11) * pow(max(-d.x, 0.0), 2.0);
+		room = mix(room, vec3(0.62, 0.56, 0.48) * (0.75 + 0.25 * d.y), daylight);
+		return room + mix(mix(vec3(0.95, 0.60, 0.40), vec3(0.06, 0.08, 0.13), night), vec3(1.0, 1.05, 1.12) * day_tint, daylight) * max(d.x, 0.0) + vec3(1.15, 0.42, 0.11) * pow(max(-d.x, 0.0), 2.0);
 	}
 	float toward = pow(clamp(dot(d, sun_direction) * 0.5 + 0.5, 0.0, 1.0), 3.0);
 	vec3 c = mix(vec3(0.52, 0.38, 0.44), vec3(0.28, 0.29, 0.46), clamp(d.y, 0.0, 1.0));
 	c = mix(c, vec3(1.9, 0.85, 0.30), toward * 0.75);
 	vec3 dark = mix(vec3(0.050, 0.060, 0.100), vec3(0.028, 0.038, 0.080), clamp(d.y, 0.0, 1.0)) + vec3(0.16, 0.20, 0.27) * toward * toward;
 	c = mix(c, dark, night);
-	return mix(mix(vec3(0.10, 0.075, 0.05), vec3(0.010, 0.011, 0.015), night), c, smoothstep(-0.25, 0.15, d.y));
+	vec3 below = mix(vec3(0.10, 0.075, 0.05), vec3(0.010, 0.011, 0.015), night);
+	if (daylight > 0.0) {
+		vec3 bright = mix(vec3(0.78, 0.88, 1.02), vec3(0.42, 0.55, 0.88), clamp(d.y, 0.0, 1.0)) + vec3(0.9, 0.75, 0.52) * toward * toward;
+		c = mix(c, bright * day_tint, daylight);
+		below = mix(below, vec3(0.19, 0.18, 0.13) * day_tint, daylight);
+	}
+	return mix(below, c, smoothstep(-0.25, 0.15, d.y));
 }
 
 vec3 sky_reflection(vec3 view_dir, vec3 n, float roughness, float occlusion) {
@@ -38,15 +47,31 @@ vec3 sky_reflection(vec3 view_dir, vec3 n, float roughness, float occlusion) {
 	return sky_color(r) * f * occlusion;
 }
 
-// 땅과 벽에서 튕겨 오는 빛처럼, 식으로 어림한 노을빛이 밤에 남는 정도
+// 땅과 벽에서 튕겨 오는 빛처럼, 식으로 어림한 노을빛이 밤과 낮에 바뀐 값
 vec3 dusk(vec3 c) {
-	return c * mix(vec3(1.0), vec3(0.07, 0.09, 0.13), night);
+	vec3 day = vec3(dot(c, vec3(0.3, 0.59, 0.11))) * vec3(1.42, 1.45, 1.42) * day_tint;
+	return mix(c * mix(vec3(1.0), vec3(0.07, 0.09, 0.13), night), day, daylight);
 }
 
-// 노을 때와 밤에 구운 빛을 시간에 맞춰 섞는다
-vec3 baked_light(sampler2D day_map, sampler2D night_map, vec2 uv) {
-	if (night <= 0.0) {
-		return texture(day_map, uv).rgb;
+// 노을, 밤, 낮에 구운 빛을 시간에 맞춰 섞는다. 쓰지 않는 그림은 읽지 않는다
+vec3 baked_light(sampler2D dusk_map, sampler2D night_map, sampler2D day_map, vec2 uv) {
+	vec3 c = vec3(0.0);
+	if (daylight < 1.0) {
+		if (night < 1.0) {
+			c += texture(dusk_map, uv).rgb * (1.0 - night);
+		}
+		if (night > 0.0) {
+			c += texture(night_map, uv).rgb * night;
+		}
+		c *= 1.0 - daylight;
 	}
-	return mix(texture(day_map, uv).rgb, texture(night_map, uv).rgb, night);
+	if (daylight > 0.0) {
+		c += texture(day_map, uv).rgb * day_tint * daylight;
+	}
+	return c;
+}
+
+// 흰 천이 한낮의 햇볕에 하얗게 타 버리지 않게, 밝은 빛깔일수록 낮에 눌러 준다
+vec3 calm_in_sun(vec3 c) {
+	return c * mix(1.0, mix(0.86, 0.50, smoothstep(0.15, 0.65, dot(c, vec3(0.3, 0.59, 0.11)))), daylight);
 }

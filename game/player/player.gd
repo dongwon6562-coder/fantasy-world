@@ -32,6 +32,7 @@ var _follow := LOOK_SMOOTHING
 var _nod := 0.0
 var _breath := 0.0
 var _seated := false
+var _seat_height := SEAT_HEIGHT
 var _stood := Vector3.ZERO         # 앉기 전에 서 있던 자리
 var _height := EYE_HEIGHT
 var _floors := {}                 # 바닥마다의 발소리
@@ -61,7 +62,7 @@ func recall(kept: Dictionary) -> void:
 	if kept.get("bread", {}):
 		hold_bread(Bread.revive(kept.bread), func() -> void: get_tree().call_group("baker", "hear_taste"))
 	var at := Vector3(kept.get("x", 0.0), kept.get("y", 0.0), kept.get("z", 0.0))
-	if at.y < -4.0 or at.y > 2.0:   # 이상한 곳에 있었다면 처음 자리에서 시작한다
+	if at.y < -4.0 or at.y > 4.0:   # 이상한 곳에 있었다면 처음 자리에서 시작한다
 		return
 	global_position = at + Vector3(0, 0.05, 0)
 	_yaw = kept.get("yaw", _yaw)
@@ -158,15 +159,22 @@ func fall() -> void:
 
 
 ## 그 자리에 앉아 정해진 쪽을 본다. 앉아 있는 동안에는 걷지 않고 둘러보기만 한다
-func sit(at: Vector3, way: Vector3) -> void:
+func sit(at: Vector3, way: Vector3, eye_height := SEAT_HEIGHT) -> void:
 	_seated = true
+	_seat_height = eye_height
 	_stood = global_position
 	velocity = Vector3.ZERO
 	create_tween().tween_property(self, "global_position", Vector3(at.x, global_position.y, at.z), 0.7).set_trans(Tween.TRANS_SINE)
 	face(_camera.global_position + way * 10.0)
 
 
-func stand() -> void:
+## 일어난다. 내려설 자리를 주면 그리로 간 다음에 걷는다
+func stand(at := Vector3.INF) -> void:
+	if at.is_finite():
+		_seat_height = EYE_HEIGHT
+		var step := create_tween()
+		step.tween_property(self, "global_position", at, 0.9).set_trans(Tween.TRANS_SINE)
+		await step.finished
 	_seated = false
 
 
@@ -229,7 +237,7 @@ func _process(delta: float) -> void:
 		_steps.play()
 	_bob = lerpf(_bob, clampf(speed / RUN_SPEED, 0.0, 1.0), 1.0 - exp(-6.0 * delta))
 	var phase := _walked / STRIDE * PI
-	_height = lerpf(_height, SEAT_HEIGHT if _seated else EYE_HEIGHT, 1.0 - exp(-4.0 * delta))
+	_height = lerpf(_height, _seat_height if _seated else EYE_HEIGHT, 1.0 - exp(-4.0 * delta))
 	# 다치면 한쪽 다리를 절고, 숨이 거칠어 시야가 흔들린다
 	var limp := wounds.limp()
 	var hobble := maxf(sin(phase), 0.0) * 0.05 * _bob * limp

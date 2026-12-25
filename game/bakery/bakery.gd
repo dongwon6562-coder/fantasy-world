@@ -5,7 +5,6 @@ extends Node3D
 const HERE := "res://bakery/"
 const ALLEY := "res://alley/textures/"
 const PEOPLE := "res://people/textures/"
-const DOORWAY := -1.9             ## 이보다 x가 작으면 집 안이다
 
 ## 재질 이름: [색 그림, 굴곡 그림, 셰이더 값]
 const SURFACES := {
@@ -34,7 +33,6 @@ const SURFACES := {
 
 var _materials := {}
 var _indoors := Node3D.new()     # 방 안의 것들. 밖에서 문이 닫혀 있으면 그리지 않는다
-var _outside: Array[Node]        # 안에 있을 때 쉬게 할 것들
 var _inside := false
 var _time := 0.0
 var _player: Node3D
@@ -42,7 +40,7 @@ var _glow: OmniLight3D
 var _outer_door: Array[ShaderMaterial] = []
 var _noise := FastNoiseLite.new()
 
-@onready var _door := BakeryDoor.new()
+@onready var _door := Door.new(Vector3(-1.95, 0, -8.95), Vector3(0, 0, -1.05), deg_to_rad(100))
 
 
 func _ready() -> void:
@@ -52,6 +50,7 @@ func _ready() -> void:
 	room.name = "Room"
 	_indoors.add_child(room)
 	add_child(_door)
+	_door.add_to_group("bakery_door")
 	for node: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
 		var parts := String(node.name).split("__")
 		node.material_override = _material(parts[0])
@@ -70,9 +69,6 @@ func _ready() -> void:
 	_glow.omni_range = 5.0
 	_glow.omni_attenuation = 1.2
 	add_child(_glow)
-	for path in ["Static", "Nature", "Life", "BreadStand", "Sun"]:
-		_outside.append(get_parent().get_node(path))
-	_make_outside_bus()
 	_door.moved.connect(_refresh)
 	_refresh()
 
@@ -91,7 +87,7 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	_cull_people()
-	var inside := _player.global_position.x < DOORWAY
+	var inside := Place.of(_player.global_position) == "bakery"
 	if inside != _inside:
 		_inside = inside
 		_player.walk_on("wood" if inside else "stone")
@@ -106,8 +102,10 @@ func _process(delta: float) -> void:
 
 ## 닫힌 문 너머에 있는 사람은 그리지 않는다. 하던 일은 계속한다
 func _cull_people() -> void:
+	var street_seen: bool = not get_tree().get_first_node_in_group("outside").is_hidden()
 	for talk: PersonTalk in get_tree().get_nodes_in_group("talkers"):
-		talk.owner.get_node("Model").visible = _door.openness > 0.0 or talk.is_inside() == _inside
+		var in_shop := Place.of(talk.owner.global_position) == "bakery"
+		talk.owner.get_node("Model").visible = in_shop == _inside and (in_shop or street_seen) or _door.openness > 0.0
 
 
 func _refresh() -> void:
@@ -116,26 +114,8 @@ func _refresh() -> void:
 		material.set_shader_parameter("ajar", smoothstep(0.0, 0.6, _door.openness))
 	_indoors.visible = _inside or not closed
 	_glow.visible = _inside
-	var alone := _inside and closed
-	RenderingServer.global_shader_parameter_set("indoors", 1.0 if alone else 0.0)
-	for node in _outside:
-		node.visible = not alone
-		node.process_mode = Node.PROCESS_MODE_DISABLED if alone else Node.PROCESS_MODE_INHERIT
 	# 문이 닫힐수록 골목의 소리가 먹먹해진다
-	var bus := AudioServer.get_bus_index("Outside")
-	var muffled := 1.0 - _door.openness if _inside else 0.0
-	(AudioServer.get_bus_effect(bus, 0) as AudioEffectLowPassFilter).cutoff_hz = lerpf(18000.0, 420.0, sqrt(muffled))
-	AudioServer.set_bus_volume_db(bus, lerpf(0.0, -9.0, muffled))
-
-
-func _make_outside_bus() -> void:
-	if AudioServer.get_bus_index("Outside") < 0:
-		AudioServer.add_bus()
-		AudioServer.set_bus_name(AudioServer.bus_count - 1, "Outside")
-		AudioServer.add_bus_effect(AudioServer.bus_count - 1, AudioEffectLowPassFilter.new())
-	for player in get_parent().get_node("Life").find_children("*", "AudioStreamPlayer", true, false):
-		player.bus = "Outside"
-		player.process_mode = Node.PROCESS_MODE_ALWAYS   # 골목이 쉬는 동안에도 문밖의 소리는 들린다
+	get_tree().call_group("outside", "tell", "bakery", _inside and closed, 1.0 - _door.openness if _inside else 0.0)
 
 
 func _material(key: String) -> ShaderMaterial:
@@ -163,6 +143,7 @@ func _make_material(key: String) -> ShaderMaterial:
 	material.set_shader_parameter("detail_tex", load(detail if ResourceLoader.exists(detail) else texture + "_normal.webp"))
 	material.set_shader_parameter("lightmap", load(HERE + "textures/lightmap.res"))
 	material.set_shader_parameter("nightmap", load(HERE + "textures/nightmap.res"))
+	material.set_shader_parameter("daymap", load(HERE + "textures/daymap.res"))
 	material.set_shader_parameter("firemap", load(HERE + "textures/firemap.res"))
 	if SURFACES.has(key):
 		var values: Dictionary = SURFACES[key][1]

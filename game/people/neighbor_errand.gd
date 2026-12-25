@@ -98,6 +98,14 @@ func take_shelter() -> void:
 	_body.walk.speed = HURRY
 
 
+func start_day() -> void:
+	if doing == "talk" or _talk.is_busy():
+		return
+	_leave()
+	_body.walk.stand_at(HOME, 0.0)
+	_stay = 0.0
+
+
 func _reached() -> void:
 	match doing:
 		"rest": _stay = RESTS[_rests - 1][2] * randf_range(0.8, 1.3)

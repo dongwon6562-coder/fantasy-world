@@ -118,5 +118,13 @@
 	"gossip_fire_0": {
 		"shape": "ooooooooooooooooooooooooooeeeeooooooooaaaaaaaaiiiieeeeeooooeeeeeeeeooooooiiiieeeeeeeeeoooooeeeeaaaaaaaaaaaaaaaaiiiioooooooooiiiioooooooooooooooooooiiiiooooaaaaaaiiiiiiaaaaoooooooooo",
 		"open": "0996000426765200000000000123497899989994337950888800688999744988754065123777876665332234555544431000000000007987498567731359999999976862008611039302269024661037778721046565544210000"
+	},
+	"morning_0": {
+		"shape": "ooooooiiiiaaaaaiiiiiiiiieeeeoooooooooooooooaaaaaaaaaeeeeooooaaaaaaaaaaaaaaaaaaaaiiiiooooiiiiaaaaaaaiiiiiiaaaaaoooooooooo",
+		"open": "043999999792155089007766655545300000000000437777467533347778996100000000000057110580947899454365104961252082556654100000"
+	},
+	"walk_day_0": {
+		"shape": "aaaaaaaaaaeeeeaaaaaoooooooooooaaaaaaaaaaaaaaaaiiiiaaaaaaaaaooooiiiieeeeeeeaaaaeeeeeiiiiiaaaaiiiiiieeeeeeiiiiooooooooo",
+		"open": "000699964598899998877741014466003000000000006867998998436999876776456741276257714389988809775541036752788877665410000"
 	}
 }

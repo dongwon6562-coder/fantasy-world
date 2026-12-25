@@ -21,6 +21,7 @@ const BITE_TIME := 0.55
 const LEAP_TIME := 0.72
 const BURNS := 2                 ## 이만큼 데면 달아난다
 const EDGE := 1.15               ## 골목 가운데에서 벗어날 수 있는 거리
+const INN_DOOR := Vector3(-2.95, 0, -33.1)       ## 여관 문 앞의 길
 const SIEGE := 38.0              ## 플레이어가 숨으면 이만큼 기다리다 돌아간다
 
 ## gone 없음, call 언덕에서 울음, watch 담 너머에서 지켜봄, come 담으로 다가옴, crouch, leap,
@@ -287,7 +288,9 @@ func _besiege(delta: float) -> void:
 	_body.stalk = move_toward(_body.stalk, 0.25, delta)
 	_body.gaze = _body.gaze.lerp(Vector2(-0.5 * _side, -0.15), 1.0 - exp(-2.0 * delta))
 	var goal := Vector3(-0.15 + 0.5 * _side, 0, -9.6 + 2.6 * _side)
-	if _walk_to(goal, STALK * 1.25, delta) and fmod(_time, 6.0) < delta:
+	if Place.of(_player.global_position) != "bakery":
+		goal = INN_DOOR + Vector3(0.35, 0, -1.9) * _side
+	if _walk_to(_along(goal), STALK * 1.25, delta) and fmod(_time, 6.0) < delta:
 		_side = -_side
 		_play("growl_%d" % randi_range(1, 4), -4.0)
 	if _hidden > SIEGE:
@@ -430,7 +433,7 @@ func _appear(at: Vector3) -> void:
 
 
 func _is_player_inside() -> bool:
-	return _player.global_position.x < PersonTalk.DOORWAY and _player.global_position.z > -13.0
+	return Place.is_indoors(_player.global_position)
 
 
 func _is_in_street() -> bool:

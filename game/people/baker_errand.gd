@@ -10,7 +10,7 @@ const STAND := Vector3(-0.72, 0, -8.55)         ## 술통 옆
 const HAND := Vector3(0.02, -0.11, 0.05)         ## 오른손에서 본, 든 빵의 자리
 
 var doing := "post"
-var _door: BakeryDoor
+var _door: Door
 var _hand: Node3D
 var _loaf: Bread
 

@@ -9,6 +9,7 @@ uniform vec3 tint = vec3(1.0);
 uniform vec3 dry_tint = vec3(1.25, 1.05, 0.55);
 uniform float dry_amount = 0.5;
 uniform float translucency = 0.6;
+uniform float day_calm = 0.15;          // 낮에 풋빛을 이만큼 가라앉힌다
 uniform float ambient = 1.0;
 uniform float normal_depth = 0.7;
 uniform float alpha_boost = 1.0;
@@ -47,6 +48,7 @@ void fragment() {
 	vec3 a = t.rgb * tint;
 	a = mix(a, a * dry_tint, smoothstep(0.45, 1.0, vary_color) * dry_amount);
 	a *= 0.9 + 0.2 * fract(vary_color * 7.3);
+	a = mix(a, vec3(dot(a, vec3(0.3, 0.59, 0.11))) * vec3(0.80, 0.86, 0.62), day_calm * daylight);
 
 	vec2 nxy = d.xy * 2.0 - 1.0;
 	vec3 base = FRONT_FACING ? NORMAL : -NORMAL;   // 뒷면이라고 뒤집힌 법선을 되돌린다

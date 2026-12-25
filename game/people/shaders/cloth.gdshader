@@ -40,6 +40,7 @@ void fragment() {
 	vec3 c = mix(tint, stain, grime * stain_amount) * (0.52 + 0.9 * w);
 	float dust = smoothstep(0.45, 0.85, blotch(local_pos * 11.0 + 3.0) * 0.45 + blotch(local_pos * 47.0) * 0.30 + blotch(local_pos * 190.0) * 0.25) * flour;
 	c = mix(c, vec3(0.80, 0.76, 0.69), dust * 0.75);
+	c = calm_in_sun(c);
 	ALBEDO = c;
 	ROUGHNESS = rough;
 	LIGHT_VERTEX += n * 0.008;

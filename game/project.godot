@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Fantasy World"
-config/version="0.1.5"
+config/version="0.1.6"
 run/main_scene="res://alley/alley.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.png"
@@ -59,6 +59,18 @@ indoors={
 night={
 "type": "float",
 "value": 0.0
+}
+daylight={
+"type": "float",
+"value": 0.0
+}
+day_tint={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+sunshine={
+"type": "vec3",
+"value": Vector3(5, 2.38, 0.77)
 }
 orb={
 "type": "vec4",

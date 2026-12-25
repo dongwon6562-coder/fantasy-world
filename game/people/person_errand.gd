@@ -68,7 +68,12 @@ func _process(delta: float) -> void:
 		_next()
 
 
-## 늑대가 울었다
+## 플레이어가 자고 일어나 새 아침이 되었다
+func start_day() -> void:
+	pass
+
+
+## 늑대가 울면 하는 일
 func take_shelter() -> void:
 	pass
 
@@ -97,7 +102,7 @@ func _on_arrived() -> void:
 
 func _on_step(at: Vector3) -> void:
 	_steps.global_position = at
-	var floor_kind := "res://bakery/sounds/step_wood_%d.ogg" % randi_range(1, 4) if at.x < PersonTalk.DOORWAY else "res://alley/sounds/step_stone_%d.ogg" % randi_range(1, 6)
+	var floor_kind := "res://bakery/sounds/step_wood_%d.ogg" % randi_range(1, 4) if Place.is_indoors(at) else "res://alley/sounds/step_stone_%d.ogg" % randi_range(1, 6)
 	_steps.stream = load(floor_kind)
 	_steps.pitch_scale = randf_range(0.92, 1.05)
 	_steps.bus = _body.bus()
@@ -108,4 +113,6 @@ func _on_step(at: Vector3) -> void:
 func _is_unseen(point: Vector3) -> bool:
 	var player: Node3D = get_tree().get_first_node_in_group("player")
 	var away := player.global_position.distance_to(point)
-	return away > 32.0 or away > 9.0 and (player.facing(point + Vector3.UP) < 0.35 or player.global_position.x < PersonTalk.DOORWAY)
+	if Place.is_indoors(player.global_position):
+		return away > 5.0
+	return away > 32.0 or away > 9.0 and player.facing(point + Vector3.UP) < 0.35

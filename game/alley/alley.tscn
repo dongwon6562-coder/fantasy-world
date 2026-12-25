@@ -7,6 +7,9 @@
 [ext_resource type="Shader" path="res://alley/shaders/sky.gdshader" id="5"]
 [ext_resource type="Texture2D" path="res://alley/textures/sky.res" id="6"]
 [ext_resource type="Texture2D" path="res://alley/textures/sky_night.res" id="13"]
+[ext_resource type="Texture2D" path="res://alley/textures/sky_day.res" id="18"]
+[ext_resource type="Script" path="res://alley/outside.gd" id="19"]
+[ext_resource type="Script" path="res://inn/inn.gd" id="20"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="7"]
 
 [ext_resource type="Script" path="res://alley/life.gd" id="8"]
@@ -23,6 +26,7 @@
 shader = ExtResource("5")
 shader_parameter/panorama = ExtResource("6")
 shader_parameter/stars = ExtResource("13")
+shader_parameter/clouds = ExtResource("18")
 shader_parameter/coverage = 0.53125
 shader_parameter/energy = 1.0
 
@@ -95,8 +99,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, -17.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.36, 0.93, -8.35)
 script = ExtResource("10")
 
+[node name="Outside" type="Node" parent="."]
+script = ExtResource("19")
+
 [node name="Bakery" type="Node3D" parent="."]
 script = ExtResource("12")
+
+[node name="Inn" type="Node3D" parent="."]
+script = ExtResource("20")
 
 [node name="Seat" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.38, 0, -10.55)

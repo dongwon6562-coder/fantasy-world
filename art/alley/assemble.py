@@ -1,6 +1,6 @@
 """조각을 모아 라이트맵을 굽고 Godot용 glb로 내보낸다.
 
-사용: python assemble.py models | geometry | bake <sky|sun|lamp> <크기> <샘플>
+사용: python assemble.py models | geometry | bake <sky|sun|lamp|daysky|daysun> <크기> <샘플>
 """
 import os
 import sys
@@ -8,6 +8,7 @@ import sys
 import bpy
 import numpy as np
 
+import inn
 import layout
 import nature
 from geo import PH
@@ -18,6 +19,7 @@ OUT = os.environ.get("OUT_DIR", "/root/build")
 GAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../game/alley")
 LM = 2048
 SUN_AZ, SUN_EL = 24.0, 12.5   # 골목 방향에서 오른쪽으로 잰 각도, 고도
+DAY_AZ, DAY_EL = 114.0, 48.0  # 한낮의 해
 
 PLANTS = {   # 이름: (모형, 물체 이름, 목표 삼각형 수)
     "g_tiny": ("grass_medium_01", "tiny_a", 50), "g_small": ("grass_medium_01", "small_b", 150),
@@ -102,12 +104,22 @@ def place_props(b, f, d):
     put("wine_barrel_01", (1.32, 1.7, .05), 1.0, .98)
     put("wooden_bucket_01", (1.28, .95, .05), 2.2)
     put("wooden_crate_01", (1.33, -2.2, .06), 1.5, 1.15)
+    at = lambda x, y, z: inn.place((x, y, z))     # 여관 앞. 좌표는 건물에 붙어 있다
+    put("wine_barrel_01", at(.42, 3.0, -.10), 1.3, .95)
+    put("wooden_bucket_01", at(.40, 5.75, -.33), .2)
+    put("wooden_crate_01", at(.36, 8.35, -.62), np.pi / 2 + inn.ANGLE, 1.1)
+    put("planter_box_01", at(.30, 1.95, .03), np.pi / 2 + inn.ANGLE, .92)
+    flowers = [at(.30 + dx, 1.95 + dy, .37) for dx, dy in zip(np.random.default_rng(8).uniform(-.1, .1, 16), np.linspace(-.36, .36, 16))]
     for y in (ya + 7.77,):
         put("planter_box_01", (-1.50, y, .68), np.pi / 2, .92)
     rng = np.random.default_rng(4)
     n = 16
     P = np.stack([np.full(n, -1.50) + rng.uniform(-.1, .1, n), ya + 7.77 + np.linspace(-.36, .36, n), np.full(n, .68 + .34)], -1)
     f.scatter("periwinkle_plant", models_of(d, "peri"), P, rng.uniform(0, 6.28, n), rng.uniform(.9, 1.4, n), "plants", rng, up=.4)
+    f.scatter("periwinkle_plant", models_of(d, "peri"), np.array(flowers), rng.uniform(0, 6.28, n), rng.uniform(.9, 1.4, n), "plants", rng, up=.4)
+    for p, q, w in (([0, 5.42, 1.98], [.36, 5.42, 1.98], .022), ([.02, 5.42, 1.76], [.24, 5.42, 1.97], .016)):
+        b.beam("iron", at(*p), at(*q), w, w, chamfer=.004, wob=0, tile=.5, group="props")
+    put("wooden_lantern_01", at(.31, 5.42, 1.44), .4)
     # 문 옆의 등불과 쇠 걸이
     layout_iron = lambda *a, **k: b.beam("iron", *a, **k)
     for x, y, z, s in ((-1.75, ya + 6.72, 2.02, 1), (1.75, 1.2 + 15, 1.72, -1)):
@@ -197,8 +209,9 @@ def geometry():
             t.extend([(a, a + 1, a + 3), (a, a + 3, a + 2)])
     ys = np.linspace(Y0, Y1, 49)
     strip([[(center(y) - 2.4, y, ground(y) + .02), (center(y) + 2.4, y, ground(y) + .02)] for y in ys])
+    door = sorted(float(inn.place((0, y, 0))[1]) for y in inn.DOOR[:2])     # 여관 문
     a, c = HOUSE_Y[0] + 5.35, HOUSE_Y[0] + 6.4   # 빵집 문이 있는 자리는 비워 둔다
-    for s, part in ((1, ys), (-1, [*ys[ys < a], a]), (-1, [c, *ys[ys > c]])):
+    for s, part in ((1, ys), (-1, [*ys[ys < a], a]), (-1, [c, *ys[(ys > c) & (ys < door[0])], door[0]]), (-1, [door[1], *ys[ys > door[1]]])):
         strip([[(center(y) + s * HALF, y, ground(y) - 1), (center(y) + s * HALF, y, ground(y) + 4)] for y in part])
     for x0, x1, y in ((-3, 3, Y0 + .3), (-5, 2, Y1 - .8)):
         strip([[(x, y, -4), (x, y, 4)] for x in (x0, x1)])
@@ -274,18 +287,19 @@ def bake(kind, size, samples):
     w = sc.world = bpy.data.worlds.new("w")
     w.use_nodes = True
     bg = w.node_tree.nodes.get("Background") or w.node_tree.nodes.new("ShaderNodeBackground")
-    if kind == "sky":
+    if kind in ("sky", "daysky"):
         e = w.node_tree.nodes.new("ShaderNodeTexEnvironment")
-        e.image = bpy.data.images.load(f"{OUT}/sky_blender.hdr")
+        e.image = bpy.data.images.load(f"{OUT}/{'sky' if kind == 'sky' else 'day'}_blender.hdr")
         w.node_tree.links.new(e.outputs[0], bg.inputs[0])
         bg.inputs[1].default_value = 1.0
     else:
         bg.inputs[1].default_value = 0.0
-    if kind == "sun":
+    if kind in ("sun", "daysun"):
+        az, el = (SUN_AZ, SUN_EL) if kind == "sun" else (DAY_AZ, DAY_EL)
         l = bpy.data.lights.new("sun", "SUN")
         l.energy, l.angle = np.pi, np.radians(1.5)   # 수직으로 받는 면이 1이 되게
         o = bpy.data.objects.new("sun", l)
-        o.rotation_euler = (np.radians(90 - SUN_EL), 0, np.radians(180 - SUN_AZ))
+        o.rotation_euler = (np.radians(90 - el), 0, np.radians(180 - az))
         sc.collection.objects.link(o)
     obs = list(bpy.data.collections["static"].objects)
     for o in bpy.data.objects:
@@ -294,7 +308,7 @@ def bake(kind, size, samples):
         o.data.uv_layers.active = o.data.uv_layers["Lightmap"]
         o.data.uv_layers["Lightmap"].active_render = True
     bpy.context.view_layer.objects.active = obs[0]
-    passes = {"INDIRECT"} if kind == "sun" else {"DIRECT", "INDIRECT"}
+    passes = {"INDIRECT"} if kind in ("sun", "daysun") else {"DIRECT", "INDIRECT"}
     bpy.ops.object.bake(type="DIFFUSE", pass_filter=passes, margin=3, use_clear=True, uv_layer="Lightmap")
     a = np.empty(size * size * 4, np.float32)
     img.pixels.foreach_get(a)
