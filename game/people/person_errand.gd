@@ -1,0 +1,106 @@
+class_name PersonErrand
+extends Node
+## 하루 일과의 바탕. 정한 곳으로 걸어가 머물다가 다음 일을 한다. 플레이어가 말을 걸면 멈춰 서서 듣고, 끝나면 가던 길을 간다.
+
+const NEAR := 1.7                ## 이 안의 사람은 비켜 간다
+
+var _body: PersonBody
+var _talk: PersonTalk
+var _path: Array[Vector3] = []   # 지금 가는 길
+var _going := false
+var _paused := false
+var _stay := 0.0
+var _look_at := Vector3.ZERO     # 도착해서 볼 곳
+var _steps := AudioStreamPlayer3D.new()
+var _stuck := 0.0
+
+
+func setup(body: PersonBody, talk: PersonTalk) -> void:
+	_body = body
+	_talk = talk
+	_body.walk.arrived.connect(_on_arrived)
+	_body.walk.stepped.connect(_on_step)
+	_steps.unit_size = 2.0
+	_steps.max_distance = 18.0
+	_steps.volume_db = -9.0
+	owner.add_child.call_deferred(_steps)
+	add_to_group("errands")
+
+
+func _go(path: Array[Vector3], look: Vector3) -> void:
+	_path = path
+	_look_at = look
+	_going = true
+	_paused = false
+	_body.walk.go(_path)
+
+
+func _process(delta: float) -> void:
+	if _body == null:
+		return
+	var player: Node3D = get_tree().get_first_node_in_group("player")
+	if player == null:
+		return
+	var walk := _body.walk
+	walk.obstacles.clear()
+	for node: Node3D in [player] + get_tree().get_nodes_in_group("errands").map(func(other: Node) -> Node: return other.owner):
+		if node != owner and node.visible and node.global_position.distance_to(owner.global_position) < NEAR:
+			walk.obstacles.append(node.global_position)
+	if _talk.is_busy():
+		if _going and not _paused:
+			_paused = true
+			_path = walk.rest_of_path()
+			walk.stop()
+		walk.face(player.global_position)
+		return
+	if _paused:
+		_paused = false
+		walk.go(_path)
+	if _going:
+		return
+	if _talk.partner != null:
+		walk.face(_talk.partner.owner.global_position)
+		return
+	walk.face(_look_at)
+	_stay -= delta
+	_wait(delta)
+	if _stay <= 0.0 and not _going:
+		_next()
+
+
+## 머무는 동안 매 프레임
+func _wait(_delta: float) -> void:
+	pass
+
+
+## 머물 만큼 머물렀다. 다음 일을 정한다
+func _next() -> void:
+	pass
+
+
+## 정한 곳에 닿았다
+func _reached() -> void:
+	pass
+
+
+func _on_arrived() -> void:
+	if _paused:
+		return
+	_going = false
+	_reached()
+
+
+func _on_step(at: Vector3) -> void:
+	_steps.global_position = at
+	var floor_kind := "res://bakery/sounds/step_wood_%d.ogg" % randi_range(1, 4) if at.x < PersonTalk.DOORWAY else "res://alley/sounds/step_stone_%d.ogg" % randi_range(1, 6)
+	_steps.stream = load(floor_kind)
+	_steps.pitch_scale = randf_range(0.92, 1.05)
+	_steps.bus = _body.bus()
+	_steps.play()
+
+
+## 플레이어의 눈에 띄지 않는가
+func _is_unseen(point: Vector3) -> bool:
+	var player: Node3D = get_tree().get_first_node_in_group("player")
+	var away := player.global_position.distance_to(point)
+	return away > 32.0 or away > 9.0 and (player.facing(point + Vector3.UP) < 0.35 or player.global_position.x < PersonTalk.DOORWAY)

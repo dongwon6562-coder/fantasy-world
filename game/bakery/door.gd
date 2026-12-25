@@ -15,6 +15,8 @@ var openness := 0.0:
 		rotation.y = OPEN_ANGLE * value
 		moved.emit()
 
+## 주인이 드나드는 동안에는 닫히지 않는다
+var held := false
 var _opening := false
 var _away := 0.0
 var _voice := AudioStreamPlayer3D.new()
@@ -35,6 +37,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	add_to_group("bakery_door")
 	var spot := Spot.new(MIDDLE - HINGE + Vector3(0, 0.3, 0), REACH, func() -> String: return "" if _opening or openness > 0.0 else "문 열기")
 	spot.top_level = true     # 문이 돌아도 자리는 그대로
 	spot.used.connect(open)
@@ -79,7 +82,7 @@ func _process(delta: float) -> void:
 	var eye: Vector3 = player.eye_position()
 	var distance := Vector2(eye.x - MIDDLE.x, eye.z - MIDDLE.z).length()
 	if _opening and openness >= 1.0:
-		_away = _away + delta if distance > REACH else 0.0
+		_away = _away + delta if distance > REACH and not held else 0.0
 		if _away > 0.8:
 			close()
 

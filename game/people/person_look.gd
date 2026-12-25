@@ -14,26 +14,43 @@ const CLOTHES := {
 	"leather__straps": ["leather", {tint = Color(0.16, 0.085, 0.045), stain = Color(0.08, 0.045, 0.025), stain_amount = 0.5, tiling = 14.0, rough = 0.5, sheen = 0.05}],
 	"cloth__table": ["linen", {tint = Color(0.46, 0.38, 0.27), stain = Color(0.33, 0.25, 0.16), stain_amount = 0.45, flour = 0.7, through = 0.12}],
 	"cloth__sleeve": ["wool", {tint = Color(0.155, 0.125, 0.085), stain = Color(0.10, 0.08, 0.055), stain_amount = 0.5, sheen = 0.45}],
+	"cloth__gown": ["wool", {tint = Color(0.075, 0.125, 0.125), stain = Color(0.10, 0.10, 0.085), stain_amount = 0.35, sheen = 0.5}],
+	"cloth__skirt": ["wool", {tint = Color(0.075, 0.125, 0.125), stain = Color(0.13, 0.11, 0.08), stain_amount = 0.5, sheen = 0.5}],
+	"cloth__chemise": ["linen", {tint = Color(0.60, 0.54, 0.44), stain = Color(0.42, 0.34, 0.24), stain_amount = 0.25, through = 0.12}],
+	"cloth__waistapron": ["linen", {tint = Color(0.52, 0.45, 0.34), stain = Color(0.30, 0.22, 0.14), stain_amount = 0.45, through = 0.05}],
+	"cloth__veil": ["linen", {tint = Color(0.62, 0.56, 0.46), stain = Color(0.47, 0.39, 0.29), stain_amount = 0.22, through = 0.30}],
+	"cloth__liner": ["linen", {tint = Color(0.50, 0.42, 0.31), stain = Color(0.33, 0.25, 0.16), stain_amount = 0.4, through = 0.08}],
+	"leather__belt": ["leather", {tint = Color(0.13, 0.068, 0.036), stain = Color(0.07, 0.04, 0.025), stain_amount = 0.5, tiling = 14.0, rough = 0.5, sheen = 0.05}],
 	"leather__shoes": ["leather", {tint = Color(0.115, 0.062, 0.034), stain = Color(0.19, 0.14, 0.10), stain_amount = 0.6, flour = 0.15, tiling = 12.0, rough = 0.55, sheen = 0.05}],
 }
+
+## 사람마다 다른 것. prefix: 피부와 눈 그림의 앞 이름, hair: [어두운 올, 밝은 올, 센 올]
+const PEOPLE := {
+	"baker": {prefix = ""},
+	"neighbor": {prefix = "neighbor_", hair = [Color(0.20, 0.115, 0.065), Color(0.40, 0.25, 0.15), Color(0.50, 0.42, 0.35)]},
+}
+
+## 다른 옷에 붙어 있어 그림자가 따로 보이지 않는 것
+const FLAT := ["hair__brow", "cloth__chemise", "cloth__liner", "leather__belt", "leather__straps"]
 
 static var _materials := {}
 
 
-static func dress(root: Node) -> void:
+static func dress(root: Node, who := "baker") -> void:
 	for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var key := String(node.name)
 		if not CLOTHES.has(key):
 			key = key.split("__")[0]
-		if not _materials.has(key):
-			_materials[key] = _make_material(key)
-		node.material_override = _materials[key]
+		var name := key if CLOTHES.has(key) else who + "/" + key
+		if not _materials.has(name):
+			_materials[name] = _make_material(key, PEOPLE[who])
+		node.material_override = _materials[name]
 		node.lod_bias = 2.0   # 사람은 배경보다 늦게 간단해진다
-		if key in ["cornea", "eye", "lash", "mouth"] or node.name == "hair__brow":
+		if key in ["cornea", "eye", "lash", "mouth"] or node.name in FLAT or (who == "neighbor" and node.name == "hair__head"):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-static func _make_material(key: String) -> ShaderMaterial:
+static func _make_material(key: String, person: Dictionary) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	var kind := key.split("_")[0]
 	if CLOTHES.has(key):
@@ -46,13 +63,18 @@ static func _make_material(key: String) -> ShaderMaterial:
 			var value: Variant = values[name]
 			material.set_shader_parameter(name, Vector3(value.r, value.g, value.b) if value is Color else value)
 		return material
+	if kind == "wicker":
+		material.shader = load("res://people/shaders/wicker.gdshader")
+		material.set_shader_parameter("color_tex", load("res://alley/textures/wicker_basket_01.webp"))
+		material.set_shader_parameter("normal_tex", load("res://alley/textures/wicker_basket_01_n.webp"))
+		return material
 	material.shader = load(SHADERS + ("hair" if kind == "lash" else kind) + ".gdshader")
 	match kind:
 		"skin":
 			var part := key.split("_")[1]
-			material.set_shader_parameter("color_tex", load(TEXTURES + part + "_color.webp"))
-			material.set_shader_parameter("normal_tex", load(TEXTURES + part + "_normal.webp"))
-			material.set_shader_parameter("orm_tex", load(TEXTURES + part + "_orm.webp"))
+			material.set_shader_parameter("color_tex", load(TEXTURES + person.prefix + part + "_color.webp"))
+			material.set_shader_parameter("normal_tex", load(TEXTURES + person.prefix + part + "_normal.webp"))
+			material.set_shader_parameter("orm_tex", load(TEXTURES + person.prefix + part + "_orm.webp"))
 			material.set_shader_parameter("pore_tex", load(TEXTURES + "pore_normal.webp"))
 			if part == "arms":
 				material.set_shader_parameter("pore_tiling", 64.0)
@@ -61,6 +83,9 @@ static func _make_material(key: String) -> ShaderMaterial:
 			if kind == "lash":
 				material.set_shader_parameter("bright", Vector3(0.16, 0.10, 0.07))
 				material.set_shader_parameter("dark", Vector3(0.09, 0.06, 0.045))
+			elif person.has("hair"):
+				for i in 3:
+					material.set_shader_parameter(["dark", "bright", "grey"][i], person.hair[i])
 		"eye":
-			material.set_shader_parameter("color_tex", load(TEXTURES + "eye.webp"))
+			material.set_shader_parameter("color_tex", load(TEXTURES + person.prefix + "eye.webp"))
 	return material

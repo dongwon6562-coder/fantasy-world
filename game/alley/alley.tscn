@@ -11,6 +11,7 @@
 
 [ext_resource type="Script" path="res://alley/life.gd" id="8"]
 [ext_resource type="PackedScene" path="res://people/baker.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://people/neighbor.tscn" id="15"]
 [ext_resource type="Script" path="res://alley/bread_stand.gd" id="10"]
 [ext_resource type="Script" path="res://ui/credits.gd" id="11"]
 [ext_resource type="Script" path="res://bakery/bakery.gd" id="12"]
@@ -84,6 +85,9 @@ script = ExtResource("8")
 
 [node name="Baker" parent="." instance=ExtResource("9")]
 transform = Transform3D(0.891007, 0, 0.453990, 0, 1, 0, -0.453990, 0, 0.891007, -0.58, 0, -9.05)
+
+[node name="Neighbor" parent="." instance=ExtResource("15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, -17.5)
 
 [node name="BreadStand" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.36, 0.93, -8.35)

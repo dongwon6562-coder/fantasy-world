@@ -78,7 +78,7 @@ func _add_lamps() -> void:
 		lamp.light_cull_mask = LIVING_LAYER
 		add_child(lamp)
 		_lamps.append(lamp)
-	for root: Node in [$Nature, $Baker, $BreadStand]:
+	for root: Node in [$Nature, $Baker, $Neighbor, $BreadStand]:
 		for node: VisualInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 			node.layers |= LIVING_LAYER
 

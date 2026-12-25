@@ -70,7 +70,7 @@ func _ready() -> void:
 	_glow.omni_range = 5.0
 	_glow.omni_attenuation = 1.2
 	add_child(_glow)
-	for path in ["Static", "Nature", "Life", "Baker", "BreadStand", "Sun"]:
+	for path in ["Static", "Nature", "Life", "BreadStand", "Sun"]:
 		_outside.append(get_parent().get_node(path))
 	_make_outside_bus()
 	_door.moved.connect(_refresh)
@@ -90,6 +90,7 @@ func _process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group("player")
 		return
 	_time += delta
+	_cull_people()
 	var inside := _player.global_position.x < DOORWAY
 	if inside != _inside:
 		_inside = inside
@@ -101,6 +102,12 @@ func _process(delta: float) -> void:
 	var flicker := 1.0 + _noise.get_noise_1d(_time * 7.0) * 0.22 + _noise.get_noise_1d(_time * 1.3 + 90.0) * 0.18
 	RenderingServer.global_shader_parameter_set("hearth", flicker)
 	_glow.light_energy = 2.4 * flicker
+
+
+## 닫힌 문 너머에 있는 사람은 그리지 않는다. 하던 일은 계속한다
+func _cull_people() -> void:
+	for talk: PersonTalk in get_tree().get_nodes_in_group("talkers"):
+		talk.owner.get_node("Model").visible = _door.openness > 0.0 or talk.is_inside() == _inside
 
 
 func _refresh() -> void:

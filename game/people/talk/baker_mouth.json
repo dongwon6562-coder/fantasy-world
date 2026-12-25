@@ -102,5 +102,41 @@
 	"goodnight_0": {
 		"shape": "aaaaaiiiiiiooooiiiieeeeooooiiiiiiiiiiiiiiiiiiiieeeeeeeaaaaooooiiiiaaaaeeeeiiiiooooooooooooaaaaaaaiiiieeeeaaaaiiiiioooooooooo",
 		"open": "0009073028997322690454797543221110000000000003861005994999755678888779958856665532110011679973985665600454445427775433110000"
+	},
+	"sell_0": {
+		"shape": "oooooiiiiiiiieeeeaaaaiiiiiiiaaaaaaiiiieeeeiiiiiiiiieeeooooaaaaaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeiiiiaaaaaaiiiiiiaaaeeeeooooaaaaeeeeaaaaaoooooooooo",
+		"open": "0466996235730999766677763877000998656665577841665322226554321110000000000002278642111000000003289999851099411688978589878832235338715544432111000"
+	},
+	"gossip_theft_0": {
+		"shape": "aaaaaiiiiiiiaaaaaaaaaaaiiiieeeeoooooooooooooooooooooooeeeeaaaeeeeeeeeeeaaaaiiiiaaaaaaaaeeeeeeeeeeeiiieeeeeeeeeeeeeeeeeeaaaaoooooooooooiiieeeeooooooooo",
+		"open": "000997761023652111100147997398705421100000000000121887599507429610099990677646679889222496097666554378641000000000000037999077397708867776376442110000"
+	},
+	"gossip_theft_1": {
+		"shape": "iiiiieeeeooooaaaaaaaaaaaaaaaaaaaaaaaeeeeooooiiieeeeiiiiaaaaaooooiiiiieeeeeeeeeeeiiiieeeeeeeeeeeeeeeeeeeeeeeeeeooooaaaaeeeeooooooooo",
+		"open": "02897333289860311100000000000139098899866798399022278977322578866134852258412254432653110000000000021526953322799776875444322110000"
+	},
+	"gossip_settled_0": {
+		"shape": "iiiiiaaaeeeeiiiiiaaaaaaaaaaiiiieeeooooooooooooooooooooooooooiiiiiaaaaaeeeeaaaeeeeoooeeeeeeaaaoooooooooooooooooooooooooooiiiieeeeeeaaaaaaaiiiaaaaeeeiiiiiieeeoooooooooo",
+		"open": "0349899604996612208100890757899764444432222110000000000001118951362044954906687776983222179675411333211000000000000001643699862002489410076777986777741145433332100000"
+	},
+	"gossip_light_0": {
+		"shape": "aaaaaeeeeaaaaaaaaaooooooooaaaaaaaaaaaaaaaaaaaaaaaiiiiiiiiiiiiiiiieeeeeeeeeeeeeooooooeeeooooooooooooooooooooeeeaaaaaaaooooeeeaaaaeeeeeeeeeeee",
+		"open": "00798042081223897887315667631000000000000129422894100111111001489870334908965982113956900000039962007611421459499779735666664245333343210000"
+	},
+	"gossip_wolf_0": {
+		"shape": "iiiiieeeeeeoooooooooooooooooiiiiiaaaoooiiiooooiiieeeoooooooooooooooooooeeeiiiiiieeeeeeooooooiiiiiiieeeaaaoooooooooooooo",
+		"open": "01779910023421100000000000169921807527959963279555886432110000000000001699634746846996871006840001379964885125543210000"
+	},
+	"errand_0": {
+		"shape": "aaaaaaaaaaaaaaeeeeeooooaaaaaeeeoooooooeeeeoooooooooooooooooooooaaaaiiiiiaaaaiiiiaaaaiiiiiiiiieeeeeeeeeeoooooooooo",
+		"open": "02590615995888778613860323286677764201354432111000000000000015999988403007666302389631374333761026665433332100000"
+	},
+	"inside_0": {
+		"shape": "eeeeeeeeeeeiiieeeeooooooooooooooooooooooiiieeeeoooeeeeaaaaaaoooiiiiaaaoooooooooooooeeeeaaaaeeeeoooooooooooooo",
+		"open": "0796349912579998886555421100000000000029649998775987880662215856560997411442110000100678963792106544331100000"
+	},
+	"redhanded_0": {
+		"shape": "eeeeeiiiiiiiiiiiiiiiiiiiieeeeiiiiiiieeeeaaaaaaooooaaaaaaaaaaaaaaaaaaeeeiiiiiiiiiiieeeeooooooooo",
+		"open": "05897531100000025989095366998250438979940761014897310000000000001499989983366665553688764210000"
 	}
 }

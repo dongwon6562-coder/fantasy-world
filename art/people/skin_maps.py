@@ -1,6 +1,6 @@
 """옮긴 피부 사진으로 색, 요철, 거칠기 그림을 만든다.
 
-python skin_maps.py <body.npz> <uv.npz> <MakeHuman 풀어 둔 곳> <출력 폴더> <head|arms>
+python skin_maps.py <body.npz> <uv.npz> <MakeHuman 풀어 둔 곳> <출력 폴더> <head|arms> [baker|neighbor]
 """
 import sys
 import cv2
@@ -9,6 +9,13 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt, map_coordinates
 
 d, U, root, out, part = np.load(sys.argv[1]), np.load(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5]
+who = sys.argv[6] if len(sys.argv) > 6 else "baker"
+S1, S2 = "makehuman_system_assets/skins/", "skins02/skins/"
+# [바탕 피부, 나이 든 피부, 나이 든 피부를 섞는 정도, 붉은 기]
+MID, OLD, AGE, RED = {
+    "baker": (S1 + "middleage_caucasian_male/middleage_lightskinned_male_diffuse.png", S2 + "onlytheghosts_old_eurasian_male/old_eurasian_male_diffuse.png", 1.0, 1.0),
+    "neighbor": (S1 + "middleage_caucasian_female/middleage_lightskinned_female_diffuse.png", S1 + "old_caucasian_female/old_lightskinned_female_diffuse.png", .26, .62),
+}[who]
 uv, pos = U["uv"], U["pos"].astype(float)
 N = uv.shape[0]
 hole = np.isnan(uv[..., 0])
@@ -23,11 +30,11 @@ def sample(p):
     return np.stack([map_coordinates(im[..., c], [y, x], order=3, mode="nearest") for c in range(3)], -1).clip(.01, 1).astype(np.float32) ** 2.2
 
 
-mid = sample("makehuman_system_assets/skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png")
-old = sample("skins02/skins/onlytheghosts_old_eurasian_male/old_eurasian_male_diffuse.png")
+mid = sample(MID)
+old = sample(OLD)
 # 넓은 색은 중년 피부, 잔주름과 얼룩은 나이 든 피부에서 가져온다
-low = G(mid, 26) * .62 + G(old, 26) * .38
-det = np.log(old / G(old, 26)) * .85 + np.log(mid / G(mid, 26)) * .35
+low = G(mid, 26) * (1 - .38 * AGE) + G(old, 26) * .38 * AGE
+det = np.log(old / G(old, 26)) * .85 * AGE + np.log(mid / G(mid, 26)) * (1.2 - .85 * AGE)
 col = low * np.exp(det)
 lum = lambda a: a @ np.array([.25, .62, .13], np.float32)
 v = d["v_neutral"].astype(float); r = d["rest"].astype(float)
@@ -64,6 +71,10 @@ if part == "head":
     rough -= lips * .10
 else:
     flush += np.clip((lum(low).mean() - lum(low)) * 4, -.3, .5)
+flush *= RED
+if part == "head" and who == "neighbor":   # 사진에 남은 눈화장을 지운다
+    paint = np.clip(sum(blob([e[0] + s * .002, e[1] + .017, e[2] + .012], [.024, .011, .03]) for e, s in ((le, 1), (re, -1))) * 1.3, 0, .9)[..., None]
+    wide = G(low, 110); tone = wide * (lum(wide) * .93 / lum(wide))[..., None]; col = col * (1 - paint) + tone * (col / G(col, 14)) * paint
 col = col * (1 + flush[..., None] * np.array([.06, -.14, -.15], np.float32))
 # 얼룩, 잡티
 col *= np.exp(fbm(24, 4, 2)[..., None] * np.array([.020, .032, .034], np.float32) + fbm(120, 3, 3)[..., None] * np.array([.03, .035, .05], np.float32))
@@ -75,7 +86,7 @@ sat = lum(col)[..., None]; col = sat + (col - sat) * .93
 
 # 요철: 사진의 어두운 골을 실제 골로 본다 + 모공
 L = np.log(lum(old)); M = np.log(lum(mid))
-h = (L - G(L, 5)) * .55 + (G(L, 2) - G(L, 14)) * .9 + (M - G(M, 4)) * .35
+h = ((L - G(L, 5)) * .55 + (G(L, 2) - G(L, 14)) * .9) * AGE + (M - G(M, 4)) * (.35 + .4 * (1 - AGE)) + (G(M, 2) - G(M, 14)) * .7 * (1 - AGE)
 h = np.tanh(h * 2.2) / 2.2
 pore = cv2.resize(rng.random((N, N)).astype(np.float32), (N, N)); pore = G((pore > .965).astype(np.float32), 1.0); pore /= pore.max()
 h = h * 1.0 - pore * .05 + fbm(5, 2, 7) * .008

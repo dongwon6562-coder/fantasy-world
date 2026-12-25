@@ -1,6 +1,7 @@
 """옷 만들기. 몸을 부풀려 옷본을 뜨고 Blender 천 시뮬레이션으로 주름을 잡는다.
 
-/root/bv/bin/python clothes.py <작업 폴더> <표정> shirt|trousers|apron|cap|shoes
+/root/bv/bin/python clothes.py <작업 폴더> <표정> shirt|trousers|apron|cap|shoes      (빵집 주인)
+                                    ... gown|skirt|veil|shoes                   (이웃 여인)
 Blender 좌표: (x, -z, y)
 """
 import sys
@@ -367,3 +368,103 @@ elif WHAT == "shoes":
         L = [ring(-.004, .0), ring(.0015, .002), ring(.002, .010), ring(.0005, .0145), ring(-.004, .017), ring(-.004, .019, .5), ring(-.004, .019, .02)]; V1 = np.concatenate(L)
         F1 = [[j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i] for j in range(len(L) - 1) for i in range(k)]; U1 = [[(i * .009, j * .006), ((i + 1) * .009, j * .006), ((i + 1) * .009, (j + 1) * .006), (i * .009, (j + 1) * .006)] for j in range(len(L) - 1) for i in range(k)]; out.append((V1, F1, U1))
     save("leather__shoes", out)
+
+elif WHAT == "gown":   # 몸에 맞는 긴소매 웃옷. 치마와는 허리띠 밑에서 만난다
+    c = r[quads].mean(1); nk = jn["neck"]; waist = jn["hips"][2] + .115
+    keep = skin & (c[:, 2] > waist - .10) & (c[:, 2] < nk[2] + .10) & (d["g_right_hand"][quads].max(1) < .5) & (d["g_left_hand"][quads].max(1) < .5)
+    cuts = [(Vector(nk + [0, 0, .066]), Vector((0, -.66, 1)).normalized(), lambda p: abs(p.x) < .20 and p.z > nk[2] - .20),
+            (Vector((0, 0, waist)), Vector((0, 0, -1)), lambda p: abs(p.x) < .30)]
+    for s, sg in (("left", 1), ("right", -1)):
+        e, h = jn[s + "_elbow"], jn[s + "_hand"]; ax = norm(h - e)
+        cuts.append((Vector(h - ax * .022), Vector(ax), lambda p, sg=sg: p.x * sg > .24))
+    arm = lambda P: np.clip((np.abs(P[:, 0]) - .15) / .06, 0, 1)
+    o = pattern("gown", quads[keep], cuts, lambda P: .007 + .009 * arm(P))
+    a = co(o); pin = np.zeros(len(a)); loops = split_loops(o); print("loops", [(len(l), c0.round(2).tolist()) for l, c0 in loops], len(a))
+    for l, _ in loops:
+        for i in l: pin[i] = 1
+    body_col(); simulate(o, pin, 24, grow=.03, mass=.22, bend=1.2, tension=16)
+    for _ in range(3): smooth(o, .5, 2); push_out(o, v, body_faces, .006)
+    m = o.modifiers.new("dec", "DECIMATE"); m.ratio = .42; m.use_collapse_triangulate = False; activate(o); bpy.ops.object.modifier_apply(modifier="dec")
+    out, linen = [chunk(o)], []
+    for l, c0 in split_loops(o):
+        if c0[2] < waist + .03 and abs(c0[0]) < .1: continue   # 허리는 치마가 덮는다
+        if abs(c0[0]) < .1:   # 목둘레의 단, 그 안으로 보이는 속옷
+            out.append(band(o, l, [(-.001, .004), (.0015, .000), (.0025, -.004), (.0025, .012), (.001, .015)], lean=-.6))
+            linen.append(band(o, l, [(-.003, .012), (-.0035, -.004), (-.0035, -.013), (-.0045, -.0145), (-.006, -.013), (-.006, .010)], lean=-.6))
+        else:                 # 소매 끝
+            out.append(band(o, l, [(-.002, .006), (.000, -.001), (.0025, -.002), (.003, .004), (.0028, .020), (.001, .023)]))
+            linen.append(band(o, l, [(-.003, .010), (-.0025, -.006), (-.0020, -.0150), (-.0035, -.0165), (-.005, -.013), (-.005, .008)]))
+    save("cloth__gown", out); save("cloth__chemise", linen)
+
+elif WHAT == "skirt":
+    hv = (d["g_right_hand"] + d["g_left_hand"] + d["g_right_forearm"] + d["g_left_forearm"]) > .5
+    bf = body_faces[~hv[body_faces].any(1)]; far = np.abs(v[:, 0]) > .225; bf = bf[~far[bf].any(1)]
+    t = BVHTree.FromPolygons([Vector(a) for a in v], [tuple(map(int, f)) for f in bf]); wz, hem = jn["hips"][2] + .125, .045; yc = jn["hips"][1] + .01
+    nz, nx = 72, 208; zs = wz - (wz - hem) * np.linspace(0, 1, nz) ** .9; th = np.linspace(0, 2 * np.pi, nx, endpoint=False); D = np.stack([np.sin(th), -np.cos(th), 0 * th], -1); rad = np.zeros((nz, nx))
+    for i, z in enumerate(zs):
+        for j in range(nx):
+            h = t.ray_cast(Vector((0, yc, z)) + Vector(D[j]) * .6, -Vector(D[j]), .6); rad[i, j] = .6 - h[3] if h[0] is not None else 0
+    from scipy.ndimage import gaussian_filter
+    for i in range(1, nz): rad[i] = np.maximum(rad[i], rad[i - 1] - .0004)
+    rad = gaussian_filter(rad, (1.5, 4), mode=("nearest", "wrap")) + .011; k = np.linspace(0, 1, nz)[:, None]
+    rg = np.random.default_rng(5); ph = np.cumsum(rg.uniform(.6, 1.4, nx)); ph = ph / ph[-1] * 2 * np.pi
+    rad += k * .135 + np.minimum(k * 5, 1) * .0045 * np.sin(ph * 30)[None] + k * .022 * np.sin(ph * 15 + .6)[None]
+    P = np.stack([rad * D[:, 0], yc + rad * D[:, 1], np.broadcast_to(zs[:, None], rad.shape)], -1); idx = np.arange(nz * nx).reshape(nz, nx); nxt = np.roll(idx, -1, 1)
+    FF = np.stack([idx[:-1], idx[1:], nxt[1:], nxt[:-1]], -1).reshape(-1, 4); arc = np.linspace(0, 2.3, nx + 1); dn = np.linspace(0, wz - hem, nz) * 1.02
+    UV = np.stack([np.stack([arc[:-1][None].repeat(nz - 1, 0), dn[:-1, None].repeat(nx, 1)], -1), np.stack([arc[:-1][None].repeat(nz - 1, 0), dn[1:, None].repeat(nx, 1)], -1),
+                   np.stack([arc[1:][None].repeat(nz - 1, 0), dn[1:, None].repeat(nx, 1)], -1), np.stack([arc[1:][None].repeat(nz - 1, 0), dn[:-1, None].repeat(nx, 1)], -1)], 2).reshape(-1, 4, 2)
+    o = obj("skirt", P.reshape(-1, 3), FF); ul = o.data.uv_layers.new(name="uv"); ul.data.foreach_set("uv", UV.ravel())
+    pin = np.zeros((nz, nx)); pin[:3] = 1; pin[3:7] = np.linspace(.7, .1, 4)[:, None]
+    collider("body", v, bf, .004); simulate(o, pin.ravel(), 46, mass=.45, bend=2.2, tension=20, quality=7); smooth(o, .35, 1); push_out(o, v, bf, .006)
+    A = co(o); F = [list(p.vertices) for p in o.data.polygons]; ring = A.reshape(nz, nx, 3)[-1]; inner = ring + np.stack([-D[:, 0], -D[:, 1], 0 * th], -1) * .004; up = inner + [0, 0, .03]
+    # 접어 넣은 밑단
+    q = np.concatenate([ring, inner - [0, 0, .001], up]); HF = [[j * nx + i, (j + 1) * nx + i, (j + 1) * nx + (i + 1) % nx, j * nx + (i + 1) % nx] for j in range(2) for i in range(nx)]
+    HU = [[(arc[i], j * .02), (arc[i], j * .02 + .02), (arc[i + 1], j * .02 + .02), (arc[i + 1], j * .02)] for j in range(2) for i in range(nx)]
+    save("cloth__skirt", [(A, F, UV), (q, HF, HU)])
+    # 허리에 두른 앞치마: 치마의 주름을 그대로 따라 덮는다
+    a3 = A.reshape(nz, nx, 3); nn = np.zeros_like(A); f = np.array(F); fn = np.cross(A[f[:, 2]] - A[f[:, 0]], A[f[:, 3]] - A[f[:, 1]])
+    for j in range(4): np.add.at(nn, f[:, j], fn)
+    nn /= np.linalg.norm(nn, axis=1, keepdims=True); nn = nn.reshape(nz, nx, 3); nn *= np.sign((nn * D[None]).sum(-1, keepdims=True))
+    m = int(nx * .19); cols = np.arange(-m, m + 1); rows = np.where(zs > .27)[0]; g = a3[rows][:, cols % nx]; gn = nn[rows][:, cols % nx]
+    for _ in range(3): g[:, 1:-1] = (g[:, :-2] + g[:, 2:] + 2 * g[:, 1:-1]) / 4   # 빳빳한 아마포라 주름이 덜 깊다
+    base = a3[rows][:, cols % nx]; dig = ((base - g) * gn).sum(-1, keepdims=True); g = g + gn * (np.maximum(dig, 0) + .0045)
+    h, w = g.shape[:2]; back = g - gn * .002; ii = np.arange(h * w).reshape(h, w); AF = np.stack([ii[:-1, :-1], ii[1:, :-1], ii[1:, 1:], ii[:-1, 1:]], -1).reshape(-1, 4).tolist(); su = cols * 2.3 / nx; sv = dn[rows]
+    AU = [[(su[j], sv[i]), (su[j], sv[i + 1]), (su[j + 1], sv[i + 1]), (su[j + 1], sv[i])] for i in range(h - 1) for j in range(w - 1)]
+    rim = np.concatenate([ii[:, 0], ii[-1, 1:], ii[::-1, -1][1:]]); e = np.concatenate([g.reshape(-1, 3)[rim], back.reshape(-1, 3)[rim]]); k = len(rim)
+    EF = [[i, i + k, i + k + 1, i + 1] for i in range(k - 1)]; EU = [[(i * .01, 0), (i * .01, .003), (i * .01 + .01, .003), (i * .01 + .01, 0)] for i in range(k - 1)]
+    save("cloth__waistapron", [(g.reshape(-1, 3), AF, AU), (e, EF, EU)])
+    # 허리띠
+    tt = BVHTree.FromPolygons([Vector(x) for x in np.concatenate([A, g.reshape(-1, 3)])], [list(map(int, q)) for q in F] + [[int(i) + len(A) for i in q] for q in AF])
+    a = np.linspace(-np.pi, np.pi, 100); E = np.stack([np.sin(a), -np.cos(a), 0 * a], -1); bz = wz - .004; rr = []
+    for x in E:
+        best = 0
+        for dz in (-.012, 0, .012):
+            o0 = Vector((0, yc, bz + dz)); h = tt.ray_cast(o0 + Vector(x) * .24, -Vector(x), .24); best = max(best, .24 - h[3] if h[0] is not None else .1)
+        rr.append(best)
+    rr = np.array(rr); rr = np.minimum(rr, np.median(rr) * 1.5)
+    for _ in range(4): rr = np.maximum(rr, (np.roll(rr, 1) + np.roll(rr, -1)) / 2)
+    q = np.array([0, yc, bz]) + E * (rr + .002)[:, None]; save("leather__belt", [ribbon(q, E, .030, .003)])
+
+elif WHAT == "veil":   # 머리에 얹어 어깨로 늘어뜨린 아마포 수건
+    gv, gf = drape("cloth__gown"); H = v[(d["g_head"] > .5)]; ztop = H[:, 2].max(); face = H[H[:, 2] > ztop - .16]; yf = face[:, 1].min(); xw = np.abs(H[(H[:, 2] > ztop - .11) & (H[:, 2] < ztop - .06)][:, 0]).max()
+    nu, nv = 92, 88; R = xw + .012; topz = ztop + .008; side = .225; L = np.pi * R + 2 * side; s = np.linspace(-L / 2, L / 2, nu); a = np.clip(s, -np.pi * R / 2, np.pi * R / 2) / R; down = np.maximum(np.abs(s) - np.pi * R / 2, 0)
+    X, Z = R * np.sin(a), topz - R + R * np.cos(a) - down; w = np.linspace(0, .62, nv); P = np.zeros((nv, nu, 3)); lean = np.clip((topz - Z) / .16, 0, 1.6)
+    P[..., 0] = X * (1 + .10 * np.clip(down / .3, 0, 1)); P[..., 1] = yf + .046 + lean * .052 + w[:, None]; P[..., 2] = Z - .02 * np.clip(w / .1, 0, 1)[:, None] * 0
+    P[..., 2] += np.clip(1 - w[:, None] / .05, 0, 1) * -.012 * np.cos(a); idx = np.arange(nu * nv).reshape(nv, nu); FF = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 4)
+    UV = np.stack(np.meshgrid(s, w), -1).reshape(-1, 2)[FF]; o = obj("veil", P.reshape(-1, 3), FF); ul = o.data.uv_layers.new(name="uv"); ul.data.foreach_set("uv", UV.ravel())
+    pin = np.zeros((nv, nu)); pin[:2, np.abs(a) < 1.35] = 1; pin[2:8, np.abs(a) < .8] = .4
+    # 뒤로 갈수록 정수리에 붙어 있도록 관통을 막아 주는 충돌체는 머리와 웃옷이다
+    low = (v[:, 2] > jn["neck"][2] - .26) & (np.abs(v[:, 0]) < .26); bf = body_faces[low[body_faces].all(1)]
+    n = np.zeros_like(v); fn = np.cross(v[bf[:, 2]] - v[bf[:, 0]], v[bf[:, 3]] - v[bf[:, 1]])
+    for j in range(4): np.add.at(n, bf[:, j], fn)
+    n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; vb = v + n * (.004 + .012 * np.clip((jn["neck"][2] + .05 - v[:, 2]) / .04, 0, 1))[:, None]   # 어깨는 옷 두께만큼
+    c = obj("head", vb, bf); m = c.modifiers.new("dec", "DECIMATE"); m.ratio = .3; m.use_collapse_triangulate = True; activate(c); bpy.ops.object.modifier_apply(modifier="dec"); m = c.modifiers.new("c", "COLLISION"); c.collision.thickness_outer = .004; c.collision.cloth_friction = 12; c.collision.damping = .5
+    simulate(o, pin.ravel(), 50, mass=.16, bend=2.0, tension=12, quality=5); smooth(o, .5, 6); push_out(o, vb, bf, .003)
+    a = co(o).reshape(nv, nu, 3); k = np.clip((w - .10) / .12, 0, 1)[:, None, None] * .5   # 뒤쪽의 엉킨 주름을 편다
+    for _ in range(70): a[1:-1, 1:-1] += k[1:-1] * ((a[:-2, 1:-1] + a[2:, 1:-1] + a[1:-1, :-2] + a[1:-1, 2:]) / 4 - a[1:-1, 1:-1])
+    o.data.vertices.foreach_set("co", a.astype(np.float32).ravel()); o.data.update(); push_out(o, vb, bf, .003)
+    import bmesh   # 넉넉히 늘어뜨린 다음 밑단을 고르게 자른다
+    bm = bmesh.new(); bm.from_mesh(o.data); hem = jn["neck"][2] - .115
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, hem), plane_no=(0, .10, 1), clear_inner=True)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.to_mesh(o.data); bm.free(); o.data.update(); print("veil faces", len(o.data.polygons))
+    save("cloth__veil", [chunk(o, False)])

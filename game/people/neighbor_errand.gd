@@ -1,0 +1,134 @@
+class_name NeighborErrand
+extends PersonErrand
+## 이웃 마르타의 하루. 해 질 녘에 골목을 내려와 빵을 사고, 담 너머를 보며 쉬고, 어두워지면 아치 너머 집으로 간다.
+
+const HOME := Vector3(-4.0, 0, -39.0)
+const START := Vector3(0.2, 0, -17.5)         ## 처음 만나는 사람이 볼 수 있는 자리
+const CUSTOMER := Vector3(0.12, 0, -7.70)     ## 빵집 주인의 앞
+const RESTS := [[Vector3(1.05, 0, -3.6), Vector3(4.0, 0, -5.0), 26.0], [Vector3(0.55, 0, 2.2), Vector3(-1.5, 0, 5.0), 20.0], [Vector3(0.75, 0, -13.2), Vector3(3.0, 0, -15.5), 24.0]]
+const HOME_NIGHT := 0.42                      ## 이만큼 어두워지면 집으로 간다
+const BASKET := Vector3(0.105, -0.135, 0.085)  ## 왼쪽 팔꿈치에서 본 바구니 속
+const PATIENCE := 40.0                        ## 빵집 주인을 기다리는 시간
+
+var doing := "arrive"
+var _rests := 0                   # 이번 나들이에서 쉰 횟수
+var _basket: Node3D
+var _baker: BakerTalk
+var _waited := 0.0
+
+
+func setup(body: PersonBody, talk: PersonTalk) -> void:
+	super(body, talk)
+	_basket = _body.add_holder("left_elbow", BASKET)
+	if Day.night > HOME_NIGHT:
+		_body.walk.stand_at(HOME, 0.0)
+		_leave()
+	else:
+		var player: Node3D = get_tree().get_first_node_in_group("player")
+		var at := HOME if player != null and player.global_position.distance_to(START) < 9.0 else START
+		_body.walk.stand_at(at, 0.0)
+		_visit()
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	# 어두워지면 하던 일을 접는다
+	if Day.night > HOME_NIGHT and Day.part != 3 and doing not in ["home", "away", "talk"] and _talk.partner == null and not _talk.is_busy():
+		_head_home()
+
+
+func _visit() -> void:
+	doing = "buy"
+	_rests = 0
+	_waited = 0.0
+	_go(PersonRoute.along(owner.global_position, CUSTOMER), Vector3(-0.58, 0, -9.05))
+
+
+func _head_home() -> void:
+	doing = "home"
+	_go(PersonRoute.along(owner.global_position, HOME), HOME + Vector3(0, 0, -5))
+
+
+func _reached() -> void:
+	match doing:
+		"rest": _stay = RESTS[_rests - 1][2] * randf_range(0.8, 1.3)
+		_: _stay = 0.0
+
+
+func _next() -> void:
+	match doing:
+		"buy": _buy()
+		"rest":
+			if _rests < RESTS.size():
+				_rest()
+			else:
+				_head_home()
+		"home":
+			if _is_unseen(owner.global_position) or not _in_sight():
+				_leave()
+		"away":
+			var fine := Day.night < HOME_NIGHT or (Day.part == 3 and Day.night < 0.7)
+			if fine and _is_unseen(HOME):
+				_set_present(true)
+				_visit()
+
+
+func _in_sight() -> bool:
+	return get_tree().get_first_node_in_group("player").global_position.distance_to(owner.global_position) < 26.0
+
+
+func _rest() -> void:
+	doing = "rest"
+	var place: Array = RESTS[_rests]
+	_rests += 1
+	_go(PersonRoute.along(owner.global_position, place[0]), place[1])
+
+
+## 집에 들어가 있는 동안에는 보이지도 부딪히지도 않는다
+func _leave() -> void:
+	doing = "away"
+	_going = false
+	_body.walk.stop()
+	_stay = randf_range(45.0, 80.0)
+	for loaf in _basket.get_children():
+		loaf.queue_free()
+	_set_present(false)
+
+
+func _set_present(on: bool) -> void:
+	owner.visible = on
+	owner.get_node("Solid/Shape").set_deferred("disabled", not on)
+
+
+## 빵집 주인이 자리에 있고 한가하면 이야기를 나누고 빵을 산다
+func _buy() -> void:
+	if _baker == null:
+		_baker = get_tree().get_first_node_in_group("baker")
+	_waited += get_process_delta_time()
+	var work: BakerErrand = _baker.owner.get_node("Errand")
+	if not work.is_at_post() or _baker.is_busy() or _baker.partner != null:
+		if _waited > PATIENCE:
+			_rest()
+		return
+	doing = "talk"
+	var script := (_talk as NeighborTalk).gossip(_baker)
+	if await _talk.converse(_baker, [[_talk, "buy_0"], [_baker, "sell_0"]]):
+		await _take_bread()
+		if _talk.partner == null and not _talk.is_busy() and not _baker.is_busy() and await _talk.converse(_baker, script):
+			(_talk as NeighborTalk).learn(script)
+			await _talk.converse(_baker, [[_talk, "thanks_0"]])
+	_rest.call_deferred()
+
+
+func _take_bread() -> void:
+	_body.gesture("take")
+	await get_tree().create_timer(1.0).timeout
+	get_tree().call_group("bread_stand", "take_loaf")
+	await get_tree().create_timer(1.1).timeout
+	var loaf := Bread.new()
+	loaf.rotation = Vector3(0.2, randf() * TAU, 0.1)
+	loaf.scale = Vector3.ONE * 0.92
+	_basket.add_child(loaf)
+	for node: VisualInstance3D in loaf.find_children("*", "MeshInstance3D", true, false):
+		node.layers |= 2
+	await get_tree().create_timer(1.2).timeout
