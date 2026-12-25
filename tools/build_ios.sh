@@ -26,5 +26,8 @@ test -f build/FantasyWorld.xcarchive/Products/Applications/FantasyWorld.app/Fant
 echo "앱 크기(KB):"
 du -sk build/FantasyWorld.xcarchive/Products/Applications/FantasyWorld.app build/FantasyWorld.xcarchive/Products/Applications/FantasyWorld.app/FantasyWorld.pck
 
+echo "게임 데이터 안의 크기:"
+python3 tools/pck_sizes.py build/FantasyWorld.xcarchive/Products/Applications/FantasyWorld.app/FantasyWorld.pck || true
+
 echo "연결된 그래픽 프레임워크:"
 otool -L build/FantasyWorld.xcarchive/Products/Applications/FantasyWorld.app/FantasyWorld | grep -E 'Metal' || true
