@@ -110,5 +110,25 @@
 	"eve_guard_0": {
 		"shape": "aaaaaaeeeeiiiieeeeaaaaeeeeeaaaaooooeeeeeeaaaaoooooeeeeoooooooeeeeoooooooooo",
 		"open": "059954984334367558966789689433699976115998874006753389886222245555664100000"
+	},
+	"tav_a_0": {
+		"shape": "oooooiiiiooooaaaaaaaaaaaaaaeeeeeeaaaaeeeaaaaaaooooaaaeeeeeaaaaaaaaaaaaaaaaaaaaeeeiiiiiiiiooooooooo",
+		"open": "05997999647879984698458877752167123335868821049733899616624321110000000000003304999807957653210000"
+	},
+	"tav_b_0": {
+		"shape": "aaaaaooooeeeeeeeeiiiiiiiiiiieeeeooooeeeeeeeeoooooiiiiaaaaaaaaaaa",
+		"open": "0699699744953332365321100004758986789976999888752264455332111000"
+	},
+	"tav_laugh_0": {
+		"shape": "aaaaaaaaaaaaaaaaaaa",
+		"open": "0374321116995100000"
+	},
+	"tav_cheer_0": {
+		"shape": "eeeeeeeeeeeeeeeeeee",
+		"open": "0679977009542110000"
+	},
+	"tav_treat_0": {
+		"shape": "eeeeeeaaaaaaaaaaaaaaooooooooooooooooooooooooooaaaaeeeeaaaaaiiiiiiiiiiiiiii",
+		"open": "04589859953266546972286420000000000109813378859958066800333232245542110000"
 	}
 }

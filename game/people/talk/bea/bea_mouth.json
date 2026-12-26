@@ -110,5 +110,29 @@
 	"eve_song_0": {
 		"shape": "iiiiiiooooeeeeeiiiiiiiiiiiiiiiiiiiooooeeeeeaaaaeeeeaaaaaeeeeeeeeeooooiiiiieeeeaaaaaiiiiooooooooo",
 		"open": "089648886287444434665310000000003799999788644990679008783567657733554449980876678747667788500000"
+	},
+	"tav_a_0": {
+		"shape": "iiiiieeeeeeaaaaaaaaaoooooeeeoooaaaoooooooooiiieeeeeeoooaaaaaaaaa",
+		"open": "0498995479868610798100049838999599972003887432651016776664200000"
+	},
+	"tav_b_0": {
+		"shape": "ooooaaaiiiiaaaaaaaeeeiiioooooiiieeeiiieeeoooooooo",
+		"open": "0449887302678798290347644310203997246988898300000"
+	},
+	"tav_c_0": {
+		"shape": "aaaaaeeeeiiiiaaaaiiiieeeaaaaiiiiiiiieeeeoooooooo",
+		"open": "088990894692507999955689097889908776655555300000"
+	},
+	"tav_laugh_0": {
+		"shape": "aaaaaaaaaaaa",
+		"open": "033499400000"
+	},
+	"tav_cheer_0": {
+		"shape": "aaaaaaaiiiiiieeeeeeeeeeeeeee",
+		"open": "0378729971578998460553100000"
+	},
+	"tav_treat_0": {
+		"shape": "eeeeeeeoooooooooooooooooooooiiiiaaaaiiiiiooooiiiieeeeeeeeeeeeeeeeaaaaoooooiiiiiaaaaooooooooo",
+		"open": "05278817888887300000000000089799999996447777775455431000000000239999800789887700656655310000"
 	}
 }

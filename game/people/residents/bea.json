@@ -102,31 +102,7 @@
 		"look": [33.2, 32],
 		"house": "s2"
 	},
-	"inn": {
-		"at": [-4.7, -2.1],
-		"look": [-3.2, -4.4],
-		"way": [
-			[-1.7, -3.05],
-			[-4.55, -3.1]
-		],
-		"do": ["wipe", "nod"],
-		"chats": [
-			{
-				"with": "innkeeper",
-				"script": [
-					["bea", "eve_order_0"],
-					["innkeeper", "eve_order_0"]
-				]
-			},
-			{
-				"with": "isolde",
-				"script": [
-					["bea", "eve_song_0"],
-					["isolde", "eve_verse_0"]
-				]
-			}
-		]
-	},
+	"inn": {"at": [-2.35, -5.0], "way": [], "seat": [-2.45, -4.56], "sit": 0.381, "look": [-2.7, -3.6], "table": 0.7, "mug": [-2.33, -4.15], "reach": 0.4, "when": 0, "do": ["nod"], "chats": [{"with": "innkeeper", "script": [["bea", "eve_order_0"], ["innkeeper", "eve_order_0"]]}, {"with": "isolde", "script": [["bea", "eve_song_0"], ["isolde", "eve_verse_0"]]}]},
 	"speed": 1.0,
 	"topics": [
 		["inn", "여관 일은 힘들어요?"],
@@ -160,7 +136,13 @@
 		"ruin": ["유적에 다녀온 손님은 처음이에요. 신발은 문 앞에서 털어 주세요."],
 		"kin_greta": ["이모 말을 끝까지 들어 주셨다면서요. 그거 정말 어려운 일인데."],
 		"eve_order": ["브루노 씨, 구석 자리에 수프 둘이요. 하나는 많이요."],
-		"eve_song": ["이졸데 씨, 그 노래 한 번만 더 해 주시면 안 돼요?"]
+		"eve_song": ["이졸데 씨, 그 노래 한 번만 더 해 주시면 안 돼요?"],
+		"tav_a": ["그래서 아까부터 혼자 웃고 있었구나."],
+		"tav_b": ["콘라트 할아버지, 수프 더 드려요?"],
+		"tav_c": ["나머지 반은 제 마음이에요."],
+		"tav_laugh": ["(웃음)"],
+		"tav_cheer": ["다들 건배!"],
+		"tav_treat": ["저도요? 일하는 중인데… 한 모금만요."]
 	},
 	"moods": {
 		"hello": ["greet", 0.8],
@@ -188,6 +170,12 @@
 		"ruin": ["explain", 0.5],
 		"kin_greta": ["nod", 0.7],
 		"eve_order": ["explain", 0.6],
-		"eve_song": ["explain", 0.6]
+		"eve_song": ["explain", 0.6],
+		"tav_a": ["", 0.8],
+		"tav_b": ["explain", 0.6],
+		"tav_c": ["", 0.9],
+		"tav_laugh": ["laugh", 1.0],
+		"tav_cheer": ["", 0.9],
+		"tav_treat": ["nod", 0.8]
 	}
 }

@@ -146,5 +146,29 @@
 	"sell_sophie_0": {
 		"shape": "iiiiiieeeeeeeeeeeeeeeeoooooiiiiaaaaaaoooooooeeeeeooooeeeeeoooooooooooiiiiiiiiiooooiiiiiiiiiiiiiiiiiaaaaaaaaaaeeeeeeeeeeeaaaaaaaaaa",
 		"open": "0799987630000000000037099998334477616997762009666775433335665421000010366100326554210000017778423299257943468438777762357644200000"
+	},
+	"tav_a_0": {
+		"shape": "ooooooeeeeaaaaeeeeiiiiiiiiiiiiiiiiieeeeiiiiiiaaaaeeeeeeeeeeeeeeeiiiiiieeeeoooooooooo",
+		"open": "037996269999839932255139698433689880898415852899808854751166824651047776565654100000"
+	},
+	"tav_b_0": {
+		"shape": "ooooooaaaaaaiiiiaaaaaaaaaaeeeeeeeeeeeiiiiiooooiiiiooooiiiieeeeeeeeeoooooooooooeeeeaaaaaooooeeeeooooooooo",
+		"open": "04797796126856789818872449087520000113899999984765455556333367655665410000014496596275302357666665310000"
+	},
+	"tav_c_0": {
+		"shape": "aaaaaiiiiaaaeeeeooooeeeeeeeooooooooo",
+		"open": "000974430988899634364333676775100000"
+	},
+	"tav_laugh_0": {
+		"shape": "aaaaaaaaaaaaaaaaa",
+		"open": "17732794129500000"
+	},
+	"tav_cheer_0": {
+		"shape": "eeeeeeeeeeeeeeeeeeee",
+		"open": "04698998007653200000"
+	},
+	"tav_treat_0": {
+		"shape": "eeeeeeeeeeeeeeeaaaaaaaaaiiiiiiiieeeeoooooooooooooooeeeeaaaaaooooooaaaaoooooooooooooo",
+		"open": "089999086421000435800998632661136655565432000000001247800773316899098777655554300000"
 	}
 }

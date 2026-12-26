@@ -118,5 +118,33 @@
 	"chat_tune_0": {
 		"shape": "ooooooaaaaaooooeeeeeeaaaaiiiiiiiiiiiiiiiiiiiiiiiiiiiiaaaaoooooooooaaaaaaaaaaaaaaaaaaaaeeeeeeeeeiiiiiaaaaiiiiiiieeeeiiiiieeeeeooooiiiiieeeeeeeeeeeeeiiiiiiiiii",
 		"open": "0279999999998877886156653210000000000000017921037999999499997807666654320000000000000037890098987479877798861133885476435887436873358654872103773145443210000"
+	},
+	"tav_a_0": {
+		"shape": "iiiiieeeeoooaaaaaaaiiiiieeeeeeeeeeeeeeeeeeeeee",
+		"open": "0579999760748741027984107877466532223543210000"
+	},
+	"tav_b_0": {
+		"shape": "iiiiiieeeeeoooooooooooooooooooooooiiiiiaaaaaaaaaeeeeeeeeeeaaaaaooooiiiiieeeeeeaaaaaiiiiiaaaaaaeeeeeaaaaaiiiiiaaaaaaaaa",
+		"open": "0268889988765432100000000000000121999996999888980098888678728999877887757773132564477655665103898287666655453443210000"
+	},
+	"tav_c_0": {
+		"shape": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaooooaaaaaeeeeoooooooaaaaaiiiiiiiiiiiiiioooooooeeeeeeeoooooooooo",
+		"open": "000767076530000000000000000049909999984687767775267665055542005982123379996997963358741235267762144443210000"
+	},
+	"tav_laugh_0": {
+		"shape": "aaaaaaaaaaaaaaa",
+		"open": "079421695100000"
+	},
+	"tav_cheer_0": {
+		"shape": "eeeeeeeeeeoooooooooooooooiiiiooooooooooaaaaaooooaaaaaaaaaiiiiieeeeeeeeeeeeeeee",
+		"open": "034989074764310000000015799999956996237979987776533675760644546542144433210000"
+	},
+	"tav_treat_0": {
+		"shape": "aaaaaaeeeeeaaaaaaaaaaaiiiiieeeeaaaaaiiiiiiiiiiiieeeeeeeeeeeeeeeeeeiiiiaaaaaeeeeeaaaaaeeeeeeeeeoooooooooo",
+		"open": "03289899974998532488999998768766434544210000013989880000226990243999980077776437888846751101255543210000"
+	},
+	"tav_join_0": {
+		"shape": "aaaaaaaaaaeeeeeeeeeeeeiiiiaaaaiiiiiiiiiiiiiiiiiioooooooooeeeeeeeeee",
+		"open": "0689871002653210000012893499987988999886870312268888624666544100000"
 	}
 }

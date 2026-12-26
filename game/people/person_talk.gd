@@ -31,6 +31,8 @@ var title := ""
 var moods := {}
 ## 이야기 나누는 다른 주민
 var partner: PersonTalk
+var circle: Array = []           ## 함께 이야기하는 사람들. 둘이 말할 때도 셋이 말할 때도 있다
+var spirits := ""                ## 말하지 않을 때의 마음. 주점의 저녁이 정한다
 
 var _body: PersonBody
 var _ui: CanvasLayer
@@ -173,14 +175,23 @@ func _process(delta: float) -> void:
 			_greeted = true
 			_say(_hail() if _met else "hello")
 			_met = true
-		elif near < CLOSE_DISTANCE and _close_wait <= 0.0:
+		elif near < CLOSE_DISTANCE and _close_wait <= 0.0 and not (_body.walk and _body.walk.is_seated()):
 			_close_wait = 25.0
 			_say("close")
 	_ui.show_prompt(_wants_prompt() and not get_tree().get_nodes_in_group("talkers").any(func(other: PersonTalk) -> bool:
 		return other != self and (other._in_talk or (other._wants_prompt() and _player.facing(other.eyes()) > _player.facing(eyes())))))
 	if not busy and partner == null:
+		if not _body.is_listening():
+			_body.feel = _idle_feel()
 		_body.cheer = 0.35 if near < HELLO_DISTANCE else 0.0
 	_live(delta, busy)
+
+
+## 말하지 않을 때의 마음
+func _idle_feel() -> String:
+	if harm.state == "hurt":
+		return "pain"
+	return "fear" if _is_fleeing() else spirits
 
 
 func _wants_prompt() -> bool:
@@ -226,6 +237,14 @@ func shout(topic: String) -> void:
 	stop_short()
 	_shouting = true
 	_utter("harm_%s_0" % topic, _text_of("harm_%s_0" % topic), _can_be_heard() and _is_floor_free())
+
+
+## 대화가 아닌 한마디. 웃음소리나 건배처럼 곁에서 저절로 나오는 말이다
+func murmur(key: String, shown := false) -> void:
+	if not owner.visible or is_busy() or partner != null or harm.is_out() or not _mouths.has(key):
+		return
+	_shouting = true
+	_utter(key, _text_of(key), shown and _can_be_heard() and _is_floor_free())
 
 
 ## 사람이 다치거나 죽는 것을 보았다. topic이 비었으면 쓰러진 사람을 뒤늦게 발견한 것이다
@@ -464,8 +483,15 @@ func _utter(key: String, text: String, shown: bool) -> void:
 	var folder := HARM % _who if key.begins_with("harm_") else GUILD % _who if key.begins_with("guild_") else _folder
 	var mood: Array = moods[key] if folder == _folder else ["nod", 0.6] if key.begins_with("guild_") else HARM_MOODS[key.trim_prefix("harm_").get_slice("_", 0)]
 	_body.cheer = mood[1]
-	if mood[0]:
+	_body.feel = PersonFeel.of(key, mood)
+	if mood[0] and (mood[0] != "explain" or _body.waist.is_empty()):
 		_body.gesture(mood[0])
+	elif mood[0] == "explain":
+		_body.act(PersonActs.SUITS[_body.feel].pick_random())
+	for other: PersonTalk in circle:
+		if other != self:
+			other._body.listen(_body.feel)
+	get_tree().call_group("tavern", "heard", self, _body.feel)
 	_body.talk(load(folder + key.trim_prefix("harm_").trim_prefix("guild_") + ".ogg"), _mouths[key])
 	if shown:
 		_ui.show_line(title, text)
@@ -492,8 +518,13 @@ func _skip() -> void:
 ## 다른 주민과 주고받는다. script는 [말하는 사람, 대사 이름]의 차례.
 ## 플레이어가 끼어들면 그만두고 거짓을 돌려준다
 func converse(other: PersonTalk, script: Array) -> bool:
-	partner = other
-	other.partner = self
+	circle = [self, other]
+	for line: Array in script:
+		if line[0] not in circle:
+			circle.append(line[0])
+	for person: PersonTalk in circle:
+		person.circle = circle
+		person.partner = other if person == self else self
 	for line: Array in script:
 		var speaker: PersonTalk = line[0]
 		var key: String = line[1]
@@ -503,7 +534,7 @@ func converse(other: PersonTalk, script: Array) -> bool:
 			if not is_inside_tree():   # 그사이 다른 때를 불러왔다
 				return false
 		speaker._ui.hide_line()
-		if partner == other:
+		if partner == other and not (line[1] as String).ends_with("laugh_0"):
 			await get_tree().create_timer(0.3).timeout
 			if not is_inside_tree():
 				return false
@@ -521,10 +552,12 @@ func _can_be_heard() -> bool:
 func _part() -> void:
 	if partner == null:
 		return
-	var other := partner
-	partner = null
-	other.partner = null
-	for person: PersonTalk in [self, other]:
+	var all := circle.duplicate()
+	for person: PersonTalk in all:
+		person.partner = null
+		person.circle = []
+	for person: PersonTalk in all:
+		person._body.listen("", 0.0)
 		person._body.hush()
 		person._ui.hide_line()
 

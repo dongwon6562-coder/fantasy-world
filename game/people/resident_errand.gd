@@ -22,6 +22,9 @@ var pace := 1.0                  ## 걷는 빠르기
 var work_tool: WorkTool             ## 손에 쥐는 연장. 없으면 비어 있다
 var doing := "day"               ## day 일과, home 집에 가는 중, away 집 안, talk 다른 주민과 이야기, inn 여관이나 집 안에서 보내는 저녁, enter와 exit 그 문을 드나드는 중
 
+var lute: Lute                   ## 음유시인의 류트. 없으면 비어 있다
+var mug: Mug                     ## 앉은 자리의 술잔. 없으면 비어 있다
+
 var _index := 0
 var _hall := "inn"                # 저녁을 보내는 곳: inn, 또는 집의 이름
 var _fidget := 4.0
@@ -80,6 +83,11 @@ func recall(kept: Dictionary) -> void:
 	else:
 		_settle(_index)
 		_stay = kept.stay
+
+
+func lie_down() -> void:
+	_leave_seat()
+	super()
 
 
 func get_up() -> void:
@@ -208,6 +216,7 @@ func _reached() -> void:
 		doing = "inn"
 		_hold_door(false)
 	if doing == "inn":
+		_take_seat(false)
 		_stay = randf_range(8.0, 16.0)
 		_fidget = randf_range(4.0, 12.0)
 	elif doing == "day":
@@ -252,7 +261,7 @@ func _next() -> void:
 				_go_out()
 			else:
 				_stay = randf_range(12.0, 26.0)
-				if not _gossip.is_empty():
+				if not _gossip.is_empty() and not get_tree().get_first_node_in_group("tavern").is_singing():
 					_chat(_gossip[0])
 		"exit":
 			_hold_door(false)
@@ -414,8 +423,51 @@ func _sit_in() -> void:
 	_body.walk.stop()
 	_body.walk.speed = pace
 	_body.walk.stand_at(at, atan2(_look_at.x - at.x, _look_at.z - at.z))
+	_take_seat(true)
 	doing = "inn"
 	_stay = randf_range(5.0, 20.0)
+
+
+func is_seated() -> bool:
+	return _body.walk.is_seated() and _body.walk.sitting > 0.99
+
+
+## 의자가 있는 자리면 앉는다. seat는 엉덩이가 놓일 곳, sit은 앉는 판의 높이, mug는 잔이 놓일 곳, table은 손을 얹는 상의 높이
+func _take_seat(at_once: bool) -> void:
+	var place := _seat()
+	_leave_seat()
+	if not place.has("seat"):
+		return
+	var at := _hall_spot(place.seat)
+	var way := _hall_spot(place.look) - at
+	_body.walk.sit(at, atan2(way.x, way.z), place.sit, at_once, 9.0 if place.has("table") else -2.0)
+	_body.rest_hands = _resting(place)
+	if place.has("mug"):
+		mug = Mug.new()
+		owner.add_child(mug)
+		mug.setup(_body, _hall_spot([place.mug[0], place.mug[1]]) + Vector3.UP * place.table)
+
+
+## 상이 있으면 팔을 상에 얹고, 없으면 무릎에 둔다
+func _resting(place: Dictionary) -> Dictionary:
+	var hands := {}
+	for side: String in ["left", "right"]:
+		var out := 1.0 if side == "left" else -1.0
+		if place.has("table"):
+			hands[side] = {at = Vector3((0.15 if side == "left" else 0.19) * out, place.table + 0.035, place.get("reach", 0.40)), along = Vector3(-0.85 * out, 0.30, 0.35).normalized(), fist = 0.30, much = 1.0}
+		else:
+			hands[side] = {at = Vector3(0.105 * out, place.sit + 0.185, 0.27), along = Vector3(-0.90 * out, 0.25, 0.25).normalized(), fist = 0.25, much = 1.0}
+	return hands
+
+
+## 잔을 두고 일어선다
+func _leave_seat() -> void:
+	if mug != null:
+		mug.let_go()
+		mug.queue_free()
+		mug = null
+		_body.grasp.erase("right")
+	_body.rest_hands = {}
 
 
 ## 문에서 제자리까지
@@ -439,6 +491,7 @@ func _go_out() -> void:
 		_leave()
 		return
 	doing = "exit"
+	_leave_seat()
 	var path := _inside()
 	path.reverse()
 	path.append(_doorstep())
@@ -472,6 +525,7 @@ func _hall_spot(at: Array) -> Vector3:
 ## 집에 들어가 있는 동안에는 보이지도 부딪히지도 않는다
 func _leave() -> void:
 	doing = "away"
+	_leave_seat()
 	_going = false
 	_body.walk.stop()
 	_stay = randf_range(4.0, 25.0)

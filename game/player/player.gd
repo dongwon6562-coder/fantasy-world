@@ -30,6 +30,7 @@ var _walked := 0.0
 var _bob := 0.0
 var _follow := LOOK_SMOOTHING
 var _nod := 0.0
+var merry := 0.0                 ## 마신 술. 1이 한 잔이고 서서히 깬다
 var _breath := 0.0
 var _seated := false
 var arranging := false           ## 내 방을 꾸미는 중
@@ -252,6 +253,11 @@ func hide_hand(on: bool) -> void:
 	_hand.tuck(on)
 
 
+## 들고 있는 잔을 앞으로 내민다
+func raise_cup() -> void:
+	_hand.toast()
+
+
 ## 카메라. 손으로 하는 일을 화면에 맞출 때 쓴다
 func camera() -> Camera3D:
 	return _camera
@@ -364,6 +370,8 @@ func _process(delta: float) -> void:
 	_quake = lerpf(_quake, 0.0, 1.0 - exp(-4.5 * delta))
 	var tremble := Vector2(sin(_breath * 47.0), sin(_breath * 39.0 + 1.0)) * _quake
 	var sway := Vector2(sin(_breath * 1.9), sin(_breath * 1.1)) * 0.011 * limp
+	merry = maxf(merry - delta * Day.hurry / 150.0, 0.0)
+	sway += Vector2(sin(_breath * 0.8) * 0.022, sin(_breath * 0.57) * 0.05) * smoothstep(1.0, 4.0, merry)
 	sway += Vector2(sin(_breath * 0.9) * 0.05, sin(_breath * 0.63) * 0.11) * smoothstep(0.0, 0.5, wounds.queasy)      # 독버섯에 취했다
 	_camera.rotation = Vector3(lerpf(_nod + _jolt.x + sway.x + tremble.x, 0.12, _fall), _jolt.y + tremble.y * 0.5, _jolt.z + sway.y - hobble * 0.6 + 1.25 * _fall)
 

@@ -197,6 +197,22 @@ def mouth(corner, drop, up, forward, jaw):
 
 SHAPES = {"blink_l": blink("left"), "blink_r": blink("right"), "open": mouth((-1.5, -2), 12, .8, 0, 11), "wide": mouth((3, .5), 4.5, 1.0, -.5, 3),
           "round": mouth((-7, -.5), 5, 1.0, 4.5, 4), "grin": smile(1.0) + mouth((2, 1.5), 1.5, 1.2, -.5, 1) + lids(-1.2, 1.4)}
+
+
+def brows(inner, middle, outer, squeeze, up, low):
+    """눈썹의 안쪽, 가운데, 바깥쪽을 올리고(mm), squeeze만큼 가운데로 모은다. up, low는 위아래 눈꺼풀"""
+    e = 0
+    for side, points, lid in (("left_eye", (26, 25, 24, 23, 22), ((43, 44), (46, 47))), ("right_eye", (17, 18, 19, 20, 21), ((37, 38), (40, 41)))):
+        q = 1 if side == "left_eye" else -1
+        rise = np.interp(np.linspace(0, 1, 5), [0, .5, 1], [outer, middle, inner])
+        e = e + move(side, {**{k: (-q * squeeze * t ** 2, r, None) for k, r, t in zip(points, rise, np.linspace(0, 1, 5))}, **{k: (0, up, None) for k in lid[0]}, **{k: (0, low, None) for k in lid[1]}}, sigma=.0004)
+    return e
+
+
+# 마음에 따라 짓는 표정. glad 크게 웃음, lift 눈썹을 올려 놀람, knit 눈썹을 찌푸림, sour 입꼬리를 내려 꾹 다묾, worry 눈썹 안쪽만 올려 걱정하거나 슬퍼함
+SHAPES |= {"glad": mouth((6.5, 6.5), 5.5, 2.6, -1.5, 5) + brows(.6, .8, .6, 0, -1.9, 2.4), "lift": brows(4.6, 5.2, 4.2, 0, 1.5, -.3),
+           "knit": brows(-3.6, -2.6, .4, 2.6, -1.1, .9), "sour": move("lower_face", {48: (1, -4.2, -.5), 54: (-1, -4.2, -.5), 57: (0, .9, .6), 8: (0, .5, .5), 33: (0, 0, 0), 51: (0, -.3, -.2)}, rows=lips),
+           "worry": brows(4.4, 1.0, -1.8, 2.0, -.7, .5)}
 rig = {"posed_joints": posed, "parents": np.asarray(body.joint_parent_indices)}
 for nm, ex in SHAPES.items():
     p = np.asarray(body(identity=idn, expression=CALM + ex, rotations=local)); p[:, 1] -= low

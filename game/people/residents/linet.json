@@ -75,22 +75,7 @@
 		"at": [11.0, 17.4],
 		"look": [12.5, 17.4]
 	},
-	"inn": {
-		"at": [-2.7, -5.25],
-		"look": [-3.9, -4.9],
-		"way": [],
-		"do": ["nod", "explain"],
-		"chats": [
-			{
-				"with": "innkeeper",
-				"script": [
-					["linet", "eve_cold_0"],
-					["innkeeper", "eve_wood_0"]
-				]
-			}
-		],
-		"when": 1
-	},
+	"inn": {"at": [-2.75, -6.8], "way": [[-2.7, -5.4], [-2.95, -6.2]], "seat": [-2.38, -7.15], "sit": 0.427, "look": [-1.62, -7.1], "table": 0.737, "mug": [-1.93, -7.3], "reach": 0.42, "when": 1, "do": ["nod"], "chats": [{"with": "innkeeper", "script": [["linet", "eve_cold_0"], ["innkeeper", "eve_wood_0"]]}]},
 	"topics": [
 		["trade", "천이 참 곱네요."],
 		["dream", "이 일은 오래 했어요?"],
@@ -130,7 +115,13 @@
 		"ruin": ["유적 벽에 무늬가 있다면서요? 언젠가 그 무늬로 천을 짜 보고 싶어요."],
 		"sell_kaspar": ["아, 카스파 씨. 오늘도 보기만 하실 거예요?"],
 		"sell_klara": ["회색은 어때요? 톱밥이 묻어도 티가 안 나요."],
-		"sell_sophie": ["응, 네 몫은 따로 빼 놨어. 소피, 우리 진짜 가게 내자."]
+		"sell_sophie": ["응, 네 몫은 따로 빼 놨어. 소피, 우리 진짜 가게 내자."],
+		"tav_a": ["군터 아저씨 그릇이면 이가 먼저 깨질걸요."],
+		"tav_b": ["콘라트 할아버지, 오늘 웃으셨어요. 제가 봤어요."],
+		"tav_c": ["말씀 안 해 주셨어요?"],
+		"tav_laugh": ["(웃음)"],
+		"tav_cheer": ["건배!"],
+		"tav_treat": ["어머, 잘 마실게요. 정말 고마워요."]
 	},
 	"moods": {
 		"hello": ["greet", 0.8],
@@ -166,6 +157,12 @@
 		"ruin": ["explain", 0.5],
 		"sell_kaspar": ["explain", 0.6],
 		"sell_klara": ["explain", 0.6],
-		"sell_sophie": ["explain", 0.6]
+		"sell_sophie": ["explain", 0.6],
+		"tav_a": ["explain", 0.9],
+		"tav_b": ["explain", 0.7],
+		"tav_c": ["startle", 0.1],
+		"tav_laugh": ["laugh", 1.0],
+		"tav_cheer": ["", 0.9],
+		"tav_treat": ["nod", 0.9]
 	}
 }

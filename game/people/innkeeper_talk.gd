@@ -19,6 +19,7 @@ const MOODS := {
 	"cozy_0": ["nod", 0.6], "cozy_1": ["laugh", 0.7],
 	"shelter_0": ["point", -0.3], "fire_0": ["startle", 0.0], "fire_close_0": ["startle", -0.4], "hurt_0": ["point", -0.3],
 	"wind_0": ["startle", -0.1], "ruin_0": ["explain", 0.3], "house_0": ["greet", 0.8], "rain_0": ["explain", 0.2], "friend_0": ["greet", 0.9], "gift_0": ["laugh", 0.9], "story_0": ["explain", 0.35], "story_1": ["explain", 0.35], "fish_0": ["laugh", 0.8], "fish_none_0": ["explain", 0.4], "eve_wood_0": ["nod", 0.6], "eve_order_0": ["nod", 0.5],
+	"tav_ale_0": ["offer", 0.5], "tav_more_0": ["offer", 0.3], "tav_round_0": ["laugh", 0.9], "tav_broke_0": ["nod", 0.1], "tav_cheer_0": ["nod", 0.6], "tav_laugh_0": ["laugh", 0.9],
 }
 
 const TROUT := 3.0               ## 송어 한 마리의 값
@@ -170,8 +171,18 @@ func _topics() -> Array:
 		options.push_front(["fish", "송어 사실래요? (한 마리에 동전 세 닢)"])
 	elif not _told.has("fish"):
 		options.append(["fish_none", "손님상에 뭐가 필요하세요?"])
+	var tavern := _inn_tavern()
+	if tavern.is_open():
+		if tavern.treated != Day.count and Purse.has(tavern.round_price()):
+			options.push_front(["tav_round", "모두에게 한 잔씩 돌릴게요. (동전 %s 닢)" % Purse.words(tavern.round_price())])
+		if not _player.is_holding():
+			options.push_front(["tav_ale", "맥주 한 잔 주세요. (동전 %s 닢)" % Purse.words(Tavern.PRICE)])
 	options.append(["life", "여관은 오래 하셨어요?"])
 	return options.slice(0, MOST - 1) + [BYE]
+
+
+func _inn_tavern() -> Tavern:
+	return get_tree().get_first_node_in_group("tavern")
 
 
 func _has_bread() -> bool:
@@ -213,6 +224,18 @@ func _answer(topic: String) -> void:
 				owed -= nights
 				_lock()
 			_say("unlocked" if was_locked else "paid", _offer_topics)
+		"tav_ale":
+			if Purse.pay(Tavern.PRICE):
+				_player.hold_bread(Ale.new())
+				_say("tav_more" if _player.merry > 1.5 else "tav_ale", _offer_topics)
+			else:
+				_say("tav_broke", _offer_topics)
+		"tav_round":
+			if Purse.pay(_inn_tavern().round_price()):
+				_inn_tavern().treat()
+				_say("tav_round", _end_talk)
+			else:
+				_say("tav_broke", _offer_topics)
 		"credit":
 			_say("credit", _offer_topics)
 		"work":

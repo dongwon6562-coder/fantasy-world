@@ -35,6 +35,8 @@ const CLOTHES := {
 	"wood__board": ["leather", {tint = Color(0.400, 0.270, 0.130), stain = Color(0.24, 0.15, 0.07), stain_amount = 0.5, tiling = 5.0, depth = 0.2, rough = 0.42, sheen = 0.03}],
 	"wood__neck": ["leather", {tint = Color(0.095, 0.050, 0.026), stain = Color(0.04, 0.02, 0.01), stain_amount = 0.4, tiling = 6.0, depth = 0.25, rough = 0.40, sheen = 0.03}],
 	"wood__dark": ["leather", {tint = Color(0.022, 0.016, 0.013), stain_amount = 0.0, tiling = 6.0, depth = 0.2, rough = 0.38, sheen = 0.03}],
+	"wood__stave": ["plank", {tint = Color(0.40, 0.215, 0.105), stain = Color(0.09, 0.045, 0.02), stain_amount = 0.6, tiling = 1.45, depth = 1.3, rough = 0.42, sheen = 0.03}],
+	"foam": ["linen", {tint = Color(0.70, 0.60, 0.42), stain = Color(0.55, 0.40, 0.20), stain_amount = 0.5, depth = 0.25, rough = 0.55, through = 0.3}],
 	"leather__scabbard": ["leather", {tint = Color(0.060, 0.032, 0.020), stain = Color(0.10, 0.07, 0.05), stain_amount = 0.4, tiling = 14.0, rough = 0.42, sheen = 0.05}],
 	"leather__grip": ["leather", {tint = Color(0.085, 0.045, 0.028), stain = Color(0.03, 0.02, 0.015), stain_amount = 0.6, tiling = 20.0, rough = 0.5, sheen = 0.05}],
 	"cloth__pall": ["wool", {tint = Color(0.030, 0.028, 0.032), stain = Color(0.07, 0.06, 0.05), stain_amount = 0.3, sheen = 0.5}],
@@ -245,8 +247,9 @@ static func _make_material(key: String, person: Dictionary, cloth: Array) -> Sha
 		var weave: String = cloth[0]
 		var values: Dictionary = cloth[1]
 		material.shader = load(SHADERS + ("steel" if weave in ["steel", "mail"] else "cloth") + ".gdshader")
-		material.set_shader_parameter("weave_tex", load(TEXTURES + weave + ".webp"))
-		material.set_shader_parameter("weave_normal", load(TEXTURES + weave + "_normal.webp"))
+		var is_wood := weave == "plank"         # 나무는 골목의 널빤지 그림을 나눠 쓴다
+		material.set_shader_parameter("weave_tex", load("res://alley/textures/plank.webp" if is_wood else TEXTURES + weave + ".webp"))
+		material.set_shader_parameter("weave_normal", load("res://alley/textures/plank_n.webp" if is_wood else TEXTURES + weave + "_normal.webp"))
 		for name: String in values:
 			var value: Variant = values[name]
 			material.set_shader_parameter(name, Vector3(value.r, value.g, value.b) if value is Color else value)
