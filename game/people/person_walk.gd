@@ -28,6 +28,12 @@ var speed := 1.0
 var obstacles: Array[Vector3] = []
 ## 플레이어의 자리. 주민끼리는 비집고 지나가도 플레이어는 밀고 가지 않는다
 var player_at := Vector3.INF
+## 몸놀림의 재빠름. 사람은 1, 고블린은 더 크다
+var quick := 1.0
+## 보는 쪽은 그대로 두고 옆이나 뒤로 옮기는 빠르기(세상 좌표, m/s). 스스로 잦아든다
+var slide := Vector3.ZERO
+## 무릎을 굽혀 몸을 낮춘 만큼(m)
+var low := 0.0
 
 var _root: Node3D
 var _body: PersonBody
@@ -53,12 +59,14 @@ var _lying := 0.0                  # 쓰러진 정도
 var _tilt := Quaternion.IDENTITY   # 쓰러지며 골반이 기운 만큼
 var _bodies: Array[RID] = []
 var _slope := 0.0                  # 누운 땅의 기울기
+var _small := 1.0                  # 어른에 견준 몸집
 
 
 func _init(root: Node3D, body: PersonBody, person: Dictionary) -> void:
 	_width = person.stance
 	_cloth = person.cloth
 	_basket = person.basket
+	_small = person.get("small", 1.0)
 	_root = root
 	_body = body
 	_hips_rest = _at("hips")
@@ -156,7 +164,7 @@ func _travel(delta: float) -> void:
 			_path.clear()
 			arrived.emit()
 		else:
-			turn = clampf(off * 3.2, -TURN_RATE, TURN_RATE)
+			turn = clampf(off * 3.2, -TURN_RATE, TURN_RATE) * quick
 			# 많이 틀어야 하면 느리게 돌아 나간다
 			wish = minf(speed * (1.0 - 0.42 * _body.hurt), sqrt(2.0 * SLOWING * maxf(rest - 0.05, 0.0)) + 0.12) * clampf(1.15 - absf(off) * 0.75, 0.12, 1.0)
 			if _is_blocked():
@@ -168,10 +176,11 @@ func _travel(delta: float) -> void:
 			else:
 				_waiting = 0.0
 	elif not is_nan(_facing):
-		turn = clampf(angle_difference(_yaw, _facing) * 2.6, -1.9, 1.9)
-	_velocity = move_toward(_velocity, wish, delta * (1.1 if wish > _velocity else 1.6))
+		turn = clampf(angle_difference(_yaw, _facing) * 2.6, -1.9, 1.9) * quick
+	_velocity = move_toward(_velocity, wish, delta * (1.1 if wish > _velocity else 1.6) * quick * quick)
 	_yaw += turn * delta
-	here += Vector3(sin(_yaw), 0, cos(_yaw)) * _velocity * delta
+	here += (Vector3(sin(_yaw), 0, cos(_yaw)) * _velocity + slide) * delta
+	slide *= exp(-5.0 * delta)
 	var floor_y: float = (_feet[0].at.y + _feet[1].at.y) / 2.0
 	here.y = lerpf(here.y, floor_y, 1.0 - exp(-7.0 * delta))
 	_root.global_position = here
@@ -229,7 +238,7 @@ func drift_along(delta: float) -> void:
 
 ## 빠르기에 맞는 한 걸음의 길이
 func _stride() -> float:
-	return lerpf(0.24, 0.60, clampf(_velocity / 1.05, 0.0, 1.15)) + maxf(_velocity - RUN, 0.0) * 0.38
+	return (lerpf(0.24, 0.60, clampf(_velocity / 1.05, 0.0, 1.15)) + maxf(_velocity - RUN, 0.0) * 0.38) * _small
 
 
 ## 쓰러질 때 골반이 지나는 자리. 무릎이 꺾여 주저앉았다가 뒤로 눕는다
@@ -244,7 +253,7 @@ func lay_hips(standing: Vector3, lying: float) -> Vector3:
 		_tilt = Quaternion(Vector3.RIGHT, -angle)
 		return Vector3(standing.x * (1.0 - over), maxf(standing.y * cos(angle), 0.0) + BACK_DEPTH * over - 0.10 * sin(PI * over), standing.z * (1.0 - over) - sin(angle) * (standing.y - 0.06))
 	_tilt = Quaternion(Vector3.RIGHT, -(PI / 2.0 + _slope) * flat)
-	return Vector3(standing.x * (1.0 - flat), lerpf(standing.y, BACK_DEPTH, sink * 0.62 + flat * 0.38) , lerpf(standing.z, -0.62, back)) + Vector3(0, sin(_slope) * -0.62 * flat, 0)
+	return Vector3(standing.x * (1.0 - flat), lerpf(standing.y, BACK_DEPTH * _small, sink * 0.62 + flat * 0.38), lerpf(standing.z, -0.62 * _small, back)) + Vector3(0, sin(_slope) * -0.62 * _small * flat, 0)
 
 
 ## 누울 쪽을 정한다. 뒤로 몸길이만큼 빈 쪽 가운데 바라는 쪽에 가장 가까운 데로 돌아선다
@@ -337,7 +346,7 @@ func _step(delta: float) -> void:
 			foot.from_yaw = foot.yaw
 			foot.from_pitch = foot.pitch
 			foot.time = 0.0
-			foot.length = clampf(stride / maxf(_velocity, 0.1) * 0.80, 0.34 if _velocity < RUN else 0.24, 0.62) if moving else 0.42
+			foot.length = clampf(stride / maxf(_velocity, 0.1) * 0.80, (0.34 if _velocity < RUN else 0.24) * _small, 0.62) if moving else 0.42 / quick
 			_last = next
 
 
@@ -375,7 +384,7 @@ func _sway(delta: float) -> void:
 			weight = (-1.0 if i == 0 else 1.0) * sin(PI * clampf(_feet[i].time / _feet[i].length, 0.0, 1.0))
 	_drop = lerpf(_drop, 0.010 * pace + gap * gap * 0.11, 1.0 - exp(-16.0 * delta))
 	hips.x = lerpf(hips.x, weight * lerpf(0.030, 0.017, pace), 1.0 - exp(-9.0 * delta))
-	hips.y = -_drop
+	hips.y = -_drop - low
 	hips.z = 0.012 * pace
 	if _body.hurt > 0.01:   # 다친 다리로 디딜 때 몸이 꺼진다
 		hips.y -= _body.hurt * (0.035 * pace * maxf(sin(PI * clampf(_feet[0].time / _feet[0].length, 0.0, 1.0)), 0.0) + 0.02)

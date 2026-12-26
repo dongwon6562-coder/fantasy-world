@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://player/wounds.gd" id="6"]
 [ext_resource type="Script" path="res://player/hunger.gd" id="7"]
 [ext_resource type="Script" path="res://player/wind_spell.gd" id="8"]
+[ext_resource type="Script" path="res://player/blade.gd" id="9"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.28
@@ -38,6 +39,9 @@ script = ExtResource("5")
 
 [node name="WindSpell" type="Node3D" parent="Camera"]
 script = ExtResource("8")
+
+[node name="Blade" type="Node3D" parent="Camera"]
+script = ExtResource("9")
 
 [node name="Wounds" type="CanvasLayer" parent="."]
 script = ExtResource("6")

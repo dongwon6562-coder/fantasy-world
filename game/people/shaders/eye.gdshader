@@ -4,6 +4,7 @@ render_mode ambient_light_disabled, specular_disabled;
 #include "res://alley/shaders/common.gdshaderinc"
 
 uniform sampler2D color_tex : source_color, filter_linear_mipmap_anisotropic;
+uniform float glow = 0.0;                      // 어둠 속에서 스스로 빛나는 짐승의 눈
 
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
@@ -13,7 +14,7 @@ void fragment() {
 	vec3 o = pow(vec3(clamp(COLOR.r * 1.5, 0.0, 1.0) * lid), vec3(0.8, 1.0, 1.05));
 	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	ALBEDO = c * o;
-	EMISSION = c * o * (sky_color(normalize(wn + vec3(0.0, 0.3, 0.0))) * 0.9 + dusk(vec3(0.10, 0.07, 0.05)));
+	EMISSION = c * o * (sky_color(normalize(wn + vec3(0.0, 0.3, 0.0))) * 0.9 + dusk(vec3(0.10, 0.07, 0.05))) + c * c * glow;
 }
 
 void light() {

@@ -74,6 +74,9 @@ def of(age, d, posed, names, group):
     if age == "goblin":
         import goblin
         return goblin.of(d, posed, names, group)
+    if age == "troll":
+        import troll
+        return troll.of(d, posed, names, group)
     v = np.asarray(d["v_smile"], float)
     at = lambda n: v[group(n)]
     nose = at("nose_region")

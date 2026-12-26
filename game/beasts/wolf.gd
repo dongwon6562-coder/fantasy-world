@@ -27,6 +27,7 @@ const REACH := 40.0              ## 이 안에 있는 사람을 노린다
 const LATE := 0.4                ## 늑대가 우는 밤에 누군가 밖에 남아 있을 가능성
 const BITE_TIME := 0.55
 const LEAP_TIME := 0.72
+const DEEP := 1.9                ## 이만큼 깊이 베일 때마다 한 번 덴 것과 같다
 const BURNS := 2                 ## 이만큼 데면 달아난다
 const EDGE := 1.15               ## 골목 가운데에서 벗어날 수 있는 거리
 const INN_DOOR := Vector3(-2.95, 0, -33.1)       ## 여관 문 앞의 길
@@ -51,6 +52,7 @@ var _wait := 8.0
 var _yaw := 0.0
 var _speed := 0.0
 var _burns := 0
+var _cuts := 0.0                 # 베인 깊이
 var _bites := 0
 var _hidden := 0.0               # 플레이어가 숨은 시간
 var _side := 1.0
@@ -207,6 +209,7 @@ func _rest(delta: float) -> void:
 	_fed = false
 	Memory.risky = true
 	_burns = 0
+	_cuts = 0.0
 	_bites = 0
 	_hidden = 0.0
 	_howls = 0
@@ -417,7 +420,7 @@ func _bite(delta: float) -> void:
 			if _prey != null:
 				_prey.hit(BITE_PERSON, "wolf", global_position)
 			else:
-				_player.wounds.hurt(BITE_HURT * randf_range(0.9, 1.15), global_position + Vector3(0, 0.8, 0))
+				_player.wounds.hurt(BITE_HURT * randf_range(0.9, 1.15), global_position + Vector3(0, 0.8, 0), "wolf", self)
 	if _time > BITE_TIME:
 		_body.bite = 0.0
 		_step_back()
@@ -460,6 +463,31 @@ func burn(from: Vector3, fire := true) -> void:
 		_begin("flee")
 		return
 	_yaw_away(from)
+	_begin("flinch")
+
+
+## 칼에 베였다. 두 번 깊이 베이면 불에 덴 것만큼 겁을 먹는다
+func cut(from: Vector3, power: float, _heavy: bool) -> bool:
+	if state in ["gone", "call", "flee", "leap"]:
+		return true
+	_cuts += power
+	if _cuts >= DEEP:
+		_cuts = 0.0
+		burn(from, false)
+		return true
+	_body.bite = 0.0
+	_play("yelp", 3.0)
+	if state != "flinch":
+		_yaw_away(from)
+		_step_back()
+	return true
+
+
+## 물려다가 방패에 튕겨 나갔다
+func parried() -> void:
+	_body.bite = 0.0
+	_play("yelp", 1.0)
+	_yaw_away(_player.global_position)
 	_begin("flinch")
 
 
@@ -509,6 +537,8 @@ func _go_away(delta: float) -> void:
 
 
 func _finish(how: String) -> void:
+	if how == "won":
+		Requests.count_deed("hunt", "wolf")
 	ending = how
 	_prey = null
 	last_night = Day.count - int(Day.part in [0, 4, 5])   # 날이 샌 뒤에 물러가도 지난밤의 일이다

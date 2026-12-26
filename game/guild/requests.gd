@@ -23,10 +23,15 @@ const ALL := {
 	"troll": {kind = "hunt", who = "konrad", beast = "troll", many = 1, days = 6, pay = 45, fame = 10, rank = 3, title = "산길을 막은 것", text = "수레를 버리고 나만 살아 왔소. 키가 집 처마만 했소. 돈은 있는 대로 드리리다."},
 }
 const RANKS := [["나무패", 0], ["구리패", 6], ["쇠패", 20], ["은패", 45]]       ## 이름, 그때까지 쌓인 이름값
+const EDGES := [1.0, 1.15, 1.35, 1.6]     ## 등급마다 칼이 베는 힘. 길드가 칼을 갈아 준다
 const ON_BOARD := 4
 const MOST := 2
 
 var joined := false              ## 길드에 이름을 올렸다
+## 칼과 방패를 가졌다
+var armed: bool:
+	get:
+		return joined
 var fame := 0
 var done := {}                   ## 의뢰: 해낸 횟수
 var taken := {}                  ## 맡은 의뢰: {since 맡은 날, got 해낸 만큼, ready 받으러 갈 수 있다}
@@ -61,6 +66,10 @@ func rank() -> int:
 
 func rank_name() -> String:
 	return RANKS[rank()][0]
+
+
+func edge() -> float:
+	return EDGES[rank()]
 
 
 ## 다음 등급까지 남은 이름값. 가장 높으면 0

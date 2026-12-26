@@ -48,6 +48,8 @@ var _fall := 0.0                  # 쓰러진 정도
 @onready var wounds: Wounds = $Wounds
 ## 배고픔
 @onready var hunger: Hunger = $Hunger
+## 칼과 방패
+@onready var blade: Blade = $Camera/Blade
 
 
 func _ready() -> void:
@@ -321,7 +323,7 @@ func _physics_process(delta: float) -> void:
 	var input := _stick_value + _keyboard() if not wounds.fallen else Vector2.ZERO
 	var strength := clampf(input.length(), 0.0, 1.0)
 	# 살짝 밀면 걷고, 끝까지 밀면 빠르게 걷는다
-	var speed := 0.0 if strength < 0.12 else lerpf(WALK_SPEED * 0.6, RUN_SPEED, smoothstep(0.12, 1.0, strength)) * wounds.pace() * hunger.pace()
+	var speed := 0.0 if strength < 0.12 else lerpf(WALK_SPEED * 0.6, RUN_SPEED, smoothstep(0.12, 1.0, strength)) * wounds.pace() * hunger.pace() * blade.pace()
 	if held_load() != null:
 		speed = minf(speed, held_load().top_speed())
 	var direction := Basis(Vector3.UP, _yaw) * Vector3(input.x, 0, input.y).normalized()

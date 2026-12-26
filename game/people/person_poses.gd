@@ -296,6 +296,7 @@ static func of(who: String) -> Dictionary:
 		face = Vector2(measure.face[0], measure.face[1]),
 		eyes = Vector3(measure.eyes[0], measure.eyes[1], measure.eyes[2]),
 		stance = measure.stance,
+		small = {"goblin": 0.70, "troll": 1.35}.get(who, 1.0),
 		basket = false,
 		cloth = PEOPLE.neighbor.cloth if lady else [],
 		rest = {"left_arm": Vector3(2, 0, 1), "right_arm": Vector3(2, 0, -1)},

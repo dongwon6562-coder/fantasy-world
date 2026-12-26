@@ -102,6 +102,7 @@ func release() -> Food:
 
 ## 빈손을 들어 올린다. 마법을 틔울 때 쓴다
 func reach(time: float) -> void:
+	owner.blade.lend(true)
 	visible = true
 	_place = AWAY
 	_turn = HELD_TURN
@@ -109,6 +110,7 @@ func reach(time: float) -> void:
 
 
 func lower() -> void:
+	owner.blade.lend(false)
 	await _move(AWAY, HELD_TURN, 0.5)
 	if _bread == null:
 		visible = false

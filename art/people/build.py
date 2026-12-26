@@ -9,6 +9,7 @@ import glob
 import os
 import sys
 import bpy
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from mathutils import Vector
 from scipy.sparse import coo_matrix, diags
@@ -45,7 +46,7 @@ def normals(p, f):
     return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
 
 
-skin = tile == 1001
+skin = tile == 1001; BEAST = sys.argv[5] if sys.argv[5:] and not sys.argv[5].isdigit() else ""; RAGS, BARE = BEAST == "goblin", BEAST == "troll"      # 고블린은 넝마를, 트롤은 허리에 두른 것만 입는다
 hc = uv.mean(1)
 thin = np.zeros((len(v), 2)); thin[g("ears"), 0] = 1
 nose = r[g("nose_region")]; tip = nose[np.argmax(nose[:, 2])]
@@ -53,13 +54,20 @@ wing = np.exp(-(((np.abs(r[:, 0]) - .017) / .008) ** 2 + ((r[:, 1] - tip[1] + .0
 chest = v[quads][:, :, 1].mean(1)
 rc = r[quads].mean(1); J = np.load(f"{B}/joints.npy"); JN = [str(n) for n in d["joints"]]
 head = skin & (hc[:, 0] < .5) & (hc[:, 1] > .5) & (rc[:, 1] > J[JN.index("neck")][1] - .085) & (np.abs(rc[:, 0]) < np.where(rc[:, 1] < J[JN.index("neck")][1] + .02, .092, .135))   # 옷 속은 뺀다
+if BARE: head = skin & (hc[:, 0] < .5) & (hc[:, 1] > .5)
 socket = (g("mouth_sock")[quads]).all(1)
 compact("skin_head", quads[head & ~socket], quad((0, .5))(uv[head & ~socket]), thin)
 arms = skin & (hc[:, 0] > .5) & (hc[:, 1] > .5)
 for sd, sg in (("left", 1), ("right", -1)):
     e, h = J[JN.index(sd + "_elbow")], J[JN.index(sd + "_hand")]; ax = (h - e) / np.linalg.norm(h - e)
-    arms &= ~((rc[:, 0] * sg > 0) & ((rc - e) @ ax < (np.linalg.norm(h - e) * .84 if LONG else .01)))
+    arms &= ~((rc[:, 0] * sg > 0) & ((rc - e) @ ax < (np.linalg.norm(h - e) * .84 if LONG else -.14 if RAGS else .01)))
+if BARE: arms = skin & (hc[:, 0] > .5) & (hc[:, 1] > .5)
 compact("skin_arms", quads[arms], quad((.5, .5))(uv[arms]), thin)
+if BARE:
+    trunk_ = skin & (hc[:, 0] < .5) & (hc[:, 1] < .5); compact("skin_body", quads[trunk_], quad((0, 0))(uv[trunk_]), thin)
+if RAGS or BARE:   # 찢어진 바지 아래의 맨다리와 맨발
+    bare = skin & (hc[:, 0] > .5) & (hc[:, 1] < .5) & (rc[:, 1] < (.75 if BARE else .66))
+    compact("skin_legs", quads[bare], quad((.5, 0))(uv[bare]), thin)
 # 입안: 볼 안쪽, 이, 혀
 mouth_part = np.zeros((len(v), 2)); mouth_part[g("teeth"), 0] = 1; mouth_part[g("gums"), 1] = 1
 for _ in range(2):   # 이와 잇몸의 경계를 부드럽게
@@ -139,6 +147,41 @@ if LONG:   # 두꺼운 모직은 가슴 아래에 달라붙지 않고 허리까�
     more = gaussian_filter(hull - deep, 1.2); w = np.clip((.17 - np.abs(p[:, 0])) / .05, 0, 1) * np.clip((p[:, 2] - .02) / .04, 0, 1)
     p[on, 2] += (map_coordinates(more, [(p[on, 0] + .17) / .34 * 34, (p[on, 1] - y0) / (y1 - y0) * 27], order=1, mode="constant") * w[on]) * .9; print("gown", more.max().round(3))
 
+if RAGS:   # 고블린은 주워 입은 옷이 해지고 찢어졌다
+    from torn import tear, ragged
+    joint = lambda n: rig["posed_joints"][JN.index(n)].astype(float)
+    side = {n: (joint("left_" + n), joint("right_" + n)) for n in ("knee", "foot", "arm", "elbow")}
+
+    def trousers(q):
+        o = np.full(len(q), 9.)
+        for k in (0, 1):
+            knee, foot = side["knee"][k], side["foot"][k]; on = (q[:, 0] > 0) == (knee[0] > 0)
+            down = np.clip((knee[1] - q[:, 1]) / (knee[1] - foot[1]), 0, 1); mid = knee + (foot - knee) * down[:, None]
+            hem = foot[1] + (.10, .17)[k] + ragged(np.arctan2(q[:, 0] - mid[:, 0], q[:, 2] - mid[:, 2]), 3 + k, .11); o = np.where(on, q[:, 1] - hem, o)
+        d = (q - (side["knee"][0] + [.01, .03, .06])) / [.034, .024, .05]; return np.minimum(o, (np.linalg.norm(d, axis=1) - 1 - .3 * np.sin(d[:, 0] * 7)) * .024)
+
+    def sleeves(q):
+        o = np.full(len(q), 9.)
+        for k in (0, 1):
+            top, low = side["arm"][k], side["elbow"][k]; ax = low - top; long = np.linalg.norm(ax); ax /= long; t = (q - top) @ ax; off = q - top - t[:, None] * ax
+            u = np.cross(ax, [0, 0, 1.]); u /= np.linalg.norm(u); on = (np.abs(q[:, 0]) > np.abs(top[0]) + .01) & (np.linalg.norm(off, axis=1) < .13) & (t > long * .3)
+            o = np.where(on, long * (.97, .80)[k] - ragged(np.arctan2(off @ np.cross(ax, u), off @ u), 13 + k, .07) - t, o)
+        return o
+
+if BARE:
+    from torn import tear, ragged
+    joint = lambda n: rig["posed_joints"][JN.index(n)].astype(float)
+    def kilt(q):
+        o = np.full(len(q), 9.)
+        for k, s_ in enumerate(("left", "right")):
+            knee, hip = joint(s_ + "_knee"), joint(s_ + "_leg"); on = (q[:, 0] > 0) == (knee[0] > 0); o = np.where(on, q[:, 1] - knee[1] - .02 - ragged(np.arctan2(q[:, 0] - knee[0], q[:, 2] - knee[2]), 31 + k, .17), o)
+        return o
+    tear(P_["cloth__trousers"], kilt)
+if RAGS:
+    low = P_["cloth__vest"][1][:, 1].min()
+    tear(P_["cloth__trousers"], trousers); tear(P_["cloth__shirt"], sleeves)
+    tear(P_["cloth__vest"], lambda q: q[:, 1] - low - .012 - ragged(np.arctan2(q[:, 0], q[:, 2]), 21, .07))
+
 AGE = (int(sys.argv[5]) if sys.argv[5].isdigit() else sys.argv[5]) if len(sys.argv) > 5 else 0
 if AGE:   # 어른으로 다 입힌 다음에 통째로 아이나 고블린의 비율로 바꾼다
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import child
@@ -150,6 +193,24 @@ if AGE:   # 어른으로 다 입힌 다음에 통째로 아이나 고블린의 �
             top = P_["cloth__skirt"][1][:, 1].max(); p[1][:, 1] = top - (top - p[1][:, 1]) * .80
         p[1] = warp(p[1])
         if p[6].ndim == 2: p[6] = warp(p[6])
+    if BEAST:      # 입술 밖으로 들쭉날쭉 솟은 이빨. 입 안의 이와 같은 재질을 쓴다
+        lip = v[g("lower_lip_region") & g("skin_exterior")]
+        high = v[g("upper_lip_region") & g("skin_exterior")]
+        # [가운데에서 옆으로, 길이, 굵기, 아래에서 위로 솟는가]
+        rows = ((.0300, .058, .0100, 1), (-.0290, .047, .0098, 1), (.0120, .012, .0050, 1), (-.0140, .015, .0052, 1), (-.0010, .010, .0045, 1), (.0205, .013, .0050, 0), (-.0200, .011, .0050, 0)) if BARE else ((.0235, .023, .0044, 1), (-.0225, .0185, .0042, 1), (.0135, .0105, .0030, 1), (-.0105, .0125, .0030, 1), (.0035, .0080, .0026, 1), (-.0185, .0085, .0027, 1), (.0300, .0110, .0030, 1),
+                                                         (.0180, .0125, .0030, 0), (-.0160, .0145, .0031, 0), (.0080, .0085, .0025, 0), (-.0050, .0075, .0025, 0), (-.0285, .0110, .0029, 0))
+        for k_, (side_, long, fat, rises) in enumerate(rows):
+            if BARE: side_, long, fat = side_ * warp.head, long * warp.head, fat * warp.head
+            sg, up, rim = np.sign(side_), 1 if rises else -1, lip if rises else high
+            near = rim[np.abs(rim[:, 0] - side_) < (.007 if BARE else .0035)]; foot = near[np.argmax(up * near[:, 1] + near[:, 2])] - np.array([0, up * .0042, .0024 if rises else .0040]) * ((1 + fat * 130) if BARE else 1)
+            t, a = np.linspace(0, 1, 7), np.arange(8) * np.pi / 4
+            wide = fat * (1 - t ** 1.6) + .0003; bend = np.stack([(sg * (.30 if BARE else .16) * (long > .015) + .10 * np.sin(k_ * 2.4)) * long * t ** 2, up * long * t, .0030 * np.sin(np.pi * t * .8) * (1 if rises else .5)], 1)
+            ring = (foot + bend)[:, None] + np.stack([np.cos(a), 0 * a, np.sin(a)], -1)[None] * wide[:, None, None]
+            i, j = np.meshgrid(np.arange(6), np.arange(8), indexing="ij"); k = (j + 1) % 8
+            f = np.stack([i * 8 + j, i * 8 + 8 + j, i * 8 + 8 + k, i * 8 + k], -1).reshape(-1, 4); f = f if rises else f[:, ::-1]
+            parts.append([f"mouth__fang_{k_}", ring.reshape(-1, 3), f, np.zeros((len(f), 4, 2)), None, np.tile([1., 0.], (56, 1)), ring.reshape(-1, 3)])
+        fangs = [p for p in parts if p[0].startswith("mouth__fang")]; parts = [p for p in parts if not p[0].startswith("mouth__fang")]; step = np.cumsum([0] + [len(p[1]) for p in fangs])
+        parts.append(["mouth__fangs", np.concatenate([p[1] for p in fangs]), np.concatenate([p[2] + o for p, o in zip(fangs, step)]), np.concatenate([p[3] for p in fangs]), None, np.concatenate([p[5] for p in fangs]), np.concatenate([p[6] for p in fangs])])
 
 # 가림: 반구로 쏜 빛줄기 가운데 막히지 않은 비율
 solid = [p for p in parts if not p[0].startswith(("hair", "cornea", "lash"))]

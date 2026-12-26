@@ -23,6 +23,7 @@ Bonds="*res://system/bonds.gd"
 Ties="*res://system/ties.gd"
 Magic="*res://system/magic.gd"
 Finds="*res://system/finds.gd"
+Requests="*res://guild/requests.gd"
 FpsOverlay="*res://debug/fps_overlay.gd"
 
 [display]

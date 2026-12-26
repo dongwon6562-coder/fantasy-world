@@ -33,20 +33,27 @@ class Goblin:
         q[:, 2] -= up * .020 * front
         # 턱은 넓고 짧고, 앞으로 나온다
         low = ease((mid[1] - .028 - p[:, 1]) / .055) * near
-        q[:, 0] += (p[:, 0] - mid[0]) * .13 * low
-        q[:, 1] += low * .010
-        q[:, 2] += low * front * .009
+        jaw = np.clip((mid[1] - .070 - p[:, 1]) / .045, 0, 1)
+        q[:, 0] += (p[:, 0] - mid[0]) * (.12 * low - .34 * jaw * jaw * near)
+        q[:, 2] += low * front * .006 + jaw * jaw * front * near * .016
+        q[:, 1] -= jaw * jaw * front * near * .004
         # 눈두덩은 튀어나오고 눈은 조금 크고 멀다
         for e, sg in zip(self.eyes, (1, -1)):
             r = p - e
             k = np.exp(-(r ** 2).sum(1) / (2 * .021 ** 2))[:, None]
-            q += r * .24 * k + np.array([sg * .0035, 0, -.0015]) * k
-            brow = bump(p, e + [-sg * .004, .021, .012], [.020, .0075, .016])
-            q += np.array([0, -.0035, .0095]) * brow
-            cheek = bump(p, e + [sg * .017, -.031, .004], [.013, .011, .016])
-            q += np.array([sg * .006, .002, .0055]) * cheek
-            hollow = bump(p, e + [sg * .020, -.058, -.006], [.012, .015, .016])
-            q -= np.array([sg * .0075, 0, .004]) * hollow
+            slant = np.stack([-r[:, 1] * sg, r[:, 0] * sg, 0 * r[:, 0]], 1) * .30      # 눈꼬리가 치켜 올라간다
+            q += (r * .20 + slant) * k + np.array([sg * .0035, 0, -.0060]) * k
+            # 눈살을 찌푸려 안쪽 눈썹이 콧등으로 몰리고 바깥쪽은 솟는다
+            q += np.array([-sg * .0030, -.0125, .0150]) * bump(p, e + [-sg * .015, .019, .012], [.011, .0085, .016])
+            q += np.array([0, -.0010, .0120]) * bump(p, e + [sg * .004, .022, .010], [.013, .0070, .016])
+            q += np.array([sg * .002, .0060, .0060]) * bump(p, e + [sg * .024, .021, -.002], [.011, .0085, .016])
+            q -= np.array([0, 0, .0050]) * bump(p, e + [-sg * .004, -.017, .008], [.018, .0060, .014])       # 눈 밑이 패었다
+            cheek = bump(p, e + [sg * .018, -.031, .004], [.013, .009, .016])
+            q += np.array([sg * .0095, .003, .0100]) * cheek
+            hollow = bump(p, e + [sg * .017, -.056, .000], [.012, .015, .020])
+            q -= np.array([sg * .0130, 0, .0095]) * hollow
+            fold = bump(p, self.nose + [sg * .021, -.014, -.018], [.0045, .013, .014])       # 코 옆에서 입가로 내려오는 골
+            q -= np.array([0, 0, .0050]) * fold
         # 코: 박쥐처럼 짧고 넓적하고, 끝이 들려 콧구멍이 앞을 본다
         n = self.nose
         whole = np.exp(-((p[:, 0] - n[0]) / .019) ** 4) * ease((p[:, 2] - n[2] + .040) / .03) * ease((p[:, 1] - n[1] + .022) / .010) * ease((mid[1] + .012 - p[:, 1]) / .025)
@@ -56,16 +63,23 @@ class Goblin:
         q[:, 0] += (p[:, 0] - n[0]) * whole * .42 * ease((n[1] + .020 - p[:, 1]) / .02)
         for y in (.016, .025, .034):         # 콧등의 주름
             ridge = np.exp(-((p[:, 1] - n[1] - y) / .0028) ** 2 / 2 - ((p[:, 0] - n[0]) / .013) ** 2 / 2) * ease((p[:, 2] - n[2] + .035) / .02)
-            q[:, 2] += ridge * .0022
+            q[:, 2] += ridge * .0042
         # 입은 옆으로 넓다
         lips = np.exp(-((p[:, 1] - n[1] + .026) / .013) ** 2 / 2) * ease((p[:, 2] - n[2] + .055) / .03)
-        q[:, 0] += (p[:, 0] - n[0]) * lips * .24
+        q[:, 0] += (p[:, 0] - n[0]) * lips * .40
+        q[:, 1] -= lips * .0095 * np.clip(np.abs(p[:, 0] - n[0]) / .026, 0, 1.2) ** 2.2      # 입꼬리가 처졌다
+        rng = np.random.default_rng(8)       # 사마귀와 혹
+        for _ in range(46):
+            c = np.array([rng.uniform(-.065, .065), rng.uniform(self.chin[1], mid[1] + .085), mid[2] + .03]); size = rng.uniform(.0028, .0052)
+            if min(np.linalg.norm(c[:2] - e[:2]) for e in self.eyes) < .021: continue
+            near2 = np.exp(-((p[:, 0] - c[0]) ** 2 + (p[:, 1] - c[1]) ** 2) / (2 * size ** 2)) * front * near
+            q[:, 2] += near2 * size * .55
         # 귀: 바깥, 뒤, 위로 길게 뽑아 끝을 모은다
         for c, sg in zip(self.ears, (1, -1)):
             out = (p[:, 0] - c[0]) * sg
             k = np.exp(-(((p[:, 1] - c[1]) / .040) ** 4 + ((p[:, 2] - c[2]) / .034) ** 4)) * ease(out / .012)
             far = k * np.clip(out / .021, 0, 1.25)
-            pull = far[:, None] * np.array([sg * .088, .030, -.034])
+            pull = far[:, None] * np.array([sg * .092, .044, -.044])
             thin = .80 * ease(far)
             along = np.stack([p[:, 0], c[1] + .008 + (p[:, 1] - c[1]) * (1 - thin), c[2] + (p[:, 2] - c[2]) * (1 - thin)], -1)
             q += (along - p) * ease(k)[:, None] + pull

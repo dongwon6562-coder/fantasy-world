@@ -7,6 +7,12 @@ const HEAL_TIME := 260.0         ## 가만히 두면 다 낫는 데 걸리는 �
 const MEAL := 0.09               ## 한 입 먹을 때 낫는 만큼
 const FAINT := 0.45              ## 이보다 다치면 심장 소리가 들린다
 const WAKE := 0.75               ## 쓰러졌다 돌아왔을 때 적어도 이만큼은 성하다
+const WAKING := {"wolf": "정신이 들었다. 늑대가 울기 전이다.", "rock": "정신이 들었다. 돌무더기가 깨어나기 전이다.", "goblin": "정신이 들었다. 고블린이 덤비기 전이다.", "troll": "정신이 들었다. 돌트롤에게 맞기 전이다."}
+## 처음 맞았을 때, 많이 다쳤을 때 하는 말
+const BLOWS := {
+	"wolf": ["물렸다. 팔이 뜨겁다.", "피가 멎지 않는다. 더 물리면 위험하다."], "rock": ["숨이 턱 막힌다. 바위에 치인 것 같다.", "갈비뼈가 울린다. 한 번 더 받히면 못 일어난다."],
+	"goblin": ["맞은 어깨가 화끈거린다.", "피가 눈으로 흘러든다. 물러서야 한다."], "troll": ["온몸이 울린다. 저걸 또 맞으면 안 된다.", "다리가 풀린다. 한 번만 더 맞으면 끝이다."],
+}
 
 static var _woke := ""           # 쓰러졌다가 돌아온 참이면 무엇에게 당했는가
 
@@ -51,7 +57,7 @@ func _ready() -> void:
 		var by := _woke
 		_woke = ""
 		health = maxf(health, WAKE)
-		get_tree().call_group.call_deferred("notice", "tell", "정신이 들었다. 돌무더기가 깨어나기 전이다." if by == "rock" else "정신이 들었다. 늑대가 울기 전이다.")
+		get_tree().call_group.call_deferred("notice", "tell", WAKING.get(by, WAKING.wolf))
 
 
 func remember() -> Dictionary:
@@ -72,8 +78,12 @@ func limp() -> float:
 	return 1.0 - smoothstep(0.25, 0.85, health)
 
 
-func hurt(amount: float, from: Vector3, by := "wolf") -> void:
+## foe는 때린 이. 방패로 막으면 덜 다치고, 때맞춰 쳐 내면 foe가 비틀거린다
+func hurt(amount: float, from: Vector3, by := "wolf", foe: Node = null) -> void:
 	if fallen:
+		return
+	amount = get_parent().blade.take(amount, from, foe)
+	if amount < 0.01:
 		return
 	var first := health > 0.95
 	health = maxf(health - amount, 0.0)
@@ -95,12 +105,10 @@ func hurt(amount: float, from: Vector3, by := "wolf") -> void:
 		_collapse(by)
 	elif by == "guard":
 		get_tree().call_group("notice", "tell", "경비병에게 맞았다. 버티면 더 맞는다.")
-	elif by == "rock":
-		get_tree().call_group("notice", "tell", "숨이 턱 막힌다. 바위에 치인 것 같다." if first else "갈비뼈가 울린다. 한 번 더 받히면 못 일어난다.")
 	elif first:
-		get_tree().call_group("notice", "tell", "물렸다. 팔이 뜨겁다.")
+		get_tree().call_group("notice", "tell", BLOWS[by][0])
 	elif health < FAINT:
-		get_tree().call_group("notice", "tell", "피가 멎지 않는다. 더 물리면 위험하다.")
+		get_tree().call_group("notice", "tell", BLOWS[by][1])
 
 
 ## 독버섯을 먹었다. 죽을 만큼은 아니지만 한동안 어지럽고 아프다
