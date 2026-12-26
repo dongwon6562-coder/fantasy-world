@@ -51,6 +51,7 @@ var _voice := AudioStreamPlayer3D.new()
 var _swing := ""
 var _time := 0.0
 var _hit := false
+var _grip: Variant                 # 손에서 본 무기의 자리. 쓰러져 있을 때만 쓴다
 
 
 ## 몸을 입는다. look은 0~1의 수로 살갗의 빛깔을 조금씩 다르게 한다
@@ -105,9 +106,15 @@ func _process(delta: float) -> void:
 			struck.emit()
 		if _swing and _time >= _kind.swings[_swing][-1][0]:
 			_swing = ""
-	if body.fallen:
+	if body.fallen or body.is_lying():
 		body.grasp.erase("right")
+		if _held.get_parent() == self:       # 나가떨어져도 무기는 손에 쥐고 있다
+			var hand := _hand()
+			if _grip == null:
+				_grip = hand.affine_inverse() * _held.global_transform
+			_held.global_transform = hand * (_grip as Transform3D)
 	else:
+		_grip = null
 		body.grasp.right = {at = spot[0], along = (spot[1] as Vector3).normalized(), much = 1.0 - 0.7 * shaken, held_at = body.grasp.get("right", {}).get("held_at", spot[0]), held_along = body.grasp.get("right", {}).get("held_along", spot[1])}
 		var ahead: Vector3 = body.grasp.right.held_along
 		_held.transform = Transform3D(Basis.looking_at(-ahead, Vector3.UP if absf(ahead.normalized().y) < 0.95 else Vector3.BACK), body.grasp.right.held_at)
@@ -164,6 +171,10 @@ func _along(path: Array) -> Array:
 	var part := clampf(inverse_lerp(path[k][0], path[k + 1][0], _time), 0.0, 1.0)
 	part = part * part if k == 2 else smoothstep(0.0, 1.0, part)
 	return [path[k][1].lerp(path[k + 1][1], part), path[k][2].normalized().slerp(path[k + 1][2].normalized(), part)]
+
+
+func _hand() -> Transform3D:
+	return body.skeleton.global_transform * body.skeleton.get_bone_global_pose(body.skeleton.find_bone("right_hand"))
 
 
 ## 쓰러지며 무기를 놓친다

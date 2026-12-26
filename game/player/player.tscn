@@ -10,6 +10,9 @@
 [ext_resource type="Script" path="res://player/wind_spell.gd" id="8"]
 [ext_resource type="Script" path="res://player/blade.gd" id="9"]
 
+[ext_resource type="Script" path="res://player/sidestep.gd" id="10"]
+[ext_resource type="Script" path="res://player/skill_choice.gd" id="11"]
+
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.28
 height = 1.7
@@ -45,6 +48,12 @@ script = ExtResource("9")
 
 [node name="Wounds" type="CanvasLayer" parent="."]
 script = ExtResource("6")
+
+[node name="Sidestep" type="CanvasLayer" parent="."]
+script = ExtResource("10")
+
+[node name="SkillChoice" type="CanvasLayer" parent="."]
+script = ExtResource("11")
 
 [node name="Hunger" type="Node" parent="."]
 script = ExtResource("7")

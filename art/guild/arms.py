@@ -139,6 +139,36 @@ v, f, uv = stick(z, .0128 + .001 * np.cos(z * 60), 16, .86, bow, (8., 8.)); v = 
 for y in (-.112, .112):   # 손잡이를 널에 박은 쇠판
     x = np.linspace(-.026, .026, 9); sec = np.array([(-.016, .002), (-.012, -.018), (.012, -.018), (.016, .002)]); P = np.array([[(p, y + c, -.006 + h * np.sqrt(max(1 - (p / .027) ** 4, .02))) for c, h in sec] for p in x]); U = np.stack([np.repeat(np.linspace(0, .2, 5)[None], 9, 0), np.repeat(x[:, None] * 4, 5, 1)], -1); put("shield", "iron", grid(P, U, True), rust=.3, worn=.4, sharp=35)
 
+# 허수아비: 칼을 익히는 데 쓴다. 서 있는 기둥(post)과 흔들리는 몸(dummy). z가 위쪽이고 앞은 -y다
+rng = np.random.default_rng(31)
+def rough(k, s): return lambda P: (P.reshape(-1, 3) * np.c_[1 + k * fbm(P.reshape(-1, 3), s), 1 + k * fbm(P.reshape(-1, 3) + 5, s), np.ones(P.shape[0] * P.shape[1])]).reshape(P.shape)
+put("post", "wood", stick(np.linspace(-.25, .62, 22), np.r_[np.full(20, .062), .058, .048], 14, 1., rough(.10, 6), (2., 1.6)), sharp=60)
+for a in (.5, 2.6, 4.7):          # 기둥을 받치는 버팀목
+    d = np.array([-np.cos(a) * .52, -np.sin(a) * .52, .62]); d /= np.linalg.norm(d); v, f, u = stick(np.linspace(0, .62, 9), np.full(9, .030), 9, .8, rough(.12, 9), (3., 2.)); put("post", "wood", (spin(v, d, (np.cos(a) * .42, np.sin(a) * .42, -.03)), f, u), sharp=60)
+put("dummy", "wood", stick(np.linspace(.10, 1.78, 30), np.full(30, .044), 12, 1., rough(.10, 6), (2., 1.6)), sharp=60)
+v, f, u = stick(np.linspace(-.52, .52, 24), np.r_[.026, np.full(22, .034), .026], 11, 1., rough(.14, 7), (3., 2.)); put("dummy", "wood", (spin(v, (1, 0, 0), (0, 0, 1.36)), f, u), sharp=60)
+def stuffed(P):      # 짚을 채워 울퉁불퉁하고 끈으로 묶은 데가 잘록하다
+    q = P.reshape(-1, 3); o = 1 + .16 * fbm(q, 4.5) + .05 * fbm(q, 17); a = np.arctan2(q[:, 1], q[:, 0])
+    for h, w in ((.80, .020), (1.12, .014), (1.43, .018)):
+        near = np.exp(-((q[:, 2] - h - .012 * np.sin(a * 2)) / w) ** 2); far = np.exp(-((q[:, 2] - h) / .07) ** 2); o *= 1 - .08 * near - .035 * np.abs(np.sin(a * 9 + h * 7)) * far
+    return (q * np.c_[o, o, np.ones(len(q))]).reshape(P.shape)
+z = np.linspace(.66, 1.52, 74); t = (z - .66) / .86; r = .168 * np.clip(1 - np.abs(2 * t - 1) ** 7, 0, 1) ** .5 * (.80 + .30 * t ** 1.4) + .028      # 어깨가 넓고 허리가 가늘다
+put("dummy", "sack", stick(z, r, 44, .74, stuffed, (3.2, 3.0)), sharp=75)
+for side in (-1, 1):              # 팔: 막대에 감아 묶은 자루
+    a = np.linspace(0, .33, 30); t = a / .33; w = .070 * np.clip(1 - np.abs(2 * t - 1) ** 6, 0, 1) ** .5 * (1.12 - .30 * t) * (1 - .22 * np.exp(-((t - .90) / .05) ** 2)) + .016
+    v, f, u = stick(a, w, 22, .92, lambda P: (P.reshape(-1, 3) * np.c_[np.repeat(1 + .16 * fbm(P.reshape(-1, 3) + side, 9)[:, None], 2, 1), np.ones(P.size // 3)]).reshape(P.shape), (3.2, 3.0)); put("dummy", "sack", (spin(v, (side, 0, -.03), (side * .13, 0, 1.37)), f, u), sharp=75)
+def face(P):
+    q = P.reshape(-1, 3); o = 1 + .12 * fbm(q, 8) + .04 * fbm(q, 24); o *= 1 - .20 * np.exp(-((q[:, 2] - 1.575) / .020) ** 2); return (q * np.c_[o, o, np.ones(len(q))]).reshape(P.shape)
+z = np.linspace(1.52, 1.86, 44); t = (z - 1.53) / .32; r = np.where(z < 1.575, .062, .118 * np.sqrt(np.clip(1 - np.abs(2 * np.clip((z - 1.57) / .28, 0, 1) - 1) ** 2.4, .02, 1)) + .012)
+put("dummy", "sack", stick(z, r, 34, .94, face, (3.2, 3.0)), sharp=75)
+for h, w in ((.80, .149), (1.12, .165), (1.43, .176), (1.575, .066)):      # 묶은 밧줄 두 바퀴
+    for k in (-.5, .5):
+        b = np.linspace(0, 2 * np.pi, 61); o = np.linspace(0, 2 * np.pi, 8)[:-1]; P = np.array([[((w + .0085 * np.cos(e)) * np.cos(c) * 1.03, (w + .0085 * np.cos(e)) * np.sin(c) * (.765 if h < 1.5 else .97), h + .012 * np.sin(c * 2) + k * .017 + .0085 * np.sin(e)) for e in o] for c in b]); U = np.stack([np.repeat((b * w * 9)[:, None], 8, 1), np.repeat(np.linspace(0, .35, 8)[None], 61, 0)], -1); put("dummy", "rope", grid(P, U, True), sharp=70)
+for at, d, many, long in (((-.53, 0, 1.36), (-1, 0, -.25), 46, .20), ((.53, 0, 1.36), (1, 0, -.25), 46, .20), ((0, 0, .70), (0, 0, -1), 90, .24), ((0, 0, 1.86), (0, 0, 1), 26, .12), ((0, -.02, 1.52), (0, -1, -.3), 18, .10)):      # 삐져나온 짚
+    for k in range(many):
+        e = np.array(d) + rng.normal(0, .34, 3); e /= np.linalg.norm(e); l = long * rng.uniform(.55, 1.2); wide = .10 if many == 90 else .022
+        v, f, u = stick(np.linspace(0, l, 5), [.0032, .0030, .0026, .0020, .0006], 3); v[:, 0] += rng.uniform(-.25, .25) * v[:, 2] ** 2 * 4; put("dummy", "straw", (spin(v, e, np.array(at) + rng.normal(0, 1, 3) * [.012 if abs(d[0]) else wide, wide * .8, wide if abs(d[0]) else .012]), f, u), sharp=80)
+
 rng = np.random.default_rng(0); i = np.arange(40) + .5; ph = np.arccos(np.sqrt(1 - i / 40)); th = np.pi * (1 + 5 ** .5) * i; H = np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1)
 for thing, parts in THINGS.items():
     off, V, F = 0, [], []

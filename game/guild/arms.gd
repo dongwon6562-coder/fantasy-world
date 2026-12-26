@@ -11,13 +11,16 @@ const LOOKS := {
 	"iron": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 0.8],
 	"wood": [1.0, "res://alley/textures/timber", Color(0.62, 0.46, 0.33), 1.0, 1.1],
 	"leather": [1.0, "res://alley/textures/timber", Color(0.20, 0.105, 0.062), 1.4, 0.5],
+	"sack": [1.0, "res://bakery/textures/sack", Color(0.60, 0.57, 0.52), 1.0, 1.5],
+	"rope": [1.0, "res://bakery/textures/sack", Color(0.55, 0.44, 0.28), 2.2, 1.6],
+	"straw": [1.0, "res://alley/textures/timber", Color(1.02, 0.78, 0.38), 1.0, 0.4],
 }
 const CLUB_WOOD := Color(0.50, 0.40, 0.31)
 
 static var _materials := {}
 
 
-## 물건 하나를 만든다. name은 club, cleaver, log, sword, shield
+## 물건 하나를 만든다. name은 club, cleaver, log, sword, shield, 허수아비의 post와 dummy
 static func make(name: String) -> Node3D:
 	var all: Node = load(MODEL).instantiate()
 	var thing: Node3D = all.get_node(name)

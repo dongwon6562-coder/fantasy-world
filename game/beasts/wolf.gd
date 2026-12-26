@@ -129,6 +129,40 @@ func chest() -> Vector3:
 	return global_position + Vector3(0, 0.62, 0) + _ahead() * 0.25
 
 
+func might() -> float:
+	return 1.5
+
+
+## 얼마나 곧 물릴 참인가 0~1
+func threat() -> float:
+	if _prey != null:
+		return 0.0
+	var away := _flat(_player.global_position - global_position).length()
+	if state == "bite" and not _bitten:
+		return 1.0
+	return clampf(1.0 - (away - 1.4) / 2.6, 0.0, 1.0) if state == "charge" else 0.0
+
+
+func is_open() -> bool:
+	return state == "flinch"
+
+
+func smoulder() -> void:
+	_smoke.restart()
+
+
+## 방패에 떠밀렸다
+func shoved(_from: Vector3, _power: float) -> void:
+	if is_hunting() and state not in ["crouch", "leap"]:
+		parried()
+
+
+## 터진 빛에 눈이 멀었다. 늑대는 빛을 무서워한다
+func dazzled(from: Vector3, _power: float) -> void:
+	shoved(from, 1.0)
+	_wait = 6.0
+
+
 ## 불이 이만큼 안을 지나면 맞는다
 func girth() -> float:
 	return 0.62

@@ -44,6 +44,13 @@ var _ground := ""                 # 마을 밖에서 밟는 바닥. 마을 안�
 var _jolt := Vector3.ZERO         # 부딪혀 꺾인 고개(위아래, 좌우, 기울기)
 var _quake := 0.0                 # 땅이 울리는 정도
 var _fall := 0.0                  # 쓰러진 정도
+var _rush := Vector3.ZERO         # 몸을 던져 옮겨 가는 빠르기
+var _dip := Vector2.ZERO          # 몸을 던질 때 기우는 고개(기울기, 낮춤)
+var _punch := 0.0                 # 부딪힌 순간 시야가 조여드는 정도
+var _wide := 50.0                 # 평소의 시야
+var _still := 0.0                 # 멈춘 것 같은 순간이 남은 시간
+var _slow := 0.0                  # 느리게 흐르는 순간이 남은 시간
+var _slowness := 1.0
 
 ## 다친 몸
 @onready var wounds: Wounds = $Wounds
@@ -51,10 +58,13 @@ var _fall := 0.0                  # 쓰러진 정도
 @onready var hunger: Hunger = $Hunger
 ## 칼과 방패
 @onready var blade: Blade = $Camera/Blade
+## 옆으로 비키기
+@onready var sidestep: Sidestep = $Sidestep
 
 
 func _ready() -> void:
 	add_to_group("player")
+	_wide = _camera.fov
 	_yaw = rotation.y
 	_floors["stone"] = _step_sounds("res://alley/sounds/step_stone_%d.ogg", 6)
 	_puddles.stream = _step_sounds("res://weather/sounds/step_wet_%d.ogg", 3)
@@ -166,6 +176,55 @@ func jolt(turn: Vector3, push: Vector3) -> void:
 	if held_load() != null:
 		held_load().shake(0.35)
 	velocity += Vector3(push.x, 0, push.z).normalized() * 3.2
+
+
+## 칼이 닿은 순간 세상이 잠깐 멎는다. 손에 무게가 전해진다
+func stop_short(time: float) -> void:
+	_still = maxf(_still, time)
+
+
+## 잠깐 모든 것이 느려진다
+func slow(how: float, time: float) -> void:
+	_slowness = how
+	_slow = maxf(_slow, time)
+
+
+func punch(much: float) -> void:
+	_punch = maxf(_punch, much)
+
+
+## 바라보는 쪽으로 내디딘다
+func lunge(fast: float) -> void:
+	if held_load() == null and not _seated:
+		_rush = Basis(Vector3.UP, _yaw) * Vector3(0, 0, -fast)
+
+
+## 그쪽으로 몸을 던진다. way는 세상 좌표
+func throw_self(way: Vector3, fast: float) -> void:
+	_rush = way * fast
+	var side := Basis(Vector3.UP, _yaw).inverse() * way
+	_dip = Vector2(-0.085 * side.x, 0.17)
+
+
+## 칼을 휘두를 때 앞의 상대 쪽으로 시선을 조금 당겨 준다
+func aim_help(foe: Node3D) -> void:
+	if foe == null:
+		return
+	var way: Vector3 = foe.chest() - _camera.global_position
+	_yaw += clampf(angle_difference(_yaw, atan2(-way.x, -way.z)), -0.22, 0.22) * 0.75
+
+
+## 시간의 흐름은 진짜 시간으로 재어 되돌린다
+func _keep_time(delta: float) -> void:
+	var passed := minf(delta / Engine.time_scale, 0.05)
+	_still = maxf(_still - passed, 0.0)
+	_slow = maxf(_slow - passed, 0.0)
+	var goal := 0.04 if _still > 0.0 else _slowness if _slow > 0.0 else 1.0
+	Engine.time_scale = goal if goal < Engine.time_scale else move_toward(Engine.time_scale, goal, passed * 9.0)
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 
 
 ## 땅이 울려 시야가 떨린다
@@ -346,12 +405,20 @@ func _physics_process(delta: float) -> void:
 	var target := direction * speed
 	velocity.x = lerpf(velocity.x, target.x, 1.0 - exp(-ACCELERATION * delta))
 	velocity.z = lerpf(velocity.z, target.z, 1.0 - exp(-ACCELERATION * delta))
+	if _rush.length() > 0.8:             # 몸을 던지는 동안에는 걸음이 끼어들지 않는다
+		velocity.x = _rush.x + target.x * 0.25
+		velocity.z = _rush.z + target.z * 0.25
+	_rush = _rush.lerp(Vector3.ZERO, 1.0 - exp(-7.5 * delta))
 	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
 	move_and_slide()
 
 
 func _process(delta: float) -> void:
+	_keep_time(delta)
 	_follow = move_toward(_follow, LOOK_SMOOTHING, delta * 12.0)
+	_dip = _dip.lerp(Vector2.ZERO, 1.0 - exp(-7.0 * delta))
+	_punch = lerpf(_punch, 0.0, 1.0 - exp(-11.0 * delta))
+	_camera.fov = _wide * (1.0 - 0.045 * _punch + 0.05 * clampf(_rush.length() / 7.0, 0.0, 1.0))
 	var follow := 1.0 - exp(-_follow * delta)
 	rotation.y = lerp_angle(rotation.y, _yaw, follow)
 	_nod = lerp_angle(_nod, _pitch, follow)
@@ -374,7 +441,7 @@ func _process(delta: float) -> void:
 	# 다치면 한쪽 다리를 절고, 숨이 거칠어 시야가 흔들린다
 	var limp := wounds.limp()
 	var hobble := maxf(sin(phase), 0.0) * 0.05 * _bob * limp
-	_camera.position = Vector3(cos(phase) * 0.012 * _bob, lerpf(_height - absf(sin(phase)) * 0.032 * _bob - hobble, 0.24, _fall), 0)
+	_camera.position = Vector3(cos(phase) * 0.012 * _bob, lerpf(_height - absf(sin(phase)) * 0.032 * _bob - hobble - _dip.y, 0.24, _fall), 0)
 	_jolt = _jolt.lerp(Vector3.ZERO, 1.0 - exp(-5.0 * delta))
 	_breath += delta
 	_quake = lerpf(_quake, 0.0, 1.0 - exp(-4.5 * delta))
@@ -383,7 +450,7 @@ func _process(delta: float) -> void:
 	merry = maxf(merry - delta * Day.hurry / 150.0, 0.0)
 	sway += Vector2(sin(_breath * 0.8) * 0.022, sin(_breath * 0.57) * 0.05) * smoothstep(1.0, 4.0, merry)
 	sway += Vector2(sin(_breath * 0.9) * 0.05, sin(_breath * 0.63) * 0.11) * smoothstep(0.0, 0.5, wounds.queasy)      # 독버섯에 취했다
-	_camera.rotation = Vector3(lerpf(_nod + _jolt.x + sway.x + tremble.x, 0.12, _fall), _jolt.y + tremble.y * 0.5, _jolt.z + sway.y - hobble * 0.6 + 1.25 * _fall)
+	_camera.rotation = Vector3(lerpf(_nod + _jolt.x + sway.x + tremble.x, 0.12, _fall), _jolt.y + tremble.y * 0.5, _jolt.z + sway.y + _dip.x - hobble * 0.6 + 1.25 * _fall)
 
 
 func _keyboard() -> Vector2:

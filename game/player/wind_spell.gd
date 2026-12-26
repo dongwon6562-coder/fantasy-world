@@ -37,7 +37,7 @@ func _ready() -> void:
 	_button.offset_right = -UiStyle.MARGIN - 136
 	_button.offset_top = -72
 	_button.offset_bottom = -16
-	_button.pressed.connect(cast)
+	SpellHold.new(_button, cast, func() -> void: _load_blade())
 	add_to_group("beside_choices")
 	add_to_group("wind_spell")
 	layer.add_child(_button)
@@ -66,6 +66,21 @@ func cast() -> void:
 	if bare and not hand.is_holding():
 		hand.lower()
 	await get_tree().create_timer(REST / Magic.power("wind") - 0.3).timeout
+	_button.modulate.a = 1.0
+	_busy = false
+
+
+## 칼을 든 채 길게 누르면 칼에 바람을 싣는다
+func _load_blade() -> void:
+	if _busy:
+		return
+	if not owner.blade.imbue("wind"):
+		cast()
+		return
+	_busy = true
+	_button.modulate.a = 0.4
+	_play("wind_gather")
+	await get_tree().create_timer(REST * 2.0 / Magic.power("wind")).timeout
 	_button.modulate.a = 1.0
 	_busy = false
 

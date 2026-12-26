@@ -80,7 +80,7 @@ func limp() -> float:
 
 ## foe는 때린 이. 방패로 막으면 덜 다치고, 때맞춰 쳐 내면 foe가 비틀거린다
 func hurt(amount: float, from: Vector3, by := "wolf", foe: Node = null) -> void:
-	if fallen:
+	if fallen or get_parent().sidestep.evades(foe):
 		return
 	amount = get_parent().blade.take(amount, from, foe)
 	if amount < 0.01:

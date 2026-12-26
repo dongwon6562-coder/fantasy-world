@@ -21,6 +21,7 @@ var _place := PALM
 var _time := 0.0
 var _busy := false
 var _sound := AudioStreamPlayer.new()
+var _burst := 0.0                # 터진 빛
 var _blown := 0.0                # 바람에 날려 간 정도
 var _lit_time := 0.0             # 어두운 곳에서 켜 둔 시간
 var _deep := 0.0                 # 지하에 들어온 정도
@@ -61,8 +62,24 @@ func _ready() -> void:
 	_button.offset_bottom = -16
 	_button.pressed.connect(_toggle)
 	add_to_group("beside_choices")
+	add_to_group("light_spell")
 	layer.add_child(_button)
 	add_child(layer)
+
+
+## 방패로 쳐 낸 순간 빛을 터뜨려 앞에 있는 것들의 눈을 멀게 한다. 빛을 켜 두었을 때만 된다
+func flash(_foe: Node) -> void:
+	if not lit or _busy:
+		return
+	_burst = 1.0
+	Magic.practise("light")
+	var camera: Node3D = get_parent()
+	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
+		if not beast.visible or not beast.has_method("dazzled"):
+			continue
+		var gap: Vector3 = beast.chest() - camera.global_position
+		if gap.length() < 5.5 and gap.normalized().dot(-camera.global_basis.z) > 0.2:
+			beast.dazzled(camera.global_position, Magic.power("light"))
 
 
 ## 바람에 앞으로 날려 갔다가 돌아온다
@@ -128,7 +145,8 @@ func _process(delta: float) -> void:
 			Magic.practise("light")
 	_deep = move_toward(_deep, float(Ruin.holds(goal)), delta * 1.5)
 	_orb.global_position = _orb.global_position.lerp(goal, 1.0 - exp(-(4.5 if lit and not _busy else 14.0) * delta))
-	var shimmer := 1.0 + sin(_time * 5.1) * 0.03 + sin(_time * 8.7) * 0.02
+	_burst = move_toward(_burst, 0.0, delta * 2.6)
+	var shimmer := 1.0 + 7.0 * _burst * _burst + sin(_time * 5.1) * 0.03 + sin(_time * 8.7) * 0.02
 	_palm_lamp.light_energy = lerpf(0.05, 0.11, _deep) * _power
 	_palm_lamp.position = _palm_lamp.position.lerp(_orb.to_local(get_parent().to_global(Vector3(-0.16, 0.12, -0.12))) if _deep > 0.5 and _place != PALM else Vector3.ZERO, 1.0 - exp(-8.0 * delta))      # 캄캄한 데서는 빛을 등진 손바닥이 새까맣게 보이지 않게 앞에서 비춘다
 	_lamp.light_energy = lerpf(2.1 * lerpf(0.55, 1.0, Day.night), 3.3, _deep) * _power * shimmer * lerpf(1.0, Magic.power("light"), 0.5)
