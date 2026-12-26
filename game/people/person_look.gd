@@ -102,6 +102,25 @@ static func person(who: String) -> Dictionary:
 	}
 
 
+## 자세한 모형을 입힐 때 쓰는 파일들. 미리 뒤에서 읽어 두면 화면이 끊기지 않는다
+static func needs(who: String) -> PackedStringArray:
+	var me := person(who)
+	var files := PackedStringArray(["res://people/models/%s.glb" % who])
+	if ResourceLoader.exists("res://people/models/%s_light.res" % who):
+		files.append("res://people/models/%s_light.res" % who)
+	for map: String in me.get("head", {}):
+		files.append(TEXTURES + me.head[map] + ".webp")
+	for map: String in ["color", "normal", "orm"]:
+		files.append(TEXTURES + me.prefix + "arms_" + map + ".webp")
+	files.append_array([TEXTURES + me.get("eye", me.prefix + "eye") + ".webp", TEXTURES + "hair.webp", TEXTURES + "pore_normal.webp"])
+	for part: String in me.get("clothes", {}):
+		for end: String in [".webp", "_normal.webp"]:
+			var file: String = TEXTURES + me.clothes[part][0] + end
+			if file not in files:       # 같은 천으로 지은 옷이 여러 벌일 수 있다
+				files.append(file)
+	return files
+
+
 static func dress(root: Node, who := "baker") -> void:
 	var me := person(who)
 	var own: Dictionary = me.get("clothes", {})

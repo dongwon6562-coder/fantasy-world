@@ -7,9 +7,9 @@ const FAR := 46.0                ## 이보다 멀면 그리지 않는다
 
 @export var who := "helga"
 
-const COME := 22.0               ## 플레이어가 이만큼 다가오면 자세한 모형을 불러온다
+const COME := 19.0               ## 플레이어가 이만큼 다가오면 자세한 모형을 불러온다
 const SUDDEN := 9.0              ## 이 안에서 갑자기 나타나면 다 불러올 때까지 기다린다
-const GONE := 40.0               ## 이만큼 멀어지면 자세한 모형을 내려놓는다
+const GONE := 29.0               ## 이만큼 멀어지면 자세한 모형을 내려놓는다
 
 static var _specs := {}
 static var _loading := 0         # 한꺼번에 여럿을 불러오지 않는다
@@ -17,6 +17,9 @@ static var _loading := 0         # 한꺼번에 여럿을 불러오지 않는다
 var _figure: Node3D
 var _parts: Array[Node] = []     # 자세한 모형의 조각들
 var _asked := false
+var _files := PackedStringArray()     # 자세한 모형에 쓰는 파일들
+var _got := {}                        # 그 가운데 읽어 둔 것
+var _sent := {}                       # 뒤에서 읽는 중인 것
 var _look_in := randf() * 0.4
 
 
@@ -91,32 +94,52 @@ func _process(delta: float) -> void:
 	_look_in -= delta
 	if _look_in > 0.0:
 		return
-	_look_in = 0.1 if _asked else 0.4
+	_look_in = 0.03 if _asked else 0.4
 	var player: Node3D = get_tree().get_first_node_in_group("player")
 	if player == null:
 		return
 	var away := global_position.distance_to(player.global_position) if visible else INF
 	if _parts.is_empty():
-		if not _asked and away < COME and _loading < 2:
+		if not _asked and away < COME and (_loading < 2 or away < SUDDEN):
 			_asked = true
 			_loading += 1
-			ResourceLoader.load_threaded_request(_model_path())
-		if _asked and (away < SUDDEN or ResourceLoader.load_threaded_get_status(_model_path()) != ResourceLoader.THREAD_LOAD_IN_PROGRESS):
-			_asked = false
-			_loading -= 1
-			_put_on(ResourceLoader.load_threaded_get(_model_path()))
+			_files = PersonLook.needs(who)
+			_got.clear()
+		if _asked:
+			_fetch(away < SUDDEN)
 	elif away > GONE and not $Talk.is_busy():
 		_take_off()
 
 
+## 쓸 파일을 한 번에 몇 개씩 뒤에서 읽는다. now면 남은 것을 기다려서라도 다 읽는다
+func _fetch(now: bool) -> void:
+	for file: String in _files:
+		if _got.has(file):
+			continue
+		if _sent.has(file):
+			var state := ResourceLoader.load_threaded_get_status(file)
+			if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS and not now:
+				continue
+			_sent.erase(file)       # 같은 파일을 다른 사람이 먼저 받아 갔을 수도 있다
+			_got[file] = ResourceLoader.load_threaded_get(file) if state in [ResourceLoader.THREAD_LOAD_IN_PROGRESS, ResourceLoader.THREAD_LOAD_LOADED] else load(file)
+		elif now or ResourceLoader.has_cached(file):
+			_got[file] = load(file)
+		elif _sent.size() < 4 and ResourceLoader.load_threaded_request(file) == OK:
+			_sent[file] = true
+	if _got.size() < _files.size():
+		return
+	_asked = false
+	_loading -= 1
+	_put_on(_got[_files[0]])
+	_got.clear()
+
+
 func _exit_tree() -> void:
+	for file: String in _sent:
+		ResourceLoader.load_threaded_get(file)
 	if _asked:
 		_asked = false
 		_loading -= 1
-
-
-func _model_path() -> String:
-	return "res://people/models/%s.glb" % who
 
 
 func _put_on(scene: PackedScene) -> void:
