@@ -347,6 +347,7 @@ func _on_act() -> void:
 		_clap.play()
 		return
 	cheers += 1
+	get_tree().call_group("notebook", "learn", "tavern")
 	_player.raise_cup()
 	toast(_at_long().pick_random())
 	if cheers == 1:

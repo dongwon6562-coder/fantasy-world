@@ -176,6 +176,7 @@ func start() -> void:
 	_say_act("던지기")
 	if not _known:
 		_known = true
+		get_tree().call_group("notebook", "learn", "fish")
 		get_tree().call_group("notice", "tell", "로타르의 낚싯대다. 찌가 쑥 가라앉으면 당기자.")
 
 

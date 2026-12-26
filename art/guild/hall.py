@@ -309,12 +309,19 @@ def clear():
         q, t = back(glb.accessor(j, bytes(data), p["attributes"]["POSITION"])), glb.accessor(j, bytes(data), p["indices"]).reshape(-1, 3)
         gone = ((q[:, 0] > x0) & (q[:, 0] < x1 - .16) & (q[:, 1] > y0) & (q[:, 1] < y1))[t].all(1)
         if gone.any():
+            # 돌바닥의 구간들은 같은 삼각형 목록을 나눠 쓴다. 그 자리에 고쳐 쓰면 다른 구간의 돌까지 빠지므로 새 목록을 만들어 준다
             acc = j["accessors"][p["indices"]]
             raw = t[~gone].ravel().astype(glb.TYPE[acc["componentType"]]).tobytes()
-            o = j["bufferViews"][acc["bufferView"]].get("byteOffset", 0) + acc.get("byteOffset", 0)
-            data[o:o + len(raw)] = raw
-            acc["count"] = int((~gone).sum() * 3)
+            while len(data) % 4:
+                data.append(0)
+            j["bufferViews"].append(dict(buffer=0, byteOffset=len(data), byteLength=len(raw), target=34963))
+            j["accessors"].append(dict(bufferView=len(j["bufferViews"]) - 1, componentType=acc["componentType"], count=int((~gone).sum() * 3), type="SCALAR"))
+            p["indices"] = len(j["accessors"]) - 1
+            data += raw
             print(node["name"], int(gone.sum()), "장을 뺐다")
+    while len(data) % 4:
+        data.append(0)
+    j["buffers"][0]["byteLength"] = len(data)
     glb.join(path, j, bytes(data))
     path = f"{game}/collision.glb"
     j, data = glb.split(path)

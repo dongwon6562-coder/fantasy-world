@@ -70,6 +70,15 @@ func job() -> String:
 	return _job
 
 
+## 수첩에 적을 약속
+func promises() -> Array:
+	if _job == "":
+		return []
+	var name: String = {"water": "물통", "crate": "그릇 상자", "apples": "사과 바구니"}[_job]
+	return [{key = "porter", title = "%s 나르기" % name, from = "심부름꾼 핀", ready = _carried, goal = ("place inn" if JOBS[_job].who == "innkeeper" else "place bakery") if _carried else "place " + {"water": "guild", "crate": "pots", "apples": "fruit"}[_job],
+		text = "%s에 가져다 놓자. 뛰면 쏟아지거나 깨진다." % ("여관" if JOBS[_job].who == "innkeeper" else "빵집") if _carried else "핀이 맡긴 짐이다. 성하게 옮길수록 품삯이 많다."}]
+
+
 func has_more() -> bool:
 	return _day != Day.count or _count < MOST
 
@@ -167,4 +176,5 @@ func _deliver() -> void:
 	else:
 		_tell("남은 것이 거의 없다. 품삯은 받지 못했다.")
 	Bonds.add("finn", "work")
+	get_tree().call_group("notebook", "learn", "carry")
 	get_tree().call_group(place.who, "remark_on", "load_good" if health > PAY[1][0] else "load_bad")

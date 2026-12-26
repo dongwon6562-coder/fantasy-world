@@ -503,6 +503,17 @@ def cut():
             return ((x > 14.6) & (x < x1 - 2) & (y > y0 + 4) & (y < y1 - 4))[t].any(1)
         return None
     thin_out(f"{game}/alley/models/nature.glb", field)
+    # 통로의 길보다 솟은 옛 들판은 길 아래로 누른다
+    sys.path.insert(0, os.path.join(HERE, "../forest"))
+    import glb as packed
+    path = f"{game}/alley/models/nature.glb"
+    j, data = packed.split(path)
+    acc = j["accessors"][next(m for m in j["meshes"] if m["name"].startswith("land"))["primitives"][0]["attributes"]["POSITION"]]
+    v = packed.accessor(j, data, j["accessors"].index(acc)).astype(np.float32).copy()
+    v[(v[:, 0] > 14) & (v[:, 0] < 18.6) & (v[:, 2] > 17.4) & (v[:, 2] < 23) & (v[:, 1] > -.3), 1] = -.35
+    o, raw = j["bufferViews"][acc["bufferView"]].get("byteOffset", 0) + acc.get("byteOffset", 0), v.tobytes()
+    data[o:o + len(raw)] = raw
+    packed.join(path, j, bytes(data))
     leaf = lambda name, v, t: None if name.startswith(("cobble", "timber")) else ((np.abs(v[:, 0] - 12.35) < .16) & (np.abs(v[:, 2] - 20.1) < 1.095) & (v[:, 1] > .03) & (v[:, 1] < 2.12))[t].all(1)
     for part in ("static", "shade"):
         thin_out(f"{game}/square/models/{part}.glb", leaf)

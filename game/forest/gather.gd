@@ -33,6 +33,7 @@ func _ready() -> void:
 		for i in rows.size():
 			_spots["%s %d" % [kind, i]] = rows[i]
 	Weather.rain_began.connect(func() -> void: _rained = Day.count)
+	add_to_group("gather")
 	Memory.keep(self, "gather")
 
 
@@ -49,6 +50,15 @@ func recall(kept: Dictionary) -> void:
 	for key: String in _shown.keys():
 		_shown[key].queue_free()
 	_shown.clear()
+
+
+## 오늘 난 것 가운데 가장 가까운 자리
+func nearest(kind: String, from: Vector3) -> Vector3:
+	var best := Vector3.INF
+	for key: String in _spots:
+		if key.get_slice(" ", 0) == kind and is_grown(key) and _spots[key][0].origin.distance_squared_to(from) < best.distance_squared_to(from):
+			best = _spots[key][0].origin
+	return best
 
 
 ## 오늘 그 자리에 났는가. 같은 날에는 늘 같은 답이다
@@ -166,6 +176,7 @@ func _pick(key: String) -> void:
 	Bag.put(kind, KINDS[kind][2])
 	if not _known.has(kind):
 		_known[kind] = true
+		get_tree().call_group("notebook", "learn", "gather")
 		get_tree().call_group("notice", "tell", FIRST[kind])
 	else:
 		get_tree().call_group("notice", "tell", "%s 땄다. (%d)" % [Bag.with_object(kind), Bag.count(kind)])

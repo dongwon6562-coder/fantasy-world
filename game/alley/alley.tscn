@@ -43,6 +43,8 @@
 [ext_resource type="Script" path="res://weather/rain.gd" id="rain"]
 [ext_resource type="Script" path="res://forest/forest.gd" id="forest"]
 [ext_resource type="Script" path="res://ruin/ruin.gd" id="ruin"]
+[ext_resource type="Script" path="res://notebook/guide.gd" id="guide"]
+[ext_resource type="Script" path="res://notebook/notebook.gd" id="notebook"]
 
 [sub_resource type="ShaderMaterial" id="sky_material"]
 shader = ExtResource("5")
@@ -298,6 +300,12 @@ script = ExtResource("11")
 
 [node name="SaveMenu" type="CanvasLayer" parent="."]
 script = ExtResource("16")
+
+[node name="Guide" type="Node3D" parent="."]
+script = ExtResource("guide")
+
+[node name="Notebook" type="CanvasLayer" parent="."]
+script = ExtResource("notebook")
 
 [node name="BagMenu" type="CanvasLayer" parent="."]
 script = ExtResource("35")

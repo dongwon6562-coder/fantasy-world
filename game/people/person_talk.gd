@@ -63,6 +63,11 @@ var _warmed := -1                # 친구로 반긴 날
 var harm: PersonHarm
 
 
+## 인사를 나눈 사이인가
+func has_met() -> bool:
+	return _met
+
+
 ## 대사는 folder/who.json에, 입 모양은 folder/who_mouth.json에 있다
 func setup(body: PersonBody, ui: CanvasLayer, folder: String, who: String) -> void:
 	_body = body

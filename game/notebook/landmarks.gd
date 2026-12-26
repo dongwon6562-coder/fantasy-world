@@ -1,0 +1,103 @@
+class_name Landmarks
+extends RefCounted
+## 지도에 적힌 곳과, 길을 물을 수 있는 모든 것의 자리.
+## 목적지는 글 하나로 적는다: "place forge" 곳, "who jan" 사람, "beast dog" 동물, "grow berry" 가장 가까이 난 것, "site camp" 몬스터의 자리.
+
+const NOWHERE := Vector3.INF
+## 이름, 자리, 한마디, 지도에 보이기 시작하는 크기(작을수록 멀리서도 보인다)
+const PLACES := {
+	"bakery": ["빵집", Vector3(-1.15, 0, -9.5), "오토의 빵집. 아침마다 빵 굽는 냄새가 난다.", 0.0],
+	"inn": ["여관", Vector3(-1.95, -1.2, -32.9), "브루노의 여관. 2층에 내 방이 있고, 저녁이면 사람들이 모인다.", 0.0],
+	"gate": ["마을 문", Vector3(-4.3, -1.9, -39.0), "여기부터 마을 밖이다. 밤에는 늑대가 내려온다.", 0.22],
+	"well": ["우물", Vector3(2.7, 0, 19.6), "광장 한가운데. 동전을 던지는 사람도 있다.", 0.22],
+	"guild": ["모험가 길드", Vector3(3.6, 0, 30.6), "게시판에 의뢰가 붙는다. 날마다 바뀐다.", 0.0],
+	"greens": ["채소 가게", Vector3(-5.0, 0, 21.3), "헬가의 가판대. 양파, 당근, 순무.", 0.24],
+	"fruit": ["과일 가판대", Vector3(4.9, 0, 12.6), "사과를 쌓아 둔 가판대.", 0.30],
+	"cloth": ["천 가게", Vector3(5.7, 0, 17.4), "리네트의 가판대. 깔개와 담요도 판다.", 0.24],
+	"pots": ["그릇 가게", Vector3(5.3, 0, 24.4), "군터의 가판대. 그릇과 등잔, 옛날 물건도 사 준다.", 0.24],
+	"tower": ["종탑", Vector3(-4.3, 0, 27.8), "경비병 로타르가 있는 곳. 나쁜 짓을 하면 여기 갇힌다.", 0.24],
+	"herbs": ["약초 할머니 집", Vector3(-10.0, 0, 16.8), "베르타 할머니의 집. 말린 풀 냄새가 난다.", 0.30],
+	"old": ["노부부의 집", Vector3(22.9, 0, 20.4), "프리츠 할아버지와 힐다 할머니가 산다.", 0.30],
+	"wood": ["목수의 집", Vector3(25.6, 0, 24.4), "얀, 클라라, 로티가 산다.", 0.30],
+	"forge": ["대장간", Vector3(42.4, 0, 22.6), "하겐의 대장간. 낮에는 망치 소리가 멀리까지 들린다.", 0.0],
+	"smiths": ["대장장이의 집", Vector3(34.8, 0, 21.9), "하겐과 이다, 니코와 미나가 산다.", 0.36],
+	"wash": ["빨래터", Vector3(35.3, 0, 28.3), "그레타가 있는 곳. 소문도 여기서 돈다.", 0.24],
+	"tailor": ["재봉사의 집", Vector3(44.7, 0, 28.6), "소피와 루카 남매가 산다.", 0.34],
+	"farm": ["농가", Vector3(50.6, 0, 23.2), "발터네 집. 뒷마당에 닭이 있다.", 0.0],
+	"field": ["배추밭", Vector3(55.6, 0, 33.6), "발터네 밭. 해가 나면 다들 여기서 일한다.", 0.22],
+	"pasture": ["풀밭", Vector3(57.4, 0, 14.6), "말 하누스가 풀을 뜯는다.", 0.26],
+	"plot": ["빈터", Vector3(13.2, -2.9, -61.6), "볕이 잘 드는 빈터. 집 한 채 지을 만하다.", 0.0],
+	"meadow": ["숲속 풀밭", Vector3(-8.0, -3.4, -79.0), "사슴이 풀을 뜯는 곳. 뛰면 달아난다.", 0.22],
+	"pool": ["낚시터", Vector3(-17.6, -4.9, -96.2), "물이 깊고 느리다. 송어가 산다.", 0.0],
+	"bridge": ["나무다리", Vector3(12.6, -4.8, -95.0), "개울을 건너는 다리.", 0.22],
+	"ruin": ["옛 유적", Vector3(-25.6, -3.0, -120.6), "숲 너머의 무너진 돌집. 아래로 내려가는 계단이 있다.", 0.0],
+	"camp": ["고블린의 천막", Vector3(-12.6, -3.6, -121.8), "여럿이 모여 산다. 조심해서 다가가자.", 0.0],
+}
+const FOUND := ["ruin", "camp"]          ## 가 보아야 지도에 적히는 곳
+const NEAR := 9.0
+
+
+static func _has_home() -> bool:
+	return House.standing() and House.mine.is_finished()
+
+
+static func place_name(key: String) -> String:
+	return "내 집" if key == "plot" and _has_home() else PLACES[key][0]
+
+
+static func about(key: String) -> String:
+	return "내 손으로 지은 집." if key == "plot" and _has_home() else PLACES[key][2]
+
+
+## 그 자리에서 가장 가까운 곳의 이름. 가까운 곳이 없으면 넓은 이름
+static func near(at: Vector3) -> String:
+	if Place.is_indoors(at):
+		return Place.describe(at)
+	var best := ""
+	var least := NEAR
+	for key: String in PLACES:
+		var away := Vector2(at.x - PLACES[key][1].x, at.z - PLACES[key][1].z).length()
+		if away < least and key not in FOUND:
+			best = place_name(key)
+			least = away
+	return best + " 근처" if best else Place.describe(at)
+
+
+## 목적지의 지금 자리. 갈 수 없으면 NOWHERE
+static func find(goal: String, from: Node3D) -> Vector3:
+	var name := goal.get_slice(" ", 1)
+	var tree := from.get_tree()
+	match goal.get_slice(" ", 0):
+		"place":
+			return PLACES[name][1] if PLACES.has(name) else NOWHERE
+		"who":
+			var talk := talk_of(name, tree)
+			return talk.get_parent().global_position if talk != null and Village.is_alive(name) else NOWHERE
+		"beast":
+			var animals: Animals = tree.get_first_node_in_group("animals")
+			return animals.where_is(name) if animals != null else NOWHERE
+		"grow":
+			var gather: Gather = tree.get_first_node_in_group("gather")
+			return gather.nearest(name, from.global_position) if gather != null else NOWHERE
+		"site":
+			return Lairs.SITES[name].at
+	return NOWHERE
+
+
+static func talk_of(who: String, tree: SceneTree) -> PersonTalk:
+	for node in tree.get_nodes_in_group(who):
+		if node is PersonTalk:
+			return node
+	return null
+
+
+## 화면에 적을 목적지의 이름
+static func title(goal: String) -> String:
+	var name := goal.get_slice(" ", 1)
+	match goal.get_slice(" ", 0):
+		"place": return place_name(name) if PLACES.has(name) else ""
+		"who": return PersonHarm.PEOPLE.get(name, "")
+		"beast": return Animals.NAMES.get(name, "")
+		"grow": return Bag.name_of(name)
+		"site": return {"meadow": "숲속 풀밭", "camp": "숲속의 천막", "road": "산길"}.get(name, "")
+	return ""

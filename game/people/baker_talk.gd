@@ -39,6 +39,18 @@ var _worked := -1                # 품삯을 마지막으로 준 날
 var _chore_wait := 6.0           # 다음에 혼자 무언가 하기까지
 
 
+## 수첩에 적을 약속
+func promises() -> Array:
+	var out := []
+	if _job:
+		var baked: bool = _oven().baked_loaves() >= WORK
+		out.append({key = "bake", title = "빵 %s 개 굽기" % Purse.words(WORK), from = "빵집 주인 오토", goal = "who baker" if baked else "place bakery", ready = baked,
+			text = "다 구웠다. 오토에게 보여 주고 품삯을 받자." if baked else "화덕에 반죽을 넣고, 노릇해지면 꺼낸다. 오래 두면 탄다."})
+	if _tab > 0:
+		out.append({key = "tab", title = "빵 외상값", from = "빵집 주인 오토", goal = "who baker", ready = Purse.has(_tab * PRICE), text = "외상으로 가져온 빵이 %s 개다." % Purse.words(_tab)})
+	return out
+
+
 func remember() -> Dictionary:
 	return {met = _met, breads = _breads, tab = _tab, inn_day = _inn_day, missing = _missing, grudge = _grudge or _options == EXCUSES, settled = _settled, fire = _fire, told_wolf = _told_wolf, job = _job, worked = _worked}
 
@@ -210,6 +222,7 @@ func _pay_wages() -> void:
 	_say("job_good" if good == WORK else "job_some" if good > 0 else "job_bad", _offer_topics)
 	if good > 0:
 		Purse.gain(good + int(good == WORK))
+		get_tree().call_group("notebook", "learn", "bake")
 
 
 func _sell_bread() -> void:

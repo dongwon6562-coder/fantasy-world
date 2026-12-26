@@ -18,6 +18,7 @@ const FOND := {
 }
 
 var points := {}                 ## 이름: 쌓인 정
+var liked := {}                  ## 이름: 무척 반긴 선물. 수첩에 적힌다
 var _done := {}                  # "이름 일": 마지막으로 센 날
 
 
@@ -26,11 +27,12 @@ func _ready() -> void:
 
 
 func remember() -> Dictionary:
-	return {points = points.duplicate(), done = _done.duplicate()}
+	return {points = points.duplicate(), done = _done.duplicate(), liked = liked.duplicate(true)}
 
 
 func recall(kept: Dictionary) -> void:
 	points = kept.get("points", {}).duplicate()
+	liked = kept.get("liked", {}).duplicate(true)
 	_done = {}
 	for key: String in kept.get("done", {}):
 		_done[key] = int(kept.done[key])
@@ -62,6 +64,8 @@ func give(who: String, item: String) -> void:
 	add(who, "gift")
 	if item in FOND.get(who, []):
 		add(who, "fond")
+		if item not in liked.get(who, []):
+			liked[who] = liked.get(who, []) + [item]
 
 
 ## 놀라게 했다

@@ -1,0 +1,215 @@
+class_name Chart
+extends Control
+## 수첩에 그린 마을과 숲의 지도. 끌어서 움직이고 두 손가락으로 키운다. 그림과 치수는 art/notebook/chart.py와 같다.
+
+signal picked(key: String)
+
+const PICTURE: Texture2D = preload("res://notebook/chart.webp")
+const RUIN: Texture2D = preload("res://notebook/chart_ruin.webp")
+const RUIN_AT := Vector2(403, 206)
+const X0 := -64.0
+const Z_MID := -48.5             ## 그림에 담은 z의 가운데
+const TILT := deg_to_rad(52.0)
+const PX := 18.0                 ## 1미터에 이만큼의 점
+const CLOSE := 0.62
+const START := 0.34
+const INK := Color(0.19, 0.115, 0.07)
+const HALO := Color(0.95, 0.88, 0.74, 0.92)
+const RED := Color(0.70, 0.17, 0.10)
+
+var chosen := ""                 ## 고른 곳
+var goal := NOWHERE_GOAL         ## 길 안내의 목적지가 있는 자리
+var way: Array[Vector3] = []     ## 거기까지의 길
+var pins: Array[Vector3] = []    ## 약속이 있는 자리
+var me := Vector3.ZERO
+var facing := 0.0
+var found: Array = []            ## 찾아낸 곳
+
+const NOWHERE_GOAL := Vector3.INF
+
+var _scale := START
+var _middle := Vector2.ZERO      # 화면 가운데에 오는 그림의 점
+var _fingers := {}
+var _moved := 0.0
+var _far := 0.12
+var _over := Control.new()       # 핀과 화살표는 번지지 않게 위에 따로 그린다
+var _names := {}                 # 지금 보이는 이름표: 곳 -> Rect2
+
+
+static func spot(at: Vector3) -> Vector2:
+	return Vector2((at.x - X0) * PX, PICTURE.get_height() * 0.5 + ((at.z - Z_MID) * sin(TILT) - at.y * cos(TILT)) * PX)
+
+
+func _init() -> void:
+	clip_contents = true
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var look := ShaderMaterial.new()
+	look.shader = preload("res://notebook/map.gdshader")
+	material = look
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_over.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_over.draw.connect(_draw_marks)
+	add_child(_over)
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_RESIZED, NOTIFICATION_READY]:
+		(material as ShaderMaterial).set_shader_parameter("size", size)
+		_far = maxf(size.y / PICTURE.get_height(), size.x / PICTURE.get_width())
+		_settle()
+
+
+func show_at(at: Vector3, zoom := START) -> void:
+	_scale = zoom
+	_middle = spot(at) + Vector2(size.x * 0.22 / _scale, 0)      # 두 쪽 사이의 접힌 곳에 놓이지 않게 한다
+	_settle()
+
+
+func zoom_by(much: float, at := size * 0.5) -> void:
+	var under := _middle + (at - size * 0.5) / _scale
+	_scale = clampf(_scale * much, _far, CLOSE)
+	_middle = under - (at - size * 0.5) / _scale
+	_settle()
+
+
+## 그림 밖이 보이지 않게 한다
+func _settle() -> void:
+	_scale = clampf(_scale, _far, CLOSE)
+	var half := size * 0.5 / _scale
+	var whole := PICTURE.get_size()
+	_middle.x = clampf(_middle.x, minf(half.x, whole.x * 0.5), maxf(whole.x - half.x, whole.x * 0.5))
+	_middle.y = clampf(_middle.y, minf(half.y, whole.y * 0.5), maxf(whole.y - half.y, whole.y * 0.5))
+	queue_redraw()
+	_over.queue_redraw()
+
+
+## 세상의 자리가 지금 종이의 어디에 있는가
+func on_page(at: Vector3) -> Vector2:
+	return _on_page(spot(at))
+
+
+func _on_page(at: Vector2) -> Vector2:
+	return (at - _middle) * _scale + size * 0.5
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_fingers[event.index] = event.position
+			if _fingers.size() == 1:
+				_moved = 0.0
+		else:
+			if _fingers.size() == 1 and _moved < 10.0:
+				_tap(event.position)
+			_fingers.erase(event.index)
+	elif event is InputEventScreenDrag and _fingers.has(event.index):
+		_moved += event.relative.length()
+		if _fingers.size() >= 2:
+			var other: Vector2 = _fingers[_fingers.keys().filter(func(i: int) -> bool: return i != event.index)[0]]
+			var before: float = other.distance_to(_fingers[event.index])
+			_middle -= event.relative * 0.5 / _scale
+			if before > 1.0:
+				zoom_by(other.distance_to(event.position) / before, (other + event.position) * 0.5)
+		else:
+			_middle -= event.relative / _scale
+			_settle()
+		_fingers[event.index] = event.position
+
+
+func _tap(at: Vector2) -> void:
+	var best := ""
+	var least := 26.0
+	for key: String in _names:
+		var box: Rect2 = _names[key]
+		var away := at.distance_to(at.clamp(box.position, box.end))
+		if away < least:
+			best = key
+			least = away
+	chosen = best
+	picked.emit(best)
+	queue_redraw()
+
+
+func _draw() -> void:
+	var whole := Rect2(_on_page(Vector2.ZERO), PICTURE.get_size() * _scale)
+	draw_texture_rect(PICTURE, whole, false)
+	if "ruin" in found:
+		draw_texture_rect(RUIN, Rect2(_on_page(RUIN_AT), RUIN.get_size() * _scale), false)
+	_draw_way()
+	_draw_names()
+
+
+func _draw_marks() -> void:
+	for at in pins:
+		_stamp("pin", _on_page(spot(at)), 26.0, 0.0, 0.92)
+	if goal.is_finite():
+		_stamp("star", _on_page(spot(goal)), 24.0, 0.5)
+	_draw_me()
+
+
+## 걸어온 듯한 점선
+func _draw_way() -> void:
+	if way.is_empty():
+		return
+	var line := PackedVector2Array([_on_page(spot(me))])
+	for at in way:
+		line.append(_on_page(spot(Vector3(at.x, _height(at), at.z))))
+	var left := 5.0
+	for i in line.size() - 1:
+		var step := line[i + 1] - line[i]
+		var long := step.length()
+		var at := left
+		while at < long:
+			var from := line[i] + step * (at / long)
+			draw_line(from, from + step.normalized() * minf(5.0, long - at), Color(RED, 0.85), 2.4, true)
+			at += 10.0
+		left = at - long
+
+
+## 숲으로 갈수록 낮아지는 땅. 지도에 점선을 얹는 데에만 쓴다
+static func _height(at: Vector3) -> float:
+	return -smoothstep(-22.0, -46.0, at.z) * 2.6 - smoothstep(-60.0, -96.0, at.z) * 1.4 + smoothstep(-100.0, -112.0, at.z) * 0.4
+
+
+func _draw_names() -> void:
+	_names.clear()
+	var font: Font = NoteStyle.FONT
+	var keys := Landmarks.PLACES.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool: return Landmarks.PLACES[a][3] < Landmarks.PLACES[b][3])
+	if chosen:                     # 고른 곳은 늘 보인다
+		keys.erase(chosen)
+		keys.push_front(chosen)
+	for key: String in keys:
+		var one: Array = Landmarks.PLACES[key]
+		if key in Landmarks.FOUND and key not in found or one[3] > _scale and key != chosen:
+			continue
+		var at := _on_page(spot(one[1]))
+		if not Rect2(Vector2(-30, -10), size + Vector2(60, 20)).has_point(at):
+			continue
+		var big := 22 if one[3] == 0.0 else 19
+		var name := Landmarks.place_name(key)
+		var wide := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+		var box := Rect2(at + Vector2(-wide * 0.5, 4), Vector2(wide, big))
+		if _names.values().any(func(other: Rect2) -> bool: return other.grow(1).intersects(box)):
+			continue
+		_names[key] = box
+		var foot := box.position + Vector2(0, big * 0.80)
+		draw_string_outline(font, foot, name, HORIZONTAL_ALIGNMENT_LEFT, -1, big, 6, HALO)
+		draw_string(font, foot, name, HORIZONTAL_ALIGNMENT_LEFT, -1, big, RED if key == chosen else INK)
+		draw_circle(at, 2.6, HALO)
+		draw_circle(at, 1.8, RED if key == chosen else INK)
+
+
+func _draw_me() -> void:
+	var at := _on_page(spot(me))
+	# 기울여 본 지도이므로 화살표도 눕힌 방향으로 돌린다
+	var way_ := Vector2(-sin(facing), -cos(facing) * sin(TILT))
+	_over.draw_circle(at, 15.0, Color(HALO, 0.6), true, -1, true)
+	_stamp("me", at, 26.0, 0.5, 1.0, way_.angle() + PI * 0.5)
+
+
+func _stamp(kind: String, at: Vector2, wide: float, foot := 0.0, alpha := 1.0, turn := 0.0) -> void:
+	_over.draw_set_transform(at, turn)
+	_over.draw_texture_rect(Face.mark(kind), Rect2(Vector2(-wide * 0.5, -wide * (1.0 - foot)), Vector2(wide, wide)), false, Color(1, 1, 1, alpha))
+	_over.draw_set_transform(Vector2.ZERO)
