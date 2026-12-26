@@ -1,6 +1,6 @@
 class_name Place
 extends RefCounted
-## 어떤 자리가 어디인지 알려 준다: 골목(street), 빵집(bakery), 여관의 주점(hall), 2층 복도(loft), 내 방(room), 내 손으로 지은 집(cabin), 옛 유적의 지하(ruin), 아랫마을의 집(home_n1~3), 모험가 길드(guild).
+## 어떤 자리가 어디인지 알려 준다: 골목(street), 빵집(bakery), 여관의 주점(hall), 2층 복도(loft), 내 방(room), 내 손으로 지은 집(cabin), 옛 유적의 지하(ruin), 아랫마을의 집(home_n1~3), 모험가 길드(guild), 성 아래 큰 도시(city).
 
 ## 여관이 놓인 자리. art/alley/inn.py의 place()와 같다
 const INN := Transform3D(Basis(Vector3(0.973579, 0, -0.228351), Vector3(0, 1, 0), Vector3(0.228351, 0, 0.973579)), Vector3(-3.64407, -1.20, -28.3))
@@ -9,6 +9,8 @@ const NAMES := {"bakery": "빵집 안", "hall": "여관 주점", "loft": "여관
 
 
 static func of(at: Vector3) -> String:
+	if City.holds(at):
+		return "city"
 	if at.z < Forest.GATE:
 		if Ruin.holds(at):
 			return "ruin"
@@ -34,7 +36,7 @@ static func in_inn(at: Vector3) -> Vector3:
 
 
 static func is_indoors(at: Vector3) -> bool:
-	return of(at) != "street"
+	return of(at) not in ["street", "city"]
 
 
 ## 말소리가 막히지 않고 들리는 사이인가
@@ -45,6 +47,8 @@ static func is_together(a: Vector3, b: Vector3) -> bool:
 ## "빵집 안", "아치 너머"처럼 읽는 이름
 static func describe(at: Vector3) -> String:
 	var name := of(at)
+	if name == "city":
+		return "도시 앞 돌다리" if not City.inside(at) else "성 앞마당" if at.z < -243.0 else "큰 도시의 시장" if at.z < -205.0 else "큰 도시의 거리"
 	if name == "street" and at.z < Forest.GATE and Ruin.COURT.has_point(Vector2(at.x, at.z)):
 		return "숲속의 옛 유적"
 	if name.begins_with("home_"):

@@ -12,8 +12,9 @@ const LASHES := 0.35
 ## 아주 멀리서 그리는 한 덩어리: 부품마다 남기는 삼각형 수. 적지 않은 부품은 그리지 않는다
 const FAR := {"skin_head": 1100, "skin_arms": 460, "eye": 60, "hair__brow": 90, "hair": 700, "cloth__chemise": 120, "cloth__waistapron": 620, "cloth__veil": 460, "cloth__hat": 260, "cloth__cap": 260, "cloth__skirt": 760,
 	"cloth__trousers": 620, "cloth": 860, "leather__shoes": 240, "leather__belt": 60, "leather__hatband": 40, "steel__buckle": 0, "steel__cuirass": 1300, "steel__mail": 640, "steel__helm": 360, "wicker": 300}
+const PARTS := {"hair": 1.0, "cloth__skirt": 2.0, "cloth__gown": 2.0, "cloth__vest": 2.0, "cloth__tunic": 2.0, "cloth__shirt": 3.0, "cloth__trousers": 3.0, "cloth__hat": 3.0, "cloth": 4.0, "leather": 5.0, "steel": 5.0, "wicker": 5.0}
 ## 겹쳐 입은 옷은 간단히 하면 서로 뚫고 나오므로 겉옷일수록 바깥으로 띄운다(미터)
-const LOOSE := {"cloth__waistapron": 0.022, "cloth__apron": 0.020, "cloth__vest": 0.018, "steel__cuirass": 0.018, "steel__mail": 0.026, "leather__belt": 0.030, "cloth__veil": 0.008, "steel__helm": 0.012, "cloth__hat": 0.010}
+const LOOSE := {"cloth__waistapron": 0.022, "cloth__apron": 0.020, "cloth__vest": 0.018, "steel__cuirass": 0.018, "steel__mail": 0.026, "leather__belt": 0.014, "cloth__veil": 0.008, "steel__helm": 0.012, "cloth__hat": 0.010}
 const LINED := ["cloth__apron", "cloth__waistapron", "steel__cuirass", "steel__mail"]     ## 안감이 있는 겉옷
 const LINING := 0.007            ## 간단히 한 안감이 겉감을 뚫고 나오지 않게 이만큼 떼어 놓는다(미터)
 const HAIRY := 0.011             ## 털이 이만큼 가까이 있는 살갗은 털빛으로 칠한다
@@ -108,7 +109,11 @@ func _make_far(model: Node3D, who: String, skin: Skin) -> void:
 		else:
 			var whole := _weld(arrays)
 			pieces.append(_pick(whole, _fewest(_mesh(whole, true, _bone_flags(node.mesh)), most)))
-	var one := _join(pieces, [Mesh.ARRAY_COLOR])
+		var spots := PackedVector2Array()       # 어느 부위인가. 인파의 옷과 머리를 물들일 때 쓴다(art/city/crowd.gd)
+		spots.resize(pieces[-1][Mesh.ARRAY_VERTEX].size())
+		spots.fill(Vector2(2.0 if name == "cloth__shirt" and not is_covered else PARTS.get(name, PARTS.get(name.split("_")[0], 0.0)), 0.0))
+		pieces[-1][Mesh.ARRAY_TEX_UV] = spots
+	var one := _join(pieces, [Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV])
 	var skeleton: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
 	var bones := []
 	for i in skeleton.get_bone_count():

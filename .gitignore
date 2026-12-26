@@ -15,3 +15,7 @@
 
 .DS_Store
 __pycache__/
+
+# 큰 도시의 빛은 .res만 올린다. .hdr는 art/city/README.md의 순서로 다시 만든다
+game/city/textures/*.hdr
+game/city/textures/*.hdr.import

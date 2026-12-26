@@ -3,6 +3,7 @@
 python night.py <라이트맵 크기> [square]
 노을 때 구운 빛 세 장을 그대로 쓰므로 새로 굽지 않는다. 달은 해가 지던 자리에 떠서 그림자의 방향이 같다.
 """
+import os
 import sys
 
 import numpy as np
@@ -44,6 +45,9 @@ def sky():
 def light(size, place="alley"):
     out, game = PLACES[place]
     day, sun, lamp = (np.load(f"{out}/lm_{k}_{size}.npy").astype(np.float32) for k in ("sky", "sun", "lamp"))
+    extra = f"{out}/stall/lm_lamp_{size}.npy"      # 큰 도시의 가판에 건 등불은 따로 구워 더 밝게 더한다
+    if os.path.exists(extra):
+        lamp = lamp + np.load(extra).astype(np.float32) * 2.2
     grey = day.mean(-1, keepdims=True)
     a = denoise(grey, 1.7) * np.array([.20, .27, .42], np.float32) + denoise(sun.mean(-1, keepdims=True), 2.2) * np.array([.22, .29, .42], np.float32)
     a = a + denoise(np.minimum(lamp, 12), 1.3) * 1.15

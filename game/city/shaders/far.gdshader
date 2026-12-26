@@ -1,0 +1,33 @@
+shader_type spatial;
+render_mode ambient_light_disabled;
+// 멀리서 본 도시와 거리 뒤의 집들. 구운 빛이 없어 하늘과 땅에서 오는 빛을 식으로 어림한다. 정점 색은 빛깔에 곱한다.
+#include "res://alley/shaders/common.gdshaderinc"
+
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec3 tint = vec3(1.0);
+uniform float saturation = 1.0;
+uniform float shine = 0.0;       // 밤에 창이 빛나는 정도. 그림의 A가 창이다
+uniform bool pane = false;       // 그림 없이 성의 높은 창만 그린다
+
+varying vec3 world_pos;
+varying vec3 world_normal;
+
+void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+}
+
+void fragment() {
+	vec4 t = pane ? vec4(0.055, 0.06, 0.07, 1.0) : texture(albedo_tex, UV);
+	vec3 a = mix(vec3(dot(t.rgb, vec3(0.3, 0.59, 0.11))), t.rgb, saturation) * tint * COLOR.rgb;
+	a *= 0.80 + 0.36 * value_noise(world_pos.xz * 0.23 + world_pos.y * 0.31);
+	float up = world_normal.y * 0.5 + 0.5;
+	vec3 light = mix(dusk(vec3(0.17, 0.115, 0.085)), sky_color(vec3(0.0, 1.0, 0.0)) * 0.62 + sky_color(normalize(vec3(world_normal.x, 0.35, world_normal.z))) * 0.30, up);
+	ALBEDO = a;
+	ROUGHNESS = 0.95;
+	SPECULAR = 0.1;
+	// 집마다 다른 때에 불을 켠다
+	float who = hash12(floor(world_pos.xz * 0.16) + floor(world_pos.y * 0.36));
+	float lit = smoothstep(0.35, 0.85, night) * (1.0 - daylight) * step(0.42, who);
+	EMISSION = a * light + vec3(1.0, 0.46, 0.14) * t.a * shine * max(lit, 0.10 * (1.0 - daylight)) * (pane ? 1.0 : 1.3);
+}

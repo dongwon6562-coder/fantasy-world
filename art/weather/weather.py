@@ -1,7 +1,7 @@
 """비 오는 날에 쓰는 것들.
 
 bv python weather.py sky              먹구름 하늘(뒤에 ../pack_light.gd로 .res를 만든다)
-bv python weather.py roofs, pack      지붕 높이 그림: 비가 어디까지 떨어지고 어디가 마르는지
+bv python weather.py roofs, pack      지붕 높이 그림: 비가 어디까지 떨어지고 어디가 마르는지. 뒤에 city를 붙이면 큰 도시의 것
 gv python weather.py sounds <폴더>    빗소리(rain/)와 천둥(sfx2/)
 """
 import os
@@ -13,7 +13,10 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.join(HERE, "../../game")
 sys.path.insert(0, os.path.join(HERE, "../alley"))
-LOW, HIGH = (-32.0, -64.0), (70.0, 64.0)      # 그림이 덮는 땅(x, z). game/weather/shaders/rain.gdshaderinc와 같다
+CITY = sys.argv[2:] == ["city"]
+LOW, HIGH = ((-40.0, -256.0), (16.0, -156.0)) if CITY else ((-32.0, -64.0), (70.0, 64.0))    # 그림이 덮는 땅(x, z). game/weather/rain.gd와 같다
+SOURCES = [("city", "static"), ("city", "collision")] if CITY else [(p, k) for p in ("alley", "square", "lower") for k in ("static", "collision")]
+NAME = "roofs_city" if CITY else "roofs"
 STEP = 0.125
 FLOOR, RANGE = -10.0, 40.0                    # 높이를 0~1로 바꾸는 값(미터)
 R = 32000
@@ -47,27 +50,26 @@ def roofs():
     V, F = [], []
     ground_only = []
     n = 0
-    for place in ("alley", "square", "lower"):
-        for part in ("static", "collision"):
-            before = set(bpy.data.objects)
-            bpy.ops.import_scene.gltf(filepath=f"{GAME}/{place}/models/{part}.glb")
-            for ob in set(bpy.data.objects) - before:
-                if ob.type != "MESH" or (part == "static" and (ob.name.split("__")[0] in ("land", "castle", "soil") or "__far" in ob.name)):
-                    continue
-                m = np.array(ob.matrix_world)
-                co = np.empty(len(ob.data.vertices) * 3, np.float32)
-                ob.data.vertices.foreach_get("co", co)
-                p = co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
-                ob.data.calc_loop_triangles()
-                f = np.empty(len(ob.data.loop_triangles) * 3, np.int32)
-                ob.data.loop_triangles.foreach_get("vertices", f)
-                f = f.reshape(-1, 3)
-                if part == "collision":
-                    ground_only.append((p, f))
-                else:
-                    V.append(p)
-                    F.append(f + n)
-                    n += len(p)
+    for place, part in SOURCES:
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=f"{GAME}/{place}/models/{part}.glb")
+        for ob in set(bpy.data.objects) - before:
+            if ob.type != "MESH" or (part == "static" and (ob.name.split("__")[0] in ("land", "castle", "soil") or "__far" in ob.name)):
+                continue
+            m = np.array(ob.matrix_world)
+            co = np.empty(len(ob.data.vertices) * 3, np.float32)
+            ob.data.vertices.foreach_get("co", co)
+            p = co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+            ob.data.calc_loop_triangles()
+            f = np.empty(len(ob.data.loop_triangles) * 3, np.int32)
+            ob.data.loop_triangles.foreach_get("vertices", f)
+            f = f.reshape(-1, 3)
+            if part == "collision":
+                ground_only.append((p, f))
+            else:
+                V.append(p)
+                F.append(f + n)
+                n += len(p)
     top = BVHTree.FromPolygons(np.concatenate(V).tolist(), np.concatenate(F).tolist())
     k, gv, gf = 0, [], []
     for p, f in ground_only:                 # 걸어 다니는 바닥은 위를 보는 면만
@@ -94,7 +96,7 @@ def roofs():
                 low, y = hit.z, hit.z - .05
             if low is not None:
                 G[j, i] = low
-    np.savez(os.path.join(os.environ.get("OUT_DIR", "/root/build"), "roofs.npz"), H=H, G=G)
+    np.savez(os.path.join(os.environ.get("OUT_DIR", "/root/build"), NAME + ".npz"), H=H, G=G)
     print("roofs", H.shape, np.nanpercentile(H, [1, 50, 99]).round(2), "ground", np.nanpercentile(G, [1, 50, 99]).round(2), np.isnan(G).mean().round(3))
 
 
@@ -103,19 +105,19 @@ def pack():
     from PIL import Image
     from scipy.ndimage import gaussian_filter
     from textures import write_import
-    d = np.load(os.path.join(os.environ.get("OUT_DIR", "/root/build"), "roofs.npz"))
+    d = np.load(os.path.join(os.environ.get("OUT_DIR", "/root/build"), NAME + ".npz"))
     H, G = d["H"], d["G"]
     z = np.arange(LOW[1] + STEP / 2, HIGH[1], STEP)[:, None]
     land = -0.0045 * np.clip(-z - 14, 0, 12)**2 - .108 * np.maximum(-z - 26, 0)      # 골목 끝에서 내려가는 땅
-    G = np.where(np.isnan(G), land, G)
+    G = np.where(np.isnan(G), -1.0 if CITY else land, G)
     H = np.fmax(H, G)
     dry = gaussian_filter(((H - G) > 1.3).astype(np.float32), 1.6)
     q = np.clip((H - FLOOR) / RANGE, 0, 1) * 65535
     q = q.astype(np.uint16)
-    path = f"{GAME}/weather/textures/roofs.png"
+    path = f"{GAME}/weather/textures/{NAME}.png"
     Image.fromarray(np.dstack([q >> 8, q & 255, (dry * 255).astype(np.uint16)]).astype(np.uint8)).save(path)
     write_import(path, 0, False, False)
-    Image.fromarray((np.clip((H + 4) / 16, 0, 1) * 255).astype(np.uint8)).save("/tmp/roofs.png")
+    Image.fromarray((np.clip((H + 4) / (32 if CITY else 16), 0, 1) * 255).astype(np.uint8)).save(f"/tmp/{NAME}.png")
     print("dry", (dry > .5).mean().round(3))
 
 

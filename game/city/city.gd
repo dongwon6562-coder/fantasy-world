@@ -1,0 +1,169 @@
+class_name City
+extends Node3D
+## 성 아래 큰 도시. 숲 너머 돌다리와 성문을 지나면 큰 거리와 시장, 성으로 오르는 계단이 있다. 모형은 art/city가 만들고 자리는 세상 좌표 그대로다.
+## 도시의 이름은 아직 정하지 않았으므로 글에서는 "큰 도시"라고만 부른다.
+## 앱의 메모리를 아끼려고, 숲의 북쪽 끝에 가까워질 때에야 불러오고 마을로 돌아가면 내려놓는다.
+
+const FOLDER := "res://city/"
+const TEXTURES := "res://city/textures/"
+const STREET_Y := -1.05          ## 시장의 높이. art/city/town_plan.py의 LOW와 같다
+const FETCH_Z := -96.0           ## 이보다 북쪽이면 불러오기 시작한다
+const LEAVE_Z := -84.0           ## 이보다 남쪽이면 내려놓는다
+const EDGE_Z := -137.0           ## 숲의 끝. 이보다 북쪽은 도시의 땅이다
+const GATE_Z := -161.0           ## 성문
+const PEOPLE := 240              ## 도시에 사는 사람 가운데 거리로 나오는 수
+const PARTS := ["models/static.glb", "models/nature.glb", "models/collision.glb", "models/shade.glb", "textures/lightmap.res", "textures/nightmap.res", "textures/daymap.res",
+	"textures/roofing.webp", "textures/roofing_n.webp"]
+
+## 멀리서 보이는 도시의 재질: [그림, 셰이더 값]
+const FAR := {
+	"stone": ["res://alley/textures/stone.webp", {tint = Color(1.0, 0.93, 0.82), saturation = 0.9}],
+	"roof": ["res://city/textures/roofing.webp", {}],
+	"front": ["res://city/textures/front.webp", {shine = 1.0}],
+	"pane": ["", {pane = true, shine = 1.0}],
+}
+
+static var here: City
+
+signal arrived                   ## 다 불러와 거리에 서 있다
+signal left
+
+var town: Node3D                 # 불러온 도시. 없으면 null
+var crowd: Crowd
+var life: CityLife
+var law := CityLaw.new()
+var _wanted := false
+var _been := false
+var _far: Array[MeshInstance3D] = []
+
+
+static func is_built() -> bool:
+	return is_instance_valid(here) and here.town != null
+
+
+## 도시의 땅에 있는가
+static func holds(at: Vector3) -> bool:
+	return at.z < EDGE_Z
+
+
+## 성문 안인가
+static func inside(at: Vector3) -> bool:
+	return at.z < GATE_Z
+
+
+func _ready() -> void:
+	here = self
+	add_child(law)
+	_show_far()
+	Day.changed.connect(_follow_time)
+	Weather.rain_began.connect(_follow_time)
+	Weather.rain_ended.connect(_follow_time)
+
+
+## 멀리서 보이는 도시. 진짜 도시를 불러오면 뒤쪽 집들만 남긴다
+func _show_far() -> void:
+	var looks := {}
+	for key: String in FAR:
+		var material := ShaderMaterial.new()
+		material.shader = load("res://city/shaders/far.gdshader")
+		for name: String in FAR[key][1]:
+			var value: Variant = FAR[key][1][name]
+			material.set_shader_parameter(name, Vector3(value.r, value.g, value.b) if value is Color else value)
+		if FAR[key][0]:
+			material.set_shader_parameter("albedo_tex", load(FAR[key][0]))
+		looks[key] = material
+	var model: Node3D = load(FOLDER + "models/far.glb").instantiate()
+	add_child(model)
+	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var part := String(node.name).split("__")
+		node.material_override = looks[part[0]]
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if part[1] != "back":
+			_far.append(node)
+
+
+## 때와 날씨에 맞춰 거리에 나오는 사람의 수를 정한다
+func _follow_time() -> void:
+	if crowd != null:
+		crowd.set_busy(Day.PARTS[Day.part][0], Weather.rain)
+
+
+func _process(_delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var z := camera.global_position.z
+	if town == null and z < FETCH_Z:
+		_fetch(z < EDGE_Z + 12.0)
+	elif town != null and z > LEAVE_Z:
+		_drop()
+	if z < GATE_Z - 4.0 and town != null and not _been:
+		_been = true
+		get_tree().call_group("notebook", "learn", "city")
+	if law.is_barred() and z < GATE_Z + 1.5 and town != null:
+		law.turn_back()
+
+
+## 조금씩 불러온다. 곧바로 도시에 서야 하면(이어서 하기) 다 될 때까지 기다린다
+func _fetch(now: bool) -> void:
+	if not _wanted:
+		_wanted = true
+		for part: String in PARTS:
+			ResourceLoader.load_threaded_request(FOLDER + part)
+	for part: String in PARTS:
+		if not now and ResourceLoader.load_threaded_get_status(FOLDER + part) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return
+	_wanted = false
+	var parts := []
+	for part: String in PARTS:
+		parts.append(ResourceLoader.load_threaded_get(FOLDER + part))
+	_build(parts)
+
+
+func _build(parts: Array) -> void:
+	town = Node3D.new()
+	town.name = "Town"
+	for i in 2:
+		var model: Node3D = parts[i].instantiate()
+		model.name = ["Static", "Nature"][i]
+		town.add_child(model)
+	add_child(town)
+	get_parent().dress_place(town, "city", TEXTURES)
+	var walls: Node = parts[2].instantiate()
+	var shape: ConcavePolygonShape3D = walls.find_children("*", "MeshInstance3D", true, false)[0].mesh.create_trimesh_shape()
+	shape.backface_collision = true
+	walls.free()
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	var body := StaticBody3D.new()
+	body.add_child(collider)
+	town.add_child(body)
+	for node in _far:
+		node.visible = false
+	crowd = Crowd.new()
+	town.add_child(crowd)
+	crowd.fill(PEOPLE)
+	crowd.caught.connect(law.seize)
+	life = CityLife.new()
+	life.crowd = crowd
+	life.law = law
+	town.add_child(life)
+	var air := CityAir.new()
+	air.crowd = crowd
+	town.add_child(air)
+	var sight := Sight.new()          # 집에 가려 보이지 않는 조각은 그리지 않는다
+	sight.file = "res://city/sight.json"
+	sight.ground = crowd.ways.ground
+	town.add_child(sight)
+	arrived.emit()
+
+
+func _drop() -> void:
+	get_parent().forget_place(town, "city")
+	town.queue_free()
+	town = null
+	crowd = null
+	life = null
+	for node in _far:
+		node.visible = true
+	left.emit()

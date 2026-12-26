@@ -1,0 +1,144 @@
+{
+	"title": "city13",
+	"make": {
+		"sex": "man",
+		"stand": "man",
+		"face": {
+			"13": 0.62,
+			"4": 0.44
+		},
+		"body": [
+			0.12,
+			-1.03,
+			0.5
+		],
+		"seed": 481,
+		"smile": 0.75,
+		"skin": {
+			"kind": "man_middle",
+			"red": 0.5,
+			"tone": [
+				0.971,
+				0.959,
+				0.948
+			],
+			"freckles": 0
+		},
+		"hair": {
+			"head": "capped",
+			"beard": "stubble",
+			"grey": 0.43,
+			"thin": 0.45
+		},
+		"wear": [
+			"trousers",
+			"shirt",
+			"vest",
+			"shoes",
+			"hat"
+		],
+		"leave_out": [],
+		"settings": {
+			"NECK": ".066"
+		},
+		"eye": "green",
+		"voice": {
+			"name": "M2",
+			"pitch": 0.98,
+			"speed": 1.0
+		}
+	},
+	"hair": [
+		[
+			0.17,
+			0.095,
+			0.04
+		],
+		[
+			0.44,
+			0.28,
+			0.13
+		],
+		[
+			0.445,
+			0.365,
+			0.29
+		]
+	],
+	"clothes": {
+		"cloth__shirt": [
+			"linen",
+			{
+				"tint": [
+					0.62,
+					0.57,
+					0.47
+				],
+				"stain": [
+					0.33,
+					0.26,
+					0.17
+				],
+				"stain_amount": 0.25,
+				"through": 0.08
+			}
+		],
+		"cloth__vest": [
+			"wool",
+			{
+				"tint": [
+					0.045,
+					0.085,
+					0.2
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.3,
+				"sheen": 0.45
+			}
+		],
+		"cloth__trousers": [
+			"wool",
+			{
+				"tint": [
+					0.05,
+					0.047,
+					0.045
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.3,
+				"sheen": 0.45
+			}
+		],
+		"cloth__hat": [
+			"wool",
+			{
+				"tint": [
+					0.045,
+					0.085,
+					0.2
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.3,
+				"sheen": 0.45
+			}
+		]
+	},
+	"day": [],
+	"home": {},
+	"topics": [],
+	"lines": {},
+	"moods": {},
+	"chats": []
+}

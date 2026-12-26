@@ -21,7 +21,7 @@ var _time := 0.0
 
 func _ready() -> void:
 	for at: Vector3 in CHIMNEYS:
-		_add_smoke(at)
+		add_child(make_smoke(at))
 	_add_leaves()
 	_add_dust()
 	_add_birds()
@@ -55,7 +55,7 @@ func _process(delta: float) -> void:
 		_birds.set_instance_transform(i, _bird_transform(i, _time))
 
 
-func _add_smoke(at: Vector3) -> void:
+func make_smoke(at: Vector3) -> CPUParticles3D:
 	var smoke := CPUParticles3D.new()
 	smoke.position = at
 	smoke.amount = 26
@@ -77,7 +77,7 @@ func _add_smoke(at: Vector3) -> void:
 	quad.material = _shader_material("smoke")
 	smoke.mesh = quad
 	smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(smoke)
+	return smoke
 
 
 func _add_leaves() -> void:

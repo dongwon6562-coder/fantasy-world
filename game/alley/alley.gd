@@ -4,7 +4,7 @@ extends Node3D
 
 const TEXTURES := "res://alley/textures/"
 const SHADERS := "res://alley/shaders/"
-const FOLDERS := [TEXTURES, "res://bakery/textures/", "res://inn/textures/", "res://lower/textures/"]     ## 재질 그림을 찾는 차례
+const FOLDERS := [TEXTURES, "res://bakery/textures/", "res://inn/textures/", "res://lower/textures/", "res://city/textures/", "res://people/textures/"]     ## 재질 그림을 찾는 차례
 const PLACES := {"alley": TEXTURES, "square": "res://square/textures/", "lower": "res://lower/textures/"}           ## 저마다 구운 빛이 따로 있는 곳
 
 ## 재질 이름: [텍스처, 셰이더 값]
@@ -26,6 +26,8 @@ const SURFACES := {
 	"brass_pot_01": ["brass_pot_01", {metal = 0.7}],
 	"yellow_onion": ["yellow_onion", {tint = Color(0.80, 0.78, 0.70), saturation = 0.8}],
 	"wooden_bowl_02": ["wooden_bowl_02", {tint = Color(0.95, 0.85, 0.78), saturation = 0.6}],
+	"roofing": ["roofing", {grime = 0.25}],
+	"crust": ["crust", {}], "crust_long": ["crust_long", {}],
 	"straw": ["straw", {tint = Color(0.92, 0.84, 0.68)}],
 	"bark_block": ["bark", {tint = Color(1.0, 0.9, 0.8)}],
 	"steel": ["timber", {tint = Color(0.34, 0.34, 0.36), metal = 0.35, roughness_scale = 0.55, saturation = 0.05, normal_depth = 0.4}],
@@ -78,9 +80,7 @@ var _cloud := -1.0               # 마지막으로 빛에 반영한 구름과 �
 
 func _ready() -> void:
 	for place: String in PLACES:
-		_lights[place] = {}
-		for time: String in ["lightmap", "nightmap", "daymap"]:
-			_lights[place][time] = load(PLACES[place] + time + ".res")
+		_take_light(place, PLACES[place])
 	_dress($Static, "alley")
 	_dress($Nature, "alley")
 	_dress($Square/Static, "square")
@@ -95,6 +95,33 @@ func _ready() -> void:
 	_follow_time()
 	add_to_group("quality")
 	set_quality(Quality.LEVELS[Quality.level])
+
+
+func _take_light(place: String, folder: String) -> void:
+	_lights[place] = {}
+	for time: String in ["lightmap", "nightmap", "daymap"]:
+		_lights[place][time] = load(folder + time + ".res")
+
+
+## 나중에 불러오는 곳(큰 도시)에 재질을 입힌다
+func dress_place(root: Node3D, place: String, folder: String) -> void:
+	_take_light(place, folder)
+	_dress(root.get_node("Static"), place)
+	_dress(root.get_node("Nature"), place)
+	for node: VisualInstance3D in root.get_node("Nature").find_children("*", "MeshInstance3D", true, false):
+		node.layers |= LIVING_LAYER
+
+
+## 내려놓은 곳의 재질과 구운 빛을 잊어 메모리를 돌려준다
+func forget_place(root: Node3D, place: String) -> void:
+	_leaves = _leaves.filter(func(leaf: MeshInstance3D) -> bool: return is_instance_valid(leaf) and not root.is_ancestor_of(leaf))
+	for plant: MeshInstance3D in _plants.keys():
+		if root.is_ancestor_of(plant):
+			_plants.erase(plant)
+	for id: String in _materials.keys():
+		if id.ends_with("/" + place):
+			_materials.erase(id)
+	_lights.erase(place)
 
 
 ## 엔진은 투명한 물체를 먼 것부터 그린다. 잎은 가까운 것부터 그려야 뒤에 가려진 잎을 건너뛸 수 있어서 순서를 뒤집는다.
@@ -219,7 +246,7 @@ func _dress(root: Node, place: String) -> void:
 		elif PLANTS.has(key) and group in ["grass", "plants", "meadow", "crop"]:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_plants[node] = PLANT_DISTANCE * (1.5 if group in ["meadow", "crop"] else 1.0)
-		elif key in ["tile", "ivy", "glass", "lampglass", "land", "castle", "soil", "ember"] or group in ["far", "street"] or key == "grasscard" \
+		elif key in ["tile", "roofing", "pool", "ivy", "glass", "lampglass", "land", "castle", "soil", "ember"] or group in ["far", "street"] or key == "grasscard" \
 				or (group == "yard" and key.ends_with("branches")):   # 마당 나무의 그림자는 잎과 줄기로 충분하다
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif shades.has(String(node.name)):   # 그림자는 간단한 모형이 대신 드리운다
@@ -275,6 +302,8 @@ func _make_material(key: String, place: String) -> ShaderMaterial:
 	elif key == "castle":
 		shader = "castle"
 		texture = ""
+	elif key == "pool":
+		return _plain(load("res://city/shaders/pool.gdshader"))
 	elif key == "ember":
 		return _plain(load("res://bakery/shaders/ember.gdshader"))
 	elif key == "soil":
@@ -294,6 +323,8 @@ func _make_material(key: String, place: String) -> ShaderMaterial:
 	if shader == "street":
 		material.set_shader_parameter("mud_tex", load(TEXTURES + "mud.webp"))
 		material.set_shader_parameter("mud_detail", load(TEXTURES + "mud_n.webp"))
+	if place == "city":
+		material.set_shader_parameter("street", City.STREET_Y)
 	for name: String in values:
 		var value: Variant = values[name]
 		if value is Color:

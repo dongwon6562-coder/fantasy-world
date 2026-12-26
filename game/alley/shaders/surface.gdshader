@@ -15,6 +15,7 @@ uniform float saturation = 1.0;
 uniform float normal_depth = 1.0;
 uniform float roughness_scale = 1.0;
 uniform float metal = 0.0;
+uniform float street = -100.0;   // 땅이 이보다 낮지 않은 곳(큰 도시)의 땅 높이
 uniform float grime = 0.0;   // 땅 가까운 곳과 위쪽 면에 끼는 때와 이끼
 
 varying vec3 world_pos;
@@ -40,6 +41,7 @@ void fragment() {
 	float broad = value_noise(side * 0.55) * 0.6 + value_noise(side * 1.9) * 0.4;
 	a *= mix(1.0, 0.72 + 0.5 * broad, clamp(grime * 1.4, 0.0, 1.0));
 	float ground_y = -0.0045 * pow(clamp(-world_pos.z - 14.0, 0.0, 12.0), 2.0) - 0.108 * max(-world_pos.z - 26.0, 0.0);
+	ground_y = max(ground_y, street);
 	float low = exp(-max(world_pos.y - ground_y, 0.0) * 2.6);
 	float moss = grime * smoothstep(0.42, 0.75, broad * 0.75 + low * 0.45 + max(world_normal.y, 0.0) * 0.35 + (1.0 - d.a) * 0.25);
 	a = mix(a, a * vec3(0.50, 0.60, 0.27) + vec3(0.006, 0.010, 0.0), moss * 0.8);

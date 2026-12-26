@@ -8,6 +8,7 @@ const TEXTURES := "res://forest/textures/"
 const SHADERS := "res://forest/shaders/"
 const GATE := -39.0              ## 이보다 z가 작으면 마을 밖이다
 const EDGE := -62.0              ## 숲이 시작되는 곳
+const NORTH := Vector2(-25.8, 4.2)      ## 북쪽 끝에서 큰 도시의 들판으로 트인 x의 범위
 ## 거리마다 바꿔 그리는 것: [단계마다 그릴 조각], [단계마다 끝나는 거리]
 const TREES := {
 	"fir_a": [[["trunk_a__0", "needle_a__0"], ["trunk_a__1", "needle_a__1"], ["far_a__2"]], [15.0, 46.0, 400.0]],
@@ -293,7 +294,7 @@ func _add_obstacles() -> void:
 	var middle := Vector3((walk[0] + walk[1]) * 0.5, -3, (walk[2] + walk[3]) * 0.5)
 	for side: Array in [[Vector3(walk[0], -3, middle.z), Vector3(1, 14, walk[2] - walk[3])], [Vector3(walk[1], -3, middle.z), Vector3(1, 14, walk[2] - walk[3])],
 			[Vector3((walk[0] - 6.3) * 0.5, -3, GATE - 0.9), Vector3(-6.3 - walk[0], 14, 1)], [Vector3((walk[1] - 2.7) * 0.5, -3, GATE - 0.9), Vector3(walk[1] + 2.7, 14, 1)],
-			[Vector3(middle.x, -3, walk[3]), Vector3(walk[1] - walk[0], 14, 1)]]:
+			[Vector3((walk[0] + NORTH.x) * 0.5, -3, walk[3]), Vector3(NORTH.x - walk[0], 14, 1)], [Vector3((walk[1] + NORTH.y) * 0.5, -3, walk[3]), Vector3(walk[1] - NORTH.y, 14, 1)]]:
 		var wall := BoxShape3D.new()
 		wall.size = side[1]
 		_block(wall, Transform3D(Basis(), side[0]))

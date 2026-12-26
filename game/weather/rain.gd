@@ -4,6 +4,11 @@ extends Node3D
 const HERE := "res://weather/"
 const DROPS := 1500              ## 화질이 가장 좋을 때의 빗방울 수
 const SPLASHES := 420
+## 지붕의 그림과 그것이 덮는 땅(낮은 쪽 구석의 x, z와 너비, 깊이). art/weather/weather.py와 같다
+const ROOFS := {
+	"roofs": Vector4(-32.0, -64.0, 102.0, 128.0),
+	"roofs_city": Vector4(-40.0, -256.0, 56.0, 100.0),
+}
 const GLINTS := ["glint_a", "glint_b", "glint_c"]
 
 var _drops: MultiMeshInstance3D
@@ -13,6 +18,7 @@ var _light: AudioStreamPlayer
 var _thunder := AudioStreamPlayer.new()
 var _thunder_in := 25.0
 var _glint_in := 0.0
+var _under := "roofs"            # 지금 쓰는 지붕의 그림
 var _plenty := 1.0               # 화질에 따른 빗방울의 비율
 
 
@@ -82,6 +88,17 @@ func _process(delta: float) -> void:
 	if _glint_in <= 0.0:
 		_glint_in = 0.4
 		_mirror_lamps()
+		_look_up()
+
+
+## 큰 도시에 다가가면 도시의 지붕을, 돌아오면 마을의 지붕을 쓴다
+func _look_up() -> void:
+	var camera := get_viewport().get_camera_3d()
+	var now := "roofs_city" if City.is_built() and camera != null and camera.global_position.z < City.EDGE_Z else "roofs"
+	if now != _under:
+		_under = now
+		RenderingServer.global_shader_parameter_set("roofs", load(HERE + "textures/%s.png" % now))
+		RenderingServer.global_shader_parameter_set("roofs_at", ROOFS[now])
 
 
 func _hush(player: AudioStreamPlayer, level: float, loudest: float) -> void:
