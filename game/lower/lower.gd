@@ -23,8 +23,7 @@ var _noise := FastNoiseLite.new()
 var _glow := OmniLight3D.new()
 var _forge := OmniLight3D.new()
 var _forge_fire := HearthFire.new()
-
-@onready var _player: Node3D = get_tree().get_first_node_in_group("player")
+var _player: Node3D              # 이 마을보다 늦게 들어온다
 
 
 func _ready() -> void:
@@ -121,6 +120,7 @@ func _process(delta: float) -> void:
 	var flicker := 1.0 + _noise.get_noise_1d(_time * 7.0) * 0.22 + _noise.get_noise_1d(_time * 1.3 + 90.0) * 0.18
 	_forge.light_energy = 2.6 * flicker
 	if _player == null:
+		_player = get_tree().get_first_node_in_group("player")
 		return
 	var now := Homes.of(_player.global_position)
 	if now != _where:

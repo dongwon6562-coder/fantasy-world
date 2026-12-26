@@ -21,6 +21,8 @@ const CLOTHES := {
 	"cloth__veil": ["linen", {tint = Color(0.62, 0.56, 0.46), stain = Color(0.47, 0.39, 0.29), stain_amount = 0.22, through = 0.09}],
 	"cloth__liner": ["linen", {tint = Color(0.50, 0.42, 0.31), stain = Color(0.33, 0.25, 0.16), stain_amount = 0.4, through = 0.08}],
 	"leather__belt": ["leather", {tint = Color(0.13, 0.068, 0.036), stain = Color(0.07, 0.04, 0.025), stain_amount = 0.5, tiling = 14.0, rough = 0.5, sheen = 0.05}],
+	"leather__buttons": ["leather", {tint = Color(0.21, 0.145, 0.085), stain = Color(0.05, 0.03, 0.02), stain_amount = 0.5, tiling = 12.0, rough = 0.5, sheen = 0.05}],
+	"leather__hatband": ["leather", {tint = Color(0.10, 0.05, 0.028), stain = Color(0.05, 0.03, 0.02), stain_amount = 0.5, tiling = 12.0, rough = 0.5, sheen = 0.05}],
 	"leather__chinstrap": ["leather", {tint = Color(0.11, 0.058, 0.032), stain = Color(0.06, 0.035, 0.02), stain_amount = 0.5, tiling = 14.0, rough = 0.5, sheen = 0.05}],
 	"steel__cuirass": ["steel", {tiling = 2.6, depth = 0.38}],
 	"steel__helm": ["steel", {}],

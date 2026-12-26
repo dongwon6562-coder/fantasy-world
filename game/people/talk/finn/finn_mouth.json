@@ -146,5 +146,9 @@
 	"ruin_0": {
 		"shape": "ooooooeeeeeeeeeeiiiiiaaaaaaaooooooooooooiiiiiiiiieeeeeeeeeeeeeeeeeooooooooooooeeeeeiiiiiieeeeeooooaaaaaooooaaaaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeoooooiiiiooooeeeeeeeeeeeeeeeeeooooeeeeeaaaaaeeeeooooooooooooooo",
 		"open": "05973698398123347513992128986289876707653224777875200000000000025787759999556766450875113822399865883544224555504321000000000000069411000000035677538999099777620000000000002899758887078727888888787432100000"
+	},
+	"chat_home_0": {
+		"shape": "aaaaaiiiiiiiaaaeeeeoooooiiioooooeeeooooeeeeooooeeeeooooooooo",
+		"open": "046943210299059964422377997378140380589899862223555675200000"
 	}
 }

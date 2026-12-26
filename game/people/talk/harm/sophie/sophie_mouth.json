@@ -1,0 +1,62 @@
+{
+	"pain_0": {
+		"shape": "aaaaaaaaaaaaaaaaa",
+		"open": "04888878899300000"
+	},
+	"beg_0": {
+		"shape": "oooooooaaaooooooooooooaaaaaaiiiooooooeeeeoooeeeooooooooo",
+		"open": "07941037987300000000059512298890004689724324877765100000"
+	},
+	"saved_0": {
+		"shape": "ooooooaaaaoooooooaaaaaaaaaaaaaiiiiiiiieeeeiiiiiiiiiiieeeeeooooeeeeiiiieeeeoooooooo",
+		"open": "0299990999887666653100001101665632568832694761126977806136663177505545655676310010"
+	},
+	"witness_0": {
+		"shape": "eeeeeoooooooooooooeeeaaaaeeeeooooooooooooooo",
+		"open": "00080031798763100129500750970000887675100000"
+	},
+	"murder_0": {
+		"shape": "aaaaaaiiiiiiiiiiiiiiiiiieeeeeaaaaaoooooooeeeeeaaaaaaaaa",
+		"open": "0598668738897521000101049899858766651128973998064310000"
+	},
+	"fear_0": {
+		"shape": "aaaaaaaaaaaaiiiiioooiiiaaaaaeeeooooooooooooooooaaaaiiiooooaaaaaaaaiiiiiiiooooeeeeooooooooooo",
+		"open": "02692129996779824558875006876763100000000000127068893503994146553256764450099889865663200000"
+	},
+	"victim_0": {
+		"shape": "iiiiiieeeeeiiieeeeeeiiiooooooooooiiiieeeoooooooooooooooooooiiiooooaaaooooiiiaaaaaiiiaaaaooooooooo",
+		"open": "0233599246558997612799862225533226998665321000011001001168999839972643977587332204670334543100000"
+	},
+	"sorry_0": {
+		"shape": "eeeeeaaaaaaaaaaiiiieeeeeeeooooooooooooo",
+		"open": "035997642576180642251179280977653200000"
+	},
+	"unforgiven_0": {
+		"shape": "iiiiiiiiaaaaaiiiaaaiiieeeoooiiiiieeeooooooo",
+		"open": "1226698339911269967776852444222589766500000"
+	},
+	"wounded_0": {
+		"shape": "ooooooiiiiiiiiaaaaaaooooiiiiiiiiiiiieeeeeeeeeiiiiaaaaeeeiiiieeeoooooooo",
+		"open": "11686776529975049979765531000000002563993215789713588775434454443200000"
+	},
+	"hero_0": {
+		"shape": "aaaaaaaaaaaaiiiiaaaaeeeeeeaaaeeeeeeeeoooooooooooooooaaaaiiiiiiiooooooooooooooooooeeeoooooooooooooooooooooooooooiiiiiiiiiiieeeeiiiiiiiieeeeoooooooooooo",
+		"open": "011299799740773159569710986770522676553100000100112878536883033574325796411279999963751026656653100000000000139991125578632289982745648840456665210000"
+	},
+	"kin_0": {
+		"shape": "oooooooaaaiiieeeeeeaaaaaaoooiiiiiiiaaaoooiiieeeeeoooeeeeeeeeeeeeeeeeeeiiiiieeeeeoooooooiiiiiieeeoooooooo",
+		"open": "04872137986997723189973290996001566677774499339723556556665311001277117312861178972113442221787789410000"
+	},
+	"mourn_luka_0": {
+		"shape": "ooooooaaaaooooooooooiiiiaaaaaaiiieeeeeeeeeoooooooooooooooooooooooeeeeeaaaaaaaiiiiiiiiiiiiiieeeeoooaaaaaaaiiiiieeeeeeee",
+		"open": "0487138999882124657621349971228994222466555421000100001000116768900896797056778723335510160659909886353433218985310000"
+	},
+	"mourn_linet_0": {
+		"shape": "aaaaaeeeiiiiiiiooooeeeeeeeeeoooeeeeeeeeeeeeeeoooooooooooooiiiieeeeeeiiiiaaaaaeeeaaaaoooooooiiiiiiiiiiiiiiioooooooo",
+		"open": "022797339987840796993216657986762215211134434321000010101468999951115986563127969853320114769986672654053555310000"
+	},
+	"mourn_other_0": {
+		"shape": "iiiiiioooooooiiiieeeeaaaaiiiieeeeeeeeeeoooooooooooaaaaiiiaaaaooooooooooooooooooo",
+		"open": "12884708998326996221874995233896222376665410010100099823609836510046666542100000"
+	}
+}

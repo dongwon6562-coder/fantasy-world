@@ -222,5 +222,9 @@
 	"ruin_0": {
 		"shape": "ooooooeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaoooooaaaaaaaaaiiiiiiiiiiiieeeeeaaaaaaeeeeeiiiiiiiiiaaaaaaaaaaaaaaaaaaeeeeeeeeeooooooooooaaaaoooooaaaaaaaaaoooooeeeeeiiiiiiiiii",
 		"open": "0799836977489888999799658820088778886436756667766605432100000788776277751200338777006643554321100000000000548872998399643999877788854367577787034667666655434100000"
+	},
+	"eve_order_0": {
+		"shape": "aaaaaaaaaiiiiaaaaiiiiaaaaaaaaaaaaaaaaaaaaaaaa",
+		"open": "039999999988700779988642101674641004543210000"
 	}
 }

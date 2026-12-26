@@ -150,5 +150,9 @@
 	"tablet_1": {
 		"shape": "ooooooaaaaeeeeeeeeeiiiiiiiiiiiiiaaaaaooooooooiiiiiaaaaiiiiiiiiiiiiiiiiiiiiiiiooooaaaaaaaiiiiaaaaaaaaaoooooooooooooooooooeeeeeeeeiiiiiiiiiiiiiiiiiiiiiiiiaaaaooooeeeeeeaaaaiiiiiiiiiiooooiiiiiiieeeeaaaaaaaaa",
 		"open": "057759998326955977777787467688766668999650787994865654666345310000000000002799962999512378798866777605858007670669931069000005777652000000000000116979850365777771576458848996231688832986200367665544410000"
+	},
+	"sell_hilda_0": {
+		"shape": "aaaaaaaaiiiiiiiiaaaaaooooooiiiiiiiiiooooaaaaiiiiiiaaaaooooeeeeeeeeeeeaaaaaaaaaooooiiiieeeeeeeeeeeeeeooooaaaaaaaaaaaaa",
+		"open": "067510258536869809729992248961190000099709798762598546654431000000599410141766076766876688767772775665444345443410000"
 	}
 }
