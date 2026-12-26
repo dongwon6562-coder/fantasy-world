@@ -121,19 +121,13 @@ def wall(b, p, q, height, seed=0, mat=STONE, group="walls"):
         k += 1
 
 
-def plank_gate(b, p, q, height, seed):
-    """두 기둥 사이의 널문. 아직 가 볼 수 없는 길을 막는다."""
+def gate_frame(b, p, q, height, seed):
+    """아랫마을로 나가는 문의 두 기둥과 가로대. 열린 문짝은 ../lower가 만든다."""
     p, q = np.array([*p, 0.]), np.array([*q, 0.])
     U = unit(q - p)
-    w = np.linalg.norm(q - p)
     for e in (p - U * .1, q + U * .1):
         b.beam(TIMBER, e - Z * .1, e + Z * (height + .35), .22, .22, [U[1], -U[0], 0], tile=.8, seed=seed, color=shade(.85), group="walls")
     b.beam(TIMBER, p - U * .3 + Z * (height + .3), q + U * .3 + Z * (height + .3), .2, .2, Z, tile=.8, seed=seed + 1, color=shade(.85), group="walls")
-    i0 = len(b.parts)
-    for s in (0, 1):
-        layout.plank_door(b, p + U * (w / 2 * s + .01) + Z * .06, U, w / 2 - .02, height - .1, 7, seed + 2 + s)
-    for part in b.parts[i0:]:
-        part["group"] = "walls"
 
 
 def well(b, props):
@@ -497,7 +491,7 @@ def surround(b):
     wall(b, (-12.0, -33.3), (TOWER[0] - 1.8, -33.3), 2.2, 27, WALL2)
     wall(b, (TOWER[0] + 1.8, -33.0), (-1.9, -32.2), 2.2, 28, WALL2)
     wall(b, (9.2, -32.6), (12.4, -31.0), 1.9, 29)
-    plank_gate(b, (12.35, -19.0), (12.35, -21.2), 2.1, 520)
+    gate_frame(b, (12.35, -19.0), (12.35, -21.2), 2.1, 520)
 
 
 def build(props):

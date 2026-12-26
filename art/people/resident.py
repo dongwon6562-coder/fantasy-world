@@ -3,6 +3,7 @@
 /root/gv/bin/python resident.py <이름> [body skin cloth hair voice build]   (적지 않으면 모두)
 /root/gv/bin/python resident.py --draw <새 이름> [씨앗]                       (주사위를 굴려 새 주민의 글을 쓴다)
 
+make에 child(나이)를 적으면 어른으로 만든 다음 아이의 비율로 바꾼다(child.py).
 글 하나에 만드는 법(make), 옷감과 털의 색, 하루 일(day), 집(home), 대사(lines)가 모두 들어 있다.
 살갗의 UV는 누구나 같은 자리를 가리키므로, 사진은 손으로 만든 사람(빵집 주인, 마르타)의 것을 다시 쓰고 요철은 살결마다 한 벌을 나눠 쓴다.
 환경 변수: BUILD(작업 폴더들이 있는 곳), HUM(GNM과 MakeHuman이 있는 곳), BPY와 TTS(각각의 파이썬)
@@ -79,7 +80,7 @@ def make(name, steps):
         for job in [pool.submit(f) for f in (cloth, hair, voice)]:
             job.result()
     if "build" in steps:
-        run([BPY, f"{HERE}/build.py", box, f"{GAME}/models/{name}.glb", "smile", ",".join(me["leave_out"]) or "-"], log("build"))
+        run([BPY, f"{HERE}/build.py", box, f"{GAME}/models/{name}.glb", "smile", ",".join(me["leave_out"]) or "-", *([me["child"]] if me.get("child") else [])], log("build"))
         print(name, os.path.getsize(f"{GAME}/models/{name}.glb") // 1000, "KB")
 
 

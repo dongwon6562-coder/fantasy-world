@@ -19,6 +19,8 @@ var looking := false
 var cheer := 0.0
 ## 멀리 있거나 가려져 보이지 않는다. 걷던 길만 마저 간다
 var asleep := false
+## 움직임을 건너뛰는 장 수. 멀리 있으면 늘어난다
+var lag := 0
 ## 걸어 다니는 사람이면 다리와 치마를 맡는다
 var walk: PersonWalk
 
@@ -60,6 +62,8 @@ var _mouth := {"open": 0.0, "wide": 0.0, "round": 0.0}
 var _talking := false
 var _smile := 0.0
 var _values := {}
+var _owed := 0.0                    # 건너뛰는 동안 밀린 시간
+var _skipped := 0
 
 
 ## walks가 참이면 owner를 옮기며 걸어 다닐 수 있다
@@ -80,7 +84,13 @@ func setup(model: Node3D, voice: AudioStreamPlayer3D, who := "baker", walks := f
 		_rests[bone] = skeleton.get_bone_rest(i)
 	if walks:
 		walk = PersonWalk.new(owner, self, person)
-	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+	see_faces(model.find_children("*", "MeshInstance3D", true, false))
+
+
+## 표정이 있는 조각들. 자세한 모형을 입고 벗을 때마다 다시 알려 준다
+func see_faces(parts: Array) -> void:
+	_faces.clear()
+	for node: MeshInstance3D in parts:
 		if node.mesh.get_blend_shape_count() == 0:
 			continue
 		var shapes := {}
@@ -174,7 +184,14 @@ func is_lying() -> bool:
 func _process(delta: float) -> void:
 	if skeleton == null:
 		return
-	delta = minf(delta, 0.05)
+	_owed += delta
+	_skipped += 1
+	if _skipped <= lag and not asleep:   # 멀리 있는 사람은 몇 장에 한 번만 움직인다
+		_finish_voice()
+		return
+	delta = minf(_owed, 0.05 * (1 + lag))
+	_owed = 0.0
+	_skipped = 0
 	if asleep or not skeleton.is_visible_in_tree():
 		_finish_voice()
 		if walk:

@@ -22,10 +22,11 @@ uniform vec3 clean_color = vec3(0.6);
 global uniform vec4 orb;       // 플레이어가 띄운 빛의 자리와 세기
 global uniform float hearth;   // 화덕 불의 지금 세기
 
-const vec3 WINDOW_A = vec3(-2.0, 1.45, -7.5);
-const vec3 WINDOW_B = vec3(-2.0, 1.45, -11.4);
-const vec3 LANTERN = vec3(-3.75, 1.9, -7.62);
-const vec3 MOUTH = vec3(-5.45, 1.22, -9.40);
+// 빛이 오는 자리. 처음 값은 빵집이고, 아랫마을의 집들은 저마다 제 자리를 넣는다
+uniform vec3 window_a = vec3(-2.0, 1.45, -7.5);
+uniform vec3 window_b = vec3(-2.0, 1.45, -11.4);
+uniform vec3 lantern = vec3(-3.75, 1.9, -7.62);
+uniform vec3 mouth = vec3(-5.45, 1.22, -9.40);
 
 varying vec3 world_pos;
 varying vec3 along;    // 접선. 아주 작은 면에서는 0이 될 수 있어 길이를 맞추지 않고 쓴다
@@ -61,12 +62,12 @@ void fragment() {
 	vec3 plain = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vec3 wv = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 
-	vec3 qa = WINDOW_A - world_pos;
-	vec3 qb = WINDOW_B - world_pos;
-	vec3 ql = LANTERN - world_pos;
+	vec3 qa = window_a - world_pos;
+	vec3 qb = window_b - world_pos;
+	vec3 ql = lantern - world_pos;
 	float windows = 1.0 - 0.9 * night * (1.0 - daylight);
 	vec3 to_day = normalize((qa / pow(dot(qa, qa), 1.5) + qb / pow(dot(qb, qb), 1.5)) * windows + 0.35 * ql / pow(dot(ql, ql) + 0.05, 1.5) + vec3(0.0, 0.12, 0.0));
-	vec3 to_fire = normalize(MOUTH - world_pos);
+	vec3 to_fire = normalize(mouth - world_pos);
 	vec3 still = baked_light(lightmap, nightmap, daymap, UV2);
 	vec3 fire = texture(firemap, UV2).rgb * hearth;
 	vec3 light = still * relief(wn, plain, to_day) + fire * relief(wn, plain, to_fire);

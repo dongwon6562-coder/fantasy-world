@@ -13,7 +13,7 @@ const SLEEP_DISTANCE := 30.0     ## 이보다 멀면 움직임을 멈춰 힘을 
 
 const HARM := "res://people/talk/harm/%s/"
 ## 다치고, 보고, 떠나보낸 일에 관한 말에 어울리는 몸짓
-const HARM_MOODS := {"pain": ["startle", -0.6], "beg": ["", -0.5], "saved": ["nod", 0.5], "witness": ["startle", -0.5], "murder": ["startle", -0.7], "fear": ["startle", -0.5], "victim": ["startle", -0.35], "sorry": ["nod", 0.0], "unforgiven": ["nod", -0.4], "wounded": ["nod", 0.0], "hero": ["greet", 0.8], "mourn": ["nod", -0.35]}
+const HARM_MOODS := {"pain": ["startle", -0.6], "beg": ["", -0.5], "saved": ["nod", 0.5], "witness": ["startle", -0.5], "murder": ["startle", -0.7], "fear": ["startle", -0.5], "victim": ["startle", -0.35], "sorry": ["nod", 0.0], "unforgiven": ["nod", -0.4], "wounded": ["nod", 0.0], "hero": ["greet", 0.8], "mourn": ["nod", -0.35], "kin": ["nod", -0.6]}
 const RUEFUL := [["harm_sorry", "미안해요. 제가 잘못했어요."], ["harm_leave", "가 볼게요."]]
 const GIFT := ["gift_which", "이거 드릴게요."]
 const STORY := ["story", "속이야기 좀 들려주세요."]
@@ -135,6 +135,7 @@ func _process(delta: float) -> void:
 	_distance = Vector2(eye.x - owner.global_position.x, eye.z - owner.global_position.z).length()
 	var near := _distance if _is_together() else INF
 	_body.asleep = _distance > SLEEP_DISTANCE
+	_body.lag = 2 if _distance > 24.0 else 1 if _distance > PersonLook.FAR_FROM else 0
 	_body.looking = near < NOTICE_DISTANCE
 	_body.target = eye
 	if partner != null:   # 서로 보며 이야기하다가, 다가온 사람을 흘끗 본다
@@ -254,6 +255,11 @@ func thank() -> void:
 
 ## 다친 일, 죽은 사람, 플레이어가 한 짓을 아는 만큼 먼저 꺼낸다
 func _reckon() -> bool:
+	if _lines.has("harm_kin") and Village.is_kin_angry(_who):
+		if _greeted:
+			return false
+		_say("harm_kin")
+		return true
 	if Village.is_shunned_by(_who):
 		if _greeted:
 			return false
@@ -270,12 +276,17 @@ func _reckon() -> bool:
 	for item: Dictionary in Village.untold(_who, "death"):
 		if item.told.is_empty() or not _greeted:   # 같은 자리에서 잇달아 늘어놓지 않는다
 			item.told.append(_who)
-			_say("harm_mourn_" + item.whom)
+			_say("harm_mourn_" + item.whom if _lines.has("harm_mourn_" + item.whom) else "harm_mourn_other")
 			return true
 	for item: Dictionary in Village.untold(_who, "saved"):
 		item.told.append(_who)
 		_say("harm_hero")
 		return true
+	for item: Dictionary in Village.untold(_who, "kind"):
+		item.told.append(_who)
+		if _lines.has("kin_" + item.whom) and not _greeted:
+			_say("kin_" + item.whom)
+			return true
 	if harm.state == "hurt" and _ached != Day.count and not _greeted:
 		_ached = Day.count
 		_say("harm_wounded")
@@ -353,6 +364,9 @@ func _hail() -> String:
 	if errand is ResidentErrand and errand.is_at_inn() and _lines.has("evening") and _spoke_of.get("evening", -1) != Day.count:
 		_spoke_of["evening"] = Day.count
 		return "evening"
+	if errand is ResidentErrand and errand.is_at_home() and _lines.has("guest") and _spoke_of.get("guest", -1) != Day.count:
+		_spoke_of["guest"] = Day.count
+		return "guest"
 	if usual not in ["again", "inside", "morning"]:
 		return usual
 	if _lines.has("house") and House.standing() and House.mine.is_news_to(_who):
@@ -505,6 +519,9 @@ func _start_talk() -> void:
 	if Village.is_shunned_by(_who):   # 말을 걸어도 받아 주지 않는다
 		_met = true
 		_say("harm_fear", _offer.bind(RUEFUL))
+	elif _lines.has("harm_kin") and Village.is_kin_angry(_who):
+		_met = true
+		_say("harm_kin", _end_talk)
 	elif harm.grudge:
 		_met = true
 		_say("harm_victim", _offer.bind(RUEFUL))

@@ -205,5 +205,12 @@ if WHO.endswith(".json"):   # 게임이 알아야 할 자리: 두 눈 사이, �
     front = np.array([0, 0, 1.]) @ (U_ @ np.diag([1, 1, np.sign(np.linalg.det(U_ @ Vt))]) @ Vt)
     irises = out["smile"][np.asarray(body.vertex_group("irises")) > .5]
     feet = posed[[names.index("left_foot"), names.index("right_foot")]]
-    json.dump(dict(eyes=irises.mean(0).round(4).tolist(), face=[round(float(np.degrees(np.arctan2(front[0], front[2]))), 2), round(float(np.degrees(-np.arcsin(front[1]))), 2)],
-                   stance=round(float(abs(feet[0, 0] - feet[1, 0]) / 2), 4), height=round(float(out["smile"][:, 1].max()), 3)), open(sys.argv[3].replace("body.npz", "measure.json"), "w"))
+    eye, tall = irises.mean(0), float(out["smile"][:, 1].max())
+    age = json.load(open(WHO, encoding="utf-8"))["make"].get("child")
+    if age:                 # 아이는 build.py가 마지막에 비율을 바꾼다. 게임에는 바뀐 뒤의 자리를 적는다
+        import child
+        z = np.load(sys.argv[3])
+        warp = child.of(age, z, posed, names, lambda n: z["g_" + n] > .5)
+        eye, feet, tall = warp(eye[None])[0], warp(feet), float(warp(out["smile"])[:, 1].max())
+    json.dump(dict(eyes=eye.round(4).tolist(), face=[round(float(np.degrees(np.arctan2(front[0], front[2]))), 2), round(float(np.degrees(-np.arcsin(front[1]))), 2)],
+                   stance=round(float(abs(feet[0, 0] - feet[1, 0]) / 2), 4), height=round(tall, 3)), open(sys.argv[3].replace("body.npz", "measure.json"), "w"))

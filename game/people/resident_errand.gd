@@ -1,10 +1,15 @@
 class_name ResidentErrand
 extends PersonErrand
 ## 도구로 만든 주민의 하루. 글에 적힌 자리(day)를 차례로 돌고, 어두워지면 집으로 간다.
-## 자리마다: at 서는 곳, look 보는 곳, stay 머무는 시간, do 하는 몸짓, post 장사하는 자리, with와 script 찾아가 나눌 이야기
+## 자리마다: at 서는 곳, look 보는 곳, stay 머무는 시간, do 하는 몸짓, post 늘 있는 자리, dry 비를 피할 수 있는 자리(없으면 post와 같다),
+## when 그 자리에 가는 때(Day.PARTS의 이름), run 뛰어간다, with와 script 찾아가 나눌 이야기
+## home과 inn은 저녁을 보내는 곳이다. 들어갈 수 있는 집이면 home.inside에 집 안의 자리가 적혀 있다
 
 const HOME_NIGHT := 0.42         ## 이만큼 어두워지면 집으로 간다
 const HURRY := 1.5
+const GATE := Vector3(0, 0, 8.2)         ## 광장과 골목이 만나는 문
+const BEDTIME := 0.55            ## 밤이 이만큼 지나면 불을 끄고 잔다
+const WORK := ["hammer", "hoe", "wipe"]   ## 쉬지 않고 이어서 하는 몸짓
 const CHAT_DISTANCE := 3.4
 const DOORSTEP := Vector3(0.75, 0, -4.55)        ## 여관 문밖. 여관 건물에서 본 자리
 const HALLWAY: Array[Vector3] = [Vector3(-0.75, 0, -4.6), Vector3(-1.55, 0, -4.95)]     ## 문에서 난로 쪽으로 드는 길
@@ -13,9 +18,11 @@ var day := []
 var home := {}
 var inn := {}                    ## 저녁에 여관에서 서는 자리와 나눌 이야기. 비어 있으면 가지 않는다
 var pace := 1.0                  ## 걷는 빠르기
-var doing := "day"               ## day 일과, home 집에 가는 중, away 집 안, talk 다른 주민과 이야기, inn 저녁의 여관, enter와 exit 여관에 드나드는 중
+var work_tool: WorkTool             ## 손에 쥐는 연장. 없으면 비어 있다
+var doing := "day"               ## day 일과, home 집에 가는 중, away 집 안, talk 다른 주민과 이야기, inn 여관이나 집 안에서 보내는 저녁, enter와 exit 그 문을 드나드는 중
 
 var _index := 0
+var _hall := "inn"                # 저녁을 보내는 곳: inn, 또는 집의 이름
 var _fidget := 4.0
 var _chatted := false
 var _evening := -1               # 마지막으로 여관에 간 날
@@ -38,7 +45,7 @@ func setup(body: PersonBody, talk: PersonTalk) -> void:
 
 func remember() -> Dictionary:
 	var at: Vector3 = owner.global_position
-	return {doing = doing, x = at.x, z = at.z, yaw = _body.walk.heading(), index = _index, stay = _stay, going = _going, evening = _evening, gossip = _gossip.size()}
+	return {doing = doing, x = at.x, z = at.z, yaw = _body.walk.heading(), index = _index, stay = _stay, going = _going, evening = _evening, hall = _hall, gossip = _gossip.size()}
 
 
 ## 하던 일을 있던 자리에서 이어 간다
@@ -49,7 +56,8 @@ func recall(kept: Dictionary) -> void:
 	_body.walk.stop()
 	_index = clampi(int(kept.index), 0, day.size() - 1)
 	_evening = int(kept.get("evening", -1))
-	if kept.doing in ["inn", "enter"] and not inn.is_empty():
+	_hall = kept.get("hall", "inn")
+	if kept.doing in ["inn", "enter"] and not _seat().is_empty():
 		_sit_in()
 		_gossip = _gossip.slice(_gossip.size() - mini(int(kept.get("gossip", 0)), _gossip.size()))
 		return
@@ -86,7 +94,7 @@ func is_at_post() -> bool:
 
 func take_shelter() -> void:
 	if doing in ["inn", "enter"] or doing == "talk" and Place.is_indoors(owner.global_position):
-		if _scared > 0.0:            # 여관 안에서 무서운 일이 났다
+		if _scared > 0.0 and _hall == "inn":            # 여관 안에서 무서운 일이 났다
 			_go_out()
 		return
 	if doing == "exit":
@@ -132,7 +140,7 @@ func _is_bedtime() -> bool:
 
 ## 차양 밑의 제 가판은 비가 와도 괜찮다
 func _is_dry(index: int) -> bool:
-	return day[index].get("post", false)
+	return day[index].get("dry", day[index].get("post", false))
 
 
 ## 가판이 있으면 그리로, 없으면 집으로 뛴다
@@ -162,12 +170,29 @@ func _visit(index: int) -> void:
 	_index = index
 	doing = "day"
 	_chatted = false
-	_body.walk.speed = pace
+	_body.walk.speed = pace * 1.9 if day[index].get("run", false) else pace
 	_go(_way(_spot(day[index].at)), _spot(day[index].look))
 
 
 func _way(to: Vector3) -> Array[Vector3]:
-	return SquareRoute.along(owner.global_position, to)
+	var here: Vector3 = owner.global_position
+	var inside := SquareRoute.knows(here)
+	if inside and SquareRoute.knows(to):
+		return SquareRoute.along(here, to)
+	if inside:
+		return SquareRoute.along(here, GATE) + PersonRoute.along(GATE, to)
+	if SquareRoute.knows(to):
+		return PersonRoute.along(here, GATE) + SquareRoute.along(GATE, to)
+	return PersonRoute.along(here, to)
+
+
+## 이다음에 갈 자리. 때가 맞지 않는 자리는 건너뛴다
+func _following(index: int) -> int:
+	for i in range(1, day.size() + 1):
+		var next := (index + i) % day.size()
+		if not day[next].has("when") or Day.PARTS[Day.part][0] in day[next].when:
+			return next
+	return 0
 
 
 func _head_home() -> void:
@@ -178,7 +203,7 @@ func _head_home() -> void:
 func _reached() -> void:
 	if doing == "enter":
 		doing = "inn"
-		_inn_door(false)
+		_hold_door(false)
 	if doing == "inn":
 		_stay = randf_range(8.0, 16.0)
 		_fidget = randf_range(4.0, 12.0)
@@ -197,8 +222,13 @@ func _wait(delta: float) -> void:
 	_fidget -= delta
 	if _fidget <= 0.0:
 		_fidget = randf_range(9.0, 20.0)
-		if not _body.is_moving() and not _talk.is_busy():
-			_body.gesture((inn if doing == "inn" else day[_index]).do.pick_random())
+		if not _body.is_moving() and not _talk.is_busy() and not (_seat() if doing == "inn" else day[_index]).get("tune", false):
+			var move: String = (_seat() if doing == "inn" else day[_index]).do.pick_random()
+			_body.gesture(move)
+			if work_tool != null:
+				work_tool.swing(move)
+			if move in WORK:
+				_fidget = randf_range(3.6, 6.0)
 
 
 func _next() -> void:
@@ -210,9 +240,9 @@ func _next() -> void:
 				else:
 					_get_dry()
 				return
-			_visit((_index + 1) % day.size())
+			_visit(_following(_index))
 		"inn":
-			if not _is_inn_time():
+			if not _is_evening():
 				if _is_hall_seen() and _is_door_busy():
 					_stay = randf_range(1.5, 4.0)
 					return
@@ -222,21 +252,31 @@ func _next() -> void:
 				if not _gossip.is_empty():
 					_chat(_gossip[0])
 		"exit":
-			if _is_unseen(owner.global_position) or not _is_hall_seen():
-				_inn_door(false)
+			_hold_door(false)
+			if _hall != "inn" and not _is_bedtime():
+				_visit(0)
+			elif _is_unseen(owner.global_position) or not _is_hall_seen():
 				_leave()
 			else:                    # 문밖에서도 보이면 집까지 걸어간다
-				_inn_door(false)
 				_head_home()
 		"home":
 			if _is_unseen(owner.global_position):
 				_leave()
+			elif home.has("inside") and _is_door_free():      # 보는 앞에서는 문을 열고 들어간다
+				_hall = home.inside.house
+				_walk_in()
 		"away":
 			var fine := Day.night < HOME_NIGHT or (Day.part == 3 and Day.night < 0.7)
 			if Weather.is_raining() and not _is_dry(0):
 				fine = false
 			if _is_inn_time() and _evening != Day.count and _scared <= 0.0 and not get_tree().get_first_node_in_group("wolf").is_here():
+				_hall = "inn"
 				_come_in()
+				return
+			if home.has("inside") and _is_home_time():
+				_hall = home.inside.house
+				if _scared <= 0.0 or not _is_hall_seen():      # 겁에 질려 숨은 사람은 보는 앞에 나타나지 않는다
+					_come_in()
 				return
 			if fine and _scared <= 0.0 and _is_unseen(_spot(home.at)) and not get_tree().get_first_node_in_group("wolf").is_here():
 				_set_present(true)
@@ -261,7 +301,8 @@ func _chat(place: Dictionary) -> void:
 	_chatted = true
 	doing = "talk"
 	_stay = 999.0
-	var script := place.script.map(func(line: Array) -> Array: return [_talk if line[0] == owner.who else other, line[1]]) as Array
+	var lines: Array = Ties.quarrel_script() if place.get("quarrel", false) else place.script
+	var script := lines.map(func(line: Array) -> Array: return [_talk if line[0] == owner.who else other, line[1]]) as Array
 	await _talk.converse(other, script)
 	if doing == "talk":
 		doing = "inn" if evening else "day"
@@ -270,49 +311,86 @@ func _chat(place: Dictionary) -> void:
 
 # ---------------------------------------------------------------- 저녁의 여관
 func is_at_inn() -> bool:
-	return doing == "inn" or doing == "talk" and Place.is_indoors(owner.global_position)
+	return _hall == "inn" and (doing == "inn" or doing == "talk" and Place.is_indoors(owner.global_position))
+
+
+func is_at_home() -> bool:
+	return _hall != "inn" and doing == "inn"
+
+
+## 저녁을 보내는 곳에서 제가 차지한 자리: at, look, way 문에서 가는 길, do, chats
+func _seat() -> Dictionary:
+	return inn if _hall == "inn" else home.get("inside", {})
+
+
+## 아직 자리에 앉아 있을 때인가
+func _is_evening() -> bool:
+	return _is_inn_time() if _hall == "inn" else _is_home_time()
+
+
+## 집에서 불을 켜고 있는 때. 비가 오는 낮에도 집 안에 있다
+func _is_home_time() -> bool:
+	if Day.part == 1 and Day.night > HOME_NIGHT or Day.part == 2 and Day.through() < BEDTIME or _scared > 0.0:
+		return true
+	return Day.part in [0, 4, 5] and Weather.is_raining() and not _is_dry(0)
 
 
 ## 어두워진 뒤부터 한밤이 되기 전까지
 func _is_inn_time() -> bool:
-	return not inn.is_empty() and (Day.part == 1 and Day.night > HOME_NIGHT + 0.1 or Day.part == 2 and Day.through() < 0.6)
+	return not inn.is_empty() and (inn.get("when", 0) == 0 or Day.count % 2 == int(inn.when) % 2) and (Day.part == 1 and Day.night > HOME_NIGHT + 0.1 or Day.part == 2 and Day.through() < 0.6)
 
 
 func _is_hall_seen() -> bool:
-	return get_tree().get_first_node_in_group("inn").is_hall_seen()
+	return get_tree().get_first_node_in_group("inn").is_hall_seen() if _hall == "inn" else get_tree().get_first_node_in_group("lower").is_seen(_hall)
+
+
+func _door() -> Door:
+	return get_tree().get_first_node_in_group("inn").front_door if _hall == "inn" else get_tree().get_first_node_in_group("lower").doors[_hall]
+
+
+func _is_door_free() -> bool:
+	return _door().openness <= 0.0 and not _is_door_busy()
 
 
 ## 다른 사람이 문을 드나드는 중인가. 한 사람씩 지나간다
 func _is_door_busy() -> bool:
-	return get_tree().get_nodes_in_group("errands").any(func(errand: Node) -> bool: return errand != self and errand.get("doing") in ["enter", "exit"])
+	return get_tree().get_nodes_in_group("errands").any(func(errand: Node) -> bool: return errand != self and errand.get("doing") in ["enter", "exit"] and errand.get("_hall") == _hall)
 
 
-## 주점이 보이지 않으면 벌써 와 있는 것으로 하고, 보고 있으면 문을 열고 들어온다
+## 안이 보이지 않으면 벌써 와 있는 것으로 하고, 보고 있으면 문을 열고 들어온다
 func _come_in() -> void:
 	if not _is_hall_seen():
 		_sit_in()
 		return
-	var door: Door = get_tree().get_first_node_in_group("inn").front_door
-	if door.openness > 0.0 or _is_door_busy():
+	if not _is_door_free():
 		_stay = randf_range(3.0, 8.0)
 		return
-	_evening = Day.count
-	_gossip = inn.get("chats", []).duplicate()
 	_set_present(true)
-	_body.walk.stand_at(Place.INN * DOORSTEP, 0.0)
+	_body.walk.stand_at(_doorstep(), 0.0)
+	_walk_in()
+
+
+## 문을 열고 제자리로 간다
+func _walk_in() -> void:
+	_settle_evening()
 	_body.walk.speed = pace * 0.9
 	doing = "enter"
-	_inn_door(true)
-	_go(_inside([]), _inn_spot(inn.look))
+	_hold_door(true)
+	_go(_inside(), _hall_spot(_seat().look))
+
+
+func _settle_evening() -> void:
+	if _hall == "inn":
+		_evening = Day.count
+	_gossip = _seat().get("chats", []).duplicate()
 
 
 func _sit_in() -> void:
-	_evening = Day.count
-	_gossip = inn.get("chats", []).duplicate()
+	_settle_evening()
 	_going = false
 	_set_present(true)
-	var at := _inn_spot(inn.at)
-	_look_at = _inn_spot(inn.look)
+	var at := _hall_spot(_seat().at)
+	_look_at = _hall_spot(_seat().look)
 	_body.walk.stop()
 	_body.walk.speed = pace
 	_body.walk.stand_at(at, atan2(_look_at.x - at.x, _look_at.z - at.z))
@@ -321,13 +399,18 @@ func _sit_in() -> void:
 
 
 ## 문에서 제자리까지
-func _inside(before: Array[Vector3]) -> Array[Vector3]:
-	var path := before.duplicate()
-	for point: Vector3 in HALLWAY:
-		path.append(Place.INN * point)
-	for point: Array in inn.get("way", []) + [inn.at]:
-		path.append(_inn_spot(point))
+func _inside() -> Array[Vector3]:
+	var path: Array[Vector3] = []
+	if _hall == "inn":
+		for point: Vector3 in HALLWAY:
+			path.append(Place.INN * point)
+	for point: Array in _seat().get("way", []) + [_seat().at]:
+		path.append(_hall_spot(point))
 	return path
+
+
+func _doorstep() -> Vector3:
+	return Place.INN * DOORSTEP if _hall == "inn" else _spot(home.at)
 
 
 ## 자리에서 일어나 문밖으로 나선다
@@ -336,22 +419,23 @@ func _go_out() -> void:
 		_leave()
 		return
 	doing = "exit"
-	var path := _inside([])
+	var path := _inside()
 	path.reverse()
-	path.append(Place.INN * DOORSTEP)
-	_go(path.slice(1), Place.INN * (DOORSTEP + Vector3(4.0, 0, 0)))
-	_inn_door(true)
+	path.append(_doorstep())
+	_go(path.slice(1), Place.INN * (DOORSTEP + Vector3(4.0, 0, 0)) if _hall == "inn" else _doorstep() * 2.0 - _spot(home.look))
+	_hold_door(true)
 
 
-func _inn_door(on: bool) -> void:
-	var door: Door = get_tree().get_first_node_in_group("inn").front_door
+func _hold_door(on: bool) -> void:
+	var door := _door()
 	door.held = on
 	if on:
 		door.open()
 
 
-static func _inn_spot(at: Array) -> Vector3:
-	return Place.INN * Vector3(at[0], 0.0, at[1])
+## 여관의 자리는 여관 건물에서 본 자리로, 집의 자리는 세상의 자리로 적혀 있다
+func _hall_spot(at: Array) -> Vector3:
+	return Place.INN * Vector3(at[0], 0.0, at[1]) if _hall == "inn" else _spot(at)
 
 
 ## 집에 들어가 있는 동안에는 보이지도 부딪히지도 않는다

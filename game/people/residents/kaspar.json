@@ -1,0 +1,178 @@
+{
+	"title": "농부네 큰아들 카스파",
+	"make": {
+		"sex": "man",
+		"stand": "man",
+		"face": {
+			"4": 0.6,
+			"17": 0.45
+		},
+		"body": [-0.35, -1.1, 0.2],
+		"seed": 305,
+		"smile": 0.8,
+		"skin": {
+			"kind": "man_young",
+			"red": 0.75,
+			"tone": [0.93, 0.86, 0.8],
+			"freckles": 0.3
+		},
+		"hair": {
+			"head": "short",
+			"beard": "none",
+			"grey": 0.05,
+			"thin": 0.45
+		},
+		"wear": ["trousers", "shirt", "shoes"],
+		"leave_out": [],
+		"settings": {
+			"NECK": ".066"
+		},
+		"eye": "blue",
+		"voice": {
+			"name": "M1",
+			"pitch": 0.96,
+			"speed": 0.96
+		}
+	},
+	"hair": [
+		[0.2, 0.125, 0.055],
+		[0.55, 0.38, 0.19],
+		[0.6, 0.5, 0.36]
+	],
+	"clothes": {
+		"cloth__shirt": [
+			"linen",
+			{
+				"tint": [0.3, 0.27, 0.19],
+				"stain": [0.22, 0.17, 0.11],
+				"stain_amount": 0.45,
+				"through": 0.08
+			}
+		],
+		"cloth__trousers": [
+			"wool",
+			{
+				"tint": [0.075, 0.082, 0.075],
+				"stain": [0.1, 0.08, 0.06],
+				"stain_amount": 0.6,
+				"sheen": 0.35
+			}
+		]
+	},
+	"day": [
+		{
+			"at": [62.3, 24.3],
+			"look": [63.6, 23.2],
+			"stay": [35, 60],
+			"do": ["hoe", "loosen"],
+			"post": true,
+			"dry": false
+		},
+		{
+			"at": [5.45, 17.1],
+			"look": [7.4, 17.3],
+			"stay": [9, 16],
+			"do": ["nod"],
+			"with": "linet",
+			"script": [
+				["kaspar", "buy_cloth_0"],
+				["linet", "sell_kaspar_0"],
+				["kaspar", "buy_cloth_end_0"]
+			]
+		},
+		{
+			"at": [59.6, 22.7],
+			"look": [56, 26],
+			"stay": [16, 26],
+			"do": ["loosen"],
+			"post": true,
+			"dry": false
+		},
+		{
+			"at": [3.7, 19.4],
+			"look": [7.4, 17.4],
+			"stay": [8, 14],
+			"do": ["nod"],
+			"when": ["day"]
+		}
+	],
+	"home": {
+		"at": [50.6, 22.7],
+		"look": [50.5, 20.5],
+		"house": "n3",
+		"inside": {
+			"house": "n3",
+			"at": [50.7, 19.3],
+			"look": [52.4, 19.2],
+			"way": [
+				[50.5, 20.6]
+			],
+			"do": ["nod", "loosen"],
+			"chats": []
+		}
+	},
+	"speed": 1.0,
+	"topics": [
+		["hay", "건초 일을 해요?"],
+		["linet", "리네트네 가판에 자주 가네요?"],
+		["bye", "또 봐요."]
+	],
+	"lines": {
+		"hello": ["아, 안녕하세요. 카스파예요. 발터네 큰아들이요."],
+		"again": ["또 뵙네요. 오늘은 건초를 뒤집는 날이라서요."],
+		"morning": ["좋은 아침이에요. 안개 걷히기 전 밀밭이 제일 예뻐요."],
+		"late": ["이제 들어가려고요. 어머니가 기다리셔서."],
+		"close": ["앗, 죄송해요. 제가 비킬게요."],
+		"hay": ["건초는 햇볕 냄새가 나야 해요. 눅눅하면 안에서 열이 나거든요.", "헛간 하나가 그렇게 타 버린 적도 있어요. 조용한 것도 속에서는 뜨거워지더라고요."],
+		"linet": ["네? 리, 리네트요? 아니, 그냥 천을 보러 가는 거예요. 천이요.", "파란색이… 잘 어울리시더라고요. 아니, 천이요. 천이 그렇다고요."],
+		"bye": ["네, 살펴 가세요."],
+		"goodnight": ["안녕히 주무세요. 별이 많네요."],
+		"light": ["와… 밀밭 위로 날려 보면 정말 예쁠 것 같아요."],
+		"fire": ["조심하세요! 건초에 튀면 큰일 나요!"],
+		"fire_close": ["으앗!"],
+		"hurt": ["다치셨네요. 어깨 빌려 드릴게요."],
+		"howl": ["늑대다. 틸, 이쪽으로 와. 뛰지 말고 걸어."],
+		"wolf_won": ["늑대를 쫓으셨다면서요. 대단하세요. 저는 문 뒤에 서 있기만 했는데."],
+		"rain": ["건초를 다 덮어 놨는지 자꾸 생각나요. 덮었겠죠? 덮었을 거예요."],
+		"friend": ["아, 오셨어요. 당신한테는 말이 좀 나와요. 이상하죠."],
+		"gift": ["저한테요? 고맙습니다. 이런 건 처음이라."],
+		"story": ["도시에 가 보고 싶어요. 글도 배우고, 큰 강도 보고.", "그런데 아버지 허리를 보면 말이 안 나와요. 겨울이 오면 말해 보려고요."],
+		"house": ["집을 직접 지으셨다면서요. 저도 언젠가 제 집을 짓고 싶어요."],
+		"wind": ["우와, 밀이 다 누웠어요. 물결 같네요."],
+		"ruin": ["유적 얘기 들었어요. 이 마을 밖에도 뭐가 있긴 있군요."],
+		"guest": ["어, 오셨어요. 들어오세요. 좀 어수선하죠."],
+		"kin_till": ["틸이랑 놀아 주셨다면서요. 덕분에 제가 낮잠을 잤어요."],
+		"buy_cloth": ["저, 저기, 이 파란 천은… 음, 그냥 봤어요."],
+		"buy_cloth_end": ["네! 아니, 네. 내일 또 올게요."],
+		"eve_soup": ["네, 어머니. 틸, 그릇은 던지는 거 아니야."]
+	},
+	"moods": {
+		"hello": ["greet", 0.8],
+		"again": ["greet", 0.7],
+		"morning": ["greet", 0.8],
+		"late": ["nod", 0.4],
+		"close": ["startle", 0.1],
+		"hay": ["explain", 0.5],
+		"linet": ["explain", 0.5],
+		"bye": ["nod", 0.7],
+		"goodnight": ["nod", 0.5],
+		"light": ["explain", 0.6],
+		"fire": ["startle", 0],
+		"fire_close": ["startle", -0.5],
+		"hurt": ["startle", -0.4],
+		"howl": ["startle", -0.3],
+		"wolf_won": ["explain", 0.8],
+		"rain": ["explain", 0.3],
+		"friend": ["greet", 0.9],
+		"gift": ["laugh", 0.9],
+		"story": ["explain", 0.25],
+		"house": ["greet", 0.8],
+		"wind": ["startle", 0],
+		"ruin": ["explain", 0.5],
+		"guest": ["greet", 0.8],
+		"kin_till": ["nod", 0.7],
+		"buy_cloth": ["explain", 0.6],
+		"buy_cloth_end": ["explain", 0.6],
+		"eve_soup": ["explain", 0.6]
+	}
+}

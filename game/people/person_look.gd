@@ -28,6 +28,11 @@ const CLOTHES := {
 	"steel__mail": ["mail", {tint = Color(0.19, 0.187, 0.18), tiling = 3.5, gaps = 1.0, depth = 1.3}],
 	"steel__chape": ["steel", {}],
 	"steel__guard": ["steel", {}],
+	"steel__string": ["steel", {}],
+	"wood__back": ["leather", {tint = Color(0.150, 0.070, 0.030), stain = Color(0.05, 0.02, 0.01), stain_amount = 0.5, tiling = 5.0, depth = 0.25, rough = 0.32, sheen = 0.03}],
+	"wood__board": ["leather", {tint = Color(0.400, 0.270, 0.130), stain = Color(0.24, 0.15, 0.07), stain_amount = 0.5, tiling = 5.0, depth = 0.2, rough = 0.42, sheen = 0.03}],
+	"wood__neck": ["leather", {tint = Color(0.095, 0.050, 0.026), stain = Color(0.04, 0.02, 0.01), stain_amount = 0.4, tiling = 6.0, depth = 0.25, rough = 0.40, sheen = 0.03}],
+	"wood__dark": ["leather", {tint = Color(0.022, 0.016, 0.013), stain_amount = 0.0, tiling = 6.0, depth = 0.2, rough = 0.38, sheen = 0.03}],
 	"leather__scabbard": ["leather", {tint = Color(0.060, 0.032, 0.020), stain = Color(0.10, 0.07, 0.05), stain_amount = 0.4, tiling = 14.0, rough = 0.42, sheen = 0.05}],
 	"leather__grip": ["leather", {tint = Color(0.085, 0.045, 0.028), stain = Color(0.03, 0.02, 0.015), stain_amount = 0.6, tiling = 20.0, rough = 0.5, sheen = 0.05}],
 	"cloth__pall": ["wool", {tint = Color(0.030, 0.028, 0.032), stain = Color(0.07, 0.06, 0.05), stain_amount = 0.3, sheen = 0.5}],
@@ -63,9 +68,12 @@ const FLAT := ["hair__brow", "cloth__chemise", "cloth__liner", "leather__belt", 
 
 ## 이보다 멀면 가벼운 몸으로 그린다. 깜빡임과 입 모양이 보이지 않는 거리다
 const LIGHT_FROM := 6.5
+## 이보다 멀면 빛깔만 칠한 한 덩어리로 그린다. 삼각형이 서른 배쯤 적고, 부품을 따로 그리지 않는다
+const FAR_FROM := 14.0
 
 static var _materials := {}
 static var _shade: StandardMaterial3D
+static var _far: ShaderMaterial
 
 
 ## 손으로 만든 사람은 위의 표에서, 도구로 만든 주민은 글에서 읽는다
@@ -108,6 +116,14 @@ static func dress(root: Node, who := "baker") -> void:
 			_materials[name] = _make_material(key, me, cloth)
 			if is_brow:
 				_materials[name].set_shader_parameter("far_soften", 0.5)
+				_materials[name].set_shader_parameter("lift", 0.002)
+				_materials[name].set_shader_parameter("shade_glow", 0.8)
+				for one: String in ["bright", "grey"]:       # 눈썹은 머리보다 짙다. 해를 받아도 하얗게 뜨지 않는다
+					var shade: Variant = _materials[name].get_shader_parameter(one)
+					if shade is Color:
+						_materials[name].set_shader_parameter(one, shade.darkened(0.72))
+					elif shade is Vector3:
+						_materials[name].set_shader_parameter(one, shade * 0.28)
 		node.material_override = _materials[name]
 		node.lod_bias = 2.0   # 사람은 배경보다 늦게 간단해진다
 		if key in ["cornea", "eye", "lash", "mouth"] or node.name in FLAT or (me.prefix == "neighbor_" and node.name == "hair__head"):
@@ -131,10 +147,11 @@ static func lighten(root: Node, who: String) -> void:
 			first = node
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if parts.has(String(node.name)):
+			var far_end := FAR_FROM if has_far(who) else node.visibility_range_end
 			var far := _twin(node, parts[String(node.name)], "far_" + node.name)
 			far.material_override = node.material_override
 			far.visibility_range_begin = LIGHT_FROM
-			far.visibility_range_end = node.visibility_range_end
+			far.visibility_range_end = far_end
 			far.lod_bias = 1.0
 		node.visibility_range_end = LIGHT_FROM
 		if node.name.begins_with("hair"):
@@ -143,6 +160,55 @@ static func lighten(root: Node, who: String) -> void:
 	shade.material_override = _shade
 	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	shade.lod_bias = 0.5
+	if has_far(who):
+		shade.visibility_range_end = FAR_FROM
+		if first.get_parent().find_child("whole", false, false) == null:
+			add_far(first.get_parent(), who).visibility_range_begin = FAR_FROM
+
+
+static func has_far(who: String) -> bool:
+	return ResourceLoader.exists("res://people/models/%s_far.res" % who)
+
+
+## 멀리서 보이는 한 덩어리를 뼈대에 입힌다. 그림자도 스스로 드리운다
+static func add_far(skeleton: Skeleton3D, who: String) -> MeshInstance3D:
+	var file: Resource = load("res://people/models/%s_far.res" % who)
+	if _far == null:
+		_far = ShaderMaterial.new()
+		_far.shader = load(SHADERS + "far.gdshader")
+	var whole := MeshInstance3D.new()
+	whole.name = "whole"
+	whole.mesh = file.get_meta("mesh")
+	whole.skin = file.get_meta("skin")
+	whole.material_override = _far
+	whole.layers = 3
+	whole.visibility_range_end = Resident.FAR
+	whole.add_to_group("light")
+	skeleton.add_child(whole)
+	return whole
+
+
+## 자세한 모형 없이 멀리 있는 사람만 세운다. 뼈대는 자세한 모형의 것과 같다
+static func make_far(who: String) -> Node3D:
+	var root := Node3D.new()
+	var skeleton := Skeleton3D.new()
+	skeleton.name = "Skeleton3D"
+	var file: Resource = load("res://people/models/%s_far.res" % who)
+	for bone: Array in file.get_meta("bones"):
+		var i := skeleton.add_bone(bone[0])
+		skeleton.set_bone_parent(i, bone[1])
+		skeleton.set_bone_rest(i, bone[2])
+	skeleton.reset_bone_poses()
+	root.add_child(skeleton)
+	add_far(skeleton, who)
+	return root
+
+
+## 자세한 모형을 벗는다. 함께 쓰지 않는 재질도 버려 그림이 자리를 차지하지 않게 한다
+static func forget(who: String) -> void:
+	for name: String in _materials.keys():
+		if name.begins_with(who + "/"):
+			_materials.erase(name)
 
 
 static func _twin(node: MeshInstance3D, mesh: Mesh, name: String) -> MeshInstance3D:
@@ -186,6 +252,8 @@ static func _make_material(key: String, person: Dictionary, cloth: Array) -> Sha
 			material.set_shader_parameter("pore_tex", load(TEXTURES + "pore_normal.webp"))
 			if part == "arms":
 				material.set_shader_parameter("pore_tiling", 64.0)
+				if person.has("tone"):       # 손은 나눠 쓰는 그림이라 얼굴빛에 맞춰 물들인다
+					material.set_shader_parameter("tint", Vector3(0.86, 0.85, 0.83) * Vector3(person.tone.r, person.tone.g, person.tone.b))
 		"hair", "lash":
 			material.set_shader_parameter("strand_tex", load(TEXTURES + "hair.webp"))
 			if kind == "lash":

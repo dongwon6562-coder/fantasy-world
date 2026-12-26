@@ -9,6 +9,7 @@ uniform vec3 bright : source_color = vec3(0.52, 0.38, 0.26);
 uniform vec3 grey : source_color = vec3(0.74, 0.69, 0.63);
 uniform float shade_glow = 1.0;   // 그늘에서 받는 하늘빛. 어두운 머리가 새까맣게 뭉치지 않게 한다
 uniform float alpha_boost = 1.35;
+uniform float lift = 0.010;          // 제 그림자에 묻히지 않게 빛을 받는 자리를 띄우는 양
 uniform float far_soften = 0.0;   // 가는 눈썹이 멀리서 점선처럼 보이지 않게 옅어지는 정도
 
 varying vec3 strand_dir;
@@ -33,7 +34,7 @@ void fragment() {
 	float o = COLOR.r * mix(1.0, 0.6, smoothstep(0.55, 1.0, UV.y));
 	vec3 n = FRONT_FACING ? NORMAL : -NORMAL;
 	NORMAL = n;
-	LIGHT_VERTEX += n * 0.010;
+	LIGHT_VERTEX += n * lift;
 	strand_dir = normalize(BINORMAL);
 	ALBEDO = c * mix(0.55, 1.0, o);
 	ROUGHNESS = 0.45;

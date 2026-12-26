@@ -12,6 +12,9 @@ const SAVED := 6.0               ## 목숨을 구했다
 const FOND := {
 	"baker": ["apple", "berry"], "neighbor": ["berry", "thyme"], "innkeeper": ["trout", "bolete"], "helga": ["berry", "trout"], "linet": ["berry", "chanterelle"],
 	"gunter": ["trout", "root"], "finn": ["apple", "berry"], "berta": ["chanterelle", "flyagaric"], "lothar": ["trout", "apple"],
+	"hagen": ["trout", "bolete"], "ida": ["berry", "thyme"], "niko": ["apple", "berry"], "mina": ["berry", "apple"], "valter": ["trout", "apple"], "elsa": ["bolete", "thyme"], "kaspar": ["berry", "chanterelle"], "till": ["apple", "berry"],
+	"fritz": ["trout", "berry"], "hilda": ["thyme", "berry"], "jan": ["trout", "chanterelle"], "klara": ["berry", "thyme"], "lotti": ["berry", "apple"], "greta": ["chanterelle", "berry"], "bea": ["berry", "bolete"],
+	"sophie": ["berry", "thyme"], "luka": ["trout", "bread"], "samir": ["thyme", "berry"], "isolde": ["berry", "chanterelle"], "konrad": ["trout", "bread"],
 }
 
 var points := {}                 ## 이름: 쌓인 정
@@ -51,6 +54,8 @@ func add(who: String, deed: String) -> void:
 		return
 	_done[who + " " + deed] = Day.count
 	_change(who, WORTH[deed])
+	if deed in ["gift", "work", "story"]:     # 가족과 친구의 귀에 들어간다
+		Village.add_news("kind", who, [who])
 
 
 func give(who: String, item: String) -> void:
@@ -70,6 +75,11 @@ func hurt(who: String) -> void:
 
 func save(who: String) -> void:
 	_change(who, SAVED)
+
+
+## 들은 이야기로 마음이 움직였다
+func shift(who: String, amount: float) -> void:
+	_change(who, amount)
 
 
 func _change(who: String, amount: float) -> void:

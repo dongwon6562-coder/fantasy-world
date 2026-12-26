@@ -1,6 +1,6 @@
 """배경의 그림자만 드리우는 가벼운 모형을 만든다.
 
-사용: python shade.py alley | square   (static.glb를 읽어 같은 폴더에 shade.glb를 쓴다)
+사용: python shade.py alley | square | lower   (static.glb를 읽어 같은 폴더에 shade.glb를 쓴다)
 이어진 조각마다 볼록한 것(들보, 널빤지, 술통)은 껍데기로 바꾸고, 울퉁불퉁한 것(돌벽)은 줄인다.
 """
 import os
@@ -14,7 +14,7 @@ PLACE = sys.argv[-1]
 FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../game", PLACE, "models")
 # game/alley/alley.gd의 _dress에서 그림자를 드리우지 않는 것
 NO_SHADE = {"tile", "glass", "lampglass", "land", "castle", "cobble", "food_apple_01", "yellow_onion", "wicker_basket_01", "ceramic_pot",
-            "wooden_bowl_02", "carved_wooden_plate", "brass_pot_01", "iron", "rope", "water", "dark"}
+            "wooden_bowl_02", "carved_wooden_plate", "brass_pot_01", "iron", "rope", "water", "dark", "soil", "ember", "linen"}
 KEEP = 0.14      # 돌벽처럼 볼록하지 않은 조각에 남기는 삼각형의 비율
 FULL = 1.35      # 껍데기의 부피가 원래의 이 배를 넘으면 볼록하다고 보지 않는다
 SMALL = 0.30     # 이보다 작은 조각은 늘 껍데기로 바꾼다(미터)

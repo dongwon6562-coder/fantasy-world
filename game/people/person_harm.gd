@@ -2,7 +2,9 @@ class_name PersonHarm
 extends Node
 ## 주민의 다친 몸. 다치면 절뚝이며 집으로 가고, 쓰러지면 얼마 동안 숨이 붙어 있어 살릴 수 있다. 때를 놓치면 죽는다.
 
-const PEOPLE := {"baker": "오토", "neighbor": "마르타", "innkeeper": "브루노", "helga": "헬가", "linet": "리네트", "gunter": "군터", "finn": "핀", "berta": "베르타 할머니", "lothar": "로타르"}
+const PEOPLE := {"baker": "오토", "neighbor": "마르타", "innkeeper": "브루노", "helga": "헬가", "linet": "리네트", "gunter": "군터", "finn": "핀", "berta": "베르타 할머니", "lothar": "로타르",
+	"hagen": "하겐", "ida": "이다", "niko": "니코", "mina": "미나", "valter": "발터", "elsa": "엘자", "kaspar": "카스파", "till": "틸", "fritz": "프리츠 할아버지", "hilda": "힐다 할머니", "jan": "얀", "klara": "클라라", "lotti": "로티",
+	"greta": "그레타", "bea": "베아", "sophie": "소피", "luka": "루카", "samir": "사미르", "isolde": "이졸데", "konrad": "콘라트"}
 const BLEED := 90.0              ## 쓰러진 뒤 숨이 붙어 있는 시간
 const BEG := 13.0                ## 도움을 부르는 사이
 const BIND := 2.6                ## 상처를 묶는 시간
@@ -32,6 +34,11 @@ var _errand: PersonErrand
 
 static func name_of(who: String) -> String:
 	return PEOPLE.get(who, who)
+
+
+## 아이는 다치지도 죽지도 않는다. 놀라 달아날 뿐이다
+static func is_child(who: String) -> bool:
+	return Resident.is_known(who) and Resident.spec(who).make.has("child")
 
 
 ## 받침이 있으면 앞의 조사, 없으면 뒤의 조사를 붙인다
@@ -139,6 +146,9 @@ func _mend() -> void:
 func hit(amount: float, by: String, from: Vector3) -> void:
 	if state == "dead" or not _ready_to_live:
 		return
+	if is_child(_who):
+		_spare(by)
+		return
 	_by = by
 	var at := _body.chest()
 	var seen: Array = Village.witnesses(at, _who) if by == "player" else []
@@ -162,6 +172,21 @@ func hit(amount: float, by: String, from: Vector3) -> void:
 	for who: String in seen:
 		var other: PersonTalk = get_tree().get_first_node_in_group(who)
 		other.see_crime("witness", at)
+
+
+## 아이에게 손을 댔다. 아이는 달아나고, 본 사람과 식구들은 잊지 않는다
+func _spare(by: String) -> void:
+	if _errand.is_fleeing():
+		return
+	_talk.stop_short()
+	if by == "player":
+		_talk.dodge_fire()
+		Bonds.shift(_who, -4.0)
+		for one: String in Ties.family(_who):
+			Bonds.shift(one, -4.0)
+		for who: String in Village.witnesses(_body.chest(), _who):
+			get_tree().get_first_node_in_group(who).see_crime("witness", _body.chest())
+	_errand.flee(HIDE)
 
 
 func _feel_blow(_from: Vector3) -> void:

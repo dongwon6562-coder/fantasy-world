@@ -13,7 +13,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.join(HERE, "../../game")
 sys.path.insert(0, os.path.join(HERE, "../alley"))
-LOW, HIGH = (-32.0, -64.0), (32.0, 64.0)      # 그림이 덮는 땅(x, z). game/weather/shaders/rain.gdshaderinc와 같다
+LOW, HIGH = (-32.0, -64.0), (70.0, 64.0)      # 그림이 덮는 땅(x, z). game/weather/shaders/rain.gdshaderinc와 같다
 STEP = 0.125
 FLOOR, RANGE = -10.0, 40.0                    # 높이를 0~1로 바꾸는 값(미터)
 R = 32000
@@ -47,12 +47,12 @@ def roofs():
     V, F = [], []
     ground_only = []
     n = 0
-    for place in ("alley", "square"):
+    for place in ("alley", "square", "lower"):
         for part in ("static", "collision"):
             before = set(bpy.data.objects)
             bpy.ops.import_scene.gltf(filepath=f"{GAME}/{place}/models/{part}.glb")
             for ob in set(bpy.data.objects) - before:
-                if ob.type != "MESH" or (part == "static" and (ob.name.split("__")[0] in ("land", "castle") or "__far" in ob.name)):
+                if ob.type != "MESH" or (part == "static" and (ob.name.split("__")[0] in ("land", "castle", "soil") or "__far" in ob.name)):
                     continue
                 m = np.array(ob.matrix_world)
                 co = np.empty(len(ob.data.vertices) * 3, np.float32)

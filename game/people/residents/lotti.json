@@ -1,0 +1,169 @@
+{
+	"title": "목수네 딸 로티",
+	"make": {
+		"sex": "woman",
+		"stand": "woman",
+		"face": {
+			"15": 0.6,
+			"0": 0.46
+		},
+		"body": [-0.7, -0.4, -0.2],
+		"seed": 311,
+		"smile": 0.75,
+		"skin": {
+			"kind": "woman_young",
+			"red": 0.55,
+			"tone": [1.0, 0.95, 0.91],
+			"freckles": 0.2
+		},
+		"hair": {
+			"head": "bun",
+			"beard": "none",
+			"grey": 0.0,
+			"thin": 0.45
+		},
+		"wear": ["trousers", "gown", "skirt", "shoes"],
+		"leave_out": ["cloth__waistapron"],
+		"settings": {
+			"NECK": ".066"
+		},
+		"eye": "grey",
+		"voice": {
+			"name": "F1",
+			"pitch": 1.26,
+			"speed": 0.92
+		},
+		"child": 7
+	},
+	"hair": [
+		[0.03, 0.025, 0.022],
+		[0.09, 0.07, 0.055],
+		[0.27, 0.26, 0.25]
+	],
+	"clothes": {
+		"cloth__gown": [
+			"wool",
+			{
+				"tint": [0.13, 0.1, 0.12],
+				"stain": [0.1, 0.08, 0.06],
+				"stain_amount": 0.4,
+				"sheen": 0.45
+			}
+		],
+		"cloth__skirt": [
+			"wool",
+			{
+				"tint": [0.13, 0.1, 0.12],
+				"stain": [0.1, 0.08, 0.06],
+				"stain_amount": 0.4,
+				"sheen": 0.45
+			}
+		],
+		"cloth__trousers": [
+			"linen",
+			{
+				"tint": [0.36, 0.33, 0.27],
+				"stain": [0.22, 0.17, 0.11],
+				"stain_amount": 0.35,
+				"through": 0.08
+			}
+		]
+	},
+	"day": [
+		{
+			"at": [27.7, 24.6],
+			"look": [31, 26],
+			"stay": [20, 36],
+			"do": ["nod"],
+			"post": true,
+			"dry": false
+		},
+		{
+			"at": [39.4, 30.0],
+			"look": [40, 28.7],
+			"stay": [12, 20],
+			"do": ["laugh", "loosen"],
+			"run": true,
+			"with": "mina",
+			"script": [
+				["lotti", "chat_plan_0"]
+			]
+		},
+		{
+			"at": [31.0, 30.4],
+			"look": [30, 33],
+			"stay": [14, 24],
+			"do": ["nod"]
+		},
+		{
+			"at": [35.4, 26.4],
+			"look": [40, 27],
+			"stay": [6, 10],
+			"do": ["laugh", "loosen"],
+			"run": true
+		}
+	],
+	"home": {
+		"at": [25.45, 24.75],
+		"look": [25.8, 27],
+		"house": "s1"
+	},
+	"speed": 0.86,
+	"topics": [
+		["sound", "무슨 소리가 들려요?"],
+		["sing", "노래 불러 줄 수 있어요?"],
+		["bye", "안녕."]
+	],
+	"lines": {
+		"hello": ["…안녕. 나 로티."],
+		"again": ["또 왔다. 발소리 알아."],
+		"morning": ["새가 다섯 번 울었어. 그럼 아침이야."],
+		"late": ["밤 소리 난다. 들어가야 돼."],
+		"close": ["…작게 말해. 커."],
+		"sound": ["쉿. 들려? 땅속에서 물이 가. 우물까지 가."],
+		"sing": ["엄마 노래 알아. 달이 뜨면 문을 닫고, 별이 뜨면 눈을 감고.", "끝은 안 부를래. 끝나면 자야 되니까."],
+		"bye": ["…잘 가. 또 와."],
+		"goodnight": ["잘 자. 귀도 자."],
+		"light": ["빛인데 소리가 나. 방울 소리 같아."],
+		"fire": ["싫어. 불은 소리가 커."],
+		"fire_close": ["아아앙!"],
+		"hurt": ["아파? 아픈 소리 나."],
+		"howl": ["…엄마. 늑대가 가까워."],
+		"wolf_won": ["늑대 소리 안 나. 네가 그랬지? 고마워."],
+		"rain": ["비가 지붕에서 말해. 천천히 말하면 다 들려."],
+		"friend": ["왔다. 나 오늘 말 많이 했어. 스무 개."],
+		"gift": ["나? …예쁘다. 귀에 대면 소리 나?"],
+		"story": ["있잖아. 니코는 시끄러운데 무서운 거 있어. 밤에 운다.", "나 다 들려. 근데 말 안 했어. 너한테만 했어."],
+		"house": ["너네 집 나무가 삐걱해. 아직 안 자는 나무야."],
+		"wind": ["바람이다! 더! 더 해!"],
+		"ruin": ["숲에서 쿵, 쿵 했어. 땅이. 지금은 안 해."],
+		"kin_jan": ["아빠가 콧노래 했어. 너랑 말한 날."],
+		"chat_plan": ["…나는 숨을래. 숨으면 다 들려."]
+	},
+	"moods": {
+		"hello": ["greet", 0.8],
+		"again": ["greet", 0.7],
+		"morning": ["greet", 0.8],
+		"late": ["nod", 0.4],
+		"close": ["startle", 0.1],
+		"sound": ["explain", 0.5],
+		"sing": ["explain", 0.5],
+		"bye": ["nod", 0.7],
+		"goodnight": ["nod", 0.5],
+		"light": ["explain", 0.6],
+		"fire": ["startle", 0],
+		"fire_close": ["startle", -0.5],
+		"hurt": ["startle", -0.4],
+		"howl": ["startle", -0.3],
+		"wolf_won": ["explain", 0.8],
+		"rain": ["explain", 0.3],
+		"friend": ["greet", 0.9],
+		"gift": ["laugh", 0.9],
+		"story": ["explain", 0.25],
+		"house": ["greet", 0.8],
+		"wind": ["startle", 0],
+		"ruin": ["explain", 0.5],
+		"kin_jan": ["nod", 0.7],
+		"chat_plan": ["explain", 0.6]
+	}
+}

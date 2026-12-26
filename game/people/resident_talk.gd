@@ -49,7 +49,7 @@ func _remark() -> bool:
 
 
 func _topics() -> Array:
-	return topics
+	return Ties.topics(_who, topics)
 
 
 ## 베르타가 숲에서 딴 것을 사는 값
@@ -64,6 +64,7 @@ func _answer(topic: String) -> void:
 		var item := topic.trim_prefix("sell_")
 		_sell(item, FORAGE[item], "bought_red" if item == "flyagaric" else "bought")
 		return
+	Ties.hear(_who, topic)
 	match topic:
 		"old_coin":
 			var first := "coin" not in Finds.shown

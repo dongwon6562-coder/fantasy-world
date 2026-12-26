@@ -20,6 +20,7 @@ KINDS = {
     # 도구로 만드는 주민이 나눠 쓰는 살결
     "man_young": (S1 + "young_caucasian_male/young_lightskinned_male_diffuse.png", S1 + "middleage_caucasian_male/middleage_lightskinned_male_diffuse.png", .25, .7),
     "man_middle": (S1 + "middleage_caucasian_male/middleage_lightskinned_male_diffuse.png", S1 + "old_caucasian_male/old_lightskinned_male_diffuse.png", .5, .8),
+    "man_old": (S1 + "old_caucasian_male/old_lightskinned_male_diffuse.png", S1 + "old_caucasian_male/old_lightskinned_male_diffuse.png", 1.0, .55),
     "woman_young": (S1 + "young_caucasian_female/young_lightskinned_female_diffuse.png", S1 + "middleage_caucasian_female/middleage_lightskinned_female_diffuse.png", .3, .5),
     "woman_middle": (S1 + "middleage_caucasian_female/middleage_lightskinned_female_diffuse.png", S1 + "old_caucasian_female/old_lightskinned_female_diffuse.png", .5, .8),
     "woman_old": (S1 + "old_caucasian_female/old_lightskinned_female_diffuse.png", S1 + "old_caucasian_female/old_lightskinned_female_diffuse.png", 1.0, .5),

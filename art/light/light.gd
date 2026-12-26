@@ -2,12 +2,18 @@ extends SceneTree
 ## 그리는 양을 줄이는 가벼운 모형을 만든다. 모형이 바뀌면 다시 돌린다(순서는 art/light/README.md).
 ## 사용: godot --headless --path game -s ../art/light/light.gd -- baker neighbor ...
 ##
-## 사람마다 멀리서 대신 그리는 부품과, 그림자만 드리우는 한 덩어리를 만든다. 배경의 그림자는 shade.py가 만든다.
+## 사람마다 멀리서 대신 그리는 부품과, 그림자만 드리우는 한 덩어리, 아주 멀리서 그리는 한 덩어리(<이름>_far.res)를 만든다. 배경의 그림자는 shade.py가 만든다.
 
 const PEOPLE := "res://people/models/"
 ## 부품마다 모양이 어긋나도 되는 거리(미터): [멀리서 그릴 때, 그림자]
 const SLACK := {"skin_head": [0.0034, 0.0075], "skin_arms": [0.0056, 0.014], "cloth": [0.010, 0.018], "leather": [0.013, 0.020], "steel": [0.010, 0.018], "wicker": [0.07, 0.02], "mouth": [0.008, 0.0]}
 const STRANDS := [0.20, 0.09]     ## 남기는 머리카락의 비율: [멀리서 그릴 때, 그림자]
+## 아주 멀리서 그리는 한 덩어리: 부품마다 남기는 삼각형 수. 적지 않은 부품은 그리지 않는다
+const FAR := {"skin_head": 1100, "skin_arms": 460, "eye": 60, "hair__brow": 90, "hair": 700, "cloth__chemise": 120, "cloth__waistapron": 620, "cloth__veil": 460, "cloth__hat": 260, "cloth__cap": 260, "cloth__skirt": 760,
+	"cloth__trousers": 620, "cloth": 860, "leather__shoes": 240, "leather__belt": 60, "leather__hatband": 40, "steel__buckle": 0, "steel__cuirass": 1300, "steel__mail": 640, "steel__helm": 360, "wicker": 300}
+## 겹쳐 입은 옷은 간단히 하면 서로 뚫고 나오므로 겉옷일수록 바깥으로 띄운다(미터)
+const LOOSE := {"cloth__waistapron": 0.022, "cloth__apron": 0.020, "cloth__vest": 0.018, "steel__cuirass": 0.018, "steel__mail": 0.026, "leather__belt": 0.030, "cloth__veil": 0.008, "steel__helm": 0.012, "cloth__hat": 0.010}
+const HAIRY := 0.011             ## 털이 이만큼 가까이 있는 살갗은 털빛으로 칠한다
 const HIDDEN := ["lash", "hair__brow", "mouth", "cornea", "eye"]     ## 그림자에 넣지 않는 부품
 
 
@@ -44,8 +50,132 @@ func _person(who: String) -> void:
 	found.set_meta("parts", parts)
 	found.set_meta("shade", _mesh(whole, true, _bone_flags(model.find_children("*", "MeshInstance3D", true, false)[0].mesh)))
 	ResourceSaver.save(found, PEOPLE + who + "_light.res", ResourceSaver.FLAG_COMPRESS)
+	_make_far(model, who, skin)
 	print("%s: 삼각형 %d → 멀리서 %d, 그림자 %d" % [who, before, after, whole[Mesh.ARRAY_INDEX].size() / 3])
 	model.free()
+
+
+## 멀리 있는 사람. 뼈대와 빛깔을 칠한 모형 하나뿐이라, 자세한 모형을 불러오지 않고도 걸어 다닐 수 있다
+func _make_far(model: Node3D, who: String, skin: Skin) -> void:
+	var me := PersonLook.person(who)
+	var pieces := []
+	var is_covered := model.find_child("cloth__vest", true, false) != null or model.find_child("steel__cuirass", true, false) != null
+	var hair := {}
+	for part: String in ["hair__head", "hair__beard"]:
+		var node := model.find_child(part, true, false) as MeshInstance3D
+		if node != null:
+			for point: Vector3 in node.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				hair[Vector3i((point / HAIRY).round())] = true
+	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var name := String(node.name)
+		var most: int = FAR.get(name, FAR.get(name.split("__")[0], 0))
+		if most == 0:
+			continue
+		var arrays := node.mesh.surface_get_arrays(0)
+		arrays[Mesh.ARRAY_COLOR] = _paint(arrays, name, me)
+		if name == "skin_head":
+			_cover_with_hair(arrays, hair, me)
+		var push: float = -0.010 if name == "cloth__shirt" and is_covered else LOOSE.get(name, 0.0)
+		if push != 0.0:
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for i in points.size():
+				points[i] += (points[i] * Vector3(1, 0, 1)).normalized() * push
+			arrays[Mesh.ARRAY_VERTEX] = points
+		if name.begins_with("hair"):
+			pieces.append(_thin(arrays, most * 3.0 / arrays[Mesh.ARRAY_INDEX].size(), 4.6))
+		else:
+			var whole := _weld(arrays)
+			pieces.append(_pick(whole, _fewest(_mesh(whole, true, _bone_flags(node.mesh)), most)))
+	var one := _join(pieces, [Mesh.ARRAY_COLOR])
+	var skeleton: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
+	var bones := []
+	for i in skeleton.get_bone_count():
+		bones.append([skeleton.get_bone_name(i), skeleton.get_bone_parent(i), skeleton.get_bone_rest(i)])
+	var found := Resource.new()
+	found.set_meta("mesh", _mesh(one, true, _bone_flags(model.find_children("*", "MeshInstance3D", true, false)[0].mesh)))
+	found.set_meta("skin", skin)
+	found.set_meta("bones", bones)
+	ResourceSaver.save(found, PEOPLE + who + "_far.res", ResourceSaver.FLAG_COMPRESS)
+	print("%s: 아주 멀리서 %d" % [who, one[Mesh.ARRAY_INDEX].size() / 3])
+
+
+## 점마다의 빛깔. 재질이 그리는 색을 뭉뚱그린 값
+func _paint(arrays: Array, name: String, me: Dictionary) -> PackedColorArray:
+	var given: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var spots: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var found := PackedColorArray()
+	found.resize(arrays[Mesh.ARRAY_VERTEX].size())
+	var kind := name.split("_")[0]
+	var cloth: Array = me.get("clothes", {}).get(name, PersonLook.CLOTHES.get(name, []))
+	var picture: Image
+	var tint := Vector3.ONE
+	if kind == "skin":
+		var part := name.split("_")[1]
+		picture = _picture(me.head.color if part == "head" and me.has("head") else me.prefix + part + "_color")
+		tint = Vector3(0.86, 0.85, 0.83) * (_plain(me.tone) if part == "arms" and me.has("tone") else Vector3.ONE)
+	elif kind == "eye":
+		picture = _picture(me.get("eye", me.prefix + "eye"))
+		tint = Vector3(0.6, 0.55, 0.5)
+	elif not cloth.is_empty():
+		var values: Dictionary = cloth[1]
+		var color: Color = values.get("tint", Color(0.30, 0.29, 0.28))
+		tint = _plain(color.lerp(values.get("stain", color), 0.4 * values.get("stain_amount", 0.4))) * 0.97
+	elif kind == "wicker":
+		tint = Vector3(0.24, 0.16, 0.09)
+	var strands: Array = me.get("hair", [Color(0.33, 0.225, 0.15), Color(0.52, 0.38, 0.26), Color(0.74, 0.69, 0.63)]).map(func(c: Color) -> Vector3: return _plain(c.srgb_to_linear()))
+	for i in found.size():
+		var color := tint
+		if picture != null:
+			var at := (spots[i].posmod(1.0) * Vector2(picture.get_size())).clamp(Vector2.ZERO, Vector2(picture.get_size() - Vector2i.ONE))
+			color *= _plain(picture.get_pixelv(Vector2i(at)).srgb_to_linear())
+		elif kind == "hair":
+			color = strands[0].lerp(strands[1], 0.45).lerp(strands[2] * 1.05, smoothstep(0.10, 0.80, given[i].g) * 0.75)
+		found[i] = Color(pow(color.x, 1.0 / 2.2), pow(color.y, 1.0 / 2.2), pow(color.z, 1.0 / 2.2), given[i].r)
+	return found
+
+
+## 가닥이 성기면 맨머리가 비친다. 털이 난 살갗은 털빛으로 칠하고 조금 부풀린다
+func _cover_with_hair(arrays: Array, hair: Dictionary, me: Dictionary) -> void:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var one := [PackedVector3Array([Vector3.ZERO]), null, null, PackedColorArray([Color(1, 0.3, 0)]), PackedVector2Array([Vector2.ZERO])]
+	var tone := _paint(one, "hair", me)[0]
+	for i in points.size():
+		var cell := Vector3i((points[i] / HAIRY).round())
+		var close := 0
+		for step in 27:
+			close += int(hair.has(cell + Vector3i(step % 3 - 1, step / 3 % 3 - 1, step / 9 - 1)))
+		if close >= 5:
+			colors[i] = Color(tone.r, tone.g, tone.b, colors[i].a * 0.85)
+			points[i] += arrays[Mesh.ARRAY_NORMAL][i] * 0.012
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_COLOR] = colors
+
+
+func _picture(name: String) -> Image:
+	var picture := Image.load_from_file(ProjectSettings.globalize_path("res://people/textures/%s.webp" % name))
+	picture.resize(256, 256, Image.INTERPOLATE_LANCZOS)
+	return picture
+
+
+func _plain(c: Color) -> Vector3:
+	return Vector3(c.r, c.g, c.b)
+
+
+## 엔진이 만든 단계 가운데 삼각형 수가 most에 가장 가까운 것
+func _fewest(mesh: Mesh, most: int) -> PackedInt32Array:
+	var surface := RenderingServer.mesh_get_surface(mesh.get_rid(), 0)
+	var wide: bool = surface.vertex_count > 65536
+	var data: PackedByteArray = surface.index_data
+	var each := (4 if wide else 2) * 3
+	for lod: Dictionary in surface.get("lods", []):
+		if absi(lod.index_data.size() / each - most) < absi(data.size() / each - most):
+			data = lod.index_data
+	var found := PackedInt32Array()
+	found.resize(data.size() * 3 / each)
+	for i in found.size():
+		found[i] = data.decode_u32(i * 4) if wide else data.decode_u16(i * 2)
+	return found
 
 
 ## 불러올 때 엔진이 만들어 둔 간단한 모형 가운데, 어긋남이 slack을 넘지 않는 가장 가벼운 것
@@ -93,7 +223,7 @@ func _pick(arrays: Array, indices: PackedInt32Array) -> Array:
 
 
 ## 머리카락은 가닥을 솎고, 남은 가닥을 그만큼 넓힌다
-func _thin(arrays: Array, keep: float) -> Array:
+func _thin(arrays: Array, keep: float, most := 2.6) -> Array:
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var parent := PackedInt32Array(range(points.size()))
@@ -128,7 +258,7 @@ func _thin(arrays: Array, keep: float) -> Array:
 		if not ends.has(key):
 			ends[key] = []
 		ends[key].append(i)
-	var wide := minf(0.92 / sqrt(keep), 2.6)
+	var wide := minf(0.92 / sqrt(keep), most)
 	var moved: PackedVector3Array = found[Mesh.ARRAY_VERTEX]
 	for pair: Array in ends.values():
 		if pair.size() == 2:
@@ -164,6 +294,11 @@ func _weld(arrays: Array) -> Array:
 	found.resize(Mesh.ARRAY_MAX)
 	found[Mesh.ARRAY_VERTEX] = points
 	found[Mesh.ARRAY_INDEX] = indices
+	if arrays[Mesh.ARRAY_COLOR] != null and not arrays[Mesh.ARRAY_COLOR].is_empty():
+		var colors := PackedColorArray()
+		for at in kept:
+			colors.append(arrays[Mesh.ARRAY_COLOR][at])
+		found[Mesh.ARRAY_COLOR] = colors
 	if arrays[Mesh.ARRAY_BONES] != null and not arrays[Mesh.ARRAY_BONES].is_empty():
 		for kind: int in [Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
 			var each: int = arrays[kind].size() / given.size()
@@ -185,10 +320,10 @@ func _weld(arrays: Array) -> Array:
 	return found
 
 
-func _join(pieces: Array) -> Array:
+func _join(pieces: Array, more := []) -> Array:
 	var found := []
 	found.resize(Mesh.ARRAY_MAX)
-	for kind: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+	for kind: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS] + more:
 		for piece: Array in pieces:
 			if found[kind] == null:
 				found[kind] = piece[kind].duplicate()

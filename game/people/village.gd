@@ -2,7 +2,7 @@ extends Node
 ## 마을이 아는 일. 누가 다치고 죽었는지, 누가 보았는지, 소문이 어디까지 퍼졌는지를 기억한다.
 ## 본 사람만 바로 알고, 나머지는 서로 이야기하며 알게 된다. 경비병이 알게 되면 플레이어를 잡으러 온다.
 ## 소식: {kind, whom, day, known 아는 사람들, told 플레이어에게 그 말을 한 사람들}
-## kind: hurt 플레이어가 다치게 함, kill 플레이어가 죽임, death 죽음, saved 플레이어가 살림
+## kind: hurt 플레이어가 다치게 함, kill 플레이어가 죽임, death 죽음, saved 플레이어가 살림, kind 다정하게 대함(가족과 친구에게만 퍼진다)
 
 const GUARD := "lothar"
 const REPORT := 12.0             ## 본 사람이 경비병에게 알리기까지(초)
@@ -56,6 +56,7 @@ func recall(kept: Dictionary) -> void:
 func _process(delta: float) -> void:
 	if _day != Day.count:   # 하룻밤이 지나면 모두가 안다
 		_day = Day.count
+		news = news.filter(func(item: Dictionary) -> bool: return item.kind != "kind" or Day.count - int(item.day) < 3)
 		for item: Dictionary in news:
 			if not item.known.is_empty():
 				tell_all(item)
@@ -67,10 +68,13 @@ func _process(delta: float) -> void:
 	_spread -= delta * Day.hurry
 	if _spread <= 0.0:
 		_spread = SPREAD
+		if news.any(func(item: Dictionary) -> bool: return Ties.GOSSIP in item.known) and is_well(Ties.GOSSIP):
+			_spread *= 0.6
 		for item: Dictionary in news:
-			var ears := _living().filter(func(who: String) -> bool: return who not in item.known)
+			var ears := _living().filter(func(who: String) -> bool: return who not in item.known and _concerns(item, who))
 			if item.known.any(func(who: String) -> bool: return is_well(who)) and not ears.is_empty():
-				_learn(item, ears.pick_random())
+				var close := ears.filter(func(who: String) -> bool: return item.known.any(func(other: String) -> bool: return Ties.is_near(who, other)))
+				_learn(item, close.pick_random() if not close.is_empty() and randf() < 0.75 else ears.pick_random())
 
 
 ## 새로운 일이 생겼다. known은 그 자리에서 본 사람들
@@ -88,12 +92,19 @@ func add_news(kind: String, whom: String, known: Array) -> void:
 
 func tell_all(item: Dictionary) -> void:
 	for who: String in _living():
-		_learn(item, who)
+		if _concerns(item, who):
+			_learn(item, who)
+
+
+## 다정한 일은 가까운 사람들 사이에서만 이야깃거리가 된다
+func _concerns(item: Dictionary, who: String) -> bool:
+	return item.kind != "kind" or Ties.is_near(who, item.whom)
 
 
 func _learn(item: Dictionary, who: String) -> void:
 	if who not in item.known:
 		item.known.append(who)
+		Ties.feel(item.kind, item.whom, who)
 
 
 ## 그 사람이 알지만 아직 플레이어에게 꺼내지 않은 소식
@@ -113,6 +124,11 @@ func who_knows(kind: String, whom: String) -> Array:
 ## 플레이어를 사람 죽인 이로 알고 피하는가
 func is_shunned_by(who: String) -> bool:
 	return news.any(func(item: Dictionary) -> bool: return item.kind == "kill" and who in item.known and (not item.has("paid") or Day.count - int(item.paid) < FORGET))
+
+
+## 가족을 해친 일을 알고 아직 용서하지 않았는가
+func is_kin_angry(who: String) -> bool:
+	return news.any(func(item: Dictionary) -> bool: return item.kind in TERMS and who in item.known and item.whom in Ties.family(who) and Day.count - int(item.get("paid", item.day)) < FORGET)
 
 
 ## 경비병이 잡으려는 까닭: "" 없음, hurt, kill

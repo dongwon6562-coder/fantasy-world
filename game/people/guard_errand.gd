@@ -10,7 +10,6 @@ const PATIENCE := 35.0           ## 이만큼 못 보면 돌아간다
 const REST := 25.0               ## 놓친 뒤 숨을 돌리는 시간
 const BLOW := 0.24
 const EVERY := 1.7               ## 내리치는 사이
-const GATE := Vector3(0, 0, 8.2)
 
 var night := {}                  ## 밤에 서는 자리
 var resisting := false           ## 플레이어가 순순히 잡히지 않았다
@@ -69,14 +68,7 @@ func _way(to: Vector3) -> Array[Vector3]:
 	var here: Vector3 = owner.global_position
 	if here.distance_to(to) < 4.0:
 		return [to]
-	var inside := SquareRoute.has(here)
-	if inside and SquareRoute.has(to):
-		return SquareRoute.along(here, to)
-	if inside:
-		return SquareRoute.along(here, GATE) + PersonRoute.along(GATE, to)
-	if SquareRoute.has(to):
-		return PersonRoute.along(here, GATE) + SquareRoute.along(GATE, to)
-	return PersonRoute.along(here, to)
+	return super(to)
 
 
 func _process(delta: float) -> void:

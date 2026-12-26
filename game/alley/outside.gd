@@ -6,11 +6,15 @@ extends Node
 const PARTS := ["Static", "Nature", "Square", "Forest", "Life", "BreadStand", "Sun"]
 
 const SQUARE_GONE := -46.0       ## 문밖으로 이만큼 나가면 광장은 집들에 가려 보이지 않는다
+## 아랫마을에서도 보이는 광장의 것들. 나머지는 집들에 가린다
+const SKYLINE := ["h0", "h1", "h2", "h3", "h4", "tower", "walls", "roof", "house"]
 
 static var _hiders := {}         # 바깥을 가린 건물
 static var _walls := {}          # 건물마다 소리를 막는 정도
 
-var _far := false
+var _where := ""                 # 카메라가 있는 곳: near(골목과 광장), far(마을 밖), lower(아랫마을)
+var _through := false            # 광장과 아랫마을 사이의 길 너머가 보이는가
+var _hidden_square: Array[Node3D] = []
 
 
 func _init() -> void:
@@ -31,9 +35,34 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
-	if camera != null and (camera.global_position.z < SQUARE_GONE) != _far:
-		_far = not _far
-		get_parent().get_node("Square").visible = not _far and not is_hidden()
+	if camera == null:
+		return
+	var eye := camera.global_position
+	var where := "far" if eye.z < SQUARE_GONE else "lower" if eye.x > Homes.EDGE and eye.z > 0.0 else "near"
+	var through := Homes.sees_through(eye) if where == "lower" or where == "near" and eye.z > SquareRoute.GATE_Z else false
+	if where != _where or through != _through:
+		_where = where
+		_through = through
+		_show_parts()
+
+
+## 집들에 가려 보이지 않는 곳은 그리지 않는다
+func _show_parts() -> void:
+	var outside := not is_hidden()
+	var town := get_parent()
+	town.get_node("Square").visible = outside and _where != "far"
+	town.get_node("Static").visible = outside and _where != "lower"
+	(town.get_node("Lower") as Lower).show_outside(outside and (_where == "lower" or _through), outside)
+	var trimmed := _where == "lower" and not _through
+	if trimmed == _hidden_square.is_empty():
+		for node in _hidden_square:
+			node.visible = true
+		_hidden_square.clear()
+		if trimmed:
+			for node: Node3D in town.get_node("Square").find_children("*__*", "MeshInstance3D", true, false):
+				if node.visible and String(node.name).get_slice("__", 1).get_slice("_", 0) not in SKYLINE:
+					node.visible = false
+					_hidden_square.append(node)
 
 
 ## 지금 바깥이 통째로 쉬고 있는가
@@ -49,8 +78,9 @@ func tell(who: String, hidden: bool, wall: float) -> void:
 	RenderingServer.global_shader_parameter_set("indoors", 1.0 if alone else 0.0)
 	for path: String in PARTS:
 		var node := get_parent().get_node(path)
-		node.visible = not alone and not (_far and path == "Square")
+		node.visible = not alone
 		node.process_mode = Node.PROCESS_MODE_DISABLED if alone else Node.PROCESS_MODE_INHERIT
+	_show_parts()
 	var muffled: float = _walls.values().max()
 	var bus := AudioServer.get_bus_index("Outside")
 	(AudioServer.get_bus_effect(bus, 0) as AudioEffectLowPassFilter).cutoff_hz = lerpf(18000.0, 420.0, sqrt(muffled))

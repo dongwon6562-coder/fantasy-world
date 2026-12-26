@@ -1,0 +1,190 @@
+{
+	"title": "대장간집 아들 니코",
+	"make": {
+		"sex": "woman",
+		"stand": "man",
+		"face": {
+			"7": 0.62,
+			"2": 0.44
+		},
+		"body": [-0.8, -0.35, 0.1],
+		"seed": 202,
+		"smile": 1.1,
+		"skin": {
+			"kind": "woman_young",
+			"red": 0.7,
+			"tone": [0.92, 0.86, 0.8],
+			"freckles": 0.7
+		},
+		"hair": {
+			"head": "short",
+			"beard": "none",
+			"grey": 0.08,
+			"thin": 0.45
+		},
+		"wear": ["trousers", "shirt", "shoes"],
+		"leave_out": [],
+		"settings": {
+			"NECK": ".066"
+		},
+		"eye": "brown",
+		"voice": {
+			"name": "F3",
+			"pitch": 1.12,
+			"speed": 1.07
+		},
+		"child": 11
+	},
+	"hair": [
+		[0.085, 0.038, 0.018],
+		[0.235, 0.105, 0.048],
+		[0.42, 0.34, 0.28]
+	],
+	"clothes": {
+		"cloth__shirt": [
+			"linen",
+			{
+				"tint": [0.36, 0.32, 0.23],
+				"stain": [0.22, 0.17, 0.11],
+				"stain_amount": 0.45,
+				"through": 0.08
+			}
+		],
+		"cloth__trousers": [
+			"wool",
+			{
+				"tint": [0.1, 0.075, 0.05],
+				"stain": [0.1, 0.08, 0.06],
+				"stain_amount": 0.6,
+				"sheen": 0.35
+			}
+		]
+	},
+	"day": [
+		{
+			"at": [42.35, 20.9],
+			"look": [41.3, 20],
+			"stay": [18, 32],
+			"do": ["nod", "explain"],
+			"post": true,
+			"dry": true
+		},
+		{
+			"at": [40.1, 26.8],
+			"look": [40.9, 27.4],
+			"stay": [8, 12],
+			"do": ["laugh", "loosen"],
+			"run": true,
+			"with": "mina",
+			"script": [
+				["niko", "chat_plan_0"],
+				["mina", "chat_plan_0"]
+			]
+		},
+		{
+			"at": [56.6, 24.4],
+			"look": [60, 22],
+			"stay": [2, 6],
+			"do": ["laugh", "loosen"],
+			"run": true
+		},
+		{
+			"at": [48.2, 26.6],
+			"look": [40, 27],
+			"stay": [2, 6],
+			"do": ["laugh", "loosen"],
+			"run": true
+		},
+		{
+			"at": [38.2, 27.6],
+			"look": [42, 27],
+			"stay": [2, 6],
+			"do": ["laugh", "loosen"],
+			"run": true
+		},
+		{
+			"at": [31.0, 25.6],
+			"look": [36, 26],
+			"stay": [2, 6],
+			"do": ["laugh", "loosen"],
+			"run": true
+		}
+	],
+	"home": {
+		"at": [34.8, 21.7],
+		"look": [35.0, 20],
+		"house": "n2",
+		"inside": {
+			"house": "n2",
+			"at": [35.3, 18.3],
+			"look": [36.4, 15.8],
+			"way": [
+				[34.9, 19.5]
+			],
+			"do": ["nod", "loosen"],
+			"chats": []
+		}
+	},
+	"speed": 1.02,
+	"topics": [
+		["forge", "대장간 일을 거들어요?"],
+		["play", "무슨 놀이 해요?"],
+		["bye", "잘 놀아!"]
+	],
+	"lines": {
+		"hello": ["안녕하세요! 저 니코예요. 우리 아빠가 대장장이예요. 저도 곧 대장장이고요!"],
+		"again": ["또 왔다! 이번엔 오래 있다 가요?"],
+		"morning": ["저 벌써 숯 한 바구니 날랐어요! 이제 놀아도 돼요!"],
+		"late": ["조금만 더 놀면 안 돼요? 딱 백까지만 셀게요."],
+		"close": ["으앗, 비켜요! 저 지금 도망치는 중이에요!"],
+		"forge": ["풀무는 제 담당이에요. 아빠가 하나 하면 누르고, 둘 하면 올리고.", "언젠가는 칼도 만들 거예요. 아빠한테는 비밀이에요. 아빠는 칼 얘기 싫어하거든요."],
+		"play": ["늑대 놀이 해요! 미나가 늑대고 제가 사냥꾼이에요. 근데 맨날 늑대가 이겨요."],
+		"bye": ["가요? 내일도 와요!"],
+		"goodnight": ["안녕히 주무세요… 저는 하나도 안 졸린데요."],
+		"light": ["우와아! 손에서 빛이 나! 나도! 나도 가르쳐 줘요!"],
+		"fire": ["불이다! 아빠 화로보다 세요? 네? 더 세요?"],
+		"fire_close": ["으악! 엄마아!"],
+		"hurt": ["피 나요! 아빠가 그러는데 침 바르면 낫는대요."],
+		"howl": ["느, 늑대 소리다. 저 안 무서워요. 그냥 집에 가고 싶은 거예요."],
+		"wolf_won": ["진짜 늑대를 이겼어요? 진짜로요? 이빨은요? 이빨 가져왔어요?"],
+		"rain": ["비 오면 물웅덩이가 생겨요! 제일 큰 데가 어딘지 알려 줄까요?"],
+		"friend": ["내 친구 왔다! 미나한테 자랑해야지!"],
+		"gift": ["저 주는 거예요? 진짜요? 우와, 미나보다 먼저 받았다!"],
+		"story": ["저 사실요, 밤에 이불 속에서 울 때 있어요. 아빠처럼 힘이 안 세질까 봐요.", "아빠한테 말하지 마요. 약속!"],
+		"house": ["집을 혼자 지었어요? 못은 우리 아빠가 만든 거죠? 그럼 반은 우리가 지은 거네!"],
+		"wind": ["으와아! 날아간다! 또 해 줘요, 또!"],
+		"ruin": ["유적에 돌 괴물이 산다면서요! 저도 데려가요. 저 진짜 조용히 걸을 수 있어요."],
+		"guest": ["우리 집에 왔다! 엄마, 손님이에요!"],
+		"kin_mina": ["미나한테만 잘해 주면 안 돼요. 저한테도 잘해 줘요."],
+		"chat_plan": ["야, 내가 백까지 세면 헛간까지 뛰는 거다?"],
+		"eve_son": ["진짜요? 그럼 내일은 망치 들어 봐도 돼요?"]
+	},
+	"moods": {
+		"hello": ["greet", 0.8],
+		"again": ["greet", 0.7],
+		"morning": ["greet", 0.8],
+		"late": ["nod", 0.4],
+		"close": ["startle", 0.1],
+		"forge": ["explain", 0.5],
+		"play": ["explain", 0.5],
+		"bye": ["nod", 0.7],
+		"goodnight": ["nod", 0.5],
+		"light": ["explain", 0.6],
+		"fire": ["startle", 0],
+		"fire_close": ["startle", -0.5],
+		"hurt": ["startle", -0.4],
+		"howl": ["startle", -0.3],
+		"wolf_won": ["explain", 0.8],
+		"rain": ["explain", 0.3],
+		"friend": ["greet", 0.9],
+		"gift": ["laugh", 0.9],
+		"story": ["explain", 0.25],
+		"house": ["greet", 0.8],
+		"wind": ["startle", 0],
+		"ruin": ["explain", 0.5],
+		"guest": ["greet", 0.8],
+		"kin_mina": ["nod", 0.7],
+		"chat_plan": ["explain", 0.6],
+		"eve_son": ["explain", 0.6]
+	}
+}

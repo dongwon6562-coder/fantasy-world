@@ -1,0 +1,225 @@
+{
+	"title": "농부 발터",
+	"make": {
+		"sex": "man",
+		"stand": "man",
+		"face": {
+			"8": 0.62,
+			"0": 0.42
+		},
+		"body": [0.65, -1.1, 0.3],
+		"seed": 303,
+		"smile": 0.7,
+		"skin": {
+			"kind": "man_middle",
+			"red": 1.15,
+			"tone": [0.88, 0.78, 0.7],
+			"freckles": 0.2
+		},
+		"hair": {
+			"head": "capped",
+			"beard": "whiskers",
+			"grey": 0.45,
+			"thin": 0.45
+		},
+		"wear": ["trousers", "shirt", "vest", "shoes", "hat"],
+		"leave_out": [],
+		"settings": {
+			"NECK": ".066",
+			"HAT": "straw"
+		},
+		"eye": "blue",
+		"voice": {
+			"name": "M2",
+			"pitch": 0.94,
+			"speed": 0.97
+		}
+	},
+	"hair": [
+		[0.17, 0.095, 0.04],
+		[0.44, 0.28, 0.13],
+		[0.55, 0.42, 0.27]
+	],
+	"clothes": {
+		"cloth__shirt": [
+			"linen",
+			{
+				"tint": [0.38, 0.33, 0.24],
+				"stain": [0.22, 0.17, 0.11],
+				"stain_amount": 0.45,
+				"through": 0.08
+			}
+		],
+		"cloth__trousers": [
+			"wool",
+			{
+				"tint": [0.085, 0.07, 0.05],
+				"stain": [0.1, 0.08, 0.06],
+				"stain_amount": 0.6,
+				"sheen": 0.35
+			}
+		],
+		"cloth__vest": [
+			"wool",
+			{
+				"tint": [0.1, 0.085, 0.05],
+				"stain": [0.1, 0.08, 0.06],
+				"stain_amount": 0.4,
+				"sheen": 0.45
+			}
+		],
+		"leather__buttons": [
+			"leather",
+			{
+				"tint": [0.21, 0.145, 0.085],
+				"stain": [0.05, 0.03, 0.02],
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		],
+		"cloth__hat": [
+			"linen",
+			{
+				"tint": [0.56, 0.42, 0.2],
+				"stain": [0.3, 0.2, 0.1],
+				"stain_amount": 0.4,
+				"tiling": 9.0,
+				"through": 0.05
+			}
+		],
+		"leather__hatband": [
+			"leather",
+			{
+				"tint": [0.1, 0.05, 0.028],
+				"stain": [0.05, 0.03, 0.02],
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		]
+	},
+	"day": [
+		{
+			"at": [54.0, 34.4],
+			"look": [55.4, 34.5],
+			"stay": [40, 70],
+			"do": ["hoe", "hoe", "loosen"],
+			"post": true,
+			"dry": false
+		},
+		{
+			"at": [52.6, 31.7],
+			"look": [51.6, 30.2],
+			"stay": [14, 22],
+			"do": ["loosen"],
+			"post": true,
+			"dry": false
+		},
+		{
+			"at": [58.6, 38.3],
+			"look": [57.2, 38.4],
+			"stay": [40, 65],
+			"do": ["hoe", "hoe", "loosen"],
+			"post": true,
+			"dry": false
+		}
+	],
+	"home": {
+		"at": [50.6, 22.7],
+		"look": [50.5, 20.5],
+		"house": "n3",
+		"inside": {
+			"house": "n3",
+			"at": [51.1, 17.7],
+			"look": [50.8, 16.2],
+			"way": [
+				[50.5, 20.6]
+			],
+			"do": ["nod", "loosen"],
+			"chats": [
+				{
+					"with": "till",
+					"script": [
+						["valter", "eve_till_0"],
+						["till", "eve_till_0"]
+					]
+				}
+			]
+		}
+	},
+	"speed": 0.92,
+	"topics": [
+		["field", "농사는 어때요?"],
+		["fence", "얀 씨랑 무슨 일 있어요?"],
+		["bye", "수고하세요."]
+	],
+	"lines": {
+		"hello": ["발터요. 저 밭이랑 저 밀이 다 우리 집 거지. 허리 아픈 것도 다 내 거고."],
+		"again": ["아, 또 왔구먼. 손이 비었으면 돌이라도 주워 주게."],
+		"morning": ["농부한테는 이 시간이 벌써 한낮이지."],
+		"late": ["해가 졌으면 끝이지. 배추도 자고 나도 자고."],
+		"close": ["어이, 거기 밟으면 안 돼! 싹이 있다고."],
+		"field": ["밀은 일 년에 한 번 빵이 되고, 배추는 일 년 내내 벌레가 되지.", "올해는 비가 고르게 왔어. 이런 해에는 말조심해야 해. 하늘이 들으니까."],
+		"fence": ["얀이 세운 울타리? 밭 안쪽으로 한 걸음이나 들어왔어! 배추 한 줄이 사라졌다고.", "경계 돌을 보고 세웠다는데, 그 돌이 거기 있을 리가 없어. 돈은 못 줘."],
+		"truth": ["프리츠 영감님이? 큰물에 돌이 굴러갔다고? 허, 그러고 보니 그해에 밭이 다 쓸렸지.", "그럼 얀은 있는 돌을 보고 세운 거구먼. 내가 괜히 소리를 질렀네. 품삯을 들고 가야겠어."],
+		"spite": ["얀이 나를 두고 뭐라 했다고? 배추 도둑? 이 톱밥 같은 놈이!"],
+		"bye": ["그래, 가 보게. 문은 닫고. 염소가 들어와."],
+		"goodnight": ["일찍 자게. 밭은 내일도 거기 있으니까."],
+		"light": ["허, 그거 벌레는 안 꼬이나? 등불은 벌레가 꼬이거든."],
+		"fire": ["이보게! 저기 밀밭 안 보여? 불씨 하나면 겨울을 굶는다고!"],
+		"fire_close": ["으악! 사람을 잡으려고 하나!"],
+		"hurt": ["피가 나는구먼. 쑥 찧어 붙이게. 우리 할머니도 그렇게 하셨어."],
+		"howl": ["또 저놈이군. 염소부터 들여놔야지!"],
+		"wolf_won": ["늑대를 몰아냈다고? 염소 세 마리 몫의 은인이구먼."],
+		"rain": ["좋은 비야. 딱 이만큼만 오고 그치면 절이라도 하겠네."],
+		"friend": ["왔나! 자네는 밭둑을 안 밟고 다녀서 좋아."],
+		"gift": ["이걸 나한테? 받은 만큼 배추로 갚지."],
+		"story": ["큰아들이 도시로 나가고 싶어 하는 눈치야. 말은 안 하지만 알지.", "나도 아버지한테 그 말을 못 하고 이 밭에 남았거든. 붙잡지는 않을 생각이네."],
+		"house": ["통나무집이라며? 옆에 텃밭도 일구게. 밭이 있어야 집이지."],
+		"wind": ["어이쿠! 모자! 그 바람으로 키질을 하면 하루 일이 금방이겠구먼."],
+		"ruin": ["유적 돌은 건드리지 말게. 우리 할아버지가 하나 주워다 담을 쌓았는데, 그해 농사를 망쳤어."],
+		"guest": ["들어오게. 엘자가 수프를 넉넉히 끓였어."],
+		"kin_till": ["틸 녀석한테 잘해 줬다며? 그 애가 요즘 자네 흉내를 내."],
+		"kin_kaspar": ["카스파가 자네랑 얘기를 했다더군. 나한테는 통 말을 안 하는데 말이야."],
+		"chat_fence": ["이 울타리 좀 보라고. 자네 눈에는 이게 똑바로인가?"],
+		"chat_worse": ["배추 도둑이라고 했다며! 내 앞에서 다시 말해 보게!"],
+		"chat_peace": ["품삯 여기 있네. 그리고 이건 배추. 제일 큰 놈으로 골랐어."],
+		"eve_till": ["틸, 염소한테 내 모자 먹인 게 너냐?"]
+	},
+	"moods": {
+		"hello": ["greet", 0.8],
+		"again": ["greet", 0.7],
+		"morning": ["greet", 0.8],
+		"late": ["nod", 0.4],
+		"close": ["startle", 0.1],
+		"field": ["explain", 0.5],
+		"fence": ["explain", 0.5],
+		"truth": ["explain", 0.4],
+		"spite": ["startle", -0.5],
+		"bye": ["nod", 0.7],
+		"goodnight": ["nod", 0.5],
+		"light": ["explain", 0.6],
+		"fire": ["startle", 0],
+		"fire_close": ["startle", -0.5],
+		"hurt": ["startle", -0.4],
+		"howl": ["startle", -0.3],
+		"wolf_won": ["explain", 0.8],
+		"rain": ["explain", 0.3],
+		"friend": ["greet", 0.9],
+		"gift": ["laugh", 0.9],
+		"story": ["explain", 0.25],
+		"house": ["greet", 0.8],
+		"wind": ["startle", 0],
+		"ruin": ["explain", 0.5],
+		"guest": ["greet", 0.8],
+		"kin_till": ["nod", 0.7],
+		"kin_kaspar": ["nod", 0.7],
+		"chat_fence": ["explain", -0.2],
+		"chat_worse": ["startle", -0.5],
+		"chat_peace": ["laugh", 0.8],
+		"eve_till": ["explain", 0.6]
+	}
+}
