@@ -6,6 +6,7 @@ global uniform float daylight;       // 1이면 환한 낮, 0이면 노을이나
 global uniform vec3 day_tint;        // 낮의 빛깔과 세기. 아침과 저녁 무렵에는 붉고 약하다
 global uniform float overcast;       // 1이면 하늘이 비구름으로 덮였다
 global uniform float indoors;        // 1이면 플레이어가 문 닫힌 빵집 안에 있다
+global uniform float cave;           // 1이면 플레이어가 빛이 들지 않는 지하에 있다
 
 // 구름 낀 하늘에서 고르게 내려오는 빛. up이 1이면 머리 위
 vec3 grey_sky(float up) {
@@ -28,7 +29,7 @@ float value_noise(vec2 p) {
 }
 
 // 노을 하늘을 대신하는 부드러운 색. 반사와 잎의 은은한 빛에 쓴다.
-vec3 sky_color(vec3 d) {
+vec3 open_sky(vec3 d) {
 	if (indoors > 0.99) {   // 방 안에서는 창 쪽의 흐린 노을빛과 화덕 쪽의 붉은빛
 		vec3 room = mix(vec3(0.62, 0.42, 0.30), vec3(0.34, 0.20, 0.11), night) * (0.75 + 0.25 * d.y);
 		room = mix(room, vec3(0.62, 0.56, 0.48) * (0.75 + 0.25 * d.y), daylight);
@@ -52,6 +53,11 @@ vec3 sky_color(vec3 d) {
 	return mix(below, c, smoothstep(-0.25, 0.15, d.y));
 }
 
+// 지금 플레이어가 있는 곳에서 본 하늘빛. 지하에서는 거의 비치지 않는다
+vec3 sky_color(vec3 d) {
+	return cave > 0.99 ? vec3(0.0016, 0.0020, 0.0028) : open_sky(d) * (1.0 - cave);
+}
+
 vec3 sky_reflection(vec3 view_dir, vec3 n, float roughness, float occlusion) {
 	vec3 r = reflect(-view_dir, n);
 	float f = 0.04 + (max(1.0 - roughness, 0.04) - 0.04) * pow(1.0 - clamp(dot(view_dir, n), 0.0, 1.0), 5.0);
@@ -62,7 +68,7 @@ vec3 sky_reflection(vec3 view_dir, vec3 n, float roughness, float occlusion) {
 vec3 dusk(vec3 c) {
 	vec3 day = vec3(dot(c, vec3(0.3, 0.59, 0.11))) * vec3(1.42, 1.45, 1.42) * day_tint;
 	c = mix(c * mix(vec3(1.0), vec3(0.07, 0.09, 0.13), night), day, daylight);
-	return mix(c, dot(c, vec3(0.3, 0.59, 0.11)) * vec3(0.72, 0.78, 0.87), overcast);
+	return mix(c, dot(c, vec3(0.3, 0.59, 0.11)) * vec3(0.72, 0.78, 0.87), overcast) * (1.0 - cave);
 }
 
 // 노을, 밤, 낮에 구운 빛을 시간에 맞춰 섞는다. 쓰지 않는 그림은 읽지 않는다

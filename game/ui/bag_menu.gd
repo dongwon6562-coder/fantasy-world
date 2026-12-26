@@ -73,6 +73,9 @@ func _refresh() -> void:
 			if Bag.count(item) > 0:
 				words.append("%s %d" % [Bag.name_of(item), Bag.count(item)])
 		_line(", ".join(words), UiStyle.INK)
+	if Finds.words():
+		_line(Finds.words(), UiStyle.INK)
+	_line(Magic.words(), Color(UiStyle.INK, 0.75)).add_theme_constant_override("line_spacing", -3)
 	if Bag.count("apple") > 0 and not _player.is_holding():
 		var eat := UiStyle.button("사과 꺼내 먹기")
 		eat.custom_minimum_size.y = 42
@@ -86,12 +89,13 @@ func _refresh() -> void:
 	_panel.reset_size()
 
 
-func _line(text: String, color: Color) -> void:
+func _line(text: String, color: Color) -> Label:
 	var line := UiStyle.label(UiStyle.REGULAR, 16, color)
 	line.text = text
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.custom_minimum_size.x = 204
 	_rows.add_child(line)
+	return line
 
 
 func _eat_berry() -> void:

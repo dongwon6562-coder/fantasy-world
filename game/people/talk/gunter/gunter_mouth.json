@@ -114,5 +114,25 @@
 	"house_0": {
 		"shape": "eeeeeooooiiiiooooiiiiiiiiiiiiiiaaaaiiiiiiiiiiiiiiiiiiiaaaaeeeeeeeeeeeiiiieeeeiiiiaaaaiiiiaaaaaaaaiiiieeeeeeeee",
 		"open": "06987658999989636696095554007766764311000000000000035866664310000008975866679899606675556656556003455532100000"
+	},
+	"wind_0": {
+		"shape": "ooooooooooeeeeeeeeeeeeeeeiiiiiiiiiaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooeeeeiiiiieeeeaaaaaaeeeeaaaaaooooeeeeeeeeeeeeeeeeee",
+		"open": "089998988877753210000000049988749878861010000000002698998998497119888457999806554154767748789890988887588777654200000"
+	},
+	"ruin_0": {
+		"shape": "iiiiiooooeeeeeeeooooeeeeeeeeiiiieeeeeeeeiiiieeeeeeaaaaoooooooooooooooiiiiaaaaaaaiiiiiiiiieeeeeeeeoooooaaaaiiiiiiiii",
+		"open": "0397778983885110998806659999999903896059744585103655544200000000004884770554657067763566148878744087503546544100000"
+	},
+	"old_coin_0": {
+		"shape": "eeeeeeiiiiooooaaaaaaaaaaaaaaaaaiiiiiiiiiiiiiiiiieeeeiiiioooooiiiiiiiieeeeeeeeeeeeeeeeeeeiiiiooooeeeeiiiiiiiiiiiiiiiiiiiiiieeeeoooooooooeeeeeeeeoooooooooo",
+		"open": "067768657704465555410000000000059998889988988997988866790099999988889988730048777660655376600866765554100000000000039098508987773687437654100006544100000"
+	},
+	"old_coin_1": {
+		"shape": "aaaaaaaaaeeeeeoooeeeeoooiiiieeeeoooiiiioooooooooooooooooiiiiiiiiiiaaaaeeeeeeeeaaaaaaaaaaaaaaaaaaaooooeeeaaaaiiiaaaaaaaaaa",
+		"open": "0249987777159999998954799900049746724553100000000000017985596477887655414566554310000000000487207988868609765555432100000"
+	},
+	"old_coin_sold_0": {
+		"shape": "ooooooaaaaaaaaaaaaaaaaaaaiiiiaaaaaeeeeeeeeeooooooooooooooooaaaaaiiiieeeeaaaaaiiiieeeeaaaaaiiiiaaaaooooooaaaaaaaaeeeeooooeeeeeeeeee",
+		"open": "0549877531000000438784369998771456858879997762100000000003900544965800989456888999899728896679088871887788778824998773486554200000"
 	}
 }

@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 // 타오르는 불꽃 한 줄기. 카메라 쪽으로만 옆으로 돌고 곧게 서 있다.
 #include "res://alley/shaders/common.gdshaderinc"
 

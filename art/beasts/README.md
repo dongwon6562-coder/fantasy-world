@@ -9,3 +9,11 @@
 
 게임 쪽: `wolf_look.gd` 재질, `wolf_body.gd` 걸음새와 몸짓, `wolf.gd` 밤마다 하는 행동. 뼈의 축은 사람과 같이 모델 축에 맞춰져 있다.
 `fur_near`는 가까울 때만 그리는 촘촘한 털이다.
+
+바위등(유적의 짐승)은 늑대의 뼈대를 함께 쓴다.
+
+1. `rock_body.py <작업 폴더>` 몸을 빚고 돌판의 자리를 정한다(`numpy scikit-image fast-simplification`)
+2. `rock_build.py <작업 폴더> game/beasts/models/rockback.glb` 돌판, 발톱, 이빨을 얹어 내보낸다(`bpy`). 돌판은 Poly Haven의 rock_moss_set_02
+3. 소리는 `../ruin/sounds.py`
+
+게임 쪽: `rock_body.gd` 몸짓, `rockback.gd` 행동.

@@ -8,7 +8,7 @@ const MEAL := 0.09               ## 한 입 먹을 때 낫는 만큼
 const FAINT := 0.45              ## 이보다 다치면 심장 소리가 들린다
 const WAKE := 0.75               ## 쓰러졌다 돌아왔을 때 적어도 이만큼은 성하다
 
-static var _woke := false        # 쓰러졌다가 돌아온 참이다
+static var _woke := ""           # 쓰러졌다가 돌아온 참이면 무엇에게 당했는가
 
 var health := 1.0
 var fallen := false
@@ -48,9 +48,10 @@ func _ready() -> void:
 	add_child(_voice)
 	Memory.keep(self, "wounds")
 	if _woke:
-		_woke = false
+		var by := _woke
+		_woke = ""
 		health = maxf(health, WAKE)
-		get_tree().call_group.call_deferred("notice", "tell", "정신이 들었다. 늑대가 울기 전이다.")
+		get_tree().call_group.call_deferred("notice", "tell", "정신이 들었다. 돌무더기가 깨어나기 전이다." if by == "rock" else "정신이 들었다. 늑대가 울기 전이다.")
 
 
 func remember() -> Dictionary:
@@ -91,9 +92,11 @@ func hurt(amount: float, from: Vector3, by := "wolf") -> void:
 		get_parent().fall()
 		Village.lock_up()
 	elif health <= 0.0:
-		_collapse()
+		_collapse(by)
 	elif by == "guard":
 		get_tree().call_group("notice", "tell", "경비병에게 맞았다. 버티면 더 맞는다.")
+	elif by == "rock":
+		get_tree().call_group("notice", "tell", "숨이 턱 막힌다. 바위에 치인 것 같다." if first else "갈비뼈가 울린다. 한 번 더 받히면 못 일어난다.")
 	elif first:
 		get_tree().call_group("notice", "tell", "물렸다. 팔이 뜨겁다.")
 	elif health < FAINT:
@@ -118,8 +121,7 @@ func heal(amount: float) -> void:
 func _process(delta: float) -> void:
 	_pain = move_toward(_pain, 0.0, delta * 0.8)
 	queasy = move_toward(queasy, 0.0, delta / 75.0)
-	var wolf: Wolf = get_tree().get_first_node_in_group("wolf")
-	if health < 1.0 and not fallen and (wolf == null or not wolf.is_hunting()):
+	if health < 1.0 and not fallen and not get_tree().get_nodes_in_group("beasts").any(func(beast: Node) -> bool: return beast.is_hunting()):
 		heal(delta * Day.hurry / HEAL_TIME * get_parent().hunger.mending())
 	if health > 0.97 and not _eased:
 		_eased = true
@@ -146,7 +148,7 @@ func _follow_heart(delta: float) -> void:
 		_heart.play()
 
 
-func _collapse() -> void:
+func _collapse(by: String) -> void:
 	fallen = true
 	Memory.risky = true
 	_say("collapse")
@@ -161,7 +163,7 @@ func _collapse() -> void:
 	show_words.tween_property(_words, "modulate:a", 1.0, 0.6)
 	show_words.tween_interval(1.6)
 	await show_words.finished
-	_woke = true
+	_woke = by
 	Memory.go_back()
 
 

@@ -12,7 +12,7 @@ const MOODS := {
 	"gossip_theft_0": ["whisper", -0.1], "gossip_settled_0": ["nod", 0.5], "gossip_light_0": ["explain", 0.6], "gossip_wolf_0": ["whisper", -0.2],
 	"gossip_wolfwon_0": ["explain", 0.2], "gossip_wolfleft_0": ["nod", -0.2], "gossip_fire_0": ["explain", 0.2],
 	"howl_0": ["startle", -0.3], "fire_0": ["startle", -0.1], "fire_close_0": ["startle", -0.5], "hurt_0": ["startle", -0.4], "wolf_won_0": ["explain", 0.8],
-	"house_0": ["greet", 0.8], "rain_0": ["explain", 0.2], "friend_0": ["greet", 0.9], "gift_0": ["laugh", 0.9], "story_0": ["explain", 0.35], "story_1": ["explain", 0.35], "mist_0": ["explain", 0.0],
+	"wind_0": ["startle", 0.1], "ruin_0": ["whisper", 0.5], "house_0": ["greet", 0.8], "rain_0": ["explain", 0.2], "friend_0": ["greet", 0.9], "gift_0": ["laugh", 0.9], "story_0": ["explain", 0.35], "story_1": ["explain", 0.35], "mist_0": ["explain", 0.0],
 }
 
 ## 도둑질에 관해 아는 것: "" 모름, "theft" 의심함, "accused" 따졌음, "settled" 풀렸다고 들음, "over" 그 얘기도 했음

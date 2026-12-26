@@ -59,6 +59,11 @@ func give(who: String, item: String) -> void:
 		add(who, "fond")
 
 
+## 놀라게 했다
+func annoy(who: String) -> void:
+	_change(who, -0.5)
+
+
 func hurt(who: String) -> void:
 	_change(who, HARMED)
 

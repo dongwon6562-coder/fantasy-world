@@ -14,6 +14,8 @@ WALK = (-46.0, 30.0, -39.0, -131.0)                 # 걸어 다닐 수 있는 �
 PLOT = np.array([16.0, -61.0])                      # 나중에 집을 지을 터의 한가운데
 FISHING = np.array([-17.5, -97.6])
 BRIDGE, DECK = 12.65, .34                           # 나무다리의 x와, 물에서 널까지의 높이
+RUIN, COURT = np.array([-32.0, -121.0]), -4.6         # 옛 유적의 마당 한가운데와 그 높이. 생김새는 art/ruin이 만든다
+STAIRWELL, CRACK = (-33, -31, -127, -121), (-38, -37, -113, -112)      # 땅을 뚫는 네모(x 둘, z 둘): 지하로 내려가는 계단, 지하 홀의 천장이 무너진 틈
 RNG = np.random.default_rng(20)
 
 
@@ -33,6 +35,8 @@ def spline(points, step=.5):
 LOOP = spline([(-4.4, -40), (-4.9, -48), (-6.5, -57), (-9.5, -65), (-15, -72), (-21, -80), (-22, -89), (-18.5, -96), (-17, -101), (-18.5, -108), (-13, -115),
                (-3, -118), (6, -114), (11, -106), (12.5, -99), (13.5, -92), (11, -82), (4, -74), (-3, -68), (-9.5, -65)])
 SPUR = spline([(-4.2, -66.8), (3, -63.5), (10, -62), (16, -61)])
+
+TRAIL = spline([(-18.5, -108), (-23.5, -110.4), (-28.5, -111.6), (-31.4, -113.6), (-32, -116)])      # 유적으로 갈라지는 희미한 샛길
 
 
 def stream_z(x):
@@ -90,6 +94,9 @@ def height(x, z):
     bz = stream_z(BRIDGE)
     k = smooth(2.4, 1.1, np.abs(x - BRIDGE - (z - bz) * .13)) * smooth(2.5, 3.1, np.abs(z - bz)) * smooth(7.0, 4.2, np.abs(z - bz))
     h = h * (1 - k) + (y + DECK) * k
+    # 유적은 숲 바닥보다 조금 높은 둔덕에 있다
+    k = smooth(13.5, 8.2, np.hypot((x - RUIN[0]) * .95, z - RUIN[1]))
+    h = h * (1 - k) + (COURT + .05 * fbm(x * .5, z * .5, 45, 2)) * k - .05 * smooth(.8, .2, to_line(x, z, TRAIL)) * (1 - k)
     # 가장자리는 옛 땅 밑으로 들어간다
     edge = np.minimum.reduce([x - WEST, EAST - x, z - FAR])
     old = land_height(x, -z)
@@ -129,6 +136,20 @@ def trees():
         young = RNG.random() < .22
         out.append([x, z, int(RNG.random() < .4), RNG.uniform(.42, .62) if young else RNG.uniform(.80, 1.12), RNG.uniform(0, 2 * np.pi)])
     return np.array(out)
+
+
+def make_way(woods):
+    """유적과 샛길에 선 나무를 걸어갈 수 없는 숲 안쪽으로 옮긴다. 나무의 차례는 그대로여서 다른 나무는 바뀌지 않는다"""
+    g = np.random.default_rng(21)
+    woods = woods.copy()
+    x, z = woods[:, 0], woods[:, 1]
+    for i in np.where((np.hypot((x - RUIN[0]) * .95, z - RUIN[1]) < 10.8) | (to_line(x, z, TRAIL) < 1.7) | (np.hypot(x + 37.5, z + 112.5) < 2.2))[0]:
+        while True:
+            p = np.array([g.uniform(WEST + 5, EAST - 5), g.uniform(FAR + 4, WALK[3] - 2)])
+            if may_grow(*p[:, None])[0] and np.min(np.hypot(*(woods[:, :2] - p).T)) > 2.2:
+                break
+        woods[i, :2] = p
+    return woods
 
 
 def beyond():

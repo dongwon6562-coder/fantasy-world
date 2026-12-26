@@ -18,7 +18,7 @@ const MOODS := {
 	"hearth_0": ["point", 0.1], "taste_good_0": ["nod", 0.9], "taste_plain_0": ["nod", 0.2], "taste_bad_0": ["explain", -0.4], "load_good_0": ["nod", 0.7], "load_bad_0": ["explain", -0.1],
 	"cozy_0": ["nod", 0.6], "cozy_1": ["laugh", 0.7],
 	"shelter_0": ["point", -0.3], "fire_0": ["startle", 0.0], "fire_close_0": ["startle", -0.4], "hurt_0": ["point", -0.3],
-	"house_0": ["greet", 0.8], "rain_0": ["explain", 0.2], "friend_0": ["greet", 0.9], "gift_0": ["laugh", 0.9], "story_0": ["explain", 0.35], "story_1": ["explain", 0.35], "fish_0": ["laugh", 0.8], "fish_none_0": ["explain", 0.4], "eve_wood_0": ["nod", 0.6],
+	"wind_0": ["startle", -0.1], "ruin_0": ["explain", 0.3], "house_0": ["greet", 0.8], "rain_0": ["explain", 0.2], "friend_0": ["greet", 0.9], "gift_0": ["laugh", 0.9], "story_0": ["explain", 0.35], "story_1": ["explain", 0.35], "fish_0": ["laugh", 0.8], "fish_none_0": ["explain", 0.4], "eve_wood_0": ["nod", 0.6],
 }
 
 const TROUT := 3.0               ## 송어 한 마리의 값

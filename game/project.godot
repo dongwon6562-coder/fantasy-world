@@ -19,6 +19,8 @@ Village="*res://people/village.gd"
 Purse="*res://system/purse.gd"
 Bag="*res://system/bag.gd"
 Bonds="*res://system/bonds.gd"
+Magic="*res://system/magic.gd"
+Finds="*res://system/finds.gd"
 FpsOverlay="*res://debug/fps_overlay.gd"
 
 [display]
@@ -90,6 +92,10 @@ glint_c={
 "value": Vector4(0, 0, 0, 0)
 }
 indoors={
+"type": "float",
+"value": 0.0
+}
+cave={
 "type": "float",
 "value": 0.0
 }

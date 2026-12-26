@@ -46,6 +46,7 @@ var _close_wait := 0.0
 var _distance := INF             # 플레이어까지
 var _alarm := false              # 늑대 울음을 듣고 아직 말하지 않았다
 var _fire := ""                  # 불을 본 일: "" 못 봄, "seen" 보고 아직 말하지 않음, "told" 말함
+var _wind_wait := 0              # 이때까지는 바람을 또 맞아도 말하지 않는다
 var _cared := false              # 다친 플레이어를 이미 챙겼다
 var _wolf: Wolf
 var _who := ""
@@ -69,6 +70,7 @@ func setup(body: PersonBody, ui: CanvasLayer, folder: String, who: String) -> vo
 	_ui.choice_pressed.connect(_choose)
 	_ui.skip_pressed.connect(_skip)
 	add_to_group("talkers")
+	add_to_group("windblown")
 	add_to_group(who)
 	Memory.keep(self, who)
 	_who = who
@@ -300,6 +302,25 @@ func dodge_fire() -> void:
 	_say("fire_close")
 
 
+func wind_at() -> Vector3:
+	return eyes() if owner.visible and not harm.is_out() else Vector3.INF
+
+
+## 플레이어가 부른 바람에 떠밀려 비틀거린다. 다치지는 않지만 좋아하지도 않는다
+func blow(_from: Vector3, _power: float) -> void:
+	_part()
+	_body.gesture("startle")
+	if _wind_wait > Time.get_ticks_msec():
+		return
+	_wind_wait = Time.get_ticks_msec() + 20000
+	Bonds.annoy(_who)
+	stop_short()
+	_body.gesture("startle")
+	_met = true
+	_greeted = true
+	_say("wind")
+
+
 ## 누구나 하는 급한 말: 다친 사람, 늑대 울음, 맨손의 불
 func _alert() -> String:
 	if _wolf == null:
@@ -336,6 +357,8 @@ func _hail() -> String:
 		return usual
 	if _lines.has("house") and House.standing() and House.mine.is_news_to(_who):
 		return "house"
+	if _lines.has("ruin") and Finds.is_news_to(_who):
+		return "ruin"
 	var sky := "rain" if Weather.is_raining() else "mist" if Weather.mist > 0.6 else ""
 	if _lines.has(sky) and _spoke_of.get(sky, -1) != Day.count and usual != "morning":
 		_spoke_of[sky] = Day.count
@@ -510,6 +533,8 @@ func _offer_topics() -> void:
 ## 선물과 속이야기는 누구에게나 할 수 있다. 자리가 모자라면 늘 묻는 말을 뺀다
 func _with_heart(topics: Array) -> Array:
 	var more := []
+	if Finds.topic_for(_who):
+		more.append(Finds.topic_for(_who))
 	if Bonds.is_friend(_who) and not Bonds.has_done(_who, "story"):
 		more.append(STORY)
 	if not Bag.is_empty() and not Bonds.has_done(_who, "gift"):

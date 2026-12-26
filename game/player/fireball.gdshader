@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 // 날아가는 불덩이. 소용돌이치는 불길이 가장자리에서 찢어진다.
 #include "res://alley/shaders/common.gdshaderinc"
 
