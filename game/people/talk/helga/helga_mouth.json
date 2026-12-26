@@ -162,5 +162,9 @@
 	"tav_join_0": {
 		"shape": "eeeeeeeeeeeaaaaaaaaaaooooeeeeeeeeeeeeeeeeiiiiiiiiiieeeeeaaaaaiiiiiaaaaaaaaaaaaaaaiiiiiiiiiiiiiii",
 		"open": "058879947767799756766665554432000000010069337776786099778712357589008876651001152052455443200000"
+	},
+	"dog_seen_0": {
+		"shape": "iiiiiiieeeeiiiiiiiiieeeeeeeeeiiiiiaaaaaiiiieeeeeoooooooooooeeeeeeeeeeeeaaaaaaaaaaaiiiiieeeeeeeeee",
+		"open": "0259962898766530014199880094587307477778998877677885200000064975071150058971179976888775543200000"
 	}
 }

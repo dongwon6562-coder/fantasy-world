@@ -110,5 +110,17 @@
 	"eve_till_0": {
 		"shape": "oooooooaaaaaaaaaaeeeeeooooooiiiiieeeeeiiiiiiiiiiiiiieeeeeeeeeeeeeoooooaaaaaiiiiiieeeeeeeeeeeeeeoooooaaaaaeeeeeeeeee",
 		"open": "0009839948978977857980859945664780655544520000000004755555433004866644772899998874200000000460055444344444333300000"
+	},
+	"dog_0": {
+		"shape": "eeeeeeeeiiiieeeeooooeeeeeeeeeeeeeiiiiiiiiiiiooooeeeeeeeeeeoooooeeeeeaaaaiiiiaaaeeeeeeeeeeiiiieeeeoooooooo",
+		"open": "010020044887787867770751100000001665201343664430045305210466728092279767399749939991104888999888776410000"
+	},
+	"dog_1": {
+		"shape": "aaaaaaiiiiooooeeeeeeeeeeeeooooaaaaeeeeeoooooiiiieeeeiiiieeeeeeeeaaaaaaaaaaaaaaaaaaaaaaooooooooo",
+		"open": "00074698355798086864700389999999888875123589063678998766030001590000000766565335555556665400000"
+	},
+	"dog_seen_0": {
+		"shape": "eeeeeeeeeeeeeeeeeeiiiaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeiiiiooooooooooeeeooooaaaeeeeoooooooo",
+		"open": "0797200000020861035566127768667667789865661000000000398798595552551019709949999868998888887300000"
 	}
 }

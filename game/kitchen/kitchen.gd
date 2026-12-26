@@ -587,7 +587,7 @@ func _chop() -> void:
 		down.tween_property(_knife, "position", low, 0.085).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		down.tween_method(func(lean: float) -> void: _knife.basis = _knife_turn(lean), -0.16, 0.0, 0.085)
 		await down.finished
-		var soft := _kind in ["thyme", "apple", "bolete", "chanterelle", "flyagaric", "berry", "trout"]
+		var soft := _kind in ["thyme", "apple", "bolete", "chanterelle", "flyagaric", "berry", "trout", "egg"]
 		_play(("soft_%d" if soft else "chop_%d") % randi_range(1, 4), BOARD, -3.0)
 		Input.vibrate_handheld(18)
 		_part_slice(_whole.get_child(_whole.get_child_count() - 1 - _cuts), _cuts)

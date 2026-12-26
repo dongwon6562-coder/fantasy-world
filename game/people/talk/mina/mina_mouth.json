@@ -114,5 +114,9 @@
 	"eve_shoe_0": {
 		"shape": "iiiiiiaaaaoooooooooooooooeeeeooooaaaaiiiiiiiiiiiiiiiioooooooooooooooooaaaaaaaiiiieeeeaaaaaaaaa",
 		"open": "0566505444044433200010499989998899986766520001011000205444331001010115982148797546764369410000"
+	},
+	"dog_seen_0": {
+		"shape": "eeeeeeeeeiiiaaaaaaaaaaaaeeeeeeeiiiiiiiiiiiiiiaaaaaaaaaaaiiiiiiiaaaaaaaaaaaaa",
+		"open": "0109201463987411001012990000057642100101101137878655238878834899727753100000"
 	}
 }

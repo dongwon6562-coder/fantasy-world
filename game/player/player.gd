@@ -181,9 +181,9 @@ func fall() -> void:
 
 
 ## 무릎을 꿇고 앉아 그곳을 들여다본다
-func kneel(at: Vector3, time: float) -> void:
+func kneel(at: Vector3, time: float, height := 0.98) -> void:
 	_seated = true
-	_seat_height = 0.98
+	_seat_height = height
 	velocity = Vector3.ZERO
 	_stood = global_position
 	face(at)
@@ -285,6 +285,16 @@ func held_bread() -> Bread:
 ## 손에 든 먹을 것. 없으면 null
 func held_food() -> Food:
 	return _hand.held()
+
+
+## 빈손을 뻗어 그곳을 쓰다듬는다
+func stroke(at: Callable, time: float, thick: float, lean: float) -> void:
+	_hand.stroke(at, time, thick, lean)
+
+
+## 들고 있는 먹이를 그 입 밑으로 내민다
+func offer(at: Callable, time: float) -> void:
+	_hand.offer(at, time)
 
 
 ## 두 손으로 나르는 짐. 없으면 null

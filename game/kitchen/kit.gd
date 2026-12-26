@@ -9,6 +9,10 @@ const BAKERY := "res://bakery/textures/"
 ## 재질 이름: [그림, 셰이더 값]
 const SURFACES := {
 	"timber": [ALLEY + "timber", {tint = Color(0.62, 0.47, 0.35), normal_depth = 1.1}],
+	"plank": [ALLEY + "plank", {tint = Color(0.82, 0.70, 0.58)}],
+	"straw": ["res://lower/textures/straw", {tint = Color(0.92, 0.84, 0.68)}],
+	"dark": ["", {tint = Color(0.02, 0.018, 0.015)}],
+	"egg": ["", {soft = 0.5}],
 	"clay": [ALLEY + "rock", {tint = Color(1.0, 0.62, 0.46), saturation = 0.7}],
 	"iron": [ALLEY + "rock", {tint = Color(0.20, 0.19, 0.185), metal = 0.35, roughness_scale = 0.75, saturation = 0.15, normal_depth = 0.6}],
 	"steel": [ALLEY + "rock", {tint = Color(0.85, 0.85, 0.88), metal = 0.9, roughness_scale = 0.42, saturation = 0.05, normal_depth = 0.18, tile = 0.6}],
@@ -53,7 +57,7 @@ static func food(kind: String) -> Node3D:
 	var root := Node3D.new()
 	root.name = kind
 	var slices := {}
-	for mesh: MeshInstance3D in _meshes("forage" if kind in FORAGE else "food"):
+	for mesh: MeshInstance3D in _meshes("pen" if kind == "egg" else "forage" if kind in FORAGE else "food"):
 		if not String(mesh.name).begins_with(kind + "_"):
 			continue
 		var index := int(String(mesh.name).get_slice("_", 1))
@@ -72,7 +76,7 @@ static func food(kind: String) -> Node3D:
 
 static func _meshes(file: String) -> Array[Node]:
 	if not _scenes.has(file):
-		_scenes[file] = load(HERE + "models/%s.glb" % file).instantiate().find_children("*", "MeshInstance3D", true, false)
+		_scenes[file] = load(("res://beasts/models/%s.glb" if file == "pen" else HERE + "models/%s.glb") % file).instantiate().find_children("*", "MeshInstance3D", true, false)
 	return _scenes[file]
 
 

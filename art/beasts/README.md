@@ -17,3 +17,19 @@
 3. 소리는 `../ruin/sounds.py`
 
 게임 쪽: `rock_body.gd` 몸짓, `rockback.gd` 행동.
+
+## 마을과 숲의 동물
+
+말, 사슴 둘, 암탉, 수탉은 CC0 모형에서 살을 가져와 털, 갈기, 눈, 뼈대를 새로 붙였고, 개, 고양이, 병아리는 늑대처럼 식으로 빚었다. 출처는 `../CREDITS.md`.
+
+1. `take.py <모형.blend> ...` 받은 모형을 펼친 자세로 꺼낸다(`bpy -I`)
+2. `hoof.py <horse|doe|stag> <작업 폴더> <그림 폴더>` 짧은 털과 갈기, 이어서 `wolf_build.py`
+3. `fowl.py <hen|cock> <모형.blend> <출력.glb> <그림 폴더>` 쓰는 움직임만 골라 굽는다
+4. 개는 `wolf_body.py <작업 폴더> dog`와 `wolf_fur.py <작업 폴더> <그림> dog`, 고양이와 병아리는 `cat.py`, `chick.py`, 이어서 `wolf_build.py`
+5. `pen.py` 닭장, 둥지, 달걀, 모이, 구유, 울타리, 짚자리, 삶은 달걀 조각
+6. `calls.py <받은 소리 폴더>` 울음소리를 잘라 다듬는다
+
+네발짐승은 모두 늑대의 뼈 이름을 쓴다.
+
+게임 쪽: `beast_look.gd` 재질과 털빛, `four_body.gd` 네발짐승의 몸짓, `fowl_body.gd` 닭의 몸짓, `creature.gd` 걷기와 부딪힘, `animals.gd` 하루와 먹이, 정, 달걀, 저장, `treat.gd` 손에 올린 먹이.
+동물은 플레이어가 48m 안에 올 때만 움직인다. "beasts" 무리에 넣지 않아 마법과 칼에 다치지 않고, 놀라 달아나기만 한다.
