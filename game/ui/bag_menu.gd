@@ -75,6 +75,8 @@ func _refresh() -> void:
 		_line(", ".join(words), UiStyle.INK)
 	if Finds.words():
 		_line(Finds.words(), UiStyle.INK)
+	for name: String in Requests.taken:
+		_line("%s: %s" % [Requests.ALL[name].title, Requests.progress(name)], UiStyle.GOLD)
 	_line(Magic.words(), Color(UiStyle.INK, 0.75)).add_theme_constant_override("line_spacing", -3)
 	if Bag.count("apple") > 0 and not _player.is_holding():
 		var eat := UiStyle.button("사과 꺼내 먹기")

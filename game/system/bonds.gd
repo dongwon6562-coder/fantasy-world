@@ -11,7 +11,7 @@ const SAVED := 6.0               ## 목숨을 구했다
 ## 저마다 특히 반기는 것
 const FOND := {
 	"baker": ["apple", "berry"], "neighbor": ["berry", "thyme"], "innkeeper": ["trout", "bolete"], "helga": ["berry", "trout"], "linet": ["berry", "chanterelle"],
-	"gunter": ["trout", "root"], "finn": ["apple", "berry"], "berta": ["chanterelle", "flyagaric"], "lothar": ["trout", "apple"],
+	"gunter": ["trout", "root"], "finn": ["apple", "berry"], "berta": ["chanterelle", "flyagaric"], "lothar": ["trout", "apple"], "gerda": ["trout", "bread"],
 	"hagen": ["trout", "bolete"], "ida": ["berry", "thyme"], "niko": ["apple", "berry"], "mina": ["berry", "apple"], "valter": ["trout", "apple"], "elsa": ["bolete", "thyme"], "kaspar": ["berry", "chanterelle"], "till": ["apple", "berry"],
 	"fritz": ["trout", "berry"], "hilda": ["thyme", "berry"], "jan": ["trout", "chanterelle"], "klara": ["berry", "thyme"], "lotti": ["berry", "apple"], "greta": ["chanterelle", "berry"], "bea": ["berry", "bolete"],
 	"sophie": ["berry", "thyme"], "luka": ["trout", "bread"], "samir": ["thyme", "berry"], "isolde": ["berry", "chanterelle"], "konrad": ["trout", "bread"],

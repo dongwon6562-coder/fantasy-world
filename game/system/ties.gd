@@ -5,7 +5,7 @@ extends Node
 const FAMILIES := [["hagen", "ida", "niko", "mina"], ["valter", "elsa", "kaspar", "till"], ["fritz", "hilda"], ["jan", "klara", "lotti"], ["greta", "bea"], ["sophie", "luka"]]
 const FRIENDS := [
 	["linet", "sophie"], ["kaspar", "linet"], ["ida", "greta"], ["klara", "greta"], ["neighbor", "greta"], ["baker", "hagen"], ["baker", "neighbor"], ["gunter", "fritz"], ["helga", "elsa"], ["helga", "finn"],
-	["berta", "hilda"], ["berta", "fritz"], ["innkeeper", "bea"], ["innkeeper", "finn"], ["lothar", "konrad"], ["lothar", "luka"], ["konrad", "luka"], ["samir", "isolde"], ["samir", "konrad"],
+	["berta", "hilda"], ["berta", "fritz"], ["innkeeper", "bea"], ["innkeeper", "finn"], ["lothar", "konrad"], ["lothar", "gerda"], ["gerda", "hagen"], ["lothar", "luka"], ["konrad", "luka"], ["samir", "isolde"], ["samir", "konrad"],
 	["niko", "till"], ["mina", "till"], ["mina", "lotti"], ["niko", "finn"], ["isolde", "bea"], ["klara", "linet"], ["valter", "hagen"],
 ]
 const GOSSIP := "greta"          ## 이 사람이 알면 소문이 빨리 돈다

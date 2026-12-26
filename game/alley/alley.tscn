@@ -26,6 +26,8 @@
 [ext_resource type="PackedScene" path="res://square/models/nature.glb" id="23"]
 [ext_resource type="PackedScene" path="res://square/models/collision.glb" id="24"]
 [ext_resource type="Script" path="res://lower/lower.gd" id="lower"]
+[ext_resource type="Script" path="res://guild/guild_hall.gd" id="guild"]
+[ext_resource type="PackedScene" path="res://people/guildkeeper.tscn" id="gerda"]
 [ext_resource type="PackedScene" path="res://lower/models/static.glb" id="lower_static"]
 [ext_resource type="PackedScene" path="res://lower/models/nature.glb" id="lower_nature"]
 [ext_resource type="PackedScene" path="res://lower/models/collision.glb" id="lower_collision"]
@@ -122,6 +124,9 @@ script = ExtResource("lower")
 
 [node name="Collision" parent="Lower" instance=ExtResource("lower_collision")]
 
+[node name="Guild" type="Node3D" parent="."]
+script = ExtResource("guild")
+
 [node name="Forest" type="Node3D" parent="."]
 script = ExtResource("forest")
 
@@ -160,6 +165,10 @@ who = "berta"
 [node name="Lothar" parent="." instance=ExtResource("31")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, 28.2)
 who = "lothar"
+
+[node name="Gerda" parent="." instance=ExtResource("gerda")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, 35.7)
+who = "gerda"
 
 [node name="Hagen" parent="." instance=ExtResource("30")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.35, 0, 19.42)

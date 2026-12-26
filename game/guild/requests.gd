@@ -12,10 +12,10 @@ const ALL := {
 	"trout": {kind = "bring", who = "fritz", item = "trout", many = 2, days = 3, pay = 8, fame = 2, rank = 0, title = "송어 두 마리", text = "젊을 때는 하루에 열 마리도 잡았네. 이제는 무릎이 말을 안 들어. 힐다에게는 내가 잡았다고 할 테니 그리 알게."},
 	"thyme": {kind = "bring", who = "hilda", item = "thyme", many = 4, days = 2, pay = 5, fame = 1, rank = 0, title = "향초 네 줄기", text = "영감 기침이 길어지네요. 숲 가장자리에 나는 향초면 됩니다. 물 뚝뚝 떨어지는 건 말고요."},
 	"parcel_forge": {kind = "parcel", who = "gunter", to = "hagen", days = 1, pay = 3, fame = 1, rank = 0, title = "대장간에 갈 꾸러미", text = "하겐이 부탁한 쇠 집게요. 무거우니 떨어뜨리지 마시오. 발등에는 더더욱."},
-	"parcel_cloth": {kind = "parcel", who = "linet", to = "sophie", days = 1, pay = 3, fame = 1, rank = 0, title = "재봉사에게 갈 천", text = "조피가 기다리는 파란 천이에요. 비 맞히지 말아 주세요. 물이 빠져요."},
+	"parcel_cloth": {kind = "parcel", who = "linet", to = "sophie", days = 1, pay = 3, fame = 1, rank = 0, title = "재봉사에게 갈 천", text = "소피가 기다리는 파란 천이에요. 비 맞히지 말아 주세요. 물이 빠져요."},
 	"parcel_song": {kind = "parcel", who = "isolde", to = "luka", days = 1, pay = 4, fame = 1, rank = 0, title = "펴 보지 말 것", text = "루카에게 전해 주세요. 무엇인지 묻지 말고, 펴 보지도 말고, 웃지도 말고."},
-	"seek_ring": {kind = "seek", who = "ida", days = 3, pay = 7, fame = 2, rank = 0, title = "빨래터의 반지", text = "빨래하다가 반지를 빠뜨렸어요. 남편은 아직 몰라요. 알기 전에 부탁해요."},
-	"seek_axe": {kind = "seek", who = "jan", days = 3, pay = 7, fame = 2, rank = 0, title = "숲에 두고 온 손도끼", text = "늑대 소리에 놀라 도끼를 두고 뛰었소. 어디 가서 말하지는 마시오."},
+	"seek_ring": {kind = "seek", who = "ida", days = 3, pay = 7, fame = 2, rank = 0, title = "개울가의 반지", text = "다리 옆 개울가에서 빨래하다가 반지를 빠뜨렸어요. 이쪽 물가의 돌 틈일 거예요. 남편은 아직 몰라요."},
+	"seek_axe": {kind = "seek", who = "jan", days = 3, pay = 7, fame = 2, rank = 0, title = "숲에 두고 온 손도끼", text = "늑대 소리에 놀라 도끼를 두고 뛰었소. 숲길에서 개울이 보이기 전, 왼쪽이오. 어디 가서 말하지는 마시오."},
 	"wolf": {kind = "hunt", who = "lothar", beast = "wolf", many = 1, days = 3, pay = 10, fame = 3, rank = 0, title = "밤의 늑대", text = "밤마다 들판에서 내려온다. 쫓아내기만 해도 된다. 혼자서 잡겠다고 나서지는 말 것."},
 	"goblin_few": {kind = "hunt", who = "valter", beast = "goblin", many = 3, days = 3, pay = 14, fame = 4, rank = 1, title = "밭을 뒤지는 것들", text = "자고 일어나면 순무가 없소. 발자국이 애들 것만 한데, 발톱이 있소."},
 	"goblin_camp": {kind = "hunt", who = "lothar", beast = "goblin", many = 6, days = 4, pay = 26, fame = 6, rank = 2, title = "숲속의 천막", text = "고블린이 숲에 자리를 잡았다. 소굴이 되기 전에 몰아내야 한다. 여럿이 한꺼번에 덤비니 등을 보이지 말 것."},
@@ -35,6 +35,7 @@ var armed: bool:
 var fame := 0
 var done := {}                   ## 의뢰: 해낸 횟수
 var taken := {}                  ## 맡은 의뢰: {since 맡은 날, got 해낸 만큼, ready 받으러 갈 수 있다}
+var _owed := {}                  # 의뢰를 해 준 사람 가운데 아직 고맙다고 하지 않은 사람
 var _tried := {}                 # 의뢰: 마지막으로 끝난 날. 며칠은 다시 붙지 않는다
 
 
@@ -44,7 +45,7 @@ func _ready() -> void:
 
 
 func remember() -> Dictionary:
-	return {joined = joined, fame = fame, done = done.duplicate(), taken = taken.duplicate(true), tried = _tried.duplicate()}
+	return {joined = joined, fame = fame, done = done.duplicate(), taken = taken.duplicate(true), tried = _tried.duplicate(), owed = _owed.duplicate()}
 
 
 func recall(kept: Dictionary) -> void:
@@ -52,6 +53,7 @@ func recall(kept: Dictionary) -> void:
 	fame = int(kept.get("fame", 0))
 	done = kept.get("done", {}).duplicate()
 	_tried = kept.get("tried", {}).duplicate()
+	_owed = kept.get("owed", {}).duplicate()
 	taken = {}
 	for name: String in kept.get("taken", {}):
 		if ALL.has(name):
@@ -88,6 +90,41 @@ func board() -> Array:
 		order[name] = dice.randf() - 0.12 * ALL[name].rank
 	able.sort_custom(func(a: String, b: String) -> bool: return order[a] < order[b])
 	return able.slice(0, ON_BOARD - taken.size())
+
+
+## 이름을 올리고 칼과 방패를 받는다
+func join() -> void:
+	joined = true
+	_tell("칼과 방패를 받았다. 이제 나무패를 단 모험가다.")
+	changed.emit()
+
+
+func tell_rank() -> void:
+	_tell("%s를 받았다. 칼이 전보다 잘 든다." % rank_name())
+
+
+## 길드에 알리기만 하면 되는 의뢰
+func ready_ones() -> Array:
+	return taken.keys().filter(func(name: String) -> bool: return taken[name].ready)
+
+
+## "3 가운데 1 · 이틀 남음"처럼 읽는 형편
+func progress(name: String) -> String:
+	if taken[name].ready:
+		return "해냈다. 길드에 알리자"
+	var many: int = ALL[name].get("many", 1)
+	var days := left(name)
+	return ("%d 가운데 %d · " % [many, taken[name].got] if many > 1 else "") + ("오늘까지" if days <= 1 else "%d일 남음" % days)
+
+
+## 이 사람에게 전할 꾸러미가 있는가
+func has_parcel_for(who: String) -> bool:
+	return taken.keys().any(func(name: String) -> bool: return ALL[name].get("to", "") == who and not taken[name].ready)
+
+
+## 이 사람이 고맙다고 할 일이 있으면 참. 한 번만 말한다
+func is_owed_thanks(who: String) -> bool:
+	return _owed.erase(who)
 
 
 func can_take() -> bool:
@@ -151,6 +188,7 @@ func report(name: String) -> bool:
 	fame += one.fame
 	Purse.gain(one.pay)
 	Bonds.add(one.who, "work")
+	_owed[one.who] = true
 	changed.emit()
 	return rank() > before
 

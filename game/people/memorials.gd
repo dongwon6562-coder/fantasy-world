@@ -4,13 +4,14 @@ extends Node3D
 
 const PLACES := {
 	"baker": Vector3(-1.05, 0, -8.75), "neighbor": Vector3(1.05, 0, -3.3), "innkeeper": Vector3(-2.75, 0, -34.2), "helga": Vector3(5.0, 0, 12.6),
-	"linet": Vector3(5.75, 0, 17.5), "gunter": Vector3(5.2, 0, 24.45), "finn": Vector3(-1.9, 0, 28.6), "berta": Vector3(-5.7, 0, 21.5), "lothar": Vector3(-3.2, 0, 28.9),
+	"linet": Vector3(5.75, 0, 17.5), "gunter": Vector3(5.2, 0, 24.45), "finn": Vector3(-1.9, 0, 28.6), "berta": Vector3(-5.7, 0, 21.5), "lothar": Vector3(-3.2, 0, 28.9), "gerda": Vector3(1.75, 0, 31.2),
 	"hagen": Vector3(43.0, 0, 22.6), "ida": Vector3(37.0, 0, 22.9), "valter": Vector3(51.0, 0, 30.9), "elsa": Vector3(52.6, 0, 23.0), "kaspar": Vector3(58.6, 0, 22.7), "fritz": Vector3(25.3, 0, 20.9), "hilda": Vector3(20.6, 0, 20.1), "jan": Vector3(28.6, 0, 27.9), "klara": Vector3(26.9, 0, 24.4), "greta": Vector3(34.9, 0, 27.0), "bea": Vector3(34.9, 0, 30.4), "sophie": Vector3(43.0, 0, 29.2), "luka": Vector3(46.2, 0, 28.6), "samir": Vector3(-7.4, 0, 27.6), "isolde": Vector3(-1.2, 0, 24.0), "konrad": Vector3(-7.9, 0, 18.6),
 }
 const WORDS := {
 	"baker": "오토를 기리는 꽃이다. 누군가 빵 한 조각을 곁에 두고 갔다.", "neighbor": "마르타를 기리는 꽃이다. 저녁마다 여기서 쉬곤 했다.", "innkeeper": "브루노를 기리는 꽃이다. 촛농이 아직 따뜻하다.",
 	"helga": "헬가를 기리는 꽃이다. 가판은 조용하다.", "linet": "리네트를 기리는 꽃이다. 꽃을 묶은 끈의 매듭이 곱다.", "gunter": "군터를 기리는 꽃이다. 아무 말도 적혀 있지 않다.",
 	"finn": "핀을 기리는 꽃이다. 가장 키가 작은 초가 끝까지 타고 있다.", "berta": "베르타 할머니를 기리는 꽃이다. 약초 냄새가 난다.", "lothar": "로타르를 기리는 꽃이다. 종탑 앞이 비어 있다.",
+	"gerda": "게르다를 기리는 꽃이다. 장부에서 찢은 종이 한 장이 돌에 눌려 있다. 이름은 있고 줄은 없다.",
 	"hagen": "하겐을 기리는 꽃이다. 새로 두드린 쇠꽃 한 송이가 섞여 있다.",
 	"ida": "이다를 기리는 꽃이다. 짝이 맞는 작은 신발 한 켤레가 놓여 있다.",
 	"valter": "발터를 기리는 꽃이다. 밀 이삭 한 줌이 묶여 있다.",
