@@ -310,8 +310,9 @@ func _set_stick(value: Vector2) -> void:
 func _look(relative: Vector2) -> void:
 	if wounds.fallen or _working:
 		return
-	_yaw -= relative.x * LOOK_SPEED
-	_pitch = clampf(_pitch - relative.y * LOOK_SPEED, -PITCH_LIMIT, PITCH_LIMIT)
+	relative *= LOOK_SPEED * Settings.look
+	_yaw -= relative.x
+	_pitch = clampf(_pitch - relative.y * (-1.0 if Settings.flip else 1.0), -PITCH_LIMIT, PITCH_LIMIT)
 
 
 func _physics_process(delta: float) -> void:

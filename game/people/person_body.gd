@@ -59,6 +59,7 @@ var _blink_wait := 2.0
 var _gesture := ""
 var _gesture_time := 0.0
 var _voice: AudioStreamPlayer3D
+var _loudness := 0.0                # 사람마다 정한 목소리 크기
 var _shape := ""
 var _open := ""
 var _mouth := {"open": 0.0, "wide": 0.0, "round": 0.0}
@@ -81,6 +82,7 @@ func setup(model: Node3D, voice: AudioStreamPlayer3D, who := "baker", walks := f
 	_idle_look = person.face
 	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
 	_voice = voice
+	_loudness = voice.volume_db
 	for i in skeleton.get_bone_count():
 		var bone := skeleton.get_bone_name(i)
 		_bones[bone] = i
@@ -109,6 +111,7 @@ func is_talking() -> bool:
 ## 소리를 내며 말한다. mouth는 {shape, open}: 때마다의 입 모양과 벌린 정도.
 func talk(stream: AudioStream, mouth: Dictionary) -> void:
 	_voice.stream = stream
+	_voice.volume_db = _loudness + Settings.voice_db()
 	_voice.play()
 	_shape = mouth.shape
 	_open = mouth.open
@@ -198,10 +201,11 @@ func _process(delta: float) -> void:
 		return
 	_owed += delta
 	_skipped += 1
-	if _skipped <= lag and not asleep:   # 멀리 있는 사람은 몇 장에 한 번만 움직인다
+	var rest := 5 if asleep else lag
+	if _skipped <= rest:   # 멀리 있는 사람은 몇 장에 한 번만 움직인다
 		_finish_voice()
 		return
-	delta = minf(_owed, 0.05 * (1 + lag))
+	delta = minf(_owed, 0.05 * (1 + rest))
 	_owed = 0.0
 	_skipped = 0
 	if asleep or not skeleton.is_visible_in_tree():

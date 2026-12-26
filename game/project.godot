@@ -12,6 +12,7 @@ config/icon="res://icon.png"
 [autoload]
 
 Memory="*res://system/memory.gd"
+Settings="*res://system/settings.gd"
 Quality="*res://system/quality.gd"
 Day="*res://system/day.gd"
 Weather="*res://weather/weather.gd"

@@ -51,6 +51,7 @@ var _cloth: Array = []             # 치마를 미는 곳. PersonPoses의 cloth
 var _basket := false
 var _lying := 0.0                  # 쓰러진 정도
 var _tilt := Quaternion.IDENTITY   # 쓰러지며 골반이 기운 만큼
+var _bodies: Array[RID] = []
 var _slope := 0.0                  # 누운 땅의 기울기
 
 
@@ -249,7 +250,7 @@ func lay_hips(standing: Vector3, lying: float) -> Vector3:
 ## 누울 쪽을 정한다. 뒤로 몸길이만큼 빈 쪽 가운데 바라는 쪽에 가장 가까운 데로 돌아선다
 func clear_way(wish: float) -> float:
 	var space := _root.get_world_3d().direct_space_state
-	var mine := _root.find_children("*", "CollisionObject3D", true, false).map(func(node: CollisionObject3D) -> RID: return node.get_rid())
+	var mine := _own_bodies()
 	var best := wish
 	var least := INF
 	for i in 16:
@@ -348,9 +349,17 @@ func _ideal(i: int, offset: Vector3) -> Vector3:
 	return point
 
 
+## 제 몸의 충돌체. 땅을 찾을 때 뺀다
+func _own_bodies() -> Array[RID]:
+	if _bodies.is_empty():
+		for node: CollisionObject3D in _root.find_children("*", "CollisionObject3D", true, false):
+			_bodies.append(node.get_rid())
+	return _bodies
+
+
 func _ground(point: Vector3) -> float:
 	var query := PhysicsRayQueryParameters3D.create(Vector3(point.x, _root.global_position.y + 0.55, point.z), Vector3(point.x, _root.global_position.y - 4.0, point.z))
-	query.exclude = _root.find_children("*", "CollisionObject3D", true, false).map(func(node: CollisionObject3D) -> RID: return node.get_rid())
+	query.exclude = _own_bodies()
 	var hit := _root.get_world_3d().direct_space_state.intersect_ray(query)
 	return hit.position.y if hit and hit.normal.y > 0.5 else _root.global_position.y
 
