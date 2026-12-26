@@ -31,6 +31,9 @@ BOARD = (5.75, 2.5, 1.02, 2.28)        # 게시판: 가운데 y, 폭, 아래와 
 COUNTER = 8.25                         # 접수대 앞면의 y
 
 
+PAPERS = [(4.82, 1.70), (5.44, 1.65), (6.06, 1.71), (6.68, 1.65)]     # guild_board.gd의 PLACES와 같다
+
+
 def shield(b, c, out, r, seed):
     """벽에 건 둥근 방패."""
     c, out = np.asarray(c, float), np.asarray(out, float)
@@ -196,6 +199,35 @@ def light(size):
     low.main(size, 5.2)      # 등이 둘뿐인 큰 방이라 밤에 조금 더 밝게
 
 
+def papers():
+    """게시판의 종이가 받을 빛의 자리. 종이 뒤 널의 UV2를 homes.json에 적는다. 게임이 켜질 때 찾으면 화면이 멈칫한다"""
+    import json
+    sys.path.append(os.path.join(HERE, "../forest"))
+    import glb
+    j, data = glb.split(f"{B.GAME}/models/rooms.glb")
+    turn, found = np.radians(92), []
+    out = np.array([np.cos(turn), 0, -np.sin(turn)])
+    tris = []
+    for mesh in j["meshes"]:
+        if mesh["name"].startswith("plank__"):
+            for p in mesh["primitives"]:
+                a = p["attributes"]
+                order = glb.accessor(j, data, p["indices"]).reshape(-1, 3).astype(int)
+                v, n, uv = (glb.accessor(j, data, a[k]) for k in ("POSITION", "NORMAL", "TEXCOORD_1"))
+                keep = n[order[:, 0]] @ out > .9
+                tris.append(np.hstack([v[order[keep]].mean(1), uv[order[keep]].mean(1)]))
+    tris = np.vstack(tris)
+    for along, high in PAPERS:
+        x, z = -6.612, -along
+        at = np.array([x * np.cos(turn) + z * np.sin(turn) + 9.4, high, -x * np.sin(turn) + z * np.cos(turn) + 31.6])
+        found.append([round(float(c), 5) for c in tris[np.argmin(((tris[:, :3] - at) ** 2).sum(1)), 3:]])
+    path = f"{B.GAME}/homes.json"
+    info = json.load(open(path))
+    info["gd"]["papers"] = found
+    json.dump(info, open(path, "w"), indent="\t", default=float)
+    print("종이의 빛", found)
+
+
 def door():
     """광장 모형에서 문짝을 떼어 따로 두고, 부딪히는 벽에 틈을 낸다. 두 번째부터는 아무 일도 하지 않는다."""
     import json
@@ -337,6 +369,7 @@ if __name__ == "__main__":
     kind = sys.argv[1]
     if kind == "geometry":
         B.homes()
+        papers()
     elif kind == "look":
         B.shot(f"{B.OUT}/homes.blend", "look", sys.argv[2:], B.HOME_ALBEDO, False)
     elif kind == "bake":

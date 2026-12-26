@@ -19,7 +19,7 @@
 게임 쪽:
 
 - `requests.gd` 의뢰 표, 등급, 기한, 품삯(자동 로드 `Requests`). 새 의뢰는 `ALL`에 한 줄 더하고, 맡긴 사람의 고맙다는 말을 `game/people/talk/guild/<이름>/`에 넣는다
-- `guild_board.gd`와 `board_page.gd` 벽의 종이와 읽는 화면. 종이는 뒤의 널이 받는 구운 빛을 그대로 받는다(`GuildHall.light_spot`)
+- `guild_board.gd`와 `board_page.gd` 벽의 종이와 읽는 화면. 종이는 뒤의 널이 받는 구운 빛을 그대로 받는다(그 자리는 `hall.py geometry`가 `homes.json`의 `papers`에 적는다)
 - `lost_things.gd` 찾아 달라는 물건이 놓이는 자리
 - `game/player/blade.gd` 칼과 방패, `game/beasts/brute.gd` 고블린과 돌트롤, `game/beasts/lairs.gd` 어디에 몇이 있는가
 - 게르다는 `game/people/guildkeeper.tscn`. 하는 일은 `guildkeeper_errand.gd`(자리는 길드 도면의 숫자), 말은 `guildkeeper_talk.gd`

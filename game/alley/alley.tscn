@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://alley/textures/sky_day.res" id="18"]
 [ext_resource type="Texture2D" path="res://weather/textures/sky_rain.res" id="rain_sky"]
 [ext_resource type="Script" path="res://alley/outside.gd" id="19"]
+[ext_resource type="Script" path="res://alley/sight.gd" id="sight"]
 [ext_resource type="Script" path="res://inn/inn.gd" id="20"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="7"]
 
@@ -259,6 +260,9 @@ script = ExtResource("10")
 
 [node name="Outside" type="Node" parent="."]
 script = ExtResource("19")
+
+[node name="Sight" type="Node" parent="."]
+script = ExtResource("sight")
 
 [node name="Bakery" type="Node3D" parent="."]
 script = ExtResource("12")

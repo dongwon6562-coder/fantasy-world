@@ -182,28 +182,6 @@ func material(key: String, own := "", values := {}) -> ShaderMaterial:
 	return made
 
 
-## 구운 빛의 그림에서 이 자리의 빛이 적힌 곳. 나중에 붙이는 것도 벽과 똑같은 빛을 받게 한다
-func light_spot(key: String, point: Vector3, facing: Vector3) -> Vector2:
-	var best := Vector2.ZERO
-	var least := INF
-	for node: MeshInstance3D in _room.find_children(key + "__*", "MeshInstance3D", true, false):
-		for s in node.mesh.get_surface_count():
-			var all := node.mesh.surface_get_arrays(s)
-			var places: PackedVector3Array = all[Mesh.ARRAY_VERTEX]
-			var normals: PackedVector3Array = all[Mesh.ARRAY_NORMAL]
-			var lights: PackedVector2Array = all[Mesh.ARRAY_TEX_UV2]
-			var order: PackedInt32Array = all[Mesh.ARRAY_INDEX]
-			for i in range(0, order.size(), 3):
-				if normals[order[i]].dot(facing) < 0.9:
-					continue
-				var middle := (places[order[i]] + places[order[i + 1]] + places[order[i + 2]]) / 3.0
-				var away := middle.distance_squared_to(point)
-				if away < least:
-					least = away
-					best = (lights[order[i]] + lights[order[i + 1]] + lights[order[i + 2]]) / 3.0
-	return best
-
-
 func _add_collision() -> void:
 	var model: Node3D = load(HERE + "models/rooms_collision.glb").instantiate()
 	var mesh: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]

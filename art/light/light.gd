@@ -6,13 +6,16 @@ extends SceneTree
 
 const PEOPLE := "res://people/models/"
 ## 부품마다 모양이 어긋나도 되는 거리(미터): [멀리서 그릴 때, 그림자]
-const SLACK := {"skin_head": [0.0034, 0.0075], "skin_arms": [0.0056, 0.014], "cloth": [0.010, 0.018], "leather": [0.013, 0.020], "steel": [0.010, 0.018], "wicker": [0.07, 0.02], "mouth": [0.008, 0.0]}
-const STRANDS := [0.20, 0.09]     ## 남기는 머리카락의 비율: [멀리서 그릴 때, 그림자]
+const SLACK := {"skin_head": [0.0042, 0.0075], "skin_arms": [0.0075, 0.014], "skin_legs": [0.0075, 0.014], "skin_body": [0.012, 0.020], "cloth": [0.015, 0.018], "leather": [0.017, 0.020], "steel": [0.010, 0.018], "wicker": [0.07, 0.02], "mouth": [0.014, 0.0]}
+const STRANDS := [0.14, 0.08]     ## 남기는 머리카락의 비율: [멀리서 그릴 때, 그림자]
+const LASHES := 0.35
 ## 아주 멀리서 그리는 한 덩어리: 부품마다 남기는 삼각형 수. 적지 않은 부품은 그리지 않는다
 const FAR := {"skin_head": 1100, "skin_arms": 460, "eye": 60, "hair__brow": 90, "hair": 700, "cloth__chemise": 120, "cloth__waistapron": 620, "cloth__veil": 460, "cloth__hat": 260, "cloth__cap": 260, "cloth__skirt": 760,
 	"cloth__trousers": 620, "cloth": 860, "leather__shoes": 240, "leather__belt": 60, "leather__hatband": 40, "steel__buckle": 0, "steel__cuirass": 1300, "steel__mail": 640, "steel__helm": 360, "wicker": 300}
 ## 겹쳐 입은 옷은 간단히 하면 서로 뚫고 나오므로 겉옷일수록 바깥으로 띄운다(미터)
 const LOOSE := {"cloth__waistapron": 0.022, "cloth__apron": 0.020, "cloth__vest": 0.018, "steel__cuirass": 0.018, "steel__mail": 0.026, "leather__belt": 0.030, "cloth__veil": 0.008, "steel__helm": 0.012, "cloth__hat": 0.010}
+const LINED := ["cloth__apron", "cloth__waistapron", "steel__cuirass", "steel__mail"]     ## 안감이 있는 겉옷
+const LINING := 0.007            ## 간단히 한 안감이 겉감을 뚫고 나오지 않게 이만큼 떼어 놓는다(미터)
 const HAIRY := 0.011             ## 털이 이만큼 가까이 있는 살갗은 털빛으로 칠한다
 const HIDDEN := ["lash", "hair__brow", "mouth", "cornea", "eye"]     ## 그림자에 넣지 않는 부품
 
@@ -40,7 +43,9 @@ func _person(who: String) -> void:
 		var is_hair := name.begins_with("hair")
 		var slack: Array = SLACK.get(name, SLACK.get(name.split("__")[0], [0.003, 0.005]))
 		if name != "lash":
-			var light := _thin(arrays, STRANDS[0]) if is_hair else _pick(arrays, _level(node.mesh, slack[0]))
+			var light := _thin(arrays, STRANDS[0]) if is_hair else _thin(arrays, LASHES) if name.begins_with("lash") else _pick(arrays, _level(node.mesh, slack[0]))
+			if name in LINED:
+				_part_lining(light)
 			parts[name] = _mesh(light, not is_hair, _bone_flags(node.mesh))
 			after += light[Mesh.ARRAY_INDEX].size() / 3
 		if not HIDDEN.any(func(part: String) -> bool: return name.begins_with(part)) and name not in PersonLook.FLAT:
@@ -77,10 +82,7 @@ func _make_far(model: Node3D, who: String, skin: Skin) -> void:
 			_cover_with_hair(arrays, hair, me)
 		var push: float = -0.010 if name == "cloth__shirt" and is_covered else LOOSE.get(name, 0.0)
 		if push != 0.0:
-			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			for i in points.size():
-				points[i] += (points[i] * Vector3(1, 0, 1)).normalized() * push
-			arrays[Mesh.ARRAY_VERTEX] = points
+			_loosen(arrays, push)
 		if name.begins_with("hair"):
 			pieces.append(_thin(arrays, most * 3.0 / arrays[Mesh.ARRAY_INDEX].size(), 4.6))
 		else:
@@ -97,6 +99,24 @@ func _make_far(model: Node3D, who: String, skin: Skin) -> void:
 	found.set_meta("bones", bones)
 	ResourceSaver.save(found, PEOPLE + who + "_far.res", ResourceSaver.FLAG_COMPRESS)
 	print("%s: 아주 멀리서 %d" % [who, one[Mesh.ARRAY_INDEX].size() / 3])
+
+
+## 몸 쪽을 보는 면(안감)을 몸 쪽으로 떼어 놓는다
+func _part_lining(arrays: Array) -> void:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i in points.size():
+		var normal: Vector3 = arrays[Mesh.ARRAY_NORMAL][i]
+		if normal.dot((points[i] * Vector3(1, 0, 1)).normalized()) < -0.3:
+			points[i] += normal * LINING
+	arrays[Mesh.ARRAY_VERTEX] = points
+
+
+## 몸통에서 바깥으로 띄운다
+func _loosen(arrays: Array, push: float) -> void:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i in points.size():
+		points[i] += (points[i] * Vector3(1, 0, 1)).normalized() * push
+	arrays[Mesh.ARRAY_VERTEX] = points
 
 
 ## 점마다의 빛깔. 재질이 그리는 색을 뭉뚱그린 값

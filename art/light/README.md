@@ -4,10 +4,15 @@
 
 1. `python slim.py alley | square | lower` 작은 소품과 기와의 삼각형을 덜어 낸다. `art/alley/assemble.py`나 `art/square/build_square.py`, `art/lower/build_lower.py`로 배경을 다시 만든 다음에 한 번만 돌린다. bpy가 든 파이썬으로 돌린다.
 2. `python shade.py alley | square | lower` 배경의 그림자만 드리우는 `shade.glb`를 만든다. 어떤 물건이 그림자를 드리우는지는 `game/alley/alley.gd`의 `_dress`와 맞춰야 한다.
-3. `godot --headless --path game --import`
+3. `python pack.py <사람과 짐승의 glb>`와 `python pack.py --press <nature.glb>` 보이는 모습은 그대로 두고 파일과 메모리를 줄인다. 그다음 `godot --headless --path game --import`
 4. `godot --headless --path game -s ../art/light/light.gd -- <이름> <이름> ...` 사람마다 `<이름>_light.res`와 `<이름>_far.res`를 만든다. 사람의 모형을 고쳤으면 꼭 다시 돌린다. 안 돌리면 멀리서는 옛 모습이 보인다.
+5. `art/light/sight.gd` 마을의 칸마다 무엇이 보이는지 재서 `game/alley/sight.json`에 적는다. 게임은 `game/alley/sight.gd`가 이것을 읽어, 집과 담에 가려 안 보이는 조각을 그리지 않는다. 배경의 모형이나 조각의 이름을 바꾸면 다시 돌린다. 안 돌리면 새 조각이 사라져 보일 수 있다. 둘로 나누어 돌리면 한 시간쯤 걸린다.
 
-사람은 6.5m(`PersonLook.LIGHT_FROM`)보다 멀면 가벼운 모형으로, `PersonLook.FAR_FROM`보다 멀면 그림 한 장 없이 정점 색만 입힌 한 덩어리로 바뀐다. 그보다 멀리 있는 사람은 가까이 올 때까지 자세한 모형을 읽어 들이지 않는다(`game/people/resident.gd`). 뼈로 움직이는 모형은 정점을 눌러 담으면(COMPRESS_ATTRIBUTES) 화면이 깨진다.
+사람은 5m(`PersonLook.LIGHT_FROM`)보다 멀면 가벼운 모형으로, `PersonLook.FAR_FROM`보다 멀면 그림 한 장 없이 정점 색만 입힌 한 덩어리로 바뀐다. 그보다 멀리 있는 사람은 가까이 올 때까지 자세한 모형을 읽어 들이지 않는다(`game/people/resident.gd`). 뼈로 움직이는 모형은 정점을 눌러 담으면(COMPRESS_ATTRIBUTES) 화면이 깨진다.
+
+담는 설정(`.import`)도 크기를 가른다.
+- 그림은 `compress/mode=2`와 `mipmaps/generate=true`로 담는다. 빠뜨리면 한 장이 메모리를 4배로 쓰고 멀리서 자글거린다.
+- 스스로 그림자를 드리우지 않는 모형(사람, 배경의 `static`, `nature`, 방)은 `meshes/create_shadow_meshes=false`로 담는다. 켜 두면 쓰지 않는 모양이 한 벌 더 들어간다.
 
 삼각형 수를 잴 때는 화면의 폭을 iPhone(2556)에 맞춘다. 작은 창에서 재면 엔진이 모형을 더 간단히 그려서 실제보다 훨씬 적게 나온다.
 
