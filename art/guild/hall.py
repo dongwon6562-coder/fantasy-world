@@ -1,7 +1,7 @@
 """모험가 길드의 안. 광장 안쪽의 가장 큰 집(square.py의 h2)에 들어갈 수 있게 한다. 짓고 굽는 방법은 아랫마을의 집과 같다.
 
 /root/bv/bin/python hall.py geometry | look <이름>:<눈>:<볼 곳>[:각도] ... | bake <sky|sun|lamp|fire> <크기> <샘플> | light <크기> | door
-door는 광장 모형에서 이 집의 문짝을 따로 떼고(gddoor), 부딪히는 벽에 문만큼 틈을 낸다. 광장을 다시 만들었을 때만 다시 한다.
+door는 광장 모형에서 이 집의 문짝을 따로 떼고(gddoor), 부딪히는 벽에 문만큼 틈을 내고, 집 안까지 들어온 돌바닥을 도려낸다. 광장을 다시 만들었을 때만 다시 한다.
 """
 import dataclasses
 import os
@@ -259,6 +259,65 @@ def door():
     print("벽에 틈을 냈다")
 
 
+def clear():
+    """집 안까지 들어온 광장의 돌바닥과, 광장 끝을 막던 보이지 않는 벽을 도려낸다."""
+    sys.path.insert(0, os.path.join(HERE, "../forest"))
+    import glb
+    game = os.path.join(HERE, "../../game/square/models")
+    back = lambda v: turned(np.stack([v[:, 0] - h.at[0], -v[:, 2] - h.at[1], v[:, 1] - h.at[2]], -1), (0, 0), -h.yaw)
+    x0, x1, y0, y1 = I.bounds(h)[0] - .05, -.02, .26, h.L - .26
+    path = f"{game}/static.glb"
+    j, data = glb.split(path)
+    data = bytearray(data[:j["buffers"][0]["byteLength"]])
+    for node in [q for q in j["nodes"] if q.get("name", "").startswith("cobble__street")]:
+        p = j["meshes"][node["mesh"]]["primitives"][0]
+        q, t = back(glb.accessor(j, bytes(data), p["attributes"]["POSITION"])), glb.accessor(j, bytes(data), p["indices"]).reshape(-1, 3)
+        gone = ((q[:, 0] > x0) & (q[:, 0] < x1 - .16) & (q[:, 1] > y0) & (q[:, 1] < y1))[t].all(1)
+        if gone.any():
+            acc = j["accessors"][p["indices"]]
+            raw = t[~gone].ravel().astype(glb.TYPE[acc["componentType"]]).tobytes()
+            o = j["bufferViews"][acc["bufferView"]].get("byteOffset", 0) + acc.get("byteOffset", 0)
+            data[o:o + len(raw)] = raw
+            acc["count"] = int((~gone).sum() * 3)
+            print(node["name"], int(gone.sum()), "장을 뺐다")
+    glb.join(path, j, bytes(data))
+    path = f"{game}/collision.glb"
+    j, data = glb.split(path)
+    p = j["meshes"][0]["primitives"][0]
+    v, t = glb.accessor(j, data, p["attributes"]["POSITION"]).astype(float), glb.accessor(j, data, p["indices"]).reshape(-1, 3)
+    q = back(v)
+    walls = [(0, 1, x0), (0, -1, -x1), (1, 1, y0), (1, -1, -y1)]       # 축, 부호, 자리: 부호*q > 자리면 안쪽이다
+    kept, n = [], 0
+    for a in t:
+        poly = np.c_[q[a], v[a]]
+        inside = np.stack([k * poly[:, ax] - at for ax, k, at in walls], 1)
+        if (inside <= 1e-6).all(0).any() or poly[:, 2].min() > 2.9:
+            kept.append(v[a])
+            continue
+        for ax, k, at in walls:                                        # 바깥쪽 조각은 남기고 안쪽만 넘긴다
+            d = k * poly[:, ax] - at
+            parts = {1: [], -1: []}
+            for i in range(len(poly)):
+                m = (i + 1) % len(poly)
+                for side in (1, -1):
+                    if d[i] * side >= 0:
+                        parts[side].append(poly[i])
+                    if d[i] * d[m] < 0:
+                        parts[side].append(poly[i] + (poly[m] - poly[i]) * d[i] / (d[i] - d[m]))
+            out, poly = parts[-1], np.array(parts[1])
+            kept += [np.array([out[0], out[i], out[i + 1]])[:, 3:] for i in range(1, len(out) - 1)]
+            if len(poly) < 3:
+                break
+        n += 1
+    print("부딪히는 면", n, "장을 도려냈다", len(t), "→", len(kept))
+    m = glb.Model()
+    flat = np.array(kept).reshape(-1, 3)
+    f = np.cross(flat[1::3] - flat[::3], flat[2::3] - flat[::3])
+    f = np.repeat(f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-12), 3, 0)
+    m.add("collision", flat, np.arange(len(flat)).reshape(-1, 3), np.zeros((len(flat), 2)), f)
+    m.save(path)
+
+
 make = B.Walls.make
 
 
@@ -282,4 +341,4 @@ if __name__ == "__main__":
     elif kind == "light":
         light(int(sys.argv[2]))
     elif kind == "door":
-        door()
+        door(), clear()

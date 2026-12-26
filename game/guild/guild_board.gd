@@ -13,7 +13,7 @@ var _hall: GuildHall
 var _papers := {}                # 의뢰: 붙은 종이
 var _lights: Array[Vector2] = []
 var _page: BoardPage
-var _day := -1
+var _look := 0.0
 
 
 func _init(hall: GuildHall) -> void:
@@ -40,8 +40,11 @@ func recall(_kept: Dictionary) -> void:
 	_hang.call_deferred()
 
 
-func _process(_delta: float) -> void:
-	if _day != Day.count:
+## 날이 바뀌거나, 의뢰를 맡긴 사람에게 일이 생기면 종이도 바뀐다
+func _process(delta: float) -> void:
+	_look -= delta
+	if _look < 0.0:
+		_look = 1.0
 		_hang()
 
 
@@ -51,7 +54,8 @@ func _read() -> void:
 
 ## 오늘의 종이만 남기고 새로 붙인다. 떼어 낸 자리는 비어 있다
 func _hang() -> void:
-	_day = Day.count
+	if not _hall.is_seen():
+		return
 	if _lights.is_empty():
 		var out := (GuildHall.at(1, 0) - GuildHall.at(0, 0)).normalized()
 		for place: Array in PLACES:

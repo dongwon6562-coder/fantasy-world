@@ -316,6 +316,13 @@ func see_fire(at: Vector3, reach: float) -> void:
 		_body.gesture("startle")
 
 
+## 플레이어가 코앞에서 칼을 뽑았다. 늑대가 와 있을 때는 고마운 칼이다
+func see_blade() -> void:
+	if owner.visible and _is_together() and _distance < 3.6 and not is_busy() and not harm.is_out() and _who != "gerda" and not (_wolf != null and _wolf.is_here()):
+		_part()
+		_body.gesture("startle")
+
+
 ## 불이 코앞까지 날아왔다
 func dodge_fire() -> void:
 	_part()

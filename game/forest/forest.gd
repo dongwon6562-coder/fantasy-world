@@ -67,7 +67,7 @@ func _ready() -> void:
 	_add_obstacles()
 	_open_gate()
 	_lay_bridge()
-	for part: Node3D in [Gather.new(), Fishing.new(), ForestSounds.new(), House.new(), Lairs.new()]:
+	for part: Node3D in [Gather.new(), Fishing.new(), ForestSounds.new(), House.new(), Lairs.new(), GoblinCamp.new()]:
 		add_child(part)
 	set_quality(Quality.LEVELS[Quality.level])
 
