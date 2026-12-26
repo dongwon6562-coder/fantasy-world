@@ -57,6 +57,15 @@ func _hold(on: bool, delta: float) -> void:
 	_body.grasp.right = {at = from * (STRINGS + sweep), much = _much, fist = 0.42}
 
 
+## 다 같이 부르는 춤곡을 타고 있는가
+func is_singing_along() -> bool:
+	return is_playing() and _sound.stream.resource_path == Tavern.SONG
+
+
+func is_paused() -> bool:
+	return _sound.playing and _sound.stream_paused
+
+
 func is_playing() -> bool:
 	return _sound.playing and not _sound.stream_paused
 
@@ -81,10 +90,17 @@ func _process(delta: float) -> void:
 	if not _sound.playing and not _sound.stream_paused:
 		_wait -= delta
 		if _wait <= 0.0:
+			var tavern: Tavern = get_tree().get_first_node_in_group("tavern")
+			var together: bool = TUNES[_next] == Tavern.SONG and _errand.is_at_inn()
+			if together and tavern.call_song(_errand):
+				_wait = 0.4
+				return
 			_wait = randf_range(REST.x, REST.y)
 			_sound.stream = load(TUNES[_next])
 			_next = (_next + 1) % TUNES.size()
 			_sound.play()
+			if together:
+				tavern.start_song(_errand)
 			_strum = 0.0
 		return
 	_strum -= delta

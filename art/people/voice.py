@@ -37,7 +37,11 @@ for name, texts in json.load(open(LINES, encoding="utf-8")).items():
     for i, text in enumerate(texts):
         if f"{name}_{i}" in track:
             continue
-        w, _ = tts.synthesize(text, style, total_steps=20, speed=SPEED / PITCH, lang="ko"); w = np.squeeze(w)
+        if text == "(웃음)":              # 소리로만 웃는다
+            say, text = "<laugh>", "하하하하"
+        else:
+            say = text
+        w, _ = tts.synthesize(say, style, total_steps=20, speed=SPEED / PITCH, lang="ko"); w = np.squeeze(w)
         if PITCH != 1: w = np.interp(np.arange(0, len(w) - 1, PITCH), np.arange(len(w)), w)
         on = np.where(np.abs(w) > .012)[0]; w = w[max(on[0] - rate // 25, 0):on[-1] + rate // 6]; w = w / np.abs(w).max() * .82
         key = f"{name}_{i}"; sf.write(f"/tmp/{os.getpid()}_{key}.wav", w, rate)

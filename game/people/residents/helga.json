@@ -107,24 +107,7 @@
 		"at": [3.65, 30.6],
 		"look": [3.65, 32.5]
 	},
-	"inn": {
-		"at": [-3.3, -7.35],
-		"look": [-3.45, -6.0],
-		"way": [
-			[-2.95, -5.5]
-		],
-		"do": ["loosen", "nod"],
-		"chats": [
-			{
-				"with": "finn",
-				"script": [
-					["helga", "eve_fall_0"],
-					["finn", "eve_fall_0"]
-				]
-			}
-		],
-		"when": 2
-	},
+	"inn": {"at": [-0.5, -7.4], "way": [[-0.6, -5.6], [-0.46, -6.6]], "seat": [-0.84, -7.7], "sit": 0.427, "look": [-1.62, -7.55], "table": 0.737, "mug": [-1.31, -7.46], "reach": 0.42, "when": 2, "do": ["nod"], "chats": [{"with": "finn", "script": [["helga", "eve_fall_0"], ["finn", "eve_fall_0"]]}]},
 	"topics": [
 		["trade", "무얼 팔아요?"],
 		["town", "이 광장은 어떤 곳이에요?"],
@@ -162,7 +145,13 @@
 		"wind": ["아이고, 내 순무 굴러간다! 살살 좀 해요!"],
 		"ruin": ["숲 유적에 갔다면서요? 다친 데는 없어요? 밥은 먹고 다녀야지!"],
 		"sell_ida": ["여섯 개 줄게. 두 개는 덤. 미나 볼이 요즘 홀쭉하더라."],
-		"sell_elsa": ["비결은 무슨. 언니네 거름이 우리 집으로 넘어온 거지!"]
+		"sell_elsa": ["비결은 무슨. 언니네 거름이 우리 집으로 넘어온 거지!"],
+		"tav_a": ["핀, 순무 자루를 메고 도대체 어디까지 뛰어갔던 거니?"],
+		"tav_b": ["기침 소리만 들어도 벌써 다 알아요."],
+		"tav_laugh": ["(웃음)"],
+		"tav_cheer": ["자, 다들 마셔요, 마셔!"],
+		"tav_treat": ["아이고, 통도 크네! 잘 마실게요."],
+		"tav_join": ["어서 앉아요! 서 있으면 다리만 아프지."]
 	},
 	"moods": {
 		"chat_guard": ["explain", 0.8],
@@ -196,6 +185,12 @@
 		"wind": ["startle", -0.2],
 		"ruin": ["explain", 0.5],
 		"sell_ida": ["explain", 0.6],
-		"sell_elsa": ["explain", 0.6]
+		"sell_elsa": ["explain", 0.6],
+		"tav_a": ["explain", 0.4],
+		"tav_b": ["explain", 0.8],
+		"tav_laugh": ["laugh", 1.0],
+		"tav_cheer": ["", 1.0],
+		"tav_treat": ["nod", 1.0],
+		"tav_join": ["greet", 0.9]
 	}
 }

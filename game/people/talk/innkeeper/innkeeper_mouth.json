@@ -226,5 +226,29 @@
 	"eve_order_0": {
 		"shape": "aaaaaaaaaiiiiaaaaiiiiaaaaaaaaaaaaaaaaaaaaaaaa",
 		"open": "039999999988700779988642101674641004543210000"
+	},
+	"tav_ale_0": {
+		"shape": "eeeeeeeeeooooaaaaaaaaaeeeeeeeooooeeeeeaaaaiiiiiiiiiiiiiiiiiiiiiiiiiieeeeeaaaaaaaaoooooaaaaaeeeeeeeeee",
+		"open": "00072102498769997487888761048999969887778988760000000000000898899898086146730004872335763365443100000"
+	},
+	"tav_more_0": {
+		"shape": "eeeeeeeeeeiiiiiaaaaiiiiiieeeeeeeeeeeeeeeeeeaaaaiiiiiioooooaaaaaaaaaa",
+		"open": "00069803538888807775553126554310000000248964989998264852605542110000"
+	},
+	"tav_round_0": {
+		"shape": "ooooooooooooaaaaaaaeeeeeeeeeeeeeeeeeeeaaaaaaeeeeeoooooooiiiiiooooooiiiiiooooooiiiiiaaaaaaiiiiiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiiiiiaaaaaaiiiiieeeeeeeeeee",
+		"open": "00099872488656530448766410000000000000449889887763158998887890085439999854998999997765655553544421100000000000046754421100000003677559884568899689884368875100000"
+	},
+	"tav_broke_0": {
+		"shape": "ooooooiiiiioooooaaaaaaaaaaiiiiiooooooooooooooooiiiiioooooaaaaaiiiiieeeeeeeeeeee",
+		"open": "0579899988800876377666667767635544322100010098898998449994268776633332643100000"
+	},
+	"tav_cheer_0": {
+		"shape": "eeeeeeeeeeaaaaaaaaiiiiiooooiiiiiiiiiiiiiaaaaaoooooooooo",
+		"open": "0566650365421101335999999446849789546997078625764100000"
+	},
+	"tav_laugh_0": {
+		"shape": "aaaaaaaaaaaaaaaaaaaa",
+		"open": "04200432211199400000"
 	}
 }

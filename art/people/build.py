@@ -232,8 +232,10 @@ if LONG:
     top = P_["cloth__skirt"][1]; waist = np.array([top[:, 0].mean(), top[:, 1].max(), top[top[:, 1] > top[:, 1].max() - .05][:, 2].mean()])
 if LONG or "cloth__apron" in P_:
     ang = np.arange(SKIRT) * 2 * np.pi / SKIRT
-    PJ = np.r_[PJ, waist + np.stack([np.sin(ang) * .13, 0 * ang - .03, np.cos(ang) * .11], -1) * (warp.body if AGE else 1)]; PAR = np.r_[PAR, np.zeros(SKIRT, int)]; W = np.c_[W, np.zeros((len(W), SKIRT))]
-    JN = JN + [f"skirt_{i}" for i in range(SKIRT)]
+    PJ = np.r_[PJ, waist + np.stack([np.sin(ang) * .13, 0 * ang - .03, np.cos(ang) * .11], -1) * (warp.body if AGE else 1)]; PAR = np.r_[PAR, np.zeros(SKIRT, int)]; W = np.c_[W, np.zeros((len(W), SKIRT * 2))]
+    fold = np.mean([PJ[JN.index(s + "_knee")][1] for s in ("left", "right")]) + .02 * (PJ[JN.index("head")][1] / 1.5)      # 앉으면 무릎에서 꺾여 내려오는 자락
+    hem = PJ[-SKIRT:].copy(); hem[:, 1] = fold; PJ = np.r_[PJ, hem]; PAR = np.r_[PAR, 64 + np.arange(SKIRT)]
+    JN = JN + [f"skirt_{i}" for i in range(SKIRT)] + [f"hem_{i}" for i in range(SKIRT)]
 skin_ids = np.where(g("skin_exterior"))[0]; tree = cKDTree(v[skin_ids])
 limb = np.array([any(w in n for w in ("arm", "elbow", "hand", "shoulder")) for n in JN]); legs = np.array([any(w in n for w in ("leg", "knee", "foot", "toe")) for n in JN])
 
@@ -255,6 +257,7 @@ def weights(name, src, f):
     if name in ("cloth__skirt", "cloth__waistapron", "hang"):   # 허리에서는 엉덩이를, 아래로 갈수록 둘레의 치마 뼈를 따른다
         o = np.zeros((len(src), len(JN))); down = np.clip((waist[1] - .03 - src[:, 1]) / .22, 0, 1); down = down * down * (3 - 2 * down); a = np.arctan2(src[:, 0] - waist[0], src[:, 2] - waist[2]) / (2 * np.pi) * SKIRT % SKIRT; k0 = a.astype(int) % SKIRT; q = a - a.astype(int); q = q * q * (3 - 2 * q)
         r_ = np.arange(len(src)); o[r_, 64 + k0] += down * (1 - q); o[r_, 64 + (k0 + 1) % SKIRT] += down * q; o[:, 0] = 1 - down
+        bent = np.clip((fold + .05 - src[:, 1]) / .10, 0, 1); bent = (bent * bent * (3 - 2 * bent))[:, None]; o[:, 64 + SKIRT:64 + 2 * SKIRT] = o[:, 64:64 + SKIRT] * bent; o[:, 64:64 + SKIRT] *= 1 - bent
         return o
     if name == "cloth__veil":
         o = np.zeros((len(src), len(JN))); nk = PJ[JN.index("neck")][1]; k = np.clip((src[:, 1] - nk + .02) / .16, 0, 1); k = k * k * (3 - 2 * k); o[:, JN.index("head")] = k; o[:, JN.index("spine_3")] = 1 - k
@@ -331,3 +334,7 @@ for name, p, f, fuv, n, c, src in parts:
     print("   shapes ao", list(sh))
     print(name, len(p), len(f), "ao", ao.mean().round(2))
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_yup=True, export_normals=True, export_tangents=False, export_vertex_color="ACTIVE", export_all_vertex_colors=True, export_materials="EXPORT", export_animations=False, export_skins=True, export_morph=True, export_morph_normal=False, export_def_bones=False, export_influence_nb=4)
+
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from split import split
+split(OUT)   # 표정에 안 움직이는 머리 뒤쪽을 떼어 용량을 줄인다

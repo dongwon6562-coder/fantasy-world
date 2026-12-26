@@ -15,6 +15,7 @@ var _time := 0.0
 var _place := AWAY
 var _turn := HELD_TURN
 var _busy := false
+var _arm: Node3D
 
 
 func _ready() -> void:
@@ -24,6 +25,7 @@ func _ready() -> void:
 	for mesh: MeshInstance3D in arm.find_children("*", "MeshInstance3D", true, false):
 		mesh.layers = 4   # light_spell.gd의 ARM_LAYER
 	add_child(arm)
+	_arm = arm
 	var layer := CanvasLayer.new()
 	layer.layer = 9
 	_button = UiStyle.button("한 입 먹기")
@@ -81,6 +83,7 @@ func hold(bread: Food, on_eaten: Callable) -> void:
 	_bread = bread
 	_bread.transform = Transform3D.IDENTITY
 	add_child(_bread)
+	_arm.visible = not _bread.brings_hand()
 	visible = true
 	_busy = true
 	_place = AWAY
@@ -104,6 +107,7 @@ func release() -> Food:
 func reach(time: float) -> void:
 	owner.blade.lend(true)
 	visible = true
+	_arm.visible = true
 	_place = AWAY
 	_turn = HELD_TURN
 	await _move(HELD + Vector3(0, -0.02, 0), HELD_TURN + Vector3(6, 0, 0), time)
@@ -162,6 +166,21 @@ func _eat() -> void:
 	await get_tree().create_timer(0.9).timeout
 	_busy = false
 	_button.visible = true
+
+
+## 잔을 앞으로 내밀어 부딪고 한 모금 마신다
+func toast() -> void:
+	if _busy or _bread == null:
+		return
+	_busy = true
+	_button.visible = false
+	await _move(HELD + Vector3(-0.09, 0.07, 0.02), HELD_TURN, 0.9)
+	await get_tree().create_timer(0.75).timeout
+	await _move(HELD + Vector3(-0.13, 0.08, -0.10), HELD_TURN + Vector3(-8, 0, 0), 0.22)
+	await _move(HELD + Vector3(-0.09, 0.07, 0.02), HELD_TURN, 0.3)
+	_busy = false
+	if _bread != null:
+		_eat()
 
 
 func _move(place: Vector3, turn: Vector3, time: float) -> void:

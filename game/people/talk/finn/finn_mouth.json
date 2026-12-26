@@ -150,5 +150,33 @@
 	"chat_home_0": {
 		"shape": "aaaaaiiiiiiiaaaeeeeoooooiiioooooeeeooooeeeeooooeeeeooooooooo",
 		"open": "046943210299059964422377997378140380589899862223555675200000"
+	},
+	"tav_a_0": {
+		"shape": "aaaaaaaaaiiiiiooooooooooooooooooiiieeeeeeeeaaaaeeeaaaoooooiiiiiiaaaaaaoooeeeeeeeiiiiiieeeeeeeoooooooooo",
+		"open": "0489741699522564311100000000000269986696134478398598248741330449052148686449000036036995222353322110000"
+	},
+	"tav_b_0": {
+		"shape": "aaaaaeeeeaaaeeeeiiiiieeeeeeeeeeeeeeeeeooooaaaaiiiiaaaaeeeooooooooooeeeooooeeeeaaaiiiiooooooooo",
+		"open": "0277299688843753332233211000000000012966950986051447950796422527689936056808754424677775210000"
+	},
+	"tav_c_0": {
+		"shape": "iiiiiioooooooooooooooooooo",
+		"open": "03569409985456797421101000"
+	},
+	"tav_laugh_0": {
+		"shape": "aaaaaaaaaaaaaaaaaaaa",
+		"open": "03752211796119200000"
+	},
+	"tav_cheer_0": {
+		"shape": "eeeeeeeeeaaaaaaaeeeeeeeeeeeaaaaaaaaaaaaa",
+		"open": "0288600997410199710039000359101875110000"
+	},
+	"tav_treat_0": {
+		"shape": "iiiiiiaaaaoooooooooooooooooooaaaaaaaiiiiiieeeeooooooooo",
+		"open": "0256513988789410000005998862377730854751289997775200000"
+	},
+	"tav_join_0": {
+		"shape": "eeeeeiiiioooeeeeeeeeiiieeeeeeeeeeeeeiiiaaaaiiieeeeoooooooooo",
+		"open": "059953689875311017993255421100000279437876533432676542110000"
 	}
 }

@@ -28,6 +28,7 @@ func _initialize() -> void:
 
 func _person(who: String) -> void:
 	var model: Node3D = load(PEOPLE + who + ".glb").instantiate()
+	_whole_head(model)
 	var parts := {}
 	var shade := []
 	var skin: Skin
@@ -58,6 +59,25 @@ func _person(who: String) -> void:
 	_make_far(model, who, skin)
 	print("%s: 삼각형 %d → 멀리서 %d, 그림자 %d" % [who, before, after, whole[Mesh.ARRAY_INDEX].size() / 3])
 	model.free()
+
+
+## 표정 때문에 둘로 나눈 머리(art/people/split.py)를 다시 하나로 잇는다
+func _whole_head(model: Node3D) -> void:
+	var still := model.find_child("skin_head__still", true, false) as MeshInstance3D
+	if still == null:
+		return
+	var head := model.find_child("skin_head", true, false) as MeshInstance3D
+	var pieces := [head.mesh.surface_get_arrays(0), still.mesh.surface_get_arrays(0)]
+	var whole := _join(pieces, [Mesh.ARRAY_TEX_UV, Mesh.ARRAY_COLOR])
+	var flags := _bone_flags(head.mesh)
+	var maker := SurfaceTool.new()      # 이음매의 겹친 꼭짓점을 합쳐야 간단히 해도 벌어지지 않는다
+	maker.create_from_arrays(whole)
+	if flags & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS:
+		maker.set_skin_weight_count(SurfaceTool.SKIN_8_WEIGHTS)
+	maker.index()
+	maker.generate_tangents()
+	head.mesh = _mesh(maker.commit_to_arrays(), true, flags)
+	still.free()
 
 
 ## 멀리 있는 사람. 뼈대와 빛깔을 칠한 모형 하나뿐이라, 자세한 모형을 불러오지 않고도 걸어 다닐 수 있다

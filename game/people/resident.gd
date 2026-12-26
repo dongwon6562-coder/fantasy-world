@@ -83,6 +83,7 @@ func _ready() -> void:
 		var lute := Lute.new()
 		add_child(lute)
 		lute.setup($Body, $Errand)
+		$Errand.lute = lute
 	_begin.call_deferred()
 
 

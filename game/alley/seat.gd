@@ -46,6 +46,10 @@ func rouse() -> void:
 	_slow_down()
 
 
+func is_taken() -> bool:
+	return _sitting
+
+
 ## 걸상을 옮겼다. to는 앉아서 볼 쪽
 func move(at: Vector3, to: Vector3) -> void:
 	position = at

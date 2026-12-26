@@ -17,6 +17,12 @@ var target := Vector3.ZERO
 var looking := false
 ## 웃는 정도 0~1
 var cheer := 0.0
+## 앉아서 쉴 때 두 손을 두는 자리(모델 좌표). 비어 있으면 서 있는 버릇을 따른다
+var rest_hands := {}
+## 노래를 부르기 시작한 지 몇 초인가. 부르지 않으면 음수
+var song_at := -1.0
+## 지금의 마음(PersonFeel.FACES). 얼굴이 서서히 그렇게 바뀐다
+var feel := ""
 ## 멀리 있거나 가려져 보이지 않는다. 걷던 길만 마저 간다
 var asleep := false
 ## 움직임을 건너뛰는 장 수. 멀리 있으면 늘어난다
@@ -43,6 +49,15 @@ var _habit := ""
 var _habit_much := 0.0
 var _habit_wait := randf_range(0.0, 4.0)
 var _hands := {}                    # 버릇으로 손이 가 있는 자리. grasp와 같은 꼴
+var _act := ""
+var _act_time := 0.0
+var _echo := ""                     # 듣는 말에 따라 바뀔 마음
+var _echo_wait := -1.0
+var _nod_wait := 0.0
+var _heeding := 0.0                 # 누가 말하는 것을 듣고 있는 남은 시간
+var _accent := 0.0                  # 말에 힘을 줄 때 눈썹이 움직이는 정도
+var _loud := 0.0
+var _feels := {"grin": 0.0, "glad": 0.0, "lift": 0.0, "knit": 0.0, "sour": 0.0, "worry": 0.0, "open": 0.0, "wide": 0.0}
 var _lying := 0.0                   # 쓰러진 정도. 0 서 있음, 1 누움
 var _still := 0.0                   # 숨이 끊어진 뒤 굳어 가는 정도
 var _face_yaw := 0.0
@@ -65,6 +80,7 @@ var _idle_wait := 0.0
 var ease := 0.0                  ## 눈꺼풀이 늘 이만큼 내려와 있다
 var _blink := -1.0
 var _blink_wait := 2.0
+var _thumbs := {}                   # 주먹을 쥘 때 엄지를 돌리는 쪽과 각도
 var _gesture := ""
 var _gesture_time := 0.0
 var _voice: AudioStreamPlayer3D
@@ -98,9 +114,24 @@ func setup(model: Node3D, voice: AudioStreamPlayer3D, who := "baker", walks := f
 		var bone := skeleton.get_bone_name(i)
 		_bones[bone] = i
 		_rests[bone] = skeleton.get_bone_rest(i)
+	_measure_thumbs()
 	if walks:
 		walk = PersonWalk.new(owner, self, person)
 	see_faces(model.find_children("*", "MeshInstance3D", true, false))
+
+
+## 쉬고 있는 엄지를 주먹 위로 접으려면 어느 쪽으로 얼마나 돌려야 하는가
+func _measure_thumbs() -> void:
+	for side: String in ["left", "right"]:
+		if not _bones.has(side + "_hand_thumb_3"):
+			continue
+		var out := 1.0 if side == "left" else -1.0
+		var grip := Vector3(0.30 * out, 0.36, 0.88).normalized()
+		var fingers := Vector3(0.10 * out, -0.78, 0.62).normalized()
+		var palm := -grip.cross(fingers) * out
+		var now := (skeleton.get_bone_global_rest(_bones[side + "_hand_thumb_3"]).origin - skeleton.get_bone_global_rest(_bones[side + "_hand_thumb_1"]).origin).normalized()
+		var goal := (fingers * 0.75 + palm * 0.60 - grip * 0.15).normalized()
+		_thumbs[side] = now.cross(goal).normalized() * rad_to_deg(now.angle_to(goal))
 
 
 ## 표정이 있는 조각들. 자세한 모형을 입고 벗을 때마다 다시 알려 준다
@@ -124,6 +155,7 @@ func talk(stream: AudioStream, mouth: Dictionary) -> void:
 	_voice.stream = stream
 	_voice.volume_db = _loudness + Settings.voice_db()
 	_voice.play()
+	song_at = -1.0
 	_shape = mouth.shape
 	_open = mouth.open
 	_voice.bus = bus()
@@ -164,6 +196,45 @@ func gesture(kind: String) -> void:
 	_gesture_time = 0.0
 
 
+## 손짓을 시작한다(PersonActs). 손에 무엇을 쥐었거나 허리를 재지 않은 사람은 하지 않는다
+func act(kind: String) -> void:
+	if kind and not waist.is_empty() and grasp.is_empty() and hurt < 0.1 and _lying <= 0.0:
+		_act = kind
+		_act_time = 0.0
+
+
+## 곁에서 그런 마음으로 말하는 것을 듣는다. 잠시 뒤 얼굴이 따라 바뀌고 고개를 끄덕인다
+func listen(to: String, time := 6.0) -> void:
+	_echo = {"laugh": "laugh", "joy": "joy", "proud": "joy", "surprise": "surprise", "fear": "fear", "sad": "care", "pain": "care", "care": "care", "anger": "care", "stern": "", "doubt": "doubt"}.get(to, "")
+	_echo_wait = randf_range(0.35, 0.9)
+	_nod_wait = randf_range(1.2, 2.6)
+	_heeding = time
+
+
+## 손짓을 하는 중인가
+func is_acting() -> bool:
+	return _act != ""
+
+
+func is_listening() -> bool:
+	return _heeding > 0.0
+
+
+func _heed(delta: float) -> void:
+	if _echo_wait > 0.0:
+		_echo_wait -= delta
+		if _echo_wait <= 0.0:
+			feel = _echo
+	if _heeding <= 0.0:
+		return
+	_heeding -= delta
+	_nod_wait -= delta
+	if _nod_wait <= 0.0 and not _talking:
+		_nod_wait = randf_range(2.4, 5.5)
+		if _gesture.is_empty() and _moves.has("nod"):
+			gesture("nod")
+
+
 ## 뼈에 물건을 매달 자리를 만든다. 자리의 축은 모델 축과 같다
 func add_holder(bone: String, at: Vector3) -> Node3D:
 	var attachment := BoneAttachment3D.new()
@@ -180,7 +251,18 @@ func eye_position() -> Vector3:
 	if _lying > 0.05:   # 누운 사람의 눈은 머리뼈를 따라간다
 		var head: int = _bones["head"]
 		return skeleton.global_transform * skeleton.get_bone_global_pose(head) * skeleton.get_bone_global_rest(head).affine_inverse() * _eyes
-	return skeleton.global_transform * _eyes
+	return skeleton.global_transform * _eyes_now()
+
+
+## 모델 좌표로 본 눈의 자리. 고개를 숙이거나 젖힌 만큼도 셈한다
+func seen_from() -> Vector3:
+	var head: int = _bones["head"]
+	return skeleton.get_bone_global_pose(head) * skeleton.get_bone_global_rest(head).affine_inverse() * _eyes
+
+
+## 앉으면 눈도 내려온다
+func _eyes_now() -> Vector3:
+	return _eyes + (walk.hips if walk and walk.sitting > 0.0 else Vector3.ZERO)
 
 
 ## 몸통의 가운데
@@ -240,6 +322,7 @@ func _process(delta: float) -> void:
 		walk.move(delta)
 	_play_gesture(delta)
 	_gaze(delta)
+	_heed(delta)
 	_speak(delta)
 	_face(delta)
 	if hurt > 0.01 and _lying <= 0.0:
@@ -396,11 +479,28 @@ func _breathe() -> void:
 
 ## 오래 서 있으면 손을 모으거나 허리에 얹었다가 편하게 내린다. 걷거나 몸짓을 하거나 무엇을 쥐면 바로 푼다
 func _stand_easy(delta: float) -> void:
-	if habits.is_empty() or waist.is_empty():
+	if waist.is_empty():
+		return
+	if _act:
+		_act_time += delta
+		_hands = PersonActs.at(_act, _act_time, waist)
+		if rest_hands and _hands:
+			_lift_from_rest()
+		if _hands.is_empty() or not grasp.is_empty():
+			_act = ""
+			_hands = {}
+		_habit_much = 0.0
+		_habit_wait = maxf(_habit_wait, 1.0)
+		return
+	if rest_hands:
+		_habit_much = 0.0
+		_hands = rest_hands.duplicate(true)
+		for side: String in _hands:
+			_hands[side].much = smoothstep(0.55, 1.0, walk.sitting)
 		return
 	var free := _gesture.is_empty() and grasp.is_empty() and _lying <= 0.0 and hurt < 0.1 and (walk == null or walk.pace < 0.05)
 	_habit_wait -= delta
-	if _habit_wait <= 0.0 and _habit_much <= 0.0 and free:
+	if _habit_wait <= 0.0 and _habit_much <= 0.0 and free and habits:
 		_habit = habits.pick_random()
 		_habit_wait = randf_range(9.0, 24.0)
 	var wanted := free and _habit != "" and _habit_wait > 0.0
@@ -423,6 +523,23 @@ func _stand_easy(delta: float) -> void:
 			_hands.right = {at = Vector3(-0.030 * size, waist[3] + 0.020 * size, waist[1] - 0.078), much = much, fist = 0.3}
 
 
+## 앉아서 하는 손짓은 무릎이나 탁자에 놓인 손에서 시작한다
+func _lift_from_rest() -> void:
+	for side: String in rest_hands:
+		var from: Dictionary = rest_hands[side]
+		if not _hands.has(side):
+			_hands[side] = from.duplicate()
+			_hands[side].much = 1.0
+			continue
+		var hold: Dictionary = _hands[side]
+		var goal: Vector3 = hold.at + Vector3(0, walk.hips.y + 0.05, 0.02)
+		goal.y = maxf(goal.y, from.at.y + 0.02)
+		hold.at = from.at.lerp(goal, hold.much)
+		hold.along = from.along.slerp(hold.get("along", from.along).normalized(), hold.much)
+		hold.fist = lerpf(from.get("fist", 1.0), hold.fist, hold.much)
+		hold.much = 1.0
+
+
 func _shift_weight() -> void:
 	# 엉덩이를 옮긴 만큼 다리를 기울여 발은 제자리에 둔다
 	var side := _drift(0.42, 0.3) * 0.016
@@ -442,7 +559,11 @@ func _shift_weight() -> void:
 	add("right_arm", Vector3(_drift(0.55, 7.0) * 1.3, 0, _drift(0.45, 8.0) * 0.8))
 	add("left_elbow", Vector3(_drift(0.5, 9.0) * 2.0, 0, 0))
 	add("right_elbow", Vector3(_drift(0.47, 10.0) * 2.0, 0, 0))
-	for hand in ["left", "right"]:
+	for hand: String in ["left", "right"]:
+		var kept: Dictionary = grasp.get(hand, _hands.get(hand, {}))
+		if kept.get("fist", 1.0) * kept.get("much", 1.0) > 0.4 and not kept.is_empty() and _thumbs.has(hand):
+			for i in 3:         # 엄지는 자루를 넘어 손가락 위에 얹힌다
+				add("%s_hand_thumb_%d" % [hand, i + 1], _thumbs[hand] * [0.45, 0.33, 0.22][i] * kept.get("fist", 1.0) * kept.get("much", 1.0))
 		var q := 1.0 if hand == "left" else -1.0
 		var finger_offset := 0.0
 		for finger in ["index", "middle", "ring", "pinky"]:
@@ -484,7 +605,7 @@ func _play_gesture(delta: float) -> void:
 func _gaze(delta: float) -> void:
 	var goal := _idle_look
 	if looking:
-		var way := skeleton.global_transform.affine_inverse() * target - _eyes
+		var way := skeleton.global_transform.affine_inverse() * target - _eyes_now()
 		goal = Vector2(rad_to_deg(atan2(way.x, way.z)), rad_to_deg(-atan2(way.y, Vector2(way.x, way.z).length())))
 		if absf(goal.x - _face_yaw) > 100.0:   # 등 뒤까지 돌아보지는 않는다
 			goal = Vector2(_face_yaw, _face_pitch)
@@ -523,6 +644,14 @@ func _gaze(delta: float) -> void:
 
 func _speak(delta: float) -> void:
 	var goal := {"open": 0.0, "wide": 0.0, "round": 0.0}
+	if song_at >= 0.0 and not _talking:
+		song_at += delta
+		var beat := int(song_at * MOUTH_RATE)
+		if beat < _open.length():
+			goal = _mouth_at(beat, _open[beat].to_int() / 9.0)
+			add("head", Vector3(-3.0 + sin(song_at * TAU / 1.525) * 2.0, 0, sin(song_at * TAU / 3.05) * 4.5))
+		else:
+			song_at = -1.0
 	if _talking:
 		if not _voice.playing:
 			_talking = false
@@ -531,14 +660,29 @@ func _speak(delta: float) -> void:
 			var at := int((_voice.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()) * MOUTH_RATE + 1.0)
 			if at >= 0 and at < _open.length():
 				var much := _open[at].to_int() / 9.0
-				match _shape[at]:
-					"a": goal = {"open": 0.95 * much, "wide": 0.1 * much, "round": 0.0}
-					"e": goal = {"open": 0.45 * much, "wide": 0.55 * much, "round": 0.0}
-					"i": goal = {"open": 0.12 * much, "wide": 0.85 * much, "round": 0.0}
-					"o": goal = {"open": 0.22 * much, "wide": 0.0, "round": 0.85 * much}
+				if much > 0.75 and _loud < 0.45 and _accent < 0.05 and randf() < 0.55:      # 힘주는 말마디에서 눈썹이 들린다
+					_accent = randf_range(0.25, 0.6)
+				_loud = much
+				goal = _mouth_at(at, much)
 				add("head", Vector3(-much * 1.6 + _drift(3.1, 15.0) * 1.2, _drift(2.3, 16.0) * 1.4, _drift(1.9, 17.0) * 1.0))
 	for shape: String in _mouth:
 		_mouth[shape] = lerpf(_mouth[shape], goal[shape], 1.0 - exp(-22.0 * delta))
+
+
+func _mouth_at(at: int, much: float) -> Dictionary:
+	match _shape[at]:
+		"a": return {"open": 0.95 * much, "wide": 0.1 * much, "round": 0.0}
+		"e": return {"open": 0.45 * much, "wide": 0.55 * much, "round": 0.0}
+		"i": return {"open": 0.12 * much, "wide": 0.85 * much, "round": 0.0}
+	return {"open": 0.22 * much, "wide": 0.0, "round": 0.85 * much}
+
+
+## 입만 움직여 노래한다. 소리는 부르는 쪽이 낸다. from은 노래의 몇 초째부터인가
+func sing(mouth: Dictionary, from := 0.0) -> void:
+	hush()
+	_shape = mouth.shape
+	_open = mouth.open
+	song_at = from
 
 
 func _face(delta: float) -> void:
@@ -556,15 +700,27 @@ func _face(delta: float) -> void:
 	# 아래를 보면 윗눈꺼풀도 따라 내려온다
 	var lid := clampf(_eye.y * 0.022, -0.12, 0.35)
 	_smile = lerpf(_smile, cheer, 1.0 - exp(-5.0 * delta))
-	var grin := _smile * (1.0 - 0.5 * float(_talking))
+	_accent = move_toward(_accent, 0.0, delta * 1.3)
+	var face_: Dictionary = PersonFeel.FACES[feel]
+	var quick := 1.0 - exp(-delta * float(PersonFeel.SPEED.get(feel, 5.0)))
+	for shape: String in _feels:
+		_feels[shape] = lerpf(_feels[shape], face_.get(shape, 0.0), quick)
+	var quiet := 1.0 - 0.45 * float(_talking)      # 말하는 동안에는 입 모양이 먼저다
+	var grin: float = maxf(_smile * (1.0 - 0.5 * float(_talking)), _feels.grin * quiet) if _smile >= 0.0 else minf(_smile * 0.4, 0.0) + _feels.grin * quiet
+	# 아무 일이 없어도 얼굴은 굳어 있지 않다. 눈썹과 입꼬리가 조금씩 움직인다
+	_values["glad"] = _feels.glad * quiet
+	_values["lift"] = clampf(_feels.lift + _accent * (1.0 - _feels.knit) + maxf(_drift(0.31, 31.0) - 0.45, 0.0) * 0.45, 0.0, 2.5)
+	_values["knit"] = clampf(_feels.knit + _accent * _feels.knit * 0.4 + maxf(_drift(0.27, 33.0) - 0.55, 0.0) * 0.45, 0.0, 2.5)
+	_values["sour"] = clampf(_feels.sour * quiet + maxf(_drift(0.23, 35.0) - 0.6, 0.0) * 0.4, 0.0, 1.0)
+	_values["worry"] = _feels.worry
 	shut = maxf(shut, maxf(0.30 * _lying, _still))
 	_values["blink_l"] = clampf(maxf(shut, lid + ease), -0.1, 1.0)
 	_values["blink_r"] = _values["blink_l"]
 	_values["grin"] = grin
 	for shape: String in _mouth:
 		_values[shape] = _mouth[shape]
-	_values["open"] = maxf(maxf(_values["open"], 0.10 * _lying + 0.08 * hurt), 0.45 * bare)
-	_values["wide"] = maxf(_values["wide"], 0.9 * bare)
+	_values["open"] = maxf(maxf(maxf(_values["open"], _feels.open), 0.10 * _lying + 0.08 * hurt), 0.45 * bare)
+	_values["wide"] = maxf(maxf(_values["wide"], _feels.wide), 0.9 * bare)
 	for face in _faces:
 		for shape: String in face.shapes:
 			face.mesh.set_blend_shape_value(face.shapes[shape], _values.get(shape, 0.0))

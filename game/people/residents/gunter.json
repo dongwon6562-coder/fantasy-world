@@ -127,22 +127,7 @@
 		"at": [10.9, 27.6],
 		"look": [12.5, 27.6]
 	},
-	"inn": {
-		"at": [-3.85, -4.9],
-		"look": [-2.7, -5.3],
-		"way": [],
-		"do": ["loosen", "nod"],
-		"chats": [
-			{
-				"with": "linet",
-				"script": [
-					["gunter", "eve_mushroom_0"],
-					["linet", "eve_red_0"]
-				]
-			}
-		],
-		"when": 1
-	},
+	"inn": {"at": [-2.78, -5.95], "way": [[-2.7, -5.3]], "seat": [-2.42, -6.3], "sit": 0.427, "look": [-1.62, -6.4], "table": 0.737, "mug": [-1.95, -6.53], "reach": 0.42, "when": 1, "do": ["nod"], "chats": [{"with": "linet", "script": [["gunter", "eve_mushroom_0"], ["linet", "eve_red_0"]]}]},
 	"topics": [
 		["trade", "직접 구운 그릇이에요?"],
 		["gossip", "마을 사람들은 어때요?"],
@@ -180,7 +165,14 @@
 		"ruin": ["그 유적 돌, 천 년을 버텼을 게야. 요즘 사람은 그렇게 못 쌓지."],
 		"old_coin": ["어디 보자. 은은 은인데, 이 무늬는 내 평생 처음 보네. 임금 얼굴도 없고.", "하나에 동전 두 닢 쳐 주지. 녹이지는 않겠네. 아까워서 말이야."],
 		"old_coin_sold": ["좋아, 잘 간직하겠네. 또 찾으면 다른 데 가지 말고 나한테 오게."],
-		"sell_samir": ["두 배? 그럼 가는 길에 반은 깨지겠군. 셈은 그때 하세."]
+		"sell_samir": ["두 배? 그럼 가는 길에 반은 깨지겠군. 셈은 그때 하세."],
+		"tav_a": ["그럼 나는 진작 굶어 죽었겠군."],
+		"tav_b": ["오늘 요강을 꽃병인 줄 알고 사 간 사람이 있었네."],
+		"tav_c": ["꽃이 예쁘길래 그냥 뒀지."],
+		"tav_laugh": ["(웃음)"],
+		"tav_cheer": ["건배! 잔이 깨지지 않을 만큼만."],
+		"tav_treat": ["이런, 고맙네. 다음에는 내가 사지."],
+		"tav_join": ["이리 앉게. 마침 이야기가 재미있어지던 참이야."]
 	},
 	"moods": {
 		"hello": ["greet", 0.4],
@@ -214,6 +206,13 @@
 		"ruin": ["explain", 0.5],
 		"old_coin": ["explain", 0.5],
 		"old_coin_sold": ["nod", 0.8],
-		"sell_samir": ["explain", 0.6]
+		"sell_samir": ["explain", 0.6],
+		"tav_a": ["explain", 0.5],
+		"tav_b": ["explain", 0.5],
+		"tav_c": ["", 0.7],
+		"tav_laugh": ["laugh", 1.0],
+		"tav_cheer": ["", 0.9],
+		"tav_treat": ["nod", 0.9],
+		"tav_join": ["greet", 0.7]
 	}
 }

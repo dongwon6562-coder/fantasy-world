@@ -110,5 +110,17 @@
 	"chat_tune_0": {
 		"shape": "oooooaaaaiiiiiiiiiiiiiiiiiiiaaaaaaaaiiiiiiieeeeooooeeeeiiiiiiiioooooooooooooooooooaaaaaaaaaaaooooooaaaaaaaaiiiiiiooooooooooeeeeaaaaaaaaooooooooo",
 		"open": "043888789510003366432200000588223489881102789960899567437210013675310010010001000194113897233751038079989805893127899000588777666556666543100000"
+	},
+	"tav_call_0": {
+		"shape": "aaaaaaiiiioooooeeeeiiiiiaaaaaaaaaaaiiiiiioooooiiiiiiiiieeeeeeeeeoooooooooooooooooeeeeeeeeeeoooooooeeeeeeeeee",
+		"open": "045999987088879878876466874299124354127760099988467666555544555443100000002586499094149842500003378764100000"
+	},
+	"tav_after_0": {
+		"shape": "ooooooeeeeeeiiiiiiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeooooiiiiiiiiiiiieeeeeeeeeeiiiiieeeeeeeeeeeoooooeeeeeooooooooo",
+		"open": "02269800899436515609990078211379211990768633323766555555321000000266888746620347458614674321679999776555555400000"
+	},
+	"tav_laugh_0": {
+		"shape": "aaaaaaaaaaaaaaaaaa",
+		"open": "069843222335900000"
 	}
 }

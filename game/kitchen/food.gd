@@ -52,6 +52,11 @@ func has_crumbs() -> bool:
 	return true
 
 
+## 제 손까지 함께 그리는가. 참이면 손바닥을 편 손을 감춘다
+func brings_hand() -> bool:
+	return false
+
+
 ## 다 먹었을 때 몸에 남는 것
 func leave_in(_eater: Node3D) -> void:
 	pass
@@ -66,6 +71,8 @@ static func revive(kept: Dictionary) -> Food:
 	match kept.get("kind", "bread"):
 		"soup":
 			return Soup.revive(kept)
+		"ale":
+			return Ale.revive(kept)
 		"apple":
 			return Apple.revive(kept)
 	return Bread.revive(kept)

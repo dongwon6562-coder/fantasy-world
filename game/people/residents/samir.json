@@ -131,25 +131,7 @@
 		"look": [-5.41, -32.56],
 		"house": "inn"
 	},
-	"inn": {
-		"at": [-4.65, -7.55],
-		"look": [-3.6, -6.4],
-		"way": [
-			[-2.95, -5.5],
-			[-4.3, -5.6]
-		],
-		"do": ["nod", "explain"],
-		"when": 1,
-		"chats": [
-			{
-				"with": "konrad",
-				"script": [
-					["samir", "eve_star_0"],
-					["konrad", "eve_star_0"]
-				]
-			}
-		]
-	},
+	"inn": {"at": [-0.5, -7.4], "way": [[-0.6, -5.6], [-0.46, -6.6]], "seat": [-0.84, -7.7], "sit": 0.427, "look": [-1.62, -7.55], "table": 0.737, "mug": [-1.31, -7.46], "reach": 0.42, "when": 1, "do": ["nod"], "chats": [{"with": "konrad", "script": [["samir", "eve_star_0"], ["konrad", "eve_star_0"]]}]},
 	"speed": 1.0,
 	"topics": [
 		["far", "어디서 왔어요?"],
@@ -181,7 +163,13 @@
 		"wind": ["우하! 사막의 바람이 여기까지 따라왔나요?"],
 		"ruin": ["유적이라! 우리 고향에도 모래 밑에 도시가 있어요. 문양이 닮았는지 궁금하네요."],
 		"buy_pot": ["군터 씨, 이 접시를 남쪽에 가져가면 두 배는 받을 텐데요."],
-		"eve_star": ["콘라트 씨, 북쪽 산에는 정말 여름에도 눈이 있습니까?"]
+		"eve_star": ["콘라트 씨, 북쪽 산에는 정말 여름에도 눈이 있습니까?"],
+		"tav_a": ["남쪽 항구에서는 생선을 그릇째 먹습니다. 그릇이 과자거든요."],
+		"tav_b": ["우리 고향에서는 그걸 웃음이라고 부릅니다."],
+		"tav_laugh": ["(웃음)"],
+		"tav_cheer": ["건강을 위해! 그리고 먼 길을 위해!"],
+		"tav_treat": ["오, 친구! 이 잔은 노래로 갚겠습니다."],
+		"tav_join": ["새 이야기가 제 발로 앉으러 왔군요!"]
 	},
 	"moods": {
 		"hello": ["greet", 0.8],
@@ -208,6 +196,12 @@
 		"wind": ["startle", 0],
 		"ruin": ["explain", 0.5],
 		"buy_pot": ["explain", 0.6],
-		"eve_star": ["explain", 0.6]
+		"eve_star": ["explain", 0.6],
+		"tav_a": ["explain", 0.7],
+		"tav_b": ["explain", 0.9],
+		"tav_laugh": ["laugh", 1.0],
+		"tav_cheer": ["", 0.9],
+		"tav_treat": ["nod", 1.0],
+		"tav_join": ["greet", 0.9]
 	}
 }

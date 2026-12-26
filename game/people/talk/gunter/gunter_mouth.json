@@ -138,5 +138,33 @@
 	"sell_samir_0": {
 		"shape": "oooooeeeeiiiiiiiiiiiieeeeaaaaiiiiiiiieeeeaaaaiiiiieeeeiiiieeeeeeeoooooooooooooeeeeiiiiiiiiieeeeaaaaeeeeeeeee",
 		"open": "059850098730000000039999057999997977873340666777724787466375300144322100000013498099999594038766644643100000"
+	},
+	"tav_a_0": {
+		"shape": "iiiiieeeeaaaiiiiiiiaaaaaooooeeeooooeeeeeeeeeeeoooooooo",
+		"open": "058889980788564897874032999999456378403651025555310000"
+	},
+	"tav_b_0": {
+		"shape": "oooooiiiiooooaaaaiiiiiooooooeeeeiiiiooooaaaaooooaaaaaaaaaaaaaaaaiiiiiiiieeeeeeeeeeeee",
+		"open": "0789977879996998899408951089088888577998853874434663687844767670664344555655554100000"
+	},
+	"tav_c_0": {
+		"shape": "ooooooiiieeeeeeiiiiiiieeeiiiiaaaooooooiiiiiiii",
+		"open": "0865255788951080698998289999978761245777300000"
+	},
+	"tav_laugh_0": {
+		"shape": "aaaaaaaaaaaaaaaaa",
+		"open": "09941000099100000"
+	},
+	"tav_cheer_0": {
+		"shape": "eeeeeeeeeeaaaaaaaaaaaaiiiiieeeeeiiiiiiiiiaaaaiiiiaaaaaaiiiiaaaaaaaaa",
+		"open": "04968907876411000000358888993078886796599887999870007289990067410000"
+	},
+	"tav_treat_0": {
+		"shape": "iiiiiieeeeoooooaaaaeeeeaaaaaaaaaaaiiiieeeeeiiiieeeeaaaaaaaaaiiiiiiiiii",
+		"open": "0997877778825790980899976642000000396078887778998689644786446653100000"
+	},
+	"tav_join_0": {
+		"shape": "iiiiiiiiiaaaaeeeeeeaaaaaaaaaaaaaaaaiiiiiiiaaaaiiiiaaaaaeeeeiiiiiiieeeeiiiieeeeaaaaiiiiaaaaaaaa",
+		"open": "0797876655678610465033110000000000607005998898874767872739809996669966749997640780866544200000"
 	}
 }

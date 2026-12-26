@@ -40,6 +40,7 @@ const GLOW_COOKING := Vector3(-5.36, 0.62, -6.85) ## 솥을 꺼내 놓았을 때
 
 var kitchen := Kitchen.new()
 var home := Home.new()
+var tavern := Tavern.new()
 
 var _materials := {}
 var _parts := {}                 # 묶음 이름: 그 안의 모형들
@@ -79,6 +80,7 @@ func _ready() -> void:
 	add_child(Room.new())
 	add_child(kitchen)
 	add_child(home)
+	add_child(tavern)
 	_glow.position = GLOW
 	_glow.light_color = Color(1.0, 0.45, 0.16)
 	_glow.omni_range = 5.5

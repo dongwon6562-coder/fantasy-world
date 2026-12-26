@@ -37,6 +37,16 @@
 - 새 사람을 더할 때 이름을 적을 곳: `PersonHarm.PEOPLE`, `Bonds.FOND`, `Memorials.PLACES`와 `WORDS`(어른만), `Ties`, `alley.tscn`
 - `lute.py` 이졸데의 류트와 가락
 
+- `mug.py` 주점의 나무 술잔
+- `song.py` 다 같이 부르는 노래. 말하는 목소리를 류트의 춤곡(`lute_2`)에 음절마다 맞춘다. 가락을 고치면 다시 돌린다. 박자와 입 모양은 `song.json`에 적힌다
+
+표정과 몸짓:
+
+- 얼굴의 모양은 `body.py`가 만든다(`blink`, `open`, `wide`, `round`, `grin`, `glad`, `lift`, `knit`, `sour`, `worry`). 눈썹과 수염, 속눈썹도 함께 움직인다. 모양을 바꾸면 사람을 모두 다시 만들어야 한다.
+- 모양을 섞어 감정으로 만드는 표는 `person_feel.gd`, 말할 때의 손짓은 `person_acts.gd`. 말마다의 감정과 손짓은 주민 json의 `moods`.
+- `split.py` 표정에 움직이지 않는 뒤통수와 목을 `skin_head__still`로 떼어 낸다. 표정마다 모든 점을 저장하기 때문에 30명에 30MB쯤 준다. `build.py`가 저절로 부르고, `light.gd`는 다시 이어서 쓴다.
+- 손으로 물건을 쥘 때(`grasp`)는 `fist`를 적지 않으면 꽉 쥔 것으로 본다.
+
 경비병과 다치는 사람:
 
 - 로타르의 가슴받이, 사슬, 투구는 `clothes.py`의 `cuirass`, `mail`, `helm`. 셔츠, 바지, 가슴받이, 사슬 순서로 만든다. 사슬은 밑에 가려진 셔츠를 지우므로 다시 만들 때는 셔츠부터 만든다.
