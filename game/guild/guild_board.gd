@@ -4,14 +4,13 @@ extends Node3D
 
 const WIDE := 0.52
 const HIGH := 0.70
-const PLACES := [[4.82, 1.70, 0.030], [5.44, 1.65, -0.022], [6.06, 1.71, 0.014], [6.68, 1.65, -0.035]]     ## 종이를 붙이는 자리: 벽을 따라, 높이, 기울기
+const PLACES := [[4.82, 1.70, 0.030], [5.44, 1.65, -0.022], [6.06, 1.71, 0.014], [6.68, 1.65, -0.035]]     ## 종이를 붙이는 자리: 벽을 따라, 높이, 기울기. 옮기면 art/guild/hall.py의 PAPERS도 고친다
 const FACE := -6.612             ## 게시판의 앞면
 const PAPER := "res://guild/textures/paper"
 const INK := Color(0.115, 0.075, 0.045)
 
 var _hall: GuildHall
 var _papers := {}                # 의뢰: 붙은 종이
-var _lights: Array[Vector2] = []
 var _page: BoardPage
 var _look := 0.0
 
@@ -56,10 +55,6 @@ func _read() -> void:
 func _hang() -> void:
 	if not _hall.is_seen():
 		return
-	if _lights.is_empty():
-		var out := (GuildHall.at(1, 0) - GuildHall.at(0, 0)).normalized()
-		for place: Array in PLACES:
-			_lights.append(_hall.light_spot("plank", GuildHall.at(FACE, place[0], place[1]), out))
 	var board := Requests.board()
 	for name: String in _papers.keys():
 		if name not in board:
@@ -83,7 +78,7 @@ func _make_paper(name: String, index: int) -> Node3D:
 	root.set_meta("place", index)
 	root.transform = Transform3D(Basis(Vector3.UP, GuildHall.TURN + PI / 2.0) * Basis(Vector3.BACK, place[2]), GuildHall.at(FACE, place[0], place[1]))
 	var sheet := MeshInstance3D.new()
-	sheet.mesh = _sheet(hash(name), _lights[index])
+	sheet.mesh = _sheet(hash(name), Vector2(GuildHall.home.papers[index][0], GuildHall.home.papers[index][1]))
 	sheet.material_override = _hall.material("paper", PAPER, {tint = Color(0.80, 0.76, 0.70)})
 	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(sheet)

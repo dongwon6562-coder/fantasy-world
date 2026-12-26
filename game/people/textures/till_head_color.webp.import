@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://jm6l0mn27i01"
-path="res://.godot/imported/till_head_color.webp-2b69ae0c4e455e7880badd7a048613ba.ctex"
+path.bptc="res://.godot/imported/till_head_color.webp-2b69ae0c4e455e7880badd7a048613ba.bptc.ctex"
+path.astc="res://.godot/imported/till_head_color.webp-2b69ae0c4e455e7880badd7a048613ba.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://people/textures/till_head_color.webp"
-dest_files=["res://.godot/imported/till_head_color.webp-2b69ae0c4e455e7880badd7a048613ba.ctex"]
+dest_files=["res://.godot/imported/till_head_color.webp-2b69ae0c4e455e7880badd7a048613ba.bptc.ctex", "res://.godot/imported/till_head_color.webp-2b69ae0c4e455e7880badd7a048613ba.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -24,7 +26,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

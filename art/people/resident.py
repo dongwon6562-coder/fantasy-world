@@ -31,6 +31,14 @@ def run(cmd, log, **env):
         sys.exit(f"{log}\n" + "".join(open(log).readlines()[-12:]))
 
 
+def squeeze(path):
+    """게임이 그림을 눌러 담게 적어 둔다. 적지 않으면 한 장이 메모리를 4배로 쓰고 멀리서 자글거린다."""
+    if not os.path.exists(path + ".import"):
+        with open(path + ".import", "w") as f:
+            f.write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\ncompress/mode=2\n'
+                    f'compress/high_quality={"false" if "_orm" in path else "true"}\nmipmaps/generate=true\n')
+
+
 def make(name, steps):
     spec = f"{GAME}/residents/{name}.json"
     whole = json.load(open(spec, encoding="utf-8"))
@@ -52,6 +60,7 @@ def make(name, steps):
             out = f"{GAME}/textures/skin_{me['skin']['kind']}_{kind}.webp"
             if not os.path.exists(out):
                 Image.open(f"{box}/head_{kind}.png").resize((1024, 1024), Image.LANCZOS).save(out, quality=q, method=4)
+                squeeze(out)
 
     def cloth():
         if "cloth" in steps:
@@ -81,6 +90,11 @@ def make(name, steps):
             job.result()
     if "build" in steps:
         run([BPY, f"{HERE}/build.py", box, f"{GAME}/models/{name}.glb", "smile", ",".join(me["leave_out"]) or "-", *([me["child"]] if me.get("child") else [])], log("build"))
+        glb = f"{GAME}/models/{name}.glb"
+        run([sys.executable, f"{HERE}/../light/pack.py", glb], log("pack"))
+        if not os.path.exists(glb + ".import"):       # 그림자는 <이름>_light.res가 드리우므로 그림자용 모양을 따로 담지 않는다
+            with open(glb + ".import", "w") as f:
+                f.write('[remap]\n\nimporter="scene"\nimporter_version=1\ntype="PackedScene"\n\n[params]\n\nmeshes/create_shadow_meshes=false\n')
         print(name, os.path.getsize(f"{GAME}/models/{name}.glb") // 1000, "KB")
 
 

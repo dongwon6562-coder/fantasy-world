@@ -69,7 +69,7 @@ const PEOPLE := {
 const FLAT := ["hair__brow", "cloth__chemise", "cloth__liner", "leather__belt", "leather__straps", "leather__buttons", "leather__chinstrap", "steel__buckle"]
 
 ## 이보다 멀면 가벼운 몸으로 그린다. 깜빡임과 입 모양이 보이지 않는 거리다
-const LIGHT_FROM := 6.5
+const LIGHT_FROM := 5.0
 ## 이보다 멀면 빛깔만 칠한 한 덩어리로 그린다. 삼각형이 서른 배쯤 적고, 부품을 따로 그리지 않는다
 const FAR_FROM := 14.0
 
