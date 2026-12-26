@@ -116,14 +116,6 @@ static func dress(root: Node, who := "baker") -> void:
 			_materials[name] = _make_material(key, me, cloth)
 			if is_brow:
 				_materials[name].set_shader_parameter("far_soften", 0.5)
-				_materials[name].set_shader_parameter("lift", 0.002)
-				_materials[name].set_shader_parameter("shade_glow", 0.8)
-				for one: String in ["bright", "grey"]:       # 눈썹은 머리보다 짙다. 해를 받아도 하얗게 뜨지 않는다
-					var shade: Variant = _materials[name].get_shader_parameter(one)
-					if shade is Color:
-						_materials[name].set_shader_parameter(one, shade.darkened(0.72))
-					elif shade is Vector3:
-						_materials[name].set_shader_parameter(one, shade * 0.28)
 		node.material_override = _materials[name]
 		node.lod_bias = 2.0   # 사람은 배경보다 늦게 간단해진다
 		if key in ["cornea", "eye", "lash", "mouth"] or node.name in FLAT or (me.prefix == "neighbor_" and node.name == "hair__head"):

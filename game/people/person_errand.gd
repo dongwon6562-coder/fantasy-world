@@ -84,6 +84,7 @@ func _process(delta: float) -> void:
 		return
 	var walk := _body.walk
 	walk.obstacles.clear()
+	walk.player_at = player.global_position
 	for node: Node3D in [player] + get_tree().get_nodes_in_group("errands").map(func(other: Node) -> Node: return other.owner):
 		if node != owner and node.visible and node.global_position.distance_to(owner.global_position) < NEAR:
 			walk.obstacles.append(node.global_position)

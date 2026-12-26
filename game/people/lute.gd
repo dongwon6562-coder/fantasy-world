@@ -4,6 +4,8 @@ extends Node3D
 
 const TUNES := ["res://people/sounds/lute_1.ogg", "res://people/sounds/lute_2.ogg"]
 const REST := Vector2(6.0, 16.0) ## 한 곡을 마치고 쉬는 시간
+const NECK := Vector3(0.42, -0.02, -0.02)        ## 왼손이 쥐는 자리. 류트에서 본 자리
+const STRINGS := Vector3(-0.07, 0.0, 0.05)
 
 var _body: PersonBody
 var _errand: ResidentErrand
@@ -13,6 +15,8 @@ var _sound := AudioStreamPlayer3D.new()
 var _wait := 1.5
 var _strum := 0.0
 var _next := 0
+var _much := 0.0                 # 류트를 안은 정도
+var _beat := 0.0
 
 
 func setup(body: PersonBody, errand: ResidentErrand) -> void:
@@ -38,6 +42,21 @@ func _hang(at: Vector3, turn: Vector3) -> Node3D:
 	return lute
 
 
+## 왼손은 목을 감싸 쥐고 오른손은 줄 위에 둔다. 타는 동안 오른손이 줄을 쓸어내린다
+func _hold(on: bool, delta: float) -> void:
+	_much = move_toward(_much, float(on), delta / 0.4)
+	if _much <= 0.0:
+		_body.grasp.erase("left")
+		_body.grasp.erase("right")
+		return
+	_beat += delta if is_playing() else 0.0
+	var from := _body.skeleton.global_transform.affine_inverse() * _front.global_transform
+	var fret := NECK + Vector3(0.05 * sin(_beat * 0.9) * sin(_beat * 0.37), 0, 0)
+	var sweep := Vector3(0.012 * sin(_beat * 2.1), 0.028 * sin(_beat * 7.8), 0.0) if is_playing() else Vector3.ZERO
+	_body.grasp.left = {at = from * fret, along = from.basis * Vector3(1.0, 0.0, 0.15), much = _much, fist = 0.72}
+	_body.grasp.right = {at = from * (STRINGS + sweep), much = _much, fist = 0.42}
+
+
 func is_playing() -> bool:
 	return _sound.playing and not _sound.stream_paused
 
@@ -46,7 +65,7 @@ func _process(delta: float) -> void:
 	if _body == null:
 		return
 	var place: Dictionary = _errand._seat() if _errand.doing == "inn" else _errand.day[_errand._index] if _errand.doing == "day" else {}
-	var ready: bool = place.get("tune", false) and not _errand._going and not _body.is_moving() and not Weather.is_raining() or place.get("tune", false) and _errand.doing == "inn" and not _errand._going
+	var ready: bool = place.get("tune", false) and not _errand._going and not Weather.is_raining() or place.get("tune", false) and _errand.doing == "inn" and not _errand._going
 	var free: bool = ready and not _body.is_talking() and not _errand._talk.is_busy() and _errand._talk.partner == null
 	_front.visible = ready
 	_back.visible = not ready
@@ -56,6 +75,7 @@ func _process(delta: float) -> void:
 	if not ready and _sound.playing:
 		_sound.stop()
 		_wait = REST.x
+	_hold(ready, delta)
 	if not free:
 		return
 	if not _sound.playing and not _sound.stream_paused:

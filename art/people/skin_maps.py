@@ -107,6 +107,10 @@ col = col * np.array(OWN.get("tone", (1, 1, 1)), np.float32)   # 볕에 그을�
 L = np.log(lum(old)); M = np.log(lum(mid))
 h = ((L - G(L, 5)) * .55 + (G(L, 2) - G(L, 14)) * .9) * AGE + (M - G(M, 4)) * (.35 + .4 * (1 - AGE)) + (G(M, 2) - G(M, 14)) * .7 * (1 - AGE)
 h = np.tanh(h * 2.2) / 2.2
+if part == "head" and AGE == 1.0 and OWN:   # 노인은 굵은 주름까지 골이 진다. 머리털 자리는 뺀다
+    fold = np.minimum(G(L, 3) - G(L, 26), 0) * np.clip(blob([0, fore[1] - .05, tip[2] - .03], [.075, .085, .09]) * 1.6, 0, 1)
+    h += np.tanh(fold * 2.4) * .85
+    col *= np.exp(np.maximum(fold, -.5)[..., None] * np.array([.30, .42, .45], np.float32))
 pore = cv2.resize(rng.random((N, N)).astype(np.float32), (N, N)); pore = G((pore > .965).astype(np.float32), 1.0); pore /= pore.max()
 h = h * 1.0 - pore * .05 + fbm(5, 2, 7) * .008
 h = h.astype(np.float32); s = 2.6

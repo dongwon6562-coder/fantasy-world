@@ -11,6 +11,7 @@ const GATE := Vector3(0, 0, 8.2)         ## 광장과 골목이 만나는 문
 const BEDTIME := 0.55            ## 밤이 이만큼 지나면 불을 끄고 잔다
 const WORK := ["hammer", "hoe", "wipe"]   ## 쉬지 않고 이어서 하는 몸짓
 const CHAT_DISTANCE := 3.4
+const DIM := 8.0                 ## 해가 진 뒤 이만큼 떨어지면 문가의 사람이 잘 보이지 않는다
 const DOORSTEP := Vector3(0.75, 0, -4.55)        ## 여관 문밖. 여관 건물에서 본 자리
 const HALLWAY: Array[Vector3] = [Vector3(-0.75, 0, -4.6), Vector3(-1.55, 0, -4.95)]     ## 문에서 난로 쪽으로 드는 길
 
@@ -27,6 +28,7 @@ var _fidget := 4.0
 var _chatted := false
 var _evening := -1               # 마지막으로 여관에 간 날
 var _gossip := []                # 오늘 저녁에 아직 안 한 이야기
+var _knocked := false            # 제 집 문 앞에 섰다
 var _drenched := 0.0             # 비를 맞고 이만큼 지나면 피한다
 
 
@@ -197,6 +199,7 @@ func _following(index: int) -> int:
 
 func _head_home() -> void:
 	doing = "home"
+	_knocked = false
 	_go(_way(_spot(home.at)), _spot(home.look))
 
 
@@ -265,6 +268,16 @@ func _next() -> void:
 			elif home.has("inside") and _is_door_free():      # 보는 앞에서는 문을 열고 들어간다
 				_hall = home.inside.house
 				_walk_in()
+			elif _is_lodger() and _is_door_free():
+				_hall = "inn"
+				_walk_in()
+			elif not _is_lodger() and not home.has("inside") and _is_player_far():      # 들어갈 수 없는 집은 문소리를 내며 사라진다
+				if _knocked:
+					_shut_door()
+					_leave()
+				else:
+					_knocked = true
+					_stay = 1.6
 		"away":
 			var fine := Day.night < HOME_NIGHT or (Day.part == 3 and Day.night < 0.7)
 			if Weather.is_raining() and not _is_dry(0):
@@ -325,7 +338,14 @@ func _seat() -> Dictionary:
 
 ## 아직 자리에 앉아 있을 때인가
 func _is_evening() -> bool:
-	return _is_inn_time() if _hall == "inn" else _is_home_time()
+	if _hall != "inn":
+		return _is_home_time()
+	return _is_inn_time() or _is_lodger() and (_is_bedtime() and _is_hall_seen() or Weather.is_raining() and not _is_dry(0))
+
+
+## 여관에 묵는 손님. 저녁마다 여관으로 돌아온다
+func _is_lodger() -> bool:
+	return home.get("house", "") == "inn" and not inn.is_empty()
 
 
 ## 집에서 불을 켜고 있는 때. 비가 오는 낮에도 집 안에 있다
@@ -424,6 +444,17 @@ func _go_out() -> void:
 	path.append(_doorstep())
 	_go(path.slice(1), Place.INN * (DOORSTEP + Vector3(4.0, 0, 0)) if _hall == "inn" else _doorstep() * 2.0 - _spot(home.look))
 	_hold_door(true)
+
+
+func _is_player_far() -> bool:
+	return get_tree().get_first_node_in_group("player").global_position.distance_to(owner.global_position) > DIM
+
+
+func _shut_door() -> void:
+	_steps.global_position = owner.global_position + Vector3.UP
+	_steps.stream = load("res://bakery/sounds/door_close.ogg")
+	_steps.pitch_scale = randf_range(0.95, 1.05)
+	_steps.play()
 
 
 func _hold_door(on: bool) -> void:

@@ -7,7 +7,6 @@ const FAR := 46.0                ## 이보다 멀면 그리지 않는다
 
 @export var who := "helga"
 
-const PALM := Vector3(-0.02, -0.085, 0.03)       ## 손목에서 손바닥까지
 const COME := 22.0               ## 플레이어가 이만큼 다가오면 자세한 모형을 불러온다
 const SUDDEN := 9.0              ## 이 안에서 갑자기 나타나면 다 불러올 때까지 기다린다
 const GONE := 40.0               ## 이만큼 멀어지면 자세한 모형을 내려놓는다
@@ -75,7 +74,7 @@ func _ready() -> void:
 	if not works.is_empty():
 		$Errand.work_tool = WorkTool.new()
 		add_child($Errand.work_tool)
-		$Errand.work_tool.setup($Body, $Errand, works.keys(), me.get("palm", PALM), me.get("anvil", false))
+		$Errand.work_tool.setup($Body, $Errand, works.keys(), me.get("anvil", false))
 	if me.get("lute", false):
 		var lute := Lute.new()
 		add_child(lute)
