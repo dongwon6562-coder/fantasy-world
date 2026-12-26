@@ -1,6 +1,6 @@
 """배경 모형에서 작은 소품과 기와의 삼각형을 덜어 낸다. 라이트맵 자리(UV2)는 그대로 지킨다.
 
-사용: python slim.py alley | square   (static.glb를 고쳐 쓴다. assemble.py나 build_square.py 다음에 한 번만. 이미 덜어 낸 부품은 건너뛴다)
+사용: python slim.py alley | square | lower   (static.glb를 고쳐 쓴다. assemble.py나 build_square.py 다음에 한 번만. 이미 덜어 낸 부품은 건너뛴다)
 """
 import math
 import os

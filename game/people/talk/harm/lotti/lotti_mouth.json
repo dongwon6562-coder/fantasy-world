@@ -1,0 +1,34 @@
+{
+	"witness_0": {
+		"shape": "iiiiiieeeeeeeeiiiieeeeeeeee",
+		"open": "023579993000123368974100000"
+	},
+	"murder_0": {
+		"shape": "ooooooiiiiaaaaaeeeeeoooooeeeeeeeee",
+		"open": "1223857469879990044000333676410000"
+	},
+	"fear_0": {
+		"shape": "eeeeeeaaaaooooiiiiiooooeeeeooooooooo",
+		"open": "089995079973368789704479888876410000"
+	},
+	"hero_0": {
+		"shape": "eeeeeeeaaaaaaaaaaaiiiiieeeeeeaaaaaaaaaaaiiiiiiiiiiiiiiiiiaaaaaaoooooiiiiiiaaaaaaaeeeeeeeeee",
+		"open": "0789887499543677789994888997477895999875411000000001125607578674237568899853222256654300000"
+	},
+	"kin_0": {
+		"shape": "eeeeeeaaaaaaaaoooooeeeeeeeeeeeeeeeeeeeeeeaaaaaiiiieeeeeeeiiiiiiiii",
+		"open": "079890097279875567633322666554200000100049947743476101224554210000"
+	},
+	"mourn_jan_0": {
+		"shape": "aaaaaaaaaaaaaaaoooooooooiiiiiiiiiiiaaaaeeeeeeeeeeeeeeeaaaaaaaaaaaaaa",
+		"open": "09950001900710337410335645512526774655543100000000106999987754200000"
+	},
+	"mourn_klara_0": {
+		"shape": "ooooooeeeeeeeiiiiiiiaaaaaaaiiiioooooeeeeeeeeeeeeeeeeeeeiiiiieeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaooooooooo",
+		"open": "0689997886103620059634522588763003236665443310000000025998588765310000010013990099629999877887885200000"
+	},
+	"mourn_other_0": {
+		"shape": "aaaaaaooooiiiiaaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeee",
+		"open": "00098335986784478999971235850853332577664200000"
+	}
+}

@@ -134,5 +134,9 @@
 	"old_coin_sold_0": {
 		"shape": "ooooooaaaaaaaaaaaaaaaaaaaiiiiaaaaaeeeeeeeeeooooooooooooooooaaaaaiiiieeeeaaaaaiiiieeeeaaaaaiiiiaaaaooooooaaaaaaaaeeeeooooeeeeeeeeee",
 		"open": "0549877531000000438784369998771456858879997762100000000003900544965800989456888999899728896679088871887788778824998773486554200000"
+	},
+	"sell_samir_0": {
+		"shape": "oooooeeeeiiiiiiiiiiiieeeeaaaaiiiiiiiieeeeaaaaiiiiieeeeiiiieeeeeeeoooooooooooooeeeeiiiiiiiiieeeeaaaaeeeeeeeee",
+		"open": "059850098730000000039999057999997977873340666777724787466375300144322100000013498099999594038766644643100000"
 	}
 }

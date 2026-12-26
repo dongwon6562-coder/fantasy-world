@@ -250,7 +250,7 @@ func _choose_prey(anew: bool) -> void:
 	var least := INF if Place.is_indoors(_player.global_position) else _flat(_player.global_position - global_position).length()
 	for talk: PersonTalk in get_tree().get_nodes_in_group("talkers"):
 		var away := _flat(talk.owner.global_position - global_position).length()
-		if talk.owner.visible and not talk.is_inside() and not talk is GuardTalk and away < minf(least, REACH):
+		if talk.owner.visible and not talk.is_inside() and not talk is GuardTalk and not PersonHarm.is_child(talk.harm.who()) and away < minf(least, REACH):
 			least = away
 			_prey = talk.harm
 	if _prey != null and _prey != was:

@@ -1,0 +1,34 @@
+{
+	"witness_0": {
+		"shape": "iiiiiieeeiiiiiiiiieeeeiiiaaaooooooooo",
+		"open": "1122799972100101489725568087875200000"
+	},
+	"murder_0": {
+		"shape": "iiiiieeeeaaaooooiiiiiiiiiiiiiiiieeeaaaaaooooooooooooo",
+		"open": "05789997997766775310001000001068897797180666764100000"
+	},
+	"fear_0": {
+		"shape": "aaaaaaiiiiiiiieeeeoooeeeeoooooooooooooooooooiiiiaaaaeeeeeooooooooo",
+		"open": "026666337789828943056349999988888863101010005954089831687763100000"
+	},
+	"hero_0": {
+		"shape": "aaaaaaaiiiaaaaaaaiiiiooooeeeeoooooaaaeeeeeeeeooooooooooooooiiiieeeeeeeeeeiiiiiiiiiioooooiiiiiiieeeooooooooo",
+		"open": "02882130553997980883168130947610684450325777652100100001016549987410001024958890969991127676658865553100000"
+	},
+	"kin_0": {
+		"shape": "ooooooiiiiaaaooooooaaaiiiiiieeeeeeeaaaaaaaaaaaaaaaaaaoooooiiiiiiiiiieeeiiiiiiiaaaaiiiieeeeooooooeeeeeeeooooooooo",
+		"open": "0698912597394993024459071279777766666654210000000010253169876400011259887774505796476999224531158765455763100000"
+	},
+	"mourn_hagen_0": {
+		"shape": "aaaaaaaaaaaaiiiiiiiiiiiiiieeeiiiieeeaaaaaaaaaaaaaaaoooooooooooeeeeoooaaaaaaaiiiieeeeeeeeoooooooooooooooooooooooooooooooooeeeiiiiiiieeeaaaiiiiiiiiiiiii",
+		"open": "169510907218698880526599876643267766421000010001037099886596160028736632898967897122088765321000000010000000000000011258999567874794870457883242100000"
+	},
+	"mourn_ida_0": {
+		"shape": "iiiiiiaaaoooooooaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeooooooooooooooooeeeaaaaaaaaeeeeaaaeeeeeoooaaaaoooiiiieeeeeeeee",
+		"open": "013277069998411257410129711169000082992226765421010111000103889980987613876980796157988437434432578774210000"
+	},
+	"mourn_other_0": {
+		"shape": "eeeeeeeeeiiiiiiiieeeiiiiiiiioooeeeeeeeeeeoooooooooooooooooeeeeeeeeeeeeeeeoooooooaaaaaaaiiiiiiiaaaaaaaaaooooooooo",
+		"open": "1118997116821028969987101059857758000038899710159973111655554100000000000789559998631222506320898105723052210000"
+	}
+}

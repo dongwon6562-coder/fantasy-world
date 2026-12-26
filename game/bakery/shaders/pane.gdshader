@@ -3,10 +3,12 @@ render_mode unshaded;
 // 안에서 본 납선 유리창. 바깥의 노을과 골목이 울퉁불퉁한 유리 너머로 번져 보인다.
 #include "res://alley/shaders/common.gdshaderinc"
 
+uniform float facing = 0.0;      // 창이 보는 쪽이 +x에서 돌아간 각도
 varying vec3 world_pos;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_pos.xz = mat2(vec2(cos(facing), -sin(facing)), vec2(sin(facing), cos(facing))) * world_pos.xz;
 }
 
 void fragment() {
@@ -20,6 +22,7 @@ void fragment() {
 	vec2 tilt = vec2(hash12(cell + floor(world_pos.zx)), hash12(cell * 1.7 + 9.0)) - 0.5;
 	vec3 wv = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 	vec2 wave = vec2(value_noise(world_pos.zy * 9.0), value_noise(world_pos.yz * 11.0 + 4.0)) - 0.5;
+	wv.xz = mat2(vec2(cos(facing), -sin(facing)), vec2(sin(facing), cos(facing))) * wv.xz;
 	// 유리 너머 2m쯤의 바깥: 아래는 어두운 담, 위로 갈수록 노을
 	vec2 far = world_pos.zy - wv.zy * 2.2 / max(abs(wv.x), 0.25) + tilt * 0.30 + wave * 0.16;
 	float sky = smoothstep(1.2, 2.3, far.y + (value_noise(far * 1.7) - 0.5) * 0.9);

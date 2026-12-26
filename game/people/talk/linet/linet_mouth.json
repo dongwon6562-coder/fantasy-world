@@ -134,5 +134,17 @@
 	"ruin_0": {
 		"shape": "ooooooeeeeeeeeeeeeeeeeeeooooiiiiiaaaaaaaiiiiiaaaaeeeeeeeeeeeeeeeeeeeeeeoooooeeeeeeeeeaaaaiiiiiiiiooooiiiiiooooeeeeeeiiiiaaaaaaooooooooooiiiiiieeeeeoooooooooo",
 		"open": "0599628960102880427777660789996288771007877766433066556531000000000000789983788996699887621003399077679999958800404225676751360942771674320130566555543100000"
+	},
+	"sell_kaspar_0": {
+		"shape": "aaaaaaaaaaaaaaiiiiaaaaaaiiiiooooiiiiooooooooooooooooooiiiiiiaaaaaaaaiiiieeeeeeeeeeoooooooooo",
+		"open": "09999863100144495400036633222248765331000010001799088529712704588877763346104666656665200000"
+	},
+	"sell_klara_0": {
+		"shape": "ooooooeeeeiiiieeeeeeeeeeooooooooooooooooooooooaaaaiiiioooeeeeeeeoooiiiiaaaaaaaaaaooooooooo",
+		"open": "129875982788998100698877630000000000003282109000707988079826710435349999988777666764100000"
+	},
+	"sell_sophie_0": {
+		"shape": "iiiiiieeeeeeeeeeeeeeeeoooooiiiiaaaaaaoooooooeeeeeooooeeeeeoooooooooooiiiiiiiiiooooiiiiiiiiiiiiiiiiiaaaaaaaaaaeeeeeeeeeeeaaaaaaaaaa",
+		"open": "0799987630000000000037099998334477616997762009666775433335665421000010366100326554210000017778423299257943468438777762357644200000"
 	}
 }

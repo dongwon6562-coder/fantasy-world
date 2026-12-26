@@ -1,6 +1,6 @@
 """사람의 부품을 모아 GLB로 내보낸다.
 
-/root/bv/bin/python build.py <작업 폴더> <출력.glb> [표정] [뺄 부품,뺄 부품]
+/root/bv/bin/python build.py <작업 폴더> <출력.glb> [표정] [뺄 부품,뺄 부품] [아이의 나이]
 마지막 인자를 주면(없으면 "-") 도구로 만드는 주민으로 보고 천의 삼각형을 줄인다.
 치마(part_cloth__skirt)가 있으면 치마를 움직일 뼈 여덟(skirt_0..7, 앞에서 왼쪽으로 돈다)을 더한다.
 정점 색: R 가림(AO), G 얇은 정도(귀, 콧방울), B 자유.
@@ -84,7 +84,7 @@ for side in ("left", "right"):
         p = r[q] - c
         compact(f"{nm}__{side}", q, np.stack([(p @ X) / R, (p @ Y) / R], -1) * .5 + .5)
 SKIP = sys.argv[4].split(",") if len(sys.argv) > 4 else None
-KEEP = {"cloth__shirt": 13000, "cloth__trousers": 8000, "cloth__vest": 11000, "cloth__apron": 9000, "cloth__gown": 13000, "cloth__skirt": 13000, "cloth__waistapron": 5000, "cloth__veil": 8000, "leather__shoes": 3600, "cloth__chemise": 1600, "cloth__cap": 5000, "steel__cuirass": 6500, "steel__mail": 4500, "steel__helm": 7000}   # 주민 옷의 삼각형 수
+KEEP = {"cloth__shirt": 9000, "cloth__trousers": 6000, "cloth__vest": 7000, "cloth__apron": 6000, "cloth__gown": 9000, "cloth__skirt": 9000, "cloth__waistapron": 3600, "cloth__veil": 5500, "leather__shoes": 3600, "cloth__chemise": 1600, "cloth__cap": 5000, "steel__cuirass": 6500, "steel__mail": 4500, "steel__helm": 7000}   # 주민 옷의 삼각형 수
 
 
 def lighten(name, z):
@@ -139,6 +139,18 @@ if LONG:   # 두꺼운 모직은 가슴 아래에 달라붙지 않고 허리까�
     more = gaussian_filter(hull - deep, 1.2); w = np.clip((.17 - np.abs(p[:, 0])) / .05, 0, 1) * np.clip((p[:, 2] - .02) / .04, 0, 1)
     p[on, 2] += (map_coordinates(more, [(p[on, 0] + .17) / .34 * 34, (p[on, 1] - y0) / (y1 - y0) * 27], order=1, mode="constant") * w[on]) * .9; print("gown", more.max().round(3))
 
+AGE = (int(sys.argv[5]) if sys.argv[5].isdigit() else sys.argv[5]) if len(sys.argv) > 5 else 0
+if AGE:   # 어른으로 다 입힌 다음에 통째로 아이나 고블린의 비율로 바꾼다
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import child
+    warp = child.of(AGE, d, rig["posed_joints"].astype(float), JN, g); rig = {k: rig[k] for k in rig.files}
+    for k in SHAPES: rig["d_" + k] = warp.turn(v, rig["d_" + k].astype(float))
+    rig["posed_joints"] = warp(rig["posed_joints"]); v = warp(v)
+    for p in parts:
+        if p[0] in ("cloth__skirt", "cloth__waistapron"):       # 아이의 치마는 정강이까지만 온다
+            top = P_["cloth__skirt"][1][:, 1].max(); p[1][:, 1] = top - (top - p[1][:, 1]) * .80
+        p[1] = warp(p[1])
+        if p[6].ndim == 2: p[6] = warp(p[6])
+
 # 가림: 반구로 쏜 빛줄기 가운데 막히지 않은 비율
 solid = [p for p in parts if not p[0].startswith(("hair", "cornea", "lash"))]
 off, VV, FF = 0, [], []
@@ -154,11 +166,12 @@ H = np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1)
 W = d["W"].astype(float).T
 PJ, PAR = rig["posed_joints"].astype(float), rig["parents"].astype(int); SKIRT = 8
 waist = np.array([.02, 1.0, .015])   # 앞치마가 매달리는 허리
+if AGE: waist = warp(waist[None])[0]
 if LONG:
     top = P_["cloth__skirt"][1]; waist = np.array([top[:, 0].mean(), top[:, 1].max(), top[top[:, 1] > top[:, 1].max() - .05][:, 2].mean()])
 if LONG or "cloth__apron" in P_:
     ang = np.arange(SKIRT) * 2 * np.pi / SKIRT
-    PJ = np.r_[PJ, waist + np.stack([np.sin(ang) * .13, 0 * ang - .03, np.cos(ang) * .11], -1)]; PAR = np.r_[PAR, np.zeros(SKIRT, int)]; W = np.c_[W, np.zeros((len(W), SKIRT))]
+    PJ = np.r_[PJ, waist + np.stack([np.sin(ang) * .13, 0 * ang - .03, np.cos(ang) * .11], -1) * (warp.body if AGE else 1)]; PAR = np.r_[PAR, np.zeros(SKIRT, int)]; W = np.c_[W, np.zeros((len(W), SKIRT))]
     JN = JN + [f"skirt_{i}" for i in range(SKIRT)]
 skin_ids = np.where(g("skin_exterior"))[0]; tree = cKDTree(v[skin_ids])
 limb = np.array([any(w in n for w in ("arm", "elbow", "hand", "shoulder")) for n in JN]); legs = np.array([any(w in n for w in ("leg", "knee", "foot", "toe")) for n in JN])

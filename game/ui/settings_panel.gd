@@ -1,0 +1,101 @@
+class_name SettingsPanel
+extends VBoxContainer
+## 저장 화면 안에 펼쳐지는 설정. 바꾸는 즉시 적용되고 저절로 남는다.
+
+var _sliders := {}
+var _values := {}
+var _flip: Button
+
+
+func _init() -> void:
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	alignment = BoxContainer.ALIGNMENT_CENTER
+	add_theme_constant_override("separation", 6)
+	_add_slider("look", "화면 돌리는 빠르기", 0.4, 2.0)
+	_add_slider("sound", "모든 소리", 0.0, 1.0)
+	_add_slider("voice", "사람 목소리", 0.0, 1.0)
+	var row := _add_row("위아래 뒤집기")
+	_flip = UiStyle.button("")
+	_flip.custom_minimum_size = Vector2(118, 44)
+	_flip.pressed.connect(func() -> void:
+		Settings.flip = not Settings.flip
+		Settings.keep()
+		refresh())
+	row.add_child(_flip)
+	var again := UiStyle.button("처음 설정으로")
+	again.custom_minimum_size = Vector2(150, 44)
+	again.pressed.connect(func() -> void:
+		Settings.reset()
+		refresh())
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(gap)
+	row.add_child(again)
+
+
+func refresh() -> void:
+	for name: String in _sliders:
+		_sliders[name].set_value_no_signal(Settings.get(name))
+		_say(name)
+	_flip.text = "켜짐" if Settings.flip else "꺼짐"
+
+
+func _add_row(text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	row.custom_minimum_size.y = 48
+	var words := UiStyle.label(UiStyle.REGULAR, 16, UiStyle.INK)
+	words.text = text
+	words.custom_minimum_size.x = 170
+	row.add_child(words)
+	add_child(row)
+	return row
+
+
+func _add_slider(name: String, text: String, least: float, most: float) -> void:
+	var row := _add_row(text)
+	var slider := HSlider.new()
+	slider.min_value = least
+	slider.max_value = most
+	slider.step = 0.05
+	slider.focus_mode = Control.FOCUS_NONE
+	slider.custom_minimum_size.y = 44
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for part: Array in [["slider", Color(UiStyle.INK, 0.25)], ["grabber_area", Color(UiStyle.GOLD, 0.8)], ["grabber_area_highlight", UiStyle.GOLD]]:
+		var bar := StyleBoxFlat.new()
+		bar.bg_color = part[1]
+		bar.set_corner_radius_all(3)
+		bar.content_margin_top = 3
+		bar.content_margin_bottom = 3
+		slider.add_theme_stylebox_override(part[0], bar)
+	var knob := _make_knob()
+	for icon: String in ["grabber", "grabber_highlight"]:
+		slider.add_theme_icon_override(icon, knob)
+	slider.value_changed.connect(func(value: float) -> void:
+		Settings.set(name, value)
+		_say(name))
+	slider.drag_ended.connect(func(_changed: bool) -> void: Settings.keep())
+	row.add_child(slider)
+	var value := UiStyle.label(UiStyle.REGULAR, 15, UiStyle.GOLD)
+	value.custom_minimum_size.x = 58
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(value)
+	_sliders[name] = slider
+	_values[name] = value
+
+
+func _say(name: String) -> void:
+	_values[name].text = "%d%%" % roundi(Settings.get(name) * 100.0)
+
+
+## 손가락으로 잡기 좋은 동그란 손잡이
+static func _make_knob() -> ImageTexture:
+	var image := Image.create_empty(52, 52, false, Image.FORMAT_RGBA8)
+	for y in 52:
+		for x in 52:
+			var away := Vector2(x - 25.5, y - 25.5).length()
+			image.set_pixel(x, y, Color(UiStyle.INK if away < 21.0 else UiStyle.GOLD, clampf(25.5 - away, 0.0, 1.0)))
+	var knob := ImageTexture.create_from_image(image)
+	knob.set_size_override(Vector2i(26, 26))
+	return knob

@@ -236,6 +236,44 @@ const PEOPLE := {
 				[3.42, {"right_arm": Vector3(-58, 25, 0), "right_elbow": Vector3(-10, 82, -27), "right_hand": Vector3(20, 12, -23), "spine_2": Vector3(7, 0, 0), "spine_3": Vector3(6, 0, 0), "neck": Vector3(6, 0, 0), "head": Vector3(8, 0, 0)}],
 				[4.4, {}],
 			],
+			# 류트를 안고 줄을 뜯는다. 되풀이해서 이어진다
+			"strum": [
+				[0.35, {"spine_3": Vector3(0, 3, 2), "neck": Vector3(6, 0, 3), "head": Vector3(6, 10, 0)}],
+				[0.75, {"spine_3": Vector3(0, 3, 2), "neck": Vector3(6, 0, 3), "head": Vector3(6, 10, 0)}],
+				[1.15, {"spine_3": Vector3(0, -3, -2), "neck": Vector3(6, 0, -3), "head": Vector3(6, 10, 0)}],
+				[1.55, {"spine_3": Vector3(0, -3, -2), "neck": Vector3(6, 0, -3), "head": Vector3(6, 10, 0)}],
+				[1.95, {"spine_3": Vector3(0, 3, 2), "neck": Vector3(6, 0, 3), "head": Vector3(6, 10, 0)}],
+				[2.35, {"spine_3": Vector3(0, 3, 2), "neck": Vector3(6, 0, 3), "head": Vector3(6, 10, 0)}],
+				[2.75, {"spine_3": Vector3(0, -3, -2), "neck": Vector3(6, 0, -3), "head": Vector3(6, 10, 0)}],
+				[3.15, {"spine_3": Vector3(0, -3, -2), "neck": Vector3(6, 0, -3), "head": Vector3(6, 10, 0)}],
+				[3.55, {"spine_3": Vector3(0, 3, 2), "neck": Vector3(6, 0, 3), "head": Vector3(6, 10, 0)}],
+				[4.4, {}],
+			],
+			# 망치를 들어 앞에 있는 것을 세 번 내리친다
+			"hammer": [
+				[0.0, {}],
+				[0.42, {"spine_2": Vector3(0, -4, 0), "neck": Vector3(8, 0, 0), "head": Vector3(8, 0, 0)}],
+				[0.6, {"spine_2": Vector3(6, 3, 0), "spine_3": Vector3(4, 2, 0), "neck": Vector3(8, 0, 0), "head": Vector3(10, 0, 0)}],
+				[0.74, {"spine_2": Vector3(6, 3, 0), "spine_3": Vector3(4, 2, 0), "neck": Vector3(8, 0, 0), "head": Vector3(10, 0, 0)}],
+				[1.22, {"spine_2": Vector3(0, -4, 0), "neck": Vector3(8, 0, 0), "head": Vector3(8, 0, 0)}],
+				[1.4, {"spine_2": Vector3(6, 3, 0), "spine_3": Vector3(4, 2, 0), "neck": Vector3(8, 0, 0), "head": Vector3(10, 0, 0)}],
+				[1.54, {"spine_2": Vector3(6, 3, 0), "spine_3": Vector3(4, 2, 0), "neck": Vector3(8, 0, 0), "head": Vector3(10, 0, 0)}],
+				[2.02, {"spine_2": Vector3(0, -4, 0), "neck": Vector3(8, 0, 0), "head": Vector3(8, 0, 0)}],
+				[2.2, {"spine_2": Vector3(6, 3, 0), "spine_3": Vector3(4, 2, 0), "neck": Vector3(8, 0, 0), "head": Vector3(10, 0, 0)}],
+				[2.42, {"spine_2": Vector3(6, 3, 0), "spine_3": Vector3(4, 2, 0), "neck": Vector3(8, 0, 0), "head": Vector3(10, 0, 0)}],
+				[3.4, {}],
+			],
+			# 두 손으로 괭이를 들어 흙을 찍고 당긴다
+			"hoe": [
+				[0.0, {}],
+				[0.75, {"spine_2": Vector3(2, 0, 0), "neck": Vector3(8, 0, 0), "head": Vector3(8, 0, 0)}],
+				[1.0, {"spine_1": Vector3(8, 0, 0), "spine_2": Vector3(12, 0, 0), "spine_3": Vector3(8, 0, 0), "neck": Vector3(6, 0, 0), "head": Vector3(8, 0, 0)}],
+				[1.5, {"spine_1": Vector3(7, 0, 0), "spine_2": Vector3(10, 0, 0), "spine_3": Vector3(6, 0, 0), "neck": Vector3(6, 0, 0), "head": Vector3(8, 0, 0)}],
+				[2.35, {"spine_2": Vector3(2, 0, 0), "neck": Vector3(8, 0, 0), "head": Vector3(8, 0, 0)}],
+				[2.7, {"spine_1": Vector3(8, 0, 0), "spine_2": Vector3(12, 0, 0), "spine_3": Vector3(8, 0, 0), "neck": Vector3(6, 0, 0), "head": Vector3(8, 0, 0)}],
+				[3.2, {"spine_1": Vector3(7, 0, 0), "spine_2": Vector3(10, 0, 0), "spine_3": Vector3(6, 0, 0), "neck": Vector3(6, 0, 0), "head": Vector3(8, 0, 0)}],
+				[4.2, {}],
+			],
 			# 뻐근한 허리를 편다
 			"loosen": [
 				[0.0, {}],

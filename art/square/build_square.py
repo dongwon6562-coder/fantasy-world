@@ -151,7 +151,8 @@ def geometry():
     tx, ty = square.TOWER
     r = square.TOWER_W / 2 + .15
     fence([(tx - r, ty - r), (tx + r, ty - r), (tx + r, ty + r), (tx - r, ty + r), (tx - r, ty - r)])
-    fence([(-1.25, -7.6), (-1.25, -8.12), (-11.9, -8.12), (-11.9, -33.0), (12.1, -33.0), (12.1, -8.12), (1.25, -8.12), (1.25, -7.6)])
+    fence([(-1.25, -7.6), (-1.25, -8.12), (-11.9, -8.12), (-11.9, -33.0), (12.1, -33.0), (12.1, -21.25)])
+    fence([(12.1, -8.12), (1.25, -8.12), (1.25, -7.6)])       # 아랫마을 문의 북쪽 벽은 ../lower의 collision에 있다
     fence(ring(*square.WELL, 1.0))
     fence(ring(*square.TREE, 1.66, 8))
     for _, at, yaw, *_ in square.STALLS:

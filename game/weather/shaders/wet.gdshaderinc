@@ -10,7 +10,7 @@ global uniform vec4 my_roof;             // 내가 지은 집: x, z, 돌린 각�
 #include "ripples.gdshaderinc"
 
 const vec2 ROOF_LOW = vec2(-32.0, -64.0);
-const vec2 ROOF_SIZE = vec2(64.0, 128.0);
+const vec2 ROOF_SIZE = vec2(102.0, 128.0);
 
 // 그 자리에서 가장 높은 지붕이나 땅의 높이
 float roof_height(vec2 at) {

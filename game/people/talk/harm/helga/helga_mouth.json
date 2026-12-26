@@ -74,5 +74,9 @@
 	"mourn_lothar_0": {
 		"shape": "oooooooooaaaaaiiiiiaaaaoooooaaaaaaaaaaaaeeeeeaaaaaaaaaaaaaaaaoooooiiiiiiaaaaaaaaaaaiiiiioooooiiiiieeeeeeeeeeeeeeeoooooiiiiiooooaaaaaaaaaaaaeeeeeeeooooiiiiioooooaaaaaaaaaa",
 		"open": "04687300256487267699489833470777302889999715800654797116623787476531688763333410335789998888725544433100000000002799999984698647998830077770876400554677655055444443100000"
+	},
+	"mourn_other_0": {
+		"shape": "eeeeeeeeiiiiiooooooooooooaaaaaaoooooiiiiiiiioooooaaaaaoooooiiiiiieeeeeeeeeeeeiiiiieeeeeeeeeeeeeeeeeeoooooooooo",
+		"open": "00688800987997262899799137741899589951269999988998799987788734544333200001006982599866666410367765555544300010"
 	}
 }

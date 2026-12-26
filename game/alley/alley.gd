@@ -4,8 +4,8 @@ extends Node3D
 
 const TEXTURES := "res://alley/textures/"
 const SHADERS := "res://alley/shaders/"
-const FOLDERS := [TEXTURES, "res://bakery/textures/", "res://inn/textures/"]     ## 재질 그림을 찾는 차례
-const PLACES := {"alley": TEXTURES, "square": "res://square/textures/"}           ## 저마다 구운 빛이 따로 있는 곳
+const FOLDERS := [TEXTURES, "res://bakery/textures/", "res://inn/textures/", "res://lower/textures/"]     ## 재질 그림을 찾는 차례
+const PLACES := {"alley": TEXTURES, "square": "res://square/textures/", "lower": "res://lower/textures/"}           ## 저마다 구운 빛이 따로 있는 곳
 
 ## 재질 이름: [텍스처, 셰이더 값]
 const SURFACES := {
@@ -26,6 +26,9 @@ const SURFACES := {
 	"brass_pot_01": ["brass_pot_01", {metal = 0.7}],
 	"yellow_onion": ["yellow_onion", {tint = Color(0.80, 0.78, 0.70), saturation = 0.8}],
 	"wooden_bowl_02": ["wooden_bowl_02", {tint = Color(0.95, 0.85, 0.78), saturation = 0.6}],
+	"straw": ["straw", {tint = Color(0.92, 0.84, 0.68)}],
+	"bark_block": ["bark", {tint = Color(1.0, 0.9, 0.8)}],
+	"steel": ["timber", {tint = Color(0.34, 0.34, 0.36), metal = 0.35, roughness_scale = 0.55, saturation = 0.05, normal_depth = 0.4}],
 	"iron": ["timber", {tint = Color(0.20, 0.19, 0.19), metal = 0.1, roughness_scale = 1.0, saturation = 0.1}],
 }
 const PLANTS := {
@@ -41,6 +44,8 @@ const PLANTS := {
 	"dandelion_01": {translucency = 0.5, sway = 0.02, dry_amount = 0.1},
 	"nettle_plant": {translucency = 0.6, sway = 0.03, dry_amount = 0.2},
 	"weed_plant_02": {translucency = 0.4, sway = 0.01, dry_amount = 0.2},
+	"wheat": {tint = Color(0.80, 0.72, 0.58), translucency = 0.45, sway = 0.10, dry_amount = 0.15, ambient = 1.4, alpha_boost = 5.0, through = 0.7, card_fade = 0.25, day_calm = 0.05},
+	"cabbage": {tint = Color(0.62, 0.70, 0.62), translucency = 0.35, sway = 0.0, dry_amount = 0.10, ambient = 1.25, through = 0.7},
 }
 ## 이 거리보다 먼 작은 풀은 그리지 않는다
 const PLANT_DISTANCE := 34.0
@@ -55,7 +60,8 @@ const LIVING_LAYER := 2          ## 밤에 등불의 실제 빛을 받는 것들
 ## 등불과 불 켜진 창: [자리, 닿는 거리]
 const LAMPS := [[Vector3(2.17, 1.88, 19.6), 5.0], [Vector3(-11.75, 1.7, 16.93), 4.5], [Vector3(-11.44, 1.8, 25.97), 4.5], [Vector3(4.84, 2.0, 31.37), 4.5],
 	[Vector3(11.73, 1.75, 16.53), 4.5], [Vector3(11.7, 1.65, 26.81), 4.5], [Vector3(-1.42, 1.75, -10.32), 5.0], [Vector3(1.0, 1.35, -16.2), 5.0], [Vector3(-1.35, 1.45, -7.5), 3.0],
-	[Vector3(-4.47, 0.55, -33.67), 4.5]]
+	[Vector3(-4.47, 0.55, -33.67), 4.5],
+	[Vector3(22.09, 1.84, 18.98), 4.5], [Vector3(26.33, 1.80, 25.71), 4.5], [Vector3(33.96, 1.56, 20.82), 4.5], [Vector3(49.66, 0.98, 21.98), 4.5], [Vector3(34.10, 1.56, 30.87), 4.5], [Vector3(45.74, 1.15, 29.67), 4.5], [Vector3(41.61, 1.32, 22.15), 4.5]]
 
 @onready var _sun: DirectionalLight3D = $Sun
 
@@ -79,8 +85,11 @@ func _ready() -> void:
 	_dress($Nature, "alley")
 	_dress($Square/Static, "square")
 	_dress($Square/Nature, "square")
+	_dress($Lower/Static, "lower")
+	_dress($Lower/Nature, "lower")
 	_add_collision($Collision)
 	_add_collision($Square/Collision)
+	_add_collision($Lower/Collision)
 	_add_lamps()
 	Day.changed.connect(_follow_time)
 	_follow_time()
@@ -128,10 +137,10 @@ func _add_lamps() -> void:
 		lamp.add_to_group("street_lamps")
 		add_child(lamp)
 		_lamps.append(lamp)
-	for root: Node in [$Nature, $Square/Nature, $Baker, $Neighbor, $Innkeeper, $BreadStand]:
+	for root: Node in [$Nature, $Square/Nature, $Lower/Nature, $Baker, $Neighbor, $Innkeeper, $BreadStand]:
 		for node: VisualInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 			node.layers |= LIVING_LAYER
-			if root not in [$Nature, $Square/Nature] and not node.is_in_group("light"):
+			if root not in [$Nature, $Square/Nature, $Lower/Nature] and not node.is_in_group("light"):
 				_people.append(node)
 
 
@@ -199,7 +208,7 @@ func _dress(root: Node, place: String) -> void:
 		var group := parts[1].get_slice("_", 0)   # "grass_2"의 번호는 구간일 뿐이다
 		node.material_override = _material(key, place)
 		node.lod_bias = 0.4 if group in ["far", "land"] else 1.0 if group in SMALL or key == "tile" else 0.5
-		if PLANTS.has(key) or key.begins_with("bark_"):
+		if PLANTS.has(key) or key.begins_with("bark_") and key != "bark_block":
 			_leaves.append(node)
 		if group in SMALL:
 			node.visibility_range_end = SMALL_DISTANCE
@@ -207,10 +216,10 @@ func _dress(root: Node, place: String) -> void:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 		elif key == "stone" and group == "walls" or key in TRINKETS:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		elif PLANTS.has(key) and group in ["grass", "plants", "meadow"]:
+		elif PLANTS.has(key) and group in ["grass", "plants", "meadow", "crop"]:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			_plants[node] = PLANT_DISTANCE * (1.5 if group == "meadow" else 1.0)
-		elif key in ["tile", "ivy", "glass", "lampglass", "land", "castle"] or group in ["far", "street"] or key == "grasscard" \
+			_plants[node] = PLANT_DISTANCE * (1.5 if group in ["meadow", "crop"] else 1.0)
+		elif key in ["tile", "ivy", "glass", "lampglass", "land", "castle", "soil", "ember"] or group in ["far", "street"] or key == "grasscard" \
 				or (group == "yard" and key.ends_with("branches")):   # 마당 나무의 그림자는 잎과 줄기로 충분하다
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif shades.has(String(node.name)):   # 그림자는 간단한 모형이 대신 드리운다
@@ -266,6 +275,10 @@ func _make_material(key: String, place: String) -> ShaderMaterial:
 	elif key == "castle":
 		shader = "castle"
 		texture = ""
+	elif key == "ember":
+		return _plain(load("res://bakery/shaders/ember.gdshader"))
+	elif key == "soil":
+		return _soil(place)
 
 	var material := ShaderMaterial.new()
 	material.shader = load(SHADERS + shader + ".gdshader")
@@ -286,6 +299,23 @@ func _make_material(key: String, place: String) -> ShaderMaterial:
 		if value is Color:
 			value = Vector3(value.r, value.g, value.b)
 		material.set_shader_parameter(name, value)
+	return material
+
+
+func _plain(shader: Shader) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	return material
+
+
+## 아랫마을의 땅
+func _soil(place: String) -> ShaderMaterial:
+	var material := _plain(load("res://lower/shaders/soil.gdshader"))
+	for picture: Array in [["grass", "res://forest/textures/litter"], ["mud", TEXTURES + "mud"], ["stone", TEXTURES + "cobble"]]:
+		material.set_shader_parameter(picture[0] + "_tex", load(picture[1] + ".webp"))
+		material.set_shader_parameter(picture[0] + "_detail", load(picture[1] + "_n.webp"))
+	for time: String in _lights[place]:
+		material.set_shader_parameter(time, _lights[place][time])
 	return material
 
 

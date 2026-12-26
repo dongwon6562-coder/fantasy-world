@@ -1,0 +1,38 @@
+{
+	"witness_0": {
+		"shape": "aaaaaiiiiaaaaaaaaaaaaaaaiiiiaaaaaaaaaaaaa",
+		"open": "12994777900884100000792100976977746000000"
+	},
+	"murder_0": {
+		"shape": "eeeeeeeaaaaaaaaaaeeeeeeaaaaaaaaaaaaaaa",
+		"open": "08855000999987789654800098766776410000"
+	},
+	"fear_0": {
+		"shape": "eeeeeeaaaaaaaaooooaaaaaaaaaa",
+		"open": "0897874576778999987665100000"
+	},
+	"hero_0": {
+		"shape": "aaaaaaaaaaoooooeeeeeoooooaaaaaeeeeeeeeeoooooooooiiiiiiiiiiiieeeeooooooooooaaaaaaiiiiaaaaaaaiiiieeeeeooooooooooooooooooo",
+		"open": "03324477607744602772379379209900977648988899887641000000365665506644444662787133697689861130869932790358999998765100000"
+	},
+	"kin_0": {
+		"shape": "ooooooiiiiieeeeaaaaaaaaaaaaaaaaaeeeeeeeeeiiiiiiiiiiiiiiiiiiaaaaaaaaaaooooaaaaaaeeeeeeeee",
+		"open": "0779876668898800397110999960766339999536669887766410000000008774125858864332276644200000"
+	},
+	"mourn_valter_0": {
+		"shape": "aaaaaaaaaaaaooooaaaaeeeeooooaaaaiiiieeeeeeeeeeeeeeiiiieeeeeeeeeeeeeooooaaaaeeeeaaaaoooooeeeeeeeeeeeeee",
+		"open": "079510790889074995359897325677665565544520000000005739007775667665076552388644767649717877679976200000"
+	},
+	"mourn_elsa_0": {
+		"shape": "eeeeaaaooiiiiieeeeeoooooiiieeeooooooo",
+		"open": "0880097430007808106752015606644400000"
+	},
+	"mourn_kaspar_0": {
+		"shape": "eeeeeeeiiiieeeeeeeeeeeeeaaaaooooeeeeeeeeeeiiiieeeeeeeeeeeeaaaaooooooooo",
+		"open": "17666230460779999639832798999887520000278466666655452053433344345300000"
+	},
+	"mourn_other_0": {
+		"shape": "oooooooooooooooooooeeeeooooeeeeeeooooaaaaeeeeiiieeeeoooooeeeeeeeeeeeeeaaaaaaaaaaaaaaaeeeeoooooooo",
+		"open": "0577667313887622227765553342000507776686706699749699826999634788742005998907972752225555446400000"
+	}
+}

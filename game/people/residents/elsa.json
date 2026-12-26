@@ -1,0 +1,209 @@
+{
+	"title": "농부네 엘자",
+	"make": {
+		"sex": "woman",
+		"stand": "woman",
+		"face": {
+			"8": 0.6,
+			"1": 0.45
+		},
+		"body": [1.05, 1.1, -0.6],
+		"seed": 304,
+		"smile": 1.05,
+		"skin": {
+			"kind": "woman_middle",
+			"red": 1.05,
+			"tone": [0.93, 0.84, 0.77],
+			"freckles": 0.1
+		},
+		"hair": {
+			"head": "veiled",
+			"beard": "none",
+			"grey": 0.4,
+			"thin": 0.45
+		},
+		"wear": ["gown", "skirt", "veil", "shoes"],
+		"leave_out": [],
+		"settings": {
+			"NECK": ".066"
+		},
+		"eye": "blue",
+		"voice": {
+			"name": "F5",
+			"pitch": 0.93,
+			"speed": 0.97
+		}
+	},
+	"hair": [
+		[0.17, 0.095, 0.04],
+		[0.44, 0.28, 0.13],
+		[0.55, 0.42, 0.27]
+	],
+	"clothes": {
+		"cloth__gown": [
+			"wool",
+			{
+				"tint": [0.105, 0.085, 0.045],
+				"stain": [0.1, 0.08, 0.06],
+				"stain_amount": 0.4,
+				"sheen": 0.45
+			}
+		],
+		"cloth__skirt": [
+			"wool",
+			{
+				"tint": [0.085, 0.06, 0.04],
+				"stain": [0.1, 0.08, 0.06],
+				"stain_amount": 0.4,
+				"sheen": 0.45
+			}
+		],
+		"cloth__waistapron": [
+			"linen",
+			{
+				"tint": [0.45, 0.41, 0.32],
+				"stain": [0.22, 0.17, 0.11],
+				"stain_amount": 0.5,
+				"through": 0.08
+			}
+		],
+		"cloth__veil": [
+			"linen",
+			{
+				"tint": [0.5, 0.46, 0.37],
+				"stain": [0.22, 0.17, 0.11],
+				"stain_amount": 0.35,
+				"through": 0.08
+			}
+		]
+	},
+	"day": [
+		{
+			"at": [51.9, 23.1],
+			"look": [50, 26],
+			"stay": [16, 28],
+			"do": ["wipe", "loosen"],
+			"post": true,
+			"dry": false
+		},
+		{
+			"at": [53.2, 33.3],
+			"look": [54.0, 34.4],
+			"stay": [9, 16],
+			"do": ["nod"],
+			"with": "valter",
+			"script": [
+				["elsa", "chat_pie_0"]
+			]
+		},
+		{
+			"at": [56.2, 32.6],
+			"look": [56.4, 33.8],
+			"stay": [22, 36],
+			"do": ["nod", "loosen"],
+			"post": true,
+			"dry": false
+		},
+		{
+			"at": [4.7, 12.6],
+			"look": [7, 12.3],
+			"stay": [9, 16],
+			"do": ["nod"],
+			"with": "helga",
+			"script": [
+				["elsa", "buy_root_0"],
+				["helga", "sell_elsa_0"]
+			],
+			"when": ["morning", "day"]
+		}
+	],
+	"home": {
+		"at": [50.6, 22.7],
+		"look": [50.5, 20.5],
+		"house": "n3",
+		"inside": {
+			"house": "n3",
+			"at": [52.4, 18.2],
+			"look": [52.4, 19.4],
+			"way": [
+				[50.5, 20.6]
+			],
+			"do": ["wipe", "nod"],
+			"chats": [
+				{
+					"with": "kaspar",
+					"script": [
+						["elsa", "eve_soup_0"],
+						["kaspar", "eve_soup_0"]
+					]
+				}
+			]
+		}
+	},
+	"speed": 0.94,
+	"topics": [
+		["soup", "맛있는 냄새가 나요."],
+		["sons", "아들이 둘이에요?"],
+		["bye", "또 봐요."]
+	],
+	"lines": {
+		"hello": ["어서 와요. 엘자예요. 밭 끝 집이요. 문이 늘 열려 있는 집."],
+		"again": ["아이고, 또 보니 좋네. 밥은 먹었어요?"],
+		"morning": ["좋은 아침. 닭보다 늦게 일어나는 사람은 이 집에 틸뿐이에요."],
+		"late": ["저녁 치울 시간이네. 남은 수프 좀 싸 줄까요?"],
+		"close": ["아이고, 넘어지겠네. 조심해요."],
+		"soup": ["수프는 불이 약해야 해요. 부글부글 끓으면 뿌리채소가 화를 내거든.", "그리고 소금은 맨 끝에. 처음에 넣은 소금은 자기가 소금인 줄을 잊어버려."],
+		"sons": ["카스파는 스무 살, 틸은 여덟 살. 사이에 십이 년이나 비었지.", "하나는 너무 조용해서 걱정이고, 하나는 너무 시끄러워서 걱정이에요."],
+		"bye": ["그래요. 배고프면 언제든지 와요."],
+		"goodnight": ["잘 자요. 창문 꼭 닫고."],
+		"light": ["아이고, 예뻐라. 촛불 값이 안 들겠네."],
+		"fire": ["불, 불! 밀밭 쪽으로는 절대 안 돼요!"],
+		"fire_close": ["에구머니!"],
+		"hurt": ["세상에, 이 피 좀 봐. 앉아요, 앉아. 물 끓일게요."],
+		"howl": ["틸! 카스파! 어서 들어와! 여보, 문!"],
+		"wolf_won": ["늑대를 쫓아 줬다며. 어젯밤에는 염소들도 푹 잤어요."],
+		"rain": ["비 오는 날은 수프 냄새가 멀리까지 가요. 그래서 손님이 늘지."],
+		"friend": ["우리 식구 왔네. 숟가락 하나 더 놓을게요."],
+		"gift": ["나한테? 아이고, 손도 거친 사람한테 이런 걸 다."],
+		"story": ["틸 위로 아이가 하나 더 있었어요. 열병이 돌던 겨울에 갔지.", "그래서 틸이 아무리 시끄러워도 좋아요. 시끄러운 게 살아 있는 거니까."],
+		"house": ["혼자 살아도 솥은 큰 걸 사요. 손님은 꼭 와요."],
+		"wind": ["아이고 내 앞치마! 장난꾸러기네!"],
+		"ruin": ["그런 데를 혼자 갔어요? 다음에는 빵이라도 싸 가요."],
+		"guest": ["마침 잘 왔어요. 수프 막 끓었는데."],
+		"kin_till": ["틸한테 다정하게 해 줬다면서요. 그 애가 오늘은 밥도 다 먹었어요."],
+		"kin_kaspar": ["카스파가 웃는 걸 봤어요. 당신이랑 얘기한 날이었지."],
+		"buy_root": ["헬가, 이 순무 우리 밭 거보다 곱네. 비결이 뭐야?"],
+		"chat_pie": ["발터, 허리 좀 펴고 해요. 그러다 배추랑 같이 심기겠어."],
+		"eve_soup": ["다들 앉아요. 식기 전에. 카스파, 그릇 좀."]
+	},
+	"moods": {
+		"hello": ["greet", 0.8],
+		"again": ["greet", 0.7],
+		"morning": ["greet", 0.8],
+		"late": ["nod", 0.4],
+		"close": ["startle", 0.1],
+		"soup": ["explain", 0.5],
+		"sons": ["explain", 0.5],
+		"bye": ["nod", 0.7],
+		"goodnight": ["nod", 0.5],
+		"light": ["explain", 0.6],
+		"fire": ["startle", 0],
+		"fire_close": ["startle", -0.5],
+		"hurt": ["startle", -0.4],
+		"howl": ["startle", -0.3],
+		"wolf_won": ["explain", 0.8],
+		"rain": ["explain", 0.3],
+		"friend": ["greet", 0.9],
+		"gift": ["laugh", 0.9],
+		"story": ["explain", 0.25],
+		"house": ["greet", 0.8],
+		"wind": ["startle", 0],
+		"ruin": ["explain", 0.5],
+		"guest": ["greet", 0.8],
+		"kin_till": ["nod", 0.7],
+		"kin_kaspar": ["nod", 0.7],
+		"buy_root": ["explain", 0.6],
+		"chat_pie": ["explain", 0.6],
+		"eve_soup": ["explain", 0.6]
+	}
+}

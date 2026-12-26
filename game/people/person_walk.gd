@@ -8,6 +8,7 @@ signal arrived
 signal stepped(at: Vector3)
 
 const SIDES := ["left", "right"]
+const PATIENCE := 1.8             ## 이만큼 막히면 비집고 지나간다
 const PASS := 0.95                ## 사람 옆을 지날 때 띄우는 거리
 const TURN_RATE := 2.6            ## 걸으면서 도는 빠르기(라디안/초)
 const SLOWING := 0.75             ## 멈추기 전에 줄이는 빠르기(m/s²)
@@ -25,6 +26,8 @@ var hips := Vector3.ZERO
 var speed := 1.0
 ## 비켜 갈 사람들의 자리
 var obstacles: Array[Vector3] = []
+## 플레이어의 자리. 주민끼리는 비집고 지나가도 플레이어는 밀고 가지 않는다
+var player_at := Vector3.INF
 
 var _root: Node3D
 var _body: PersonBody
@@ -43,10 +46,12 @@ var _skirt_center := Vector3.ZERO
 var _width := 0.08
 var _passing := 0.0                # 비켜 가는 쪽
 var _waiting := 0.0                # 앞이 막혀 기다린 시간
+var _squeezing := 0.0              # 마주 서서 못 갈 때, 이만큼은 어깨를 스치며 지나간다
 var _cloth: Array = []             # 치마를 미는 곳. PersonPoses의 cloth
 var _basket := false
 var _lying := 0.0                  # 쓰러진 정도
 var _tilt := Quaternion.IDENTITY   # 쓰러지며 골반이 기운 만큼
+var _bodies: Array[RID] = []
 var _slope := 0.0                  # 누운 땅의 기울기
 
 
@@ -135,6 +140,7 @@ func _travel(delta: float) -> void:
 	var here := _root.global_position
 	var wish := 0.0
 	var turn := 0.0
+	_squeezing = maxf(_squeezing - delta, 0.0)
 	if not _path.is_empty():
 		var left := _flat(_path[0] - here)
 		while _path.size() > 1 and (left.length() < LOOK_AHEAD or _is_taken(_path[0], left.length())):
@@ -156,6 +162,9 @@ func _travel(delta: float) -> void:
 			if _is_blocked():
 				wish = 0.0
 				_waiting += delta
+				if _waiting > PATIENCE:
+					_waiting = 0.0
+					_squeezing = 1.6
 			else:
 				_waiting = 0.0
 	elif not is_nan(_facing):
@@ -180,10 +189,14 @@ func _dodge(way: Vector3) -> Vector3:
 		if front < 0.0 or front > way.length() + 0.4 or absf(gap.dot(side)) > 0.75:
 			continue
 		if _passing == 0.0:
-			var room := func(sign_: float) -> float:
-				var spot := point + side * sign_ * PASS
-				return absf(spot.x - PersonRoute.center(spot.z)) + _flat(spot - here).length() * 0.5
-			_passing = 1.0 if room.call(1.0) < room.call(-1.0) else -1.0
+			var beside := gap.dot(side)
+			if SquareRoute.knows(here):    # 넓은 곳에서는 저마다 오른쪽으로 비킨다. 그래야 마주 오는 둘이 같은 쪽으로 가지 않는다
+				_passing = 1.0 if beside < -0.12 else -1.0
+			else:
+				var room := func(sign_: float) -> float:
+					var spot := point + side * sign_ * PASS
+					return absf(spot.x - PersonRoute.center(spot.z)) + _flat(spot - here).length() * 0.5
+				_passing = 1.0 if room.call(1.0) < room.call(-1.0) else -1.0
 		return gap + side * _passing * PASS
 	_passing = 0.0
 	return way
@@ -197,7 +210,8 @@ func _is_taken(point: Vector3, away: float) -> bool:
 ## 바로 앞에 사람이 서 있으면 기다린다
 func _is_blocked() -> bool:
 	var ahead := Vector3(sin(_yaw), 0, cos(_yaw))
-	return obstacles.any(func(point: Vector3) -> bool: return _flat(point - _root.global_position - ahead * 0.38).length() < 0.40)
+	return obstacles.any(func(point: Vector3) -> bool:
+		return (_squeezing <= 0.0 or point == player_at) and _flat(point - _root.global_position - ahead * 0.38).length() < 0.40)
 
 
 ## 멀리 있어 보이지 않는 동안에는 자리만 옮긴다
@@ -236,7 +250,7 @@ func lay_hips(standing: Vector3, lying: float) -> Vector3:
 ## 누울 쪽을 정한다. 뒤로 몸길이만큼 빈 쪽 가운데 바라는 쪽에 가장 가까운 데로 돌아선다
 func clear_way(wish: float) -> float:
 	var space := _root.get_world_3d().direct_space_state
-	var mine := _root.find_children("*", "CollisionObject3D", true, false).map(func(node: CollisionObject3D) -> RID: return node.get_rid())
+	var mine := _own_bodies()
 	var best := wish
 	var least := INF
 	for i in 16:
@@ -335,9 +349,17 @@ func _ideal(i: int, offset: Vector3) -> Vector3:
 	return point
 
 
+## 제 몸의 충돌체. 땅을 찾을 때 뺀다
+func _own_bodies() -> Array[RID]:
+	if _bodies.is_empty():
+		for node: CollisionObject3D in _root.find_children("*", "CollisionObject3D", true, false):
+			_bodies.append(node.get_rid())
+	return _bodies
+
+
 func _ground(point: Vector3) -> float:
 	var query := PhysicsRayQueryParameters3D.create(Vector3(point.x, _root.global_position.y + 0.55, point.z), Vector3(point.x, _root.global_position.y - 4.0, point.z))
-	query.exclude = _root.find_children("*", "CollisionObject3D", true, false).map(func(node: CollisionObject3D) -> RID: return node.get_rid())
+	query.exclude = _own_bodies()
 	var hit := _root.get_world_3d().direct_space_state.intersect_ray(query)
 	return hit.position.y if hit and hit.normal.y > 0.5 else _root.global_position.y
 

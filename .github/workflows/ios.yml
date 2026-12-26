@@ -22,7 +22,7 @@ jobs:
   build:
     # arm64 Mac(macos-26)은 자리가 없어 자동 취소되는 일이 잦아 Intel Mac을 쓴다.
     runs-on: macos-26-intel
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
         with:

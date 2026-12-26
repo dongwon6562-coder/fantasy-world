@@ -19,6 +19,8 @@ var looking := false
 var cheer := 0.0
 ## 멀리 있거나 가려져 보이지 않는다. 걷던 길만 마저 간다
 var asleep := false
+## 움직임을 건너뛰는 장 수. 멀리 있으면 늘어난다
+var lag := 0
 ## 걸어 다니는 사람이면 다리와 치마를 맡는다
 var walk: PersonWalk
 
@@ -26,6 +28,9 @@ var walk: PersonWalk
 var hurt := 0.0
 ## 땅에 쓰러져 있다
 var fallen := false
+## 손에 쥔 것. "left"와 "right"마다 {at 손바닥이 닿는 자리, along 자루가 뻗는 쪽(없으면 손목을 펴 둔다), much 쥔 정도}. 모두 모델의 좌표다.
+## 팔은 그 자리에 닿도록 굽힌다. 실제로 닿은 자리는 held_at과 held_along에 적어 준다
+var grasp := {}
 ## 숨이 끊어졌다
 var lifeless := false
 
@@ -54,12 +59,15 @@ var _blink_wait := 2.0
 var _gesture := ""
 var _gesture_time := 0.0
 var _voice: AudioStreamPlayer3D
+var _loudness := 0.0                # 사람마다 정한 목소리 크기
 var _shape := ""
 var _open := ""
 var _mouth := {"open": 0.0, "wide": 0.0, "round": 0.0}
 var _talking := false
 var _smile := 0.0
 var _values := {}
+var _owed := 0.0                    # 건너뛰는 동안 밀린 시간
+var _skipped := 0
 
 
 ## walks가 참이면 owner를 옮기며 걸어 다닐 수 있다
@@ -74,13 +82,20 @@ func setup(model: Node3D, voice: AudioStreamPlayer3D, who := "baker", walks := f
 	_idle_look = person.face
 	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
 	_voice = voice
+	_loudness = voice.volume_db
 	for i in skeleton.get_bone_count():
 		var bone := skeleton.get_bone_name(i)
 		_bones[bone] = i
 		_rests[bone] = skeleton.get_bone_rest(i)
 	if walks:
 		walk = PersonWalk.new(owner, self, person)
-	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+	see_faces(model.find_children("*", "MeshInstance3D", true, false))
+
+
+## 표정이 있는 조각들. 자세한 모형을 입고 벗을 때마다 다시 알려 준다
+func see_faces(parts: Array) -> void:
+	_faces.clear()
+	for node: MeshInstance3D in parts:
 		if node.mesh.get_blend_shape_count() == 0:
 			continue
 		var shapes := {}
@@ -96,6 +111,7 @@ func is_talking() -> bool:
 ## 소리를 내며 말한다. mouth는 {shape, open}: 때마다의 입 모양과 벌린 정도.
 func talk(stream: AudioStream, mouth: Dictionary) -> void:
 	_voice.stream = stream
+	_voice.volume_db = _loudness + Settings.voice_db()
 	_voice.play()
 	_shape = mouth.shape
 	_open = mouth.open
@@ -117,6 +133,15 @@ func _finish_voice() -> void:
 func hush() -> void:
 	_voice.stop()
 	_talking = false
+
+
+## 그 몸짓을 시작한 지 몇 초인가. 하고 있지 않으면 0
+func time_in(kind: String) -> float:
+	return _gesture_time if _gesture == kind else 0.0
+
+
+func height() -> float:
+	return _eyes.y / 0.935
 
 
 func is_moving() -> bool:
@@ -174,7 +199,15 @@ func is_lying() -> bool:
 func _process(delta: float) -> void:
 	if skeleton == null:
 		return
-	delta = minf(delta, 0.05)
+	_owed += delta
+	_skipped += 1
+	var rest := 5 if asleep else lag
+	if _skipped <= rest:   # 멀리 있는 사람은 몇 장에 한 번만 움직인다
+		_finish_voice()
+		return
+	delta = minf(_owed, 0.05 * (1 + rest))
+	_owed = 0.0
+	_skipped = 0
 	if asleep or not skeleton.is_visible_in_tree():
 		_finish_voice()
 		if walk:
@@ -205,6 +238,76 @@ func _process(delta: float) -> void:
 		_apply(bone, _turns[bone])
 	if walk:
 		walk.place_legs(_turns.get("hips", Vector3.ZERO), delta)
+	for side: String in grasp:
+		_reach(side, grasp[side], (1.0 - _lying) * (1.0 - hurt))
+
+
+## 손이 정한 자리를 쥐도록 어깨와 팔꿈치, 손목을 돌린다. 팔꿈치는 아래쪽 바깥으로 굽는다
+func _reach(side: String, hold: Dictionary, free: float) -> void:
+	var out := 1.0 if side == "left" else -1.0
+	var grip := Vector3(0.30 * out, 0.36, 0.88).normalized()     # 쉬고 있는 손에서 새끼손가락에서 집게손가락 쪽
+	var fingers := Vector3(0.10 * out, -0.78, 0.62)
+	var palm := Vector3(-0.024 * out, -0.058, 0.046)
+	var arm: int = _bones[side + "_arm"]
+	var elbow: int = _bones[side + "_elbow"]
+	var hand: int = _bones[side + "_hand"]
+	var much: float = hold.get("much", 1.0) * free
+	var rest := skeleton.get_bone_global_rest(hand).basis
+	var now := skeleton.get_bone_global_pose(hand)
+	var turn := (now.basis * rest.inverse()).orthonormalized()
+	var at: Vector3 = (now.origin + turn * palm).lerp(hold.at, much)
+	var along: Vector3 = turn * grip
+	if hold.has("along"):
+		along = along.slerp(hold.along.normalized(), much)
+	hold.held_at = at
+	hold.held_along = along
+	var upper := skeleton.get_bone_global_rest(arm).origin.distance_to(skeleton.get_bone_global_rest(elbow).origin)
+	var lower := skeleton.get_bone_global_rest(elbow).origin.distance_to(skeleton.get_bone_global_rest(hand).origin)
+	for i in 2:
+		var shoulder := skeleton.get_bone_global_pose(arm).origin
+		var forearm := skeleton.get_bone_global_pose(hand).origin - skeleton.get_bone_global_pose(elbow).origin
+		if hold.has("along"):
+			turn = _frame(along, forearm) * _frame(grip, fingers).inverse()
+		else:
+			turn = Basis(Quaternion(fingers.normalized(), forearm.normalized())).slerp(turn, 0.5)
+		var way := at - turn * palm - shoulder
+		var far := clampf(way.length(), absf(upper - lower) + 0.02, (upper + lower) * 0.998)
+		way = way.normalized()
+		var near := (upper * upper + far * far - lower * lower) / (2.0 * far)
+		var pole := Vector3(0.45 * out, -1.0, -0.35)
+		pole = (pole - way * pole.dot(way)).normalized()
+		_aim(arm, elbow, shoulder + way * near + pole * sqrt(maxf(upper * upper - near * near, 0.0)))
+		_aim(elbow, hand, shoulder + way * far)
+	_turn_to(hand, turn * rest)
+
+
+## 어깨에서 그 자리까지 팔이 넉넉히 닿는가. 모델의 좌표
+func can_reach(side: String, at: Vector3) -> bool:
+	var length := 0.0
+	var last := skeleton.get_bone_global_rest(_bones[side + "_arm"]).origin
+	for joint: String in ["_elbow", "_hand"]:
+		var next := skeleton.get_bone_global_rest(_bones[side + joint]).origin
+		length += last.distance_to(next)
+		last = next
+	return skeleton.get_bone_global_pose(_bones[side + "_arm"]).origin.distance_to(at) < length * 1.06
+
+
+static func _frame(first: Vector3, second: Vector3) -> Basis:
+	var x := first.normalized()
+	var y := (second - x * second.dot(x)).normalized()
+	return Basis(x, y, x.cross(y))
+
+
+## 다음 관절이 그 자리에 오도록 뼈를 돌린다
+func _aim(bone: int, tip: int, goal: Vector3) -> void:
+	var pose := skeleton.get_bone_global_pose(bone)
+	var swing := Quaternion((skeleton.get_bone_global_pose(tip).origin - pose.origin).normalized(), (goal - pose.origin).normalized())
+	_turn_to(bone, Basis(swing) * pose.basis)
+
+
+func _turn_to(bone: int, basis: Basis) -> void:
+	var parent := skeleton.get_bone_global_pose(skeleton.get_bone_parent(bone)).basis
+	skeleton.set_bone_pose_rotation(bone, (parent.inverse() * basis).get_rotation_quaternion())
 
 
 ## 다친 옆구리를 감싸고 구부정하게 선다
@@ -302,6 +405,12 @@ func _shift_weight() -> void:
 		for finger in ["index", "middle", "ring", "pinky"]:
 			finger_offset += 0.35
 			var curl := 5.0 + _drift(0.5, finger_offset + q) * 5.0
+			if grasp.has(hand):     # 손가락이 자루를 감싼다
+				var fist: float = -q * grasp[hand].get("fist", 1.0) * grasp[hand].get("much", 1.0)
+				var across := Vector3(0.30 * q, 0.36, 0.88)
+				add("%s_hand_%s_1" % [hand, finger], across * 52.0 * fist)
+				add("%s_hand_%s_2" % [hand, finger], across * 72.0 * fist)
+				add("%s_hand_%s_3" % [hand, finger], across * 48.0 * fist)
 			add("%s_hand_%s_1" % [hand, finger], Vector3(0, 0, -q * curl * 0.6))
 			add("%s_hand_%s_2" % [hand, finger], Vector3(0, 0, -q * curl))
 
@@ -343,9 +452,13 @@ func _gaze(delta: float) -> void:
 	goal.x = clampf(goal.x, _face_yaw - TURN_LIMIT, _face_yaw + TURN_LIMIT)
 	goal.y = clampf(goal.y, -28.0, 34.0)
 	# 고개는 무게가 있어 천천히 붙고, 눈은 먼저 가 있다
-	var stiffness := 34.0 if looking else 14.0
-	_look_speed += ((goal - _look) * stiffness - _look_speed * 2.0 * sqrt(stiffness)) * delta
-	_look += _look_speed * delta
+	# 멀리 있는 사람은 드문드문 움직이므로, 시간이 길어도 튀지 않게 용수철을 정확히 푼다
+	var pull := sqrt(34.0 if looking else 14.0)
+	var off := _look - goal
+	var drift := _look_speed + off * pull
+	var fade := exp(-pull * delta)
+	_look = goal + (off + drift * delta) * fade
+	_look_speed = (_look_speed - drift * pull * delta) * fade
 	var turn := _look - Vector2(_face_yaw, _face_pitch)
 	var wobble := Vector2(_drift(0.7, 12.0) * 1.1, _drift(0.8, 13.0) * 0.8)
 	turn += wobble

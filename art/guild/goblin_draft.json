@@ -1,0 +1,145 @@
+{
+	"title": "고블린",
+	"make": {
+		"sex": "man",
+		"stand": "goblin",
+		"face": {
+			"3": 0.7,
+			"11": 0.4
+		},
+		"body": [
+			-0.2,
+			-1.2,
+			0.3
+		],
+		"seed": 901,
+		"smile": 0.3,
+		"skin": {
+			"kind": "man_old",
+			"red": 0.35,
+			"pale": 0.8,
+			"tone": [
+				0.4,
+				0.56,
+				0.24
+			],
+			"freckles": 0.6
+		},
+		"hair": {
+			"head": "short",
+			"beard": "none",
+			"grey": 0,
+			"thin": 0.9
+		},
+		"wear": [
+			"trousers",
+			"shirt",
+			"vest",
+			"shoes"
+		],
+		"leave_out": [
+			"hair__head"
+		],
+		"settings": {
+			"NECK": ".066"
+		},
+		"eye": "goblin",
+		"voice": {
+			"name": "M4",
+			"pitch": 0.88,
+			"speed": 0.9
+		},
+		"child": "goblin"
+	},
+	"hair": [
+		[
+			0.02,
+			0.02,
+			0.016
+		],
+		[
+			0.06,
+			0.055,
+			0.04
+		],
+		[
+			0.2,
+			0.2,
+			0.18
+		]
+	],
+	"clothes": {
+		"cloth__trousers": [
+			"wool",
+			{
+				"tint": [
+					0.05,
+					0.04,
+					0.03
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.9,
+				"sheen": 0.3
+			}
+		],
+		"cloth__shirt": [
+			"linen",
+			{
+				"tint": [
+					0.1,
+					0.085,
+					0.06
+				],
+				"stain": [
+					0.12,
+					0.09,
+					0.05
+				],
+				"stain_amount": 0.95,
+				"through": 0.05
+			}
+		],
+		"cloth__vest": [
+			"wool",
+			{
+				"tint": [
+					0.075,
+					0.045,
+					0.025
+				],
+				"stain": [
+					0.05,
+					0.04,
+					0.03
+				],
+				"stain_amount": 0.9,
+				"sheen": 0.2
+			}
+		]
+	},
+	"day": [],
+	"home": {},
+	"inn": {
+		"at": [
+			-0.85,
+			-3.05
+		],
+		"look": [
+			-3.0,
+			-5.2
+		],
+		"way": [],
+		"do": [
+			"nod"
+		],
+		"when": 0
+	},
+	"speed": 0.82,
+	"topics": [],
+	"lines": {},
+	"moods": {}
+}

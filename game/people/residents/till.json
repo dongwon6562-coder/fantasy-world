@@ -1,0 +1,188 @@
+{
+	"title": "농부네 막내 틸",
+	"make": {
+		"sex": "woman",
+		"stand": "man",
+		"face": {
+			"1": 0.6,
+			"8": 0.44
+		},
+		"body": [-0.6, -0.3, -0.1],
+		"seed": 306,
+		"smile": 1.2,
+		"skin": {
+			"kind": "woman_young",
+			"red": 0.95,
+			"tone": [0.98, 0.92, 0.87],
+			"freckles": 0.8
+		},
+		"hair": {
+			"head": "short",
+			"beard": "none",
+			"grey": 0.03,
+			"thin": 0.45
+		},
+		"wear": ["trousers", "shirt", "shoes"],
+		"leave_out": [],
+		"settings": {
+			"NECK": ".066"
+		},
+		"eye": "blue",
+		"voice": {
+			"name": "F4",
+			"pitch": 1.24,
+			"speed": 1.08
+		},
+		"child": 8
+	},
+	"hair": [
+		[0.2, 0.125, 0.055],
+		[0.55, 0.38, 0.19],
+		[0.6, 0.5, 0.36]
+	],
+	"clothes": {
+		"cloth__shirt": [
+			"linen",
+			{
+				"tint": [0.4, 0.3, 0.15],
+				"stain": [0.22, 0.17, 0.11],
+				"stain_amount": 0.45,
+				"through": 0.08
+			}
+		],
+		"cloth__trousers": [
+			"wool",
+			{
+				"tint": [0.085, 0.06, 0.04],
+				"stain": [0.1, 0.08, 0.06],
+				"stain_amount": 0.6,
+				"sheen": 0.35
+			}
+		]
+	},
+	"day": [
+		{
+			"at": [41.9, 26.9],
+			"look": [40.4, 27.0],
+			"stay": [8, 14],
+			"do": ["laugh", "loosen"],
+			"run": true,
+			"with": "mina",
+			"script": [
+				["till", "chat_plan_0"]
+			]
+		},
+		{
+			"at": [46.6, 26.6],
+			"look": [41, 27],
+			"stay": [2, 6],
+			"do": ["laugh", "loosen"],
+			"run": true
+		},
+		{
+			"at": [57.6, 25.4],
+			"look": [64, 24],
+			"stay": [2, 6],
+			"do": ["laugh", "loosen"],
+			"run": true
+		},
+		{
+			"at": [52.2, 24.6],
+			"look": [50, 22],
+			"stay": [2, 6],
+			"do": ["laugh", "loosen"],
+			"run": true
+		},
+		{
+			"at": [37.4, 28.4],
+			"look": [40, 28.7],
+			"stay": [2, 6],
+			"do": ["laugh", "loosen"],
+			"run": true
+		},
+		{
+			"at": [61.4, 26.6],
+			"look": [64.5, 26],
+			"stay": [6, 12],
+			"do": ["laugh", "loosen"],
+			"run": true
+		}
+	],
+	"home": {
+		"at": [50.6, 22.7],
+		"look": [50.5, 20.5],
+		"house": "n3",
+		"inside": {
+			"house": "n3",
+			"at": [49.3, 19.5],
+			"look": [51.2, 18.4],
+			"way": [
+				[50.5, 20.6]
+			],
+			"do": ["nod", "loosen"],
+			"chats": []
+		}
+	},
+	"speed": 0.98,
+	"topics": [
+		["goat", "염소가 있어요?"],
+		["brave", "늑대 안 무서워요?"],
+		["bye", "안녕!"]
+	],
+	"lines": {
+		"hello": ["나는 틸! 여덟 살! 너는 누구야? 아, 엄마가 누구세요 하랬는데."],
+		"again": ["야호, 왔다! 염소 볼래요? 염소!"],
+		"morning": ["나 오늘 제일 먼저 일어났어요! 닭 빼고!"],
+		"late": ["싫어, 안 졸려. 하나도… 하아암, 안 졸려요."],
+		"close": ["우왕, 크다! 우리 형보다 커요?"],
+		"goat": ["우리 염소 이름은 모자예요. 아빠 모자를 먹어서요!", "아빠는 아직 모르는데, 말하면 안 돼요. 어, 말했다."],
+		"brave": ["나는 하나도 안 무서워요! 깜깜한 거랑, 늑대랑, 거위 빼고요."],
+		"bye": ["벌써 가? 한 바퀴만 더 뛰고 가요!"],
+		"goodnight": ["안녕히 주무세요! 저는 안 자요!"],
+		"light": ["반짝반짝이다! 나 줘요! 나 하나만!"],
+		"fire": ["우와, 불! 불! …어, 엄마가 불은 안 된댔어요."],
+		"fire_close": ["으아앙! 엄마아!"],
+		"hurt": ["피다! 피! 엄마! 여기 피 나는 사람 있어요!"],
+		"howl": ["지, 집에 갈래. 손 잡아 줘요."],
+		"wolf_won": ["늑대를 뻥 찼어요? 이렇게? 뻥!"],
+		"rain": ["나 비 먹었어요! 맛이 없는데 자꾸 먹고 싶어요!"],
+		"friend": ["내 제일 친한 친구다! 염소 다음으로!"],
+		"gift": ["선물? 나? 진짜? 먹는 거예요?"],
+		"story": ["있잖아요, 형이 밤에 혼자 연습해요. 안녕하세요, 천이 참 곱네요. 이렇게요.", "벽한테 말해요! 이상하죠? 천 파는 누나한테 할 거래요!"],
+		"house": ["집에 염소 방 있어요? 염소 방 없으면 안 돼요!"],
+		"wind": ["우하하하! 나 새다! 나 날았다!"],
+		"ruin": ["돌 괴물이랑 염소랑 싸우면 누가 이겨요?"],
+		"guest": ["우리 집에 손님이다! 내 침대 볼래요? 짚으로 됐어요!"],
+		"kin_kaspar": ["우리 형이 너 좋은 사람이래요. 나도 그렇게 생각했는데, 내가 먼저!"],
+		"chat_plan": ["나도 할래! 나도 늑대 할래! 어흥!"],
+		"eve_till": ["모자가 염소를 먹은 거예요! 아니, 염소가… 어…"]
+	},
+	"moods": {
+		"hello": ["greet", 0.8],
+		"again": ["greet", 0.7],
+		"morning": ["greet", 0.8],
+		"late": ["nod", 0.4],
+		"close": ["startle", 0.1],
+		"goat": ["explain", 0.5],
+		"brave": ["explain", 0.5],
+		"bye": ["nod", 0.7],
+		"goodnight": ["nod", 0.5],
+		"light": ["explain", 0.6],
+		"fire": ["startle", 0],
+		"fire_close": ["startle", -0.5],
+		"hurt": ["startle", -0.4],
+		"howl": ["startle", -0.3],
+		"wolf_won": ["explain", 0.8],
+		"rain": ["explain", 0.3],
+		"friend": ["greet", 0.9],
+		"gift": ["laugh", 0.9],
+		"story": ["explain", 0.25],
+		"house": ["greet", 0.8],
+		"wind": ["startle", 0],
+		"ruin": ["explain", 0.5],
+		"guest": ["greet", 0.8],
+		"kin_kaspar": ["nod", 0.7],
+		"chat_plan": ["explain", 0.6],
+		"eve_till": ["explain", 0.6]
+	}
+}

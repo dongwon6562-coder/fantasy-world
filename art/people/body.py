@@ -33,6 +33,9 @@ _ARMS = dict(left_arm=(6, 4, -32), right_arm=(6, -4, 32), left_elbow=(-20, -16, 
 STANDS = {
     "man": dict(_ARMS, left_leg=(-1, 5, -3.6), left_foot=(1, 0, 3.6), right_leg=(-1, -5, 3.6), right_foot=(1, 0, -3.6), spine_2=(1, 0, 0)),
     "woman": dict(_ARMS, left_leg=(0, 2, -5.6), right_leg=(0, -2, 5.6), left_foot=(0, 0, 5.6), right_foot=(0, 0, -5.6)),
+    "goblin": dict(left_arm=(16, 10, -34), right_arm=(16, -10, 34), left_elbow=(-34, -22, -4), right_elbow=(-34, 22, 4), left_hand=(0, 0, -5), right_hand=(0, 0, 5),
+                   hips=(6, 0, 0), spine_1=(8, 0, 0), spine_2=(10, 0, 0), spine_3=(9, 0, 0), neck=(-6, 0, 0), head=(-20, 0, 0),
+                   left_leg=(-26, 10, -7), left_knee=(36, 0, 0), left_foot=(-16, 0, 5), right_leg=(-26, -10, 7), right_knee=(36, 0, 0), right_foot=(-16, 0, -5)),
     "old": dict(_ARMS, left_leg=(0, 2, -5.6), right_leg=(0, -2, 5.6), left_foot=(0, 0, 5.6), right_foot=(0, 0, -5.6), spine_1=(4, 0, 0), spine_2=(8, 0, 0), spine_3=(9, 0, 0), neck=(-4, 0, 0), head=(-11, 0, 0)),
 }
 
@@ -205,5 +208,12 @@ if WHO.endswith(".json"):   # 게임이 알아야 할 자리: 두 눈 사이, �
     front = np.array([0, 0, 1.]) @ (U_ @ np.diag([1, 1, np.sign(np.linalg.det(U_ @ Vt))]) @ Vt)
     irises = out["smile"][np.asarray(body.vertex_group("irises")) > .5]
     feet = posed[[names.index("left_foot"), names.index("right_foot")]]
-    json.dump(dict(eyes=irises.mean(0).round(4).tolist(), face=[round(float(np.degrees(np.arctan2(front[0], front[2]))), 2), round(float(np.degrees(-np.arcsin(front[1]))), 2)],
-                   stance=round(float(abs(feet[0, 0] - feet[1, 0]) / 2), 4), height=round(float(out["smile"][:, 1].max()), 3)), open(sys.argv[3].replace("body.npz", "measure.json"), "w"))
+    eye, tall = irises.mean(0), float(out["smile"][:, 1].max())
+    age = json.load(open(WHO, encoding="utf-8"))["make"].get("child")
+    if age:                 # 아이는 build.py가 마지막에 비율을 바꾼다. 게임에는 바뀐 뒤의 자리를 적는다
+        import child
+        z = np.load(sys.argv[3])
+        warp = child.of(age, z, posed, names, lambda n: z["g_" + n] > .5)
+        eye, feet, tall = warp(eye[None])[0], warp(feet), float(warp(out["smile"])[:, 1].max())
+    json.dump(dict(eyes=eye.round(4).tolist(), face=[round(float(np.degrees(np.arctan2(front[0], front[2]))), 2), round(float(np.degrees(-np.arcsin(front[1]))), 2)],
+                   stance=round(float(abs(feet[0, 0] - feet[1, 0]) / 2), 4), height=round(tall, 3)), open(sys.argv[3].replace("body.npz", "measure.json"), "w"))

@@ -25,6 +25,10 @@
 [ext_resource type="PackedScene" path="res://square/models/static.glb" id="22"]
 [ext_resource type="PackedScene" path="res://square/models/nature.glb" id="23"]
 [ext_resource type="PackedScene" path="res://square/models/collision.glb" id="24"]
+[ext_resource type="Script" path="res://lower/lower.gd" id="lower"]
+[ext_resource type="PackedScene" path="res://lower/models/static.glb" id="lower_static"]
+[ext_resource type="PackedScene" path="res://lower/models/nature.glb" id="lower_nature"]
+[ext_resource type="PackedScene" path="res://lower/models/collision.glb" id="lower_collision"]
 [ext_resource type="PackedScene" path="res://people/innkeeper.tscn" id="21"]
 [ext_resource type="PackedScene" path="res://people/resident.tscn" id="30"]
 [ext_resource type="PackedScene" path="res://people/guard.tscn" id="31"]
@@ -109,6 +113,15 @@ directional_shadow_max_distance = 48.0
 
 [node name="Collision" parent="Square" instance=ExtResource("24")]
 
+[node name="Lower" type="Node3D" parent="."]
+script = ExtResource("lower")
+
+[node name="Static" parent="Lower" instance=ExtResource("lower_static")]
+
+[node name="Nature" parent="Lower" instance=ExtResource("lower_nature")]
+
+[node name="Collision" parent="Lower" instance=ExtResource("lower_collision")]
+
 [node name="Forest" type="Node3D" parent="."]
 script = ExtResource("forest")
 
@@ -147,6 +160,86 @@ who = "berta"
 [node name="Lothar" parent="." instance=ExtResource("31")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, 28.2)
 who = "lothar"
+
+[node name="Hagen" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.35, 0, 19.42)
+who = "hagen"
+
+[node name="Ida" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.6, 0, 22.2)
+who = "ida"
+
+[node name="Niko" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.35, 0, 20.9)
+who = "niko"
+
+[node name="Mina" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.0, 0, 27.4)
+who = "mina"
+
+[node name="Valter" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.0, 0, 34.4)
+who = "valter"
+
+[node name="Elsa" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.9, 0, 23.1)
+who = "elsa"
+
+[node name="Kaspar" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.3, 0, 24.3)
+who = "kaspar"
+
+[node name="Till" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.9, 0, 26.9)
+who = "till"
+
+[node name="Fritz" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.7, 0, 20.5)
+who = "fritz"
+
+[node name="Hilda" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.45, 0, 19.7)
+who = "hilda"
+
+[node name="Jan" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.35, 0, 26.5)
+who = "jan"
+
+[node name="Klara" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.6, 0, 23.9)
+who = "klara"
+
+[node name="Lotti" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.7, 0, 24.6)
+who = "lotti"
+
+[node name="Greta" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.4, 0, 28.2)
+who = "greta"
+
+[node name="Bea" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.6, 0, 30.0)
+who = "bea"
+
+[node name="Sophie" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, 28.8)
+who = "sophie"
+
+[node name="Luka" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.0, 0, 35.6)
+who = "luka"
+
+[node name="Samir" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0, 0, 26.7)
+who = "samir"
+
+[node name="Isolde" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0, 23.4)
+who = "isolde"
+
+[node name="Konrad" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0, 17.9)
+who = "konrad"
 
 [node name="Memorials" type="Node3D" parent="."]
 script = ExtResource("32")

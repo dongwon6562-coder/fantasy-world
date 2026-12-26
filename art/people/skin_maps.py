@@ -20,6 +20,7 @@ KINDS = {
     # 도구로 만드는 주민이 나눠 쓰는 살결
     "man_young": (S1 + "young_caucasian_male/young_lightskinned_male_diffuse.png", S1 + "middleage_caucasian_male/middleage_lightskinned_male_diffuse.png", .25, .7),
     "man_middle": (S1 + "middleage_caucasian_male/middleage_lightskinned_male_diffuse.png", S1 + "old_caucasian_male/old_lightskinned_male_diffuse.png", .5, .8),
+    "man_old": (S1 + "old_caucasian_male/old_lightskinned_male_diffuse.png", S1 + "old_caucasian_male/old_lightskinned_male_diffuse.png", 1.0, .55),
     "woman_young": (S1 + "young_caucasian_female/young_lightskinned_female_diffuse.png", S1 + "middleage_caucasian_female/middleage_lightskinned_female_diffuse.png", .3, .5),
     "woman_middle": (S1 + "middleage_caucasian_female/middleage_lightskinned_female_diffuse.png", S1 + "old_caucasian_female/old_lightskinned_female_diffuse.png", .5, .8),
     "woman_old": (S1 + "old_caucasian_female/old_lightskinned_female_diffuse.png", S1 + "old_caucasian_female/old_lightskinned_female_diffuse.png", 1.0, .5),
@@ -100,12 +101,18 @@ if OWN.get("freckles") and part == "head":   # 볼과 콧등의 주근깨
     for x, y in rng.integers(0, N, (26000, 2)):
         if rng.random() < where[y, x] * .5: cv2.circle(dots, (int(x), int(y)), int(rng.integers(1, 4) * N / 2048), float(rng.uniform(.2, .9)), -1)
     col *= np.exp(-G(dots, 1.4)[..., None] * np.array([.22, .42, .55], np.float32) * OWN["freckles"])
+if OWN.get("pale"):     # 사람의 붉은 기를 뺀다. 고블린의 살갗
+    dull = lum(col)[..., None]; col = dull + (col - dull) * (1 - OWN["pale"])
 col = col * np.array(OWN.get("tone", (1, 1, 1)), np.float32)   # 볕에 그을리거나 흰 정도
 
 # 요철: 사진의 어두운 골을 실제 골로 본다 + 모공
 L = np.log(lum(old)); M = np.log(lum(mid))
 h = ((L - G(L, 5)) * .55 + (G(L, 2) - G(L, 14)) * .9) * AGE + (M - G(M, 4)) * (.35 + .4 * (1 - AGE)) + (G(M, 2) - G(M, 14)) * .7 * (1 - AGE)
 h = np.tanh(h * 2.2) / 2.2
+if part == "head" and AGE == 1.0 and OWN:   # 노인은 굵은 주름까지 골이 진다. 머리털 자리는 뺀다
+    fold = np.minimum(G(L, 3) - G(L, 26), 0) * np.clip(blob([0, fore[1] - .05, tip[2] - .03], [.075, .085, .09]) * 1.6, 0, 1)
+    h += np.tanh(fold * 2.4) * .85
+    col *= np.exp(np.maximum(fold, -.5)[..., None] * np.array([.30, .42, .45], np.float32))
 pore = cv2.resize(rng.random((N, N)).astype(np.float32), (N, N)); pore = G((pore > .965).astype(np.float32), 1.0); pore /= pore.max()
 h = h * 1.0 - pore * .05 + fbm(5, 2, 7) * .008
 h = h.astype(np.float32); s = 2.6

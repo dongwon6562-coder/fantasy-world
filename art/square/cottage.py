@@ -42,6 +42,7 @@ class House:
     shutter: tuple = (.62, .72, .66)
     chimney: tuple = (.5, .7)        # 용마루에서 뒤로, y 방향의 자리(비율)
     gable_window: str = "AB"
+    opens: bool = False              # 문이 열리는 집. 문짝을 <이름>door라는 묶음으로 따로 둔다
 
 
 def turned(p, at, yaw):
@@ -87,7 +88,10 @@ def ground_floor(b, h, rng):
             m = o + Z * (s + .09) - N * .02
             b.beam(TIMBER, m + U * (p - .2), m + U * (q + .2), .24, .2, Z, tile=.8, color=shade(.85, .1, rng), seed=h.seed + i, wob=.008)
             if k in h.doors and i == 0:
+                i0 = len(b.parts)
                 layout.plank_door(b, e - N * .2 + Z * .02, U, q - p, s - r - .02, max(4, round((q - p) / .17)), seed=h.seed)
+                for part in b.parts[i0:] if h.opens else ():
+                    part["group"] = "door"
                 for t in (p, q):
                     b.beam(TIMBER, o + U * t - N * .12, o + U * t - N * .12 + Z * s, .13, .16, N, tile=.8, color=shade(.8), seed=h.seed + 7)
                 b.rock(ROCK, o + U * (p + q) / 2 + N * .16 + Z * .03, [.44, q - p + .25, .18], [N, U, Z], 5, .05, 1.8, h.seed + 9)
@@ -205,14 +209,15 @@ def build(b, h):
     rng = np.random.default_rng(h.seed)
     c = Builder()
     ground_floor(c, h, rng)
-    jetty(c, h, rng)
-    upper_floor(c, h, h.H1 + .2, rng)
+    if h.H2:                         # 0이면 단층집
+        jetty(c, h, rng)
+        upper_floor(c, h, h.H1 + .2, rng)
     smoke = roof(c, h, h.H1 + .2 + h.H2, rng)
     for p in c.parts:
         if p["mat"] == PLASTER:
             p["c"] = p["c"] * np.array([*h.plaster, 1])
         p["v"] = turned(p["v"], h.at, h.yaw)
-        p["group"] = h.name
+        p["group"] = h.name + ("door" if p["group"] == "door" else "")
     b.parts += c.parts
     return smoke
 

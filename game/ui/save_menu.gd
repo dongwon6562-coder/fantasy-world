@@ -8,6 +8,10 @@ var _open: Button
 var _panel: Panel
 var _rows: Array[Dictionary] = []
 var _note: Label
+var _title: Label
+var _turn: Button                # 설정으로, 다시 저장으로
+var _slots: VBoxContainer
+var _settings: SettingsPanel
 var _picture: Image              # 화면을 열기 직전의 모습
 var _asked: Button               # 한 번 눌러 확인을 기다리는 단추
 var _asked_text := ""
@@ -38,6 +42,8 @@ func show_menu() -> void:
 	_open.visible = false
 	_panel.visible = true
 	_note.text = ""
+	if _settings.visible:
+		_turn_page()
 	_refresh()
 
 
@@ -74,12 +80,22 @@ func _build() -> void:
 	_note = UiStyle.label(UiStyle.REGULAR, 14, UiStyle.INK)
 	_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(_note)
+	_turn = _make_button("설정", 82, _turn_page)
+	top.add_child(_turn)
 	top.add_child(_make_button("닫기", 82, close))
+	_title = title
+	_slots = VBoxContainer.new()
+	_slots.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_slots.add_theme_constant_override("separation", 8)
+	box.add_child(_slots)
 	for slot in range(1, Memory.SLOTS + 1):
-		box.add_child(_build_row(slot))
+		_slots.add_child(_build_row(slot))
+	_settings = SettingsPanel.new()
+	_settings.visible = false
+	box.add_child(_settings)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 14)
-	box.add_child(bottom)
+	_slots.add_child(bottom)
 	var words := UiStyle.label(UiStyle.REGULAR, 13, Color(UiStyle.INK, 0.7))
 	words.text = "하던 곳은 저절로 이어져요. 돌아오고 싶은 때를 칸에 따로 남겨 두세요."
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -91,6 +107,17 @@ func _build() -> void:
 	var again := _make_button("처음부터 시작", 176)
 	again.pressed.connect(func() -> void: _ask(again, "정말 처음부터?", _start_over))
 	bottom.add_child(again)
+
+
+## 저장 칸과 설정을 오간다
+func _turn_page() -> void:
+	_forget_question()
+	_settings.visible = not _settings.visible
+	_slots.visible = not _settings.visible
+	_note.text = ""
+	_title.text = "설정" if _settings.visible else "저장과 불러오기"
+	_turn.text = "저장" if _settings.visible else "설정"
+	_settings.refresh()
 
 
 func _build_row(slot: int) -> Control:

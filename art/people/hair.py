@@ -17,7 +17,7 @@ B, FACE, TEX = sys.argv[1:4]; WHO = sys.argv[4] if len(sys.argv) > 4 else "baker
 STYLE = {"baker": ("full", "capped", .22), "neighbor": ("none", "veiled", .36), "innkeeper": ("whiskers", "back", .60)}
 OWN = json.load(open(WHO, encoding="utf-8"))["make"]["hair"] if WHO.endswith(".json") else {}
 BEARD, HEAD, BROW = (OWN["beard"], OWN["head"], OWN["grey"]) if OWN else STYLE[WHO]
-GREY = OWN.get("grey"); THIN = .62 if OWN else 1.   # 주민은 띠를 덜 심고 대신 넓힌다
+GREY = OWN.get("grey"); THIN = OWN.get("thin", .62) if OWN else 1.   # 주민은 띠를 덜 심고 대신 넓힌다
 d = np.load(f"{B}/body.npz"); LM = np.load(f"{B}/lm_px.npy") / 2
 v, quads, uv, tile = d["v_" + FACE].astype(float), d["quads"], d["uv"].astype(float), d["tile"]
 N = 1024; rng = np.random.default_rng(11)
