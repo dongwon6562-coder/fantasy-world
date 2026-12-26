@@ -21,6 +21,7 @@ var _inside := false
 var _time := 0.0
 var _noise := FastNoiseLite.new()
 var _player: Node3D
+var _words := Label3D.new()      # 간판의 글씨
 
 
 ## 집 도면의 자리를 세상의 자리로
@@ -69,38 +70,37 @@ func _ready() -> void:
 	_refresh()
 
 
-## 문 위에 건 간판: 나무판과 방패, 엇갈린 칼 두 자루
+## 튀어나온 2층 벽에 건 간판: 방패와 엇갈린 칼 두 자루, 그 밑에 글씨를 새긴 널
 func _make_sign() -> Node3D:
+	const BIG := 1.9
 	var sign := Node3D.new()
-	sign.transform = Transform3D(Basis(Vector3.UP, TURN + PI / 2.0), at(0.10, 5.75, 2.98))
+	sign.transform = Transform3D(Basis(Vector3.UP, TURN + PI / 2.0), at(0.60, 5.75, 3.78))
 	var plate := MeshInstance3D.new()
 	var box := BoxMesh.new()
-	box.size = Vector3(1.72, 0.30, 0.05)
+	box.size = Vector3(2.15, 0.36, 0.06)
 	plate.mesh = box
-	plate.position.y = -0.36
-	plate.material_override = HouseModel.material("guild_sign", "res://alley/textures/plank", {tint = Color(0.62, 0.46, 0.33)}, true)
+	plate.position = Vector3(0, -0.80, 0.03)
+	plate.material_override = HouseModel.material("guild_sign", "res://alley/textures/plank", {tint = Color(0.50, 0.35, 0.24)}, true)
 	sign.add_child(plate)
-	var words := Label3D.new()
-	words.text = "모험가 길드"
-	words.font = UiStyle.BOLD
-	words.font_size = 64
-	words.outline_size = 0
-	words.pixel_size = 0.0031
-	words.shaded = true
-	words.modulate = Color(0.95, 0.74, 0.36)
-	words.position = Vector3(0, -0.36, 0.029)
-	sign.add_child(words)
+	_words.text = "모험가 길드"
+	_words.font = UiStyle.BOLD
+	_words.font_size = 72
+	_words.outline_size = 0
+	_words.pixel_size = 0.0038
+	_words.position = Vector3(0, -0.79, 0.064)
+	sign.add_child(_words)
 	var shield := Arms.make("shield")
-	shield.rotation = Vector3(0, 0, 0)
-	shield.position = Vector3(0, 0.14, 0.05)
+	shield.scale = Vector3.ONE * BIG * 0.8
+	shield.position.z = 0.12
 	sign.add_child(shield)
 	for side: float in [-1.0, 1.0]:
 		var sword := Arms.make("sword")
-		sword.basis = Basis(Vector3.BACK, side * 0.85) * Basis(Vector3.RIGHT, PI / 2.0)       # 날이 아래로
-		sword.position = Vector3(side * 0.36, 0.45, 0.02 + side * 0.008)
+		var turn := Basis(Vector3.BACK, side * 0.95)
+		sword.basis = turn * Basis(Vector3.RIGHT, PI / 2.0) * Basis(Vector3.BACK, PI / 2.0) * Basis.from_scale(Vector3.ONE * BIG)      # 칼끝이 아래로, 칼날의 넓은 면이 앞으로
+		sword.position = turn * Vector3(0, 0.72, 0) + Vector3(0, 0.02, 0.045 + side * 0.012)
 		sign.add_child(sword)
 	for mesh: GeometryInstance3D in sign.find_children("*", "GeometryInstance3D", true, false):
-		mesh.visibility_range_end = 45.0
+		mesh.visibility_range_end = 50.0
 	return sign
 
 
@@ -121,6 +121,8 @@ func _process(delta: float) -> void:
 		_inside = inside
 		_player.walk_on("wood" if inside else "stone")
 		_refresh()
+	var bright := lerpf(lerpf(0.62, 0.20, Day.night), 0.80, Day.light)      # 금빛 글씨도 어두워지면 함께 어두워진다
+	_words.modulate = Color(0.98 * bright, 0.76 * bright, 0.38 * bright)
 	if not is_seen():
 		return
 	_time += delta
@@ -144,7 +146,7 @@ func _refresh() -> void:
 
 
 ## 구운 빛을 받는 재질. own이 있으면 그 그림을 쓴다
-func material(key: String, own := "") -> ShaderMaterial:
+func material(key: String, own := "", values := {}) -> ShaderMaterial:
 	if _materials.has(key):
 		return _materials[key]
 	var made := ShaderMaterial.new()
@@ -158,7 +160,6 @@ func material(key: String, own := "") -> ShaderMaterial:
 			made.set_shader_parameter("facing", TURN)
 			return made
 	made.shader = load("res://bakery/shaders/room.gdshader")
-	var values := {}
 	var texture := own if own else key
 	if Inn.SURFACES.has(key):
 		texture = Inn.SURFACES[key][0]

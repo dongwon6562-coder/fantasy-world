@@ -39,13 +39,13 @@ def shield(b, c, out, r, seed):
     lathe(b, "iron", c + out * .038, [(.085, 0), (.075, .012), (.055, .038), (.001, .055)], out, 16, .5, (1, 1, 1, 1), "room")
 
 
-def book(b, x, y, z, a, size=(.24, .17, .035), tone=(.55, .22, .14)):
+def book(b, x, y, z, a, size=(.24, .17, .035), tone=(.20, .085, .06)):
     c, s = np.cos(a), np.sin(a)
     u, v = np.array([c, s, 0]) * size[0] / 2, np.array([-s, c, 0])
     p = np.array([x, y, z])
     b.beam("sack", p - u * .96 + Z * size[2] / 2, p + u * .96 + Z * size[2] / 2, size[1] * .94, size[2] * .74, Z, tile=.3, chamfer=.002, wob=0, group="room", color=shade((1.5, 1.4, 1.2)))
     for k in (0, 1):
-        b.beam("wool", p - u + Z * (size[2] * k), p + u + Z * (size[2] * k), size[1], .006, Z, tile=.4, chamfer=.002, wob=0, group="room", color=(*tone, 1))
+        b.beam("sack", p - u + Z * (size[2] * k), p + u + Z * (size[2] * k), size[1], .006, Z, tile=.4, chamfer=.002, wob=0, group="room", color=(*tone, 1))
 
 
 def scroll(b, p, axis, l, r=.016):
@@ -108,8 +108,8 @@ def furnish(b, h, put):
     P("wooden_candlestick", a1 - .35, y + .36, .5, 1, top)
     candles.append((a1 - .35, y + .36, F + top + .24))
     book(b, (a0 + a1) / 2 - .15, y + .26, F + top + .003, .12, (.42, .30, .05))
-    book(b, a0 + .42, y + .33, F + top + .003, .5, tone=(.20, .26, .20))
-    book(b, a0 + .44, y + .32, F + top + .045, .2, (.22, .16, .04), (.50, .34, .16))
+    book(b, a0 + .42, y + .33, F + top + .003, .5, tone=(.09, .12, .09))
+    book(b, a0 + .44, y + .32, F + top + .045, .2, (.22, .16, .04), (.22, .15, .07))
     P("wooden_bowl_02", a1 - .85, y + .30, .2, .9, top)
     for i in range(4):
         scroll(b, [a0 + .85 + .045 * i, y + .20 + .01 * (i % 2), F + top + .018 + .025 * (i == 3)], [.15, 1, 0], .24)
@@ -126,7 +126,7 @@ def furnish(b, h, put):
                 t += .24
             elif k < .8:
                 for j in range(2):
-                    book(b, x0 + .15, t + .10, F + z + .04 * j, rng.uniform(-.2, .2) + np.pi / 2, (.20, .15, .035), rng.choice(((.5, .2, .13), (.2, .26, .32), (.4, .32, .16)), axis=0))
+                    book(b, x0 + .15, t + .10, F + z + .04 * j, rng.uniform(-.2, .2) + np.pi / 2, (.20, .15, .035), rng.choice(((.22, .09, .06), (.09, .12, .15), (.18, .14, .07)), axis=0))
                 t += .28
             else:
                 P("ceramic_pot", x0 + .15, t + .12, rng.uniform(0, 6), .4, z)
@@ -167,7 +167,7 @@ def furnish(b, h, put):
     for dx, dy, s in ((-.3, -.45, .9), (.28, .5, .95), (-.25, .42, .85)):
         P("wooden_bowl_02", tx + dx, ty + dy, dx * 9, s, t)
     P("brass_pot_01", tx + .22, ty - .25, 1.0, .5, t)
-    book(b, tx - .1, ty + .68, F + t + .002, 1.2, (.30, .22, .03), (.24, .20, .30))
+    book(b, tx - .1, ty + .68, F + t + .002, 1.2, (.30, .22, .03), (.11, .09, .14))
     P("gallinera_chair", x0 + 1.75, 1.35, -1.0)
     P("gallinera_chair", x0 + 1.75, 3.45, -2.3)
     solid += [(x0 + 1.75, 1.35, .6, .6, .9), (x0 + 1.75, 3.45, .6, .6, .9)]
@@ -188,9 +188,12 @@ I.furnish = furnish
 
 
 def light(size):
-    import light as low   # art/bakery의 light가 아니라 art/lower의 것
+    import importlib.util       # 빵집에도 light가 있어서 자리로 찾는다
+    spec = importlib.util.spec_from_file_location("lower_light", os.path.join(HERE, "../lower/light.py"))
+    low = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(low)
     low.bakery.GAME, low.OUT = B.GAME, B.OUT
-    low.main(size)
+    low.main(size, 5.2)      # 등이 둘뿐인 큰 방이라 밤에 조금 더 밝게
 
 
 def door():

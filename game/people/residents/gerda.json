@@ -32,8 +32,8 @@
 		"hair": {
 			"head": "bun",
 			"beard": "none",
-			"grey": 0.88,
-			"thin": 0.45
+			"grey": 0.97,
+			"thin": 0.75
 		},
 		"wear": ["trousers", "shirt", "vest", "shoes"],
 		"leave_out": [],

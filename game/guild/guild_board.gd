@@ -2,9 +2,9 @@ class_name GuildBoard
 extends Node3D
 ## 길드의 게시판. 오늘의 의뢰가 종이로 붙어 있고, 다가가 읽으면 맡거나 그만둘 수 있다.
 
-const WIDE := 0.40
-const HIGH := 0.52
-const PLACES := [[4.93, 1.70, 0.035], [5.47, 1.63, -0.025], [6.02, 1.69, 0.015], [6.56, 1.62, -0.04]]     ## 종이를 붙이는 자리: 벽을 따라, 높이, 기울기
+const WIDE := 0.52
+const HIGH := 0.70
+const PLACES := [[4.82, 1.70, 0.030], [5.44, 1.65, -0.022], [6.06, 1.71, 0.014], [6.68, 1.65, -0.035]]     ## 종이를 붙이는 자리: 벽을 따라, 높이, 기울기
 const FACE := -6.612             ## 게시판의 앞면
 const PAPER := "res://guild/textures/paper"
 const INK := Color(0.115, 0.075, 0.045)
@@ -84,11 +84,11 @@ func _make_paper(name: String, index: int) -> Node3D:
 	root.transform = Transform3D(Basis(Vector3.UP, GuildHall.TURN + PI / 2.0) * Basis(Vector3.BACK, place[2]), GuildHall.at(FACE, place[0], place[1]))
 	var sheet := MeshInstance3D.new()
 	sheet.mesh = _sheet(hash(name), _lights[index])
-	sheet.material_override = _hall.material("paper", PAPER)
+	sheet.material_override = _hall.material("paper", PAPER, {tint = Color(0.80, 0.76, 0.70)})
 	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(sheet)
 	var one: Dictionary = Requests.ALL[name]
-	for line: Array in [[one.title, UiStyle.BOLD, 46, 0.185, 0.0], [one.text, UiStyle.REGULAR, 27, 0.115, 0.0], ["%s   동전 %s 닢" % [PersonHarm.PEOPLE[one.who], Purse.words(one.pay)], UiStyle.BOLD, 30, -0.205, 0.0]]:
+	for line: Array in [[one.title, UiStyle.BOLD, 58, 0.265], [one.text, UiStyle.BOLD, 41, 0.195], ["%s   동전 %s 닢" % [PersonHarm.PEOPLE[one.who], Purse.words(one.pay)], UiStyle.BOLD, 42, -0.29]]:
 		var words := Label3D.new()
 		words.text = line[0]
 		words.font = line[1]
@@ -98,7 +98,7 @@ func _make_paper(name: String, index: int) -> Node3D:
 		words.pixel_size = 0.00072
 		words.width = (WIDE - 0.07) / 0.00072
 		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		words.vertical_alignment = VERTICAL_ALIGNMENT_TOP if line[2] == 27 else VERTICAL_ALIGNMENT_CENTER
+		words.vertical_alignment = VERTICAL_ALIGNMENT_TOP if line[2] == 41 else VERTICAL_ALIGNMENT_CENTER
 		words.position = Vector3(0, line[3], 0.013)
 		words.visibility_range_end = 9.0
 		root.add_child(words)
