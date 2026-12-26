@@ -3,7 +3,7 @@
 모형을 새로 만들거나 고친 다음에 돌린다. 눈에 보이는 모습은 그대로 두고, iPhone이 한 장에 그리는 삼각형만 줄인다.
 
 1. `python slim.py alley | square | lower` 작은 소품과 기와의 삼각형을 덜어 낸다. `art/alley/assemble.py`나 `art/square/build_square.py`, `art/lower/build_lower.py`로 배경을 다시 만든 다음에 한 번만 돌린다. bpy가 든 파이썬으로 돌린다.
-2. `python shade.py alley | square | lower` 배경의 그림자만 드리우는 `shade.glb`를 만든다. 어떤 물건이 그림자를 드리우는지는 `game/alley/alley.gd`의 `_dress`와 맞춰야 한다.
+2. `python shade.py alley | square | lower | city` 배경의 그림자만 드리우는 `shade.glb`를 만든다. 어떤 물건이 그림자를 드리우는지는 `game/alley/alley.gd`의 `_dress`와 맞춰야 한다.
 3. `python pack.py <사람과 짐승의 glb>`와 `python pack.py --press <nature.glb>` 보이는 모습은 그대로 두고 파일과 메모리를 줄인다. 그다음 `godot --headless --path game --import`
 4. `godot --headless --path game -s ../art/light/light.gd -- <이름> <이름> ...` 사람마다 `<이름>_light.res`와 `<이름>_far.res`를 만든다. 사람의 모형을 고쳤으면 꼭 다시 돌린다. 안 돌리면 멀리서는 옛 모습이 보인다.
 5. `art/light/sight.gd` 마을의 칸마다 무엇이 보이는지 재서 `game/alley/sight.json`에 적는다. 게임은 `game/alley/sight.gd`가 이것을 읽어, 집과 담에 가려 안 보이는 조각을 그리지 않는다. 배경의 모형이나 조각의 이름을 바꾸면 다시 돌린다. 안 돌리면 새 조각이 사라져 보일 수 있다. 둘로 나누어 돌리면 한 시간쯤 걸린다.

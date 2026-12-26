@@ -17,7 +17,8 @@ from tree import arrays
 
 OUT = os.environ.get("OUT_DIR", "/root/build")
 GAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../game/alley")
-PLACES = {"alley": (OUT, GAME), "square": (OUT + "/square", GAME + "/../square"), "lower": (OUT + "/lower", GAME + "/../lower")}      # 구운 빛을 두는 곳과 게임의 폴더
+PLACES = {"alley": (OUT, GAME), "square": (OUT + "/square", GAME + "/../square"), "lower": (OUT + "/lower", GAME + "/../lower"),
+          "city": (OUT + "/city", GAME + "/../city")}      # 구운 빛을 두는 곳과 게임의 폴더
 LM = 2048
 SUN_AZ, SUN_EL = 24.0, 12.5   # 골목 방향에서 오른쪽으로 잰 각도, 고도
 DAY_AZ, DAY_EL = 114.0, 48.0  # 한낮의 해

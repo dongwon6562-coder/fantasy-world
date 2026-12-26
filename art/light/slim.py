@@ -14,6 +14,9 @@ KEEP = {   # 남기는 비율. 재질의 요철이 자잘한 모양을 대신하
     "tile": .50, "wooden_lantern_01": .35, "wicker_basket_01": .40, "yellow_onion": .40, "food_apple_01": .45, 
     "wooden_crate_01": .50, "planter_box_01": .45, "wooden_bucket_01": .50, "wooden_bowl_02": .50, "ceramic_pot": .55, "wooden_stool_01": .60,
 }
+if PLACE == "city":       # 도시는 넓어서 벽의 자잘한 굴곡까지 덜어 낸다. 요철은 재질이 맡는다
+    KEEP.update({"plaster": .26, "stone": .50, "stone2": .55, "rock": .60, "timber": .62, "roofing": .60, "cobble": .62, "plank": .70, "linen": .60, "iron": .70})
+HIGH = {"belfry": .34, "walls": .45, "castle": .60, "keep": .55}      # 가까이 갈 수 없는 묶음
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=FILE)
@@ -22,6 +25,8 @@ for ob in [o for o in bpy.data.objects if o.type == "MESH"]:
     count = sum(len(p.vertices) - 2 for p in ob.data.polygons)
     before += count
     ratio = KEEP.get(ob.name.split("__")[0])
+    if PLACE == "city" and ob.name.split("__")[1].rsplit("_", 1)[0] in HIGH:
+        ratio = min(ratio or 1, HIGH[ob.name.split("__")[1].rsplit("_", 1)[0]])
     if ratio and not ob.get("slim"):
         bpy.context.view_layer.objects.active = ob
         ob.select_set(True)

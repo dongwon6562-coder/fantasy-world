@@ -150,6 +150,7 @@ func draw() -> void:
 	_shield_pose = SHIELD_AWAY
 	_play("draw")
 	get_tree().call_group("talkers", "see_blade")
+	get_tree().call_group("city", "see_blade")
 	await _move(HOLD, 0.42)
 	_busy = false
 	make_room(false)
@@ -267,7 +268,10 @@ func _cut_person(from: Vector3, way: Vector3) -> bool:
 			person.harm.hit(PERSON, "player", from)
 			_mark(from + gap * 0.85, true)
 			return true
-	return false
+	var at := CityLaw.strike(from, way, REACH, PERSON)      # 큰 도시의 사람
+	if at.is_finite():
+		_mark(at, true)
+	return at.is_finite()
 
 
 ## 벽이나 나무, 바위에 부딪힌다

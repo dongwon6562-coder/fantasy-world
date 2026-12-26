@@ -2,6 +2,7 @@ extends SceneTree
 ## 마을의 자리마다 무엇이 보이는지 미리 재서 game/alley/sight.json에 적는다. 집에 가려 안 보이는 것은 게임이 아예 그리지 않는다.
 ## 걸어 다닐 수 있는 자리를 칸으로 나누고, 칸마다 몇 군데에 서서 네 쪽을 그려 본다. 조각마다 다른 빛깔로 칠해 어떤 조각이 보이는지 안다.
 ## 잎과 풀, 유리는 뒤를 가리지 않는 것으로 치고, 보인 것을 하나씩 걷어 내며 그 뒤까지 본다.
+## 맨 끝에 city를 붙이면 큰 도시를 재서 game/city/sight.json에 적는다.
 ##
 ## godot --path game -s ../art/light/sight.gd -- bake <몇 번째> <모두 몇> <임시 폴더>   그래픽이 있어야 한다. 여럿이 나누어 돌릴 수 있다
 ## godot --headless --path game -s ../art/light/sight.gd -- join <임시 폴더>            나눈 것을 합쳐 적는다
@@ -15,10 +16,13 @@ const STEP := 0.5
 const SEE_THROUGH := ["glass", "lampglass", "rope", "water", "steel", "iron"]
 const OUT := "res://alley/sight.json"
 const LEVELS := 9
+const CITY_REACH := Rect2(-37, -254, 50, 112)
+const CITY_OUT := "res://city/sight.json"
 const AROUND := {"Static": 2, "Nature": 1}     ## 이만큼 떨어진 칸에서 보이는 것까지 그린다. 칸을 넘어가는 사이에 비는 것이 없게 한다
 const ALWAYS := ["land", "soil", "castle"]     ## 멀리까지 이어지는 것은 늘 그린다
 const LEAST := 5                 # 이보다 적은 점으로만 보이면 안 보이는 것으로 친다. 한 점은 0.2도쯤이다
 
+var _city := false
 var _town: Node3D
 var _nodes: Array[MeshInstance3D] = []
 var _names: PackedStringArray = []
@@ -31,6 +35,7 @@ var _black: ShaderMaterial
 
 func _initialize() -> void:
 	var words := OS.get_cmdline_user_args()
+	_city = words[-1] == "city"
 	if words[0] == "join":
 		_join(words[1])
 		quit()
@@ -41,6 +46,15 @@ func _initialize() -> void:
 	current_scene = _town
 	for i in 4:
 		await physics_frame
+	if _city:
+		var player := _town.get_node("Player")
+		player.set_physics_process(false)
+		player.global_position = Vector3(-11, 0, -190)
+		while _town.get_node("City").town == null:
+			await physics_frame
+		_town.get_node("City").crowd.set_process(false)
+		for i in 4:
+			await physics_frame
 	var spots := _walkable()
 	_gather()
 	_prepare()
@@ -89,9 +103,9 @@ func _walkable() -> Dictionary:
 			people.append(one.get_rid())
 	ask.exclude = people
 	var spots := {}
-	var from := Vector3(0, 0, 3)
+	var from := Vector3(-11, -2.75, -190) if _city else Vector3(0, 0, 3)
 	var todo: Array[Vector3] = [from]
-	var been := {Vector2i(0, 6): true}
+	var been := {Vector2i(roundi(from.x / STEP), roundi(from.z / STEP)): true}
 	while not todo.is_empty():
 		var at: Vector3 = todo.pop_back()
 		var cell := Vector2i(floori(at.x / CELL), floori(at.z / CELL))
@@ -99,7 +113,7 @@ func _walkable() -> Dictionary:
 		for way: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var key := Vector2i(roundi(at.x / STEP), roundi(at.z / STEP)) + way
 			var to := Vector2(key) * STEP
-			if been.has(key) or not REACH.has_point(to):
+			if been.has(key) or not (CITY_REACH if _city else REACH).has_point(to):
 				continue
 			var ray := PhysicsRayQueryParameters3D.create(Vector3(to.x, at.y + 0.9, to.y), Vector3(to.x, at.y - 1.2, to.y))
 			ray.exclude = people
@@ -130,7 +144,7 @@ func _spread(all: Array) -> Array:
 
 
 func _gather() -> void:
-	for path: String in ["Static", "Nature", "Square/Static", "Square/Nature", "Lower/Static", "Lower/Nature"]:
+	for path: String in ["City/Town/Static", "City/Town/Nature"] if _city else ["Static", "Nature", "Square/Static", "Square/Nature", "Lower/Static", "Lower/Nature"]:
 		for node: MeshInstance3D in _town.get_node(path).find_children("*__*", "MeshInstance3D", true, false):
 			var key := String(node.name).get_slice("__", 0)
 			_nodes.append(node)
@@ -258,7 +272,7 @@ func _join(folder: String) -> void:
 				bits[i / 8] |= 1 << i % 8
 			shown += bits[i / 8] >> i % 8 & 1
 		out[cell] = Marshalls.raw_to_base64(bits)
-	var text := FileAccess.open(OUT, FileAccess.WRITE)
+	var text := FileAccess.open(CITY_OUT if _city else OUT, FileAccess.WRITE)
 	text.store_string(JSON.stringify({cell = CELL, names = names, cells = out}))
 	text.close()
 	print("칸 ", out.size(), ", 조각 ", names.size(), ", 한 칸에서 보이는 조각 평균 ", shown / maxi(out.size(), 1))

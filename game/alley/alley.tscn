@@ -43,6 +43,7 @@
 [ext_resource type="Script" path="res://weather/rain.gd" id="rain"]
 [ext_resource type="Script" path="res://forest/forest.gd" id="forest"]
 [ext_resource type="Script" path="res://ruin/ruin.gd" id="ruin"]
+[ext_resource type="Script" path="res://city/city.gd" id="city"]
 [ext_resource type="Script" path="res://notebook/guide.gd" id="guide"]
 [ext_resource type="Script" path="res://notebook/notebook.gd" id="notebook"]
 
@@ -136,6 +137,9 @@ script = ExtResource("forest")
 
 [node name="Ruin" type="Node3D" parent="."]
 script = ExtResource("ruin")
+
+[node name="City" type="Node3D" parent="."]
+script = ExtResource("city")
 
 [node name="Life" type="Node3D" parent="."]
 script = ExtResource("8")

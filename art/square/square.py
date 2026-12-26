@@ -301,7 +301,7 @@ def stall(b, props, kind, at, yaw, c0, c1, seed):
             F = np.stack([back + .02 + .025 * np.sin(u * 17 + t) * v, y + (u - .5) * .62 * (1 - .07 * v), h0 - .08 - v * (1.25 + .1 * t)], -1)
             for s in (0, 1):
                 b.grid("linen", F - [.006 * s, 0, 0], np.stack([u * .8, v * 1.6], -1), np.stack([u * .62, v * 1.3], -1), (*np.array(tones[t]), 1), flip=not s, group="stalls", density=.6)
-    else:
+    elif kind == "pots":
         for i, (x, y, s) in enumerate(((.5, -1.08, .52), (.22, -.92, .66), (.55, -.62, .44), (.18, -.42, .6), (.5, -.2, .5), (.2, .08, .72))):
             P("ceramic_pot", x, y, top, i * 1.7, s)
         P("brass_pot_01", .46, .30, top, .5, .8)

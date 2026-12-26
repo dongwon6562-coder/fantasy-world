@@ -27,6 +27,13 @@ const KINDS := {
 	"teaset": {name = "찻주전자", on = "top", size = Vector3(0.38, 0.16, 0.29), price = 5, most = 1},
 	"jar": {name = "밀 이삭 항아리", on = "floor", size = Vector3(0.34, 1.00, 0.34), price = 4, most = 2},
 	"dish": {name = "무늬 접시", on = "wall", size = Vector3(0.27, 0.27, 0.04), price = 2, most = 4},
+	# 큰 도시의 시장에서만 파는 것. like의 모형에 다른 빛깔(paint)을 입힌다
+	"redrug": {name = "붉은 별 깔개", on = "rug", size = Vector3(1.12, 0.02, 2.06), price = 14, most = 2, like = "starrug", paint = {starrug = "starrug_red"}},
+	"blanket_red": {name = "붉은 담요", on = "bed", size = Vector3(0.43, 0.12, 0.33), price = 8, most = 1, like = "blanket_blue", paint = {wool = "wool_blanket_red"}},
+	"nighttapestry": {name = "밤빛 벽걸이", on = "wall", size = Vector3(1.17, 1.42, 0.06), price = 18, most = 1, like = "tapestry", paint = {tapestry = "tapestry_night"}},
+	"silverstand": {name = "은빛 촛대", on = "top", size = Vector3(0.26, 0.40, 0.12), price = 16, most = 1, like = "candle", paint = {brass = "silver"}},
+	"bluetea": {name = "푸른 찻주전자", on = "top", size = Vector3(0.38, 0.16, 0.29), price = 9, most = 1, like = "teaset", paint = {glaze = "glaze_blue"}},
+	"reddish": {name = "붉은 무늬 접시", on = "wall", size = Vector3(0.27, 0.27, 0.04), price = 4, most = 4, like = "dish", paint = {plate = "plate_red"}},
 }
 
 ## 재질 이름: [그림, 셰이더 값]
@@ -38,6 +45,12 @@ const SURFACES := {
 	"starrug": [HERE + "textures/starrug", {}],
 	"tapestry": [HERE + "textures/tapestry", {}],
 	"plate": [HERE + "textures/plate", {}],
+	"starrug_red": [HERE + "textures/starrug", {tint = Color(1.55, 0.58, 0.42)}],
+	"tapestry_night": [HERE + "textures/tapestry", {tint = Color(0.50, 0.62, 1.05)}],
+	"plate_red": [HERE + "textures/plate", {tint = Color(1.25, 0.60, 0.48)}],
+	"glaze_blue": [HERE + "textures/glaze", {tint = Color(0.52, 0.78, 1.30)}],
+	"silver": [HERE + "textures/brass", {metal = 0.8, saturation = 0.0, tint = Color(1.25, 1.27, 1.32)}],
+	"wool_blanket_red": [INN + "wool", {saturation = 0.0, tint = Color(1.15, 0.36, 0.26)}],
 	"glaze": [HERE + "textures/glaze", {}],
 	"wax": [HERE + "textures/glaze", {roughness_scale = 1.6}],
 	"leafy": [HERE + "textures/glaze", {tint = Color(1.2, 1.2, 1.2), roughness_scale = 2.6}],
@@ -118,16 +131,18 @@ static func model(what: String, where: String) -> Node3D:
 		_meshes = load(HERE + "models/home.glb").instantiate().find_children("*", "MeshInstance3D", true, false)
 	var root := Node3D.new()
 	root.name = "Model"
+	var shape: String = KINDS.get(what, {}).get("like", what)
+	var paint: Dictionary = KINDS.get(what, {}).get("paint", {})
 	for mesh: MeshInstance3D in _meshes:
 		var parts := String(mesh.name).split("__")
-		if parts[0] != what:
+		if parts[0] != shape:
 			continue
 		var copy := MeshInstance3D.new()
 		copy.mesh = mesh.mesh
-		copy.material_override = material("wool_" + what if parts[1] == "wool" else parts[1], where)
+		copy.material_override = material(paint[parts[1]] if paint.has(parts[1]) else "wool_" + what if parts[1] == "wool" else parts[1], where)
 		copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(copy)
-	if what == "candle" and where:
+	if shape == "candle" and where:
 		root.add_child(Flames.new())
 	return root
 

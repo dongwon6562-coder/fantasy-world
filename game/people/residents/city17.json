@@ -1,0 +1,126 @@
+{
+	"title": "city17",
+	"make": {
+		"sex": "woman",
+		"stand": "woman",
+		"face": {
+			"0": 0.57,
+			"9": 0.49
+		},
+		"body": [
+			-0.36,
+			0.98,
+			0.37
+		],
+		"seed": 629,
+		"smile": 0.72,
+		"skin": {
+			"kind": "woman_middle",
+			"red": 0.92,
+			"tone": [
+				0.944,
+				0.923,
+				0.902
+			],
+			"freckles": 0.47
+		},
+		"hair": {
+			"head": "veiled",
+			"beard": "none",
+			"grey": 0.38,
+			"thin": 0.45
+		},
+		"wear": [
+			"gown",
+			"skirt",
+			"veil",
+			"shoes"
+		],
+		"leave_out": [],
+		"settings": {
+			"NECK": ".070"
+		},
+		"eye": "blue",
+		"voice": {
+			"name": "F4",
+			"pitch": 1.04,
+			"speed": 1.05
+		}
+	},
+	"hair": [
+		[
+			0.17,
+			0.095,
+			0.04
+		],
+		[
+			0.44,
+			0.28,
+			0.13
+		],
+		[
+			0.445,
+			0.365,
+			0.29
+		]
+	],
+	"clothes": {
+		"cloth__gown": [
+			"wool",
+			{
+				"tint": [
+					0.13,
+					0.05,
+					0.12
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.3,
+				"sheen": 0.45
+			}
+		],
+		"cloth__skirt": [
+			"wool",
+			{
+				"tint": [
+					0.13,
+					0.05,
+					0.12
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.3,
+				"sheen": 0.45
+			}
+		],
+		"cloth__veil": [
+			"linen",
+			{
+				"tint": [
+					0.6,
+					0.5,
+					0.34
+				],
+				"stain": [
+					0.33,
+					0.26,
+					0.17
+				],
+				"stain_amount": 0.25,
+				"through": 0.08
+			}
+		]
+	},
+	"day": [],
+	"home": {},
+	"topics": [],
+	"lines": {},
+	"moods": {},
+	"chats": []
+}

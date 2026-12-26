@@ -114,6 +114,7 @@ func _throw() -> void:
 	_dodged.clear()
 	_trail.emitting = true
 	get_tree().call_group("talkers", "see_fire", from, HEAR)
+	get_tree().call_group("city", "see_fire", from)
 
 
 func _physics_process(delta: float) -> void:
@@ -141,6 +142,10 @@ func _physics_process(delta: float) -> void:
 		if gap < CLOSE and not _dodged.has(person):
 			_dodged[person] = true
 			person.dodge_fire()
+	var burnt := CityLaw.strike(from, _velocity.normalized(), maxf(from.distance_to(to), 0.55), BURN)      # 큰 도시의 사람
+	if burnt.is_finite():
+		_explode(burnt)
+		return
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.exclude = [owner.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)

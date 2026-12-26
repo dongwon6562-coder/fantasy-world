@@ -195,6 +195,32 @@ func bury(who: String) -> void:
 	buried.emit()
 
 
+## 화면이 어두워진 동안 then을 하고, 글을 보여 준 뒤 다시 밝아진다
+func black_out(words: String, then: Callable) -> void:
+	if locking:
+		return
+	locking = true
+	Memory.risky = true
+	_dark.visible = true
+	var fall := create_tween()
+	fall.tween_property(_dark, "color:a", 1.0, 0.9)
+	await fall.finished
+	then.call()
+	_words.text = words
+	var show_words := create_tween()
+	show_words.tween_property(_words, "modulate:a", 1.0, 0.6)
+	show_words.tween_interval(2.4)
+	show_words.tween_property(_words, "modulate:a", 0.0, 0.6)
+	await show_words.finished
+	Memory.risky = false
+	Memory.save()
+	var wake := create_tween()
+	wake.tween_property(_dark, "color:a", 0.0, 1.4)
+	await wake.finished
+	_dark.visible = false
+	locking = false
+
+
 ## 종탑에 갇혔다가 풀려난다
 func lock_up() -> void:
 	if locking:

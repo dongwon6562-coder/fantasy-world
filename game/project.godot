@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Fantasy World"
-config/version="0.1.22"
+config/version="0.1.23"
 run/main_scene="res://alley/alley.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.png"
@@ -77,6 +77,10 @@ rain={
 roofs={
 "type": "sampler2D",
 "value": "res://weather/textures/roofs.png"
+}
+roofs_at={
+"type": "vec4",
+"value": Vector4(-32, -64, 102, 128)
 }
 my_roof={
 "type": "vec4",

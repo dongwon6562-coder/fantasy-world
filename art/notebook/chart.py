@@ -1,7 +1,7 @@
 """손으로 그린 지도: chart_views.gd가 찍은 종류와 방향의 그림에 펜 선, 빗금, 물감을 얹는다.
 
-python chart.py <작업 폴더> <그림을 둘 폴더>
-출력: chart.webp(마을과 숲), chart_ruin.webp(찾아낸 뒤에 덧붙이는 유적). 자리의 셈은 game/notebook/chart.gd와 같다.
+python chart.py <작업 폴더> <그림을 둘 폴더> [city]
+출력: chart.webp(마을과 숲), chart_ruin.webp(찾아낸 뒤에 덧붙이는 유적). city를 붙이면 그 위에 이어 붙이는 chart_city.webp(큰 도시). 자리의 셈은 game/notebook/chart.gd와 같다.
 """
 import json
 import os
@@ -13,15 +13,18 @@ from PIL import Image
 from scipy import ndimage as nd
 
 WORK, OUT = sys.argv[1:3]
+CITY = "city" in sys.argv[3:]
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 X0, X1, Z0, Z1, TILT = -64., 72., -138., 41., np.radians(52)
+if CITY:
+    Z0, Z1 = -231.36 - 90, -231.36 + 90        # 가운데만 쓴다. 높이는 찍은 그림이 정한다
 rng = np.random.default_rng(12)
 kind = np.array(Image.open(f"{WORK}/m0.png"))
 way = np.array(Image.open(f"{WORK}/m1.png")).astype(np.float32) / 127.5 - 1
 H, W = kind.shape[:2]
 PX = W / (X1 - X0)
 tall = (np.round(kind[..., 2] / 255 * 16) + kind[..., 1] / 255) * 10 - 20
-kind = np.round(kind[..., 0] / 255 * 16).astype(int)
+kind = np.where((kind[..., 0] > 3) & (kind[..., 0] < 20), 1, np.round(kind[..., 0] / 255 * 16)).astype(int)       # 가장 어두운 1은 찍을 때 뭉개진다
 # 두 종류가 맞닿은 곳에는 그 사이의 값이 섞여 있다. 가까운 바른 값으로 바꾼다
 sure = np.zeros((H, W), bool)
 for k in range(10):
@@ -81,13 +84,39 @@ def lines(polylines, wide, power=1., closed=False):
     draw(c.astype(np.float32) / 255, power)
 
 
+def city():
+    """큰 도시: 해자와 들판, 숲에서 오는 길, 지붕들."""
+    kind[kind == 0] = 7
+    paint((kind == 7).astype(np.float32), (222, 220, 178), .55, 40)
+    sea = kind == 8
+    sea &= nd.binary_dilation(nd.binary_erosion(sea, iterations=9), iterations=12)
+    kind[sea] = 0
+    paint(sea.astype(np.float32), (126, 168, 186), 1.05, 9)
+    draw(wobble(cv2.GaussianBlur((sea ^ nd.binary_erosion(sea, iterations=2)).astype(np.float32), (0, 0), .7)) * 1.3)
+    p = np.array([(-25.2, -122), (-25.8, -131), (-24, -138), (-16, -146), (-11.4, -152.6)])
+    m = np.stack(at(p[:, 0], p[:, 1], -4.8), 1)
+    c = np.zeros((H, W), np.uint8)
+    cv2.polylines(c, [np.round(m).astype(np.int32).reshape(-1, 1, 2)], False, 255, int(2.4 * PX), cv2.LINE_AA)
+    road = c.astype(np.float32) / 255 * (kind == 7)
+    paint(road, (214, 178, 128), .9, 6)
+    draw(wobble(cv2.GaussianBlur((np.abs(cv2.GaussianBlur(road, (0, 0), 1.2) - .5) < .2).astype(np.float32), (0, 0), .7)), .62)
+    tree_round()
+    houses(np.isin(kind, (1, 2, 3, 4, 5, 8, 9)))
+    tufts()
+    for d, w in ((30, 4), (41, 1)):
+        lines([[(d, d), (W - d, d), (W - d, H - d), (d, H - d), (d, d)]], w, .85)
+    save("chart_city", sheet() * wash * (1 - ink[..., None]) + SEPIA * ink[..., None])
+
+
 # ---- 유적은 따로 그린다
 sx, sy = at(np.array([-50., -33.]), np.array([-132., -100.]))
 court = np.zeros((H, W), bool)
-court[int(.088 * H):int(.187 * H), int(.176 * W):int(.309 * W)] = True
+if not CITY:
+    court[int(.088 * H):int(.187 * H), int(.176 * W):int(.309 * W)] = True
 ruin = (kind == 5) & court
-kind[(kind != 6) & (YY < .24 * H)] = 7
-kind[kind == 0] = 7
+if not CITY:
+    kind[(kind != 6) & (YY < .24 * H)] = 7
+    kind[kind == 0] = 7
 for k in (1, 8, 9):                            # 땅 조각의 이음매처럼 가늘고 긴 것은 버린다
     part = kind == k
     kind[part & ~nd.binary_dilation(nd.binary_erosion(part, iterations=2), iterations=3)] = 7 if k == 1 else k
@@ -144,9 +173,11 @@ def land():
                 q = p[i] * (1 - t) + p[i + 1] * t + np.c_[0 * t, 2.2 * np.sin(t * 13)]
                 lines([q], 2, .55)
     p = np.array(plan["path"]).reshape(-1, 2)
+    north = p[np.argmin(np.abs(p - [-24.0, -113.0]).sum(1))]
+    north = np.array([north, (-25.2, -122), (-25.8, -131), (-24, -138), (-16, -146), (-11.4, -152.6)])      # 큰 도시로 가는 길
     town = [(-.2, 8.), (.1, 11.), (2.9, 14), (3.4, 18), (4.4, 21), (10.7, 20.1), (15.2, 20.1), (18.6, 20.4), (22.9, 21.5), (28.4, 23.9), (31.6, 25), (36.2, 25.6), (42.2, 25.7), (47, 25.4), (50.5, 24.5), (56.4, 25.6), (62, 25.4)]
     field = [(50.3, 25.), (50.4, 31.6), (54.6, 33), (58, 36)]
-    for q, y, wide in ((p, None, 1.9), (np.array(town[4:]), -.4, 2.5), (np.array(field), -.8, 1.6)):
+    for q, y, wide in ((p, None, 1.9), (north, -4.6, 1.7), (np.array(town[4:]), -.4, 2.5), (np.array(field), -.8, 1.6)):
         m = np.stack(at(q[:, 0], q[:, 1], g(q[:, 1]) if y is None else y), 1)
         c = np.zeros((H, W), np.uint8)
         cv2.polylines(c, [np.round(m).astype(np.int32).reshape(-1, 1, 2)], False, 255, int(wide * PX), cv2.LINE_AA)
@@ -330,6 +361,9 @@ def houses(part):
     draw(((kind == 1) & part) * np.clip(1 - np.abs(noise(11, 31, 1)) * 14, 0, 1), .34)      # 돌바닥
 
 
+if CITY:
+    city()
+    sys.exit()
 plan = land()
 fields()
 crown = tree_round()

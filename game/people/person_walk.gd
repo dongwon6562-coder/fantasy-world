@@ -39,6 +39,8 @@ var low := 0.0
 
 ## 앉은 정도. 0이면 서 있고 1이면 다 앉았다
 var sitting := 0.0
+## 참이면 스스로 길을 가지 않고 lead가 정하는 대로 옮긴다(큰 도시의 인파)
+var led := false
 
 var _seat := {}                    # 앉은 자리: at, yaw, height 바닥에서 앉는 판까지, from과 from_yaw 앉기 전에 서 있던 곳, floor 바닥의 높이
 var _down := false                 # 앉으려는 중이거나 앉아 있다
@@ -131,6 +133,36 @@ func stop() -> void:
 	_path.clear()
 
 
+## 바깥에서 정한 자리와 빠르기를 따라간다. 발은 스스로 딛는다
+func lead(point: Vector3, yaw: float, fast: float) -> void:
+	_root.global_position = point
+	_root.global_rotation = Vector3(0, yaw, 0)
+	_yaw = yaw
+	_velocity = fast
+
+
+## 걷던 중간에서 이어 걷는다. phase는 왼발을 뗀 때부터 다시 뗄 때까지를 0~1로 잰 것, step은 한 걸음의 길이
+func join_stride(phase: float, fast: float, step: float) -> void:
+	var swing := 0 if phase < 0.5 else 1
+	var part := fmod(phase * 2.0, 1.0)
+	var ahead := Vector3(sin(_yaw), 0, cos(_yaw))
+	_velocity = fast
+	pace = clampf(fast / 0.9, 0.0, 1.0)
+	_last = swing
+	var planted := _feet[1 - swing]
+	planted.at = _ideal(1 - swing, ahead * (0.5 - part) * step)
+	planted.time = -1.0
+	var foot := _feet[swing]
+	foot.from = _ideal(swing, ahead * (-0.5 - part) * step)
+	foot.to = _ideal(swing, ahead * (0.5 + 1.0 - part) * step * 0.9)
+	foot.from_yaw = _yaw
+	foot.from_pitch = 30.0
+	foot.length = clampf(step / maxf(fast, 0.1) * 0.80, 0.34, 0.62)
+	foot.time = part / 0.8 * foot.length if part < 0.8 else -1.0
+	foot.at = foot.to
+	foot.yaw = _yaw
+
+
 ## 그 자리에 앉는다. at은 엉덩이가 놓일 곳(세상 좌표), height는 바닥에서 앉는 판까지, lean은 윗몸을 앞으로 숙이는 각도. 다시 걸으면 저절로 일어선다
 func sit(at: Vector3, yaw: float, height: float, at_once := false, lean := -2.0) -> void:
 	var here := _root.global_position
@@ -197,7 +229,7 @@ func heading() -> float:
 func move(delta: float) -> void:
 	if is_seated():
 		_settle_down(delta)
-	else:
+	elif not led:
 		_travel(delta)
 	pace = lerpf(pace, clampf(_velocity / 0.9, 0.0, 1.0), 1.0 - exp(-6.0 * delta))
 	_step(delta)

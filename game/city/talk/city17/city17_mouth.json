@@ -1,0 +1,54 @@
+{
+	"pass_0": {
+		"shape": "oooooiiiiieeeeooooiiiiaaaooooeeeeeeeeiiiiaaaeeeeeiiiiiiiiiieeeeeeeeeeeoooooooaaaaaaaaaaaaaaaaooooooooaaaooooeeeeeeeooooiiiiaaaaaaaa",
+		"open": "00059613890698888883480803256799999983398665368233620209952671016082977765543431000000000027807748987566089679720130677887607300000"
+	},
+	"pass_1": {
+		"shape": "oooooiiiiiooooeeeeeoooooooooooooooooooooiiiiiaaaaaaaaaaaaaooooiiiiiaaaaeeeiiiiiiieeeeooooeeeeaaaaaaaaaaaaoooooooo",
+		"open": "03378742589994997270776677606541000003698322875775666455002779866429958597335102606766679999827510224344434300000"
+	},
+	"pass_2": {
+		"shape": "eeeeeeeaaaaaaaaaaooooooooooooeeeeaaaaeeeeiiiiooooooooooooooooooooooiiiiiiiiiiiiaaaaiiiiiiiiaaaaooooooooo",
+		"open": "03799240477689510899200000003897896690999877707449877676655300000496973684057765774355665540444545410000"
+	},
+	"morning_0": {
+		"shape": "aaaaaaeeeeaaaaaeeeeoooooooooiiiiiiiiiaaaaiiiiiiiiiiiaaaaoooooeeeeooooooooo",
+		"open": "05666888884299999999997577888588766327767766413227780870667007778865200000"
+	},
+	"evening_0": {
+		"shape": "iiiiiiiiaaaaaaaaaiiiieeeeeeeeeeiiiiiiiiiieeeeiiieeeaaaaaaaeeeeeeeeeeoooooooo",
+		"open": "0399899059968722589984754444434420000006538722679737877726622245544344410000"
+	},
+	"rain_0": {
+		"shape": "ooooooaaaaaeeeeiiiiooooiiiiaaaaiiiieeeooooooooaaaaaaaaeeeeiiiiaaaaaiiiioooooooo",
+		"open": "0397226987289778635998888888588986565655641000899987348676677567516776565300000"
+	},
+	"again_0": {
+		"shape": "oooooooooooeeeeoooooooooiiiiiiiiooooiiiiaaaaaiiiiaaaaaooooooooooooo",
+		"open": "0996157056066556667775348899969775359877777746554771550554334300000"
+	},
+	"keep_0": {
+		"shape": "eeeeeeeaaaaeeeeooooooooaaaaaaaaaoooooooooiiiiiiiiaaaaiiiiiieeeeooooooooo",
+		"open": "022008866994699099888887532226979945863177993388776786104766555565200000"
+	},
+	"sold_0": {
+		"shape": "oooooaaaaiiiiiiiiaaaaooooiiiieeeeeeiiiiieeeeoooooooo",
+		"open": "0286700302570759999874299988788422662686777765400000"
+	},
+	"broke_0": {
+		"shape": "iiiiiiaaaaaaaooooaaaaiiieeeeooooooooiiiieeeoooooiiiiiiiiieeeeeeeooooooooaaaaaaaooooooooooooo",
+		"open": "02787604978889994369887098999458872335879979876222664036666544433310006789980688665444100000"
+	},
+	"bought_0": {
+		"shape": "oooooooeeeeeeeeeeaaaaaaaaaaoooooooooeeeeeaaaaaiiiiiiaaaaaiiiiieeeeeeeeeeeeeee",
+		"open": "00337708999095596897677667776654338996965004444331555433566665663200455300000"
+	},
+	"scared_0": {
+		"shape": "ooooooeeeeooooiiiiiiiiiiiiooooiiiioooooooooiiiiaaaaaeeeeooooooooo",
+		"open": "00075459999998765100004511599389788774355677752009988898876510000"
+	},
+	"pain_0": {
+		"shape": "aaaaaaaiiiiiiiiiiiiiiiiiieeeeeeooooooooooo",
+		"open": "067666665436988635999717999777777654200000"
+	}
+}
