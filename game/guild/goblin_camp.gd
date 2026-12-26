@@ -1,7 +1,7 @@
 class_name GoblinCamp
 extends Node3D
 ## 고블린이 자리 잡은 천막 셋과 모닥불, 훔쳐 온 것 더미. 길가에는 트롤이 부순 콘라트의 수레가 있다.
-## 모형은 art/guild/camp.py가 만든다. 다 몰아내면 불이 꺼지고 더미를 뒤질 수 있다.
+## 모형은 art/guild/camp.py가 만든다. 길드에 이름을 올린 뒤부터 보이고, 다 몰아내면 불이 꺼지고 더미를 뒤질 수 있다.
 
 const MODEL := "res://guild/models/camp.glb"
 const INN := "res://inn/textures/"
@@ -34,7 +34,7 @@ const MIDDLE := Vector3(-14.0, 0, -125.0)
 const LAID := [
 	["fire", Vector2(0, 0), 0.4, 1.0], ["tent", Vector2(-4.3, -1.9), 1.15, 1.0], ["tent", Vector2(0.4, -5.1), -0.08, 1.12], ["tent", Vector2(5.0, -2.9), -1.05, 0.92],
 	["loot", Vector2(-3.6, 3.0), 2.2, 1.0], ["stump", Vector2(3.2, 0.4), 0.8, 1.0], ["scare", Vector2(6.3, 4.6), 0.75, 1.0]]
-const WRECK := [["cart", Vector3(1.9, 0, -117.0), 0.9], ["wheel", Vector3(4.9, 0, -116.4), 1.2]]
+const WRECK := [["cart", Vector3(1.9, 0, -118.5), 0.9], ["wheel", Vector3(4.9, 0, -116.4), 1.2]]
 const SOLID := {"tent": Vector3(1.5, 1.6, 1.7), "loot": Vector3(1.4, 1.0, 1.0), "stump": Vector3(0.7, 0.6, 0.7), "cart": Vector3(1.6, 1.4, 2.4)}
 const COME := 75.0
 const PRIZE := 4                 ## 더미 속에 숨겨 둔 동전
@@ -69,7 +69,7 @@ func _process(delta: float) -> void:
 		var player: Node3D = get_tree().get_first_node_in_group("player")
 		if player == null:
 			return
-		var near := Vector2(player.global_position.x - MIDDLE.x, player.global_position.z - MIDDLE.z).length() < COME and Forest.is_outside(player.global_position)
+		var near := Vector2(player.global_position.x - MIDDLE.x, player.global_position.z - MIDDLE.z).length() < COME and Forest.is_outside(player.global_position) and Requests.joined
 		if near and _here == null:
 			_build()
 		elif not near and _here != null:

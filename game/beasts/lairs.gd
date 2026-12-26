@@ -100,9 +100,9 @@ func _refill() -> void:
 			_put_away(site)
 
 
-## 지금 그 자리에 있을 때인가
+## 지금 그 자리에 있을 때인가. 칼이 없는 사람이 산책길에서 만나지 않게 길드에 이름을 올린 뒤부터 나타난다
 func is_there(site: String) -> bool:
-	if _state(site).left < 1:
+	if not Requests.joined or _state(site).left < 1:
 		return false
 	match site:
 		"meadow": return Requests.taken.has("goblin_few") or Day.night > 0.6     # 밤에는 밭 쪽으로 내려온다

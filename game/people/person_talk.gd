@@ -3,6 +3,7 @@ extends Node
 ## 사람이 플레이어를 알아보고, 먼저 말을 걸고, 고른 말에 대답하는 흐름. 주민끼리 이야기할 때도 쓴다.
 ## 사람마다 다른 말과 반응은 이것을 이어받아 정한다. 한 번에 한 사람만 플레이어에게 말한다.
 
+const EARSHOT := 12.0           ## 이보다 멀리서 하는 말은 곁의 대화를 막지 않는다
 const NOTICE_DISTANCE := 7.0     ## 이 안에 들어오면 쳐다본다
 const HELLO_DISTANCE := 3.4      ## 이 안에 들어오면 먼저 인사한다
 const TALK_DISTANCE := 2.6       ## 이 안에서 말을 걸 수 있다
@@ -162,7 +163,8 @@ func _process(delta: float) -> void:
 		_part()
 	var busy := is_busy()
 	if busy:
-		_floor = self
+		if _distance < EARSHOT or _in_talk:
+			_floor = self
 	elif partner == null and _is_floor_free() and not _is_fleeing():
 		if near < HELLO_DISTANCE and (_reckon() or _remark()):
 			_greeted = true
@@ -190,8 +192,9 @@ func _is_fleeing() -> bool:
 	return owner.get_node("Errand").is_fleeing()
 
 
+## 플레이어 곁에서 말하는 사람은 한 번에 한 명. 멀리 여관에서 떠드는 사람은 세지 않는다
 func _is_floor_free() -> bool:
-	return not is_instance_valid(_floor) or _floor == self or not _floor.is_busy()
+	return not is_instance_valid(_floor) or _floor == self or not _floor.is_busy() or _floor._distance > EARSHOT
 
 
 ## 다른 주민과 이야기하다가도 끊고 할 말이 있는가
