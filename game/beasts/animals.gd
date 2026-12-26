@@ -763,7 +763,10 @@ func where_is(who: String) -> Vector3:
 	match who:
 		"deer": return MEADOW
 		"fowl": return Vector3(YARD.get_center().x, 0, YARD.get_center().y)
-	return _herd[who].global_position if _herd.has(who) else Vector3.INF
+	if _herd.has(who):
+		return _herd[who].global_position
+	# 아직 모형을 읽는 중이면 늘 지내는 자리를 알려 준다
+	return {"horse": PASTURE[0], "dog": BED, "cat": SUNNY[0][0]}.get(who, Vector3.INF)
 
 
 func is_friend(who: String) -> bool:

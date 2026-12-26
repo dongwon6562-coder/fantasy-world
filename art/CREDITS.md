@@ -65,6 +65,8 @@
 - 빵집 주인, 이웃 마르타, 여관 주인, 광장 주민들과 경비병의 목소리: Supertonic 3(https://huggingface.co/Supertone/supertonic-3, OpenRAIL-M)으로 만든 AI 음성.
   실제 성우나 인물의 목소리를 흉내 낸 것이 아니다. 사용 조건에 따라 자막에 AI로 만든 목소리임을 적어 둔다. **지우지 않는다.**
 - 글꼴: 고운바탕(Gowun Batang), SIL Open Font License 1.1, `game/ui/GowunBatang-OFL.txt`. 쓰는 글자만 남겨 줄였다.
+- 수첩의 손글씨: 나눔손글씨 펜(Nanum Pen Script, NHN Corporation), SIL Open Font License 1.1, `game/notebook/NanumPen-OFL.txt`. 이름이 지켜진 글꼴이라 줄이거나 고치지 않고 받은 그대로 쓴다.
+- 수첩의 가죽, 종이, 지도, 초상, 종이 넘기는 소리: 모두 `art/notebook`에서 직접 만들었다.
 
 ## 직접 만든 것
 

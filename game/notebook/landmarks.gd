@@ -37,12 +37,16 @@ const FOUND := ["ruin", "camp"]          ## 가 보아야 지도에 적히는 �
 const NEAR := 9.0
 
 
+static func _has_home() -> bool:
+	return House.standing() and House.mine.is_finished()
+
+
 static func place_name(key: String) -> String:
-	return "내 집" if key == "plot" and House.standing() else PLACES[key][0]
+	return "내 집" if key == "plot" and _has_home() else PLACES[key][0]
 
 
 static func about(key: String) -> String:
-	return "내 손으로 지은 집." if key == "plot" and House.standing() else PLACES[key][2]
+	return "내 손으로 지은 집." if key == "plot" and _has_home() else PLACES[key][2]
 
 
 ## 그 자리에서 가장 가까운 곳의 이름. 가까운 곳이 없으면 넓은 이름
