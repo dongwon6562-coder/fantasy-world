@@ -23,3 +23,13 @@
 - `lost_things.gd` 찾아 달라는 물건이 놓이는 자리
 - `game/player/blade.gd` 칼과 방패, `game/beasts/brute.gd` 고블린과 돌트롤, `game/beasts/lairs.gd` 어디에 몇이 있는가
 - 게르다는 `game/people/guildkeeper.tscn`. 하는 일은 `guildkeeper_errand.gd`(자리는 길드 도면의 숫자), 말은 `guildkeeper_talk.gd`
+
+## 싸움과 솜씨
+
+- `game/player/blade.gd` 칼과 방패. 누르면 바로 치켜들고, 그대로 누르고 있으면 힘을 모은다. 불과 바람을 실은 칼, 방패로 밀치기, 되치기도 여기 있다. 칼에 붙는 빛줄기와 불길은 `blade_glow.gd`
+- `game/player/sidestep.gd` 비키기. 상대의 `threat()`가 0.55를 넘을 때 비키면 스친 것으로 친다
+- `game/player/player.gd`의 `stop_short`, `slow`, `punch`, `lunge`가 손맛을 낸다. 시간의 흐름(`Engine.time_scale`)은 여기서만 바꾼다
+- `game/system/skill.gd` 칼, 방패, 몸놀림이 는 정도와 고른 기술. 기술을 더하려면 `CHOICES`에 적고 `Skill.has(열쇠)`로 묻는다. 고르는 창은 `player/skill_choice.gd`, 수첩에서는 `_fight_page`
+- 싸울 상대는 "beasts" 그룹에 들고 `chest()`, `girth()`, `is_hunting()`, `cut()`에 답한다. 있으면 쓰는 것: `might()` 센 정도, `threat()` 곧 때릴 참인 정도, `is_open()` 빈틈, `shoved()`, `dazzled()`, `smoulder()`, `parried()`
+- `fight_sounds.py` 비키는 발, 힘껏 베기, 스쳐 지나간 순간 같은 소리
+- 허수아비의 모형은 `arms.py`의 post와 dummy, 움직임은 `game/guild/dummy.gd`

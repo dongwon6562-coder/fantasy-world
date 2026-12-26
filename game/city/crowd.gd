@@ -14,6 +14,7 @@ const REAL_TO := 7.6             ## 이 안의 사람은 진짜 몸으로 그린
 const BLEED := 90.0              ## 쓰러진 사람의 숨이 붙어 있는 시간
 const STAR_TO := 26.0
 const MOST := 40                 ## 한 모습을 한 거리에서 이만큼까지 그린다
+const ELBOW := 0.78              ## 플레이어가 이보다 가까이 오면 비켜 선다
 const MOUTH := Vector2(-11.0, 199.0)      ## 거리가 시장과 만나는 곳
 const CLOSE := 26.0              ## 이보다 먼 사람은 세 장에 한 번만 움직인다
 ## 옷을 물들이는 빛깔. 본디 빛깔의 밝기에 곱한다
@@ -535,6 +536,8 @@ func _live(one: Walker, delta: float, here: Vector2) -> void:
 					var door: Array = ways.plan.doors.pick_random()
 					one.next = "door"
 					one.path = ways.path(one.at, Vector2(door[0], -door[1]), one.lane)
+	if one.doing in ["ring", "watch", "stall"]:
+		_give_way(one, delta, here)
 	if one.clap > 0.0:
 		one.clap -= delta
 		if one.clap <= 0.0 and one.clip == CLAP:
@@ -544,6 +547,19 @@ func _live(one: Walker, delta: float, here: Vector2) -> void:
 		if one.doing == "bench" and one.mix < 1.0:       # 앉으며 엉덩이가 벤치 위로 간다
 			one.at = one.at.lerp(_bench_seat(one.place) + Vector2(sin(one.face), cos(one.face)) * 0.42, 0.1)
 	_go_on(one, delta)
+
+
+## 서 있는데 플레이어가 바짝 밀고 들어오면 옆으로 비켜 선다
+func _give_way(one: Walker, delta: float, here: Vector2) -> void:
+	var gap := one.at - here
+	if gap.length_squared() > ELBOW * ELBOW or gap.is_zero_approx():
+		return
+	var ahead := Vector2(-sin(_player.rotation.y), -cos(_player.rotation.y))
+	var side := Vector2(-ahead.y, ahead.x)
+	var to := one.at + (gap.normalized() + side * (1.0 if gap.dot(side) >= 0.0 else -1.0)).normalized() * 0.9 * delta
+	if ways.is_open(to):
+		one.at = to
+		one.high = ways.ground(to)
 
 
 ## 몸짓의 다음 장면으로

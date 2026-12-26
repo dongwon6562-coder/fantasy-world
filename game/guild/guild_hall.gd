@@ -7,6 +7,7 @@ const HERE := "res://guild/hall/"
 const TURN := deg_to_rad(92.0)
 const CORNER := Vector3(9.4, 0, 31.6)
 const FLOOR := 0.07
+const DUMMY := Vector3(0.7, 0.09, 30.2)      ## 문 옆의 허수아비
 const TIMES := ["lightmap", "nightmap", "daymap", "firemap"]
 
 static var home: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(HERE + "homes.json")).gd
@@ -36,6 +37,10 @@ static func holds(point: Vector3) -> bool:
 
 func _ready() -> void:
 	add_to_group("guild")
+	var dummy := Dummy.new()
+	dummy.position = DUMMY
+	dummy.rotation.y = PI
+	add_child(dummy)
 	_noise.frequency = 1.0
 	var hinge := Homes.spot(home.hinge)
 	door = Door.new(hinge, Homes.spot(home.other) - hinge, deg_to_rad(98), "길드 문 열기")

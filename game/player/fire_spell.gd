@@ -56,7 +56,7 @@ func _ready() -> void:
 	_button.offset_right = -UiStyle.MARGIN - 68
 	_button.offset_top = -72
 	_button.offset_bottom = -16
-	_button.pressed.connect(cast)
+	SpellHold.new(_button, cast, func() -> void: _light_blade())
 	add_to_group("beside_choices")
 	add_to_group("windblown")
 	layer.add_child(_button)
@@ -87,6 +87,24 @@ func cast() -> void:
 	if bare and not hand.is_holding():
 		hand.lower()
 	await get_tree().create_timer(REST / Magic.power("fire")).timeout
+	_button.modulate.a = 1.0
+	_busy = false
+
+
+## 칼을 든 채 길게 누르면 칼에 불을 붙인다
+func _light_blade() -> void:
+	if _busy:
+		return
+	if not owner.blade.imbue("fire"):
+		cast()
+		return
+	_busy = true
+	_button.modulate.a = 0.4
+	_play("fire_gather")
+	Magic.practise("fire")
+	get_tree().call_group("talkers", "see_fire", global_position, HEAR)
+	get_tree().call_group("city", "see_fire", global_position)
+	await get_tree().create_timer(REST * 2.0 / Magic.power("fire")).timeout
 	_button.modulate.a = 1.0
 	_busy = false
 

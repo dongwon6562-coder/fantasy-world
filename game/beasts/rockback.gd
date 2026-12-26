@@ -108,6 +108,19 @@ func chest() -> Vector3:
 
 
 ## 불이 이만큼 안을 지나면 맞는다
+func might() -> float:
+	return 2.2
+
+
+## 얼마나 곧 받힐 참인가 0~1
+func threat() -> float:
+	return clampf(1.0 - (_flat(_player.global_position - global_position).length() - NOSE - 0.8) / 3.0, 0.0, 1.0) if state == "ram" else 0.0
+
+
+func is_open() -> bool:
+	return state in ["tip", "stun"]
+
+
 func girth() -> float:
 	return 0.95
 

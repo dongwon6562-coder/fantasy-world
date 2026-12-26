@@ -654,7 +654,7 @@ func _beast_page(who: String, animals: Animals) -> void:
 func _page_known() -> void:
 	var box := _column(LEFT)
 	_heading(box, "배운 것")
-	var order := ["magic"] + Notes.LESSONS.keys().filter(func(key: String) -> bool: return notes.knows(key))
+	var order := ["magic"] + (["fight"] if Requests.joined else []) + Notes.LESSONS.keys().filter(func(key: String) -> bool: return notes.knows(key))
 	var rest := Notes.LESSONS.keys().filter(func(key: String) -> bool: return key not in order)
 	if _picked.get("known", "") not in order + rest:
 		_picked["known"] = "magic"
@@ -668,7 +668,7 @@ func _page_known() -> void:
 
 
 func _lesson_row(box: Control, key: String, known: bool) -> void:
-	var row := NoteStyle.row("     " + ("마법" if key == "magic" else Notes.LESSONS[key][0]), 23)
+	var row := NoteStyle.row("     " + ({"magic": "마법", "fight": "싸움 솜씨"}.get(key, "") if key in ["magic", "fight"] else Notes.LESSONS[key][0]), 23)
 	row.custom_minimum_size.y = 34
 	NoteStyle.mark(row, key == _picked["known"])
 	if not known:
@@ -702,6 +702,9 @@ func _lesson_page(key: String) -> void:
 		if Magic.stone:
 			_write(box, "푸른 돌을 지닌 뒤로 마법이 모두 세졌다.", 22)
 		return
+	if key == "fight":
+		_fight_page(box)
+		return
 	var lesson: Array = Notes.LESSONS[key]
 	var known := notes.knows(key)
 	_heading(box, lesson[0])
@@ -709,3 +712,31 @@ func _lesson_page(key: String) -> void:
 	if key == "sword" and Requests.joined:
 		_write(box, "길드의 %s다. %s" % [Requests.rank_name(), "다음 패까지 이름값 %d." % Requests.to_next() if Requests.to_next() > 0 else "더 높은 패는 없다."], 22, NoteStyle.RED)
 	_add_guide_button(lesson[3])
+
+
+## 칼, 방패, 몸놀림이 는 정도와 고른 기술. 아직 고르지 않은 것은 여기서도 고른다
+func _fight_page(box: Control) -> void:
+	_heading(box, "싸움 솜씨")
+	_write(box, "싸울수록 는다. 같은 상대에게서는 배울 것이 금세 줄고, 센 상대에게서 더 배운다.", 21)
+	for art: String in Skill.NAMES:
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 2)
+		box.add_child(line)
+		var name := _write(line, "%s  %s" % [Skill.NAMES[art], Skill.WORDS[Skill.level(art)]], 23)
+		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for i in Skill.STEPS.size():
+			line.add_child(_icon("leaf" if i < Skill.level(art) else "bare", 22))
+		for step in Skill.CHOICES[art].size():
+			var picked := Skill.picked(art, step)
+			if picked:
+				_write(box, "%s: %s" % [picked[1], picked[2]], 20)
+			elif Skill.level(art) > step:
+				_write(box, "익힐 기술을 하나 고르자", 20, NoteStyle.RED)
+				for one: Array in Skill.CHOICES[art][step]:
+					var row := NoteStyle.button(one[1])
+					row.pressed.connect(func() -> void:
+						Skill.choose(art, step, one[0])
+						_show())
+					box.add_child(row)
+					_write(box, one[2], 19, NoteStyle.FADED)
+	_write(box, "칼을 든 채 불이나 바람을 길게 누르면 칼에 실린다. 빛을 켜 둔 채 때맞춰 쳐 내면 빛이 터진다.", 20, NoteStyle.FADED)

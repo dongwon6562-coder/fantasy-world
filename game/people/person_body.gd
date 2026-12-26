@@ -44,6 +44,8 @@ var waist: Array = []            ## 허리의 [앞, 뒤, 옆, 엉덩이의 높�
 var bare := 0.0
 ## 숨이 끊어졌다
 var lifeless := false
+## 넘어지고 일어나는 몸놀림의 재빠름
+var nimble := 1.0
 
 var _habit := ""
 var _habit_much := 0.0
@@ -309,7 +311,7 @@ func _process(delta: float) -> void:
 	if _still >= 1.0 and _lying >= 1.0:   # 더는 움직이지 않는다
 		return
 	_time += delta * (1.0 - _still)
-	_lying = move_toward(_lying, float(fallen), delta / (FALL_TIME if fallen else RISE_TIME))
+	_lying = move_toward(_lying, float(fallen), delta * nimble / (FALL_TIME if fallen else RISE_TIME))
 	if lifeless:
 		_still = move_toward(_still, 1.0, delta / 2.5)
 	_turns.clear()
