@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Fantasy World"
-config/version="0.1.16"
+config/version="0.1.17"
 run/main_scene="res://alley/alley.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.png"
@@ -23,6 +23,7 @@ Bonds="*res://system/bonds.gd"
 Ties="*res://system/ties.gd"
 Magic="*res://system/magic.gd"
 Finds="*res://system/finds.gd"
+Requests="*res://guild/requests.gd"
 FpsOverlay="*res://debug/fps_overlay.gd"
 
 [display]

@@ -17,7 +17,7 @@ bakery.GAME = os.path.join(HERE, "../../game/lower/home")
 OUT = os.environ.get("OUT_DIR", "/root/build") + "/lower"
 
 
-def main(size):
+def main(size, lamplight=3.2):
     sky, sun, lamp, fire = (np.load(f"{OUT}/lm_home_{k}_{size}.npy").astype(np.float32) for k in ("sky", "sun", "lamp", "fire"))
     k = size / 2048
     sky = denoise(calm(sky), 1.8 * k).mean(-1, keepdims=True)
@@ -26,7 +26,7 @@ def main(size):
     lamp = lamp * (1 + .9 / (1 + lamp * 10)) * np.array([1.0, .56, .22], np.float32)
     save = lambda name, a: bakery.save(name, np.minimum(a, 10), size)
     save("lightmap", sky * np.array([3.4, 2.5, 2.1], np.float32) + lamp * 2.4)
-    save("nightmap", sky * np.array([.26, .35, .56], np.float32) + lamp * 3.2)
+    save("nightmap", sky * np.array([.26, .35, .56], np.float32) + lamp * lamplight)
     save("daymap", sky * (1 + .8 / (1 + sky * 10)) * np.array([5.0, 5.2, 5.4], np.float32) + denoise(sun * np.array([4.6, 4.25, 3.6], np.float32), .9 * k) + lamp * .5)
     fire = denoise(calm(np.minimum(fire, 14)), 1.9 * k) * 1.9
     save("firemap", fire * (.62 + 2.6 / (1 + fire.max(-1, keepdims=True) * 6)))

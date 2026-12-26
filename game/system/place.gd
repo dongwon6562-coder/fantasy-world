@@ -1,11 +1,11 @@
 class_name Place
 extends RefCounted
-## 어떤 자리가 어디인지 알려 준다: 골목(street), 빵집(bakery), 여관의 주점(hall), 2층 복도(loft), 내 방(room), 내 손으로 지은 집(cabin), 옛 유적의 지하(ruin), 아랫마을의 집(home_n1~3).
+## 어떤 자리가 어디인지 알려 준다: 골목(street), 빵집(bakery), 여관의 주점(hall), 2층 복도(loft), 내 방(room), 내 손으로 지은 집(cabin), 옛 유적의 지하(ruin), 아랫마을의 집(home_n1~3), 모험가 길드(guild).
 
 ## 여관이 놓인 자리. art/alley/inn.py의 place()와 같다
 const INN := Transform3D(Basis(Vector3(0.973579, 0, -0.228351), Vector3(0, 1, 0), Vector3(0.228351, 0, 0.973579)), Vector3(-3.64407, -1.20, -28.3))
 const UPSTAIRS := 2.4            ## 여관에서 이보다 높으면 2층이다
-const NAMES := {"bakery": "빵집 안", "hall": "여관 주점", "loft": "여관 2층", "room": "여관의 내 방", "cabin": "내 집", "ruin": "옛 유적의 지하"}
+const NAMES := {"bakery": "빵집 안", "hall": "여관 주점", "loft": "여관 2층", "room": "여관의 내 방", "cabin": "내 집", "guild": "모험가 길드", "ruin": "옛 유적의 지하"}
 
 
 static func of(at: Vector3) -> String:
@@ -15,6 +15,8 @@ static func of(at: Vector3) -> String:
 		return "cabin" if House.standing() and House.mine.holds(at) else "street"
 	if at.x < -1.9 and at.z > -13.0 and at.z < -3.0:
 		return "bakery"
+	if GuildHall.holds(at):
+		return "guild"
 	if at.x > Homes.EDGE:
 		var home := Homes.of(at)
 		return home if home else "street"

@@ -36,6 +36,9 @@ STANDS = {
     "goblin": dict(left_arm=(16, 10, -34), right_arm=(16, -10, 34), left_elbow=(-34, -22, -4), right_elbow=(-34, 22, 4), left_hand=(0, 0, -5), right_hand=(0, 0, 5),
                    hips=(6, 0, 0), spine_1=(8, 0, 0), spine_2=(10, 0, 0), spine_3=(9, 0, 0), neck=(-6, 0, 0), head=(-20, 0, 0),
                    left_leg=(-26, 10, -7), left_knee=(36, 0, 0), left_foot=(-16, 0, 5), right_leg=(-26, -10, 7), right_knee=(36, 0, 0), right_foot=(-16, 0, -5)),
+    "troll": dict(left_arm=(20, 8, -26), right_arm=(20, -8, 26), left_elbow=(-26, -26, -4), right_elbow=(-26, 26, 4), left_hand=(0, 0, -4), right_hand=(0, 0, 4),
+                  hips=(4, 0, 0), spine_1=(8, 0, 0), spine_2=(14, 0, 0), spine_3=(14, 0, 0), neck=(4, 0, 0), head=(-36, 0, 0),
+                  left_leg=(-22, 12, 0), left_knee=(28, 0, 0), left_foot=(-10, 0, 0), right_leg=(-22, -12, 0), right_knee=(28, 0, 0), right_foot=(-10, 0, 0)),
     "old": dict(_ARMS, left_leg=(0, 2, -5.6), right_leg=(0, -2, 5.6), left_foot=(0, 0, 5.6), right_foot=(0, 0, -5.6), spine_1=(4, 0, 0), spine_2=(8, 0, 0), spine_3=(9, 0, 0), neck=(-4, 0, 0), head=(-11, 0, 0)),
 }
 

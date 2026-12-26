@@ -507,4 +507,5 @@ def main():
     m.save(os.path.join(HERE, "../../game/house/models/house.glb"))
 
 
-main()
+if __name__ == "__main__":
+    main()

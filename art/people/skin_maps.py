@@ -101,6 +101,13 @@ if OWN.get("freckles") and part == "head":   # 볼과 콧등의 주근깨
     for x, y in rng.integers(0, N, (26000, 2)):
         if rng.random() < where[y, x] * .5: cv2.circle(dots, (int(x), int(y)), int(rng.integers(1, 4) * N / 2048), float(rng.uniform(.2, .9)), -1)
     col *= np.exp(-G(dots, 1.4)[..., None] * np.array([.22, .42, .55], np.float32) * OWN["freckles"])
+for way in OWN.get("scars", []) if part == "head" else []:   # 옛 흉터. 왼눈에서 잰 (옆, 위) 자리를 잇는다
+    way = np.array(way, np.float32); near = np.full(pos.shape[:2], 9., np.float32); here = pos[..., :2] - np.array(le[:2]); wide = np.zeros_like(near)
+    for i, (a, b) in enumerate(zip(way, way[1:])):
+        k = np.clip(((here - a) * (b - a)).sum(-1) / ((b - a) ** 2).sum(), 0, 1); d = np.linalg.norm(here - a - k[..., None] * (b - a), axis=-1); d += np.sin(here[..., 1] * 900) * .00025
+        wide = np.where(d < near, np.sin(np.clip((i + k) / (len(way) - 1), .06, .94) * np.pi), wide); near = np.minimum(near, d)
+    line = np.exp(-(near / (.0004 + .0011 * wide)) ** 2) * (pos[..., 2] > le[2] - .05); rim = np.exp(-(near / .0042) ** 2) * (pos[..., 2] > le[2] - .05)
+    col = col * (1 - rim[..., None] * np.array([.02, .14, .14], np.float32)); col = col + (np.array([.60, .40, .34], np.float32) - col) * (line * .62)[..., None]
 if OWN.get("pale"):     # 사람의 붉은 기를 뺀다. 고블린의 살갗
     dull = lum(col)[..., None]; col = dull + (col - dull) * (1 - OWN["pale"])
 col = col * np.array(OWN.get("tone", (1, 1, 1)), np.float32)   # 볕에 그을리거나 흰 정도

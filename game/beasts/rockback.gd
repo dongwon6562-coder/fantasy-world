@@ -269,8 +269,9 @@ func _ram(delta: float) -> void:
 	if not _struck and to_player.length() < 0.95 and _player.global_position.y < FLOOR + 0.35 and not _player.wounds.fallen:
 		_struck = true
 		_play_crash("rock_hit", 2.0)
-		_player.wounds.hurt(HURT * randf_range(0.92, 1.1), global_position + Vector3(0, 0.8, 0), "rock")
-		_begin("listen")
+		_player.wounds.hurt(HURT * randf_range(0.92, 1.1), global_position + Vector3(0, 0.8, 0), "rock", self)
+		if state == "ram":
+			_begin("listen")
 		_silence = 1.0
 		return
 	if _speed > 2.5 and _is_blocked(brow):
@@ -367,6 +368,32 @@ func burn(from: Vector3, _fire := true) -> void:
 		_fall_still()
 
 
+## 돌판은 칼을 튕겨 낸다. 뒤집혀 배가 드러났을 때만 베인다
+func cut(from: Vector3, power: float, _heavy: bool) -> bool:
+	if state == "stone":
+		return false
+	if state != "tip" or _body.tip < 0.6:
+		_hint("edge", "칼날이 돌판에 튕겨 나간다.")
+		if state == "sleep":
+			_mark = from
+			_wake()
+		else:
+			hear(from, 30.0)
+		return false
+	_wounds += power * 0.45
+	_play("rock_hurt", 5.0)
+	_shake(0.02)
+	if _wounds >= TOUGH:
+		_fall_still()
+	return true
+
+
+## 달려들다가 방패에 빗맞아 비틀거린다
+func parried() -> void:
+	_speed = 0.0
+	_begin("stun")
+
+
 ## 바람을 맞았다. 달려들거나 비틀거릴 때 맞으면 뒤집힌다
 func blow(from: Vector3, power: float) -> void:
 	if state in ["stone", "tip"]:
@@ -388,6 +415,7 @@ func blow(from: Vector3, power: float) -> void:
 
 
 func _fall_still() -> void:
+	Requests.count_deed("hunt", "rockback")
 	beaten = Day.count
 	_calm()
 	_begin("stone")

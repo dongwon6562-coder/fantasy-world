@@ -2,7 +2,7 @@ class_name PersonHarm
 extends Node
 ## 주민의 다친 몸. 다치면 절뚝이며 집으로 가고, 쓰러지면 얼마 동안 숨이 붙어 있어 살릴 수 있다. 때를 놓치면 죽는다.
 
-const PEOPLE := {"baker": "오토", "neighbor": "마르타", "innkeeper": "브루노", "helga": "헬가", "linet": "리네트", "gunter": "군터", "finn": "핀", "berta": "베르타 할머니", "lothar": "로타르",
+const PEOPLE := {"baker": "오토", "neighbor": "마르타", "innkeeper": "브루노", "helga": "헬가", "linet": "리네트", "gunter": "군터", "finn": "핀", "berta": "베르타 할머니", "lothar": "로타르", "gerda": "게르다",
 	"hagen": "하겐", "ida": "이다", "niko": "니코", "mina": "미나", "valter": "발터", "elsa": "엘자", "kaspar": "카스파", "till": "틸", "fritz": "프리츠 할아버지", "hilda": "힐다 할머니", "jan": "얀", "klara": "클라라", "lotti": "로티",
 	"greta": "그레타", "bea": "베아", "sophie": "소피", "luka": "루카", "samir": "사미르", "isolde": "이졸데", "konrad": "콘라트"}
 const BLEED := 90.0              ## 쓰러진 뒤 숨이 붙어 있는 시간

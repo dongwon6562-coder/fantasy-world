@@ -105,6 +105,7 @@ func _cull_people() -> void:
 	var street_seen: bool = not get_tree().get_first_node_in_group("outside").is_hidden()
 	var inn: Inn = get_tree().get_first_node_in_group("inn")
 	var lower: Lower = get_tree().get_first_node_in_group("lower")
+	var guild: GuildHall = get_tree().get_first_node_in_group("guild")
 	for talk: PersonTalk in get_tree().get_nodes_in_group("talkers"):
 		var where := Place.of(talk.owner.global_position)
 		var seen := street_seen and not _inside
@@ -112,6 +113,8 @@ func _cull_people() -> void:
 			seen = _inside
 		elif where in Room.INSIDE:
 			seen = inn.is_hall_seen()
+		elif where == "guild":
+			seen = guild.is_seen()
 		elif where.begins_with("home_"):
 			seen = lower.is_seen(where)
 		talk.owner.get_node("Model").visible = seen or (_door.openness > 0.0 and where in ["street", "bakery"])

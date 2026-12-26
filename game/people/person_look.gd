@@ -99,6 +99,7 @@ static func person(who: String) -> Dictionary:
 		head = {"color": who + "_head_color", "normal": "skin_%s_normal" % spec.make.skin.kind, "orm": "skin_%s_orm" % spec.make.skin.kind},
 		eye = "eye_" + spec.make.eye,
 		tone = color.call(spec.make.skin.tone),
+		limbs = spec.make.skin.get("limbs", ""),   # 고블린처럼 살갗이 사람과 다르면 팔다리 그림을 따로 쓴다
 		hair = spec.hair.map(color),
 		clothes = clothes,
 	}
@@ -261,11 +262,14 @@ static func _make_material(key: String, person: Dictionary, cloth: Array) -> Sha
 			var part := key.split("_")[1]
 			for map: String in ["color", "normal", "orm"]:
 				var file: String = person.head[map] if part == "head" and person.has("head") else person.prefix + part + "_" + map
+				var own := "%s_%s_%s" % [person.get("limbs", ""), part, map]
+				if ResourceLoader.exists(TEXTURES + own + ".webp"):
+					file = own
 				material.set_shader_parameter(map + "_tex", load(TEXTURES + file + ".webp"))
 			material.set_shader_parameter("pore_tex", load(TEXTURES + "pore_normal.webp"))
-			if part == "arms":
+			if part != "head":
 				material.set_shader_parameter("pore_tiling", 64.0)
-				if person.has("tone"):       # 손은 나눠 쓰는 그림이라 얼굴빛에 맞춰 물들인다
+				if person.has("tone") and person.get("limbs", "") == "":       # 손은 나눠 쓰는 그림이라 얼굴빛에 맞춰 물들인다
 					material.set_shader_parameter("tint", Vector3(0.86, 0.85, 0.83) * Vector3(person.tone.r, person.tone.g, person.tone.b))
 		"hair", "lash":
 			material.set_shader_parameter("strand_tex", load(TEXTURES + "hair.webp"))
@@ -280,4 +284,6 @@ static func _make_material(key: String, person: Dictionary, cloth: Array) -> Sha
 				material.set_shader_parameter("shade_glow", 2.0)
 		"eye":
 			material.set_shader_parameter("color_tex", load(TEXTURES + person.get("eye", person.prefix + "eye") + ".webp"))
+			if person.get("limbs", ""):
+				material.set_shader_parameter("glow", 0.8)
 	return material

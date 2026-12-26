@@ -31,6 +31,8 @@ var fallen := false
 ## 손에 쥔 것. "left"와 "right"마다 {at 손바닥이 닿는 자리, along 자루가 뻗는 쪽(없으면 손목을 펴 둔다), much 쥔 정도}. 모두 모델의 좌표다.
 ## 팔은 그 자리에 닿도록 굽힌다. 실제로 닿은 자리는 held_at과 held_along에 적어 준다
 var grasp := {}
+## 이를 드러낸 정도 0~1
+var bare := 0.0
 ## 숨이 끊어졌다
 var lifeless := false
 
@@ -519,7 +521,8 @@ func _face(delta: float) -> void:
 	_values["grin"] = grin
 	for shape: String in _mouth:
 		_values[shape] = _mouth[shape]
-	_values["open"] = maxf(_values["open"], 0.10 * _lying + 0.08 * hurt)
+	_values["open"] = maxf(maxf(_values["open"], 0.10 * _lying + 0.08 * hurt), 0.45 * bare)
+	_values["wide"] = maxf(_values["wide"], 0.9 * bare)
 	for face in _faces:
 		for shape: String in face.shapes:
 			face.mesh.set_blend_shape_value(face.shapes[shape], _values.get(shape, 0.0))

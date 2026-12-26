@@ -3,6 +3,7 @@ extends Node
 ## 사람이 플레이어를 알아보고, 먼저 말을 걸고, 고른 말에 대답하는 흐름. 주민끼리 이야기할 때도 쓴다.
 ## 사람마다 다른 말과 반응은 이것을 이어받아 정한다. 한 번에 한 사람만 플레이어에게 말한다.
 
+const EARSHOT := 12.0           ## 이보다 멀리서 하는 말은 곁의 대화를 막지 않는다
 const NOTICE_DISTANCE := 7.0     ## 이 안에 들어오면 쳐다본다
 const HELLO_DISTANCE := 3.4      ## 이 안에 들어오면 먼저 인사한다
 const TALK_DISTANCE := 2.6       ## 이 안에서 말을 걸 수 있다
@@ -12,10 +13,12 @@ const HEAR_DISTANCE := 9.0       ## 주민끼리 하는 말의 자막이 보이�
 const SLEEP_DISTANCE := 30.0     ## 이보다 멀면 움직임을 멈춰 힘을 아낀다
 
 const HARM := "res://people/talk/harm/%s/"
+const GUILD := "res://people/talk/guild/%s/"      ## 의뢰를 맡겼거나 꾸러미를 받는 사람들의 말
 ## 다치고, 보고, 떠나보낸 일에 관한 말에 어울리는 몸짓
 const HARM_MOODS := {"pain": ["startle", -0.6], "beg": ["", -0.5], "saved": ["nod", 0.5], "witness": ["startle", -0.5], "murder": ["startle", -0.7], "fear": ["startle", -0.5], "victim": ["startle", -0.35], "sorry": ["nod", 0.0], "unforgiven": ["nod", -0.4], "wounded": ["nod", 0.0], "hero": ["greet", 0.8], "mourn": ["nod", -0.35], "kin": ["nod", -0.6]}
 const RUEFUL := [["harm_sorry", "미안해요. 제가 잘못했어요."], ["harm_leave", "가 볼게요."]]
 const GIFT := ["gift_which", "이거 드릴게요."]
+const PARCEL := ["guild_parcel", "길드에서 꾸러미를 가져왔어요."]
 const STORY := ["story", "속이야기 좀 들려주세요."]
 const CROWD := 6                 ## 화면에 한꺼번에 뜨는 선택지의 수
 const SCARED := 75.0             ## 무서운 일을 본 뒤 숨어 있는 시간
@@ -82,6 +85,13 @@ func setup(body: PersonBody, ui: CanvasLayer, folder: String, who: String) -> vo
 	more = load(HARM % who + who + "_mouth.json").data
 	for key: String in more:
 		_mouths["harm_" + key] = more[key]
+	if ResourceLoader.exists(GUILD % who + who + ".json"):
+		more = load(GUILD % who + who + ".json").data
+		for topic: String in more:
+			_lines["guild_" + topic] = more[topic]
+		more = load(GUILD % who + who + "_mouth.json").data
+		for key: String in more:
+			_mouths["guild_" + key] = more[key]
 	harm = PersonHarm.new()
 	owner.add_child.call_deferred(harm)
 	harm.ready.connect(func() -> void: harm.setup(who, _body, self), CONNECT_ONE_SHOT)
@@ -153,7 +163,8 @@ func _process(delta: float) -> void:
 		_part()
 	var busy := is_busy()
 	if busy:
-		_floor = self
+		if _distance < EARSHOT or _in_talk:
+			_floor = self
 	elif partner == null and _is_floor_free() and not _is_fleeing():
 		if near < HELLO_DISTANCE and (_reckon() or _remark()):
 			_greeted = true
@@ -181,8 +192,9 @@ func _is_fleeing() -> bool:
 	return owner.get_node("Errand").is_fleeing()
 
 
+## 플레이어 곁에서 말하는 사람은 한 번에 한 명. 멀리 여관에서 떠드는 사람은 세지 않는다
 func _is_floor_free() -> bool:
-	return not is_instance_valid(_floor) or _floor == self or not _floor.is_busy()
+	return not is_instance_valid(_floor) or _floor == self or not _floor.is_busy() or _floor._distance > EARSHOT
 
 
 ## 다른 주민과 이야기하다가도 끊고 할 말이 있는가
@@ -287,6 +299,9 @@ func _reckon() -> bool:
 		if _lines.has("kin_" + item.whom) and not _greeted:
 			_say("kin_" + item.whom)
 			return true
+	if _lines.has("guild_thanks") and Requests.is_owed_thanks(_who):
+		_say("guild_thanks")
+		return true
 	if harm.state == "hurt" and _ached != Day.count and not _greeted:
 		_ached = Day.count
 		_say("harm_wounded")
@@ -301,6 +316,13 @@ func see_fire(at: Vector3, reach: float) -> void:
 	if _fire == "":
 		_fire = "seen"
 	if not is_busy():
+		_body.gesture("startle")
+
+
+## 플레이어가 코앞에서 칼을 뽑았다. 늑대가 와 있을 때는 고마운 칼이다
+func see_blade() -> void:
+	if owner.visible and _is_together() and _distance < 3.6 and not is_busy() and not harm.is_out() and _who != "gerda" and not (_wolf != null and _wolf.is_here()):
+		_part()
 		_body.gesture("startle")
 
 
@@ -439,12 +461,12 @@ func _next_line() -> void:
 
 
 func _utter(key: String, text: String, shown: bool) -> void:
-	var own := not key.begins_with("harm_")
-	var mood: Array = moods[key] if own else HARM_MOODS[key.trim_prefix("harm_").get_slice("_", 0)]
+	var folder := HARM % _who if key.begins_with("harm_") else GUILD % _who if key.begins_with("guild_") else _folder
+	var mood: Array = moods[key] if folder == _folder else ["nod", 0.6] if key.begins_with("guild_") else HARM_MOODS[key.trim_prefix("harm_").get_slice("_", 0)]
 	_body.cheer = mood[1]
 	if mood[0]:
 		_body.gesture(mood[0])
-	_body.talk(load(_folder + key + ".ogg" if own else HARM % _who + key.trim_prefix("harm_") + ".ogg"), _mouths[key])
+	_body.talk(load(folder + key.trim_prefix("harm_").trim_prefix("guild_") + ".ogg"), _mouths[key])
 	if shown:
 		_ui.show_line(title, text)
 
@@ -550,6 +572,8 @@ func _offer_topics() -> void:
 ## 선물과 속이야기는 누구에게나 할 수 있다. 자리가 모자라면 늘 묻는 말을 뺀다
 func _with_heart(topics: Array) -> Array:
 	var more := []
+	if _lines.has("guild_parcel") and Requests.has_parcel_for(_who):
+		more.append(PARCEL)
 	if Finds.topic_for(_who):
 		more.append(Finds.topic_for(_who))
 	if Bonds.is_friend(_who) and not Bonds.has_done(_who, "story"):
@@ -616,6 +640,9 @@ func _choose(index: int) -> void:
 			else:
 				harm.grudge = false
 				_say("harm_sorry", _end_talk)
+		"guild_parcel":
+			Requests.count_deed("parcel", _who)
+			_say("guild_parcel", _offer_topics)
 		"gift_which":
 			_offer_gifts()
 		"keep":
