@@ -258,5 +258,13 @@
 	"house_0": {
 		"shape": "iiiiiiiiiiiiieeeaaaaaaeeeeeeeooooeeeeeeeeeeeeeeeeeeeeiiiieeeiiiiaaaaaoooooooooooaaaaaeeeeeeeaaaaiiiieeeaaaaoooooooooooooooooooooaaaaaoooooiiiieeeeooooooooo",
 		"open": "02360479973454998106960665422677764200000000000011179836049968776134494000147998040799560787634838863334876541232100000000000000226832551155679976432110000"
+	},
+	"wind_0": {
+		"shape": "eeeeeeiiiiiiiiioooooooooooooooooooooiiiiiiiaaaaooooooaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeaaaaaiiiiiiiiiiiiiiieeeeeeeeaaaaeeeeeaaaaeeeeeaaaaaaaaaa",
+		"open": "0699985100232984111110000000000003480751069968831599985568888962796268555555543210000000000001200663795043200224318876301323565785599534566679974100000"
+	},
+	"ruin_0": {
+		"shape": "oooooooooooooooooooooooeeeeiiiiiiiiiieeeeeeiiiieeeeeeeaaaaaaaaaaooooooooooooooooooaaaeeeeaaaaaaaaaaiiiooooiiiiiooooeeeoooooooooiiiiiieeeeeaaaaeeeeeeeeee",
+		"open": "00247120398110269999099499536760661014971257973871019878510066456653200000000000004890676653210000248889988751323676499617703377210488984156433322100000"
 	}
 }

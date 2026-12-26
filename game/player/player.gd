@@ -41,6 +41,7 @@ var _floors := {}                 # 바닥마다의 발소리
 var _puddles := AudioStreamPlayer.new()     # 젖은 땅을 밟는 소리
 var _ground := ""                 # 마을 밖에서 밟는 바닥. 마을 안에서는 빈 글
 var _jolt := Vector3.ZERO         # 부딪혀 꺾인 고개(위아래, 좌우, 기울기)
+var _quake := 0.0                 # 땅이 울리는 정도
 var _fall := 0.0                  # 쓰러진 정도
 
 ## 다친 몸
@@ -71,7 +72,7 @@ func recall(kept: Dictionary) -> void:
 	if kept.get("bread", {}):
 		hold_bread(Food.revive(kept.bread), func() -> void: get_tree().call_group("baker", "hear_taste"))
 	var at := Vector3(kept.get("x", 0.0), kept.get("y", 0.0), kept.get("z", 0.0))
-	if at.y < (-9.0 if Forest.is_outside(at) else -4.0) or at.y > 4.0:   # 이상한 곳에 있었다면 처음 자리에서 시작한다
+	if at.y < (-12.0 if Forest.is_outside(at) else -4.0) or at.y > 4.0:   # 이상한 곳에 있었다면 처음 자리에서 시작한다
 		return
 	global_position = at + Vector3(0, 0.05, 0)
 	_yaw = kept.get("yaw", _yaw)
@@ -162,6 +163,11 @@ func jolt(turn: Vector3, push: Vector3) -> void:
 	if held_load() != null:
 		held_load().shake(0.35)
 	velocity += Vector3(push.x, 0, push.z).normalized() * 3.2
+
+
+## 땅이 울려 시야가 떨린다
+func quake(much: float) -> void:
+	_quake = maxf(_quake, much)
 
 
 ## 쓰러진다. 더는 움직일 수 없다
@@ -335,7 +341,7 @@ func _process(delta: float) -> void:
 	var stride_before := floori(_walked / STRIDE)
 	_walked += speed * delta
 	if floori(_walked / STRIDE) != stride_before and is_on_floor():
-		var ground := "" if not Forest.is_outside(global_position) else "wood" if House.standing() and House.mine.has_floor(global_position) else "earth"
+		var ground := "" if not Forest.is_outside(global_position) else "wood" if House.standing() and House.mine.has_floor(global_position) else "stone" if Ruin.has_floor(global_position) else "earth"
 		if ground != _ground:
 			_ground = ground
 			walk_on(ground if ground else "stone")
@@ -352,9 +358,11 @@ func _process(delta: float) -> void:
 	_camera.position = Vector3(cos(phase) * 0.012 * _bob, lerpf(_height - absf(sin(phase)) * 0.032 * _bob - hobble, 0.24, _fall), 0)
 	_jolt = _jolt.lerp(Vector3.ZERO, 1.0 - exp(-5.0 * delta))
 	_breath += delta
+	_quake = lerpf(_quake, 0.0, 1.0 - exp(-4.5 * delta))
+	var tremble := Vector2(sin(_breath * 47.0), sin(_breath * 39.0 + 1.0)) * _quake
 	var sway := Vector2(sin(_breath * 1.9), sin(_breath * 1.1)) * 0.011 * limp
 	sway += Vector2(sin(_breath * 0.9) * 0.05, sin(_breath * 0.63) * 0.11) * smoothstep(0.0, 0.5, wounds.queasy)      # 독버섯에 취했다
-	_camera.rotation = Vector3(lerpf(_nod + _jolt.x + sway.x, 0.12, _fall), _jolt.y, _jolt.z + sway.y - hobble * 0.6 + 1.25 * _fall)
+	_camera.rotation = Vector3(lerpf(_nod + _jolt.x + sway.x + tremble.x, 0.12, _fall), _jolt.y + tremble.y * 0.5, _jolt.z + sway.y - hobble * 0.6 + 1.25 * _fall)
 
 
 func _keyboard() -> Vector2:

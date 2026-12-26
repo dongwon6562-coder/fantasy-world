@@ -14,9 +14,9 @@ const GAITS := [
 ]
 const LEGS := ["l", "l", "r", "r"]
 const TAIL := 5
-const SIZE := 1.14               ## 어깨 높이 약 90cm의 큰 늑대
 const LIDS := 0.02               ## 입을 다물 때 턱을 올리는 각도
 
+var size := 1.14                 ## 어깨 높이 약 90cm의 큰 늑대
 var speed := 0.0                 ## 앞으로 나아가는 빠르기(m/s)
 var turn := 0.0                  ## 도는 빠르기(라디안/초)
 var stalk := 0.0                 ## 몸을 낮추고 노려보는 정도
@@ -44,11 +44,9 @@ var _down := [true, true, true, true]
 
 
 func _ready() -> void:
-	var model: Node3D = load("res://beasts/models/wolf.glb").instantiate()
-	model.scale = Vector3.ONE * SIZE
+	var model := _model()
+	model.scale = Vector3.ONE * size
 	add_child(model)
-	WolfLook.dress(model)
-	_eye = WolfLook.material("eye")
 	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
 	_frame = skeleton.get_bone_global_rest(0).basis.orthonormalized()
 	for i in skeleton.get_bone_count():
@@ -57,6 +55,17 @@ func _ready() -> void:
 		_rest[bone] = skeleton.get_bone_global_rest(i).origin
 		var up := skeleton.get_bone_parent(i)
 		_parent[bone] = skeleton.get_bone_name(up) if up >= 0 else ""
+	_finish_model(model)
+
+
+func _model() -> Node3D:
+	var model: Node3D = load("res://beasts/models/wolf.glb").instantiate()
+	WolfLook.dress(model)
+	_eye = WolfLook.material("eye")
+	return model
+
+
+func _finish_model(model: Node3D) -> void:
 	_add_glints(model)
 
 
@@ -135,7 +144,7 @@ func _gait() -> Dictionary:
 
 ## 발 하나가 지금 어디에 있는지. [앞뒤로 옮긴 양, 높이, 접힌 정도, 디뎠는지]
 func _foot(part: float, gait: Dictionary) -> Array:
-	var reach: float = minf(speed / SIZE * gait.duty * gait.time * 0.5, 0.34)
+	var reach: float = minf(speed / size * gait.duty * gait.time * 0.5, 0.34)
 	if part < gait.duty:
 		var s: float = part / gait.duty
 		return [lerpf(reach, -reach, s), 0.0, -smoothstep(0.62, 1.0, s) * 0.55, true]
@@ -192,7 +201,7 @@ func _pose(gait: Dictionary) -> void:
 		else:
 			_fore(side, foot)
 		if foot[3] and not _down[k] and _going > 0.5:
-			stepped.emit(global_transform * (SIZE * _at[("htoe_" if k % 2 == 0 else "ftoe_") + side]))
+			stepped.emit(global_transform * (size * _at[("htoe_" if k % 2 == 0 else "ftoe_") + side]))
 		_down[k] = foot[3]
 	for bone: String in _bones:
 		if not _spin.has(bone):

@@ -65,6 +65,8 @@ var _fed := false                # 누군가를 쓰러뜨렸다. 더 싸우지 �
 
 func _ready() -> void:
 	add_to_group("wolf")
+	add_to_group("beasts")
+	add_to_group("windblown")
 	_body = WolfBody.new()
 	add_child(_body)
 	for node: VisualInstance3D in _body.find_children("*", "MeshInstance3D", true, false):
@@ -123,6 +125,30 @@ func is_hunting() -> bool:
 ## 불을 겨눌 자리
 func chest() -> Vector3:
 	return global_position + Vector3(0, 0.62, 0) + _ahead() * 0.25
+
+
+## 불이 이만큼 안을 지나면 맞는다
+func girth() -> float:
+	return 0.62
+
+
+func wind_at() -> Vector3:
+	return chest() if visible else Vector3.INF
+
+
+## 바람을 맞으면 데지는 않지만 물러난다. 덤벼들던 것도 그친다
+func blow(from: Vector3, power: float) -> void:
+	if state in ["gone", "call", "flee", "leap", "crouch", "leave"]:
+		return
+	_body.bite = 0.0
+	_body.howl = 0.0
+	_play("snarl_2", 0.0)
+	if state in ["watch", "come"]:     # 담 밖에서는 멈칫할 뿐이다
+		_speed = -2.0
+		return
+	_yaw_away(from)
+	_speed = -5.5 * power
+	_begin("flinch")
 
 
 ## 늑대가 다녀갔고, 이 밤 이야기를 아직 할 만한가

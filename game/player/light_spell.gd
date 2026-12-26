@@ -5,6 +5,7 @@ extends Node3D
 const PALM := Vector3(0.13, -0.17, -0.44)       ## 틔우는 자리: 손바닥 바로 위
 const FLOAT := Vector3(-0.42, 0.10, -1.05)      ## 떠 있는 자리
 const ARM_LAYER := 4             ## 손은 빛과 너무 가까워 따로 약하게 비춘다
+const PRACTICE := 20.0           ## 어두운 곳에서 이만큼 켜 둘 때마다 는다
 const COLOR := Color(1.0, 0.86, 0.62)
 
 var lit := false
@@ -20,6 +21,9 @@ var _place := PALM
 var _time := 0.0
 var _busy := false
 var _sound := AudioStreamPlayer.new()
+var _blown := 0.0                # 바람에 날려 간 정도
+var _lit_time := 0.0             # 어두운 곳에서 켜 둔 시간
+var _deep := 0.0                 # 지하에 들어온 정도
 
 
 func _ready() -> void:
@@ -38,6 +42,7 @@ func _ready() -> void:
 	_lamp.omni_range = 7.5
 	_lamp.omni_attenuation = 1.25
 	_lamp.light_specular = 0.6
+	_lamp.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 	_lamp.light_cull_mask = 0xFFFFF & ~ARM_LAYER
 	_orb.add_child(_lamp)
 	_palm_lamp.light_color = COLOR
@@ -58,6 +63,11 @@ func _ready() -> void:
 	add_to_group("beside_choices")
 	layer.add_child(_button)
 	add_child(layer)
+
+
+## 바람에 앞으로 날려 갔다가 돌아온다
+func push() -> void:
+	_blown = 1.0
 
 
 ## 대화 선택지가 떠 있는 동안에는 단추를 감춘다
@@ -87,6 +97,7 @@ func _cast() -> void:
 	var bare: bool = not hand.is_holding()
 	if bare:
 		await hand.reach(0.45)
+	Magic.practise("light")
 	_play("spell_on")
 	_place = PALM
 	_orb.global_position = get_parent().to_global(PALM)
@@ -108,15 +119,34 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	var bob := Vector3(sin(_time * 0.9) * 0.05, sin(_time * 1.5) * 0.035, cos(_time * 0.7) * 0.04) * float(_place != PALM)
-	var goal: Vector3 = get_parent().to_global(_place + bob)
+	_blown = move_toward(_blown, 0.0, delta * 0.7)
+	var goal := _clear(get_parent().to_global(_place + bob + Vector3(0.3, 0, -4.5) * _blown * _blown))
+	if lit and (_deep > 0.5 or Day.night > 0.5):
+		_lit_time += delta
+		if _lit_time > PRACTICE:
+			_lit_time = 0.0
+			Magic.practise("light")
+	_deep = move_toward(_deep, float(Ruin.holds(goal)), delta * 1.5)
 	_orb.global_position = _orb.global_position.lerp(goal, 1.0 - exp(-(4.5 if lit and not _busy else 14.0) * delta))
 	var shimmer := 1.0 + sin(_time * 5.1) * 0.03 + sin(_time * 8.7) * 0.02
-	_palm_lamp.light_energy = 0.05 * _power
-	_lamp.light_energy = 2.1 * _power * shimmer * lerpf(0.55, 1.0, Day.night)
+	_palm_lamp.light_energy = lerpf(0.05, 0.11, _deep) * _power
+	_palm_lamp.position = _palm_lamp.position.lerp(_orb.to_local(get_parent().to_global(Vector3(-0.16, 0.12, -0.12))) if _deep > 0.5 and _place != PALM else Vector3.ZERO, 1.0 - exp(-8.0 * delta))      # 캄캄한 데서는 빛을 등진 손바닥이 새까맣게 보이지 않게 앞에서 비춘다
+	_lamp.light_energy = lerpf(2.1 * lerpf(0.55, 1.0, Day.night), 3.3, _deep) * _power * shimmer * lerpf(1.0, Magic.power("light"), 0.5)
+	_lamp.shadow_enabled = _deep > 0.5 and Quality.level < 3       # 기둥의 그림자가 벽을 따라 움직인다
+	_lamp.omni_range = lerpf(7.5, 13.0, _deep) * lerpf(1.0, Magic.power("light"), 0.6)       # 캄캄한 지하에서는 눈이 익어 더 멀리 보인다
 	_core.scale = Vector3.ONE * maxf(_power, 0.01)
 	_core.material_override.set_shader_parameter("power", _power * shimmer)
 	var at := _orb.global_position
 	RenderingServer.global_shader_parameter_set("orb", Vector4(at.x, at.y, at.z, _power * shimmer))
+
+
+## 벽 너머로 들어가지 않게 앞으로 당긴다
+func _clear(goal: Vector3) -> Vector3:
+	var eye := global_position
+	var query := PhysicsRayQueryParameters3D.create(eye, goal + (goal - eye).normalized() * 0.34)
+	query.exclude = [owner.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.position - (goal - eye).normalized() * 0.34 if hit else goal
 
 
 func _add_motes() -> void:
@@ -135,6 +165,7 @@ func _add_motes() -> void:
 	_motes.color_ramp = Speck.fade([[0.0, 0.0], [0.15, 1.0], [1.0, 0.0]])
 	_motes.mesh = Speck.mesh(0.0065)
 	_motes.mesh.material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_motes.mesh.material.disable_fog = true
 	_orb.add_child(_motes)
 
 

@@ -20,6 +20,7 @@
 - 내 방의 물건: brass_candleholders(놋쇠 촛대), 위의 ceramic_pot(밀 이삭 항아리)
 - 하늘: kloofendal_48d_partly_cloudy_puresky (낮, 해를 지우고 보정함), kloppenheim_06_puresky (노을 색으로 보정함), qwantani_night_puresky (별과 은하수를 밤 색으로 보정함)
 - 숲: 나무 fir_tree_01, 바위와 통나무 rock_moss_set_01, rock_moss_set_02, dead_tree_trunk, tree_stump_01, 땅 forrest_ground_01, ganges_river_pebbles, 풀 nettle_plant, fern_02, grass_medium_01
+- 옛 유적: 돌 재질 rock_boulder_dry, 바위등의 돌판은 위의 rock_moss_set_02
 - 비 오는 하늘: overcast_soil_puresky (보정함)
 
 에셋 주소는 `https://polyhaven.com/a/<이름>`이다.
@@ -86,3 +87,7 @@
 모형, 털, 무늬, 움직임을 모두 `art/beasts`의 스크립트로 직접 만들었다. 가져온 모형이나 그림은 없다. 발소리, 숨소리, 무는 소리와
 불 마법, 심장, 쓰러지는 소리는 `art/beasts/sounds.py`로 만들었고, 울음과 으르렁거림의 출처는 위에 적었다.
 통나무집의 모든 조각과 침대, 통나무 끝의 나이테, 돌무더기, 도끼질과 망치질과 나무 쓰러지는 소리는 `art/house`의 스크립트로 만들었다. 도끼는 Poly Haven의 wooden_axe_03(CC0)이다.
+
+## 옛 유적
+
+유적의 돌과 지하, 화로, 유물, 은화, 바위등의 몸과 움직임은 `art/ruin`과 `art/beasts`의 스크립트로 직접 만들었다. 지하의 울림, 바람, 돌이 무너지는 소리와 바위등의 소리도 `art/ruin/sounds.py`로 계산해 만들어 가져온 소리가 없다.

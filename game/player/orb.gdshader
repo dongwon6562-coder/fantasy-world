@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 // 떠 있는 빛: 밝은 속, 감도는 결, 부드러운 테두리.
 #include "res://alley/shaders/common.gdshaderinc"
 

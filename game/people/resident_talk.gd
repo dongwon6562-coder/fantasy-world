@@ -64,6 +64,22 @@ func _answer(topic: String) -> void:
 		var item := topic.trim_prefix("sell_")
 		_sell(item, FORAGE[item], "bought_red" if item == "flyagaric" else "bought")
 		return
+	match topic:
+		"old_coin":
+			var first := "coin" not in Finds.shown
+			Finds.show_to(_who, "coin")
+			if first:
+				_say("old_coin", _offer.bind([["old_coin", "팔게요. (동전 %s 닢)" % Purse.words(Finds.count("coin") * Finds.COIN_WORTH)], ["keep", "가지고 있을래요."]]))
+			else:
+				Finds.sell_coins()
+				Bonds.add(_who, "trade")
+				_say("old_coin_sold", _offer_topics)
+			return
+		"tablet", "scale":
+			Finds.show_to(_who, topic)
+			Bonds.add(_who, "gift")
+			_say(topic, _offer_topics)
+			return
 	if topic == "bye":
 		_say("goodnight" if Day.is_late() else "bye", _end_talk)
 	else:

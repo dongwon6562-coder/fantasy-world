@@ -1,6 +1,6 @@
 class_name FireSpell
 extends Node3D
-## 불 마법. 손바닥 위에 불길을 모아 바라보는 쪽으로 던진다. 늑대를 물러나게 하고, 본 사람을 놀라게 한다.
+## 불 마법. 손바닥 위에 불길을 모아 바라보는 쪽으로 던진다. 짐승을 물러나게 하고, 본 사람을 놀라게 한다.
 ## 사람도 맞으면 다친다. 두 번 맞으면 쓰러진다.
 
 const PALM := Vector3(0.13, -0.155, -0.46)
@@ -9,7 +9,7 @@ const REST := 1.1                ## 다시 모을 때까지
 const SPEED := 15.0
 const DROP := 1.6                ## 날아가며 처지는 빠르기
 const RANGE := 34.0
-const AIM := 0.955               ## 늑대가 화면 가운데에서 이만큼 안에 있으면 그쪽으로 날아간다
+const AIM := 0.955               ## 짐승이 화면 가운데에서 이만큼 안에 있으면 그쪽으로 날아간다
 const COLOR := Color(1.0, 0.46, 0.14)
 const ARM_LAYER := 4
 const BURN := 0.55               ## 사람이 한 번 맞았을 때 다치는 만큼
@@ -36,6 +36,7 @@ var _flown := 0.0
 var _power := 0.0
 var _flash := 0.0
 var _time := 0.0
+var _fanned := 0.0               # 바람을 받아 커진 정도
 var _dodged := {}                # 이번 불에 이미 놀란 사람
 
 
@@ -57,6 +58,7 @@ func _ready() -> void:
 	_button.offset_bottom = -16
 	_button.pressed.connect(cast)
 	add_to_group("beside_choices")
+	add_to_group("windblown")
 	layer.add_child(_button)
 	add_child(layer)
 
@@ -78,28 +80,31 @@ func cast() -> void:
 	_play("fire_gather")
 	_handful.visible = true
 	var grow := create_tween()
-	grow.tween_property(self, "_power", 1.0, GATHER).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	grow.tween_property(self, "_power", 1.0, GATHER / Magic.power("fire")).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	await grow.finished
 	_throw()
 	_handful.visible = false
 	if bare and not hand.is_holding():
 		hand.lower()
-	await get_tree().create_timer(REST).timeout
+	await get_tree().create_timer(REST / Magic.power("fire")).timeout
 	_button.modulate.a = 1.0
 	_busy = false
 
 
 func _throw() -> void:
 	_play("fire_throw")
+	Magic.practise("fire")
+	_fanned = 0.0
 	var camera: Node3D = get_parent()
 	var from := camera.to_global(PALM + Vector3(0, 0.03, -0.12))
 	var way := -camera.global_basis.z
 	var goal := camera.global_position + way * 12.0
-	var wolf: Wolf = get_tree().get_first_node_in_group("wolf")
-	if wolf != null and wolf.visible:
-		var to_wolf := wolf.chest() - camera.global_position
-		if to_wolf.normalized().dot(way) > AIM and to_wolf.length() < 22.0:
-			goal = wolf.chest() + Vector3(0, DROP * 0.5 * (to_wolf.length() / SPEED) ** 2, 0)
+	var best := AIM
+	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
+		var gap: Vector3 = beast.chest() - camera.global_position
+		if beast.visible and gap.normalized().dot(way) > best and gap.length() < 22.0:
+			best = gap.normalized().dot(way)
+			goal = beast.chest() + Vector3(0, DROP * 0.5 * (gap.length() / SPEED) ** 2, 0)
 	_velocity = (goal - from).normalized() * SPEED
 	_ball.global_position = from
 	_ball.visible = true
@@ -118,11 +123,12 @@ func _physics_process(delta: float) -> void:
 	_velocity.y -= DROP * delta
 	var to := from + _velocity * delta
 	_flown += _velocity.length() * delta
-	var wolf: Wolf = get_tree().get_first_node_in_group("wolf")
-	if wolf != null and wolf.visible and Geometry3D.get_closest_point_to_segment(wolf.chest(), from, to).distance_to(wolf.chest()) < 0.62:
-		_explode(wolf.chest() - _velocity.normalized() * 0.55)   # 늑대의 앞쪽에서 터져야 불길이 보인다
-		wolf.burn(from)
-		return
+	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
+		var chest: Vector3 = beast.chest()
+		if beast.visible and Geometry3D.get_closest_point_to_segment(chest, from, to).distance_to(chest) < beast.girth():
+			_explode(chest - _velocity.normalized() * (beast.girth() - 0.07))   # 짐승의 앞쪽에서 터져야 불길이 보인다
+			beast.burn(from)
+			return
 	for person: PersonTalk in get_tree().get_nodes_in_group("talkers"):
 		if not person.owner.visible:
 			continue
@@ -140,14 +146,27 @@ func _physics_process(delta: float) -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit:
 		_explode(hit.position + hit.normal * 0.08)
+		var struck: Node = hit.collider.get_parent()      # 몸이 긴 짐승은 끝에 맞기도 한다
+		if struck.is_in_group("beasts"):
+			struck.burn(from)
 		for harm: PersonHarm in get_tree().get_nodes_in_group("harm"):   # 쓰러져 있는 사람
 			if harm.state == "down" and harm.chest().distance_to(hit.position) < 0.8:
 				_scorch(harm, from)
 				break
-	elif _flown > RANGE or to.y < -4.0:
+	elif _flown > RANGE or to.y < -14.0:
 		_fizzle()
 	else:
 		_ball.global_position = to
+
+
+## 날아가는 불이 바람을 받으면 커지고 빨라진다
+func wind_at() -> Vector3:
+	return _ball.global_position if _flying else Vector3.INF
+
+
+func blow(_from: Vector3, power: float) -> void:
+	_fanned = power
+	_velocity *= 1.5
 
 
 ## 되돌리고 싶을 때를 위해 맞기 바로 전을 남겨 두고 다치게 한다
@@ -166,11 +185,12 @@ func _process(delta: float) -> void:
 		_palm_lamp.light_energy = 0.11 * _power * flicker
 		_glare.light_energy = 1.7 * _power * flicker
 	if _flying:
-		_lamp.light_energy = 3.2 * flicker
+		_lamp.light_energy = 3.2 * flicker * (1.0 + _fanned)
+		_core.scale = Vector3.ONE * (1.0 + _fanned * 1.3)
 	elif _flash > 0.0:
 		_flash = maxf(_flash - delta * 1.6, 0.0)
 		_lamp.light_energy = 9.0 * _flash * _flash * flicker
-		_core.scale = Vector3.ONE * lerpf(2.6, 0.9, _flash)
+		_core.scale = Vector3.ONE * lerpf(2.6, 0.9, _flash) * (1.0 + 0.5 * _fanned)
 		_core.material_override.set_shader_parameter("power", _flash * _flash * 1.4)
 		if _flash == 0.0:
 			_ball.visible = false
@@ -183,6 +203,8 @@ func _explode(at: Vector3) -> void:
 	_embers.restart()
 	_puff.global_position = at
 	_puff.restart()
+	get_tree().call_group("kindling", "kindle", at)
+	get_tree().call_group("listeners", "hear", at, 11.0)
 	_burst.global_position = at
 	_burst.stream = load("res://player/fire_burst.ogg")
 	_burst.pitch_scale = randf_range(0.92, 1.06)
@@ -311,6 +333,7 @@ func _build_ball() -> void:
 func _glow(size: float) -> QuadMesh:
 	var mesh := Speck.mesh(size)
 	mesh.material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mesh.material.disable_fog = true
 	return mesh
 
 

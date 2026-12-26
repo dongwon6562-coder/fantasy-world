@@ -34,6 +34,7 @@
 [ext_resource type="Script" path="res://ui/bag_menu.gd" id="35"]
 [ext_resource type="Script" path="res://weather/rain.gd" id="rain"]
 [ext_resource type="Script" path="res://forest/forest.gd" id="forest"]
+[ext_resource type="Script" path="res://ruin/ruin.gd" id="ruin"]
 
 [sub_resource type="ShaderMaterial" id="sky_material"]
 shader = ExtResource("5")
@@ -110,6 +111,9 @@ directional_shadow_max_distance = 48.0
 
 [node name="Forest" type="Node3D" parent="."]
 script = ExtResource("forest")
+
+[node name="Ruin" type="Node3D" parent="."]
+script = ExtResource("ruin")
 
 [node name="Life" type="Node3D" parent="."]
 script = ExtResource("8")

@@ -24,7 +24,8 @@ rng = np.random.default_rng(7)
 
 def land():
     import plan as P
-    woods = P.trees()
+    before = P.trees()
+    woods = P.make_way(before)
     m = glb.Model()
     xs, zs = np.arange(P.WEST, P.EAST + 1), np.arange(P.NEAR, P.FAR - 1, -1)
     zs = np.concatenate([[-39.6], zs[1:]]).astype(float)       # 골목의 돌길 밑으로 조금 들어간다
@@ -34,7 +35,7 @@ def land():
     e = .5
     N = np.stack([P.height(X - e, Z) - P.height(X + e, Z), np.full(X.shape, 2 * e), P.height(X, Z - e) - P.height(X, Z + e)], -1)
     open_ = P.shade(X, Z, woods)
-    d_path, d_water = P.path_distance(X, Z), P.to_line(X, Z, P.STREAM)
+    d_path, d_water = np.minimum(P.path_distance(X, Z), P.to_line(X, Z, P.TRAIL) + .35), P.to_line(X, Z, P.STREAM)
     floor = P.smooth(-58, -66, Z + 3 * P.fbm(X * .1, Z * .1, 61, 2))
     floor = floor * (1 - .75 * P.smooth(.55, .95, open_))                       # 볕 드는 빈터에는 풀이 자란다
     C = np.stack([P.smooth(1.35, .35, d_path), floor, P.smooth(1.2, .1, d_water - P.stream_width(X)), .5 + .5 * P.fbm(X * .08, Z * .08, 62, 2)], -1)
@@ -46,11 +47,15 @@ def land():
             i = np.arange(h * w).reshape(h, w)
             t = np.concatenate([np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:]], -1).reshape(-1, 3), np.stack([i[:-1, :-1], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 3)])
             v = np.stack([X[s], Y[s], Z[s]], -1).reshape(-1, 3)
+            mid = v[t].mean(1)
+            for a, b, far, near in (P.STAIRWELL, P.CRACK):
+                gone = (mid[:, 0] > a) & (mid[:, 0] < b) & (mid[:, 2] > far) & (mid[:, 2] < near)
+                t, mid = t[~gone], mid[~gone]
             m.add(f"ground__{r // step}_{c // step}", v, t, v[:, [0, 2]] / 2.4, N[s].reshape(-1, 3), C[s].reshape(-1, 4),
                   np.stack([open_[s], Y[s] - P.water_y(X[s])], -1).reshape(-1, 2))
     water(P, m)
     m.save(f"{GAME}/models/land.glb")
-    write_plan(P, woods)
+    write_plan(P, woods, before)
 
 
 def water(P, m):
@@ -77,7 +82,7 @@ def water(P, m):
     m.add("water", v, t, uv, np.tile([0, 1., 0], (len(v), 1)), np.stack([deep, 1 - np.abs(np.broadcast_to(k, (r, c))), deep * 0, deep * 0 + 1], -1).reshape(-1, 4))
 
 
-def write_plan(P, woods):
+def write_plan(P, woods, before):
     """게임이 읽는 자리: 종류마다 [x, y, z, 돌림, 크기, 트인 정도]를 늘어놓은 것"""
     def rows(x, z, turn, size, sink=0.0):
         x, z = np.asarray(x), np.asarray(z)
@@ -100,7 +105,7 @@ def write_plan(P, woods):
     clear = lambda x, z, path=1.1, wet=.5: (P.path_distance(x, z) > path) & (P.to_line(x, z, P.STREAM) > P.stream_width(x) + wet) \
         & (np.hypot(x - P.PLOT[0], z - P.PLOT[1]) > 9)
     wood = lambda x, z: P.smooth(-61, -67, z)
-    open_ = lambda x, z: P.shade(x, z, woods)
+    open_ = lambda x, z: P.shade(x, z, before)       # 유적이 생기기 전과 같은 자리에 심는다
     clump = lambda x, z, f, seed: P.smooth(-.1, .5, P.fbm(x * f, z * f, seed, 2))
     walk = lambda x, z: (x > P.WALK[0] - 6) & (x < P.WALK[1] + 6) & (z > P.WALK[3] - 6)
     plants = {}
@@ -141,11 +146,21 @@ def write_plan(P, woods):
     plants["stump"] = by_hand([(-12.2, -73.8, .3, .75), (-24.0, -86.0, 2.0, .9), (8.2, -118.5, 4.0, .85), (9.0, -79.5, 1.0, .8), (-4.0, -121.0, 5.0, .7), (20.5, -72.8, 2.6, .8), (12.0, -73.3, .8, .7)], .06)
     # 캘 것이 나는 자리: 저마다 비 온 뒤에 돋을 수 있는 곳
     spot = lambda n, want, gap: sow(n, lambda x, z: walk(x, z) * (x > P.WALK[0] + 4) * (x < P.WALK[1] - 4) * (z > P.WALK[3] + 4) * clear(x, z, 1.0, .8) * want(x, z), gap, (.85, 1.2), 0)
-    foot = lambda x, z: P.smooth(2.6, .7, np.min(np.hypot(np.subtract.outer(x, woods[:, 0]), np.subtract.outer(z, woods[:, 1])), 1))
+    foot = lambda x, z: P.smooth(2.6, .7, np.min(np.hypot(np.subtract.outer(x, before[:, 0]), np.subtract.outer(z, before[:, 1])), 1))
     near_path = lambda x, z: .15 + .85 * P.smooth(11, 3, P.path_distance(x, z))
     grow = {"bolete": spot(3200, lambda x, z: foot(x, z) * near_path(x, z) * .22, 3.4), "chanterelle": spot(3200, lambda x, z: wood(x, z) * near_path(x, z) * clump(x, z, .09, 74) * .10 * (z < -90), 4.5),
             "flyagaric": spot(3200, lambda x, z: foot(x, z) * near_path(x, z) * .10, 5.5), "berry": spot(4000, lambda x, z: wood(x, z) * open_(x, z) * near_path(x, z) * .13, 5.0),
             "thyme": spot(4000, lambda x, z: near_water(x, z + 1.0) * .10 + .02 * open_(x, z) * near_path(x, z), 6.0)}
+    # 유적과 샛길에는 심지 않는다
+    for group in (plants, grow):
+        for k, v in group.items():
+            if k.startswith(("fir_", "out_")):
+                continue
+            x, z = v[:, 0], v[:, 2]
+            court = np.maximum(np.abs(x - P.RUIN[0]) - 7.6, np.abs(z - P.RUIN[1]) - 6.6)
+            low = k in ("tuft", "fern")          # 풀과 고사리는 무너진 벽 밑까지 자란다
+            keep = (court > (0 if low else 1.2)) & (P.to_line(x, z, P.TRAIL) > (.55 if low else 1.2)) & (np.hypot(x + 37.5, z + 112.5) > (.9 if low else 2.5))
+            group[k] = v[keep]
     r = lambda a: [round(float(q), 3) for q in np.ravel(a)]
     json.dump(dict(plants={k: r(v) for k, v in plants.items()}, grow={k: r(v) for k, v in grow.items()}, walk=list(P.WALK),
                    plot=r([P.PLOT[0], P.height(*P.PLOT), P.PLOT[1]]), fishing=r([P.FISHING[0], P.height(*P.FISHING), P.FISHING[1]]),
