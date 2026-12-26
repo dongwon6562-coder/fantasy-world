@@ -286,6 +286,24 @@ const PEOPLE := {
 }
 
 
+## 손바닥이 허벅지를 보게 두 팔을 늘어뜨린 자세
+const AT_EASE := {
+	"left_arm": Vector3(1, 0, -3), "left_elbow": Vector3(7, -8, 0), "left_hand": Vector3(4, -45, 0),
+	"right_arm": Vector3(1, 0, 3), "right_elbow": Vector3(7, 8, 0), "right_hand": Vector3(4, 45, 0),
+}
+
+
+## 저마다 다른 서 있는 버릇. 빈 이름은 그냥 팔을 늘어뜨린다
+static func _habits(who: String) -> Array:
+	var make: Dictionary = Resident.spec(who).make
+	if who in ["goblin", "troll"]:
+		return []
+	if make.get("child"):
+		return ["", "", "behind"]
+	var all: Array = [["clasp", "clasp", "hip", ""], ["clasp", "hip", "hip", ""], ["clasp", "behind", ""]] if make.sex == "woman" else [["clasp", "", "behind"], ["behind", "", ""], ["clasp", "", ""], ["behind", "behind", ""]]
+	return all[hash(who) % all.size()]
+
+
 ## 도구로 만든 주민은 서로 같은 몸짓을 나눠 쓴다. 눈높이와 발 너비는 만들 때 잰 값이다
 static func of(who: String) -> Dictionary:
 	if PEOPLE.has(who):
@@ -299,6 +317,8 @@ static func of(who: String) -> Dictionary:
 		small = {"goblin": 0.70, "troll": 1.35}.get(who, 1.0),
 		basket = false,
 		cloth = PEOPLE.neighbor.cloth if lady else [],
-		rest = {"left_arm": Vector3(2, 0, 1), "right_arm": Vector3(2, 0, -1)},
+		rest = AT_EASE if not who in ["goblin", "troll"] else {"left_arm": Vector3(2, 0, 1), "right_arm": Vector3(2, 0, -1)},
+		habits = _habits(who),
+		waist = measure.get("waist", []),
 		gestures = PEOPLE.innkeeper.gestures,
 	}

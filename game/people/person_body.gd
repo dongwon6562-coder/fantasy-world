@@ -31,11 +31,18 @@ var fallen := false
 ## 손에 쥔 것. "left"와 "right"마다 {at 손바닥이 닿는 자리, along 자루가 뻗는 쪽(없으면 손목을 펴 둔다), much 쥔 정도}. 모두 모델의 좌표다.
 ## 팔은 그 자리에 닿도록 굽힌다. 실제로 닿은 자리는 held_at과 held_along에 적어 준다
 var grasp := {}
+## 가만히 서 있을 때의 버릇: [자세 이름, ...]. 손을 모으거나 허리에 얹는다
+var habits: Array = []
+var waist: Array = []            ## 허리의 [앞, 뒤, 옆, 엉덩이의 높이]
 ## 이를 드러낸 정도 0~1
 var bare := 0.0
 ## 숨이 끊어졌다
 var lifeless := false
 
+var _habit := ""
+var _habit_much := 0.0
+var _habit_wait := randf_range(0.0, 4.0)
+var _hands := {}                    # 버릇으로 손이 가 있는 자리. grasp와 같은 꼴
 var _lying := 0.0                   # 쓰러진 정도. 0 서 있음, 1 누움
 var _still := 0.0                   # 숨이 끊어진 뒤 굳어 가는 정도
 var _face_yaw := 0.0
@@ -80,6 +87,8 @@ func setup(model: Node3D, voice: AudioStreamPlayer3D, who := "baker", walks := f
 	_eyes = person.eyes
 	_rest_pose = person.rest
 	_moves = person.gestures
+	habits = person.get("habits", [])
+	waist = person.get("waist", [])
 	_look = person.face
 	_idle_look = person.face
 	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
@@ -224,6 +233,7 @@ func _process(delta: float) -> void:
 	_turns.clear()
 	for bone: String in _rest_pose:
 		_turns[bone] = _rest_pose[bone]
+	_stand_easy(delta)
 	_breathe()
 	_shift_weight()
 	if walk:
@@ -240,6 +250,8 @@ func _process(delta: float) -> void:
 		_apply(bone, _turns[bone])
 	if walk:
 		walk.place_legs(_turns.get("hips", Vector3.ZERO), delta)
+	for side: String in _hands:
+		_reach(side, _hands[side], 1.0)
 	for side: String in grasp:
 		_reach(side, grasp[side], (1.0 - _lying) * (1.0 - hurt))
 
@@ -382,6 +394,35 @@ func _breathe() -> void:
 	add("right_arm", Vector3(0.8 * air, 0, 0.7 * air))
 
 
+## 오래 서 있으면 손을 모으거나 허리에 얹었다가 편하게 내린다. 걷거나 몸짓을 하거나 무엇을 쥐면 바로 푼다
+func _stand_easy(delta: float) -> void:
+	if habits.is_empty() or waist.is_empty():
+		return
+	var free := _gesture.is_empty() and grasp.is_empty() and _lying <= 0.0 and hurt < 0.1 and (walk == null or walk.pace < 0.05)
+	_habit_wait -= delta
+	if _habit_wait <= 0.0 and _habit_much <= 0.0 and free:
+		_habit = habits.pick_random()
+		_habit_wait = randf_range(9.0, 24.0)
+	var wanted := free and _habit != "" and _habit_wait > 0.0
+	_habit_much = move_toward(_habit_much, float(wanted), delta / (1.1 if free else 0.35))
+	_hands.clear()
+	if _habit_much <= 0.0:
+		if _habit_wait <= 0.0:
+			_habit = ""
+		return
+	var size: float = waist[3] / 0.909
+	var much := smoothstep(0.0, 1.0, _habit_much)
+	match _habit:
+		"clasp":                 # 배 앞에 두 손을 모은다
+			_hands.left = {at = Vector3(0.035 * size, waist[3] + 0.080 * size, waist[0] + 0.008), much = much, fist = 0.25}
+			_hands.right = {at = Vector3(-0.030 * size, waist[3] + 0.070 * size, waist[0] + 0.030), much = much, fist = 0.25}
+		"hip":                   # 한 손을 허리에 얹는다
+			_hands.right = {at = Vector3(-waist[2] + 0.004, waist[3] + 0.120 * size, 0.020), much = much, fist = 0.3}
+		"behind":                # 뒷짐을 진다
+			_hands.left = {at = Vector3(0.030 * size, waist[3] + 0.040 * size, waist[1] - 0.058), much = much, fist = 0.3}
+			_hands.right = {at = Vector3(-0.030 * size, waist[3] + 0.020 * size, waist[1] - 0.078), much = much, fist = 0.3}
+
+
 func _shift_weight() -> void:
 	# 엉덩이를 옮긴 만큼 다리를 기울여 발은 제자리에 둔다
 	var side := _drift(0.42, 0.3) * 0.016
@@ -406,9 +447,10 @@ func _shift_weight() -> void:
 		var finger_offset := 0.0
 		for finger in ["index", "middle", "ring", "pinky"]:
 			finger_offset += 0.35
-			var curl := 5.0 + _drift(0.5, finger_offset + q) * 5.0
-			if grasp.has(hand):     # 손가락이 자루를 감싼다
-				var fist: float = -q * grasp[hand].get("fist", 1.0) * grasp[hand].get("much", 1.0)
+			var curl := 13.0 + finger_offset * 5.0 + _drift(0.5, finger_offset + q) * 4.0
+			var held: Dictionary = grasp.get(hand, _hands.get(hand, {}))
+			if not held.is_empty():     # 손가락이 자루를 감싼다
+				var fist: float = -q * held.get("fist", 1.0) * held.get("much", 1.0)
 				var across := Vector3(0.30 * q, 0.36, 0.88)
 				add("%s_hand_%s_1" % [hand, finger], across * 52.0 * fist)
 				add("%s_hand_%s_2" % [hand, finger], across * 72.0 * fist)

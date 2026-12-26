@@ -11,8 +11,10 @@
 2. `skin_transfer.py`, `skin_arms.py`, `skin_maps.py`, `pores.py` 피부 그림
 3. `weave.py` 천과 가죽 무늬
 4. `clothes.py` 바지 → 셔츠 → 앞치마(마르타는 `gown` → `skirt`, `veil`. 여관 주인은 바지 → 셔츠 → `vest` → 앞치마, 목둘레를 `NECK=.070`으로 낮춘다), 모자와 신발은 아무 때나. 바구니는 `basket.py`
-5. `hair.py` 수염, 눈썹, 속눈썹, 머리카락
+5. `hair.py` 수염, 눈썹, 속눈썹, 머리카락. 띠의 그림(`hair.webp`)은 `strands.py`가 만들고 모두 함께 쓴다. 띠는 타래로 모으고(`lock`), 귀 위를 지나는 띠는 뺀다
+   `collar.py` 옷깃을 낮추고 여밈 끈을 달며, 머릿수건을 어깨와 머리카락 위로 띄운다(머리카락 다음, `build.py` 앞에. 다시 돌려도 옷깃은 한 번만 고친다)
 6. `build.py` 모두 모아 가림을 굽고, 뼈대와 표정을 붙여 GLB로 내보내기
+   `waist.py` 완성한 주민의 허리를 재어 `residents/measure`에 적는다. 손을 모으거나 허리에 얹는 버릇(`person_poses.gd`의 `_habits`)이 쓴다
 7. `voice.py` 대사를 소리와 입 모양 정보로 만들기(`game/people/talk/baker.json`은 M2, `talk/neighbor/neighbor.json`은 F5, `talk/innkeeper/innkeeper.json`은 M5 목소리)
 
 그림을 새로 가져올 때는 밉맵을 켠다. 끄면 천과 털이 멀리서 자글거린다.
