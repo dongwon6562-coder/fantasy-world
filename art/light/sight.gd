@@ -15,6 +15,8 @@ const STEP := 0.5
 const SEE_THROUGH := ["glass", "lampglass", "rope", "water", "steel", "iron"]
 const OUT := "res://alley/sight.json"
 const LEVELS := 9
+const AROUND := {"Static": 2, "Nature": 1}     ## 이만큼 떨어진 칸에서 보이는 것까지 그린다. 칸을 넘어가는 사이에 비는 것이 없게 한다
+const ALWAYS := ["land", "soil", "castle"]     ## 멀리까지 이어지는 것은 늘 그린다
 const LEAST := 5                 # 이보다 적은 점으로만 보이면 안 보이는 것으로 친다. 한 점은 0.2도쯤이다
 
 var _town: Node3D
@@ -231,7 +233,7 @@ func _shoot(seen: Dictionary) -> int:
 	return seen.size() - before
 
 
-## 옆 칸에서 보이는 것까지 함께 적는다. 칸을 넘어가는 사이에 비는 것이 없게 하려는 것이다
+## 둘레의 칸에서 보이는 것까지 함께 적는다
 func _join(folder: String) -> void:
 	var names: Array = []
 	var cells := {}
@@ -246,11 +248,14 @@ func _join(folder: String) -> void:
 		var at := cell.split(",")
 		var bits := PackedByteArray()
 		bits.resize(ceili(names.size() / 8.0))
-		for x in range(-1, 2):
-			for z in range(-1, 2):
+		for x in range(-2, 3):
+			for z in range(-2, 3):
 				for i: float in cells.get("%d,%d" % [int(at[0]) + x, int(at[1]) + z], []):
-					bits[int(i) / 8] |= 1 << int(i) % 8
+					if maxi(absi(x), absi(z)) <= AROUND[names[i].get_base_dir().get_file()]:
+						bits[int(i) / 8] |= 1 << int(i) % 8
 		for i in names.size():
+			if names[i].get_file().get_slice("__", 0) in ALWAYS:
+				bits[i / 8] |= 1 << i % 8
 			shown += bits[i / 8] >> i % 8 & 1
 		out[cell] = Marshalls.raw_to_base64(bits)
 	var text := FileAccess.open(OUT, FileAccess.WRITE)
