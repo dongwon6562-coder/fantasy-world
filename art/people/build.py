@@ -334,3 +334,7 @@ for name, p, f, fuv, n, c, src in parts:
     print("   shapes ao", list(sh))
     print(name, len(p), len(f), "ao", ao.mean().round(2))
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_yup=True, export_normals=True, export_tangents=False, export_vertex_color="ACTIVE", export_all_vertex_colors=True, export_materials="EXPORT", export_animations=False, export_skins=True, export_morph=True, export_morph_normal=False, export_def_bones=False, export_influence_nb=4)
+
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from split import split
+split(OUT)   # 표정에 안 움직이는 머리 뒤쪽을 떼어 용량을 줄인다

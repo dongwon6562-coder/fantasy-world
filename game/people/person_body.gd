@@ -536,7 +536,7 @@ func _lift_from_rest() -> void:
 		goal.y = maxf(goal.y, from.at.y + 0.02)
 		hold.at = from.at.lerp(goal, hold.much)
 		hold.along = from.along.slerp(hold.get("along", from.along).normalized(), hold.much)
-		hold.fist = lerpf(from.fist, hold.fist, hold.much)
+		hold.fist = lerpf(from.get("fist", 1.0), hold.fist, hold.much)
 		hold.much = 1.0
 
 
@@ -563,7 +563,7 @@ func _shift_weight() -> void:
 		var kept: Dictionary = grasp.get(hand, _hands.get(hand, {}))
 		if kept.get("fist", 1.0) * kept.get("much", 1.0) > 0.4 and not kept.is_empty() and _thumbs.has(hand):
 			for i in 3:         # 엄지는 자루를 넘어 손가락 위에 얹힌다
-				add("%s_hand_thumb_%d" % [hand, i + 1], _thumbs[hand] * [0.45, 0.33, 0.22][i] * kept.fist * kept.much)
+				add("%s_hand_thumb_%d" % [hand, i + 1], _thumbs[hand] * [0.45, 0.33, 0.22][i] * kept.get("fist", 1.0) * kept.get("much", 1.0))
 		var q := 1.0 if hand == "left" else -1.0
 		var finger_offset := 0.0
 		for finger in ["index", "middle", "ring", "pinky"]:

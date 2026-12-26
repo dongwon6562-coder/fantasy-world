@@ -18,3 +18,9 @@
 5. `../pack_light.gd`: 구운 `.hdr`를 게임이 읽는 `.res`로 압축한다.
 
 묶음 이름(`hall`, `loft`, `mine`, `front_door`, `room_door`)은 `game/inn/inn.gd`가 찾아 쓴다.
+
+주점의 밤:
+
+- `tavern_sounds.py` 손뼉과 잔 부딪는 소리(`game/inn/sounds`)
+- 규칙은 `game/inn/tavern.gd`(탁자 이야기, 건배, 웃음, 노래, 플레이어의 자리), `game/inn/ale.gd`(플레이어의 맥주), `game/people/mug.gd`(손님의 술잔). 누가 어느 밤에 어디 앉는지는 주민 json의 `inn`(`seat` 엉덩이 자리, `sit` 앉는 높이, `at` 앉기 전에 서는 곳).
+- 난롯가의 의자 둘과 작은 탁자, 긴 탁자의 냄비와 그릇은 `rooms.glb`에서 바로 옮겼고 `build_inn.py`에도 같은 숫자를 적었다. 빛은 다시 굽지 않았으므로 더 크게 옮기려면 구워야 한다.
