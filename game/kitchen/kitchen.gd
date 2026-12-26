@@ -756,6 +756,7 @@ func _serve() -> void:
 	_moving = false
 	stop()
 	_player().hold_bread(soup)
+	get_tree().call_group("notebook", "learn", "cook")
 	_tell("%s 한 그릇을 담았다.%s" % [soup.dish.title, " 솥에 %s 그릇이 더 있다." % Purse.words(more) if more > 0 else ""])
 
 

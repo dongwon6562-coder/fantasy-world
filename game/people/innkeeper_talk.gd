@@ -62,6 +62,23 @@ func is_waiting_for_bread() -> bool:
 	return _errand == "out"
 
 
+## 수첩에 적을 약속
+func promises() -> Array:
+	var out := []
+	if quest == "accepted":
+		var wolf: Wolf = get_tree().get_first_node_in_group("wolf")
+		var won := wolf != null and wolf.news() != ""
+		out.append({key = "wolf_quest", title = "늑대를 쫓아 달라는 부탁", from = "여관 주인 브루노", goal = "who innkeeper" if won else "place gate", ready = won,
+			text = "늑대를 쫓아냈다. 브루노에게 알려 주자." if won else "밤이면 늑대가 마을 문 쪽에서 내려온다. 불이나 칼로 겁을 주면 달아난다. 죽일 필요는 없다."})
+	if _errand == "out":
+		out.append({key = "inn_bread", title = "여관에 빵 가져다주기", from = "여관 주인 브루노", goal = "place bakery" if not _has_bread() else "who innkeeper", ready = _has_bread(),
+			text = "빵을 들고 있다. 브루노에게 가져다주자." if _has_bread() else "오토의 빵집에서 빵을 하나 가져다주면 방값에서 빼 준다고 했다."})
+	if owed > 0:
+		out.append({key = "inn_debt", title = "밀린 방값 %s 밤" % Purse.words(owed), from = "여관 주인 브루노", goal = "who innkeeper", ready = Purse.has(NIGHT * owed),
+			text = "하룻밤에 동전 %s 닢이다. 더 밀리면 방문을 잠근다고 했다." % Purse.words(NIGHT)})
+	return out
+
+
 ## 플레이어가 화덕 앞에 섰다. 처음 한 번은 한마디 한다
 func see_cooking() -> void:
 	if not _told.has("hearth") and remark_on("hearth"):

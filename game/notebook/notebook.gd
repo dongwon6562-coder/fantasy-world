@@ -1,0 +1,711 @@
+class_name Notebook
+extends CanvasLayer
+## 주인공의 수첩. 할 일과 약속, 지도, 사람들, 동물, 배운 것을 손글씨로 적어 둔다. 펼친 동안 세상은 멈춘다.
+
+const BOOK: Texture2D = preload("res://notebook/book.webp")
+const TAB: Texture2D = preload("res://notebook/tab.webp")
+const SIZE := Vector2(641, 380)
+const LEFT := Rect2(36, 27, 268, 326)            ## 왼쪽 쪽에서 글을 쓰는 자리
+const RIGHT := Rect2(337, 27, 268, 326)
+const SPREAD := Rect2(24, 21, 593, 338)          ## 지도를 그리는 자리
+const TABS := [["today", "오늘", Color(0.72, 0.24, 0.17)], ["map", "지도", Color(0.27, 0.42, 0.50)], ["people", "사람들", Color(0.46, 0.50, 0.24)], ["beasts", "동물", Color(0.74, 0.52, 0.22)], ["known", "배운 것", Color(0.47, 0.31, 0.45)]]
+const PARTS := {"dusk": "저녁", "nightfall": "해 질 무렵", "night": "밤", "dawn": "새벽", "morning": "아침", "day": "낮"}
+const SKIES := {"clear": "맑음", "cloudy": "흐림", "drizzle": "이슬비", "rain": "비", "mist": "안개"}
+const HINT := 24.0               ## 수첩을 한 번도 펼치지 않았으면 이만큼 뒤에 알려 준다
+
+var notes: Notes
+var found := []                  ## 찾아낸 곳
+
+var _open: Button
+var _dot := TextureRect.new()
+var _back := ColorRect.new()
+var _book := Control.new()
+var _tabs := {}
+var _page := "today"
+var _sheet: Control              # 지금 쪽의 내용
+var _right: Control
+var _picked := {}                # 쪽마다 고른 것
+var _player: Node3D
+var _guide: Guide
+var _opened := false             # 한 번이라도 펼쳤다
+var _hint := HINT
+var _seen := []                  # 이미 본 약속
+var _news := false
+var _look := 0.0
+var _flip: TextureRect
+var _rustle := AudioStreamPlayer.new()
+
+
+func _ready() -> void:
+	layer = 23                     # 저장 단추보다 위에 펼친다
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("notebook")
+	notes = Notes.new(get_tree())
+	_build()
+	Requests.changed.connect(_check_news)
+	Memory.keep(self, "notebook")
+
+
+func remember() -> Dictionary:
+	return {learned = notes.learned.duplicate(), found = found.duplicate(), opened = _opened, seen = _seen.duplicate()}
+
+
+func recall(kept: Dictionary) -> void:
+	notes.learned = kept.get("learned", {}).duplicate()
+	found = kept.get("found", []).duplicate()
+	_opened = kept.get("opened", false)
+	_seen = kept.get("seen", []).duplicate()
+
+
+## 새로 배운 것을 적는다
+func learn(key: String) -> void:
+	if not notes.learned.has(key):
+		notes.learned[key] = Day.count
+		_picked["known"] = key
+		_mark_news()
+
+
+func _process(delta: float) -> void:
+	if _player == null:
+		_player = get_tree().get_first_node_in_group("player")
+		notes.player = _player
+		return
+	if _book.visible:
+		return
+	_open.visible = not _player.is_working()
+	_look -= delta
+	if _look > 0.0:
+		return
+	_look = 1.0
+	var at := _player.global_position
+	for key: String in Landmarks.FOUND:
+		var spot: Vector3 = Landmarks.PLACES[key][1]
+		if key not in found and Vector2(at.x - spot.x, at.z - spot.z).length() < 17.0 and (key != "camp" or Requests.joined):
+			found.append(key)
+			_mark_news()
+	_check_news()
+	if not _opened and not Memory.risky:
+		_hint -= 1.0
+		if _hint <= 0.0:
+			_hint = HINT * 6.0
+			get_tree().call_group("notice", "tell", "품에 수첩이 있다. 할 일과 지도를 적어 두었다.")
+			_pulse()
+
+
+func _check_news() -> void:
+	if _player == null:
+		return
+	for one: Dictionary in notes.promises():
+		if one.key not in _seen:
+			_seen.append(one.key)
+			_picked["today"] = one.key
+			_mark_news()
+
+
+func _mark_news() -> void:
+	_news = true
+	_dot.visible = true
+	_pulse()
+
+
+func _pulse() -> void:
+	var glow := create_tween()
+	for i in 3:
+		glow.tween_property(_open, "modulate:a", 1.0, 0.35)
+		glow.tween_property(_open, "modulate:a", 0.55, 0.45)
+
+
+# ---------------------------------------------------------------- 책
+
+func _build() -> void:
+	_open = UiStyle.button("수첩")
+	_open.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_open.offset_left = -UiStyle.MARGIN - 268
+	_open.offset_right = -UiStyle.MARGIN - 200
+	_open.offset_top = 14
+	_open.offset_bottom = 48
+	_open.modulate.a = 0.55
+	_open.pressed.connect(open)
+	var button := CanvasLayer.new()         # 단추는 다른 화면들 아래에 있다
+	button.layer = 9
+	button.add_child(_open)
+	add_child(button)
+	_dot.texture = Face.mark("star")
+	_dot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_dot.size = Vector2(18, 18)
+	_dot.position = Vector2(56, -7)
+	_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dot.visible = false
+	_open.add_child(_dot)
+	_back.color = Color(0.03, 0.02, 0.012, 0.62)
+	_back.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_back.visible = false
+	_back.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed:
+			close())
+	add_child(_back)
+	_book.size = SIZE
+	_book.visible = false
+	_book.pivot_offset = SIZE * 0.5
+	add_child(_book)
+	for i in TABS.size():
+		_add_tab(TABS[i][0], TABS[i][1], TABS[i][2], i)
+	_add_tab("", "덮기", Color(0.35, 0.24, 0.15), TABS.size())
+	var paper := TextureRect.new()
+	paper.texture = BOOK
+	paper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	paper.size = SIZE
+	paper.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	paper.mouse_filter = Control.MOUSE_FILTER_STOP
+	_book.add_child(paper)
+	_flip = TextureRect.new()
+	var half := AtlasTexture.new()
+	half.atlas = BOOK
+	half.region = Rect2(864, 44, 824, 936)
+	_flip.texture = half
+	_flip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_flip.position = Vector2(320.5, 16.3)
+	_flip.size = Vector2(305.6, 347.2)
+	_flip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flip.visible = false
+	_book.add_child(_flip)
+	_rustle.volume_db = -9.0
+	add_child(_rustle)
+
+
+func _add_tab(key: String, text: String, color: Color, row: int) -> void:
+	var tab := TextureButton.new()
+	tab.texture_normal = TAB
+	tab.ignore_texture_size = true
+	tab.stretch_mode = TextureButton.STRETCH_SCALE
+	tab.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	tab.self_modulate = color * 1.25
+	tab.self_modulate.a = 1.0
+	tab.size = Vector2(72, 52)
+	tab.position = Vector2(SIZE.x - 20, 22 + row * 56 + (10 if key == "" else 0))
+	tab.focus_mode = Control.FOCUS_NONE
+	tab.pressed.connect(func() -> void:
+		if key == "":
+			close()
+		elif key != _page:
+			turn_to(key))
+	var words := NoteStyle.label(20, Color(1, 0.95, 0.84), false)
+	words.text = text
+	words.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
+	words.position = Vector2(20, 0)
+	words.size = Vector2(50, 50)
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tab.add_child(words)
+	_book.add_child(tab)
+	_tabs[key] = tab
+
+
+func is_open() -> bool:
+	return _book.visible
+
+
+func open(page := "") -> void:
+	if _book.visible or _player == null or get_tree().paused:
+		return
+	_guide = get_tree().get_first_node_in_group("guide")
+	_opened = true
+	get_tree().paused = true
+	if page:
+		_page = page
+	var view := _book.get_viewport_rect().size
+	_book.position = ((view - SIZE - Vector2(50, 0)) * 0.5).round()
+	_back.visible = true
+	_book.visible = true
+	_open.visible = false
+	_show()
+	_news = false
+	_dot.visible = false
+	_play()
+	var rise := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_back.modulate.a = 0.0
+	_book.modulate.a = 0.0
+	_book.scale = Vector2(0.94, 0.94)
+	rise.tween_property(_back, "modulate:a", 1.0, 0.2)
+	rise.tween_property(_book, "modulate:a", 1.0, 0.14)
+	rise.tween_property(_book, "scale", Vector2.ONE, 0.24)
+
+
+func close() -> void:
+	_back.visible = false
+	_book.visible = false
+	_open.visible = true
+	_open.modulate.a = 0.55
+	get_tree().paused = false
+	_play(-16.0)
+
+
+func turn_to(page: String) -> void:
+	_page = page
+	_show()
+	_play()
+	# 오른쪽 낱장이 왼쪽으로 넘어간다
+	_flip.visible = true
+	_flip.move_to_front()
+	_flip.scale.x = 1.0
+	_flip.self_modulate = Color.WHITE
+	var turn := create_tween()
+	turn.tween_method(func(t: float) -> void:
+		_flip.scale.x = cos(t * PI)
+		var dim := 1.0 - 0.45 * sin(t * PI)
+		_flip.self_modulate = Color(dim, dim, dim), 0.0, 1.0, 0.30).set_trans(Tween.TRANS_SINE)
+	turn.tween_callback(func() -> void: _flip.visible = false)
+
+
+func _play(volume := -9.0) -> void:
+	_rustle.stream = load("res://notebook/page_%d.ogg" % randi_range(1, 3))
+	_rustle.volume_db = volume
+	_rustle.pitch_scale = randf_range(0.94, 1.06)
+	_rustle.play()
+
+
+func _show() -> void:
+	if _sheet != null:
+		_sheet.queue_free()
+	_sheet = Control.new()
+	_sheet.size = SIZE
+	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_book.add_child(_sheet)
+	for key: String in _tabs:
+		if key:
+			_tabs[key].position.x = SIZE.x - (12 if key == _page else 22)
+	_right = null
+	call("_page_" + _page)
+
+
+## 끌어서 내려 볼 수 있는 쪽
+func _column(at: Rect2, gap := 2) -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.position = at.position
+	scroll.size = at.size
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_sheet.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.mouse_filter = Control.MOUSE_FILTER_PASS
+	box.add_theme_constant_override("separation", gap)
+	scroll.add_child(box)
+	return box
+
+
+func _write(box: Control, text: String, size := 22, color := NoteStyle.INK) -> Label:
+	var made := NoteStyle.label(size, color)
+	made.text = NoteStyle.whole(text)
+	made.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(made)
+	return made
+
+
+func _heading(box: Control, text: String) -> void:
+	_write(box, text, 28)
+	var line := TextureRect.new()
+	line.texture = Face.mark("line")
+	line.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	line.stretch_mode = TextureRect.STRETCH_SCALE
+	line.custom_minimum_size = Vector2(0, 7)
+	(line.texture as AtlasTexture).region = Rect2(7 * Face.MARK + 8, 40, 80, 16)
+	line.modulate.a = 0.55
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(line)
+
+
+func _icon(kind: String, wide := 20.0) -> TextureRect:
+	return _picture(Face.mark(kind), wide)
+
+
+func _picture(texture: Texture2D, wide: float) -> TextureRect:
+	var made := TextureRect.new()
+	made.texture = texture
+	made.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	made.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	made.custom_minimum_size = Vector2(wide, wide)
+	made.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return made
+
+
+## 오른쪽 쪽을 새로 쓴다. 글은 위에, 단추는 아래에
+func _open_right() -> VBoxContainer:
+	if _right != null:
+		_right.queue_free()
+	_right = Control.new()
+	_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sheet.add_child(_right)
+	var keep := _sheet
+	_sheet = _right
+	var box := _column(Rect2(RIGHT.position, RIGHT.size - Vector2(0, 52)))
+	_sheet = keep
+	return box
+
+
+func _add_guide_button(goal: String, task := "", text := "길 안내 받기") -> void:
+	if goal == "" or not Landmarks.find(goal, _player).is_finite():
+		return
+	var on: bool = _guide.goal == goal
+	var button := NoteStyle.button("길 안내 그만 받기" if on else text)
+	button.position = Vector2(RIGHT.position.x + 34, RIGHT.end.y - 44)
+	button.size = Vector2(RIGHT.size.x - 68, 44)
+	button.pressed.connect(func() -> void:
+		if on:
+			_guide.stop()
+			_show()
+		else:
+			_guide.start(goal, task)
+			close())
+	_right.add_child(button)
+
+
+# ---------------------------------------------------------------- 오늘
+
+func _page_today() -> void:
+	var box := _column(LEFT)
+	_heading(box, "이곳에 온 지 %d일째" % (Day.count + 1))
+	_write(box, "%s, %s. %s." % [PARTS[Day.PARTS[Day.part][0]], SKIES[Weather.kind], _player.hunger.words()], 20, NoteStyle.FADED)
+	var promises := notes.promises()
+	var ideas := notes.ideas()
+	var keys := (promises + ideas).map(func(one: Dictionary) -> String: return one.key)
+	if _picked.get("today", "") not in keys:
+		_picked["today"] = keys[0] if not keys.is_empty() else ""
+	_write(box, "약속한 일", 21, NoteStyle.RED)
+	for one: Dictionary in promises:
+		_task_row(box, one, "ticked" if one.ready else "box")
+	if promises.is_empty():
+		_write(box, "   지금은 맡은 일이 없다.", 21, NoteStyle.FADED)
+	if not ideas.is_empty():
+		_write(box, "해 볼 만한 일", 21, NoteStyle.RED)
+		for one: Dictionary in ideas:
+			_task_row(box, one, "bare")
+	for one: Dictionary in promises + ideas:
+		if one.key == _picked["today"]:
+			_task_page(one, one in promises)
+
+
+func _task_row(box: Control, one: Dictionary, kind: String) -> void:
+	var row := NoteStyle.row("     " + one.title, 23)
+	row.custom_minimum_size.y = 33
+	NoteStyle.mark(row, one.key == _picked["today"])
+	var icon := _icon(kind, 19)
+	icon.position = Vector2(4, 7)
+	icon.size = Vector2(19, 19)
+	row.add_child(icon)
+	row.pressed.connect(func() -> void:
+		_picked["today"] = one.key
+		_show())
+	box.add_child(row)
+
+
+func _task_page(one: Dictionary, promise: bool) -> void:
+	var box := _open_right()
+	_heading(box, one.title)
+	_write(box, one.from, 20, NoteStyle.FADED)
+	_write(box, one.text, 23)
+	if one.get("terms", ""):
+		_write(box, one.terms, 21, NoteStyle.RED)
+	var where: Vector3 = Landmarks.find(one.goal, _player)
+	if where.is_finite():
+		_write(box, "가는 곳: %s" % (Landmarks.title(one.goal) if one.goal.begins_with("place") else "%s, %s" % [Landmarks.title(one.goal), Landmarks.near(where)]), 21, NoteStyle.FADED)
+	_add_guide_button(one.goal, one.key if promise else "")
+
+
+# ---------------------------------------------------------------- 지도
+
+func _page_map() -> void:
+	var chart := Chart.new()
+	chart.position = SPREAD.position
+	chart.size = SPREAD.size
+	chart.found = found
+	chart.me = _player.global_position
+	chart.facing = _player.rotation.y
+	for one: Dictionary in notes.promises():
+		var at := Landmarks.find(one.goal, _player)
+		if at.is_finite():
+			chart.pins.append(at)
+	if _guide.is_on():
+		chart.goal = Landmarks.find(_guide.goal, _player)
+		chart.way = _guide.way
+	chart.chosen = _picked.get("map", "")
+	_sheet.add_child(chart)
+	chart.show_at(chart.me)
+	chart.picked.connect(func(key: String) -> void:
+		_picked["map"] = key
+		_slip(chart, key))
+	_slip(chart, chart.chosen)
+	var row := 0
+	for one: Array in [["+", func() -> void: chart.zoom_by(1.35)], ["-", func() -> void: chart.zoom_by(1.0 / 1.35)], ["나", func() -> void: chart.show_at(chart.me)]]:
+		var button := NoteStyle.button(one[0])
+		for state in ["normal", "hover"]:
+			(button.get_theme_stylebox(state) as StyleBoxFlat).bg_color = Color(0.93, 0.85, 0.68, 0.9)
+		button.custom_minimum_size = Vector2(40, 40)
+		button.size = Vector2(40, 40)
+		button.position = Vector2(SPREAD.end.x - 54, SPREAD.position.y + 14 + row * 48)
+		button.pressed.connect(one[1])
+		_sheet.add_child(button)
+		row += 1
+
+
+## 고른 곳을 적은 쪽지
+func _slip(chart: Chart, key: String) -> void:
+	if _right != null:
+		_right.queue_free()
+		_right = null
+	if key == "":
+		return
+	var goal := "place " + key
+	var at_: Vector3 = Landmarks.PLACES[key][1]
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = Color(0.955, 0.895, 0.755, 0.97)
+	paper.border_color = Color(NoteStyle.INK, 0.45)
+	paper.set_border_width_all(1)
+	paper.set_corner_radius_all(3)
+	paper.shadow_color = Color(0.1, 0.05, 0.02, 0.35)
+	paper.shadow_size = 7
+	paper.shadow_offset = Vector2(1, 3)
+	_right = Panel.new()
+	_right.add_theme_stylebox_override("panel", paper)
+	_right.size = Vector2(262, 108)
+	_right.position = SPREAD.position + _free_corner(chart, _right.size, at_)
+	_right.rotation = deg_to_rad(-0.8)
+	_sheet.add_child(_right)
+	var name := NoteStyle.label(25, NoteStyle.INK, false)
+	name.text = Landmarks.place_name(key)
+	name.position = Vector2(12, 4)
+	_right.add_child(name)
+	var far := NoteStyle.label(20, NoteStyle.RED, false)
+	far.text = "%d걸음쯤" % maxi(snappedi(roundi(Ways.length(chart.me, Ways.between(chart.me, at_)) / Guide.STEP), 10), 10)
+	far.position = Vector2(170, 7)
+	far.size.x = 80
+	far.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_right.add_child(far)
+	var words := NoteStyle.label(20)
+	words.text = NoteStyle.whole(Landmarks.about(key))
+	words.position = Vector2(12, 31)
+	words.custom_minimum_size.x = 238
+	words.size = Vector2(238, 40)
+	_right.add_child(words)
+	var on: bool = _guide.goal == goal
+	var go := NoteStyle.button("길 안내 그만 받기" if on else "길 안내 받기")
+	go.custom_minimum_size.y = 34
+	go.position = Vector2(56, 70)
+	go.size = Vector2(150, 34)
+	go.pressed.connect(func() -> void:
+		if on:
+			_guide.stop()
+			_show()
+		else:
+			_guide.start(goal)
+			close())
+	_right.add_child(go)
+
+
+## 내가 있는 곳도, 고른 곳도 가리지 않는 귀퉁이
+func _free_corner(chart: Chart, wide: Vector2, at: Vector3) -> Vector2:
+	var low := chart.size.y - wide.y - 14.0
+	var corners := [Vector2(14, low), Vector2(chart.size.x - wide.x - 14.0, low), Vector2(14, 14)]
+	for corner: Vector2 in corners:
+		var box := Rect2(corner, wide).grow(14)
+		if not box.has_point(chart.on_page(chart.me)) and not box.has_point(chart.on_page(at)):
+			return corner
+	return corners[0]
+
+
+# ---------------------------------------------------------------- 사람들과 동물
+
+func _page_people() -> void:
+	var met := notes.met()
+	var box := _column(LEFT)
+	_heading(box, "사람들  (%d/%d)" % [met.size(), PersonHarm.PEOPLE.size()])
+	var order := met + PersonHarm.PEOPLE.keys().filter(func(who: String) -> bool: return who not in met)
+	order.sort_custom(func(a: String, b: String) -> bool: return a in met and (b not in met or Bonds.of(a) > Bonds.of(b)))
+	_faces(box, order, "people", func(who: String) -> bool: return who in met, func(who: String) -> String: return PersonHarm.PEOPLE[who].get_slice(" ", 0), _person_page)
+
+
+func _page_beasts() -> void:
+	var box := _column(LEFT)
+	_heading(box, "동물")
+	var animals: Animals = get_tree().get_first_node_in_group("animals")
+	_faces(box, Animals.NAMES.keys(), "beasts", func(_who: String) -> bool: return true, func(who: String) -> String: return Animals.NAMES[who], _beast_page.bind(animals), 3)
+
+
+## 초상을 늘어놓는다. 모르는 얼굴은 그늘로만 보인다
+func _faces(box: Control, order: Array, page: String, knows: Callable, name_of: Callable, tell: Callable, across := 4) -> void:
+	var grid := GridContainer.new()
+	grid.columns = across
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 2)
+	grid.mouse_filter = Control.MOUSE_FILTER_PASS
+	box.add_child(grid)
+	if _picked.get(page, "") not in order:
+		_picked[page] = order[0]
+	var wide := (LEFT.size.x - 4.0 * (across - 1)) / across
+	for who: String in order:
+		var known: bool = knows.call(who)
+		var cell := NoteStyle.row()
+		cell.custom_minimum_size = Vector2(wide, wide + 19)
+		NoteStyle.mark(cell, who == _picked[page])
+		var face := _picture(Face.of(who), wide)
+		face.size = Vector2(wide, wide)
+		if not known:
+			face.modulate = Color(0.0, 0.0, 0.0, 0.30)
+			face.self_modulate = Color(0.3, 0.2, 0.1)
+		elif not PersonHarm.PEOPLE.has(who) or Village.is_alive(who):
+			pass
+		else:
+			face.modulate = Color(1, 1, 1, 0.4)
+		cell.add_child(face)
+		var name := NoteStyle.label(19, NoteStyle.INK if known else NoteStyle.FADED, false)
+		name.text = name_of.call(who) if known else "?"
+		name.position = Vector2(0, wide - 4)
+		name.size = Vector2(wide, 21)
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.add_child(name)
+		cell.pressed.connect(func() -> void:
+			_picked[page] = who
+			for other: Button in grid.get_children():
+				NoteStyle.mark(other, other == cell)
+			tell.call(who))
+		grid.add_child(cell)
+	tell.call(_picked[page])
+
+
+## 얼굴과 이름, 정을 나타내는 잎
+func _portrait(box: Control, who: String, name: String, under: String, points: float, words: String, friend := Bonds.FRIEND) -> void:
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	box.add_child(top)
+	top.add_child(_picture(Face.of(who), 112))
+	var side := VBoxContainer.new()
+	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	side.alignment = BoxContainer.ALIGNMENT_CENTER
+	side.add_theme_constant_override("separation", 1)
+	top.add_child(side)
+	_write(side, name, 27)
+	if under:
+		_write(side, under, 20, NoteStyle.FADED)
+	var leaves := HBoxContainer.new()
+	leaves.add_theme_constant_override("separation", 0)
+	side.add_child(leaves)
+	for i in 5:
+		leaves.add_child(_icon("leaf" if i < Notes.leaves(points, friend) else "bare", 22))
+	_write(side, words, 20, NoteStyle.RED if points < -0.9 else NoteStyle.INK)
+
+
+func _person_page(who: String) -> void:
+	var box := _open_right()
+	var known := who in notes.met()
+	if not known:
+		_heading(box, "아직 모르는 얼굴")
+		_write(box, "인사를 나누면 이름을 적어 두자.", 22)
+		var home := Notes.title_of(who)
+		if home:
+			_write(box, "마을에서 본 적이 있다. %s인 것 같다." % home if not home.ends_with("네") else "%s 식구인 것 같다." % home.trim_suffix("네"), 22, NoteStyle.FADED)
+		return
+	var alive := Village.is_alive(who)
+	var name: String = PersonHarm.PEOPLE[who]
+	_portrait(box, who, name, Notes.title_of(who), Bonds.of(who), Notes.bond_words(Bonds.of(who)) if alive else "세상을 떠났다")
+	var kin := Ties.family(who).filter(func(one: String) -> bool: return one in notes.met())
+	if not kin.is_empty():
+		_write(box, "식구: %s" % ", ".join(kin.map(func(one: String) -> String: return PersonHarm.PEOPLE[one].get_slice(" ", 0))), 22)
+	if not alive:
+		return
+	var liked: Array = Bonds.liked.get(who, [])
+	_write(box, "좋아하는 것: %s" % (", ".join(liked.map(func(item: String) -> String: return "빵" if item == "bread" else Bag.name_of(item))) if not liked.is_empty() else "아직 모른다"), 22, NoteStyle.INK if not liked.is_empty() else NoteStyle.FADED)
+	if Village.is_shunned_by(who):
+		_write(box, "내가 한 일을 알고 있다. 나와 말을 섞지 않으려 한다.", 22, NoteStyle.RED)
+	else:
+		_write(box, "오늘 이야기를 나누었다." if Bonds.has_done(who, "talk") else "오늘은 아직 이야기하지 못했다.", 22, NoteStyle.INK if Bonds.has_done(who, "talk") else NoteStyle.FADED)
+	var at := Landmarks.find("who " + who, _player)
+	if at.is_finite():
+		_write(box, "이맘때는 %s에 있다." % Landmarks.near(at), 22)
+	_add_guide_button("who " + who, "", "찾아가기")
+
+
+func _beast_page(who: String, animals: Animals) -> void:
+	var box := _open_right()
+	if animals == null:
+		return
+	var points: float = animals.points.get(who, 0.0)
+	if who == "fowl":
+		_heading(box, "닭")
+		_write(box, "농가 뒷마당의 암탉 넷과 수탉, 병아리들.", 22)
+		_write(box, "오늘 모이를 주었다." if animals.sprinkled == Day.count else "오늘은 아직 모이를 주지 않았다. 모이는 마당의 자루에 있다.", 22)
+		_write(box, "달걀을 가져가도 된다고 엘자가 말했다." if animals.allowed else "달걀은 엘자네 것이다. 가져가려면 먼저 물어보자.", 22, NoteStyle.INK if animals.allowed else NoteStyle.FADED)
+	else:
+		var under: String = {"horse": "농가 풀밭의 말", "dog": "틸의 개", "cat": "노부부의 고양이", "deer": "숲에 사는 사슴 셋"}[who]
+		_portrait(box, who, Animals.NAMES[who], under, points, "나를 경계한다" if points < 0.0 else ["나를 모른다", "냄새를 기억한다", "다가와도 가만히 있다", "친구", "아주 좋은 친구", "떨어지기 싫어한다"][Notes.leaves(points, Animals.FRIEND)], Animals.FRIEND)
+		_write(box, "먹는 것: %s" % ", ".join(Animals.FOODS[who].map(func(item: String) -> String: return "빵" if item == "bread" else Bag.name_of(item))), 22)
+		var meals: Array = animals.fed.get(who, [-1, 0])
+		var today := int(meals[1]) if int(meals[0]) == Day.count else 0
+		_write(box, "오늘은 배가 부르다." if today >= Animals.FEEDS else "오늘 한 번 먹었다." if today == 1 else "오늘은 아직 아무것도 주지 않았다.", 22)
+		if who == "dog":
+			_write(box, "부르면 따라온다. 밤길에 함께 가면 든든하다." if animals.is_friend("dog") else "친구가 되면 따라올지도 모른다.", 22, NoteStyle.FADED)
+		elif who == "deer":
+			_write(box, "뛰면 달아난다. 먹이를 내려놓고 물러서서 기다리자.", 22, NoteStyle.FADED)
+	_add_guide_button("beast " + who, "", "찾아가기")
+
+
+# ---------------------------------------------------------------- 배운 것
+
+func _page_known() -> void:
+	var box := _column(LEFT)
+	_heading(box, "배운 것")
+	var order := ["magic"] + Notes.LESSONS.keys().filter(func(key: String) -> bool: return notes.knows(key))
+	var rest := Notes.LESSONS.keys().filter(func(key: String) -> bool: return key not in order)
+	if _picked.get("known", "") not in order + rest:
+		_picked["known"] = "magic"
+	for key: String in order:
+		_lesson_row(box, key, true)
+	if not rest.is_empty():
+		_write(box, "해 보고 싶은 것", 21, NoteStyle.RED)
+	for key: String in rest:
+		_lesson_row(box, key, false)
+	_lesson_page(_picked["known"])
+
+
+func _lesson_row(box: Control, key: String, known: bool) -> void:
+	var row := NoteStyle.row("     " + ("마법" if key == "magic" else Notes.LESSONS[key][0]), 23)
+	row.custom_minimum_size.y = 34
+	NoteStyle.mark(row, key == _picked["known"])
+	if not known:
+		row.add_theme_color_override("font_color", NoteStyle.FADED)
+	var icon := _icon("star" if known else "bare", 20)
+	icon.position = Vector2(4, 7)
+	icon.size = Vector2(20, 20)
+	row.add_child(icon)
+	row.pressed.connect(func() -> void:
+		_picked["known"] = key
+		_show())
+	box.add_child(row)
+
+
+func _lesson_page(key: String) -> void:
+	var box := _open_right()
+	if key == "magic":
+		_heading(box, "마법")
+		_write(box, "쓸수록 손에 익는다. 사람들은 마법을 보면 놀란다.", 22)
+		for kind: String in Magic.NAMES:
+			if kind == "wind" and not Magic.knows_wind:
+				_write(box, "아직 모르는 마법이 하나 더 있는 것 같다.", 22, NoteStyle.FADED)
+				continue
+			var line := HBoxContainer.new()
+			line.add_theme_constant_override("separation", 2)
+			box.add_child(line)
+			var name := _write(line, "%s  %s" % [Magic.NAMES[kind], Magic.WORDS[Magic.level(kind)]], 23)
+			name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			for i in 3:
+				line.add_child(_icon("leaf" if i < Magic.level(kind) else "bare", 22))
+		if Magic.stone:
+			_write(box, "푸른 돌을 지닌 뒤로 마법이 모두 세졌다.", 22)
+		return
+	var lesson: Array = Notes.LESSONS[key]
+	var known := notes.knows(key)
+	_heading(box, lesson[0])
+	_write(box, lesson[1] if known else lesson[2], 23, NoteStyle.INK if known else NoteStyle.FADED)
+	if key == "sword" and Requests.joined:
+		_write(box, "길드의 %s다. %s" % [Requests.rank_name(), "다음 패까지 이름값 %d." % Requests.to_next() if Requests.to_next() > 0 else "더 높은 패는 없다."], 22, NoteStyle.RED)
+	_add_guide_button(lesson[3])

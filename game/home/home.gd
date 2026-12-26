@@ -387,6 +387,7 @@ func _set_down() -> void:
 		return
 	var thing := _held
 	_held = null
+	get_tree().call_group("notebook", "learn", "room")
 	thing.resting = _goal.on
 	thing.wall = _goal.wall
 	thing.mark(0.0)

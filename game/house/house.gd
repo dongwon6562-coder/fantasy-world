@@ -337,6 +337,19 @@ func stop() -> void:
 	_screen.visible = false
 
 
+## 수첩에 적을 다음 할 일. 다 지었거나 내 터가 아니면 비어 있다
+func todo() -> String:
+	if not _mine or is_finished():
+		return ""
+	var next := _next()
+	if next == "base":
+		return "빈터 옆의 돌무더기에서 돌을 날라 주춧돌을 놓는다. (%d/%d)" % [_stones, STONES]
+	if next == "walls":
+		return "벽을 두르고 문을 하나 단다. 벽마다 통나무가 든다. 지금 쌓아 둔 통나무는 %d개." % _logs
+	var part: Array = PARTS.get(next, ["지붕 올리기", 6])
+	return "%s: 통나무 %d개가 든다. 지금 %d개 있다. 나무는 도끼를 들고 숲에서 벤다." % [part[0], part[1], _logs]
+
+
 ## 다음에 지을 것
 func _next() -> String:
 	if _stones < STONES:

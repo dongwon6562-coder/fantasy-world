@@ -758,6 +758,14 @@ func _heart(one_: Creature) -> String:
 	return "deer" if one_.kind in ["doe", "stag"] else "fowl" if one_.kind in ["hen", "cock", "chick"] else one_.id
 
 
+## 지금 있는 자리. 사슴과 닭은 늘 지내는 곳
+func where_is(who: String) -> Vector3:
+	match who:
+		"deer": return MEADOW
+		"fowl": return Vector3(YARD.get_center().x, 0, YARD.get_center().y)
+	return _herd[who].global_position if _herd.has(who) else Vector3.INF
+
+
 func is_friend(who: String) -> bool:
 	return points.get(who, 0.0) >= FRIEND
 
@@ -765,6 +773,8 @@ func is_friend(who: String) -> bool:
 func _add(who: String, much: float) -> void:
 	var was := is_friend(who)
 	points[who] = clampf(points.get(who, 0.0) + much, -4.0, 20.0)
+	if much > 0.0:
+		get_tree().call_group("notebook", "learn", "beast")
 	if is_friend(who) and not was:
 		get_tree().call_group("notice", "tell", {"horse": "하누스와 친구가 되었다. 이제 멀리서도 나를 알아본다.", "dog": "버찌와 친구가 되었다. 이제 따라오라고 할 수 있다.",
 				"cat": "생강과 친구가 되었다. 다리에 몸을 비빈다.", "deer": "사슴이 나를 무서워하지 않는다. 손을 뻗어도 될 것 같다.", "fowl": "닭들이 나를 보면 모여든다."}[who])

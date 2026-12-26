@@ -1,0 +1,171 @@
+class_name Notes
+extends RefCounted
+## 수첩에 적을 것을 세상에서 모은다: 맡은 약속, 해 볼 만한 일, 배운 것.
+## 한 가지는 {key, title, from, text, goal(길 안내의 목적지), ready(받으러 가거나 갚으러 갈 수 있다)}이다.
+
+const HUNTS := {"wolf": "place gate", "goblin_few": "site meadow", "goblin_camp": "site camp", "rockback": "place ruin", "troll": "site road"}
+const SEEKS := {"seek_ring": "place bridge", "seek_axe": "place pool"}
+const IDEAS := 3                 ## 해 볼 만한 일은 이만큼만 적는다
+const FONDEST := 4
+
+## 배우는 것: 이름, 알고 난 뒤의 글, 아직 모를 때의 글, 배우러 갈 곳
+const LESSONS := {
+	"cook": ["요리", "여관 화덕에서 재료를 썰어 솥에 넣고, 저으면서 끓인다. 버섯과 향초를 함께 넣으면 맛이 깊다. 붉은 버섯은 넣지 말 것.", "여관의 화덕과 솥을 써도 된다고 한다.", "place inn"],
+	"bake": ["빵 굽기", "반죽을 화덕에 넣고 노릇해지면 꺼낸다. 하루에 네 개를 잘 구우면 오토가 품삯을 준다.", "빵집은 늘 일손이 모자라 보인다. 오토에게 물어보자.", "who baker"],
+	"carry": ["짐 나르기", "짐을 들면 뛰지 말 것. 성하게 옮길수록 품삯이 많다. 하루에 세 번까지.", "심부름꾼 핀이 혼자 짐을 다 나른다. 도우면 품삯이 있을 것 같다.", "who finn"],
+	"gather": ["버섯과 산딸기", "비가 온 뒤에 버섯이 많이 난다. 향초는 물가에 난다. 딴 자리에는 이틀 뒤에 다시 난다.", "숲에는 따 먹을 것이 많다고 한다.", "grow berry"],
+	"fish": ["낚시", "찌가 쑥 들어가면 당긴다. 달아날 때는 손을 놓고, 지치면 감는다.", "개울 한쪽에 낚싯대가 세워져 있다고 한다.", "place pool"],
+	"sword": ["칼싸움", "맞기 바로 앞에 막으면 상대가 비틀거린다. 숨이 차면 칼이 느려진다.", "모험가 길드에 이름을 올리면 칼과 방패를 준다고 한다.", "place guild"],
+	"beast": ["동물 사귀기", "먹이를 주고 쓰다듬으면 정이 든다. 곁에서 뛰거나 칼을 휘두르면 싫어한다.", "농가의 닭과 말, 광장의 고양이. 먹을 것을 들고 다가가 보자.", "place farm"],
+	"tavern": ["주점의 밤", "저녁이면 여관에 사람들이 모인다. 맥주 한 잔을 사서 긴 탁자에 앉으면 건배할 수 있다.", "저녁이면 여관에서 노랫소리가 난다.", "place inn"],
+	"room": ["방 꾸미기", "리네트와 군터에게 산 것을 내 방에 놓는다. 가구도 옮길 수 있다.", "방이 조금 허전하다. 천 가게와 그릇 가게를 둘러보자.", "place cloth"],
+	"build": ["집 짓기", "주춧돌, 마루, 기둥, 벽, 지붕, 침대 차례로 짓는다. 통나무는 숲에서 벤다.", "숲 어귀에 볕 좋은 빈터가 있다. 경비병 로타르가 맡아 둔 땅이다.", "place plot"],
+}
+
+var tree: SceneTree
+var player: Node3D
+var learned := {}                ## 배운 것
+
+
+func _init(from: SceneTree) -> void:
+	tree = from
+
+
+func _first(group: String) -> Node:
+	return tree.get_first_node_in_group(group)
+
+
+# ---------------------------------------------------------------- 약속
+
+## 끝낼 수 있는 것이 먼저 온다
+func promises() -> Array:
+	var out := []
+	for name: String in Requests.taken:
+		out.append(_request(name))
+	for who: String in ["innkeeper", "baker"]:
+		var talk := Landmarks.talk_of(who, tree)
+		if talk != null and Village.is_alive(who):
+			out.append_array(talk.call("promises"))
+	var porter := _first("porter")
+	if porter != null:
+		out.append_array(porter.promises())
+	var house: House = _first("house")
+	if house != null and house.todo():
+		out.append({key = "house", title = "집 짓기", from = "나와의 약속", text = house.todo(), goal = "place plot", ready = false})
+	var early := out.filter(func(one: Dictionary) -> bool: return one.ready)
+	return early + out.filter(func(one: Dictionary) -> bool: return not one.ready)
+
+
+func _request(name: String) -> Dictionary:
+	var one: Dictionary = Requests.ALL[name]
+	var ready: bool = Requests.taken[name].ready
+	var goal := "who gerda"
+	var text: String = one.text
+	if ready:
+		text = "해냈다. 길드의 게르다에게 알리면 동전 %s 닢을 받는다." % Purse.words(one.pay)
+	else:
+		match one.kind:
+			"bring": goal = "place pool" if one.item == "trout" else "grow " + one.item
+			"parcel": goal = "who " + one.to
+			"seek": goal = SEEKS[name]
+			"hunt": goal = HUNTS[name]
+	return {key = name, title = one.title, from = "%s의 의뢰 · 품삯 %s 닢" % [PersonHarm.PEOPLE[one.who], Purse.words(one.pay)], text = text, goal = goal, ready = ready, terms = "" if ready else Requests.progress(name)}
+
+
+# ---------------------------------------------------------------- 해 볼 만한 일
+
+func ideas() -> Array:
+	var out := []
+	var late: bool = Day.night > 0.4
+	if player.hunger.full < player.hunger.HUNGRY:
+		_add(out, "eat", "배를 채우자", "배가 고프면 힘이 빠지고 상처도 더디 낫는다. 빵은 한 닢이고, 재료가 있으면 여관에서 끓여 먹을 수 있다.", "place inn" if late else "place bakery")
+	if player.wounds.health < 0.6:
+		_add(out, "rest", "쉬어야겠다", "다친 데가 욱신거린다. 침대에서 자고 나면 낫는다.", "place inn")
+	if Finds.count("coin") > 0 and not late:
+		_add(out, "coin", "옛 은화 보여 주기", "유적에서 찾은 은화다. 옛날 물건을 볼 줄 아는 군터에게 보여 주자.", "who gunter")
+	if Finds.count("tablet") > 0 and "tablet" not in Finds.shown:
+		_add(out, "tablet", "새김돌 보여 주기", "글자 같은 것이 새겨진 돌이다. 베르타 할머니라면 알지도 모른다.", "who berta")
+	if late:
+		if not learned.has("tavern") or Day.count % 2 == 0:
+			_add(out, "tavern", "여관의 저녁", "일을 마친 사람들이 여관에 모인다. 노래하는 날도 있다.", "place inn")
+	if met().size() < 3:
+		_add(out, "hello", "마을 사람들과 인사하기", "아직 아는 얼굴이 별로 없다. 날마다 말을 걸다 보면 친해질 것이다.", "who neighbor" if "neighbor" not in met() else "who helga")
+	if not Requests.joined:
+		_add(out, "guild", "모험가 길드 찾아가기", "광장 안쪽의 큰 집이다. 이름을 올리면 칼과 방패를 주고, 의뢰를 맡을 수 있다고 한다.", "place guild")
+	elif Requests.can_take() and Requests.taken.is_empty() and not Requests.board().is_empty():
+		var title: String = Requests.ALL[Requests.board()[0]].title
+		_add(out, "board", "새 의뢰 보러 가기", "오늘 게시판에 \"%s\"라고 적힌 종이가 붙었다." % title, "place guild")
+	var innkeeper := Landmarks.talk_of("innkeeper", tree)
+	if innkeeper != null and Village.is_alive("innkeeper") and innkeeper.quest == "":
+		_add(out, "ask_inn", "브루노와 이야기하기", "여관에 손님이 없다. 무슨 걱정이 있는 얼굴이다.", "who innkeeper")
+	var house: House = _first("house")
+	if house != null and not house.is_mine():
+		if not House.seen:
+			_add(out, "plot", "숲 어귀 둘러보기", "숲길 옆에 볕 좋은 빈터가 있다고 한다.", "place plot")
+		elif Purse.has(House.PRICE):
+			_add(out, "plot", "빈터 사기", "동전 %d닢이 모였다. 로타르에게 땅값을 치르면 내 터가 된다." % House.PRICE, "who lothar")
+	if not late:
+		var animals: Animals = _first("animals")
+		if animals != null and animals.egg_day != Day.count and animals.sprinkled != Day.count:
+			_add(out, "hens", "닭 모이 주기", "모이를 뿌려 주면 다음 날 달걀을 하나 더 낳는다.", "place farm")
+		var porter := _first("porter")
+		if porter != null and porter.job() == "" and porter.has_more():
+			_add(out, "porter", "핀의 짐 나르기", "짐을 날라 주면 품삯을 받는다. 오늘은 아직 짐이 남았다.", "who finn")
+		for key: String in ["gather", "fish", "carry", "bake", "beast"]:
+			if not learned.has(key) and out.size() < 8:
+				_add(out, "learn_" + key, LESSONS[key][0], LESSONS[key][2], LESSONS[key][3])
+		if "jan" in Ties.heard or "valter" in Ties.heard:
+			if Ties.quarrel != "peace":
+				_add(out, "fence", "얀과 발터의 다툼", "경계 때문에 둘이 말도 안 한다. 오래 산 사람에게 옛날 일을 물어보자.", "who jan" if "stone" in Ties.heard else "who fritz")
+	var friend := _fond_one()
+	if friend:
+		_add(out, "gift", "%s에게 선물하기" % PersonHarm.PEOPLE[friend], "좋아하는 것을 마침 가지고 있다.", "who " + friend)
+	# 급한 것은 늘 적고, 나머지는 날마다 돌려 적는다
+	var urgent := out.filter(func(one: Dictionary) -> bool: return one.key in ["eat", "rest", "coin", "tablet", "hello"])
+	var rest := out.filter(func(one: Dictionary) -> bool: return one not in urgent)
+	for i in mini(Day.count % maxi(rest.size(), 1), maxi(rest.size() - IDEAS, 0)):
+		rest.append(rest.pop_front())
+	return (urgent + rest).slice(0, IDEAS)
+
+
+func _add(out: Array, key: String, title: String, text: String, goal: String) -> void:
+	if goal.begins_with("who ") and not Village.is_alive(goal.get_slice(" ", 1)):
+		return
+	out.append({key = key, title = title, from = "해 볼 만한 일", text = text, goal = goal, ready = false})
+
+
+## 좋아하는 것을 내가 이미 알고, 지금 가방에 있는 사람
+func _fond_one() -> String:
+	for who: String in Bonds.liked:
+		if Village.is_alive(who) and not Bonds.has_done(who, "gift"):
+			for item: String in Bonds.liked[who]:
+				if Bag.ITEMS.has(item) and Bag.count(item) > 0:
+					return who
+	return ""
+
+
+# ---------------------------------------------------------------- 사람
+
+func met() -> Array:
+	return PersonHarm.PEOPLE.keys().filter(func(who: String) -> bool:
+		var talk := Landmarks.talk_of(who, tree)
+		return talk != null and talk.has_met())
+
+
+static func title_of(who: String) -> String:
+	return {"baker": "빵집 주인", "neighbor": "이웃", "innkeeper": "여관 주인"}.get(who, "") if not Resident.is_known(who) else (Resident.spec(who).title as String).trim_suffix(PersonHarm.PEOPLE[who].get_slice(" ", 0)).strip_edges()
+
+
+## 정을 다섯 잎으로
+static func leaves(points: float, friend := Bonds.FRIEND) -> int:
+	return clampi(floori(points / friend * 3.0 + 0.001), 0, 3) + int(points >= friend * 1.8) + int(points >= friend * 3.0)
+
+
+static func bond_words(points: float) -> String:
+	return "나를 피한다" if points <= -6.0 else "나를 좋게 보지 않는다" if points < -0.9 else ["얼굴만 아는 사이", "인사하는 사이", "말이 통하는 사이", "친구", "가까운 친구", "둘도 없는 친구"][leaves(points)]
+
+
+# ---------------------------------------------------------------- 배운 것
+
+func knows(key: String) -> bool:
+	return learned.has(key) or key == "sword" and Requests.joined or key == "build" and (_first("house") as House).is_mine()
