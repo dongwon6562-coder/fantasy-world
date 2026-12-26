@@ -8,8 +8,9 @@ uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic;
 uniform sampler2D orm_tex : filter_linear_mipmap;   // R 골, G 거칠기, B 붉은 기
 uniform sampler2D pore_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float pore_tiling = 52.0;
-uniform float pore_depth = 0.26;
-uniform float normal_depth = 1.0;
+uniform float pore_depth = 0.55;
+uniform float normal_depth = 2.4;
+uniform float relief = 0.9;       // 사진에 담긴 잔주름, 잡티, 실핏줄을 얼마나 또렷하게 할지
 uniform float ambient = 1.0;
 uniform vec3 tint = vec3(0.86, 0.85, 0.83);
 
@@ -18,14 +19,17 @@ varying float thin;
 varying float occ;
 
 void fragment() {
-	vec3 c = texture(color_tex, UV).rgb * tint;
+	vec3 c = texture(color_tex, UV).rgb;
+	vec3 wide = max(textureLod(color_tex, UV, 5.0).rgb, 0.02);
+	vec3 fine = clamp(c / wide, 0.35, 1.8);
+	c *= pow(mix(vec3(dot(fine, vec3(0.3, 0.5, 0.2))), fine, 0.55), vec3(relief)) * tint;
 	vec3 orm = texture(orm_tex, UV).rgb;
 	occ = COLOR.r;
 	thin = COLOR.g;
 	vec2 n1 = texture(normal_tex, UV).xy * 2.0 - 1.0;
 	vec2 n2 = (texture(pore_tex, UV * pore_tiling).xy * 2.0 - 1.0) * pore_depth;
 	vec2 nxy = n1 * normal_depth + n2;
-	smooth_normal = normalize(NORMAL + (TANGENT * n1.x + BINORMAL * n1.y) * normal_depth * 0.3);
+	smooth_normal = normalize(NORMAL + (TANGENT * n1.x + BINORMAL * n1.y) * 0.3);
 	NORMAL = normalize(NORMAL + TANGENT * nxy.x + BINORMAL * nxy.y);
 	LIGHT_VERTEX += smooth_normal * 0.022;   // 굴곡진 얼굴에 얼룩 그림자가 생기지 않게 띄운다
 	float root = 1.0 - smoothstep(0.03, 0.09, c.g);   // 머리밑은 번들거리지 않는다

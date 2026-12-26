@@ -89,9 +89,11 @@ def make(name, steps):
         for job in [pool.submit(f) for f in (cloth, hair, voice)]:
             job.result()
     if "build" in steps:
+        run([sys.executable, f"{HERE}/collar.py", box], log("collar"))
         run([BPY, f"{HERE}/build.py", box, f"{GAME}/models/{name}.glb", "smile", ",".join(me["leave_out"]) or "-", *([me["child"]] if me.get("child") else [])], log("build"))
         glb = f"{GAME}/models/{name}.glb"
         run([sys.executable, f"{HERE}/../light/pack.py", glb], log("pack"))
+        run([sys.executable, f"{HERE}/waist.py", name], log("waist"))
         if not os.path.exists(glb + ".import"):       # 그림자는 <이름>_light.res가 드리우므로 그림자용 모양을 따로 담지 않는다
             with open(glb + ".import", "w") as f:
                 f.write('[remap]\n\nimporter="scene"\nimporter_version=1\ntype="PackedScene"\n\n[params]\n\nmeshes/create_shadow_meshes=false\n')

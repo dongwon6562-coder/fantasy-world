@@ -29,6 +29,19 @@ float blotch(vec3 p) {
 void fragment() {
 	float w = texture(weave_tex, UV * tiling, 0.6).r;
 	vec2 nxy = (texture(weave_normal, UV * tiling, 0.6).xy * 2.0 - 1.0) * depth;
+	// 올이 화소만큼 가늘어지면 물결무늬가 생기므로 그 전에 고르게 지운다
+	float span = max(length(dFdx(UV)), length(dFdy(UV))) * tiling;
+	float fine = 1.0 - smoothstep(0.004, 0.016, span);
+	float mean = textureLod(weave_tex, UV * tiling, 7.0).r;
+	w = mix(mean, w, fine);
+	nxy *= fine;
+	// 올이 화소보다 가늘어지는 거리에서도 천으로 보이게, 굵은 실마디와 잔구김을 한 겹 더 얹는다
+	float slub = texture(weave_tex, UV * tiling * vec2(0.23, 0.17) + 0.37, 0.8).r;
+	slub = mix(mean, slub, 1.0 - smoothstep(0.018, 0.070, span));
+	float worn = texture(weave_tex, UV * tiling * 0.041 + 0.11, 1.0).r;
+	vec2 crease = texture(weave_normal, UV * tiling * vec2(0.13, 0.11), 3.5).xy * 2.0 - 1.0;
+	nxy += crease * depth * 0.28;
+	w = mix(w, slub, 0.45);
 	vec3 n = FRONT_FACING ? NORMAL : -NORMAL;
 	geo_normal = n;
 	if (dot(TANGENT, TANGENT) > 0.5 && dot(BINORMAL, BINORMAL) > 0.5) {   // UV가 뭉개진 곳은 접선이 없다
@@ -37,7 +50,7 @@ void fragment() {
 	NORMAL = normalize(n);
 	float o = max(COLOR.r, 0.12);
 	float grime = smoothstep(0.42, 0.80, blotch(local_pos * 9.0) * 0.55 + blotch(local_pos * 34.0) * 0.45 + (1.0 - o) * 0.18);
-	vec3 c = mix(tint, stain, grime * stain_amount) * (0.52 + 0.9 * w);
+	vec3 c = mix(tint, stain, grime * stain_amount) * (0.52 + 0.9 * w) * (0.78 + 0.44 * worn);
 	float dust = smoothstep(0.45, 0.85, blotch(local_pos * 11.0 + 3.0) * 0.45 + blotch(local_pos * 47.0) * 0.30 + blotch(local_pos * 190.0) * 0.25) * flour;
 	c = mix(c, vec3(0.80, 0.76, 0.69), dust * 0.75);
 	c = calm_in_sun(c);
