@@ -122,5 +122,21 @@
 	"eve_soup_0": {
 		"shape": "aaaaaaiiiiiaaaaaaaaaaoooooiiiiiiiiiiiiiiiiiiiiiieeeeeeeeeeaaaaaaaaaiiiiiaaaaaaaaiiiiiiiiiiiiiiiooooooooooo",
 		"open": "0389936998778999568877777766530000000014557101697579999876641000344984330000089951449997100044776760000000"
+	},
+	"hens_0": {
+		"shape": "aaaaaaaaaaaaaeeeeeeeeeeoooooeeeeeeeeoooooiiiiioooooaaaaaaaaaaaaaaaaaaaaoooooooooooooooooeeeeeeeaaaaaeeeeeeaaaaaiiiiiiaaaaaeeeeeiiiiieeeeeooooooooooo",
+		"open": "0779900028889999885328905799000054999984389889994325200258513237898766602000000000001600998741047788053268788887576157777778855544776666655554200000"
+	},
+	"hens_1": {
+		"shape": "ooooooiiiiiiiiiiioooooeeeeoooooeeeeeeaaaaaiiiiaaaaaeeeeeaaaaaaaooooiiiiioooooooooooooooooooooiiiiiooooiiiiioooooaaaaaiiiioooooeeeeeeeeeeeiiiieeeeeooooooooo",
+		"open": "00099888856984004049886245888880851057867899853477258627762562246655555441000000000089990882133999989754898413268589899990088751034075322225666666554310000"
+	},
+	"hens_fed_0": {
+		"shape": "aaaaaaaaaaiiiiiooooiiiiiiiiiieeeeeeeeeoooooooaaaaeeeeeeeeeooooooooooooooooooooaaaaaoooooooooaaaaaaaaaaaaaaaaaaiiiiiaaaaiiiiiieeeeeeaaaaaeeeeaaaaaooooooooo",
+		"open": "0567101079999990788877277615309996983484107889888063366666655420000000000228990076665544444321000000000000189879999097678990049510334835874366666554200000"
+	},
+	"eggs_caught_0": {
+		"shape": "eeeeeeeeeeeeeeeeeeeeeiiiiaaaaaiiiiooooooooiiiiiiiiiaaaaaaaiiiiiiiiieeeeeooooaaaaaaaaaaaaaaaaaaiiiiooooooeeeeiiiiieeeeeeeeeooooeeeeeeoooooooooooooooooooo",
+		"open": "08999907653100000000043899888849889875100699997250037651110530087887465556655410000000000002599990006513599999998099964788088799728800556665555553100000"
 	}
 }

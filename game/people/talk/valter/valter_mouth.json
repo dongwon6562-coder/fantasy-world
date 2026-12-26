@@ -138,5 +138,13 @@
 	"eve_till_0": {
 		"shape": "iiiiiieeeeoooooaaaaeeeeeeeeeeeooooaaaaaeeeeiiiieeeeeeeeeaaaaaaaaa",
 		"open": "02369976404896863389964126634806668549905763445455245555676310000"
+	},
+	"horse_0": {
+		"shape": "aaaaaaoooooiiiiaaaeeeeeeeeeeeeeeeeeeeeeeeiiiioooiiiiiiooooooeeeeeeoooiiiiiiiiiiooooiiiiiiiiiiiiiiiiiooooiiiiiiiiiiiiiii",
+		"open": "01386783222759875566531110000000000001289786693895106997469842226599649610179789876555486205201113623667653122331100000"
+	},
+	"horse_1": {
+		"shape": "aaaaaaaiiiiiiiioooooooeeeeiiiiiiiiiiiioooooaaaaaaaaiiiiiiiiooooooooeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeooooiiiiioooooaaaaaaaaaaaaooooooooaaaaiiiiiiiiooooaaaaaaaaaaaaaaa",
+		"open": "026867758978873226620199577653210111217741209579736762101369995100202762264211000000000000022998997707622177612999883100177431002366763987887525759886665421100000"
 	}
 }

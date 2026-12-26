@@ -138,7 +138,8 @@
 		"wind": ["바람이다! 더! 더 해!"],
 		"ruin": ["숲에서 쿵, 쿵 했어. 땅이. 지금은 안 해."],
 		"kin_jan": ["아빠가 콧노래 했어. 너랑 말한 날."],
-		"chat_plan": ["…나는 숨을래. 숨으면 다 들려."]
+		"chat_plan": ["…나는 숨을래. 숨으면 다 들려."],
+		"dog_seen": ["아, 버찌다. 나도 만져 봐도 돼?"]
 	},
 	"moods": {
 		"hello": ["greet", 0.8],
@@ -164,6 +165,7 @@
 		"wind": ["startle", 0],
 		"ruin": ["explain", 0.5],
 		"kin_jan": ["nod", 0.7],
-		"chat_plan": ["explain", 0.6]
+		"chat_plan": ["explain", 0.6],
+		"dog_seen": ["greet", 0.9]
 	}
 }

@@ -99,3 +99,14 @@
 ## 모험가 길드
 
 길드의 안팎, 게시판과 종이, 칼과 방패, 고블린과 돌트롤, 천막과 부서진 수레는 `art/guild`와 `art/people`의 스크립트로 직접 만들었다. 칼과 몬스터의 소리도 `art/guild/sounds.py`로 계산해 만들었다. 가구, 양초, 궤짝, 통, 냄비, 바구니, 상자, 그루터기는 Poly Haven의 모형(CC0)이고 위에 적은 것과 같다.
+
+## 마을과 숲의 동물
+
+모두 받은 자료의 페이지에 CC0로 표시되어 있다.
+
+- 말: OpenGameArt의 rigged-horse (Lyndon Daniels의 Realtime Rancher 말, 뼈대는 ChadM)
+- 암사슴과 수사슴: OpenGameArt의 deer-female, old-deer-male (Čestmír Dammer, CDmir)
+- 암탉과 수탉: OpenGameArt의 chicken-animated, rooster-animated (Kelgar 프로젝트, 깃털 사진은 Rick Hoppmann)
+- 울음소리: BigSoundBank(bigsoundbank.com)의 0104, 0285, 0286, 0287, 0436, 0440, 0658, 0672, 0859, 0975, 0978, 0986, 1039, 1040, 1212, 1214, 1544, 2352, 2954, 3617
+
+개, 고양이, 병아리의 모형과 모든 동물의 털, 닭의 것을 뺀 움직임, 닭장과 우리와 달걀은 `art/beasts`의 스크립트로 직접 만들었다.

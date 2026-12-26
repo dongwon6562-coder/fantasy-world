@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 from PIL import Image
 from scipy.spatial import cKDTree
-from wolf_body import EX, EY, EYE, EYE_R, HEAD_SCALE, JOINTS, LOOK, P, grow, lipline, small
+from wolf_body import DOG, EX, EY, EYE, EYE_R, HEAD_SCALE, JOINTS, LOOK, P, grow, lipline, small
 
 B, TEX = sys.argv[1:3]; rng = np.random.default_rng(5); d = np.load(f"{B}/mesh.npz")
 norm = lambda a: a / (np.linalg.norm(a, axis=-1, keepdims=True) + 1e-12)
@@ -59,7 +59,26 @@ def noise(q, f):
     return np.sin((q * f) @ blot.T + phase).sum(1) / 40 ** .5 / .72
 
 
+def dogcoat(q, n, head):
+    """마을 개: 검은 등, 황갈색 점, 흰 가슴과 발"""
+    x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; k = len(q); w = noise(q, 9) * .5 + noise(q, 26) * .35; BLACK, FOX, WHITE = C(.013, .011, .010), C(.27, .135, .052), C(.66, .61, .53)
+    c = mix(np.tile(FOX, (k, 1)), BLACK, step(.50, .60, y + w * .03 - .10 * step(.25, .5, z))); tip = np.zeros(k)
+    c = mix(c, FOX * .9, step(.62, .50, y + w * .02) * step(.03, .06, x) * .9)
+    white = step(.21, .15, y + w * .02) + step(.26, .36, z) * step(.075, .045, x + w * .010) * step(.80, .74, y) * step(.4, -.2, n[:, 1] - n[:, 2] * .8) + step(.42, .38, y) * (np.abs(z) < .3) * (x < .05); tail = (z < -.565) * (y < .69) * (x < .06); white = white + tail * step(.40, .33, y + w * .02)
+    collar = step(.05, .0, np.abs(z - .37 - (.70 - y) * .25 + w * .012)); white = white + collar * .85 * (y < .9); c = mix(c, WHITE, white)
+    if head:
+        s = small(q); sx, sy, sz = np.abs(s[:, 0]), s[:, 1], s[:, 2]; f = step(.535, .60, sz); blaze = step(.016, .009, sx + w * .002 - .006 * step(.68, .74, sz)) * (sy > .84); muz = step(.675, .715, sz + w * .004); chin = step(.832, .822, sy) * step(.62, .67, sz)
+        cheek = step(.850, .835, sy + w * .003) * step(.70, .66, sz); h = mix(np.tile(BLACK, (k, 1)), FOX, cheek * .95); h = mix(h, FOX * 1.15, 1.0 * np.exp(-((sx - .0255) / .0075) ** 2 - ((sy - .8815) / .0058) ** 2) * step(.625, .64, sz)); h = mix(h, WHITE, np.clip(blaze + muz + chin, 0, 1))
+        c = mix(c, h, f)
+    return np.clip(c * (1 + w[:, None] * .12), .004, .9), tip
+
+
 def coat(q, n, head):
+    if DOG: return dogcoat(q, n, head)
+    return wolfcoat(q, n, head)
+
+
+def wolfcoat(q, n, head):
     """털색과 털끝의 검은 정도"""
     x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; k = len(q); w = noise(q, 9) * .5 + noise(q, 26) * .35
     c = np.tile(GREY, (k, 1)); tip = np.full(k, .55)
@@ -154,20 +173,23 @@ EARS = {}
 for sd, sg in (("l", 1), ("r", -1)):
     b = grow((.0425 * sg, .884, .563)); up = norm(C(.36 * sg, 1, -.08)); fwd = norm(C(.38 * sg, .12, .92)); fwd = norm(fwd - up * (fwd @ up)); across = np.cross(up, fwd); H, Wd = .100, .041
     P["ear_" + sd] = b; u, t = np.meshgrid(np.linspace(-1, 1, 17), np.linspace(-.22, 1, 17)); wd = Wd * np.clip(1 - np.clip(t, 0, 1) ** 1.75, 0.02, 1) ** .80 * (1 + .12 * np.sin(np.clip(t, 0, 1) * 3)); deep = .034 * (1 - np.clip(t, 0, 1)) ** .7 + .005
-    base = b + up * (t[..., None] * H) + across * (u * wd)[..., None] - fwd * ((1 - u ** 2) * deep)[..., None]; du = np.gradient(base, axis=1); dt = np.gradient(base, axis=0); nn = norm(np.cross(du, dt)); nn *= np.sign((nn * fwd).sum(-1).mean())
+    if DOG:      # 위쪽 절반이 앞으로 접힌다
+        up = norm(C(.55 * sg, 1, -.10)); fwd = norm(fwd - up * (fwd @ up)); across = np.cross(up, fwd); H = .098; Wd = .043; wd = Wd * np.clip(1 - np.clip(t, 0, 1) ** 2.6, .02, 1) ** .7; line = np.linspace(-.22, 1, 120); bend = np.radians(150) * step(.36, .66, line); a = np.cumsum(np.cos(bend)) * (line[1] - line[0]); e = np.cumsum(np.sin(bend)) * (line[1] - line[0]); a = np.interp(t, line, a) - .22; e = np.interp(t, line, e); base = b + up * (a * H)[..., None] + fwd * (e * H * 1.15)[..., None] + across * (u * wd)[..., None] - fwd * ((1 - u ** 2) * deep * (1 - step(.3, .6, t)))[..., None]
+    else: base = b + up * (t[..., None] * H) + across * (u * wd)[..., None] - fwd * ((1 - u ** 2) * deep)[..., None]
+    du = np.gradient(base, axis=1); dt = np.gradient(base, axis=0); nn = norm(np.cross(du, dt)); nn *= np.sign((nn * fwd).sum(-1).mean())
     q = np.arange(17 * 17).reshape(17, 17); fa = np.concatenate([np.stack([q[:-1, :-1], q[:-1, 1:], q[1:, 1:]], -1).reshape(-1, 3), np.stack([q[:-1, :-1], q[1:, 1:], q[1:, :-1]], -1).reshape(-1, 3)])
     vi, vo = base.reshape(-1, 3), (base - nn * .0032 * (1 - u[..., None] ** 8)).reshape(-1, 3); nn = nn.reshape(-1, 3); T = np.clip(t.ravel(), 0, 1); w = one(289, "ear_" + sd) * step(-.15, .12, t.ravel())[:, None]; w += one(289, "head") * (1 - w.sum(1, keepdims=True))
-    ci = mix(np.tile(C(.075, .048, .040), (289, 1)), CREAM * .3, np.abs(u.ravel()) ** 2) * (.35 + .65 * np.maximum(T, np.abs(u.ravel())))[:, None]; co = mix(np.tile(mix(RUST[None], GREY, C(.4)[:1]) * .7, (289, 1)), DARK * 1.3, T ** 2 * .8 + (np.abs(u.ravel()) > .85) * .4)
+    ci = mix(np.tile(C(.075, .048, .040), (289, 1)), CREAM * .3, np.abs(u.ravel()) ** 2) * (.35 + .65 * np.maximum(T, np.abs(u.ravel())))[:, None]; co = mix(np.tile(mix(RUST[None], GREY, C(.4)[:1]) * .7, (289, 1)), DARK * 1.3, T ** 2 * .8 + (np.abs(u.ravel()) > .85) * .4) if not DOG else np.tile(C(.013, .011, .010), (289, 1))
     flip = fa[:, ::-1]; solid("skin", vi, fa, nn, np.c_[ci, np.zeros(289)], w); solid("skin", vo, flip, -nn, np.c_[co, np.zeros(289)], w)
     for side_, dens, vv, fc, n0, cl in (("out", 26, vo, flip, -nn, co * 1.5), ("in", 13, vi, fa, nn, None)):
         keep = (t.ravel()[fc] > -.12).all(1) & ((np.abs(u.ravel())[fc] > (.35 if side_ == "in" else -1)).any(1)); p, n = scatter(vv, fc[keep], n0, lambda m: np.full(len(m), dens)); k = len(p); i = cKDTree(vv).query(p)[1]
-        if side_ == "out": ribbons("fur_near", p, n, np.tile(up, (k, 1)), np.full(k, .010) * rng.uniform(.7, 1.3, k), np.full(k, .0045), np.full(k, .16), cl[i], np.full(k, .3), w[i], 2, .1, 0)
+        if side_ == "out": ribbons("fur_near", p, n, np.tile(up, (k, 1)) if not DOG else norm(np.gradient(base, axis=0)).reshape(-1, 3)[i], np.full(k, .010) * rng.uniform(.7, 1.3, k), np.full(k, .0045), np.full(k, .16), cl[i], np.full(k, .3), w[i], 2, .1, 0)
         else: ribbons("fur_near", p, n, -across * (u.ravel()[i] * .8)[:, None] + up * .9, np.full(k, .017) * rng.uniform(.6, 1.3, k), np.full(k, .0055), np.full(k, .35), np.tile(CREAM * .36, (k, 1)), np.zeros(k), w[i], 3, .25, 0)
 
 # 몸의 털. 뿌리가 겹치지 않게 머리와 목이 이어지는 곳은 한쪽만 심는다
 bw = weights
-for layer, share, wide in (("fur_far", .24, 1.75), ("fur_near", .30, 1.3)):   # 멀리서는 앞의 것만 그린다
-    dens = lambda m: share * np.interp(groom(m, np.tile(C(0, 1., 0), (len(m), 1)), False)[1], [.010, .017, .035, .06, .08], [9.5, 5.2, 1.9, 1.05, .95]) * (m[:, 2] < .455) * (m[:, 1] > .012)
+for layer, share, wide in (("fur_far", .24, 1.75), ("fur_near", .30, 1.3)) if not DOG else (("fur_far", .09, 2.6), ("fur_near", .17, 1.55)):   # 멀리서는 앞의 것만 그린다
+    dens = lambda m: share * np.interp(groom(m, np.tile(C(0, 1., 0), (len(m), 1)), False)[1], [.010, .017, .035, .06, .08], [9.5, 5.2, 1.9, 1.05, .95]) * (m[:, 2] < (.455 if not DOG else .52)) * (m[:, 1] > .012)
     p, n = scatter(bv, bf, bn, dens); k = len(p); fl, L, li = groom(p, n, False); c, tip = coat(p, n, False); L *= rng.uniform(.65, 1.25, k); occ = np.clip(.72 + .28 * n[:, 1] + .2 * (p[:, 1] < .3), .5, 1)
     for lo, hi, seg in ((0, .030, 2), (.030, 1, 3)):
         m = (L >= lo) & (L < hi); ribbons(layer, p[m], n[m], fl[m], L[m], np.interp(L, [.008, .02, .05, .08], [.0062, .0085, .0165, .021])[m] * wide, li[m], c[m], tip[m], bw(p[m]), seg, occ=occ[m])

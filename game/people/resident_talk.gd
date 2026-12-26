@@ -5,11 +5,12 @@ extends PersonTalk
 var topics := []
 var _spell: Node
 var _saw_light := false
+var _beast_day := -1             # 동물 이야기를 먼저 꺼낸 날
 var _thanked := -1               # 늑대를 쫓아 주어 고맙다고 한 밤
 
 
 func remember() -> Dictionary:
-	return {met = _met, saw_light = _saw_light, fire = _fire, thanked = _thanked}
+	return {met = _met, saw_light = _saw_light, fire = _fire, thanked = _thanked, beast_day = _beast_day}
 
 
 func recall(kept: Dictionary) -> void:
@@ -17,6 +18,7 @@ func recall(kept: Dictionary) -> void:
 	_saw_light = kept.get("saw_light", false)
 	_fire = kept.get("fire", "")
 	_thanked = int(kept.get("thanked", -1))
+	_beast_day = int(kept.get("beast_day", -1))
 
 
 ## 물건을 건네며 고개를 끄덕인다
@@ -45,7 +47,25 @@ func _remark() -> bool:
 		_thanked = _wolf.last_night
 		_say("wolf_won")
 		return true
+	var beast := _beast_word()
+	if _met and beast:
+		_say(beast)
+		return true
 	return false
+
+
+## 동물을 돌봐 주었거나 버찌를 데리고 왔을 때 먼저 하는 말. 하루에 한 번만 한다
+func _beast_word() -> String:
+	if _beast_day == Day.count or not (_lines.has("dog_seen") or _lines.has("hens_fed")):
+		return ""
+	var animals: Animals = get_tree().get_first_node_in_group("animals")
+	if animals == null:
+		return ""
+	var word := "dog_seen" if animals.is_dog_with(owner.global_position) else "hens_fed" if animals.sprinkled == Day.count or animals.sprinkled == Day.count - 1 else ""
+	if not _lines.has(word):
+		return ""
+	_beast_day = Day.count
+	return word
 
 
 func _topics() -> Array:
@@ -64,6 +84,8 @@ func _answer(topic: String) -> void:
 		var item := topic.trim_prefix("sell_")
 		_sell(item, FORAGE[item], "bought_red" if item == "flyagaric" else "bought")
 		return
+	if topic == "hens":                  # 엘자가 알을 가져가도 좋다고 한다
+		get_tree().call_group("animals", "allow_eggs")
 	Ties.hear(_who, topic)
 	match topic:
 		"old_coin":

@@ -174,5 +174,9 @@
 	"chat_luka_0": {
 		"shape": "oooooooaaaaaaaaaaaaaaaaaaaaaaaooooaaaaeeeeeeeeeeeeeooooeeeeeeeeeiiiiiiiieeeeiiiiiaaaaaaaa",
 		"open": "07993104287521000000000000033909589889077888750951589984028876323887888804704264243210000"
+	},
+	"dog_seen_0": {
+		"shape": "oooooooooeeeeeeeeoooooooooooooooooooooooooooooaaaaeeeeiiiiaaaaooooaaaaiiiiieeeeeeeeiiiiaaaaaaaiiiiiiiii",
+		"open": "0489900847999984268778631444310000000000001226007436979989887800758588422589973885977764101336654310000"
 	}
 }

@@ -224,6 +224,7 @@ func _land() -> bool:
 	var from := camera.global_position
 	var way := -camera.global_basis.z
 	var hit := false
+	get_tree().call_group("animals", "dread", from + way * 0.9)
 	var power: float = POWER[_combo] * Requests.edge()
 	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
 		if not beast.visible or not beast.has_method("cut"):

@@ -3,7 +3,7 @@ extends Node
 ## 바깥세상. 창 없는 실내에 있는 동안에는 골목을 통째로 쉬게 하고, 바깥의 소리를 먹먹하게 한다.
 ## 빵집과 여관이 저마다 제 사정을 알려 온다.
 
-const PARTS := ["Static", "Nature", "Square", "Forest", "Life", "BreadStand", "Sun"]
+const PARTS := ["Static", "Nature", "Square", "Forest", "Life", "BreadStand", "Sun", "Animals"]
 
 const SQUARE_GONE := -46.0       ## 문밖으로 이만큼 나가면 광장은 집들에 가려 보이지 않는다
 ## 아랫마을에서도 보이는 광장의 것들. 나머지는 집들에 가린다

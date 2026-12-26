@@ -118,5 +118,13 @@
 	"eve_fire_0": {
 		"shape": "aaaaaaaaaaooooooooooeeeeeeeeeeeeeooooooooooooooooiiiiiiiiiiiiiaaaaaaaaaaaaaaiiiieeeeeooooeeeeeeeee",
 		"open": "03486897890000831277677766666554344100000000000599958976653864576600666003975999988424786655300000"
+	},
+	"cat_0": {
+		"shape": "eeeeeeeeaaaaaiiiiiaaaaaiiiiioooooooooeeeeeeeeeeeeeeeeeeeiiiiiiooooooeeeeeaaaaaaaaaaaaaaaeeeeeeeeeeeaaaaiiiiieeeeeooooooooo",
+		"open": "02187879978889999609419787666667777777667310000000000002228866510794233477799776982248637862157886997777777666666556300000"
+	},
+	"cat_1": {
+		"shape": "eeeeeeeeeeeeiiiioooooeeeeaaaaaooooooooooiiiieeeeeeeeeeiiiiiiiiiiiiiiooooaaaaaooooooooooooooooiiiiieeeeeeeeeeeeeeeaaaaiiiiiaaaaaaaaaaaaaaaiiiiiaaaaaaaaaa",
+		"open": "02248667749876889953407899999886774223489797349977887489811278994101348998777653000000000000577579435985136999877869078884258088213854440346644465200000"
 	}
 }

@@ -8,6 +8,7 @@ import numpy as np
 from skimage.measure import marching_cubes
 
 B = sys.argv[1]
+DOG = sys.argv[-1] == "dog"        # 마을 개: 같은 뼈대에 주둥이가 짧고 이마가 솟았다
 V = lambda *a: np.array(a, float)
 # 뼈: 이름, 시작 자리, 부모
 JOINTS = [("root", (0, .66, -.42), None), ("spine_1", (0, .675, -.24), "root"), ("spine_2", (0, .675, -.04), "spine_1"), ("chest", (0, .67, .14), "spine_2"),
@@ -75,15 +76,22 @@ def paw(x, p, s):
     return np.maximum(d, .001 - x[..., 1])
 
 
-EYE = V(.0315, .8585, .6545); EYE_R = .0118; LOOK = V(.50, .05, .86) / np.linalg.norm(V(.50, .05, .86))
+EYE = V(.0315, .8585, .6545) if not DOG else V(.0320, .8590, .6550); EYE_R = .0118 if not DOG else .0138; LOOK = V(.50, .05, .86) / np.linalg.norm(V(.50, .05, .86)) if not DOG else V(.40, .04, .91) / np.linalg.norm(V(.40, .04, .91))
 # 눈꼬리는 바깥 위로 치켜 올라간다
-EX = np.cross([0, 1, 0], LOOK); EX /= np.linalg.norm(EX); EY = np.cross(LOOK, EX); TILT = np.radians(22)
+EX = np.cross([0, 1, 0], LOOK); EX /= np.linalg.norm(EX); EY = np.cross(LOOK, EX); TILT = np.radians(22 if not DOG else 9)
 EX, EY = EX * np.cos(TILT) + EY * np.sin(TILT), EY * np.cos(TILT) - EX * np.sin(TILT)
 
 
 HEAD_AT, HEAD_SCALE, HEAD_MOVE = V(0, .825, .50), 1.19, V(0, -.008, -.045)   # 머리를 키우고 옮긴다
-grow = lambda p: (np.asarray(p, float) - HEAD_AT) * HEAD_SCALE + HEAD_AT + HEAD_MOVE
-small = lambda q: (q - HEAD_AT - HEAD_MOVE) / HEAD_SCALE + HEAD_AT
+SHORT = .74 if DOG else 1.          # 눈 앞의 주둥이를 이만큼 줄인다
+
+
+def _snout(p, k):
+    p = np.array(p, float); z = p[..., 2]; p[..., 2] = np.where(z > .655, .655 + (z - .655) * k, z); return p
+
+
+grow = lambda p: (_snout(p, SHORT) - HEAD_AT) * HEAD_SCALE + HEAD_AT + HEAD_MOVE
+small = lambda q: _snout((q - HEAD_AT - HEAD_MOVE) / HEAD_SCALE + HEAD_AT, 1 / SHORT)
 
 
 lipline = lambda z: .8145 + .0022 * np.clip((z - .70) / .06, 0, 1)   # 위아래 입술이 만나는 높이
@@ -97,13 +105,14 @@ def skull(q):
     d = join(d, ball(x, (.040, .832, .612), (.029, .030, .050)), .025)                   # 광대와 턱 근육
     d = join(d, cone(x, (0, .842, .640), (0, .8345, .752), .0375, .0235, (.94, 1, 1)), .016)   # 주둥이 위
     d = join(d, cone(x, (.015, .826, .655), (.0125, .8235, .752), .027, .0175), .012)         # 윗입술
-    d = join(d, ball(x, (.029, .8745, .640), (.020, .0115, .024)), .012)                    # 눈썹뼈
-    d = cut(d, ball(x, (0, .893, .640), (.010, .010, .045)), .016)                       # 이마 가운데 골
+    d = join(d, ball(x, (.029, .8745 if not DOG else .8765, .640 if not DOG else .628), (.020, .0115, .024)), .012)                    # 눈썹뼈
+    if DOG: d = join(d, ball(x, (0, .876, .600), (.050, .040, .052)), .03)             # 둥근 이마
+    if not DOG: d = cut(d, ball(x, (0, .893, .640), (.010, .010, .045)), .016)                       # 이마 가운데 골
     d = cut(d, ball(x, (.034, .862, .672), (.014, .011, .012)), .012)
     e = q.copy(); e[..., 0] = np.abs(e[..., 0]) - EYE[0]; e[..., 1] -= EYE[1]; e[..., 2] -= EYE[2]; r = np.linalg.norm(e, axis=-1)
     d = join(d, r - EYE_R - .0022, .006)                                              # 눈꺼풀
     ex, ey, ez = e @ EX, e @ EY, e @ LOOK
-    slit = np.maximum(np.abs(ey + .0006) - .0047 * np.clip(1 - (ex / .0130) ** 2, 0, 1) ** .6, np.abs(ex) - .0122)
+    slit = np.maximum(np.abs(ey + .0006) - (.0047 if not DOG else .0088) * np.clip(1 - (ex / .0130) ** 2, 0, 1) ** .6, np.abs(ex) - (.0122 if not DOG else .0128))
     d = cut(d, np.maximum(slit, -ez), .0012); d = np.maximum(d, -(r - EYE_R - .0002))
     d = join(d, ball(x, (0, .8405, .7735), (.0160, .0128, .0120)), .006)                 # 코
     d = cut(d, cone(x, (.0075, .8405, .7865), (.0110, .8395, .778), .0030, .0025), .002); d = cut(d, cone(x, (.0110, .839, .7805), (.0165, .8375, .775), .0025, .001), .0015)

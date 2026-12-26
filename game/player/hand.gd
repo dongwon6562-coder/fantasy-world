@@ -113,6 +113,35 @@ func reach(time: float) -> void:
 	await _move(HELD + Vector3(0, -0.02, 0), HELD_TURN + Vector3(6, 0, 0), time)
 
 
+## 손끝을 세워 손바닥으로 그곳을 쓸어 준다. at은 지금의 자리를 돌려주는 함수, thick은 거기서 살갗까지의 두께, lean은 손을 앞으로 눕힌 각도
+func stroke(at: Callable, time: float, thick: float, lean: float) -> void:
+	await reach(0.4)
+	var gone := 0.0
+	var from := _place
+	var turned := _turn
+	while gone < time and at.is_valid():
+		gone += get_process_delta_time()
+		var rub := sin(gone * 3.4)
+		var turn := Vector3(90.0 + lean + rub * 5.0, 198.0, 6.0)
+		var basis_ := Basis.from_euler(turn * (PI / 180.0))
+		var there: Vector3 = get_parent().to_local(at.call()) - basis_.y * (thick + 0.008 * absf(cos(gone * 3.4))) - basis_.z * rub * 0.035
+		var near := smoothstep(0.0, 0.5, gone)
+		_place = from.lerp(Vector3(clampf(there.x, -0.15, 0.2), clampf(there.y, -0.4, 0.08), clampf(there.z, -0.8, -0.3)), near)
+		_turn = turned.lerp(turn, near)
+		await get_tree().process_frame
+	lower()
+
+
+## 들고 있는 먹이를 그 입 밑으로 내민다
+func offer(at: Callable, time: float) -> void:
+	var gone := 0.0
+	while gone < time and _bread != null and at.is_valid():
+		gone += get_process_delta_time()
+		var there: Vector3 = get_parent().to_local(at.call())
+		_place = HELD.lerp(Vector3(clampf(there.x, -0.1, 0.15), clampf(there.y, -0.36, -0.08), clampf(there.z, -0.66, -0.4)), smoothstep(0.0, 0.6, gone))
+		await get_tree().process_frame
+
+
 func lower() -> void:
 	owner.blade.lend(false)
 	await _move(AWAY, HELD_TURN, 0.5)

@@ -37,6 +37,7 @@
 [ext_resource type="PackedScene" path="res://people/guard.tscn" id="31"]
 [ext_resource type="Script" path="res://people/memorials.gd" id="32"]
 [ext_resource type="Script" path="res://market/market.gd" id="33"]
+[ext_resource type="Script" path="res://beasts/animals.gd" id="animals"]
 [ext_resource type="Script" path="res://market/porter.gd" id="34"]
 [ext_resource type="Script" path="res://ui/bag_menu.gd" id="35"]
 [ext_resource type="Script" path="res://weather/rain.gd" id="rain"]
@@ -282,6 +283,9 @@ script = ExtResource("17")
 
 [node name="Player" parent="." instance=ExtResource("7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4.6)
+
+[node name="Animals" type="Node3D" parent="."]
+script = ExtResource("animals")
 
 [node name="Market" type="Node3D" parent="."]
 script = ExtResource("33")
