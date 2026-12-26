@@ -51,7 +51,11 @@ class Child:
         q[:, 0] *= slim
         p = np.stack([p[:, 0] * slim, p[:, 1], p[:, 2]], -1)
         w = np.clip((p[:, 1] - self.neck[1] + .035) / .075, 0, 1)
-        w = (w * w * (3 - 2 * w))[:, None]
+        w = w * w * (3 - 2 * w)
+        # 어깨는 목과 높이가 비슷해도 머리가 아니라 몸을 따른다
+        side = np.clip((np.abs(p[:, 0]) - .060) / .065, 0, 1)
+        low = np.clip((self.neck[1] + .095 - p[:, 1]) / .05, 0, 1)
+        w = (w * (1 - side * side * (3 - 2 * side) * low * low * (3 - 2 * low)))[:, None]
         n = self.neck
         whole = p * self.body
         # 아이는 어깨가 좁다
@@ -66,7 +70,10 @@ class Child:
 
 
 def of(age, d, posed, names, group):
-    """body.npz의 d와 자세 잡은 관절에서 틀을 만든다."""
+    """body.npz의 d와 자세 잡은 관절에서 틀을 만든다. age가 "goblin"이면 고블린의 틀이다."""
+    if age == "goblin":
+        import goblin
+        return goblin.of(d, posed, names, group)
     v = np.asarray(d["v_smile"], float)
     at = lambda n: v[group(n)]
     nose = at("nose_region")

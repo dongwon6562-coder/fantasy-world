@@ -33,6 +33,9 @@ _ARMS = dict(left_arm=(6, 4, -32), right_arm=(6, -4, 32), left_elbow=(-20, -16, 
 STANDS = {
     "man": dict(_ARMS, left_leg=(-1, 5, -3.6), left_foot=(1, 0, 3.6), right_leg=(-1, -5, 3.6), right_foot=(1, 0, -3.6), spine_2=(1, 0, 0)),
     "woman": dict(_ARMS, left_leg=(0, 2, -5.6), right_leg=(0, -2, 5.6), left_foot=(0, 0, 5.6), right_foot=(0, 0, -5.6)),
+    "goblin": dict(left_arm=(16, 10, -34), right_arm=(16, -10, 34), left_elbow=(-34, -22, -4), right_elbow=(-34, 22, 4), left_hand=(0, 0, -5), right_hand=(0, 0, 5),
+                   hips=(6, 0, 0), spine_1=(8, 0, 0), spine_2=(10, 0, 0), spine_3=(9, 0, 0), neck=(-6, 0, 0), head=(-20, 0, 0),
+                   left_leg=(-26, 10, -7), left_knee=(36, 0, 0), left_foot=(-16, 0, 5), right_leg=(-26, -10, 7), right_knee=(36, 0, 0), right_foot=(-16, 0, -5)),
     "old": dict(_ARMS, left_leg=(0, 2, -5.6), right_leg=(0, -2, 5.6), left_foot=(0, 0, 5.6), right_foot=(0, 0, -5.6), spine_1=(4, 0, 0), spine_2=(8, 0, 0), spine_3=(9, 0, 0), neck=(-4, 0, 0), head=(-11, 0, 0)),
 }
 

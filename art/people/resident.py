@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GAME = os.path.abspath(f"{HERE}/../../game/people")
+GAME = os.environ.get("GAME_PEOPLE") or os.path.abspath(f"{HERE}/../../game/people")
 BUILD, HUM = os.environ.get("BUILD", "/root/build"), os.environ.get("HUM", "/root/hum")
 BPY, TTS = os.environ.get("BPY", "/root/bv/bin/python"), os.environ.get("TTS", "/root/tts/v/bin/python")
 STEPS = ("body", "skin", "cloth", "hair", "voice", "build")

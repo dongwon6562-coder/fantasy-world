@@ -51,7 +51,7 @@ func _ready() -> void:
 	add_child(_forge_fire)
 	_forge.position = FORGE + Vector3(0.15, 0.45, 0.35)
 	_forge.light_color = Color(1.0, 0.42, 0.13)
-	_forge.omni_range = 5.5
+	_forge.omni_range = 4.0
 	_forge.omni_attenuation = 1.1
 	_forge.distance_fade_enabled = true
 	_forge.distance_fade_begin = 24.0
@@ -118,7 +118,7 @@ func _process(delta: float) -> void:
 		_light_windows(_look)
 		_look = 0.0
 	var flicker := 1.0 + _noise.get_noise_1d(_time * 7.0) * 0.22 + _noise.get_noise_1d(_time * 1.3 + 90.0) * 0.18
-	_forge.light_energy = 2.6 * flicker
+	_forge.light_energy = lerpf(2.6, 1.0, Day.light) * flicker      # 환한 낮에는 불빛이 벽을 물들이지 못한다
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
 		return

@@ -101,6 +101,8 @@ if OWN.get("freckles") and part == "head":   # 볼과 콧등의 주근깨
     for x, y in rng.integers(0, N, (26000, 2)):
         if rng.random() < where[y, x] * .5: cv2.circle(dots, (int(x), int(y)), int(rng.integers(1, 4) * N / 2048), float(rng.uniform(.2, .9)), -1)
     col *= np.exp(-G(dots, 1.4)[..., None] * np.array([.22, .42, .55], np.float32) * OWN["freckles"])
+if OWN.get("pale"):     # 사람의 붉은 기를 뺀다. 고블린의 살갗
+    dull = lum(col)[..., None]; col = dull + (col - dull) * (1 - OWN["pale"])
 col = col * np.array(OWN.get("tone", (1, 1, 1)), np.float32)   # 볕에 그을리거나 흰 정도
 
 # 요철: 사진의 어두운 골을 실제 골로 본다 + 모공

@@ -452,9 +452,13 @@ func _gaze(delta: float) -> void:
 	goal.x = clampf(goal.x, _face_yaw - TURN_LIMIT, _face_yaw + TURN_LIMIT)
 	goal.y = clampf(goal.y, -28.0, 34.0)
 	# 고개는 무게가 있어 천천히 붙고, 눈은 먼저 가 있다
-	var stiffness := 34.0 if looking else 14.0
-	_look_speed += ((goal - _look) * stiffness - _look_speed * 2.0 * sqrt(stiffness)) * delta
-	_look += _look_speed * delta
+	# 멀리 있는 사람은 드문드문 움직이므로, 시간이 길어도 튀지 않게 용수철을 정확히 푼다
+	var pull := sqrt(34.0 if looking else 14.0)
+	var off := _look - goal
+	var drift := _look_speed + off * pull
+	var fade := exp(-pull * delta)
+	_look = goal + (off + drift * delta) * fade
+	_look_speed = (_look_speed - drift * pull * delta) * fade
 	var turn := _look - Vector2(_face_yaw, _face_pitch)
 	var wobble := Vector2(_drift(0.7, 12.0) * 1.1, _drift(0.8, 13.0) * 0.8)
 	turn += wobble

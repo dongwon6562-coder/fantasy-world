@@ -139,8 +139,8 @@ if LONG:   # 두꺼운 모직은 가슴 아래에 달라붙지 않고 허리까�
     more = gaussian_filter(hull - deep, 1.2); w = np.clip((.17 - np.abs(p[:, 0])) / .05, 0, 1) * np.clip((p[:, 2] - .02) / .04, 0, 1)
     p[on, 2] += (map_coordinates(more, [(p[on, 0] + .17) / .34 * 34, (p[on, 1] - y0) / (y1 - y0) * 27], order=1, mode="constant") * w[on]) * .9; print("gown", more.max().round(3))
 
-AGE = int(sys.argv[5]) if len(sys.argv) > 5 else 0
-if AGE:   # 어른으로 다 입힌 다음에 통째로 아이의 비율로 바꾼다
+AGE = (int(sys.argv[5]) if sys.argv[5].isdigit() else sys.argv[5]) if len(sys.argv) > 5 else 0
+if AGE:   # 어른으로 다 입힌 다음에 통째로 아이나 고블린의 비율로 바꾼다
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import child
     warp = child.of(AGE, d, rig["posed_joints"].astype(float), JN, g); rig = {k: rig[k] for k in rig.files}
     for k in SHAPES: rig["d_" + k] = warp.turn(v, rig["d_" + k].astype(float))
