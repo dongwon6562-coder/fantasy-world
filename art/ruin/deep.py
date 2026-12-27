@@ -34,7 +34,7 @@ def masonry(piece, at, U, V, course=.42, length=.85, *a, **k):
     m = BIG.get(piece, 1.0); return _masonry(piece, at, U, V, course * m, length * m, *a, **k)
 
 
-R.masonry = masonry
+R.masonry, R.BARE = masonry, 0.0
 crystals, lamps = [], []
 
 
@@ -133,8 +133,9 @@ def boss():
         for s in (-1, 1): pillar(x, m + s * 6, high, broken=(i, s) == (1, 1))
     for k, (a, h) in enumerate(((31.6, .22), (32.1, .44))): put_steps(a, x1, m, 4.4 - k * .5, h)
     R.SOLID.append([(31.6 + x1) / 2, D + .11, m, x1 - 31.6, .22, 8.8, 0.0, 0.0]); R.SOLID.append([(32.1 + x1) / 2, D + .22, m, x1 - 32.1, .44, 7.8, 0.0, 0.0])
-    put("boss", "stone", rock(A(x1 - .10, D + 3.1, m), (.5, 5.6, 3.9), wear=.08, rough=.01, moss=.05, tone=.95)); carve("sign", (x1 - .36, D + 3.15, m), 3.2, (-1, 0, 0), .0)
-    for x, z, w, s, q, l in ((13.0, z0 + .5, (.5, 1, .6), 1.3, 21, 1.0), (13.0, z1 - .5, (.5, 1, -.6), 1.1, 22, 1.0), (24.0, z0 + .3, (0, 1, .7), 1.5, 23, 1.2), (24.6, z1 - .3, (0, 1, -.7), 1.2, 24, 1.0), (35.4, z1 - .7, (-.6, 1, -.7), 1.6, 25, 1.2), (35.6, z0 + 5.4, (-.7, 1, .1), .9, 26, 0.0)): cluster("boss", (x, D + .02, z), w, s, 14, q, l)
+    R.ramp_x(31.05, D, 32.12, D + .45, m - 3.9, m + 3.9)
+    put("boss", "stone", rock(A(x1 - .10, D + 3.1, m), (.5, 5.6, 3.9), wear=.08, rough=.01, moss=.05, tone=.95)); carve("mural", (x1 - .36, D + 3.15, m), 3.2, (-1, 0, 0), .0)
+    for x, z, w, s, q, l in ((13.0, z0 + .5, (.5, 1, .6), 1.3, 21, 1.0), (13.0, z1 - .5, (.5, 1, -.6), 1.1, 22, 0.0), (31.2, m - 5.6, (-.1, 1, .5), 1.0, 26, 1.1), (31.2, m + 5.6, (-.1, 1, -.5), .9, 27, 1.1), (24.0, z0 + .3, (0, 1, .7), 1.5, 23, 1.2), (24.6, z1 - .3, (0, 1, -.7), 1.2, 24, 1.0), (35.4, z1 - .7, (-.6, 1, -.7), 1.6, 25, 0.0), (35.6, z0 + 5.4, (-.7, 1, .1), .9, 26, 0.0)): cluster("boss", (x, D + .02, z), w, s, 14, q, l)
     for x, z, c in ((16.0, -146.5, 12), (21.0, -129.0, 12), (28.5, -148.0, 10), (33.8, -129.0, 9), (15.0, -131.2, 8)): R.scatter(x, z, c, .7, .55, D, "boss", .1)
     R.room("hoard", *HOARD, D, D + 2.7, [("s", 32.6, 34.2, D + 2.0, D)], vault=.4, holes=.02)
     put("hoard", "stone", rock(A(33.4, D + .22, -153.4), (2.0, .46, 1.0), wear=.04, moss=.05)); R.SOLID.append([33.4, D + .22, -153.4, 2.0, .46, 1.0, 0.0, 0.0])
@@ -158,7 +159,7 @@ def loose():
     for y in (.5, 1.25, 2.0): put("grate", "iron", R.tube([(0, y, -1.0), (0, y, 0), (0, y, 1.0)], .022, .022, 7, int(y * 10)))
     put("lance", "stone", lathe_x(A(0, 0, 0), [(.034, -.9), (.034, .55), (.050, .60), (.044, .70), (.0, 1.0)], 9)); put("plate", "stone", rock(A(0, -.03, 0), (1.55, .10, .85), wear=.035, rough=.006, moss=0, tone=1.12))
     spots = [(-138.75, .25, .62), (-138.15, .22, .60), (-137.65, .26, .52), (-138.5, .68, .56), (-137.85, .70, .58), (-138.8, 1.05, .46), (-138.2, 1.12, .52), (-137.7, 1.18, .44), (-138.45, 1.52, .44), (-137.95, 1.58, .42), (-138.75, 1.75, .34)]; clog = []
-    for i, (z, y, s) in enumerate(spots): put(f"clog{i}", "stone", rock(A(0, 0, 0), (s * g.uniform(.8, 1.1), s * .85, s * g.uniform(1.0, 1.3)), wear=.05, rough=.045, moss=.1)); clog.append([round(-6.25 + g.normal(0, .08), 3), round(D + y, 3), z, round(g.uniform(0, 6.3), 2), round(g.normal(0, .2), 2)])
+    for i, (z, y, s) in enumerate(spots): put(f"block{i}", "stone", rock(A(0, 0, 0), (s * g.uniform(.8, 1.1), s * .85, s * g.uniform(1.0, 1.3)), wear=.05, rough=.045, moss=.1)); clog.append([round(-6.25 + g.normal(0, .08), 3), round(D + y, 3), z, round(g.uniform(0, 6.3), 2), round(g.normal(0, .2), 2)])
     out["clog"] = clog; return out
 
 

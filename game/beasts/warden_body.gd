@@ -1,9 +1,9 @@
 class_name WardenBody
 extends GoblinBody
-## 돌지기의 몸. 돌트롤의 뼈대를 키우고, 뼈마다 붙는 굳은 갑옷을 한 덩어리로 이어 입힌다. 모형은 art/guild/warden.py가 만든다.
+## 돌지기와 빈 갑옷의 몸. 돌트롤의 뼈대를 키우거나 줄이고, 뼈마다 붙는 굳은 갑옷을 한 덩어리로 이어 입힌다. 모형은 art/guild/warden.py가 만든다.
 
 const ARMOR := "res://guild/models/warden.res"
-const GROWN := 1.2                 ## 돌트롤보다 이만큼 크다
+const PLAIN := ["horn", "core", "rag"]      ## 빈 갑옷에는 없는 것
 const METALS := {
 	"dark": {metal = Color(0.105, 0.105, 0.108), patina = Color(0.082, 0.098, 0.086), green = 0.80, moss = 0.55},
 	"brass": {metal = Color(0.235, 0.165, 0.080), patina = Color(0.075, 0.190, 0.160), green = 1.15, moss = 0.42},
@@ -21,24 +21,28 @@ var hurt := 0.0
 var _glows: Array[ShaderMaterial] = []
 
 func _clad(model: Node3D) -> void:
+	var grown: float = _kind.grown
 	var skeleton: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mesh.free()
 	var skin := Skin.new()
 	for bone in skeleton.get_bone_count():
-		skin.add_bind(bone, Transform3D(Basis.from_scale(Vector3.ONE * GROWN), Vector3.ZERO) * skeleton.get_bone_global_rest(bone).affine_inverse())
+		skin.add_bind(bone, Transform3D(Basis.from_scale(Vector3.ONE * grown), Vector3.ZERO) * skeleton.get_bone_global_rest(bone).affine_inverse())
 	var armor: Dictionary = load(ARMOR).get_meta("armor")
 	for stuff: String in armor:
+		if who != "warden" and stuff in PLAIN:
+			continue
 		var node := _dressed(armor[stuff], stuff)
 		node.name = "armor_" + stuff
 		node.skin = skin
 		skeleton.add_child(node)
 		node.skeleton = NodePath("..")
-	_halo(skeleton, "spine_3", armor.core, 1.0, 0.42)
-	_halo(skeleton, "head", armor.eye, 0.34, 0.7)
+	if who == "warden":
+		_halo(skeleton, "spine_3", armor.core, 1.0, 0.42)
+	_halo(skeleton, "head", armor.eye, 0.28 * grown, 0.7)
 	for bone in skeleton.get_bone_count():
 		var rest := skeleton.get_bone_rest(bone)
-		rest.origin *= GROWN
+		rest.origin *= grown
 		skeleton.set_bone_rest(bone, rest)
 		skeleton.set_bone_pose_position(bone, rest.origin)
 
@@ -64,7 +68,7 @@ func _halo(skeleton: Skeleton3D, bone: String, mesh: Mesh, size: float, much: fl
 		_glows.append(made)
 		puff.material_override = made
 		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		puff.position = rest * spot * GROWN
+		puff.position = rest * spot * (_kind.grown as float)
 		knot.add_child(puff)
 
 
@@ -73,6 +77,9 @@ func _make_held() -> Node3D:
 	var blade: Dictionary = load(ARMOR).get_meta("blade")
 	for stuff: String in blade:
 		held.add_child(_dressed(blade[stuff], stuff))
+	if who != "warden":                # 빈 갑옷의 칼은 한 손에 맞는 크기다
+		for part: Node3D in held.get_children():
+			part.scale = Vector3.ONE * 0.64
 	return held
 
 
@@ -81,6 +88,8 @@ func _dressed(mesh: Mesh, stuff: String) -> MeshInstance3D:
 	node.mesh = mesh
 	node.material_override = _surface(stuff)
 	node.layers |= 2
+	if who != "warden":
+		node.lod_bias = 0.45           # 여럿이 서 있으므로 가볍게 그린다
 	if stuff in ["rune", "core", "eye", "hollow", "mail"]:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node

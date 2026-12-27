@@ -29,17 +29,35 @@ const KINDS := {
 		hits = {"chop": 1.50, "sweep": 1.28}, twist = {"chop": Vector3(20, 10, 0), "sweep": Vector3(6, 32, 0)},
 		relaxed = [Vector3(-0.72, 0.98, 0.42), Vector3(-0.20, -0.42, 0.88)], ready = [Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)],
 		quick = 0.75, low = 0.05, mouth = 2.2, unit = 9.0, far = 90.0,
-	},	"warden": {
-		shape = "troll",
+	},
+	# 돌지기와 빈 갑옷은 돌트롤의 뼈대를 키우거나 줄여 쓴다. 자리는 돌트롤의 크기로 적고 setup에서 grown을 곱한다
+	"warden": {
+		shape = "troll", grown = 1.2,
 		swings = {
-			"chop": [[0.0, Vector3(-0.86, 1.54, 0.62), Vector3(-0.22, 0.78, 0.58)], [0.95, Vector3(-0.62, 2.62, 0.36), Vector3(-0.05, 0.72, -0.69)], [1.25, Vector3(-0.60, 2.69, 0.29), Vector3(-0.05, 0.60, -0.80)],
-				[1.52, Vector3(-0.26, 1.26, 1.42), Vector3(0.10, -0.42, 0.90)], [1.90, Vector3(-0.24, 1.18, 1.38), Vector3(0.10, -0.46, 0.88)], [2.90, Vector3(-0.86, 1.54, 0.62), Vector3(-0.22, 0.78, 0.58)]],
-			"sweep": [[0.0, Vector3(-0.86, 1.54, 0.62), Vector3(-0.22, 0.78, 0.58)], [0.80, Vector3(-1.22, 1.62, 0.12), Vector3(-0.88, 0.06, -0.47)], [1.02, Vector3(-1.25, 1.58, 0.02), Vector3(-0.84, 0.02, -0.54)],
-				[1.30, Vector3(-0.38, 1.32, 1.34), Vector3(0.02, -0.16, 0.99)], [1.50, Vector3(0.31, 1.34, 1.03), Vector3(0.86, -0.12, 0.50)], [2.50, Vector3(-0.86, 1.54, 0.62), Vector3(-0.22, 0.78, 0.58)]],
+			"chop": [[0.0, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)], [0.90, Vector3(-0.52, 2.18, 0.30), Vector3(-0.05, 0.72, -0.69)], [1.22, Vector3(-0.50, 2.24, 0.24), Vector3(-0.05, 0.60, -0.80)],
+				[1.46, Vector3(-0.22, 1.05, 1.18), Vector3(0.10, -0.42, 0.90)], [2.75, Vector3(-0.20, 0.98, 1.15), Vector3(0.10, -0.46, 0.88)], [3.45, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)]],
+			"sweep": [[0.0, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)], [0.72, Vector3(-1.02, 1.35, 0.10), Vector3(-0.88, 0.06, -0.47)], [0.92, Vector3(-1.04, 1.32, 0.02), Vector3(-0.84, 0.02, -0.54)],
+				[1.18, Vector3(-0.32, 1.10, 1.12), Vector3(0.02, -0.16, 0.99)], [1.36, Vector3(0.26, 1.12, 0.86), Vector3(0.86, -0.12, 0.50)], [2.10, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)]],
+			"back": [[0.0, Vector3(0.20, 1.20, 0.80), Vector3(0.84, 0.10, 0.53)], [0.40, Vector3(0.24, 1.38, 0.62), Vector3(0.88, 0.32, -0.34)], [0.60, Vector3(0.24, 1.40, 0.60), Vector3(0.86, 0.34, -0.40)],
+				[0.84, Vector3(-0.22, 1.12, 1.12), Vector3(0.05, -0.14, 0.99)], [1.02, Vector3(-0.84, 1.16, 0.72), Vector3(-0.86, -0.10, 0.50)], [1.80, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)]],
+			"stab": [[0.0, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)], [0.62, Vector3(-0.80, 1.34, 0.02), Vector3(0.12, 0.02, 0.99)], [0.94, Vector3(-0.82, 1.35, -0.08), Vector3(0.14, 0.02, 0.99)],
+				[1.12, Vector3(-0.22, 1.24, 1.22), Vector3(0.04, -0.10, 0.99)], [1.50, Vector3(-0.22, 1.20, 1.18), Vector3(0.04, -0.14, 0.99)], [2.30, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)]],
 		},
-		hits = {"chop": 1.50, "sweep": 1.28}, twist = {"chop": Vector3(20, 10, 0), "sweep": Vector3(6, 32, 0)},
-		relaxed = [Vector3(-0.86, 1.18, 0.50), Vector3(-0.20, -0.42, 0.88)], ready = [Vector3(-0.86, 1.54, 0.62), Vector3(-0.22, 0.78, 0.58)],
-		quick = 0.75, low = 0.05, mouth = 2.6, unit = 9.0, far = 90.0,
+		hits = {"chop": 1.44, "sweep": 1.16, "back": 0.82, "stab": 1.10}, twist = {"chop": Vector3(22, 10, 0), "sweep": Vector3(6, 34, 0), "back": Vector3(5, -34, 0), "stab": Vector3(12, 26, 0)},
+		relaxed = [Vector3(-0.72, 0.98, 0.42), Vector3(-0.20, -0.42, 0.88)], ready = [Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)],
+		quick = 0.75, low = 0.05, mouth = 2.2, unit = 9.0, far = 90.0,
+	},
+	"husk": {
+		shape = "troll", grown = 0.80,
+		swings = {
+			"chop": [[0.0, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)], [0.72, Vector3(-0.52, 2.18, 0.30), Vector3(-0.05, 0.72, -0.69)], [0.96, Vector3(-0.50, 2.24, 0.24), Vector3(-0.05, 0.60, -0.80)],
+				[1.16, Vector3(-0.22, 1.05, 1.18), Vector3(0.10, -0.42, 0.90)], [1.50, Vector3(-0.20, 0.98, 1.15), Vector3(0.10, -0.46, 0.88)], [2.20, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)]],
+			"sweep": [[0.0, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)], [0.60, Vector3(-1.02, 1.35, 0.10), Vector3(-0.88, 0.06, -0.47)], [0.80, Vector3(-1.04, 1.32, 0.02), Vector3(-0.84, 0.02, -0.54)],
+				[1.00, Vector3(-0.32, 1.10, 1.12), Vector3(0.02, -0.16, 0.99)], [1.16, Vector3(0.26, 1.12, 0.86), Vector3(0.86, -0.12, 0.50)], [1.90, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)]],
+		},
+		hits = {"chop": 1.14, "sweep": 0.98}, twist = {"chop": Vector3(20, 10, 0), "sweep": Vector3(6, 32, 0)},
+		relaxed = [Vector3(-0.66, 0.92, 0.46), Vector3(0.10, -0.62, 0.78)], ready = [Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)],
+		quick = 1.0, low = 0.04, mouth = 2.0, unit = 5.0, far = 50.0,
 	},
 }
 ## 저마다 다른 옷의 빛깔: [조끼, 셔츠, 바지]
@@ -68,7 +86,7 @@ var _grip: Variant                 # 손에서 본 무기의 자리. 쓰러져 �
 ## 몸을 입는다. look은 0~1의 수로 살갗의 빛깔을 조금씩 다르게 한다
 func setup(kind: String, holds: String, look: float) -> void:
 	who = kind
-	_kind = KINDS[who]
+	_kind = _grown(KINDS[who])
 	weapon = holds
 	var shape: String = _kind.get("shape", who)      # 몸을 빌려 온 짐승
 	var model: Node3D = load("res://people/models/%s.glb" % shape).instantiate()
@@ -106,6 +124,22 @@ func setup(kind: String, holds: String, look: float) -> void:
 		mesh.layers |= 2
 		mesh.visibility_range_end = 45.0
 	_held.name = "Held"
+
+
+## 빌린 몸을 키우거나 줄이는 만큼 손의 자리도 옮긴다
+static func _grown(from: Dictionary) -> Dictionary:
+	if not from.has("grown"):
+		return from
+	var out := from.duplicate(true)
+	var by: float = from.grown
+	for swing: String in out.swings:
+		for beat: Array in out.swings[swing]:
+			beat[1] *= by
+	for pose: Array in [out.relaxed, out.ready]:
+		pose[0] *= by
+	out.mouth *= by
+	out.low *= by
+	return out
 
 
 func _make_held() -> Node3D:

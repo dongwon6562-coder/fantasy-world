@@ -470,6 +470,9 @@ def nook(boxes):
     return ao
 
 
+BARE = .06                              # 바닥돌이 빠진 정도
+
+
 def room(piece, x0, x1, z0, z1, floor, ceil, doors=(), vault=0.0, along="x", crack=None, holes=0.0, tiles=.75):
     """네모난 방. doors: [(어느 벽 'w e n s', 시작, 끝, 위 높이, 문턱)]. vault는 천장이 둥글게 솟은 높이"""
     ao = nook((x0, x1, floor, ceil, z0, z1))
@@ -526,7 +529,7 @@ def room(piece, x0, x1, z0, z1, floor, ceil, doors=(), vault=0.0, along="x", cra
                     y += h
             u = hi
         wall(u, long, floor, high)
-    dirty = lambda u, v: g.random() > .06
+    dirty = lambda u, v: g.random() > BARE
     masonry(piece, plane((x0, floor, z0), (1, 0, 0), (0, 0, 1), (0, 1, 0)), (0, x1 - x0), (0, z1 - z0), tiles, 1.0, dirty, out=.008, ao=ao, moss=.2, spill=(.16,) * 4)
     box(x0 - .3, x1 + .3, floor - .5, floor, z0 - .3, z1 + .3)
     roof(piece, x0, x1, z0, z1, ceil, vault, along, crack, ao)
@@ -709,10 +712,10 @@ def under():
     scatter(-36.5, -127.95, 6, .28, .3, F1, "rooms", .1)
     scatter(-33.5, -129.8, 7, .3, .34, F1, "rooms", .1)
     # 받침돌
-    m = A(-27.35, F3, -113.8)
+    m = A(-28.05, F3, -113.8)
     put("hall", "stone", rock(m + A(0, .09, 0), (.95, .2, .95), wear=.035, moss=0))
     put("hall", "stone", lathe(m + A(0, .18, 0), [(.33, 0), (.34, .05), (.25, .14), (.22, .45), (.25, .68), (.36, .78), (.37, .86), (.35, .88), (.12, .87), (0, .84)], 18, moss=0, noise=.004))
-    box(-27.75, -26.95, F3, F3 + 1.05, -114.2, -113.4)
+    box(-28.45, -27.65, F3, F3 + 1.05, -114.2, -113.4)
 
 
 def shell():

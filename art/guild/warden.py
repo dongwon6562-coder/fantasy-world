@@ -180,6 +180,10 @@ P, n = limb("left_elbow", ["left_elbow"], el, ha, .16, .93, .028, (.9, 0, -.4), 
 back = norm(np.cross(fi - ha, J["left_hand_pinky_1"] - J["left_hand_index_1"])); back = back * np.sign(back[0]); half = np.linspace(-1.35, 1.35, 23)
 P, n = limb("left_hand", ["left_hand", "left_hand_middle_1"], ha, fi, -.22, .30, .030, tuple(back), rows=10, flare0=.18, roll=.009); t = np.linspace(.25, 1.0, 12)
 P, n = limb("left_hand-1", ["left_hand", "left_hand_middle_1", "left_hand_ring_1", "left_hand_index_1", "left_hand_pinky_1"], ha, fi, .22, .98, .016, tuple(back), angle=half, rows=12, closed=False, trim=(0, 1, 1, 1), roll=.006); studs("left_hand-1", P, n, -3, 4, .009, "dark", 1)
+T_ = [k for k in (1, 2, 3, 4) if f"left_hand_thumb_{k}" in J]; far_ = fi - J["left_hand_thumb_1"]
+for k in T_:         # 엄지도 손가락처럼 등에만 얹는다
+    a = J[f"left_hand_thumb_{k}"]; last = k == T_[-1]; b = a + (a - J[f"left_hand_thumb_{k - 1}"]) * .38 if last else J[f"left_hand_thumb_{k + 1}"]; way = norm(b - a); up = norm(back * .75 - norm(far_)); up = norm(up - way * (way @ up)); q = np.linspace(-1.55, 1.55, 11); t = np.linspace(-.10, 1.02, 6); R_ = [.050, .045, .038, .034][k - 1]
+    P = np.array([[a + (b - a) * s + (up * np.cos(c) + np.cross(way, up) * np.sin(c)) * (R_ * (1 - (.18 * s * s if last else 0)) + .004 * (s < 0)) for c in q] for s in t]); shell(f"left_hand_thumb_{k}", P, .006, False, trim=(1, 1 if last else 0, 0, 0), roll=.004, middle=(a + b) / 2, hits=0)
 for f_ in ("index", "middle", "ring", "pinky"):        # 손가락 마디마다 얹은 쇠
     for k in (1, 2):
         a, b = J[f"left_hand_{f_}_{k}"], J[f"left_hand_{f_}_{k + 1}"]; way = norm(b - a); up = norm(back - way * (back @ way)); q = np.linspace(-1.2, 1.2, 9); t = np.linspace(-.08, 1.02, 6); P = np.array([[a + (b - a) * s + (up * np.cos(c) + np.cross(way, up) * np.sin(c)) * (.040 + .004 * (s < 0)) for c in q] for s in t]); shell(f"left_hand_{f_}_{k}", P, .006, False, trim=(1, 0, 0, 0), roll=.004, middle=(a + b) / 2, hits=0)

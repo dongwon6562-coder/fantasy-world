@@ -29,7 +29,7 @@ varying float hall;                    // 무너진 틈의 빛이 드는 홀인�
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	well = step(-127.35, world_pos.z) * step(-34.0, world_pos.x) * step(world_pos.x, -30.0) * step(world_pos.z, -120.5);
-	hall = step(-119.2, world_pos.z) * step(world_pos.y, -5.3);
+	hall = step(-119.2, world_pos.z) * step(world_pos.y, -5.3) * step(world_pos.x, -26.1);      // 동쪽 문 뒤로는 빛이 들지 않는다
 }
 
 // 해나 달의 빛줄기가 네모난 구멍을 지나 그 자리에 닿는 정도
@@ -98,12 +98,13 @@ void fragment() {
 		shine = sky_reflection(wv, wn, rough, ao);
 	} else {
 		light = vec3(0.0010, 0.0013, 0.0018) * (1.0 + 2.0 * daylight);        // 눈이 겨우 알아보는 어둠
+		light += vec3(0.0016, 0.0038, 0.0085) * smoothstep(-11.0, -15.0, world_pos.y) * (0.7 + 0.3 * wn.y);        // 깊은 곳에는 푸른 돌의 빛이 어렴풋이 배어 있다
 		vec3 first = from_hole(world_pos, wn, vec3(-32.0, WELL_TOP, -124.6), 9.0) * (0.75 + 0.25 * wn.y);
 		if (well > 0.5) {
 			light += first * 1.25 + open_sky(vec3(0.0, 0.8, 0.2)) * 0.16 * smoothstep(-10.5, -4.6, world_pos.y);
 			light += open_sky(vec3(0.0, 0.9, 0.1)) * 0.30 * smoothstep(-4.75, -4.5, world_pos.y);        // 땅 위로 기어 나온 뿌리
 			sun = beam(world_pos, WELL, WELL_TOP + 0.15, 0.08);
-		} else if (world_pos.z < -126.0) {      // 문으로 새어 드는 빛
+		} else if (world_pos.z < -126.0 && world_pos.y > -11.0) {      // 문으로 새어 드는 빛
 			vec3 to = vec3(-32.0, -8.1, -127.2) - world_pos;
 			float far = dot(to, to);
 			to /= sqrt(far + 0.0001);

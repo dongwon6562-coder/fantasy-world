@@ -87,7 +87,7 @@ func recall(kept: Dictionary) -> void:
 	if kept.get("bread", {}):
 		hold_bread(Food.revive(kept.bread), func() -> void: get_tree().call_group("baker", "hear_taste"))
 	var at := Vector3(kept.get("x", 0.0), kept.get("y", 0.0), kept.get("z", 0.0))
-	if at.y < (-12.0 if Forest.is_outside(at) else -4.0) or at.y > 4.0:   # 이상한 곳에 있었다면 처음 자리에서 시작한다
+	if at.y < (-21.0 if Deep.holds(at) else -12.0 if Forest.is_outside(at) else -4.0) or at.y > 4.0:   # 이상한 곳에 있었다면 처음 자리에서 시작한다
 		return
 	global_position = at + Vector3(0, 0.05, 0)
 	_yaw = kept.get("yaw", _yaw)

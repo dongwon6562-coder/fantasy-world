@@ -176,7 +176,7 @@ func _physics_process(delta: float) -> void:
 			if harm.state == "down" and harm.chest().distance_to(hit.position) < 0.8:
 				_scorch(harm, from)
 				break
-	elif _flown > RANGE or to.y < -14.0:
+	elif _flown > RANGE or to.y < -24.0:
 		_fizzle()
 	else:
 		_ball.global_position = to

@@ -79,12 +79,14 @@ void fragment() {
 }
 
 void light() {
+	vec3 lit = LIGHT_COLOR * ATTENUATION;
+	lit /= 1.0 + max(lit.r, max(lit.g, lit.b)) / 9.0;         // 빛이 코앞에 떠 있어도 하얗게 타지 않는다
 	float d = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
 	float metal_here = (1.0 - kind) * step(ROUGHNESS, 0.7);
-	DIFFUSE_LIGHT += d * ATTENUATION * LIGHT_COLOR / PI * mix(1.0, 0.42, metal_here);
+	DIFFUSE_LIGHT += d * lit / PI * mix(1.0, 0.42, metal_here);
 	vec3 h = normalize(LIGHT + VIEW);
 	float nh = clamp(dot(NORMAL, h), 0.0, 1.0);
 	float a = ROUGHNESS * ROUGHNESS;
 	float q = nh * nh * (a * a - 1.0) + 1.0;
-	SPECULAR_LIGHT += mix(vec3(0.014), ALBEDO * 0.75 + 0.02, metal_here) * a * a / (PI * q * q) * d * ATTENUATION * LIGHT_COLOR;
+	SPECULAR_LIGHT += mix(vec3(0.014), ALBEDO * 0.75 + 0.02, metal_here) * a * a / (PI * q * q) * d * lit;
 }

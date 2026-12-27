@@ -1,7 +1,7 @@
 extends Node
 ## 유적에서 찾아 지닌 것. 먹거나 끓일 수 없으므로 가방의 재료와 따로 센다. 주민에게 보여 주면 소문이 난다.
 
-const NAMES := {"coin": "옛 은화", "tablet": "새김돌", "scale": "돌비늘"}
+const NAMES := {"coin": "옛 은화", "tablet": "새김돌", "scale": "돌비늘", "heart": "돌지기의 돌"}
 const COIN_WORTH := 2            ## 군터가 은화 하나에 쳐 주는 동전
 
 var inside := {}                 ## 이름: 개수
@@ -45,6 +45,8 @@ func topic_for(who: String) -> Array:
 		"berta":
 			if count("tablet") > 0 and "tablet" not in shown:
 				return ["tablet", "이 새김돌, 알아보시겠어요?"]
+			if count("heart") > 0 and "heart" not in shown:
+				return ["heart", "갑옷 안에서 이 돌이 나왔어요."]
 		"lothar":
 			if count("scale") > 0 and "scale" not in shown:
 				return ["scale", "숲 유적에서 이걸 주웠어요."]

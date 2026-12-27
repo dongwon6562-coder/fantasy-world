@@ -154,5 +154,13 @@
 	"sell_hilda_0": {
 		"shape": "aaaaaaaaiiiiiiiiaaaaaooooooiiiiiiiiiooooaaaaiiiiiiaaaaooooeeeeeeeeeeeaaaaaaaaaooooiiiieeeeeeeeeeeeeeooooaaaaaaaaaaaaa",
 		"open": "067510258536869809729992248961190000099709798762598546654431000000599410141766076766876688767772775665444345443410000"
+	},
+	"heart_0": {
+		"shape": "iiiiiieeeeeeeeeiiiieeeiiiieeeeeiiiioooaaaaaaaaiiiiiiiiiiiiiiiiiiaaaaaaaaooooaaaaaaaaaaaaaaaaaaaaaiiiiooooooooooooooiiiiaaaaiiiiiiieeeeeeeeeeeeeeeeeee",
+		"open": "09698137614239997994379964022999890098776486544410000000000001986158202375244444563110000000000189648310687777299963573998787777578213225065567000000"
+	},
+	"heart_1": {
+		"shape": "iiiiiaaaaooooiiiiooooeeeeiiiiiiiiiiiioooooiiiieeeeeeiiiiiiiiiiiiiiieeeeooooooooooooooooeeeeooooeeeeaaaaeeeeeeeeeeeeeiiiiiiiiaaaaaaaaaaaaaaaaaaaeeeeiiiioooooiiiiiieeeeaaaaaaaaa",
+		"open": "0359632408459964408788699999963599534441346399952138677766774356566655500410000000000167348067576996377510870577310257300112332310000000000001257764774741665202344444343100000"
 	}
 }

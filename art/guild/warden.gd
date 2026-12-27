@@ -91,7 +91,7 @@ func _lining(mesh: MeshInstance3D) -> void:
 		var corner: int = from[Mesh.ARRAY_INDEX][tri * 3]
 		var at := spots[corner]
 		var bone := _name(skin, bones[corner * wide])
-		var finger := bone.contains("hand_")
+		var finger := bone.contains("hand")
 		if at.y > 1.75 and not bone.contains("arm") and not bone.contains("elbow"):
 			continue                     # 목과 어깨는 깃과 덮개가 다 가린다
 		if not finger and not centers.any(func(c: Array) -> bool: return at.distance_to(c[0]) < c[1]):

@@ -34,6 +34,8 @@ func _topics() -> Array:
 		first.append(GEAR)
 		if Gear.mending() > 0:
 			first.append(["fix", "이것 좀 손봐 주세요. (동전 %s 닢)" % Purse.words(Gear.mending())])
+	if Gear.count("blue") > 0 and "blue" not in Finds.shown:
+		first.append(["blue", "이런 쇠를 보신 적 있어요?"])
 	if Gear.has_stuff():
 		first.append(LOOT)
 	return first + super()
@@ -64,6 +66,9 @@ func _answer(topic: String) -> void:
 					Gear.mend()
 					Bonds.add(_who, "trade")
 					_say("fix_done", _offer_topics))
+		"blue":
+			Finds.show_to(_who, "blue")
+			_say("blue", _offer_topics)
 		"loot":
 			_say("loot", _offer_loot)
 		_ when topic.begins_with("loot_"):

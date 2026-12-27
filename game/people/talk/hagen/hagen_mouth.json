@@ -242,5 +242,13 @@
 	"fg_give_0": {
 		"shape": "aaaaaaaaaaiiiiaaaaaaaaaooooeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeiiiieeeeooooiiiiaaaaaaaaaaaaaa",
 		"open": "0189997999348900997764123262103155421000000000111587870777632377877333799985256700554442100000"
+	},
+	"blue_0": {
+		"shape": "iiiiiiooooeeeeeeeeeeeeeeiiiieeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaooooiiiiiooooaaaaaaaaaiiiieeeeeaaaaiiiiiiiiiieeeeeeeeeooooaaaaaaaaaa",
+		"open": "068985444399963200000001698467447888888877775100000000000001299974984663799998899998988599860798081447787368880075666645543200000"
+	},
+	"blue_1": {
+		"shape": "eeeeeeeeeeeeeeeeeiiiiaaaaoooooaaaaoooooeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaaaaeeeeiiiiiiiieeeeeeeeeooooooiiiiieeeeoooooooooiiiiiiiiieeeeeeeeeeeee",
+		"open": "0589964893102999998880787007788877762144432000000000000022809963787778880599988887743576997769951022742885990036743753310011606654443210000"
 	}
 }

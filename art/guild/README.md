@@ -14,6 +14,7 @@
 - `arms.py` 칼, 방패, 고블린의 몽둥이와 식칼, 트롤의 통나무 (`Arms.make`)
 - `camp.py` 고블린의 천막, 모닥불, 훔친 짐, 허수아비, 부서진 수레 (`goblin_camp.gd`). 짜 맞추는 함수는 `art/house/house.py`의 것
 - `goblin_skin.py`, `troll_skin.py` 몬스터의 살갗. 몸은 `art/people/goblin.py`와 `troll.py`
+- `warden.py` 돌지기와 빈 갑옷이 입은 쇠. 돌트롤의 뼈대 위에 판을 하나씩 두르고 `warden.gd`가 `game/guild/models/warden.res`로 묶는다. 빈 갑옷은 같은 몸을 줄이고 뿔과 가슴의 돌, 천을 뺀 것
 - `sounds.py` 칼과 몬스터의 소리
 
 게임 쪽:
@@ -36,7 +37,7 @@
 
 ## 장비와 전리품 (0.1.26)
 
-- `shapes.py` 칼날과 방패를 짓는 함수. `gear.py`가 이것으로 장검, 송곳니 칼, 돌비늘 칼, 강철 방패, 트롤 가죽 방패와 대장간의 집게, 큰 망치, 풀무 손잡이를 지어 `game/guild/models/gear.glb`로 쓴다
+- `shapes.py` 칼날과 방패를 짓는 함수. `gear.py`가 이것으로 장검, 송곳니 칼, 돌비늘 칼, 푸른 쇠 칼, 강철 방패, 트롤 가죽 방패와 대장간의 집게, 큰 망치, 풀무 손잡이를 지어 `game/guild/models/gear.glb`로 쓴다
 - `arm_gear.py <손 모형 폴더>` 일인칭 팔에 입히는 가죽과 사슬 소매 → `game/people/models/arm_gear.glb`. 팔의 자세마다 하나씩이라, 새 팔 자세를 만들면 다시 돌리고 `Gear.keep_dressed(팔, 자세)`를 부른다
 - `forge_sounds.py` 풀무, 담금질, 쇠가 지글거리는 소리
 - `game/system/gear.gd` 재료, 장비의 숫자, 입은 것, 무뎌짐, 값(자동 로드 `Gear`). 새 장비는 `KINDS`에 한 줄 더하고 `gear.glb`에 같은 이름의 모형을 넣는다. 재료는 `Gear.gain({이름: 개수})`로 준다

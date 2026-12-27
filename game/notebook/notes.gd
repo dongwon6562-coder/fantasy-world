@@ -3,7 +3,7 @@ extends RefCounted
 ## 수첩에 적을 것을 세상에서 모은다: 맡은 약속, 해 볼 만한 일, 배운 것.
 ## 한 가지는 {key, title, from, text, goal(길 안내의 목적지), ready(받으러 가거나 갚으러 갈 수 있다)}이다.
 
-const HUNTS := {"wolf": "place gate", "goblin_few": "site meadow", "goblin_camp": "site camp", "rockback": "place ruin", "troll": "site road"}
+const HUNTS := {"wolf": "place gate", "goblin_few": "site meadow", "goblin_camp": "site camp", "rockback": "place ruin", "troll": "site road", "warden": "place ruin"}
 const SEEKS := {"seek_ring": "place bridge", "seek_axe": "place pool"}
 const IDEAS := 3                 ## 해 볼 만한 일은 이만큼만 적는다
 const FONDEST := 4
@@ -17,6 +17,7 @@ const LESSONS := {
 	"fish": ["낚시", "찌가 쑥 들어가면 당긴다. 달아날 때는 손을 놓고, 지치면 감는다.", "개울 한쪽에 낚싯대가 세워져 있다고 한다.", "place pool"],
 	"sword": ["칼싸움", "맞기 바로 앞에 막으면 상대가 비틀거린다. 베기를 누르고 있다가 놓으면 힘껏 벤다. 숨이 차면 칼이 느려진다.", "모험가 길드에 이름을 올리면 칼과 방패를 준다고 한다.", "place guild"],
 	"forge": ["쇠 벼리기", "쇠는 노랗게 달아올랐을 때 꺼내서 두꺼운 데를 고르게 친다. 식은 쇠나 이미 얇은 데를 치면 솜씨가 떨어진다. 무뎌진 것은 하겐이 고쳐 준다.", "고블린이 떨어뜨린 쇠붙이를 하겐에게 가져가면 무언가 만들 수 있을 것 같다.", "who hagen"],
+	"deep": ["돌문 아래의 갑옷", "큰 칼을 내려찍으면 칼끝이 바닥에 박힌다. 그때 가슴의 푸른 돌을 친다. 바닥을 타고 오는 푸른 물결은 기둥이 막아 준다.", "유적에서 푸른 돌이 놓여 있던 방에 닫힌 돌문이 있다. 가운데에 둥근 홈이 있었다.", "place ruin"],
 	"beast": ["동물 사귀기", "먹이를 주고 쓰다듬으면 정이 든다. 곁에서 뛰거나 칼을 휘두르면 싫어한다.", "농가의 닭과 말, 광장의 고양이. 먹을 것을 들고 다가가 보자.", "place farm"],
 	"tavern": ["주점의 밤", "저녁이면 여관에 사람들이 모인다. 맥주 한 잔을 사서 긴 탁자에 앉으면 건배할 수 있다.", "저녁이면 여관에서 노랫소리가 난다.", "place inn"],
 	"room": ["방 꾸미기", "리네트와 군터에게 산 것을 내 방에 놓는다. 가구도 옮길 수 있다.", "방이 조금 허전하다. 천 가게와 그릇 가게를 둘러보자.", "place cloth"],
@@ -87,6 +88,8 @@ func ideas() -> Array:
 		_add(out, "coin", "옛 은화 보여 주기", "유적에서 찾은 은화다. 옛날 물건을 볼 줄 아는 군터에게 보여 주자.", "who gunter")
 	if Finds.count("tablet") > 0 and "tablet" not in Finds.shown:
 		_add(out, "tablet", "새김돌 보여 주기", "글자 같은 것이 새겨진 돌이다. 베르타 할머니라면 알지도 모른다.", "who berta")
+	if Magic.stone and is_instance_valid(Deep.here) and not Deep.here.fallen and Requests.joined and player.wounds.health > 0.8:
+		_add(out, "learn_deep", LESSONS.deep[0] if Deep.here.opened else "닫힌 돌문 열어 보기", LESSONS.deep[2] if not Deep.here.opened else "돌문 아래에 빈 갑옷들이 서 있다. 푸르게 빛나는 돌이 돋은 홀까지 내려가 보자. 빛 마법과 튼튼한 방패가 있어야 한다.", "place ruin")
 	if late:
 		if not learned.has("tavern") or Day.count % 2 == 0:
 			_add(out, "tavern", "여관의 저녁", "일을 마친 사람들이 여관에 모인다. 노래하는 날도 있다.", "place inn")
