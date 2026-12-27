@@ -22,6 +22,7 @@ func _ready() -> void:
 	visible = false
 	var arm: Node3D = load("res://people/models/arm.glb").instantiate()
 	PersonLook.dress(arm)
+	Gear.keep_dressed(arm, "cup")
 	for mesh: MeshInstance3D in arm.find_children("*", "MeshInstance3D", true, false):
 		mesh.layers = 4   # light_spell.gd의 ARM_LAYER
 	add_child(arm)

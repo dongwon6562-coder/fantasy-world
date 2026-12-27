@@ -60,6 +60,7 @@ func _init(what := "water") -> void:
 	for side: float in [-1.0, 1.0]:
 		var arm: Node3D = load("res://people/models/arm_hold.glb").instantiate()
 		PersonLook.dress(arm)
+		Gear.keep_dressed(arm, "hold")
 		var hand := Node3D.new()
 		hand.add_child(arm)
 		# 손바닥으로 양옆을 받치고, 팔은 화면 아래 구석에서 온다

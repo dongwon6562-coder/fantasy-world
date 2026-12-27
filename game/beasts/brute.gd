@@ -631,6 +631,7 @@ func _die(from: Vector3) -> void:
 
 func _search() -> void:
 	_searched = true
+	Gear.gain({"hide": 2, "scrap": randi_range(1, 3)} if kind == "troll" else {"scrap": randi_range(1, 2), "leather": randi_range(0, 1), "charm": int(randf() < 0.25)})
 	var coins := randi_range(5, 8) if kind == "troll" else randi_range(0, 2)
 	if coins:
 		Purse.gain(coins)

@@ -1,0 +1,310 @@
+class_name GearPage
+extends CanvasLayer
+## 장비를 보는 화면. 대장간에서는 만들 것을 고르고(make), 가방에서는 가진 것 가운데 쓸 것을 고른다(wear).
+## 가운데의 물건은 손가락으로 돌려 볼 수 있다. 보는 동안 세상은 멈춘다.
+
+signal chosen(what: String)
+
+const FROM := {"scrap": "고블린과 그 천막", "leather": "고블린과 그 천막", "fang": "칼로 쫓아낸 늑대", "scale": "옛 유적의 바위등", "hide": "돌트롤", "charm": "고블린"}
+## 자리마다 견주는 것: [이름, 값의 이름, 없을 때의 값, 가장 작은 값, 가장 큰 값, 작을수록 좋은가]
+const MEASURES := {
+	"sword": [["베는 힘", "power", 1.0, 0.5, 1.9, false], ["빠르기", "quick", 1.0, 0.5, 1.4, false], ["닿는 거리", "reach", 0.0, -0.2, 0.24, false], ["숨 아끼기", "tire", 1.0, 0.5, 1.6, true]],
+	"shield": [["받아 내는 힘", "stop", 1.0, 0.3, 2.0, false]],
+	"armor": [["덜 다치기", "ward", 0.0, 0.0, 0.48, false], ["몸 가볍기", "pace", 1.0, 0.86, 1.0, false]],
+}
+const STATES := ["말짱하다", "조금 무뎌졌다", "많이 무뎌졌다"]
+const SPIN := 0.45
+
+var _mode := "make"
+var _slot := "sword"
+var _picked := ""
+var _panel: Panel
+var _title: Label
+var _coins: Label
+var _tabs := {}
+var _list: VBoxContainer
+var _name: Label
+var _text: Label
+var _facts: VBoxContainer
+var _act: Button
+var _view: TextureRect
+var _stage: SubViewport
+var _hold := Node3D.new()        # 돌아가는 받침
+var _camera := Camera3D.new()
+var _drag := 0.0
+
+
+func _init() -> void:
+	layer = 23                     # 저장 단추보다 위에 펼친다
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _ready() -> void:
+	_panel = Panel.new()
+	_panel.add_theme_stylebox_override("panel", UiStyle.panel(0.985))
+	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_panel.offset_left = UiStyle.MARGIN
+	_panel.offset_right = -UiStyle.MARGIN
+	_panel.offset_top = 12
+	_panel.offset_bottom = -12
+	_panel.visible = false
+	add_child(_panel)
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 20
+	box.offset_right = -20
+	box.offset_top = 9
+	box.offset_bottom = -11
+	box.add_theme_constant_override("separation", 7)
+	_panel.add_child(box)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 9)
+	box.add_child(top)
+	_title = UiStyle.label(UiStyle.BOLD, 18, UiStyle.GOLD)
+	_title.custom_minimum_size.x = 118
+	top.add_child(_title)
+	for slot: String in Gear.SLOTS:
+		var tab := UiStyle.button(Gear.SLOTS[slot])
+		tab.custom_minimum_size = Vector2(74, 38)
+		tab.pressed.connect(func() -> void:
+			_slot = slot
+			_picked = ""
+			_refresh())
+		top.add_child(tab)
+		_tabs[slot] = tab
+	_coins = UiStyle.label(UiStyle.REGULAR, 14, UiStyle.INK)
+	_coins.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_coins.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	top.add_child(_coins)
+	var close := UiStyle.button("닫기")
+	close.custom_minimum_size = Vector2(76, 38)
+	close.pressed.connect(shut)
+	top.add_child(close)
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 12)
+	box.add_child(body)
+	_list = VBoxContainer.new()
+	_list.custom_minimum_size.x = 158
+	_list.add_theme_constant_override("separation", 5)
+	body.add_child(_list)
+	_build_stage()
+	body.add_child(_view)
+	var sheet := VBoxContainer.new()
+	sheet.custom_minimum_size.x = 262
+	sheet.add_theme_constant_override("separation", 5)
+	body.add_child(sheet)
+	_name = UiStyle.label(UiStyle.BOLD, 19, UiStyle.INK)
+	sheet.add_child(_name)
+	_text = UiStyle.label(UiStyle.REGULAR, 14, Color(UiStyle.INK, 0.85))
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sheet.add_child(_text)
+	_facts = VBoxContainer.new()
+	_facts.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_facts.add_theme_constant_override("separation", 2)
+	sheet.add_child(_facts)
+	_act = UiStyle.button("")
+	_act.custom_minimum_size.y = 44
+	_act.pressed.connect(_do)
+	sheet.add_child(_act)
+
+
+## 물건을 세워 두고 비추는 작은 방
+func _build_stage() -> void:
+	_view = TextureRect.new()
+	_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_view.mouse_filter = Control.MOUSE_FILTER_STOP
+	_view.resized.connect(_fit)
+	_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_view.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventScreenDrag or event is InputEventMouseMotion and event.button_mask:
+			_drag = event.relative.x * 0.011
+			_hold.rotation.y += _drag)
+	_stage = SubViewport.new()
+	_stage.own_world_3d = true
+	_stage.transparent_bg = true
+	_stage.msaa_3d = Viewport.MSAA_4X
+	_stage.scaling_3d_scale = 1.0
+	_stage.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_view.add_child(_stage)
+	_view.texture = _stage.get_texture()
+	var room := WorldEnvironment.new()
+	room.environment = Environment.new()
+	room.environment.tonemap_mode = Environment.TONE_MAPPER_ACES
+	_stage.add_child(room)
+	for light: Array in [[Vector3(-42, 35, 0), 1.15, Color(1.0, 0.93, 0.83)], [Vector3(-12, -128, 0), 0.8, Color(0.62, 0.76, 1.0)], [Vector3(-20, -40, 0), 0.3, Color(1.0, 0.95, 0.9)]]:
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = light[0]
+		sun.light_energy = light[1]
+		sun.light_color = light[2]
+		_stage.add_child(sun)
+	_camera.fov = 30.0
+	_stage.add_child(_camera)
+	_stage.add_child(_hold)
+
+
+## 화면의 진짜 화소 수에 맞춰 그려야 또렷하다. 두 배까지만
+func _fit() -> void:
+	_stage.size = Vector2i((_view.size * minf(get_viewport().get_final_transform().x.length(), 2.0)).max(Vector2(8, 8)))
+
+
+func open(mode: String) -> void:
+	_mode = mode
+	_picked = ""
+	get_tree().paused = true
+	_panel.visible = true
+	_stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_refresh()
+
+
+func is_open() -> bool:
+	return _panel.visible
+
+
+func shut() -> void:
+	_panel.visible = false
+	_stage.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_clear()
+	get_tree().paused = false
+
+
+func _process(delta: float) -> void:
+	if _panel.visible:
+		_drag = move_toward(_drag, 0.0, delta * 0.1)
+		_hold.rotation.y += SPIN * delta
+
+
+## 이 쪽에 늘어놓을 장비
+func _items() -> Array:
+	return Gear.KINDS.keys().filter(func(item: String) -> bool:
+		return Gear.KINDS[item].slot == _slot and (Gear.KINDS[item].has("needs") if _mode == "make" else Gear.owned.has(item)))
+
+
+func _refresh() -> void:
+	_title.text = "하겐의 대장간" if _mode == "make" else "내 장비"
+	_coins.text = "동전 %s 닢" % Purse.words(Purse.coins) if Purse.coins > 0 else "동전이 없다"
+	for slot: String in _tabs:
+		_tabs[slot].add_theme_color_override("font_color", UiStyle.GOLD if slot == _slot else UiStyle.INK)
+		_tabs[slot].add_theme_stylebox_override("normal", UiStyle.panel(1.0 if slot == _slot else 0.5))
+	for row in _list.get_children():
+		_list.remove_child(row)
+		row.queue_free()
+	var items := _items()
+	if _picked not in items:
+		_picked = Gear.worn[_slot] if Gear.worn[_slot] in items else items[0] if items else ""
+	for item: String in items:
+		var row := UiStyle.button(Gear.KINDS[item].name, HORIZONTAL_ALIGNMENT_LEFT)
+		row.custom_minimum_size.y = 44
+		if item == _picked:
+			row.add_theme_stylebox_override("normal", UiStyle.panel(1.0))
+			row.add_theme_color_override("font_color", UiStyle.GOLD)
+		row.pressed.connect(func() -> void:
+			_picked = item
+			_refresh())
+		_list.add_child(row)
+	_show()
+
+
+func _show() -> void:
+	for row in _facts.get_children():
+		_facts.remove_child(row)
+		row.queue_free()
+	_act.visible = _picked != ""
+	_clear()
+	if _picked == "":
+		_name.text = "아직 갑옷이 없다" if _slot == "armor" else "아직 없다"
+		_text.text = "대장장이 하겐에게 부탁하면 만들 수 있다."
+		return
+	var one: Dictionary = Gear.KINDS[_picked]
+	var mine: bool = Gear.owned.has(_picked)
+	_name.text = Gear.title(_picked) if mine else one.name
+	_text.text = one.text
+	_put_on_stage(_picked)
+	for measure: Array in MEASURES[_slot]:
+		_facts.add_child(_bar(measure))
+	if _mode == "make":
+		var gap := Control.new()
+		gap.custom_minimum_size.y = 3
+		_facts.add_child(gap)
+		for item: String in one.needs:
+			var enough: bool = Gear.count(item) >= one.needs[item]
+			_fact("%s %d / %d%s" % [Gear.STUFF[item][0], Gear.count(item), one.needs[item], "" if enough else "  (%s)" % FROM[item]], UiStyle.INK if enough else Color(0.93, 0.50, 0.36))
+		var lacks := Gear.lacks(_picked)
+		_act.disabled = not lacks.is_empty()
+		_act.text = "%s 모자라다" % PersonHarm.with(lacks[0], "이", "가") if lacks else "두드려 만들기 (동전 %s 닢)" % Purse.words(one.price)
+		return
+	var wear: float = Gear.owned[_picked].wear
+	_fact("%s. %s" % [STATES[0 if wear < 0.35 else 1 if wear < Gear.WEARY else 2], "" if wear < 0.35 else "하겐이 고쳐 준다."], Color(UiStyle.INK, 0.8))
+	var on: bool = Gear.worn[_slot] == _picked
+	_act.disabled = on and _slot != "armor"
+	_act.text = "벗기" if on and _slot == "armor" else "쓰고 있다" if on else "입기" if _slot == "armor" else "이것을 들기"
+
+
+func _fact(words: String, color: Color) -> void:
+	var row := UiStyle.label(UiStyle.REGULAR, 14, color)
+	row.text = words
+	_facts.add_child(row)
+
+
+## 막대 하나. 금빛은 이 물건, 흰 금은 지금 쓰는 것
+func _bar(measure: Array) -> Control:
+	var part := func(value: float) -> float:
+		var much := clampf(inverse_lerp(measure[3], measure[4], value), 0.03, 1.0)
+		return 1.03 - much if measure[5] else much
+	var full: float = part.call(Gear.worth_of(_picked, measure[1], measure[2]))
+	var now: float = part.call(Gear.worth(_slot, measure[1], measure[2]))
+	var row := HBoxContainer.new()
+	var words := UiStyle.label(UiStyle.REGULAR, 14, UiStyle.INK)
+	words.text = measure[0]
+	words.custom_minimum_size.x = 92
+	row.add_child(words)
+	var bar := Control.new()
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.draw.connect(func() -> void:
+		var middle := bar.size.y * 0.5
+		bar.draw_rect(Rect2(0, middle - 3, bar.size.x, 6), Color(UiStyle.INK, 0.14))
+		bar.draw_rect(Rect2(0, middle - 3, bar.size.x * full, 6), UiStyle.GOLD)
+		bar.draw_rect(Rect2(bar.size.x * now - 1, middle - 7, 2, 14), UiStyle.INK))
+	row.add_child(bar)
+	return row
+
+
+func _clear() -> void:
+	for thing in _hold.get_children():
+		_hold.remove_child(thing)
+		thing.queue_free()
+
+
+func _put_on_stage(what: String) -> void:
+	var thing := Suit.make(what) if _slot == "armor" else Arms.make(what)
+	for part: MeshInstance3D in thing.find_children("*", "MeshInstance3D", true, false):      # 어두운 방이라 하늘빛을 줄인다
+		part.material_override = part.material_override.duplicate()
+		part.material_override.set_shader_parameter("shade", 0.30)
+	_hold.add_child(thing)
+	_hold.rotation = Vector3(0, -0.5, 0)
+	match _slot:
+		"sword":                 # 칼끝을 위로 세운다
+			thing.rotation.x = -PI / 2.0
+			thing.position = Vector3(0, -0.40, 0)
+			_hold.rotation = Vector3(0, 1.2, -0.42)
+			_camera.position = Vector3(0, 0, 2.2)
+		"shield":
+			_camera.position = Vector3(0, 0, 1.75)
+		"armor":
+			thing.position = Vector3(0, -1.22, 0)
+			_camera.position = Vector3(0, 0, 1.74)
+
+
+func _do() -> void:
+	if _mode == "make":
+		var what := _picked
+		shut()
+		chosen.emit(what)
+		return
+	if Gear.worn[_slot] == _picked:
+		Gear.take_off(_slot)
+	else:
+		Gear.wear(_picked)
+	_refresh()

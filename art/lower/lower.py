@@ -257,7 +257,6 @@ def smithy(b, put):
         for y in (wy - .14, wy - .58):
             b.beam(TIMBER, [x, y, -.05], [x, y, .84], .09, .09, [1, 0, 0], seed=int(-x * 20 + y), color=shade(1.0), **kw)
     hammer(b, [-1.62, wy - .35, .915], 2.4, "smithy")
-    hammer(b, [ax - .02, ay - .02, .80], .7, "smithy")
     tongs(b, [-2.35, wy - .33, .90], .3, "smithy")
     b.beam(TIMBER, [-3.6, wy - .02, 1.62], [-.8, wy - .02, 1.62], .06, .10, Z, seed=940, color=shade(1.0), **kw)
     for i, x in enumerate(np.linspace(-3.3, -1.1, 7)):                      # 벽에 건 말굽과 낫, 집게

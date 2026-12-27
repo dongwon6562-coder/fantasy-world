@@ -1,9 +1,9 @@
 class_name Arms
 extends RefCounted
-## 칼과 방패, 고블린의 몽둥이와 식칼. 모형은 art/guild/arms.py가 만든다.
+## 칼과 방패, 고블린의 몽둥이와 식칼. 모형은 art/guild/arms.py가, 하겐이 벼려 주는 것과 재료는 gear.py가 만든다.
 ## 손에 쥐는 자리가 원점이고 앞(+z)으로 뻗는다.
 
-const MODEL := "res://guild/models/arms.glb"
+const MODELS: Array[String] = ["res://guild/models/arms.glb", "res://guild/models/gear.glb"]
 const SHADER := "res://guild/shaders/arms.gdshader"
 const TEXTURES := "res://alley/textures/"
 ## 재질: [쇠가 아닌 정도, 그림, 물들이는 색, 그림의 촘촘함, 골의 깊이]
@@ -14,7 +14,17 @@ const LOOKS := {
 	"sack": [1.0, "res://bakery/textures/sack", Color(0.60, 0.57, 0.52), 1.0, 1.5],
 	"rope": [1.0, "res://bakery/textures/sack", Color(0.55, 0.44, 0.28), 2.2, 1.6],
 	"straw": [1.0, "res://alley/textures/timber", Color(1.02, 0.78, 0.38), 1.0, 0.4],
+	"red": [1.0, "res://people/textures/leather", Color(0.62, 0.17, 0.10), 2.0, 0.8],
+	"back": [1.0, "res://people/textures/leather", Color(0.42, 0.26, 0.15), 1.6, 0.8],
+	"hide": [1.0, "res://people/textures/leather", Color(0.36, 0.33, 0.25), 1.3, 2.4],
+	"bone": [1.0, "res://people/textures/leather", Color(2.7, 2.3, 1.62), 0.7, 0.25],
+	"stone": [1.0, "res://alley/textures/rock", Color(0.27, 0.33, 0.37), 2.2, 1.8],
+	"steel": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 0.35],
+	"dark": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 1.6],
+	"brass": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 0.4],
 }
+## 쇠붙이의 빛깔. 적지 않은 것은 닳은 쇠
+const METALS := {"steel": Color(0.45, 0.457, 0.475), "dark": Color(0.17, 0.175, 0.19), "brass": Color(0.60, 0.40, 0.16)}
 const CLUB_WOOD := Color(0.50, 0.40, 0.31)
 
 static var _materials := {}
@@ -22,7 +32,10 @@ static var _materials := {}
 
 ## 물건 하나를 만든다. name은 club, cleaver, log, sword, shield, 허수아비의 post와 dummy
 static func make(name: String) -> Node3D:
-	var all: Node = load(MODEL).instantiate()
+	var all: Node = load(MODELS[0]).instantiate()
+	if not all.has_node(name):
+		all.free()
+		all = load(MODELS[1]).instantiate()
 	var thing: Node3D = all.get_node(name)
 	thing.owner = null
 	all.remove_child(thing)
@@ -41,10 +54,14 @@ static func _material(name: String, stuff: String) -> ShaderMaterial:
 		material.shader = load(SHADER)
 		material.set_shader_parameter("kind", look[0])
 		material.set_shader_parameter("color_tex", load(look[1] + ".webp"))
-		material.set_shader_parameter("normal_tex", load(look[1] + "_n.webp"))
+		material.set_shader_parameter("normal_tex", load(look[1] + ("_normal.webp" if String(look[1]).begins_with("res://people") else "_n.webp")))
 		var tint: Color = CLUB_WOOD if key in ["club/wood", "log/wood"] else look[2]
 		material.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
 		material.set_shader_parameter("tiling", look[3])
 		material.set_shader_parameter("depth", look[4])
+		material.set_shader_parameter("polish", {"steel": 0.95, "brass": 0.7}.get(stuff, 0.0))
+		material.set_shader_parameter("shade", 0.28 if name in ["tongs", "maul", "pull"] else 1.0)
+		if METALS.has(stuff):
+			material.set_shader_parameter("metal", Vector3(METALS[stuff].r, METALS[stuff].g, METALS[stuff].b))
 		_materials[key] = material
 	return _materials[key]

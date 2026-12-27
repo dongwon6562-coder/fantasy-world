@@ -1,0 +1,263 @@
+extends Node
+## 몬스터에게서 얻은 재료와, 대장장이 하겐이 벼려 주는 장비. 무엇을 가졌고 무엇을 들고 입었는지, 얼마나 무뎌졌는지 기억한다.
+## 싸움의 숫자는 blade.gd와 wounds.gd가 여기서 물어 간다. 돌비늘은 유적의 물건이라 Finds가 센다.
+
+signal changed
+
+## 재료: [이름, 팔 때 하나의 값]
+const STUFF := {"scrap": ["고철", 0.5], "leather": ["가죽 조각", 1.0], "fang": ["늑대 송곳니", 2.0], "scale": ["돌비늘", 4.0], "hide": ["트롤 가죽", 9.0], "charm": ["고블린 목걸이", 3.0]}
+const SLOTS := {"sword": "칼", "shield": "방패", "armor": "갑옷"}
+## power 베는 힘, quick 휘두르는 빠르기, reach 더 닿는 거리, tire 숨이 차는 정도, stop 방패가 받아 내는 힘, ward 덜 다치는 만큼, pace 걸음, long 칼의 길이
+const KINDS := {
+	"sword": {slot = "sword", name = "길드의 칼", text = "길드에서 받은 칼. 어디 하나 모난 데가 없다."},
+	"long": {slot = "sword", name = "장검", long = 0.94, power = 1.22, reach = 0.18, needs = {"scrap": 6}, price = 8, text = "길고 곧은 양날. 한 걸음 밖에서 먼저 닿는다."},
+	"fang": {slot = "sword", name = "송곳니 칼", power = 1.02, quick = 1.26, tire = 0.68, needs = {"scrap": 4, "fang": 3}, price = 10, text = "가볍게 휜 외날. 숨이 차기 전에 몇 번이고 벨 수 있다."},
+	"scale": {slot = "sword", name = "돌비늘 칼", long = 0.90, power = 1.62, quick = 0.84, tire = 1.30, reach = 0.08, needs = {"scrap": 8, "scale": 3, "hide": 1}, price = 20, text = "넓고 무거운 검은 쇠에 돌비늘을 물렸다. 느린 만큼 깊이 벤다."},
+	"shield": {slot = "shield", name = "길드의 방패", text = "널빤지에 쇠테를 두른 둥근 방패."},
+	"kite": {slot = "shield", name = "강철 방패", stop = 1.45, needs = {"scrap": 8, "leather": 1}, price = 12, text = "쇠를 얇게 펴서 만든 방패. 받아도 숨이 덜 찬다."},
+	"hide": {slot = "shield", name = "트롤 가죽 방패", stop = 1.75, spikes = true, needs = {"hide": 2, "scrap": 4}, price = 16, text = "질긴 가죽이 매를 삼킨다. 덤벼든 쪽이 뿔에 찔린다."},
+	"leather": {slot = "armor", name = "가죽 갑옷", ward = 0.20, needs = {"leather": 5, "scrap": 2}, price = 10, text = "기름 먹인 가죽을 겹쳐 꿰맸다. 가벼워서 비키는 데 걸리지 않는다."},
+	"mail": {slot = "armor", name = "사슬 갑옷", ward = 0.38, pace = 0.95, needs = {"scrap": 12, "leather": 3}, price = 22, text = "쇠고리 수천 개를 엮었다. 잘 막아 주지만 조금 무겁다."},
+}
+const FINE := ["쓸 만한", "잘 벼린", "빼어난"]     ## 벼린 솜씨
+const BETTER := 0.06             ## 솜씨가 한 단계 좋을 때마다 좋아지는 만큼
+const DULL := 0.24               ## 다 무뎌졌을 때 떨어지는 만큼
+const WEARY := 0.62              ## 이보다 무뎌지면 알려 준다
+const WORN_OUT := {"sword": "칼날이 무뎌졌다. 하겐에게 맡기면 갈아 줄 것이다.", "shield": "방패가 덜컹거린다. 하겐에게 손봐 달라고 하자.", "armor": "갑옷이 여기저기 뜯어졌다. 하겐이 고칠 수 있을 것이다."}
+
+var stuff := {}                  ## 재료 이름: 개수
+var owned := {}                  ## 장비 이름: {fine 솜씨 0~2, wear 무뎌진 정도 0~1}
+var making := ""                 ## 대장간에서 두드리는 중인 것. 이때 저장했다가 불러오면 낸 것을 돌려받는다
+var _arms: Array = []            # 갑옷을 따라 입는 팔: [약한 참조, 자세]
+var worn := {}                   ## 자리: 장비 이름
+
+
+func _ready() -> void:
+	recall({})
+	changed.connect(_dress_arms)
+	Memory.keep(self, "gear")
+
+
+func remember() -> Dictionary:
+	return {stuff = stuff.duplicate(), owned = owned.duplicate(true), worn = worn.duplicate(), making = making}
+
+
+func recall(kept: Dictionary) -> void:
+	stuff = {}
+	owned = {"sword": {fine = 0, wear = 0.0}, "shield": {fine = 0, wear = 0.0}}
+	worn = {"sword": "sword", "shield": "shield", "armor": ""}
+	for item: String in kept.get("stuff", {}):
+		if STUFF.has(item):
+			stuff[item] = int(kept.stuff[item])
+	for item: String in kept.get("owned", {}):
+		if KINDS.has(item):
+			owned[item] = {fine = clampi(int(kept.owned[item].get("fine", 0)), 0, 2), wear = clampf(float(kept.owned[item].get("wear", 0.0)), 0.0, 1.0)}
+	for slot: String in kept.get("worn", {}):
+		if SLOTS.has(slot) and owned.has(kept.worn[slot]) and KINDS[kept.worn[slot]].slot == slot:
+			worn[slot] = String(kept.worn[slot])
+	making = ""
+	changed.emit()
+	if KINDS.get(kept.get("making", ""), {}).has("needs"):
+		_give_back.call_deferred(kept.making)
+
+
+## 다 만들지 못한 것의 재료와 품삯
+func _give_back(what: String) -> void:
+	for item: String in KINDS[what].needs:
+		put(item, KINDS[what].needs[item])
+	Purse.coins += KINDS[what].price
+
+
+func count(item: String) -> int:
+	return Finds.count("scale") if item == "scale" else stuff.get(item, 0)
+
+
+func put(item: String, amount := 1) -> void:
+	if item == "scale":
+		Finds.put("scale", amount)
+	else:
+		stuff[item] = count(item) + amount
+	changed.emit()
+
+
+func take(item: String, amount := 1) -> bool:
+	if count(item) < amount:
+		return false
+	if item == "scale":
+		Finds.put("scale", -amount)
+	else:
+		stuff[item] -= amount
+	changed.emit()
+	return true
+
+
+## 재료를 주웠다. 무엇을 몇 개 얻었는지 알린다
+func gain(found: Dictionary, words := "") -> void:
+	var names := []
+	for item: String in found:
+		if found[item] > 0:
+			put(item, found[item])
+			names.append("%s %d" % [STUFF[item][0], found[item]])
+	if names:
+		get_tree().call_group("notice", "tell", "%s%s개를 챙겼다." % [words, "개, ".join(names)])
+
+
+func has_stuff() -> bool:
+	return STUFF.keys().any(func(item: String) -> bool: return item != "scale" and count(item) > 0)
+
+
+## 가방에 적을 글
+func words() -> String:
+	return ", ".join(STUFF.keys().filter(func(item: String) -> bool: return item != "scale" and count(item) > 0).map(func(item: String) -> String: return "%s %d" % [STUFF[item][0], count(item)]))
+
+
+## 만들 수 있는가. 모자란 것들의 이름을 돌려준다
+func lacks(what: String) -> Array[String]:
+	var out: Array[String] = []
+	for item: String in KINDS[what].needs:
+		if count(item) < KINDS[what].needs[item]:
+			out.append(STUFF[item][0])
+	if not Purse.has(KINDS[what].price):
+		out.append("동전")
+	return out
+
+
+## 재료와 품삯을 낸다
+func spend(what: String) -> bool:
+	if lacks(what) or not Purse.pay(KINDS[what].price):
+		return false
+	for item: String in KINDS[what].needs:
+		take(item, KINDS[what].needs[item])
+	return true
+
+
+## 새로 벼려 낸 것을 받아 바로 갖춘다. 이미 있으면 더 나은 솜씨로 바뀐다
+func receive(what: String, fine: int) -> void:
+	owned[what] = {fine = maxi(fine, owned.get(what, {fine = 0}).fine), wear = 0.0}
+	worn[KINDS[what].slot] = what
+	changed.emit()
+
+
+func wear(what: String) -> void:
+	if owned.has(what):
+		worn[KINDS[what].slot] = what
+		changed.emit()
+
+
+func take_off(slot: String) -> void:
+	worn[slot] = ""
+	changed.emit()
+
+
+## "잘 벼린 장검"처럼 솜씨까지 붙인 이름
+func title(what: String) -> String:
+	return KINDS[what].name if not KINDS[what].has("needs") else "%s %s" % [FINE[owned[what].fine], KINDS[what].name]
+
+
+## 그 재료를 모두 팔 때 받는 동전
+func price_of(item: String) -> int:
+	return floori(count(item) * STUFF[item][1])
+
+
+## 모두 판다. 값을 못 채우는 나머지는 남긴다
+func sell(item: String) -> void:
+	var price := price_of(item)
+	if price > 0 and take(item, ceili(price / STUFF[item][1])):
+		Purse.gain(price)
+
+
+## 지금 갖춘 것이 그 일을 얼마나 잘하는가. 무뎌지면 떨어지고 솜씨가 좋으면 오른다
+func worth(slot: String, what: String, plain := 1.0) -> float:
+	return plain if worn[slot] == "" else worth_of(worn[slot], what, plain)
+
+
+## 그 장비의 값. 아직 없는 것은 쓸 만하게 벼렸을 때로 셈한다
+func worth_of(item: String, what: String, plain := 1.0) -> float:
+	var value := float(KINDS[item].get(what, plain))
+	var mine: Dictionary = owned.get(item, {fine = 0, wear = 0.0})
+	if what in ["power", "stop", "ward"]:
+		value *= (1.0 + BETTER * mine.fine) * (1.0 - DULL * smoothstep(0.35, 1.0, mine.wear))
+	return value
+
+
+## 쓰는 만큼 닳는다
+func rub(slot: String, much: float) -> void:
+	var item: String = worn[slot]
+	if item == "":
+		return
+	var before: float = owned[item].wear
+	owned[item].wear = minf(before + much, 1.0)
+	if before < WEARY and owned[item].wear >= WEARY:
+		get_tree().call_group("notice", "tell", WORN_OUT[slot])
+
+
+## 많이 상한 것을 쓰고 있는가
+func is_weary() -> bool:
+	return worn.values().any(func(item: String) -> bool: return item != "" and owned[item].wear >= WEARY)
+
+
+## 지금 만들 수 있는데 아직 없는 것. 없으면 빈 글
+func next_make() -> String:
+	for item: String in KINDS:
+		if KINDS[item].has("needs") and not owned.has(item) and lacks(item).is_empty():
+			return item
+	return ""
+
+
+## 모두 손보는 데 드는 동전. 멀쩡하면 0
+func mending() -> int:
+	var much := 0.0
+	for item: String in owned:
+		much += owned[item].wear if owned[item].wear > 0.08 else 0.0
+	return ceili(much * 3.0)
+
+
+func mend() -> void:
+	for item: String in owned:
+		owned[item].wear = 0.0
+	changed.emit()
+
+
+## 갖춘 갑옷에 맞춰 팔을 입힌다. pose는 팔 모형의 자세: cup, grip, claw, hold
+func dress_arm(arm: Node3D, pose: String) -> void:
+	for old in arm.get_children():
+		if old.has_meta("gear"):
+			arm.remove_child(old)
+			old.queue_free()
+	var armor: String = worn.armor
+	var sleeve := arm.find_child("cloth__sleeve", true, false) as Node3D
+	if sleeve != null:
+		sleeve.visible = armor == ""
+	if armor == "":
+		return
+	var all: Node = load("res://people/models/arm_gear.glb").instantiate()
+	var suit: Node3D = all.get_node("%s_%s" % [pose, armor])
+	suit.owner = null
+	all.remove_child(suit)
+	all.free()
+	suit.set_meta("gear", true)
+	var layers: int = (arm.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).layers
+	for part: MeshInstance3D in suit.find_children("*", "MeshInstance3D", true, false):
+		part.owner = null
+		part.name = String(part.name).trim_prefix("%s_%s__" % [pose, armor])
+		part.layers = layers
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	arm.add_child(suit)
+	PersonLook.dress(suit)
+
+
+## 팔 모형을 입히고, 갑옷을 갈아입을 때마다 다시 입힌다
+func keep_dressed(arm: Node3D, pose: String) -> void:
+	_arms.append([weakref(arm), pose])
+	arm.set_meta("armor", worn.armor)
+	dress_arm(arm, pose)
+
+
+## 그사이 사라진 팔은 잊고, 남은 팔만 갈아입힌다
+func _dress_arms() -> void:
+	_arms = _arms.filter(func(one: Array) -> bool: return one[0].get_ref() != null)
+	for one: Array in _arms:
+		var arm: Node3D = one[0].get_ref()
+		if arm.get_meta("armor") != worn.armor:
+			arm.set_meta("armor", worn.armor)
+			dress_arm(arm, one[1])

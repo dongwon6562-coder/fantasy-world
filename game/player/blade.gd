@@ -15,6 +15,7 @@ const POWER := [1.0, 1.0, 1.7]
 const PERFECT := 0.24            ## 막기를 시작하고 이 안에 맞으면 쳐 낸다
 const TIRE := 0.13               ## 한 번 벨 때 차는 숨
 const REST := 0.42               ## 1초에 고르는 숨
+const SPIKES := 0.35             ## 뿔 달린 방패로 막았을 때 찔리는 만큼
 const PERSON := 0.6              ## 사람이 한 번 베였을 때 다치는 만큼
 const GRIP := Vector3(0.0, -0.034, -0.008)
 ## 자세: [손의 자리, 칼끝이 가리키는 쪽, 날이 향하는 쪽]
@@ -87,14 +88,10 @@ var _gauge_back := ColorRect.new()
 func _ready() -> void:
 	add_to_group("blade")
 	add_to_group("beside_choices")
-	_sword.add_child(_turned(Arms.make("sword")))
 	var arm := _arm()
 	arm.basis = Basis(Vector3.UP, deg_to_rad(-12)) * Basis(Vector3.BACK, deg_to_rad(62)) * Basis(Vector3.RIGHT, PI / 2.0)
 	arm.position = -(arm.basis * GRIP)
 	_sword.add_child(arm)
-	var board := _turned(Arms.make("shield"))
-	board.scale = Vector3.ONE * 0.82
-	_shield.add_child(board)
 	var left := _arm()
 	var down := Vector3(-0.42, -0.70, 0.58).normalized()
 	var along := (Vector3(0.0, -1.0, -0.2) - down * down.dot(Vector3(0.0, -1.0, -0.2))).normalized()
@@ -109,6 +106,8 @@ func _ready() -> void:
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_glow.setup(_sword)
 	add_child(_glow)
+	_take_up()
+	Gear.changed.connect(_take_up)
 	_build_slash()
 	add_child(_sound)
 	_hit_sound.top_level = true
@@ -120,9 +119,32 @@ func _ready() -> void:
 	make_room(false)
 
 
+## 갖춘 칼과 방패를 손에 쥔다
+func _take_up() -> void:
+	for tool: Array in [[_sword, "sword", 1.0], [_shield, "shield", 0.82]]:
+		var what: String = Gear.worn[tool[1]]
+		if tool[0].get_meta("what", "") == what:
+			continue
+		tool[0].set_meta("what", what)
+		if tool[0].has_node("Held"):
+			var old: Node = tool[0].get_node("Held")
+			tool[0].remove_child(old)
+			old.queue_free()
+		var thing := _turned(Arms.make(what))
+		thing.name = "Held"
+		thing.scale = Vector3.ONE * tool[2]
+		if tool[1] == "sword":
+			_glow.tip = Gear.KINDS[what].get("long", 0.80)
+		for mesh: GeometryInstance3D in thing.find_children("*", "MeshInstance3D", true, false):
+			mesh.layers = ARM_LAYER
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		tool[0].add_child(thing)
+
+
 func _arm() -> Node3D:
 	var arm: Node3D = load("res://people/models/arm_grip.glb").instantiate()
 	PersonLook.dress(arm)
+	Gear.keep_dressed(arm, "grip")
 	return arm
 
 
@@ -260,7 +282,7 @@ func strike() -> void:
 		return
 	_busy = true
 	_combo = 0 if _since > 0.75 else (_combo + 1) % CUTS.size()
-	var weary := lerpf(1.55, 1.0, smoothstep(0.0, 0.45, breath)) / lerpf(1.0, Skill.power("blade"), 0.5)      # 숨이 차면 느려진다
+	var weary := lerpf(1.55, 1.0, smoothstep(0.0, 0.45, breath)) / lerpf(1.0, Skill.power("blade"), 0.5) / Gear.worth("sword", "quick")      # 숨이 차면 느려진다
 	var answering := _answer > 0.0
 	if answering:                # 쳐 내자마자 되친다
 		weary *= 0.55
@@ -283,7 +305,7 @@ func strike() -> void:
 	if not out:
 		_busy = false
 		return
-	breath = maxf(breath - TIRE * power, 0.0)
+	breath = maxf(breath - TIRE * power * Gear.worth("sword", "tire"), 0.0)
 	_play("swing_heavy" if power > 2.0 else "swing_%d" % (_combo + 1), -3.0)
 	owner.jolt(Vector3(0, 0.024 if wide else [0.018, -0.018, 0.0][_combo], 0) + Vector3(-0.02 * float(heavy and not wide), 0, 0), Vector3.ZERO)
 	await _move(path[1], FALL * weary, Tween.EASE_IN)
@@ -333,6 +355,11 @@ func _leap(charge: float) -> void:
 	owner.lunge(lerpf(1.6, 2.6, charge) if not Skill.has("lunge") else lerpf(4.4, 6.6, charge))
 
 
+## 든 칼의 끝이 닿는 거리
+func _reach() -> float:
+	return REACH + Gear.worth("sword", "reach", 0.0)
+
+
 ## 벨 만한 상대 가운데 가장 앞에 있는 것. 없으면 null
 func _mark_out() -> Node3D:
 	var camera: Node3D = get_parent()
@@ -343,7 +370,7 @@ func _mark_out() -> Node3D:
 			continue
 		var gap: Vector3 = beast.chest() - camera.global_position
 		var much: float = gap.normalized().dot(-camera.global_basis.z)
-		if gap.length() < REACH + 1.3 and much > most:
+		if gap.length() < _reach() + 1.3 and much > most:
 			most = much
 			best = beast
 	return best
@@ -357,14 +384,14 @@ func _land(power: float, heavy: bool, wide: bool) -> bool:
 	var hit := false
 	var felt := 0.0                  # 손에 전해지는 만큼
 	get_tree().call_group("animals", "dread", from + way * 0.9)
-	power *= Requests.edge() * Skill.power("blade") * (FURY if _fury > 0.0 else 1.0)
+	power *= Requests.edge() * Gear.worth("sword", "power") * Skill.power("blade") * (FURY if _fury > 0.0 else 1.0)
 	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
 		if not beast.visible or not beast.has_method("cut"):
 			continue
 		var chest: Vector3 = beast.chest()
 		var gap := chest - from
 		var ahead := gap.normalized().dot(way)
-		if gap.length() - beast.girth() * 0.6 > REACH + 0.25 * float(wide) or ahead < (-0.15 if wide else WIDE) or _is_walled(from, chest, beast):
+		if gap.length() - beast.girth() * 0.6 > _reach() + 0.25 * float(wide) or ahead < (-0.15 if wide else WIDE) or _is_walled(from, chest, beast):
 			continue
 		var at: Vector3 = chest - gap.normalized() * beast.girth() * 0.55
 		at.y = lerpf(at.y, from.y - 0.15, 0.35)
@@ -402,6 +429,7 @@ func _bite(beast: Node3D, from: Vector3, power: float, heavy: bool) -> bool:
 		if beast.has_method("smoulder"):
 			beast.smoulder()
 	var soft: bool = beast.cut(from, power, heavy)
+	Gear.rub("sword", 0.007 if soft else 0.016)      # 돌을 치면 날이 빨리 상한다
 	if soft:
 		Skill.practise("blade", 1.5 if heavy else 1.0, beast)
 		if _ablaze > 0.0:
@@ -457,7 +485,7 @@ func _send_gust(power: float) -> void:
 		if not beast.visible or not beast.has_method("cut"):
 			continue
 		var gap: Vector3 = beast.chest() - from
-		if gap.length() < REACH or gap.length() > GUST_REACH or gap.normalized().dot(way) < 0.86 or _is_walled(from, beast.chest(), beast):
+		if gap.length() < _reach() or gap.length() > GUST_REACH or gap.normalized().dot(way) < 0.86 or _is_walled(from, beast.chest(), beast):
 			continue
 		get_tree().create_timer(gap.length() / 19.0).timeout.connect(func() -> void:
 			if is_instance_valid(beast):
@@ -507,12 +535,12 @@ func _cut_person(from: Vector3, way: Vector3) -> bool:
 		if not person.owner.visible or person.harm.state == "down":
 			continue
 		var gap: Vector3 = person.eyes() - Vector3(0, 0.35, 0) - from
-		if gap.length() < REACH - 0.3 and gap.normalized().dot(way) > 0.80:
+		if gap.length() < _reach() - 0.3 and gap.normalized().dot(way) > 0.80:
 			Memory.keep_before()
 			person.harm.hit(PERSON, "player", from)
 			_mark(from + gap * 0.85, true)
 			return true
-	var at := CityLaw.strike(from, way, REACH, PERSON)      # 큰 도시의 사람
+	var at := CityLaw.strike(from, way, _reach(), PERSON)      # 큰 도시의 사람
 	if at.is_finite():
 		_mark(at, true)
 	return at.is_finite()
@@ -566,9 +594,12 @@ func take(amount: float, from: Vector3, foe: Node = null) -> float:
 		get_tree().call_group("light_spell", "flash", foe)
 		return 0.0
 	_play("block_%d" % randi_range(1, 3))
+	Gear.rub("shield", 0.03 * minf(amount, 1.0))
+	if Gear.worth("shield", "spikes", 0.0) and foe != null and foe.has_method("cut") and foe.global_position.distance_to(owner.global_position) < 2.6:
+		foe.cut(owner.global_position, SPIKES, false)
 	if foe != null:
 		Skill.practise("shield", 0.6, foe)
-	var weight := amount * 1.5 / Skill.power("shield") * (0.5 if Skill.has("steady") else 1.0)
+	var weight := amount * 1.5 / Gear.worth("shield", "stop") / Skill.power("shield") * (0.5 if Skill.has("steady") else 1.0)
 	var left := maxf(weight - breath, 0.0)      # 숨이 모자라면 방패가 밀려 그만큼 맞는다
 	breath = maxf(breath - weight, 0.0)
 	owner.jolt(Vector3(0.05, 0, 0), owner.global_position - from)
@@ -587,9 +618,9 @@ func is_striking() -> bool:
 
 ## 막는 동안에는 천천히 걷는다
 func pace() -> float:
-	var quick := 1.12 if out and Skill.has("light") else 1.0
+	var quick: float = Gear.worth("armor", "pace") * (1.12 if out and Skill.has("light") else 1.0)
 	if guarding:
-		return 0.62 if not Skill.has("steady") else 0.92
+		return Gear.worth("armor", "pace") * (0.62 if not Skill.has("steady") else 0.92)
 	return quick * (0.6 if _charge >= 0.0 else 1.0)
 
 

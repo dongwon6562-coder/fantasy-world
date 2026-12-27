@@ -16,6 +16,7 @@ const LESSONS := {
 	"gather": ["버섯과 산딸기", "비가 온 뒤에 버섯이 많이 난다. 향초는 물가에 난다. 딴 자리에는 이틀 뒤에 다시 난다.", "숲에는 따 먹을 것이 많다고 한다.", "grow berry"],
 	"fish": ["낚시", "찌가 쑥 들어가면 당긴다. 달아날 때는 손을 놓고, 지치면 감는다.", "개울 한쪽에 낚싯대가 세워져 있다고 한다.", "place pool"],
 	"sword": ["칼싸움", "맞기 바로 앞에 막으면 상대가 비틀거린다. 베기를 누르고 있다가 놓으면 힘껏 벤다. 숨이 차면 칼이 느려진다.", "모험가 길드에 이름을 올리면 칼과 방패를 준다고 한다.", "place guild"],
+	"forge": ["쇠 벼리기", "쇠는 노랗게 달아올랐을 때 꺼내서 두꺼운 데를 고르게 친다. 식은 쇠나 이미 얇은 데를 치면 솜씨가 떨어진다. 무뎌진 것은 하겐이 고쳐 준다.", "고블린이 떨어뜨린 쇠붙이를 하겐에게 가져가면 무언가 만들 수 있을 것 같다.", "who hagen"],
 	"beast": ["동물 사귀기", "먹이를 주고 쓰다듬으면 정이 든다. 곁에서 뛰거나 칼을 휘두르면 싫어한다.", "농가의 닭과 말, 광장의 고양이. 먹을 것을 들고 다가가 보자.", "place farm"],
 	"tavern": ["주점의 밤", "저녁이면 여관에 사람들이 모인다. 맥주 한 잔을 사서 긴 탁자에 앉으면 건배할 수 있다.", "저녁이면 여관에서 노랫소리가 난다.", "place inn"],
 	"room": ["방 꾸미기", "리네트와 군터에게 산 것을 내 방에 놓는다. 가구도 옮길 수 있다.", "방이 조금 허전하다. 천 가게와 그릇 가게를 둘러보자.", "place cloth"],
@@ -96,6 +97,13 @@ func ideas() -> Array:
 	elif Requests.can_take() and Requests.taken.is_empty() and not Requests.board().is_empty():
 		var title: String = Requests.ALL[Requests.board()[0]].title
 		_add(out, "board", "새 의뢰 보러 가기", "오늘 게시판에 \"%s\"라고 적힌 종이가 붙었다." % title, "place guild")
+	if Requests.armed and not late and not Village.is_shunned_by("hagen"):
+		if Gear.is_weary():
+			_add(out, "mend", "장비 고치기", "쓰던 것이 많이 상했다. 하겐에게 맡기면 동전 %s 닢이면 된다." % Purse.words(Gear.mending()), "who hagen")
+		elif Gear.next_make():
+			_add(out, "forge", "%s 벼리기" % Gear.KINDS[Gear.next_make()].name, "재료와 품삯이 다 모였다. 하겐의 대장간에서 두드려 만들자.", "who hagen")
+		elif not learned.has("forge") and Gear.has_stuff():
+			_add(out, "learn_forge", LESSONS.forge[0], LESSONS.forge[2], "who hagen")
 	var innkeeper := Landmarks.talk_of("innkeeper", tree)
 	if innkeeper != null and Village.is_alive("innkeeper") and innkeeper.quest == "":
 		_add(out, "ask_inn", "브루노와 이야기하기", "여관에 손님이 없다. 무슨 걱정이 있는 얼굴이다.", "who innkeeper")

@@ -194,6 +194,7 @@ func _blob(at: Vector3, size: Vector2, turn: float, dark: float) -> void:
 func _arm(file: String) -> Node3D:
 	var arm: Node3D = load("res://people/models/%s.glb" % file).instantiate()
 	PersonLook.dress(arm)
+	Gear.keep_dressed(arm, file.trim_prefix("arm_"))
 	return arm
 
 

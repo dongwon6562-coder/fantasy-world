@@ -17,7 +17,7 @@ var _sure := false               # 그만두기를 한 번 눌렀다
 
 
 func _init() -> void:
-	layer = 20
+	layer = 23                     # 저장 단추보다 위에 펼친다
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 

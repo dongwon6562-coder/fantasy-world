@@ -55,6 +55,7 @@ func _ready() -> void:
 	_rod.add_child(forest.piece("rod__0", Color(0.8, 0.4, 0, 0)))
 	var arm: Node3D = load("res://people/models/arm_grip.glb").instantiate()
 	PersonLook.dress(arm)
+	Gear.keep_dressed(arm, "grip")
 	arm.basis = Basis(Vector3.UP, deg_to_rad(-12)) * Basis(Vector3.BACK, deg_to_rad(62)) * Basis(Vector3.RIGHT, PI / 2.0)        # 팔꿈치는 오른쪽 아래, 엄지는 낚싯대 끝 쪽
 	arm.position = Vector3(0, 0, -0.16) - arm.basis * GRIP
 	_rod.add_child(arm)
