@@ -4,10 +4,15 @@ extends Control
 
 signal picked(key: String)
 
-const PICTURE: Texture2D = preload("res://notebook/chart.webp")
-const RUIN: Texture2D = preload("res://notebook/chart_ruin.webp")
-const CITY: Texture2D = preload("res://notebook/chart_city.webp")       ## 위쪽에 이어 붙인 종이. 큰 도시
-const MOUNTAIN: Texture2D = preload("res://notebook/chart_mountain.webp")       ## 왼쪽에 이어 붙인 종이. 바람 부는 산. 절반 크기로 그려 두었다
+## 종이들. 아주 큰 그림이라 수첩을 펼친 동안에만 읽어 둔다(warm, forget)
+const SHEETS := {
+	"village": "res://notebook/chart.webp",
+	"ruin": "res://notebook/chart_ruin.webp",
+	"city": "res://notebook/chart_city.webp",              # 위쪽에 이어 붙인 종이. 큰 도시
+	"mountain": "res://notebook/chart_mountain.webp",      # 왼쪽에 이어 붙인 종이. 바람 부는 산. 절반 크기로 그려 두었다
+}
+const PICTURE_SIZE := Vector2(2448, 2754)
+const CITY_SIZE := Vector2(2448, 2430)
 const MOUNTAIN_SIZE := Vector2(3600, 5184)
 const RUIN_AT := Vector2(403, 206)
 const X0 := -64.0
@@ -30,6 +35,8 @@ var found: Array = []            ## 찾아낸 곳
 
 const NOWHERE_GOAL := Vector3.INF
 
+static var _sheets := {}        # 읽어 둔 종이
+
 var _scale := START
 var _middle := Vector2.ZERO      # 화면 가운데에 오는 그림의 점
 var _fingers := {}
@@ -39,16 +46,46 @@ var _over := Control.new()       # 핀과 화살표는 번지지 않게 위에 �
 var _names := {}                 # 지금 보이는 이름표: 곳 -> Rect2
 
 
+## 수첩을 펼치면 뒤에서 읽기 시작한다
+static func warm() -> void:
+	for key: String in SHEETS:
+		if not _sheets.has(key):
+			ResourceLoader.load_threaded_request(SHEETS[key])
+
+
+## 수첩을 덮으면 메모리에서 내린다
+static func forget() -> void:
+	_collect()                    # 읽던 것이 남아 있으면 받아서 함께 버린다
+	_sheets.clear()
+
+
+## 다 읽은 종이를 받아 둔다. 새로 받은 것이 있으면 참
+static func _collect() -> bool:
+	var had := _sheets.size()
+	for key: String in SHEETS:
+		if not _sheets.has(key) and ResourceLoader.load_threaded_get_status(SHEETS[key]) == ResourceLoader.THREAD_LOAD_LOADED:
+			_sheets[key] = ResourceLoader.load_threaded_get(SHEETS[key])
+	return _sheets.size() > had
+
+
+func _process(_delta: float) -> void:
+	if _collect():
+		queue_redraw()
+	if _sheets.size() == SHEETS.size():
+		set_process(false)
+
+
 ## 세 장을 이은 종이 전체. 큰 도시는 마을 지도의 위쪽, 산은 두 장의 왼쪽이라 0보다 작다
 static func _whole() -> Rect2:
-	return Rect2(-MOUNTAIN_SIZE.x, -CITY.get_height(), PICTURE.get_width() + MOUNTAIN_SIZE.x, MOUNTAIN_SIZE.y)
+	return Rect2(-MOUNTAIN_SIZE.x, -CITY_SIZE.y, PICTURE_SIZE.x + MOUNTAIN_SIZE.x, MOUNTAIN_SIZE.y)
 
 
 static func spot(at: Vector3) -> Vector2:
-	return Vector2((at.x - X0) * PX, PICTURE.get_height() * 0.5 + ((at.z - Z_MID) * sin(TILT) - at.y * cos(TILT)) * PX)
+	return Vector2((at.x - X0) * PX, PICTURE_SIZE.y * 0.5 + ((at.z - Z_MID) * sin(TILT) - at.y * cos(TILT)) * PX)
 
 
 func _init() -> void:
+	warm()
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var look := ShaderMaterial.new()
@@ -141,12 +178,15 @@ func _tap(at: Vector2) -> void:
 
 
 func _draw() -> void:
-	var whole := Rect2(_on_page(Vector2.ZERO), PICTURE.get_size() * _scale)
-	draw_texture_rect(PICTURE, whole, false)
-	draw_texture_rect(CITY, Rect2(_on_page(Vector2(0, -CITY.get_height())), CITY.get_size() * _scale), false)
-	draw_texture_rect(MOUNTAIN, Rect2(_on_page(Vector2(-MOUNTAIN_SIZE.x, -CITY.get_height())), MOUNTAIN_SIZE * _scale), false)
-	if "ruin" in found:
-		draw_texture_rect(RUIN, Rect2(_on_page(RUIN_AT), RUIN.get_size() * _scale), false)
+	# 아직 읽는 중인 종이는 비워 둔다. 읽는 대로 하나씩 나타난다
+	if _sheets.has("village"):
+		draw_texture_rect(_sheets.village, Rect2(_on_page(Vector2.ZERO), PICTURE_SIZE * _scale), false)
+	if _sheets.has("city"):
+		draw_texture_rect(_sheets.city, Rect2(_on_page(Vector2(0, -CITY_SIZE.y)), CITY_SIZE * _scale), false)
+	if _sheets.has("mountain"):
+		draw_texture_rect(_sheets.mountain, Rect2(_on_page(Vector2(-MOUNTAIN_SIZE.x, -CITY_SIZE.y)), MOUNTAIN_SIZE * _scale), false)
+	if "ruin" in found and _sheets.has("ruin"):
+		draw_texture_rect(_sheets.ruin, Rect2(_on_page(RUIN_AT), _sheets.ruin.get_size() * _scale), false)
 	_draw_way()
 	_draw_names()
 

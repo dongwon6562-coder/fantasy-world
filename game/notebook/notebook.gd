@@ -207,6 +207,7 @@ func open(page := "") -> void:
 	if _book.visible or _player == null or get_tree().paused:
 		return
 	_guide = get_tree().get_first_node_in_group("guide")
+	Chart.warm()
 	_opened = true
 	get_tree().paused = true
 	if page:
@@ -235,6 +236,10 @@ func close() -> void:
 	_open.visible = true
 	_open.modulate.a = 0.7
 	get_tree().paused = false
+	if _sheet != null:            # 지도의 큰 그림을 놓아 준다
+		_sheet.queue_free()
+		_sheet = null
+	Chart.forget()
 	_play(-16.0)
 
 

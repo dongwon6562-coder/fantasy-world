@@ -74,7 +74,7 @@ var _moves := {}                    # 할 줄 아는 몸짓
 var _bones := {}
 var _rests := {}
 var _turns := {}                    # 이번 프레임에 뼈마다 더해진 회전
-var _faces: Array[Dictionary] = []  # {mesh, 표정 이름: 번호}
+var _faces: Array[MeshInstance3D] = []  # 표정이 있는 조각들
 var _time := randf() * 50.0
 var _look := Vector2.ZERO
 var _look_speed := Vector2.ZERO
@@ -144,12 +144,11 @@ func _measure_thumbs() -> void:
 func see_faces(parts: Array) -> void:
 	_faces.clear()
 	for node: MeshInstance3D in parts:
-		if not node.mesh is ArrayMesh or node.mesh.get_blend_shape_count() == 0:
-			continue
-		var shapes := {}
-		for i in node.mesh.get_blend_shape_count():
-			shapes[String(node.mesh.get_blend_shape_name(i))] = i
-		_faces.append({mesh = node, shapes = shapes})
+		if node.has_meta("face"):
+			node.set_instance_shader_parameter(&"face_page", node.get_meta("face").page)
+			_faces.append(node)
+		elif node.mesh is ArrayMesh and node.mesh.get_blend_shape_count() > 0:     # 턱 끈처럼 엔진의 표정 모양을 그대로 쓰는 것
+			_faces.append(node)
 
 
 func is_talking() -> bool:
@@ -343,6 +342,21 @@ func _process(delta: float) -> void:
 		_reach(side, _hands[side], 1.0)
 	for side: String in grasp:
 		_reach(side, grasp[side], (1.0 - _lying) * (1.0 - hurt * slack))
+	_show_face()
+
+
+## 뼈대를 다 움직인 다음에 부른다. 표정은 고개가 돌아간 만큼 돌려서 더해야 한다
+func _show_face() -> void:
+	if _faces.is_empty():
+		return
+	var head: int = _bones["head"]
+	var turn := (skeleton.get_bone_global_pose(head).basis * skeleton.get_bone_global_rest(head).basis.inverse()).get_rotation_quaternion()
+	for node in _faces:
+		if node.has_meta("face"):
+			FaceBook.show(node, _values, build, turn)
+			continue
+		for i in node.mesh.get_blend_shape_count():
+			node.set_blend_shape_value(i, _values.get(String(node.mesh.get_blend_shape_name(i)), 0.0))
 
 
 ## 손이 정한 자리를 쥐도록 어깨와 팔꿈치, 손목을 돌린다. 팔꿈치는 아래쪽 바깥으로 굽는다
@@ -740,6 +754,3 @@ func _face(delta: float) -> void:
 		_values[shape] = _mouth[shape]
 	_values["open"] = maxf(maxf(maxf(_values["open"], _feels.open), 0.10 * _lying + 0.08 * hurt), 0.45 * bare)
 	_values["wide"] = maxf(maxf(_values["wide"], _feels.wide), 0.9 * bare)
-	for face in _faces:
-		for shape: String in face.shapes:
-			face.mesh.set_blend_shape_value(face.shapes[shape], _values[shape] if _values.has(shape) else build.get(shape, 0.0))
