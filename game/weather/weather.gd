@@ -11,7 +11,7 @@ const GATHER := 45.0             ## 구름이 다 끼는 데 걸리는 시간(�
 const POUR := 14.0               ## 비가 굵어지는 시간
 const SOAK := 50.0               ## 땅이 다 젖는 시간
 const DRY := 260.0               ## 땅이 마르는 시간. 해가 나면 더 빠르다
-const FIRST_RAIN := 210.0        ## 비를 한 번도 못 본 사람에게 처음 비가 오기까지
+const FIRST_RAIN := 760.0        ## 비를 한 번도 못 본 사람에게 처음 비가 오기까지
 
 var kind := "clear"
 var overcast := 0.0

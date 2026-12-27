@@ -11,14 +11,16 @@ var _gear: GearPage
 
 func _ready() -> void:
 	layer = 9
+	add_to_group("bag_menu")
 	_open = UiStyle.button("가방")
 	_open.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_open.offset_left = -UiStyle.MARGIN - 190
 	_open.offset_right = -UiStyle.MARGIN - 122
-	_open.offset_top = 14
-	_open.offset_bottom = 48
-	_open.modulate.a = 0.55
+	_open.offset_top = 10
+	_open.offset_bottom = 52
+	_open.modulate.a = 0.7
 	_open.pressed.connect(_toggle)
+	Coach.mark(_open, "bag")
 	add_child(_open)
 	_panel = PanelContainer.new()
 	var box := UiStyle.panel(0.86)
@@ -38,9 +40,13 @@ func _ready() -> void:
 	Bag.changed.connect(_refresh)
 
 
+func is_open() -> bool:
+	return _panel.visible
+
+
 func _toggle() -> void:
 	_panel.visible = not _panel.visible
-	_open.modulate.a = 1.0 if _panel.visible else 0.55
+	_open.modulate.a = 1.0 if _panel.visible else 0.7
 	_refresh()
 
 
@@ -50,7 +56,7 @@ func _process(delta: float) -> void:
 		return
 	var working: bool = _player.is_working()      # 일하는 동안에는 화면을 비워 준다
 	_open.visible = not working
-	if working and _panel.visible:
+	if (working or _player.blade.out) and _panel.visible:        # 싸울 때도 비워 준다
 		_toggle()
 	_wait -= delta
 	if _panel.visible and _wait <= 0.0:
@@ -65,7 +71,8 @@ func _refresh() -> void:
 		_rows.remove_child(row)
 		row.queue_free()
 	_line("동전 %s 닢" % Purse.words(Purse.coins) if Purse.coins > 0 else "동전이 없다", UiStyle.GOLD)
-	_line(_player.hunger.words(), UiStyle.INK)
+	_bar(_player.hunger.words(), _player.hunger.full, _player.hunger.full <= Hunger.HUNGRY)
+	_bar(_player.wounds.words(), _player.wounds.health, _player.wounds.health < 0.4)
 	if Bag.is_empty():
 		_line("재료가 없다", Color(UiStyle.INK, 0.65))
 	else:
@@ -97,6 +104,22 @@ func _refresh() -> void:
 		taste.pressed.connect(_eat_berry)
 		_rows.add_child(taste)
 	_panel.reset_size()
+
+
+## 글 아래에 얼마나 남았는지 가는 줄로 보여 준다
+func _bar(text: String, much: float, low: bool) -> void:
+	_line(text, UiStyle.INK)
+	var back := ColorRect.new()
+	back.color = Color(UiStyle.INK, 0.16)
+	back.custom_minimum_size.y = 4
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fill := ColorRect.new()
+	fill.color = Color(0.86, 0.36, 0.24) if low else UiStyle.GOLD
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fill.anchor_right = clampf(much, 0.02, 1.0)
+	fill.anchor_bottom = 1.0
+	back.add_child(fill)
+	_rows.add_child(back)
 
 
 func _line(text: String, color: Color) -> Label:

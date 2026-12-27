@@ -60,6 +60,7 @@ func _ready() -> void:
 	add_to_group("beside_choices")
 	add_to_group("windblown")
 	layer.add_child(_button)
+	Coach.mark(_button, "fire")
 	add_child(layer)
 
 

@@ -6,13 +6,14 @@ signal changed
 
 ## 한 바퀴: [이름, 머무는 시간(초), 끝날 때의 밤]
 const PARTS := [["dusk", 300.0, 0.0], ["nightfall", 150.0, 1.0], ["night", 420.0, 1.0], ["dawn", 150.0, 0.0], ["morning", 240.0, 0.0], ["day", 600.0, 0.0]]
+const START := 4                 ## 처음 온 날은 아침에 시작한다. 가게가 모두 열려 있고 밤까지 넉넉하다
 const SUNRISE := 0.55            ## 새벽의 이만큼이 지나면 해가 뜬다
 const EVENING := 0.62            ## 낮의 이만큼이 지나면 빛이 노을로 기운다
 const DUSK_SUN := Vector2(24.0, 12.5)     ## 노을의 해. 골목 방향에서 오른쪽으로 잰 각도와 높이. 빛을 구운 값(art/alley/assemble.py)과 같다
 
 var night := 0.0                 ## 0 노을, 1 깊은 밤
 var light := 0.0                 ## 0 노을이나 밤, 1 환한 낮
-var part := 0
+var part := START
 var count := 0                   ## 지나간 밤의 수
 var hurry := 1.0                 ## 시간을 보낼 때 빨리 흐르는 배수
 var _passed := 0.0
@@ -21,6 +22,7 @@ var _wait := 0.0
 
 
 func _ready() -> void:
+	light = _daylight()
 	Memory.keep(self, "day")
 
 
@@ -34,10 +36,11 @@ func remember() -> Dictionary:
 
 
 func recall(kept: Dictionary) -> void:
-	part = clampi(int(kept.get("part", 0)), 0, PARTS.size() - 1)
+	part = clampi(int(kept.get("part", START)), 0, PARTS.size() - 1)
 	_passed = clampf(kept.get("passed", 0.0), 0.0, PARTS[part][1])
 	count = int(kept.get("count", 0))
 	hurry = 1.0
+	light = _daylight()
 
 
 func _process(delta: float) -> void:

@@ -50,6 +50,7 @@ const SHIELD_AWAY := [Vector3(-0.45, -0.85, -0.40), Vector3(-30, 50, 20)]
 
 var out := false                 ## 뽑아 들었다
 var guarding := false
+var struck_hard := false         ## 힘껏 베어 본 적이 있다
 var breath := 1.0                ## 남은 숨 0~1
 
 var _sword := Node3D.new()
@@ -170,6 +171,9 @@ func _build_buttons() -> void:
 	_guard_button.button_up.connect(func() -> void: guard(false))
 	for made: Button in [_draw_button, _cut_button, _guard_button]:
 		layer.add_child(made)
+	Coach.mark(_draw_button, "draw")
+	Coach.mark(_cut_button, "cut")
+	Coach.mark(_guard_button, "guard")
 	for bar: ColorRect in [_gauge_back, _gauge]:
 		bar.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -300,6 +304,7 @@ func strike() -> void:
 		wide = false
 		_combo = 2
 		_leap(_charge)
+		struck_hard = true
 		_charge = -1.0
 	_charge = -1.0
 	if not out:
@@ -428,6 +433,7 @@ func _bite(beast: Node3D, from: Vector3, power: float, heavy: bool) -> bool:
 		power += 0.55 * Magic.power("fire")
 		if beast.has_method("smoulder"):
 			beast.smoulder()
+	power *= Settings.might()
 	var soft: bool = beast.cut(from, power, heavy)
 	Gear.rub("sword", 0.007 if soft else 0.016)      # 돌을 치면 날이 빨리 상한다
 	if soft:

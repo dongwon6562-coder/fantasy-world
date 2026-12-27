@@ -15,3 +15,7 @@
 - `notes.gd` 적을 것을 세상에서 모은다. 새 약속이 생기면 그 일을 맡은 노드에 `promises()`를 만들고 여기서 부른다. 새로 배우는 것은 `LESSONS`에 적고, 해냈을 때 `get_tree().call_group("notebook", "learn", 이름)`을 부른다
 - `landmarks.gd` 지도에 적는 곳과 길 안내의 목적지, `ways.gd` 골목, 광장, 아랫마을, 숲길을 잇는 길, `guide.gd` 나침반과 날리는 잎
 - `chart.gd` 지도. 투영 값(`X0`, `Z_MID`, `TILT`, `PX`)은 `chart.py`와 같아야 한다
+
+처음 하는 사람을 위한 안내(`game/ui/coach.gd`)
+- 새 단추를 만들면 `Coach.mark(단추, "이름")`으로 이름을 붙이고, `LESSONS`에 알려 줄 말, `_is_time`에 나올 때, `_is_done`에 해낸 때를 적는다. 앞에 적은 것이 먼저 나온다
+- 싸움의 세기는 `game/system/settings.gd`의 `FIGHTS`

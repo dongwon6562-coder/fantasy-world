@@ -71,6 +71,10 @@ func recall(kept: Dictionary) -> void:
 	_eased = health > 0.95
 
 
+func words() -> String:
+	return "다친 데가 없다" if health > 0.95 else "조금 욱신거린다" if health > 0.7 else "여기저기 아프다" if health > 0.4 else "크게 다쳤다"
+
+
 ## 성한 정도에 따라 걸음이 느려진다
 func pace() -> float:
 	return lerpf(0.55, 1.0, smoothstep(0.1, 0.75, health))
@@ -88,6 +92,8 @@ func hurt(amount: float, from: Vector3, by := "wolf", foe: Node = null) -> void:
 	if amount < 0.01:
 		return
 	Gear.rub("armor", amount * 0.10)
+	if by != "guard":                 # 벌은 고른 세기와 상관없다
+		amount *= Settings.harm()
 	amount *= 1.0 - Gear.worth("armor", "ward", 0.0)
 	var first := health > 0.95
 	health = maxf(health - amount, 0.0)
@@ -106,6 +112,7 @@ func hurt(amount: float, from: Vector3, by := "wolf", foe: Node = null) -> void:
 		get_parent().fall()
 		Village.lock_up()
 	elif health <= 0.0:
+		Settings.falls += 1
 		_collapse(by)
 	elif by == "guard":
 		get_tree().call_group("notice", "tell", "경비병에게 맞았다. 버티면 더 맞는다.")

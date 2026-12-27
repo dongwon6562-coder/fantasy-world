@@ -84,6 +84,8 @@ func ideas() -> Array:
 		_add(out, "eat", "배를 채우자", "배가 고프면 힘이 빠지고 상처도 더디 낫는다. 빵은 한 닢이고, 재료가 있으면 여관에서 끓여 먹을 수 있다.", "place inn" if late else "place bakery")
 	if player.wounds.health < 0.6:
 		_add(out, "rest", "쉬어야겠다", "다친 데가 욱신거린다. 침대에서 자고 나면 낫는다.", "place inn")
+	if Day.part == 2:
+		_add(out, "bed", "내 방에서 자기", "밤이 깊었다. 여관 위층에 브루노가 내준 방이 있다. 방값은 나중에 치러도 된다.", "place inn")
 	if Finds.count("coin") > 0 and not late:
 		_add(out, "coin", "옛 은화 보여 주기", "유적에서 찾은 은화다. 옛날 물건을 볼 줄 아는 군터에게 보여 주자.", "who gunter")
 	if Finds.count("tablet") > 0 and "tablet" not in Finds.shown:
@@ -137,7 +139,7 @@ func ideas() -> Array:
 	if friend:
 		_add(out, "gift", "%s에게 선물하기" % PersonHarm.PEOPLE[friend], "좋아하는 것을 마침 가지고 있다.", "who " + friend)
 	# 급한 것은 늘 적고, 나머지는 날마다 돌려 적는다
-	var urgent := out.filter(func(one: Dictionary) -> bool: return one.key in ["eat", "rest", "coin", "tablet", "hello"])
+	var urgent := out.filter(func(one: Dictionary) -> bool: return one.key in ["eat", "rest", "bed", "coin", "tablet", "hello"])
 	var rest := out.filter(func(one: Dictionary) -> bool: return one not in urgent)
 	for i in mini(Day.count % maxi(rest.size(), 1), maxi(rest.size() - IDEAS, 0)):
 		rest.append(rest.pop_front())
