@@ -26,6 +26,8 @@ const LESSONS := {
 	"sleep": {text = "밤에는 여관 위층의 내 방에서 자요. 돈이 없으면 외상도 돼요", stay = 9.0},
 	"draw": {text = "길드 앞 허수아비에게 칼을 연습할 수 있어요", ring = "draw", stay = 14.0},
 	"wind": {text = "바람은 불을 키우고 가벼운 것을 밀어내요", ring = "wind", stay = 12.0},
+	"ice": {text = "물을 바라보고 얼리면 밟고 건널 수 있어요", ring = "ice", stay = 14.0},
+	"heal": {text = "다친 사람이나 시든 풀을 바라보고 눌러요. 배가 고파져요", ring = "heal", stay = 14.0},
 	"easier": {text = "싸움이 벅차면 메뉴의 설정에서 세기를 낮출 수 있어요", ring = "menu", stay = 9.0},
 	"whistle": {text = "휘파람을 불면 말이 달려와요", ring = "whistle", stay = 14.0},
 	"menu": {text = "하던 곳은 저절로 이어져요. 설정과 저장은 메뉴에 있어요", ring = "menu", stay = 9.0},
@@ -180,6 +182,8 @@ func _is_time(name: String) -> bool:
 		"guard", "step": return blade.out and known.has("strike") and _is_near_foe()
 		"fire": return Memory.risky and not blade.out
 		"wind": return Magic.knows_wind and not Memory.risky
+		"ice": return Magic.knows_ice and not Memory.risky
+		"heal": return Magic.knows_heal and not Memory.risky
 		"easier": return Settings.falls > 1 and Settings.fight > 0 and not Memory.risky
 		"menu": return known.has("guide") and not Memory.risky and Day.part != 2
 	return false
@@ -205,6 +209,8 @@ func _is_done(name: String) -> bool:
 		"step": return _player.sidestep.is_going()
 		"fire": return Magic.used.get("fire", 0) > 0
 		"wind": return Magic.used.get("wind", 0) > 1
+		"ice": return Magic.used.get("ice", 0) > 0
+		"heal": return Magic.used.get("heal", 0) > 0
 	return false
 
 

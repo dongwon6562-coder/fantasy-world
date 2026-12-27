@@ -146,6 +146,7 @@ func _physics_process(delta: float) -> void:
 	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
 		var chest: Vector3 = beast.chest()
 		if beast.visible and Geometry3D.get_closest_point_to_segment(chest, from, to).distance_to(chest) < beast.girth():
+			Chill.crack(beast)       # 얼어 있던 것은 불에 녹는다
 			_explode(chest - _velocity.normalized() * (beast.girth() - 0.07))   # 짐승의 앞쪽에서 터져야 불길이 보인다
 			beast.burn(from)
 			return

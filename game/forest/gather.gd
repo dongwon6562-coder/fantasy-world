@@ -34,6 +34,7 @@ func _ready() -> void:
 			_spots["%s %d" % [kind, i]] = rows[i]
 	Weather.rain_began.connect(func() -> void: _rained = Day.count)
 	add_to_group("gather")
+	add_to_group("healable")
 	Memory.keep(self, "gather")
 
 
@@ -59,6 +60,20 @@ func nearest(kind: String, from: Vector3) -> Vector3:
 		if key.get_slice(" ", 0) == kind and is_grown(key) and _spots[key][0].origin.distance_squared_to(from) < best.distance_squared_to(from):
 			best = _spots[key][0].origin
 	return best
+
+
+## 치유 마법이 닿을 수 있는 곳: 요 며칠 사이에 내가 캐거나 딴 자리. 다시 돋아난다
+func heal_at(from: Vector3, way: Vector3) -> Dictionary:
+	for key: String in _picked:
+		if Day.count - _picked[key] >= REGROW or _shown.has(key) or not _spots.has(key):
+			continue
+		var at: Vector3 = _spots[key][0].origin
+		if at.distance_to(from) < 3.4 and (at - from).normalized().dot(way) > 0.86:
+			return {at = at + Vector3(0, 0.1, 0), do = func(_power: float) -> void:
+				_picked.erase(key)
+				if is_grown(key) and not _shown.has(key):
+					_put_out(key), word = "캐낸 자리에서 새순이 돋아난다."}
+	return {}
 
 
 ## 오늘 그 자리에 났는가. 같은 날에는 늘 같은 답이다

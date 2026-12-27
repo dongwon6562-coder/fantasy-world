@@ -3,10 +3,10 @@ extends Node3D
 ## 칼과 방패. 뽑아 들면 "베기"와 "막기" 단추가 나온다. 카메라에 붙어 있다.
 ## 잇달아 베면 오른쪽에서, 왼쪽에서, 위에서 내려친다. 누르고 있다가 놓으면 힘껏 벤다. 맞기 바로 전에 막으면 상대가 비틀거린다.
 ## 베이는 것은 "beasts" 그룹의 cut(from, power, heavy)로 응한다. 쳐 낸 상대는 parried()로 비틀거린다.
-## 칼을 든 채 불이나 바람을 길게 누르면 칼에 실린다. 솜씨와 기술은 Skill이 기억한다.
+## 칼을 든 채 불, 바람, 얼음을 길게 누르면 칼에 실린다. 솜씨와 기술은 Skill이 기억한다.
 
 signal cut_through
-signal imbued(kind: String)      ## 칼에 불이나 바람을 실었다
+signal imbued(kind: String)      ## 칼에 불, 바람, 얼음을 실었다
 
 const ARM_LAYER := 4
 const REACH := 2.15              ## 칼끝이 닿는 거리
@@ -31,6 +31,8 @@ const CHARGE := 0.75             ## 힘을 다 모으는 데 걸리는 시간
 const HEAVY := [1.7, 3.1]        ## 힘껏 베기의 세기: 바로 놓았을 때와 다 모았을 때
 const HELD := 0.12               ## 치켜들고도 이만큼 더 누르고 있으면 힘을 모은다
 const ABLAZE := 11.0             ## 칼에 붙은 불이 가는 시간
+const FROSTY := 12.0             ## 칼에 앉은 서리가 가는 시간
+const FROST_BITE := 0.36         ## 서리 앉은 칼로 한 번 벨 때 스미는 냉기
 const GUSTS := 3                 ## 바람을 한 번 실으면 이만큼 벤다
 const GUST_REACH := 6.5
 const OPEN := 1.7                ## 빈틈 가르기, 뒤로 돌아들기로 더 깊이 베는 만큼
@@ -77,6 +79,7 @@ var _glow := BladeGlow.new()
 var _pressing := false           # 베기 단추를 누르고 있다
 var _charge := -1.0              # 모은 힘 0~1. 모으지 않을 때는 -1
 var _ablaze := 0.0               # 칼에 붙은 불이 남은 시간
+var _frosty := 0.0               # 칼에 앉은 서리가 남은 시간
 var _gusts := 0                  # 칼에 실린 바람이 남은 횟수
 var _answer := 0.0               # 되치기를 할 수 있는 시간
 var _fury := 0.0                 # 스치며 비킨 뒤 한 칼이 세지는 시간
@@ -250,16 +253,22 @@ func _press() -> void:
 		strike()
 
 
-## 칼에 불을 붙이거나 바람을 싣는다. 칼을 들고 있지 않으면 거짓
+## 칼에 불을 붙이거나 바람을 싣거나 서리를 입힌다. 칼을 들고 있지 않으면 거짓
 func imbue(kind: String) -> bool:
 	if not out:
 		return false
 	if kind == "fire":
 		_ablaze = ABLAZE * Magic.power("fire")
 		_gusts = 0
+		_frosty = 0.0
+	elif kind == "ice":
+		_frosty = FROSTY * Magic.power("ice")
+		_gusts = 0
+		_ablaze = 0.0
 	else:
 		_gusts = GUSTS + Magic.level("wind")
 		_ablaze = 0.0
+		_frosty = 0.0
 	Input.vibrate_handheld(40)
 	imbued.emit(kind)
 	return true
@@ -433,8 +442,10 @@ func _bite(beast: Node3D, from: Vector3, power: float, heavy: bool) -> bool:
 		power += 0.55 * Magic.power("fire")
 		if beast.has_method("smoulder"):
 			beast.smoulder()
-	power *= Settings.might()
+	power *= Settings.might() * Chill.crack(beast)      # 얼어붙은 것은 깨지며 깊이 베인다
 	var soft: bool = beast.cut(from, power, heavy)
+	if _frosty > 0.0 and Chill.touch(beast, FROST_BITE * Magic.power("ice")):
+		Magic.practise("ice")
 	Gear.rub("sword", 0.007 if soft else 0.016)      # 돌을 치면 날이 빨리 상한다
 	if soft:
 		Skill.practise("blade", 1.5 if heavy else 1.0, beast)
@@ -638,9 +649,11 @@ func _process(delta: float) -> void:
 	_answer = maxf(_answer - delta, 0.0)
 	_fury = maxf(_fury - delta, 0.0)
 	_ablaze = maxf(_ablaze - delta * float(out), 0.0)
+	_frosty = maxf(_frosty - delta * float(out), 0.0)
 	if _charge < 0.0:                # 힘을 모으는 동안에는 숨을 고르지 못한다
 		breath = minf(breath + delta * REST * (0.45 if guarding else 1.0), 1.0)
 	_glow.fire = move_toward(_glow.fire, float(_ablaze > 0.0) * smoothstep(0.0, 1.5, _ablaze), delta * 3.0)
+	_glow.ice = move_toward(_glow.ice, float(_frosty > 0.0) * smoothstep(0.0, 1.5, _frosty), delta * 3.0)
 	_glow.wind = move_toward(_glow.wind, float(_gusts > 0), delta * 3.0)
 	_show_breath()
 	if not _sword.visible:

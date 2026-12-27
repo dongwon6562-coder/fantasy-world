@@ -1,3 +1,4 @@
+class_name LightSpell
 extends Node3D
 ## 빛 마법. 손바닥 위에 작은 빛을 틔워 어깨 앞에 띄운다. 빛은 조금 늦게 따라오며 둘레를 실제로 비춘다.
 ## 카메라에 붙어 있지만, 빛 구슬은 세상 좌표로 움직인다.
@@ -7,6 +8,8 @@ const FLOAT := Vector3(-0.42, 0.10, -1.05)      ## 떠 있는 자리
 const ARM_LAYER := 4             ## 손은 빛과 너무 가까워 따로 약하게 비춘다
 const PRACTICE := 20.0           ## 어두운 곳에서 이만큼 켜 둘 때마다 는다
 const COLOR := Color(1.0, 0.86, 0.62)
+
+static var now := Vector4.ZERO    ## 빛의 자리와 세기. 켜지 않았으면 0
 
 var lit := false
 
@@ -133,6 +136,7 @@ func _cast() -> void:
 
 func _process(delta: float) -> void:
 	if not _orb.visible:
+		now = Vector4.ZERO
 		RenderingServer.global_shader_parameter_set("orb", Vector4.ZERO)
 		return
 	_time += delta
@@ -156,7 +160,8 @@ func _process(delta: float) -> void:
 	_core.scale = Vector3.ONE * maxf(_power, 0.01)
 	_core.material_override.set_shader_parameter("power", _power * shimmer)
 	var at := _orb.global_position
-	RenderingServer.global_shader_parameter_set("orb", Vector4(at.x, at.y, at.z, _power * shimmer))
+	now = Vector4(at.x, at.y, at.z, _power * shimmer)
+	RenderingServer.global_shader_parameter_set("orb", now)
 
 
 ## 벽 너머로 들어가지 않게 앞으로 당긴다

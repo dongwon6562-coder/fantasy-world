@@ -34,6 +34,7 @@ const PLACES := {
 	"citygate": ["큰 도시", Vector3(-11.2, -4.3, -158.0), "성 아래에 있는 큰 도시. 숲 북쪽 끝에서 돌다리를 건넌다.", 0.0],
 	"market": ["큰 시장", Vector3(-13.5, -1.0, -215.6), "과일, 천, 그릇, 놋그릇. 숲에서 난 것도 값을 잘 쳐준다.", 0.0],
 	"castle": ["성 앞마당", Vector3(-17.0, 2.8, -247.0), "성문은 닫혀 있다. 계단에 서면 도시가 내려다보인다.", 0.22],
+	"hollow": ["안개 낀 숲", Vector3(9.6, -5.8, -108.4), "안개가 걷히지 않는 숲. 나무마다 소용돌이가 새겨져 있다.", 0.0],
 	"camp": ["고블린의 천막", Vector3(-12.6, -3.6, -121.8), "여럿이 모여 산다. 조심해서 다가가자.", 0.0],
 	"foot": ["산기슭", Vector3(-60.0, 0.2, -54.0), "바람 부는 산으로 오르는 길이 여기서 시작된다.", 0.0],
 	"hut": ["목동의 산막", Vector3(-150.6, 51.0, -56.0), "비어 있는 산막. 짚 침대와 화덕이 있어 쉬어 갈 수 있다.", 0.0],
@@ -41,7 +42,7 @@ const PLACES := {
 	"nest": ["비룡의 둥지", Vector3(-214.5, 113.0, -55.5), "비룡이 사는 너른 바위. 숨을 만한 데가 없다.", 0.0],
 	"top": ["산꼭대기", Vector3(-237.0, 136.1, -66.0), "마을과 숲과 도시가 모두 내려다보인다.", 0.0],
 }
-const FOUND := ["ruin", "camp", "hut", "rope", "nest", "top"]          ## 가 보아야 지도에 적히는 곳
+const FOUND := ["ruin", "camp", "hollow", "hut", "rope", "nest", "top"]          ## 가 보아야 지도에 적히는 곳
 const NEAR := 9.0
 
 
@@ -49,12 +50,16 @@ static func _has_home() -> bool:
 	return House.standing() and House.mine.is_finished()
 
 
+static func _is_clear() -> bool:
+	return Hollow.is_built() and Hollow.here.opened
+
+
 static func place_name(key: String) -> String:
-	return "내 집" if key == "plot" and _has_home() else PLACES[key][0]
+	return "내 집" if key == "plot" and _has_home() else "이르마의 고목 집" if key == "hollow" and _is_clear() else PLACES[key][0]
 
 
 static func about(key: String) -> String:
-	return "내 손으로 지은 집." if key == "plot" and _has_home() else PLACES[key][2]
+	return "내 손으로 지은 집." if key == "plot" and _has_home() else "숲의 마법사가 숨어 사는 집. 길에서 표식을 따라 안쪽으로 들어간다." if key == "hollow" and _is_clear() else PLACES[key][2]
 
 
 ## 그 자리에서 가장 가까운 곳의 이름. 가까운 곳이 없으면 넓은 이름

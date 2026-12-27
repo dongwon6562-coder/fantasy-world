@@ -42,5 +42,13 @@
 	"wyvern_slain_0": {
 		"shape": "iiiiieeeeeeeeoooooiiiieeeeeiiiioooooaaaaaaaaaaaaaaeeeeooooaaaaaaaaooooiiiiiiiieeeeeeeooooooooeeeeiiiiiiiiiiiiiiiiiiiiiiiieeeeeiiiioooooaaaaaaaaeeeeeeeeeeeeeeeeeeeeee",
 		"open": "035327996578067742599488631379556413787500000000567778985269976666798458752221453200159510014004432111000000000000227879971328998997413489999876410275312214421100000"
+	},
+	"ice_0": {
+		"shape": "iiiiiooooeeeeeeeeeeeeeeiiiiiiiaaaaiiieeeeeeeeeeeooooooooooooooaaaaeeeeeeeeee",
+		"open": "0485309429852111012219989898762347998949964786986274120057605555543432110000"
+	},
+	"healed_0": {
+		"shape": "eeeeeeeeeeeeeeeeaaaaiiiiiiaaaaaaooooooiiieeeeeeeeeeeeeeeooooaaaeeeeeeeeeeeooooaaaoooooooooo",
+		"open": "1189842111102697345877849994222652006833323521110001176899570704211000011688990764442100000"
 	}
 }

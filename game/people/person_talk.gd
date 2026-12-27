@@ -19,7 +19,7 @@ const HARM_MOODS := {"pain": ["startle", -0.6], "beg": ["", -0.5], "saved": ["no
 const RUEFUL := [["harm_sorry", "미안해요. 제가 잘못했어요."], ["harm_leave", "가 볼게요."]]
 const GIFT := ["gift_which", "이거 드릴게요."]
 const EVENTS := "res://people/talk/events/%s/"     ## 축제, 고블린 습격, 큰비, 산의 비룡을 두고 하는 말
-const EVENT_MOODS := {"feast": ["laugh", 0.8], "raid_soon": ["explain", -0.2], "raid_won": ["greet", 0.7], "raid_lost": ["nod", -0.4], "flood_soon": ["explain", -0.1], "flood_saved": ["greet", 0.7], "flood_flooded": ["nod", -0.4], "wyvern_near": ["explain", -0.1], "wyvern_slain": ["greet", 0.7]}
+const EVENT_MOODS := {"feast": ["laugh", 0.8], "raid_soon": ["explain", -0.2], "raid_won": ["greet", 0.7], "raid_lost": ["nod", -0.4], "flood_soon": ["explain", -0.1], "flood_saved": ["greet", 0.7], "flood_flooded": ["nod", -0.4], "ice": ["startle", -0.1], "healed": ["greet", 0.85], "wyvern_near": ["explain", -0.1], "wyvern_slain": ["greet", 0.7]}
 const PARCEL := ["guild_parcel", "길드에서 꾸러미를 가져왔어요."]
 const STORY := ["story", "속이야기 좀 들려주세요."]
 const CROWD := 6                 ## 화면에 한꺼번에 뜨는 선택지의 수
@@ -54,6 +54,7 @@ var _distance := INF             # 플레이어까지
 var _alarm := false              # 늑대 울음을 듣고 아직 말하지 않았다
 var _fire := ""                  # 불을 본 일: "" 못 봄, "seen" 보고 아직 말하지 않음, "told" 말함
 var _wind_wait := 0              # 이때까지는 바람을 또 맞아도 말하지 않는다
+var _magic := {}                 # 본 마법: ice, heal -> 말했는가
 var _cared := false              # 다친 플레이어를 이미 챙겼다
 var _wolf: Wolf
 var _who := ""
@@ -360,6 +361,44 @@ func see_fire(at: Vector3, reach: float) -> void:
 		_fire = "seen"
 	if not is_busy():
 		_body.gesture("startle")
+
+
+## 플레이어가 얼음이나 치유 마법을 쓰는 것을 보았다. 놀라고, 다음에 말을 걸 때 그 이야기를 꺼낸다
+func see_magic(kind: String, at: Vector3, reach: float) -> void:
+	if not owner.visible or harm.is_out() or not _is_together() or eyes().distance_to(at) > reach or eyes().distance_to(at) > 4.0 and owner.global_basis.z.dot(at - eyes()) < 0.0:
+		return
+	if not _magic.has(kind):
+		_magic[kind] = false
+		if not is_busy() and _who != "irma":
+			_body.gesture("startle")
+
+
+## 서리를 맞았다. 다치지는 않지만 춥고 놀란다
+func chilled() -> void:
+	_part()
+	_body.gesture("startle")
+	if _wind_wait > Time.get_ticks_msec():
+		return
+	_wind_wait = Time.get_ticks_msec() + 20000
+	Bonds.annoy(_who)
+	stop_short()
+	_body.gesture("startle")
+	var word := "ice" if _lines.has("ice") else "ev_ice"
+	if _lines.has(word):
+		_met = true
+		_greeted = true
+		_magic.ice = true
+		_say(word)
+
+
+## 마법으로 낫게 해 준 사람에게 고마워한다
+func thank_for_magic() -> void:
+	var word := "healed" if _lines.has("healed") else "ev_healed"
+	_magic.heal = true
+	if _lines.has(word) and not is_busy() and _is_floor_free():
+		_met = true
+		_greeted = true
+		_say(word)
 
 
 ## 플레이어가 코앞에서 칼을 뽑았다. 늑대가 와 있을 때는 고마운 칼이다
