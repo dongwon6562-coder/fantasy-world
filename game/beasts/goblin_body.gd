@@ -29,6 +29,17 @@ const KINDS := {
 		hits = {"chop": 1.50, "sweep": 1.28}, twist = {"chop": Vector3(20, 10, 0), "sweep": Vector3(6, 32, 0)},
 		relaxed = [Vector3(-0.72, 0.98, 0.42), Vector3(-0.20, -0.42, 0.88)], ready = [Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)],
 		quick = 0.75, low = 0.05, mouth = 2.2, unit = 9.0, far = 90.0,
+	},	"warden": {
+		shape = "troll",
+		swings = {
+			"chop": [[0.0, Vector3(-0.86, 1.54, 0.62), Vector3(-0.22, 0.78, 0.58)], [0.95, Vector3(-0.62, 2.62, 0.36), Vector3(-0.05, 0.72, -0.69)], [1.25, Vector3(-0.60, 2.69, 0.29), Vector3(-0.05, 0.60, -0.80)],
+				[1.52, Vector3(-0.26, 1.26, 1.42), Vector3(0.10, -0.42, 0.90)], [1.90, Vector3(-0.24, 1.18, 1.38), Vector3(0.10, -0.46, 0.88)], [2.90, Vector3(-0.86, 1.54, 0.62), Vector3(-0.22, 0.78, 0.58)]],
+			"sweep": [[0.0, Vector3(-0.86, 1.54, 0.62), Vector3(-0.22, 0.78, 0.58)], [0.80, Vector3(-1.22, 1.62, 0.12), Vector3(-0.88, 0.06, -0.47)], [1.02, Vector3(-1.25, 1.58, 0.02), Vector3(-0.84, 0.02, -0.54)],
+				[1.30, Vector3(-0.38, 1.32, 1.34), Vector3(0.02, -0.16, 0.99)], [1.50, Vector3(0.31, 1.34, 1.03), Vector3(0.86, -0.12, 0.50)], [2.50, Vector3(-0.86, 1.54, 0.62), Vector3(-0.22, 0.78, 0.58)]],
+		},
+		hits = {"chop": 1.50, "sweep": 1.28}, twist = {"chop": Vector3(20, 10, 0), "sweep": Vector3(6, 32, 0)},
+		relaxed = [Vector3(-0.86, 1.18, 0.50), Vector3(-0.20, -0.42, 0.88)], ready = [Vector3(-0.86, 1.54, 0.62), Vector3(-0.22, 0.78, 0.58)],
+		quick = 0.75, low = 0.05, mouth = 2.6, unit = 9.0, far = 90.0,
 	},
 }
 ## 저마다 다른 옷의 빛깔: [조끼, 셔츠, 바지]
@@ -59,10 +70,11 @@ func setup(kind: String, holds: String, look: float) -> void:
 	who = kind
 	_kind = KINDS[who]
 	weapon = holds
-	var model: Node3D = load("res://people/models/%s.glb" % who).instantiate()
+	var shape: String = _kind.get("shape", who)      # 몸을 빌려 온 짐승
+	var model: Node3D = load("res://people/models/%s.glb" % shape).instantiate()
 	model.name = "Model"
 	add_child(model)
-	PersonLook.dress(model, who)
+	PersonLook.dress(model, shape)
 	var tint := Vector3(0.86, 0.85, 0.83) * Vector3(lerpf(0.80, 1.18, look), lerpf(0.86, 1.02, fmod(look * 7.0, 1.0)), lerpf(0.72, 1.10, fmod(look * 3.0, 1.0)))
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mesh.layers |= 2
@@ -75,7 +87,9 @@ func setup(kind: String, holds: String, look: float) -> void:
 			mesh.material_override.set_shader_parameter("tint", Vector3(rag.r, rag.g, rag.b))
 		elif mesh.name == "leather__buttons":
 			mesh.visible = false
-	PersonLook.lighten(model, who)
+	_clad(model)
+	if shape == who:
+		PersonLook.lighten(model, who)
 	_voice.position = Vector3(0, _kind.mouth, 0.1)
 	_voice.unit_size = _kind.unit
 	_voice.max_distance = _kind.far
@@ -83,15 +97,24 @@ func setup(kind: String, holds: String, look: float) -> void:
 	body.name = "Body"
 	get_parent().add_child(body)
 	body.owner = get_parent()
-	body.setup(model, _voice, who, true)
+	body.setup(model, _voice, shape, true)
 	body.ease = 0.10
 	body.walk.quick = _kind.quick
-	_held = Arms.make(weapon)
+	_held = _make_held()
 	add_child(_held)
 	for mesh: GeometryInstance3D in _held.find_children("*", "MeshInstance3D", true, false):
 		mesh.layers |= 2
 		mesh.visibility_range_end = 45.0
 	_held.name = "Held"
+
+
+func _make_held() -> Node3D:
+	return Arms.make(weapon)
+
+
+## 몸 위에 더 입을 것이 있으면 여기서 입힌다
+func _clad(_model: Node3D) -> void:
+	pass
 
 
 func _process(delta: float) -> void:

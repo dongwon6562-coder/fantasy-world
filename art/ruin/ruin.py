@@ -673,13 +673,27 @@ def spandrel(a, b, z, s, spring, top, r):
     put("hall", "dirt", quads(V, np.tile(A(0, 0, s), (34, 1)), V[:, :2] / 1.3, c, [[i, i + 1, 18 + i, 17 + i] for i in range(16)]))
 
 
+def chamber():
+    """푸른 돌의 방. 더 깊은 곳(deep.py)으로 가는 동쪽 문은 나중에 냈다. 다른 방의 돌이 바뀌지 않게 문 없이 쌓았을 때와 난수를 맞춘다"""
+    global g
+    old, solid = {k: len(v) for k, v in S.items()}, len(SOLID)
+    where, west, begun = (-29.5, -26.4, -115.2, -112.4, F3, -7.3), ("w", -115.2, -112.4, -6.9, F3), g.bit_generator.state
+    room("hall", *where, [west], vault=.42)
+    after = g.bit_generator.state
+    for k, v in S.items(): del v[old.get(k, 0):]
+    del SOLID[solid:]
+    g.bit_generator.state = begun
+    room("hall", *where, [west, ("e", -114.7, -112.9, -7.9, F3)], vault=.42)
+    g.bit_generator.state = after
+
+
 def under():
     room("rooms", -34.0, -30.0, -130.2, -127.36, F1, -6.6, [("s", -32.83, -31.17, -6.95, F1), ("w", -129.4, -127.7, -7.1, F1)], holes=.02)
     room("rooms", -43.6, -34.0, -129.4, -127.7, F1, -7.1, [("e", -129.4, -127.7, -6.9, F1), ("s", -43.6, -42.0, -7.2, F1)], vault=.30, holes=.03)
     room("rooms", -43.6, -42.0, -127.7, -126.4, F1, -7.0, [("n", -43.6, -42.0, -6.9, F1), ("s", -43.6, -42.0, -6.9, F1)], tiles=.65)
     room("rooms", -45.2, -40.2, -126.4, -121.4, F1, -6.75, [("n", -43.6, -42.0, -7.2, F1), ("s", -43.4, -41.8, -7.2, F1)], vault=.55, along="z", holes=.02)
     room("rooms", -43.4, -41.8, -121.4, -119.0, F1, -7.05, [("n", -43.4, -41.8, -6.9, F1), ("s", -43.4, -41.8, -6.9, F1)], tiles=.65)
-    room("hall", -29.5, -26.4, -115.2, -112.4, F3, -7.3, [("w", -115.2, -112.4, -6.9, F3)], vault=.42)
+    chamber()
     hall()
     # 단으로 오르는 두 단
     for i in range(2):

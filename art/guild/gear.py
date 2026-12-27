@@ -10,36 +10,10 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from shapes import export, fbm, grid, plate, put, spin, stick, wrap
+from shapes import bump, ease, export, fbm, grid, norm, plate, put, rivet, spin, stick, tube, turned, wrap
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../game/guild/models/gear.glb")
 rng = np.random.default_rng(77)
-norm = lambda a: a / (np.linalg.norm(a, axis=-1, keepdims=True) + 1e-12)
-bump = lambda x, c, w: np.exp(-((x - c) / w) ** 2)
-ease = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
-
-
-def tube(line, r, n=12, squash=1., up=(1., 0, 0), scale=(6., 6.), shape=None):
-    """휜 줄을 따라가는 막대. r은 굵기, squash는 up 쪽의 납작함."""
-    line = np.asarray(line, float); r = np.broadcast_to(np.asarray(r, float), len(line)); t = norm(np.gradient(line, axis=0)); u = np.asarray(up, float); u = norm(u - t * (t @ u)[:, None]); w = np.cross(t, u)
-    a = np.arange(n) * 2 * np.pi / n; k = np.ones(n) if shape is None else shape(a)
-    P = line[:, None] + (u[:, None] * (np.cos(a) * k)[None, :, None] * squash + w[:, None] * (np.sin(a) * k)[None, :, None]) * r[:, None, None]
-    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]; U = np.stack([np.repeat(np.linspace(0, 1, n + 1)[None] * 2 * np.pi * r.max() * scale[0], len(line), 0), np.repeat(s[:, None] * scale[1], n + 1, 1)], -1)
-    v, f, uv = grid(P, U, True)
-    for ring, at in ((np.arange(n)[::-1], P[0].mean(0)), (np.arange(n) + (len(line) - 1) * n, P[-1].mean(0))):
-        c = len(v); v = np.r_[v, at[None]]; g = np.stack([ring, np.roll(ring, -1), np.full(n, c), np.full(n, c)], 1); f = np.r_[f, g]; uv = np.r_[uv, v[g][..., 1:] * scale[0]]
-    return v, f, uv
-
-
-def turned(prof, n=20, at=(0, 0, 0), axis=(0, 0, 1), scale=5.):
-    """돌려 깎은 것. prof는 [반지름, 높이]."""
-    p = np.asarray(prof, float); v, f, uv = stick(p[:, 1], np.maximum(p[:, 0], 2e-4), n, 1., None, (scale, scale)); return spin(v, axis, at), f, uv
-
-
-def rivet(thing, at, axis, r=.005, stuff="iron", **kw):
-    m = np.linspace(0, np.pi / 2, 5); put(thing, stuff, turned(np.c_[r * np.cos(m) + .0002, r * .75 * np.sin(m)], 8, at, axis), sharp=70, **kw)
-
-
 def fang(root, way, long, r, bend, n=9, k=14):
     """휜 송곳니. bend 쪽으로 굽는다."""
     t = np.linspace(0, 1, k); way, bend = norm(np.asarray(way, float)), np.asarray(bend, float)
