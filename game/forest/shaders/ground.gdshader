@@ -33,7 +33,8 @@ void fragment() {
 	vec3 a = mix(meadow, litter, woods);
 	vec4 near = d;
 
-	float path = smoothstep(0.30, 0.70, COLOR.r + (fine - 0.5) * 0.55 + (grey - 0.3) * 0.4);
+	float west = smoothstep(1.5, 0.35, abs(world_pos.z + 54.2 - 1.5 * sin(world_pos.x * 0.13))) * smoothstep(-4.0, -8.0, world_pos.x);     // 산기슭으로 가는 길
+	float path = smoothstep(0.30, 0.70, max(COLOR.r, west * 0.85) + (fine - 0.5) * 0.55 + (grey - 0.3) * 0.4);
 	float depth = 0.0;
 	if (path > 0.0) {
 		vec2 uv = world_pos.xz * 0.55;

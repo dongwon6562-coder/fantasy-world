@@ -18,6 +18,8 @@ const LOOKS := {
 	"back": [1.0, "res://people/textures/leather", Color(0.42, 0.26, 0.15), 1.6, 0.8],
 	"hide": [1.0, "res://people/textures/leather", Color(0.36, 0.33, 0.25), 1.3, 2.4],
 	"bone": [1.0, "res://people/textures/leather", Color(2.7, 2.3, 1.62), 0.7, 0.25],
+	"horn": [1.0, "res://people/textures/leather", Color(0.40, 0.31, 0.22), 1.0, 0.6],
+	"drake": [1.0, "res://people/textures/leather", Color(0.29, 0.245, 0.20), 1.6, 1.9],
 	"stone": [1.0, "res://alley/textures/rock", Color(0.27, 0.33, 0.37), 2.2, 1.8],
 	"steel": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 0.35],
 	"dark": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 1.6],

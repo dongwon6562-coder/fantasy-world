@@ -30,5 +30,13 @@
 	"flood_flooded_0": {
 		"shape": "iiiiiiiiiiiieeeeeeeeeeeoooiiiiiiiiiiiiiiiiiiiiieeeeeeeooooooooooiiiiiiiiiiaaaaaaaeeeeoooooooooooooooooooaaaaiiiiiiioooooooooo",
 		"open": "00478698798844586548622235433221110000000000001269974900003999299541000676997544456553322110000000000005996258396655432111100"
+	},
+	"wyvern_near_0": {
+		"shape": "aaaaaaaaaaaaeeeeaaaaeeeeeeeeeiiiiiiooooeeeeeaaaaaaiiiieeeeeaaaaaeeeeeeeooooooooooooooooooooooeeeeeeeeaaaaiiiiiiiiiiiiiiiiiiiiiiioooooaaaaoooooooooooiiiieeeeeeeeooooooooooo",
+		"open": "022239670996399469960099906542113489768633218899613488984128413851004544444321110000000000000599874699664098887532000014258389669841786520052134572595305431011464322110000"
+	},
+	"wyvern_slain_0": {
+		"shape": "aaaaaaeeeeeeeiiiiiiiiiiiiiiooooeeeeeeeoooooooooeeeeeeeooooiiieeeeeeeeeeeeeeeeeeeeeeooooeeeeeeiiiiooooooiiieeeeiiiiiiiiaaaaaaoooooooooooo",
+		"open": "0222359779833099611034328570759983111579933641258726964444332222111110000000000003764996211290798961276698667077212236675102643222110000"
 	}
 }

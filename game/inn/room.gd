@@ -6,7 +6,6 @@ const INSIDE := ["hall", "loft", "room"]
 const UP := 2.9                               ## 2층 바닥의 높이
 const PILLOW := Vector3(-0.72, UP, -2.86)     ## 누웠을 때 머리가 놓이는 자리
 const BEDSIDE := Vector3(-2.72, UP + 0.05, -2.55)     ## 일어나 서는 자리
-const LYING := 0.95                           ## 베개를 벤 눈의 높이
 const WINDOW := Vector3(-2.42, UP + 1.62, -0.2)       ## 아치 쪽으로 열린 창
 const MORNING := 50.0                         ## 아침이 되고 이만큼 지나서 눈을 뜬다(초)
 
@@ -15,6 +14,8 @@ var bedside := BEDSIDE
 var window := WINDOW
 var middle := Vector3(-1.5, UP + 0.6, -2.86)  ## 침대의 가운데
 var gaze := Vector3(-0.8, 0.42, 0.1)          ## 누워서 보는 쪽
+var lying := 0.95                             ## 베개를 벤 눈의 높이
+var words := "침대에서 자기"
 var is_inn := true                            ## 여관에서 잔 밤은 브루노가 센다
 
 var _lying := false
@@ -46,7 +47,7 @@ func _ready() -> void:
 func _label() -> String:
 	if _asleep or get_tree().get_first_node_in_group("player").held_load() != null:
 		return ""
-	return "일어나기" if _lying else "침대에서 자기"
+	return "일어나기" if _lying else words
 
 
 func _use() -> void:
@@ -56,6 +57,8 @@ func _use() -> void:
 		_get_up()
 	elif _is_wolf_near():
 		_tell("늑대가 가까이 있다. 잠들 수 없다.")
+	elif get_tree().get_nodes_in_group("beasts").any(func(beast: Node) -> bool: return beast.is_hunting()):
+		_tell("쫓기는 중이다. 잠들 수 없다.")
 	elif Day.is_morning():
 		_tell("푹 자서 잠이 오지 않는다.")
 	else:
@@ -73,7 +76,7 @@ func _sleep() -> void:
 	_lying = true
 	var player := get_tree().get_first_node_in_group("player")
 	var hurt: bool = player.wounds.health < 0.95
-	player.sit(to_global(pillow), global_basis * gaze, LYING)
+	player.sit(to_global(pillow), global_basis * gaze, lying)
 	_dark.visible = true
 	var fall := create_tween()
 	fall.tween_interval(1.4)

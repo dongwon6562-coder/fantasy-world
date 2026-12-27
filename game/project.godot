@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Fantasy World"
-config/version="0.1.29"
+config/version="0.1.30"
 run/main_scene="res://alley/alley.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.png"
@@ -53,6 +53,10 @@ scaling_3d/scale=0.8
 
 [shader_globals]
 
+gale={
+"type": "float",
+"value": 0.0
+}
 noise_tex={
 "type": "sampler2D",
 "value": "res://alley/textures/noise.png"

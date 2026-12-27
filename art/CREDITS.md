@@ -21,6 +21,7 @@
 - 하늘: kloofendal_48d_partly_cloudy_puresky (낮, 해를 지우고 보정함), kloppenheim_06_puresky (노을 색으로 보정함), qwantani_night_puresky (별과 은하수를 밤 색으로 보정함)
 - 숲: 나무 fir_tree_01, 바위와 통나무 rock_moss_set_01, rock_moss_set_02, dead_tree_trunk, tree_stump_01, 땅 forrest_ground_01, ganges_river_pebbles, 풀 nettle_plant, fern_02, grass_medium_01
 - 옛 유적: 돌 재질 rock_boulder_dry, 바위등의 돌판은 위의 rock_moss_set_02
+- 바람 부는 산: 재질 rock_face_03, gray_rocks, rocky_trail, withered_grass, 바위 namaqualand_boulder_02
 - 비 오는 하늘: overcast_soil_puresky (보정함)
 
 에셋 주소는 `https://polyhaven.com/a/<이름>`이다.
@@ -120,3 +121,7 @@
 ## 마을의 큰 사건
 
 축제의 등불, 깃발, 모닥불, 무대, 놀이판, 북과 피리, 모래주머니와 넘친 물은 `art/festival`과 `game/events`의 스크립트로 직접 만들었다. 춤곡은 이 게임을 위해 지어 `art/festival/music.py`로 계산해 만들었고 종소리와 발 구르는 소리도 같다. 가져온 가락이나 소리는 없다. 상 위의 음식과 그릇, 통, 의자는 위에 적은 Poly Haven의 모형(CC0)이다.
+
+## 바람 부는 산
+
+산의 땅과 길, 산막, 흔들다리, 둥지, 비룡의 몸과 움직임과 비늘은 `art/mountain`과 `art/beasts`의 스크립트로 직접 만들었다. 산바람과 비룡의 울음도 `art/mountain/sounds.py`로 계산해 만들어 가져온 소리가 없다. 땅의 재질과 바위는 위에 적은 Poly Haven의 것(CC0)이다.

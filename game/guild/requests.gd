@@ -22,6 +22,7 @@ const ALL := {
 	"rockback": {kind = "hunt", who = "berta", beast = "rockback", many = 1, days = 5, pay = 24, fame = 6, rank = 2, title = "눈 없는 것", text = "유적 아래에서 돌 구르는 소리가 난다더구나. 눈이 없으니 네가 조용하면 그것도 모른단다."},
 	"warden": {kind = "hunt", who = "berta", beast = "warden", many = 1, days = 9, pay = 60, fame = 14, rank = 2, title = "돌문 아래", text = "유적의 돌문 뒤로 계단이 더 있다더구나. 거기 선 갑옷은 비어 있는데도 걷는단다. 가려거든 기둥 많은 데서 싸우고, 가슴을 보거라."},
 	"troll": {kind = "hunt", who = "konrad", beast = "troll", many = 1, days = 6, pay = 45, fame = 10, rank = 3, title = "산길을 막은 것", text = "수레를 버리고 나만 살아 왔소. 키가 집 처마만 했소. 돈은 있는 대로 드리리다."},
+	"wyvern": {kind = "hunt", who = "valter", beast = "wyvern", many = 1, days = 9, pay = 90, fame = 18, rank = 2, title = "산꼭대기의 그림자", text = "산막에 염소를 올려 보내던 때가 있었네. 비룡이 온 뒤로는 염소도 사람도 안 올라가. 날 때는 칼이 안 닿으니, 내려올 때를 기다리게."},
 }
 const RANKS := [["나무패", 0], ["구리패", 6], ["쇠패", 20], ["은패", 45]]       ## 이름, 그때까지 쌓인 이름값
 const EDGES := [1.0, 1.15, 1.35, 1.6]     ## 등급마다 칼이 베는 힘. 길드가 칼을 갈아 준다
@@ -93,8 +94,10 @@ func board() -> Array:
 	return able.slice(0, ON_BOARD - taken.size())
 
 
-## 돌지기는 하나뿐이고, 푸른 돌이 있어야 만나러 갈 수 있다
+## 돌지기는 하나뿐이고, 푸른 돌이 있어야 만나러 갈 수 있다. 비룡은 살아 있을 때만 잡아 달라고 한다
 func _can_be(name: String) -> bool:
+	if name == "wyvern":
+		return is_instance_valid(Wyvern.here) and Wyvern.here.slain < 0
 	return name != "warden" or Magic.stone and is_instance_valid(Deep.here) and not Deep.here.fallen
 
 

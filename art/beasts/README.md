@@ -33,3 +33,12 @@
 
 게임 쪽: `beast_look.gd` 재질과 털빛, `four_body.gd` 네발짐승의 몸짓, `fowl_body.gd` 닭의 몸짓, `creature.gd` 걷기와 부딪힘, `animals.gd` 하루와 먹이, 정, 달걀, 저장, `treat.gd` 손에 올린 먹이.
 동물은 플레이어가 48m 안에 올 때만 움직인다. "beasts" 무리에 넣지 않아 마법과 칼에 다치지 않고, 놀라 달아나기만 한다.
+
+비룡(바람 부는 산)은 앞다리가 날개인 몸을 식으로 빚는다.
+
+1. `wyvern_body.py <작업 폴더>` 몸을 빚는다(`numpy scikit-image fast-simplification`)
+2. `wyvern_build.py <작업 폴더> game/beasts/models/wyvern.glb` 날개막, 뿔, 발톱, 이, 배의 비늘판과 뼈대
+3. `wyvern_skin.py game/beasts/textures` 비늘과 날개막의 그림
+4. 소리는 `../mountain/sounds.py`
+
+게임 쪽: `wyvern_body.gd` 날갯짓, 걸음, 덮치기와 쓰러지는 몸짓, `wyvern.gd` 봉우리를 돌고 싸우는 행동. 몸짓은 뼈를 그때그때 돌려 만들므로 모형에는 움직임이 들어 있지 않다.

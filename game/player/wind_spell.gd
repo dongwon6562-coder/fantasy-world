@@ -103,6 +103,7 @@ func _release() -> void:
 	owner.jolt(Vector3(0.022, 0, 0), Vector3.ZERO)
 	Input.vibrate_handheld(40)
 	get_tree().call_group("listeners", "hear", _from, LOUD)
+	get_tree().call_group("gale", "part")
 	get_parent().get_node("LightSpell").push()
 
 

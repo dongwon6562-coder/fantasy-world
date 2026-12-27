@@ -9,6 +9,7 @@ const SHADERS := "res://forest/shaders/"
 const GATE := -39.0              ## 이보다 z가 작으면 마을 밖이다
 const EDGE := -62.0              ## 숲이 시작되는 곳
 const NORTH := Vector2(-25.8, 4.2)      ## 북쪽 끝에서 큰 도시의 들판으로 트인 x의 범위
+const PASS := Vector2(-48.5, -59.5)     ## 서쪽 끝에서 산으로 트인 z의 범위
 ## 거리마다 바꿔 그리는 것: [단계마다 그릴 조각], [단계마다 끝나는 거리]
 const TREES := {
 	"fir_a": [[["trunk_a__0", "needle_a__0"], ["trunk_a__1", "needle_a__1"], ["far_a__2"]], [15.0, 46.0, 400.0]],
@@ -74,7 +75,7 @@ func _ready() -> void:
 
 
 static func is_outside(at: Vector3) -> bool:
-	return at.z < GATE
+	return at.z < GATE or at.x < Mountain.WEST
 
 
 func set_quality(now: Dictionary) -> void:
@@ -244,7 +245,7 @@ func _plant_stand(kind: String) -> void:
 		var level := []
 		for piece: String in pieces:
 			var node := _multi(piece, all.size(), piece.begins_with("trunk") or kind == "boulder")
-			node.custom_aabb = AABB(Vector3(-120, -12, -210), Vector3(225, 45, 155))
+			node.custom_aabb = AABB(Vector3(-270, -12, -272), Vector3(375, 130, 425))
 			node.multimesh.visible_instance_count = 0
 			level.append(node)
 		layers.append(level)
@@ -292,7 +293,7 @@ func _add_obstacles() -> void:
 			_block(scaled, Transform3D(Basis(), row[0].origin))
 	var walk: Array = plan.walk           # 서, 동, 가까운 쪽, 먼 쪽
 	var middle := Vector3((walk[0] + walk[1]) * 0.5, -3, (walk[2] + walk[3]) * 0.5)
-	for side: Array in [[Vector3(walk[0], -3, middle.z), Vector3(1, 14, walk[2] - walk[3])], [Vector3(walk[1], -3, middle.z), Vector3(1, 14, walk[2] - walk[3])],
+	for side: Array in [[Vector3(walk[0], -3, (walk[2] + PASS.x) * 0.5), Vector3(1, 14, walk[2] - PASS.x)], [Vector3(walk[0], -3, (walk[3] + PASS.y) * 0.5), Vector3(1, 14, PASS.y - walk[3])], [Vector3(walk[1], -3, middle.z), Vector3(1, 14, walk[2] - walk[3])],
 			[Vector3((walk[0] - 6.3) * 0.5, -3, GATE - 0.9), Vector3(-6.3 - walk[0], 14, 1)], [Vector3((walk[1] - 2.7) * 0.5, -3, GATE - 0.9), Vector3(walk[1] + 2.7, 14, 1)],
 			[Vector3((walk[0] + NORTH.x) * 0.5, -3, walk[3]), Vector3(NORTH.x - walk[0], 14, 1)], [Vector3((walk[1] + NORTH.y) * 0.5, -3, walk[3]), Vector3(walk[1] - NORTH.y, 14, 1)]]:
 		var wall := BoxShape3D.new()

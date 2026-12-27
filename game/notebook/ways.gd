@@ -1,6 +1,6 @@
 class_name Ways
 extends RefCounted
-## 플레이어에게 알려 줄 길. 광장과 아랫마을, 골목, 숲길, 큰 도시를 하나로 잇는다.
+## 플레이어에게 알려 줄 길. 광장과 아랫마을, 골목, 숲길, 산길, 큰 도시를 하나로 잇는다.
 
 const GATE := Vector3(-4.3, 0, -39.4)
 const MOUTH := Vector3(0.05, 0, 8.6)          ## 골목과 광장이 만나는 문
@@ -32,6 +32,8 @@ static func between(from: Vector3, to: Vector3) -> Array[Vector3]:
 
 ## -1 큰 도시, 0 숲, 1 골목, 2 광장과 아랫마을
 static func _region(at: Vector3) -> int:
+	if at.x < Mountain.WEST and at.z > NORTH.z:         # 산길은 숲길에 이어져 있다
+		return 0
 	return -1 if at.z < NORTH.z else 0 if at.z < Forest.GATE else 2 if SquareRoute.knows(at) or at.z > SquareRoute.GATE_Z else 1
 
 
@@ -84,6 +86,7 @@ static func _through_forest(from: Vector3, to: Vector3) -> Array[Vector3]:
 			_forest.add_point(i, Vector3(path[i * 2], 0, path[i * 2 + 1]))
 			if i > 0:
 				_forest.connect_points(i - 1, i)
+		_add_mountain(count)
 		# 숲길은 한 바퀴 돌아 처음으로 온다
 		var last := _forest.get_point_position(count - 1)
 		for i in count / 3:
@@ -97,6 +100,18 @@ static func _through_forest(from: Vector3, to: Vector3) -> Array[Vector3]:
 			points.append(at)
 	points.append(to)
 	return points
+
+
+## 숲길에서 갈라져 서쪽 산으로 오르는 길
+static func _add_mountain(count: int) -> void:
+	var climb := [Vector3(-46, 0, -54)]
+	var way: Array = (load("res://mountain/way.json").data as Dictionary).way
+	for i in range(0, way.size(), 3):
+		climb.append(Vector3(way[i], 0, way[i + 2]))
+	var from := _forest.get_closest_point(climb[0])
+	for i in climb.size():
+		_forest.add_point(count + i, climb[i])
+		_forest.connect_points(from if i == 0 else count + i - 1, count + i)
 
 
 static func length(from: Vector3, points: Array[Vector3]) -> float:
