@@ -12,6 +12,7 @@
 
 [ext_resource type="Script" path="res://player/sidestep.gd" id="10"]
 [ext_resource type="Script" path="res://player/skill_choice.gd" id="11"]
+[ext_resource type="Script" path="res://ui/coach.gd" id="12"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.28
@@ -71,3 +72,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("2")
+
+[node name="Coach" type="CanvasLayer" parent="."]
+script = ExtResource("12")

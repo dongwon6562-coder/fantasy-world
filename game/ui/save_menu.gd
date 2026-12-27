@@ -21,14 +21,15 @@ var _before: Button              # 누가 다치기 전으로 돌아가는 단�
 func _ready() -> void:
 	layer = 21
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_open = UiStyle.button("저장")
+	_open = UiStyle.button("메뉴")
 	_open.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_open.offset_left = -UiStyle.MARGIN - 112
 	_open.offset_right = -UiStyle.MARGIN - 44
-	_open.offset_top = 14
-	_open.offset_bottom = 48
-	_open.modulate.a = 0.55
+	_open.offset_top = 10
+	_open.offset_bottom = 52
+	_open.modulate.a = 0.7
 	_open.pressed.connect(show_menu)
+	Coach.mark(_open, "menu")
 	add_child(_open)
 
 
@@ -75,7 +76,7 @@ func _build() -> void:
 	top.add_theme_constant_override("separation", 14)
 	box.add_child(top)
 	var title := UiStyle.label(UiStyle.BOLD, 18, UiStyle.GOLD)
-	title.text = "저장과 불러오기"
+	title.text = "메뉴"
 	top.add_child(title)
 	_note = UiStyle.label(UiStyle.REGULAR, 14, UiStyle.INK)
 	_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -115,8 +116,8 @@ func _turn_page() -> void:
 	_settings.visible = not _settings.visible
 	_slots.visible = not _settings.visible
 	_note.text = ""
-	_title.text = "설정" if _settings.visible else "저장과 불러오기"
-	_turn.text = "저장" if _settings.visible else "설정"
+	_title.text = "설정" if _settings.visible else "메뉴"
+	_turn.text = "저장 칸" if _settings.visible else "설정"
 	_settings.refresh()
 
 

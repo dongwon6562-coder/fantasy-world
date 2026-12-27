@@ -31,6 +31,7 @@ func _ready() -> void:
 	_button.button_down.connect(go)
 	_button.visible = false
 	add_child(_button)
+	Coach.mark(_button, "step")
 	add_child(_sound)
 	add_to_group("beside_choices")
 
@@ -38,6 +39,10 @@ func _ready() -> void:
 func make_room(choosing: bool) -> void:
 	_choosing = choosing
 	_look = 0.0
+
+
+func is_going() -> bool:
+	return _since < TIME
 
 
 func go() -> void:

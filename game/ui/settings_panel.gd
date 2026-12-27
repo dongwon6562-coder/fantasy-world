@@ -5,31 +5,49 @@ extends VBoxContainer
 var _sliders := {}
 var _values := {}
 var _flip: Button
+var _teach: Button
+var _fights: Array[Button] = []
 
 
 func _init() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	alignment = BoxContainer.ALIGNMENT_CENTER
-	add_theme_constant_override("separation", 6)
+	add_theme_constant_override("separation", 4)
 	_add_slider("look", "화면 돌리는 빠르기", 0.4, 2.0)
 	_add_slider("sound", "모든 소리", 0.0, 1.0)
 	_add_slider("voice", "사람 목소리", 0.0, 1.0)
+	var fights := _add_row("싸움의 세기")
+	for i in Settings.FIGHTS.size():
+		var one := UiStyle.button(Settings.FIGHTS[i][0])
+		one.custom_minimum_size = Vector2(108, 40)
+		one.pressed.connect(func() -> void:
+			Settings.fight = i
+			Settings.keep()
+			refresh())
+		fights.add_child(one)
+		_fights.append(one)
 	var row := _add_row("위아래 뒤집기")
 	_flip = UiStyle.button("")
-	_flip.custom_minimum_size = Vector2(118, 44)
+	_flip.custom_minimum_size = Vector2(90, 40)
 	_flip.pressed.connect(func() -> void:
 		Settings.flip = not Settings.flip
 		Settings.keep()
 		refresh())
 	row.add_child(_flip)
 	var again := UiStyle.button("처음 설정으로")
-	again.custom_minimum_size = Vector2(150, 44)
+	again.custom_minimum_size = Vector2(130, 40)
 	again.pressed.connect(func() -> void:
 		Settings.reset()
 		refresh())
+	_teach = UiStyle.button("")
+	_teach.custom_minimum_size = Vector2(190, 40)
+	_teach.pressed.connect(func() -> void:
+		get_tree().call_group("coach", "again")
+		_teach.text = "닫으면 다시 알려 줘요")
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(gap)
+	row.add_child(_teach)
 	row.add_child(again)
 
 
@@ -37,13 +55,17 @@ func refresh() -> void:
 	for name: String in _sliders:
 		_sliders[name].set_value_no_signal(Settings.get(name))
 		_say(name)
+	_teach.text = "조작 안내 다시 보기"
+	for i in _fights.size():
+		_fights[i].modulate.a = 1.0 if i == Settings.fight else 0.45
+		_fights[i].add_theme_color_override("font_color", UiStyle.GOLD if i == Settings.fight else UiStyle.INK)
 	_flip.text = "켜짐" if Settings.flip else "꺼짐"
 
 
 func _add_row(text: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
-	row.custom_minimum_size.y = 48
+	row.custom_minimum_size.y = 42
 	var words := UiStyle.label(UiStyle.REGULAR, 16, UiStyle.INK)
 	words.text = text
 	words.custom_minimum_size.x = 170

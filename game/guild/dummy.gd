@@ -22,6 +22,7 @@ var _creak := 0.0
 func _ready() -> void:
 	name = "Dummy"
 	add_to_group("beasts")
+	add_to_group("dummy")
 	add_to_group("windblown")
 	_stand(Arms.make("post"), self)
 	_body.position.y = FOOT

@@ -41,6 +41,7 @@ func _ready() -> void:
 	add_to_group("beside_choices")
 	add_to_group("wind_spell")
 	layer.add_child(_button)
+	Coach.mark(_button, "wind")
 	add_child(layer)
 	make_room(false)
 

@@ -64,6 +64,7 @@ func _ready() -> void:
 	add_to_group("beside_choices")
 	add_to_group("light_spell")
 	layer.add_child(_button)
+	Coach.mark(_button, "light")
 	add_child(layer)
 
 

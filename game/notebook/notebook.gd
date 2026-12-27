@@ -11,7 +11,6 @@ const SPREAD := Rect2(24, 21, 593, 338)          ## 지도를 그리는 자리
 const TABS := [["today", "오늘", Color(0.72, 0.24, 0.17)], ["map", "지도", Color(0.27, 0.42, 0.50)], ["people", "사람들", Color(0.46, 0.50, 0.24)], ["beasts", "동물", Color(0.74, 0.52, 0.22)], ["known", "배운 것", Color(0.47, 0.31, 0.45)]]
 const PARTS := {"dusk": "저녁", "nightfall": "해 질 무렵", "night": "밤", "dawn": "새벽", "morning": "아침", "day": "낮"}
 const SKIES := {"clear": "맑음", "cloudy": "흐림", "drizzle": "이슬비", "rain": "비", "mist": "안개"}
-const HINT := 24.0               ## 수첩을 한 번도 펼치지 않았으면 이만큼 뒤에 알려 준다
 
 var notes: Notes
 var found := []                  ## 찾아낸 곳
@@ -28,7 +27,6 @@ var _picked := {}                # 쪽마다 고른 것
 var _player: Node3D
 var _guide: Guide
 var _opened := false             # 한 번이라도 펼쳤다
-var _hint := HINT
 var _seen := []                  # 이미 본 약속
 var _news := false
 var _look := 0.0
@@ -84,12 +82,11 @@ func _process(delta: float) -> void:
 			found.append(key)
 			_mark_news()
 	_check_news()
-	if not _opened and not Memory.risky:
-		_hint -= 1.0
-		if _hint <= 0.0:
-			_hint = HINT * 6.0
-			get_tree().call_group("notice", "tell", "품에 수첩이 있다. 할 일과 지도를 적어 두었다.")
-			_pulse()
+
+
+## 한 번이라도 펼쳐 보았는가
+func was_opened() -> bool:
+	return _opened
 
 
 func _check_news() -> void:
@@ -112,7 +109,7 @@ func _pulse() -> void:
 	var glow := create_tween()
 	for i in 3:
 		glow.tween_property(_open, "modulate:a", 1.0, 0.35)
-		glow.tween_property(_open, "modulate:a", 0.55, 0.45)
+		glow.tween_property(_open, "modulate:a", 0.7, 0.45)
 
 
 # ---------------------------------------------------------------- 책
@@ -122,10 +119,11 @@ func _build() -> void:
 	_open.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_open.offset_left = -UiStyle.MARGIN - 268
 	_open.offset_right = -UiStyle.MARGIN - 200
-	_open.offset_top = 14
-	_open.offset_bottom = 48
-	_open.modulate.a = 0.55
+	_open.offset_top = 10
+	_open.offset_bottom = 52
+	_open.modulate.a = 0.7
 	_open.pressed.connect(open)
+	Coach.mark(_open, "notebook")
 	var button := CanvasLayer.new()         # 단추는 다른 화면들 아래에 있다
 	button.layer = 9
 	button.add_child(_open)
@@ -235,7 +233,7 @@ func close() -> void:
 	_back.visible = false
 	_book.visible = false
 	_open.visible = true
-	_open.modulate.a = 0.55
+	_open.modulate.a = 0.7
 	get_tree().paused = false
 	_play(-16.0)
 
@@ -310,7 +308,7 @@ func _heading(box: Control, text: String) -> void:
 	line.stretch_mode = TextureRect.STRETCH_SCALE
 	line.custom_minimum_size = Vector2(0, 7)
 	(line.texture as AtlasTexture).region = Rect2(7 * Face.MARK + 8, 40, 80, 16)
-	line.modulate.a = 0.55
+	line.modulate.a = 0.7
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(line)
 

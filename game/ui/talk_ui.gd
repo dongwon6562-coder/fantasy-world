@@ -109,6 +109,7 @@ func _build_prompt() -> void:
 	UiStyle.place_action(_prompt, 0)
 	_prompt.pressed.connect(func() -> void: prompt_pressed.emit())
 	add_child(_prompt)
+	Coach.mark(_prompt, "talk")
 	_start_hidden(_prompt)
 
 

@@ -33,6 +33,15 @@ func _notification(what: int) -> void:
 		save()
 
 
+## 이어서 하는 세상인가
+func has_past() -> bool:
+	return not _all.is_empty()
+
+
+func knows(key: String) -> bool:
+	return _all.has(key)
+
+
 ## 노드가 준비를 마친 뒤 부른다. 기억이 있으면 돌려준다
 func keep(node: Node, key: String) -> void:
 	node.set_meta("memory_key", key)

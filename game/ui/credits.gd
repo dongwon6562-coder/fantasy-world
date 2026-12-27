@@ -10,9 +10,9 @@ func _ready() -> void:
 	open.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	open.offset_left = -UiStyle.MARGIN - 34
 	open.offset_right = -UiStyle.MARGIN
-	open.offset_top = 14
-	open.offset_bottom = 48
-	open.modulate.a = 0.55
+	open.offset_top = 10
+	open.offset_bottom = 52
+	open.modulate.a = 0.7
 	open.pressed.connect(_toggle)
 	add_child(open)
 
