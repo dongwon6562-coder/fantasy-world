@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Fantasy World"
-config/version="0.1.33"
+config/version="0.1.34"
 run/main_scene="res://alley/alley.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.png"
@@ -112,6 +112,10 @@ indoors={
 cave={
 "type": "float",
 "value": 0.0
+}
+camp={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
 }
 feast={
 "type": "float",

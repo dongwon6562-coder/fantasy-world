@@ -3,6 +3,8 @@ render_mode cull_disabled, ambient_light_disabled, depth_draw_always, alpha_to_c
 // 숲의 잎. 정점 색: R 가림, G 흔들림, B 가지마다 다른 색. INSTANCE_CUSTOM: 하늘이 트인 정도, 나무마다 다른 색.
 #include "forest.gdshaderinc"
 
+global uniform vec4 camp;            // 모닥불의 자리와 풀이 눕는 둘레
+
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D detail_tex : filter_linear_mipmap, repeat_disable;
 uniform vec3 tint = vec3(1.0);
@@ -21,6 +23,7 @@ varying float kind;
 varying vec3 world_pos;
 
 void vertex() {
+	VERTEX *= smoothstep(camp.w * 0.72, camp.w + 0.001, distance(MODEL_MATRIX[3].xz, camp.xz));      // 모닥불 자리의 풀은 밟혀 눕는다
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float height = world_pos.y - MODEL_MATRIX[3].y;
 	float gust = 0.45 + 0.7 * rain + 0.45 * sin(TIME * 0.4 + world_pos.x * 0.10 + world_pos.z * 0.08);

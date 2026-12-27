@@ -86,7 +86,8 @@ func recall(kept: Dictionary) -> void:
 
 
 func lie_down() -> void:
-	_leave_seat()
+	if guest == null or not guest is Companion:
+		_leave_seat()
 	super()
 
 
@@ -117,6 +118,8 @@ func go_back() -> void:
 
 func get_up() -> void:
 	super()
+	if guest is Companion:
+		return
 	if Place.is_indoors(owner.global_position):
 		_go_out()
 		return
@@ -128,6 +131,8 @@ func is_at_post() -> bool:
 
 
 func take_shelter() -> void:
+	if guest is Companion:           # 길동무는 혼자 숨지 않는다
+		return
 	if doing in ["inn", "enter"] or doing == "talk" and Place.is_indoors(owner.global_position):
 		if _scared > 0.0 and _hall == "inn":            # 여관 안에서 무서운 일이 났다
 			_go_out()
@@ -149,6 +154,9 @@ func be_late(at: Vector3) -> void:
 
 
 func start_day() -> void:
+	if guest is Companion:
+		guest.new_day()
+		return
 	if _talk.is_busy():
 		return
 	dismiss()

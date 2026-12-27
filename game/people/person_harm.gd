@@ -308,6 +308,15 @@ func _bind_wound() -> void:
 	_get_up()
 
 
+## 쉬는 동안 저절로 아문다
+func ease(amount: float) -> void:
+	if state == "hurt" or health < 1.0 and not is_out():
+		health = minf(health + amount, 1.0)
+		if state == "hurt" and health > 0.9:
+			state = "well"
+		_feel()
+
+
 ## 치유 마법을 받았다. 쓰러졌으면 일어나고, 다쳤으면 낫는다. 한 번 고맙다고 하면 지난 원망도 풀린다
 func mend_by_magic(power: float) -> void:
 	if state == "down":

@@ -20,6 +20,7 @@ const RUEFUL := [["harm_sorry", "미안해요. 제가 잘못했어요."], ["harm
 const GIFT := ["gift_which", "이거 드릴게요."]
 const EVENTS := "res://people/talk/events/%s/"     ## 축제, 고블린 습격, 큰비, 산의 비룡을 두고 하는 말
 const EVENT_MOODS := {"feast": ["laugh", 0.8], "raid_soon": ["explain", -0.2], "raid_won": ["greet", 0.7], "raid_lost": ["nod", -0.4], "flood_soon": ["explain", -0.1], "flood_saved": ["greet", 0.7], "flood_flooded": ["nod", -0.4], "ice": ["startle", -0.1], "healed": ["greet", 0.85], "wyvern_near": ["explain", -0.1], "wyvern_slain": ["greet", 0.7]}
+const COMPANY := "res://people/talk/company/%s/"   ## 플레이어와 함께 다니는 동안의 말
 const PARCEL := ["guild_parcel", "길드에서 꾸러미를 가져왔어요."]
 const STORY := ["story", "속이야기 좀 들려주세요."]
 const CROWD := 6                 ## 화면에 한꺼번에 뜨는 선택지의 수
@@ -109,6 +110,13 @@ func setup(body: PersonBody, ui: CanvasLayer, folder: String, who: String) -> vo
 		more = load(EVENTS % who + who + "_mouth.json").data
 		for key: String in more:
 			_mouths["ev_" + key] = more[key]
+	if ResourceLoader.exists(COMPANY % who + who + "_mouth.json"):
+		more = load(COMPANY % who + who + ".json").data
+		for topic: String in more:
+			_lines["co_" + topic] = more[topic]
+		more = load(COMPANY % who + who + "_mouth.json").data
+		for key: String in more:
+			_mouths["co_" + key] = more[key]
 	harm = PersonHarm.new()
 	owner.add_child.call_deferred(harm)
 	harm.ready.connect(func() -> void: harm.setup(who, _body, self), CONNECT_ONE_SHOT)
@@ -144,6 +152,11 @@ func is_inside() -> bool:
 
 func eyes() -> Vector3:
 	return _body.eye_position()
+
+
+## 플레이어와 함께 다니는 중인가
+func is_companion() -> bool:
+	return owner.get_node("Errand").guest is Companion
 
 
 ## 플레이어와 같은 쪽(골목 또는 가게 안)에 있는가
@@ -192,9 +205,11 @@ func _process(delta: float) -> void:
 			_met = true
 		elif near < HELLO_DISTANCE and not _greeted:
 			_greeted = true
+			if is_companion():       # 늘 곁에 있으니 인사는 하지 않는다
+				return
 			_say(_hail() if _met else "hello")
 			_met = true
-		elif near < CLOSE_DISTANCE and _close_wait <= 0.0 and not (_body.walk and _body.walk.is_seated()):
+		elif near < CLOSE_DISTANCE and _close_wait <= 0.0 and not is_companion() and not (_body.walk and _body.walk.is_seated()):
 			_close_wait = 25.0
 			_say("close")
 	_ui.show_prompt(_wants_prompt() and not get_tree().get_nodes_in_group("talkers").any(func(other: PersonTalk) -> bool:
@@ -214,7 +229,7 @@ func _idle_feel() -> String:
 
 
 func _wants_prompt() -> bool:
-	return _player != null and not _player.riding.is_on() and not _in_talk and not _is_fleeing() and not _is_absorbed() and _distance < TALK_DISTANCE and _is_together() and _player.is_facing(eyes())
+	return _player != null and not _player.riding.is_on() and not _in_talk and not _is_fleeing() and not _is_absorbed() and _distance < (LEAVE_DISTANCE if is_companion() and _player.is_seated() else TALK_DISTANCE) and _is_together() and _player.is_facing(eyes())
 
 
 ## 달아나는 사람은 말을 섞지 않는다
@@ -240,6 +255,8 @@ func _is_urgent() -> bool:
 
 ## 늑대가 울었다. 하던 이야기를 그만두고 몸을 피한다
 func hear_howl() -> void:
+	if is_companion():
+		return
 	_part()
 	_alarm = owner.visible
 	owner.get_node("Errand").take_shelter()
@@ -274,6 +291,7 @@ func murmur(key: String, shown := false) -> void:
 
 ## 사람이 다치거나 죽는 것을 보았다. topic이 비었으면 쓰러진 사람을 뒤늦게 발견한 것이다
 func see_crime(topic: String, _at: Vector3) -> void:
+	owner.get_node("Errand").part_ways()
 	stop_short()
 	_body.gesture("startle")
 	await get_tree().create_timer(randf_range(0.2, 1.1)).timeout
@@ -355,7 +373,7 @@ func _reckon() -> bool:
 
 ## 플레이어가 불을 던졌다
 func see_fire(at: Vector3, reach: float) -> void:
-	if not owner.visible or not _is_together() or eyes().distance_to(at) > reach:
+	if is_companion() or not owner.visible or not _is_together() or eyes().distance_to(at) > reach:
 		return
 	if _fire == "":
 		_fire = "seen"
@@ -365,7 +383,7 @@ func see_fire(at: Vector3, reach: float) -> void:
 
 ## 플레이어가 얼음이나 치유 마법을 쓰는 것을 보았다. 놀라고, 다음에 말을 걸 때 그 이야기를 꺼낸다
 func see_magic(kind: String, at: Vector3, reach: float) -> void:
-	if not owner.visible or harm.is_out() or not _is_together() or eyes().distance_to(at) > reach or eyes().distance_to(at) > 4.0 and owner.global_basis.z.dot(at - eyes()) < 0.0:
+	if is_companion() or not owner.visible or harm.is_out() or not _is_together() or eyes().distance_to(at) > reach or eyes().distance_to(at) > 4.0 and owner.global_basis.z.dot(at - eyes()) < 0.0:
 		return
 	if not _magic.has(kind):
 		_magic[kind] = false
@@ -375,6 +393,8 @@ func see_magic(kind: String, at: Vector3, reach: float) -> void:
 
 ## 서리를 맞았다. 다치지는 않지만 춥고 놀란다
 func chilled() -> void:
+	if Company.is_shielded(self):
+		return
 	_part()
 	_body.gesture("startle")
 	if _wind_wait > Time.get_ticks_msec():
@@ -403,13 +423,15 @@ func thank_for_magic() -> void:
 
 ## 플레이어가 코앞에서 칼을 뽑았다. 늑대가 와 있을 때는 고마운 칼이다
 func see_blade() -> void:
-	if owner.visible and _is_together() and _distance < 3.6 and not is_busy() and not harm.is_out() and _who != "gerda" and not (_wolf != null and _wolf.is_here()):
+	if not is_companion() and owner.visible and _is_together() and _distance < 3.6 and not is_busy() and not harm.is_out() and _who != "gerda" and not (_wolf != null and _wolf.is_here()):
 		_part()
 		_body.gesture("startle")
 
 
 ## 불이 코앞까지 날아왔다
 func dodge_fire() -> void:
+	if Company.is_shielded(self):
+		return
 	_part()
 	stop_short()
 	if _fire == "":
@@ -418,7 +440,7 @@ func dodge_fire() -> void:
 
 
 func wind_at() -> Vector3:
-	return eyes() if owner.visible and not harm.is_out() else Vector3.INF
+	return eyes() if owner.visible and not harm.is_out() and not Company.is_shielded(self) else Vector3.INF
 
 
 ## 플레이어가 부른 바람에 떠밀려 비틀거린다. 다치지는 않지만 좋아하지도 않는다
@@ -543,8 +565,8 @@ func _next_line() -> void:
 
 
 func _utter(key: String, text: String, shown: bool) -> void:
-	var folder := EVENTS % _who if key.begins_with("ev_") else HARM % _who if key.begins_with("harm_") else GUILD % _who if key.begins_with("guild_") else _folder
-	var mood: Array = moods[key] if folder == _folder else ["nod", 0.6] if key.begins_with("guild_") else _event_mood(key) if key.begins_with("ev_") else HARM_MOODS[key.trim_prefix("harm_").get_slice("_", 0)]
+	var folder := COMPANY % _who if key.begins_with("co_") else EVENTS % _who if key.begins_with("ev_") else HARM % _who if key.begins_with("harm_") else GUILD % _who if key.begins_with("guild_") else _folder
+	var mood: Array = moods[key] if folder == _folder else ["nod", 0.6] if key.begins_with("guild_") else _event_mood(key) if key.begins_with("ev_") else Company.mood(key) if key.begins_with("co_") else HARM_MOODS[key.trim_prefix("harm_").get_slice("_", 0)]
 	_body.cheer = mood[1]
 	_body.feel = PersonFeel.of(key, mood)
 	if mood[0] and (mood[0] != "explain" or _body.waist.is_empty()):
@@ -555,7 +577,7 @@ func _utter(key: String, text: String, shown: bool) -> void:
 		if other != self:
 			other._body.listen(_body.feel)
 	get_tree().call_group("tavern", "heard", self, _body.feel)
-	_body.talk(load(folder + key.trim_prefix("harm_").trim_prefix("guild_").trim_prefix("ev_") + ".ogg"), _mouths[key])
+	_body.talk(load(folder + key.trim_prefix("harm_").trim_prefix("guild_").trim_prefix("ev_").trim_prefix("co_") + ".ogg"), _mouths[key])
 	if shown:
 		_ui.show_line(title, text)
 

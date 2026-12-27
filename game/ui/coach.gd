@@ -30,6 +30,8 @@ const LESSONS := {
 	"heal": {text = "다친 사람이나 시든 풀을 바라보고 눌러요. 배가 고파져요", ring = "heal", stay = 14.0},
 	"easier": {text = "싸움이 벅차면 메뉴의 설정에서 세기를 낮출 수 있어요", ring = "menu", stay = 9.0},
 	"whistle": {text = "휘파람을 불면 말이 달려와요", ring = "whistle", stay = 14.0},
+	"friend": {text = "정이 든 사람은 같이 길을 나서 주기도 해요. 가자고 말해 봐요", ring = "talk", stay = 10.0},
+	"camp": {text = "길동무에게 말을 걸면 불을 피우고 쉬어 갈 수 있어요", ring = "talk", stay = 10.0},
 	"menu": {text = "하던 곳은 저절로 이어져요. 설정과 저장은 메뉴에 있어요", ring = "menu", stay = 9.0},
 }
 
@@ -185,6 +187,8 @@ func _is_time(name: String) -> bool:
 		"ice": return Magic.knows_ice and not Memory.risky
 		"heal": return Magic.knows_heal and not Memory.risky
 		"easier": return Settings.falls > 1 and Settings.fight > 0 and not Memory.risky
+		"friend": return not Memory.risky and Company.here.is_friend_near()
+		"camp": return not Memory.risky and Company.here.friend != null and Company.here.may_camp() and not Weather.is_raining() and _player.wounds.health < 0.75
 		"menu": return known.has("guide") and not Memory.risky and Day.part != 2
 	return false
 
@@ -211,6 +215,8 @@ func _is_done(name: String) -> bool:
 		"wind": return Magic.used.get("wind", 0) > 1
 		"ice": return Magic.used.get("ice", 0) > 0
 		"heal": return Magic.used.get("heal", 0) > 0
+		"friend": return Company.here.who != ""
+		"camp": return Company.here.friend != null and Company.here.friend.fire != null
 	return false
 
 

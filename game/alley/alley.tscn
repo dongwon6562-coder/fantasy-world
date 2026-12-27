@@ -36,6 +36,7 @@
 [ext_resource type="PackedScene" path="res://people/resident.tscn" id="30"]
 [ext_resource type="PackedScene" path="res://people/guard.tscn" id="31"]
 [ext_resource type="Script" path="res://people/memorials.gd" id="32"]
+[ext_resource type="Script" path="res://company/company.gd" id="company"]
 [ext_resource type="Script" path="res://market/market.gd" id="33"]
 [ext_resource type="Script" path="res://beasts/animals.gd" id="animals"]
 [ext_resource type="Script" path="res://beasts/steed.gd" id="steed"]
@@ -270,6 +271,9 @@ who = "konrad"
 
 [node name="Memorials" type="Node3D" parent="."]
 script = ExtResource("32")
+
+[node name="Company" type="Node" parent="."]
+script = ExtResource("company")
 
 [node name="BreadStand" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.36, 0.93, -8.35)

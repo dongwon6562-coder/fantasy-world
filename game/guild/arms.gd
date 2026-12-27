@@ -1,9 +1,10 @@
 class_name Arms
 extends RefCounted
-## 칼과 방패, 고블린의 몽둥이와 식칼. 모형은 art/guild/arms.py가, 하겐이 벼려 주는 것과 재료는 gear.py가 만든다.
+## 칼과 방패, 고블린의 몽둥이와 식칼. 모형은 art/guild/arms.py가, 하겐이 벼려 주는 것과 재료는 gear.py가,
+## 동료의 활과 도끼는 art/company/gear.py가 만든다.
 ## 손에 쥐는 자리가 원점이고 앞(+z)으로 뻗는다.
 
-const MODELS: Array[String] = ["res://guild/models/arms.glb", "res://guild/models/gear.glb"]
+const MODELS: Array[String] = ["res://guild/models/arms.glb", "res://guild/models/gear.glb", "res://company/models/gear.glb"]
 const SHADER := "res://guild/shaders/arms.gdshader"
 const TEXTURES := "res://alley/textures/"
 ## 재질: [쇠가 아닌 정도, 그림, 물들이는 색, 그림의 촘촘함, 골의 깊이]
@@ -19,6 +20,7 @@ const LOOKS := {
 	"hide": [1.0, "res://people/textures/leather", Color(0.36, 0.33, 0.25), 1.3, 2.4],
 	"bone": [1.0, "res://people/textures/leather", Color(2.7, 2.3, 1.62), 0.7, 0.25],
 	"horn": [1.0, "res://people/textures/leather", Color(0.40, 0.31, 0.22), 1.0, 0.6],
+	"feather": [1.0, "res://bakery/textures/sack", Color(1.05, 1.0, 0.92), 3.0, 0.5],
 	"drake": [1.0, "res://people/textures/leather", Color(0.29, 0.245, 0.20), 1.6, 1.9],
 	"stone": [1.0, "res://alley/textures/rock", Color(0.27, 0.33, 0.37), 2.2, 1.8],
 	"steel": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 0.35],
@@ -35,10 +37,12 @@ static var _materials := {}
 
 ## 물건 하나를 만든다. name은 club, cleaver, log, sword, shield, 허수아비의 post와 dummy
 static func make(name: String) -> Node3D:
-	var all: Node = load(MODELS[0]).instantiate()
-	if not all.has_node(name):
+	var all: Node
+	for file in MODELS:
+		all = load(file).instantiate()
+		if all.has_node(name):
+			break
 		all.free()
-		all = load(MODELS[1]).instantiate()
 	var thing: Node3D = all.get_node(name)
 	thing.owner = null
 	all.remove_child(thing)

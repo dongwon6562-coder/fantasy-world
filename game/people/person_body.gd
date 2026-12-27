@@ -44,6 +44,8 @@ var waist: Array = []            ## 허리의 [앞, 뒤, 옆, 엉덩이의 높�
 var bare := 0.0
 ## 숨이 끊어졌다
 var lifeless := false
+## 다쳤을 때 쥔 것을 놓치는 정도. 싸움에 익은 사람은 다쳐도 놓지 않는다
+var slack := 1.0
 ## 넘어지고 일어나는 몸놀림의 재빠름
 var nimble := 1.0
 
@@ -338,7 +340,7 @@ func _process(delta: float) -> void:
 	for side: String in _hands:
 		_reach(side, _hands[side], 1.0)
 	for side: String in grasp:
-		_reach(side, grasp[side], (1.0 - _lying) * (1.0 - hurt))
+		_reach(side, grasp[side], (1.0 - _lying) * (1.0 - hurt * slack))
 
 
 ## 손이 정한 자리를 쥐도록 어깨와 팔꿈치, 손목을 돌린다. 팔꿈치는 아래쪽 바깥으로 굽는다
