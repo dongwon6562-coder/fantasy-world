@@ -115,6 +115,15 @@ static func hair(mark: float) -> Vector3:
 	return HAIRS[1 if skin(mark) > 5 else int(mark * 5.999)]      # 살빛이 짙으면 머리도 검다
 
 
+## 살빛이 본디 짙은 얼굴을 더 어둡게 물들이거나, 흰 얼굴을 검게 물들이지 않는 수를 고른다. 모습마다 어울리는 살빛은 SKINS의 앞에서부터 센다
+func _mark_for(look: int) -> float:
+	var most := 3 if String(Resident.spec(LOOKS[look]).make.skin.kind).contains("dark") else 5
+	var mark := _dice.randf_range(0.001, 0.999)
+	while skin(mark) > most:
+		mark = _dice.randf_range(0.001, 0.999)
+	return mark
+
+
 static func skin(mark: float) -> int:
 	return int(fmod(mark * 23.17, 1.0) * 7.999)
 
@@ -320,7 +329,7 @@ const GUARDS := [[-13.2, -159.4, PI], [-8.4, -159.4, PI], [-19.6, -251.2, 0.0], 
 func _new(look: int) -> Walker:
 	var one := Walker.new()
 	one.look = look
-	one.mark = _dice.randf_range(0.001, 0.999)
+	one.mark = _mark_for(look)
 	one.size = _dice.randf_range(0.945, 1.045)
 	one.pace = _dice.randf_range(0.92, 1.30)
 	one.time = _dice.randf() * 10.0
@@ -654,7 +663,7 @@ func _come_out(one: Walker) -> void:
 	if one.fixed:                    # 제자리로 돌아간다
 		_send_back(one)
 		return
-	one.mark = _dice.randf_range(0.001, 0.999)
+	one.mark = _mark_for(one.look)
 	one.spoken = 0
 	one.wounds = 0.0
 	_choose(one)

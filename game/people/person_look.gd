@@ -106,7 +106,7 @@ const FAR_FROM := 14.0
 
 ## 겹쳐 입은 차례. 멀리서는 모형이 간단해져 안쪽 옷이 뚫고 나오므로, 겉옷일수록 보는 사람 쪽으로 조금 당겨 그린다(미터)
 const OVER := {"skin_arms": 0.034, "cloth__chemise": 0.004, "cloth__trousers": 0.006, "cloth__shirt": 0.010, "cloth__skirt": 0.014, "cloth__gown": 0.016, "cloth__tunic": 0.016, "cloth__vest": 0.020, "steel__cuirass": 0.020, "cloth__apron": 0.028, "cloth__waistapron": 0.028,
-	"cloth__veil": 0.028, "steel__mail": 0.028, "leather__belt": 0.030, "leather__straps": 0.034, "steel__buckle": 0.036, "leather__pouch": 0.034, "cloth__hood": 0.034, "cloth__shawl": 0.034, "leather__satchelstrap": 0.040, "cloth__satchel": 0.036, "cloth__hat": 0.020, "leather__hatband": 0.026, "steel__helm": 0.020}
+	"cloth__veil": 0.038, "steel__mail": 0.028, "leather__belt": 0.030, "leather__straps": 0.034, "steel__buckle": 0.036, "leather__pouch": 0.034, "cloth__hood": 0.034, "cloth__shawl": 0.034, "leather__satchelstrap": 0.040, "cloth__satchel": 0.036, "cloth__hat": 0.020, "leather__hatband": 0.026, "steel__helm": 0.020}
 
 static var _materials := {}
 static var _shade: StandardMaterial3D
@@ -135,11 +135,12 @@ static func person(who: String) -> Dictionary:
 	var lady: bool = spec.make.sex == "woman"
 	return {
 		prefix = "neighbor_" if lady else "",   # 손과 팔은 나눠 쓴다
-		head = {"color": who + "_head_color", "normal": "skin_%s_normal" % spec.make.skin.kind, "orm": "skin_%s_orm" % spec.make.skin.kind},
+		head = {"color": who + "_head_color", "normal": who + "_head_normal" if spec.make.skin.has("lines") else "skin_%s_normal" % spec.make.skin.kind, "orm": "skin_%s_orm" % spec.make.skin.kind},
 		eye = "eye_" + spec.make.eye,
-		tone = color.call(spec.make.skin.tone),
+		tone = color.call(spec.make.skin.get("hand", spec.make.skin.tone)),      # 나눠 쓰는 손과 팔의 빛깔
 		limbs = spec.make.skin.get("limbs", ""),   # 고블린처럼 살갗이 사람과 다르면 팔다리 그림을 따로 쓴다
 		hair = spec.hair.map(color),
+		bold = spec.make.hair.has("brow"),         # 눈썹의 두께와 숱을 저마다 적은 사람
 		clothes = clothes,
 	}
 
@@ -176,7 +177,7 @@ static func dress(root: Node, who := "baker") -> void:
 		if not _materials.has(name):
 			_materials[name] = _make_material(key, me, cloth)
 			if is_brow:
-				_materials[name].set_shader_parameter("far_soften", 0.5)
+				_materials[name].set_shader_parameter("far_soften", 0.15 if me.get("bold", false) else 0.5)
 		node.material_override = _materials[name]
 		node.lod_bias = 2.0   # 사람은 배경보다 늦게 간단해진다
 		if key in ["cornea", "eye", "lash", "mouth"] or node.name in FLAT or (me.prefix == "neighbor_" and node.name == "hair__head"):

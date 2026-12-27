@@ -57,9 +57,10 @@ def make(name, steps):
     if "skin" in steps:
         run([sys.executable, f"{HERE}/skin_maps.py", f"{base}/body.npz", f"{base}/skinuv2048.npz", f"{HUM}/mh/x", box, "head", spec], log("skin"))
         for kind, q in (("normal", 93), ("orm", 88)):
-            out = f"{GAME}/textures/skin_{me['skin']['kind']}_{kind}.webp"
-            if not os.path.exists(out):
-                Image.open(f"{box}/head_{kind}.png").resize((1024, 1024), Image.LANCZOS).save(out, quality=q, method=4)
+            mine = kind == "normal" and "lines" in me["skin"]        # 주름을 따로 그린 사람은 요철도 제 것을 쓴다
+            out = f"{GAME}/textures/{name}_head_normal.webp" if mine else f"{GAME}/textures/skin_{me['skin']['kind']}_{kind}.webp"
+            if mine or not os.path.exists(out):
+                Image.open(f"{box}/head_{kind}.png").resize((768, 768) if mine else (1024, 1024), Image.LANCZOS).save(out, quality=q, method=4)
                 squeeze(out)
 
     def cloth():
@@ -106,7 +107,7 @@ def draw(name, seed):
     lady, age = r.random() < .5, r.choices(("young", "middle", "old"), (4, 4, 2))[0]
     if age == "old" and not lady:
         age = "middle"
-    faces = r.sample(range(16 if lady else 18), 2)
+    faces = r.sample(range(25 if lady else 27), 2)
     k = r.uniform(.5, .75)
     grey = {"young": r.uniform(.05, .2), "middle": r.uniform(.15, .6), "old": r.uniform(.8, 1)}[age]
     dark, bright = r.choice((((.06, .038, .025), (.17, .105, .065)), ((.115, .05, .022), (.36, .165, .07)), ((.17, .095, .04), (.44, .28, .13)), ((.16, .085, .045), (.36, .21, .12)), ((.03, .025, .022), (.09, .07, .055))))

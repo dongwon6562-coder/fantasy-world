@@ -6,6 +6,7 @@ extends Node3D
 const SEEN := 3.4                ## 이만큼 가까우면 가끔 쳐다본다
 ## 사람마다 서 있는 버릇이 다르다. 빈 이름은 팔을 늘어뜨린다
 const HABITS: Array = [["cross", "cross", ""], ["hip", "belt", ""], ["clasp", "clasp", "hip"], ["behind", "behind", ""], ["belt", "cross"], ["belt", "belt", "clasp"], ["hip", "hip", "behind"], ["clasp", "cross", ""]]
+const BUILD: Array[String] = ["be_nose", "be_jaw", "be_gaunt", "be_brow"]      ## art/people/bones.py의 VARY
 const MOUTH := "aeiouaeaoieauieoa"
 
 var look := 0
@@ -124,6 +125,10 @@ func become(one: Crowd.Walker, stride: float) -> void:
 		extra[0].visible = Crowd.wears(one.mark, extra[1])
 	for skin: Array in _skins:
 		skin[0].set_shader_parameter("tint", skin[1] * Crowd.dye(one.mark, 0))
+		skin[0].set_shader_parameter("normal_depth", lerpf(1.7, 3.3, fmod(one.mark * 29.3, 1.0)))      # 주름과 잡티의 깊이
+		skin[0].set_shader_parameter("relief", lerpf(0.7, 1.35, fmod(one.mark * 53.9, 1.0)))
+	for i in BUILD.size():      # 같은 모습이라도 코와 턱과 볼이 저마다 다르다
+		person.build[BUILD[i]] = lerpf(-0.6, 0.6, fmod(one.mark * [37.7, 61.3, 83.9, 97.1][i], 1.0)) if one.mark > 0.0 else 0.0
 	person.habits = HABITS[int(fmod(one.mark * 41.3, 1.0) * (HABITS.size() - 0.001))].duplicate()
 	if Resident.spec(Crowd.LOOKS[look]).make.sex == "woman":
 		person.habits = person.habits.map(func(habit: String) -> String: return "clasp" if habit == "belt" else habit)

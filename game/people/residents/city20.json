@@ -4,8 +4,8 @@
 		"sex": "man",
 		"stand": "man",
 		"face": {
-			"9": 0.54,
-			"7": 0.52
+			"30": 0.92,
+			"19": 0.2
 		},
 		"body": [
 			-0.9,
@@ -16,19 +16,39 @@
 		"smile": 0.53,
 		"skin": {
 			"kind": "man_young",
-			"red": 0.99,
+			"red": 1.1,
 			"tone": [
-				0.999,
-				0.998,
-				0.998
+				0.9,
+				0.81,
+				0.747
 			],
-			"freckles": 0
+			"freckles": 0.9,
+			"lines": [
+				0.12,
+				0,
+				0.15,
+				0.2
+			],
+			"seed": 740,
+			"pocks": 90,
+			"shadow": 0.12,
+			"moles": 2,
+			"hand": [
+				1.117,
+				0.954,
+				0.912
+			]
 		},
 		"hair": {
 			"head": "short",
 			"beard": "stubble",
 			"grey": 0.16,
-			"thin": 0.45
+			"thin": 0.45,
+			"brow": [
+				0.9,
+				1.1,
+				0.3
+			]
 		},
 		"wear": [
 			"trousers",
@@ -49,7 +69,14 @@
 			"name": "M1",
 			"pitch": 0.97,
 			"speed": 1.01
-		}
+		},
+		"bones": {
+			"nose_up": 2,
+			"chin_out": -2,
+			"eye_big": 1.5,
+			"jaw_wide": -1
+		},
+		"vary": true
 	},
 	"hair": [
 		[

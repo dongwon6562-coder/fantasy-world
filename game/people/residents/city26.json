@@ -4,8 +4,8 @@
 		"sex": "woman",
 		"stand": "woman",
 		"face": {
-			"14": 0.53,
-			"5": 0.53
+			"16": 0.95,
+			"19": 0.1
 		},
 		"body": [
 			-0.23,
@@ -16,19 +16,39 @@
 		"smile": 0.72,
 		"skin": {
 			"kind": "woman_middle",
-			"red": 0.73,
+			"red": 1.3,
 			"tone": [
-				0.946,
-				0.925,
-				0.905
+				0.84,
+				0.756,
+				0.697
 			],
-			"freckles": 0.13
+			"freckles": 0,
+			"lines": [
+				0.7,
+				0.6,
+				0.65,
+				1
+			],
+			"seed": 962,
+			"spots": 26,
+			"moles": 6,
+			"tired": 0.7,
+			"hand": [
+				0.884,
+				0.713,
+				0.642
+			]
 		},
 		"hair": {
 			"head": "veiled",
 			"beard": "none",
 			"grey": 0.58,
-			"thin": 0.45
+			"thin": 0.45,
+			"brow": [
+				1,
+				0.8,
+				-0.5
+			]
 		},
 		"wear": [
 			"gown",
@@ -49,7 +69,11 @@
 			"name": "F4",
 			"pitch": 1.04,
 			"speed": 1.01
-		}
+		},
+		"bones": {
+			"nose_wide": 1.5
+		},
+		"vary": true
 	},
 	"hair": [
 		[
