@@ -449,7 +449,7 @@ def textures():
     ph = T.PH
     T.surface("litter", "forrest_ground_01", 1024)
     T.surface("pebble", "ganges_river_pebbles", 1024)
-    for name in ("rock_moss_set_01", "rock_moss_set_02", "dead_tree_trunk", "tree_stump_01"):
+    for name in ("rock_moss_set_01", "rock_moss_set_02", "dead_tree_trunk"):     # 그루터기의 그림은 빵집 것을 나눠 쓴다
         T.model(name, 1024 if name != "dead_tree_trunk" else 512)
     for k in "ab":
         d = f"{ph}/mod/fir_tree_01/textures/fir_tree_01_trunk_{k}_"

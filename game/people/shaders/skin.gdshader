@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode ambient_light_disabled;
 // 피부. 빛이 살 속에서 번지는 느낌을 색마다 다른 폭의 경계로 흉내 낸다(붉은빛이 가장 멀리 번진다).
 #include "res://alley/shaders/common.gdshaderinc"
+#include "res://people/shaders/face.gdshaderinc"
 
 uniform sampler2D color_tex : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic;
@@ -20,6 +21,7 @@ varying float thin;
 varying float occ;
 
 void vertex() {
+	face_move(VERTEX_ID, VERTEX, NORMAL);
 	if (over > 0.0) {
 		vec3 way = (CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz) * mat3(MODEL_MATRIX) - VERTEX;
 		float far = length(way);

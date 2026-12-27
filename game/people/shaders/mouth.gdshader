@@ -1,6 +1,12 @@
 shader_type spatial;
 render_mode ambient_light_disabled, cull_disabled;
 // 입안. 정점 색: R 가림, G 이, B 잇몸.
+#include "res://people/shaders/face.gdshaderinc"
+
+void vertex() {
+	face_move(VERTEX_ID, VERTEX, NORMAL);
+}
+
 void fragment() {
 	vec3 flesh = vec3(0.30, 0.075, 0.065);
 	vec3 c = mix(flesh, vec3(0.36, 0.11, 0.10), COLOR.b);

@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, ambient_light_disabled, alpha_to_coverage;
 // 수염, 눈썹, 머리카락, 속눈썹. 정점 색: R 가림, G 센 정도, B 올마다 다른 색.
 #include "res://alley/shaders/common.gdshaderinc"
+#include "res://people/shaders/face.gdshaderinc"
 
 uniform sampler2D strand_tex : filter_linear_mipmap_anisotropic;
 uniform vec3 dark : source_color = vec3(0.33, 0.225, 0.15);
@@ -12,6 +13,10 @@ uniform float alpha_boost = 1.35;
 uniform float far_soften = 0.0;   // 가는 눈썹이 멀리서 점선처럼 보이지 않게 옅어지는 정도
 
 varying vec3 strand_dir;
+
+void vertex() {
+	face_move(VERTEX_ID, VERTEX, NORMAL);
+}
 
 void fragment() {
 	// 털 한 올이 화소보다 가늘어지는 거리에서는 올을 따로 그리지 않고 뭉쳐 그린다. 그러지 않으면 점처럼 반짝인다

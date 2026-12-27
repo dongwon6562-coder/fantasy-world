@@ -21,6 +21,12 @@
 - 그림은 `compress/mode=2`와 `mipmaps/generate=true`로 담는다. 빠뜨리면 한 장이 메모리를 4배로 쓰고 멀리서 자글거린다.
 - 스스로 그림자를 드리우지 않는 모형(사람, 배경의 `static`, `nature`, 방)은 `meshes/create_shadow_meshes=false`로 담는다. 켜 두면 쓰지 않는 모양이 한 벌 더 들어간다.
 
+표정은 엔진의 표정 모양(blend shape)을 쓰지 않는다. 엔진의 것은 모양마다 자리와 결을 통째로 갖고 있어, 수염 하나가 8MB를 쓴다. 모형을 가져올 때 `game/people/face_book.gd`가 움직이는 양만 그림 한 장에 옮겨 적고, `game/people/shaders/face.gdshaderinc`가 점을 옮긴다. glb에는 표정 모양을 전과 같이 담으면 된다. 새 재질로 표정을 짓게 하려면 `KINDS`에 이름을 더하고 셰이더의 `vertex()`에서 `face_move`를 부른다. 되돌리려면 `honest_lod.gd`의 `FaceBook.press(scene)` 한 줄과 `person_body.gd`의 `_show_face`를 보면 된다(표정 모양이 남아 있는 조각은 지금도 엔진의 것으로 움직인다).
+
+수첩의 지도는 메모리를 70MB쯤 쓰는 큰 그림이라, 수첩을 펼치면 뒤에서 읽고 덮으면 놓아 준다(`Chart.warm`, `Chart.forget`).
+
+0.1.36에서 줄인 결과: 게임 데이터 셈한 값 1,173 → 1,060MiB, 표정이 쓰는 메모리 188 → 59MiB, 시장에서 잰 모형 메모리 681 → 585MB.
+
 삼각형 수를 잴 때는 화면의 폭을 iPhone(2556)에 맞춘다. 작은 창에서 재면 엔진이 모형을 더 간단히 그려서 실제보다 훨씬 적게 나온다.
 
 | 화질 Q2에서 본 곳 | 전 (모습 + 그림자) | 후 |

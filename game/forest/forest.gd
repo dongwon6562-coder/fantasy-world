@@ -37,7 +37,7 @@ const LOOKS := {
 	"bridge": ["solid", "res://alley/textures/plank", {tint = Color(0.62, 0.54, 0.46), moss = 0.35}], "rod": ["solid", "res://alley/textures/timber", {tint = Color(0.75, 0.55, 0.36), moss = 0.0}],
 	"bramble": ["needles", "res://alley/textures/nettle_plant", {tint = Color(0.80, 0.86, 0.62), tall = 100.0, sway = 0.02, card_fade = 0.0, translucency = 0.5}],
 	"fruit": ["solid", "", {painted = true, moss = 0.0}],
-	"log": ["solid", "dead_tree_trunk", {moss = 0.6}], "stump": ["solid", "tree_stump_01", {moss = 0.5}],
+	"log": ["solid", "dead_tree_trunk", {moss = 0.6}], "stump": ["solid", "res://bakery/textures/tree_stump_01", {moss = 0.5}],
 }
 
 var plan: Dictionary = load("res://forest/plan.json").data
