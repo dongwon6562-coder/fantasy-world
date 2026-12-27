@@ -45,7 +45,10 @@ func _hang(at: Vector3, turn: Vector3) -> Node3D:
 
 ## 왼손은 목을 감싸 쥐고 오른손은 줄 위에 둔다. 타는 동안 오른손이 줄을 쓸어내린다
 func _hold(on: bool, delta: float) -> void:
+	var before := _much
 	_much = move_toward(_much, float(on), delta / 0.4)
+	if _much <= 0.0 and before <= 0.0:       # 들고 있지 않으면 손은 다른 일에 쓴다
+		return
 	if _much <= 0.0:
 		_body.grasp.erase("left")
 		_body.grasp.erase("right")
@@ -87,10 +90,13 @@ func _process(delta: float) -> void:
 		return
 	var place: Dictionary = _errand._seat() if _errand.doing == "inn" else _errand.day[_errand._index] if _errand.doing == "day" else {}
 	var guest := _errand.guest
-	if guest != null:                # 축제에서는 가락을 축제가 맡고, 류트는 손만 놀린다
+	var camping := guest is Companion
+	if guest != null and not camping:                # 축제에서는 가락을 축제가 맡고, 류트는 손만 놀린다
 		_perform(guest, delta)
 		return
 	var ready: bool = place.get("tune", false) and not _errand._going and not Weather.is_raining() or place.get("tune", false) and _errand.doing == "inn" and not _errand._going
+	if camping:                      # 모닥불 곁에서 청하면 한 곡 탄다
+		ready = guest.place.get("tune", false) and _body.walk.sitting > 0.95
 	var free: bool = ready and not _body.is_talking() and not _errand._talk.is_busy() and _errand._talk.partner == null
 	_front.visible = ready
 	_back.visible = not ready

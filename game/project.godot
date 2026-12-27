@@ -113,6 +113,10 @@ cave={
 "type": "float",
 "value": 0.0
 }
+camp={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 feast={
 "type": "float",
 "value": 0.0

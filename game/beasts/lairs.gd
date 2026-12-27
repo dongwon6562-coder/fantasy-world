@@ -33,14 +33,14 @@ class Band:
 	func living() -> Array:
 		return get_children().filter(func(one: Node) -> bool: return one is Brute and not one.is_out() and not one.is_queued_for_deletion())
 
-	## 가장 가까운 둘이 덤빈다
+	## 한 사람에게는 가장 가까운 둘만 덤빈다
 	func may_attack(who: Brute) -> bool:
 		if swinging.has(who):
 			return true
-		if swinging.size() >= MOST:
+		if swinging.filter(func(one: Brute) -> bool: return is_instance_valid(one) and one._prey == who._prey).size() >= MOST:
 			return false
 		var mine := who._gap().length()
-		var closer := living().filter(func(one: Brute) -> bool: return one != who and one.state in ["chase", "swing"] and one._gap().length() < mine)
+		var closer := living().filter(func(one: Brute) -> bool: return one != who and one._prey == who._prey and one.state in ["chase", "swing"] and one._gap().length() < mine)
 		return closer.size() < MOST
 
 	func join_attack(who: Brute) -> void:

@@ -66,6 +66,8 @@ var _leap_wait := 2.0
 var _chained := false            # 이어서 휘두르는 중
 var _spot: Spot
 var _searched := false
+var _prey: Companion             # 플레이어 대신 노리는 동료. 없으면 플레이어를 노린다
+var _weigh := 0.0                # 누구를 노릴지 다시 따질 때까지
 
 
 func _init(what := "goblin") -> void:
@@ -146,7 +148,7 @@ func might() -> float:
 
 ## 얼마나 곧 맞을 참인가 0~1
 func threat() -> float:
-	return body.windup() if state == "swing" and _gap().length() < _k.reach + (2.4 if _leaping else 0.7) else 0.0
+	return body.windup() if state == "swing" and _prey == null and _gap().length() < _k.reach + (2.4 if _leaping else 0.7) else 0.0
 
 
 ## 비틀거리거나 나가떨어져 막지 못한다
@@ -193,7 +195,8 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	_strain = maxf(_strain - delta * 0.6, 0.0)
-	var away := _gap().length()
+	var away := _player_gap().length()
+	_choose_prey(delta)
 	body.body.lag = 0 if away < 16.0 else 1 if away < 32.0 else 3
 	match state:
 		"idle": _idle(delta)
@@ -208,7 +211,7 @@ func _process(delta: float) -> void:
 		"dead": return
 	body.guard = move_toward(body.guard, float(is_hunting()), delta * 3.0)
 	body.body.looking = is_hunting()
-	body.body.target = _player.eye_position()
+	body.body.target = _mark_eye()
 	body.lean()
 	_keep_clear(delta)
 
@@ -221,7 +224,44 @@ func _begin(next: String) -> void:
 
 
 func _gap() -> Vector3:
+	return _flat(_mark() - global_position)
+
+
+func _player_gap() -> Vector3:
 	return _flat(_player.global_position - global_position)
+
+
+## 노리는 상대가 있는 자리
+func _mark() -> Vector3:
+	return _player.global_position if _prey == null else _prey.at()
+
+
+func _mark_eye() -> Vector3:
+	return _player.eye_position() if _prey == null else _prey.eyes()
+
+
+## 가깝고, 앞을 막아서고, 방금 때린 사람을 노린다. 휘두르는 동안에는 바꾸지 않는다
+func _choose_prey(delta: float) -> void:
+	if _prey != null and not _prey.can_be_hit():
+		_prey = null
+	_weigh -= delta
+	if _weigh > 0.0 or state not in ["chase", "recover"]:
+		return
+	_weigh = randf_range(0.8, 1.6)
+	var friend := Company.fighting()
+	if friend == null or absf(friend.at().y - global_position.y) > 3.0 or not _is_hunting_ground(friend.at()):
+		_prey = null
+		return
+	var to_friend := _flat(friend.at() - global_position).length() - friend.lure()
+	var to_player := _player_gap().length()
+	_prey = friend if to_friend + (0.0 if _prey != null else 0.8) < to_player + (0.8 if _prey != null else 0.0) else null
+
+
+## 동료에게 맞고 그쪽으로 돌아선다
+func turn_on(friend: Companion) -> void:
+	if state != "swing" and state != "dead" and _is_hunting_ground(friend.at()):
+		_prey = friend
+		_weigh = randf_range(1.5, 3.0)
 
 
 func _walk() -> PersonWalk:
@@ -251,7 +291,7 @@ func _idle(delta: float) -> void:
 func _watch(delta: float) -> void:
 	if absf(_player.global_position.y - global_position.y) > 4.0:       # 발밑의 지하에 있는 사람은 모른다
 		return
-	var way := _gap()
+	var way := _player_gap()
 	var away := way.length()
 	var clear: float = 0.0
 	if away < _reach_of_sight() and _can_see():
@@ -274,9 +314,9 @@ func _reach_of_sight() -> float:
 
 
 func _can_see() -> bool:
-	if _player.wounds.fallen or not _is_hunting_ground(_player.global_position):
+	if _player.wounds.fallen or not _is_hunting_ground(_mark()):
 		return false
-	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, _k.height * 0.85, 0), _player.eye_position())
+	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, _k.height * 0.85, 0), _mark_eye())
 	query.exclude = _others() + [_player.get_rid()]
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
@@ -296,7 +336,7 @@ func notice(first := true) -> void:
 
 
 func _alarm() -> void:
-	_walk().face(_player.global_position)
+	_walk().face(_mark())
 	if _time > _wait + (0.9 if kind != "goblin" else 0.0):
 		_begin("chase")
 
@@ -305,11 +345,11 @@ func _chase(delta: float) -> void:
 	var way := _gap()
 	var away := way.length()
 	_lost = 0.0 if away < 26.0 and _can_see() else _lost + delta
-	if _lost > LOSE or _flat(global_position - _post).length() > _leash() or _player.wounds.fallen or not _is_hunting_ground(_player.global_position) or Deep.holds(_player.global_position) != Deep.holds(global_position):
+	if _lost > LOSE or _flat(global_position - _post).length() > _leash() or _player.wounds.fallen or not _is_hunting_ground(_mark()) or Deep.holds(_mark()) != Deep.holds(global_position):
 		_give_up()
 		return
 	_dodge_blade(way, away)
-	if band.may_attack(self) and away < _k.reach * 0.96 and absf(_off(way)) < 0.5 and absf(_player.global_position.y - global_position.y) < 1.2:
+	if band.may_attack(self) and away < _k.reach * 0.96 and absf(_off(way)) < 0.5 and absf(_mark().y - global_position.y) < 1.2:
 		_attack()
 		return
 	_leap_wait -= delta
@@ -324,16 +364,16 @@ func _chase(delta: float) -> void:
 		_circle(delta, way, away)
 	elif turn and away < _k.reach * 0.96:
 		_walk().stop()
-		_walk().face(_player.global_position)
+		_walk().face(_mark())
 	else:
-		_run_to(_player.global_position + way.normalized() * 3.0, _k.run * (1.0 if away > 3.0 else 0.8), delta)
+		_run_to(_mark() + way.normalized() * 3.0, _k.run * (1.0 if away > 3.0 else 0.8), delta)
 	_chatter(delta)
 
 
 ## 차례가 아닐 때는 둘레를 돌며 틈을 본다
 func _circle(delta: float, way: Vector3, away: float) -> void:
 	_walk().stop()
-	_walk().face(_player.global_position)
+	_walk().face(_mark())
 	if fmod(_time, 2.6) < delta and randf() < 0.45:
 		_side = -_side
 	var out := way.normalized()
@@ -347,7 +387,7 @@ func _glide(speed: Vector3, delta: float) -> void:
 
 ## 칼을 휘두르려 하면 가끔 뒤로 뛴다
 func _dodge_blade(way: Vector3, away: float) -> void:
-	var striking: bool = _player.blade.is_striking()
+	var striking: bool = _prey == null and _player.blade.is_striking()
 	if striking and not _was_striking and kind == "goblin" and away < 2.3 and randf() < 0.3:
 		_walk().slide = -way.normalized() * 5.0
 	_was_striking = striking
@@ -366,7 +406,7 @@ func _attack(how := "") -> void:
 func _swinging(delta: float) -> void:
 	var wound := body.windup()
 	if wound > 0.0 and wound < 0.8:       # 내려치기 바로 전에는 더 따라 돌지 못한다. 옆으로 비키면 빗나간다
-		_walk().face(_player.global_position)
+		_walk().face(_mark())
 		var away := _gap().length()
 		if wound > 0.45 and away > _k.reach * 0.75:
 			_glide(_ahead() * (7.5 if _leaping else 1.8), delta)
@@ -393,11 +433,15 @@ func _on_struck() -> void:
 	var way := _gap()
 	var wide := 0.55 if _swing == "chop" else 1.05
 	if kind == "troll":
-		_player.quake(0.030 * clampf(1.6 - way.length() / 8.0, 0.0, 1.0))
+		_player.quake(0.030 * clampf(1.6 - _player_gap().length() / 8.0, 0.0, 1.0))
 		if _swing == "chop":
 			_feet.stream = load("res://guild/sounds/slam.ogg")
 			_feet.play()
-	if way.length() < _k.reach + 0.15 and absf(_off(way)) < wide and absf(_player.global_position.y - global_position.y) < 1.4 and not _player.wounds.fallen:
+	if way.length() > _k.reach + 0.15 or absf(_off(way)) > wide or absf(_mark().y - global_position.y) > 1.4:
+		return
+	if _prey != null:
+		_prey.struck_by_beast(self, _k.hurt[_swing] * randf_range(0.9, 1.1))
+	elif not _player.wounds.fallen:
 		_player.wounds.hurt(_k.hurt[_swing] * randf_range(0.9, 1.1), chest(), kind, self)
 		if _player.wounds.fallen and kind == "goblin":
 			body.speak("goblin_laugh", 3.0)
@@ -406,7 +450,7 @@ func _on_struck() -> void:
 ## 휘두른 다음 한 걸음 물러나 숨을 고른다. 이때가 빈틈이다
 func _recover(delta: float) -> void:
 	var way := _gap()
-	_walk().face(_player.global_position)
+	_walk().face(_mark())
 	if kind == "goblin" and way.length() < _k.ring and _time > 0.25:
 		_glide(-way.normalized() * 1.1 + way.normalized().cross(Vector3.UP) * _side * 0.5, delta)
 	if _time > _wait:
@@ -455,7 +499,7 @@ func _run_away() -> void:
 
 
 func _flee() -> void:
-	var way := _gap()
+	var way := _player_gap()
 	_run_to(global_position - way.normalized().rotated(Vector3.UP, 0.35 * _side) * 6.0, _k.run * 1.15, get_process_delta_time())
 	if way.length() > FLED or _time > 14.0 and not _can_see():
 		gone.emit(false)
@@ -464,6 +508,7 @@ func _flee() -> void:
 
 func _give_up() -> void:
 	_seen = 0.0
+	_prey = null
 	_begin("back")
 	if kind == "goblin":
 		body.speak("goblin_laugh", 0.0)
@@ -527,7 +572,7 @@ func _others() -> Array[RID]:
 
 ## 나무와 바위, 동료와 플레이어의 몸을 뚫고 들어가지 않는다
 func _keep_clear(delta: float) -> void:
-	if _gap().length() > 40.0:
+	if _player_gap().length() > 40.0:
 		return
 	var push := Vector3.ZERO
 	for one: Brute in get_tree().get_nodes_in_group("brutes"):
@@ -537,7 +582,7 @@ func _keep_clear(delta: float) -> void:
 		var room: float = _k.girth + one._k.girth + 0.25
 		if way.length() < room:
 			push += (way.normalized() if way.length() > 0.01 else Vector3.RIGHT) * (room - way.length()) * 6.0 * delta
-	var from_player := -_gap()
+	var from_player := -_player_gap()
 	if from_player.length() < _k.girth + 0.42:
 		push += from_player.normalized() * (_k.girth + 0.42 - from_player.length()) * 10.0 * delta
 	var ball := SphereShape3D.new()
@@ -588,7 +633,7 @@ func burn(from: Vector3, _fire := true) -> void:
 
 
 func parried() -> void:
-	_reel(_player.global_position, _k.parried)
+	_reel(_mark(), _k.parried)
 
 
 ## 바람에 밀려난다. 큰 몸은 휘두르던 것만 멈춘다
@@ -612,6 +657,9 @@ func _take(amount: float, from: Vector3, shock: float) -> void:
 		_lost = 0.0
 		band.alarm(self)
 		_begin("chase")
+	if _prey != null and state != "swing":        # 때린 쪽으로 돌아선다. 동료가 때렸으면 곧 turn_on이 되돌린다
+		_prey = null
+		_weigh = randf_range(1.2, 2.4)
 	_strain += shock
 	if state == "down":
 		body.speak("goblin_hurt_%d" % randi_range(1, 2), 3.0)
@@ -682,13 +730,13 @@ func _chatter(delta: float) -> void:
 
 
 func _on_step(at: Vector3) -> void:
-	if state == "dead" or _gap().length() > _feet.max_distance:
+	if state == "dead" or _player_gap().length() > _feet.max_distance:
 		return
 	_feet.global_position = at
 	_feet.stream = load("res://beasts/sounds/%s_step_%d.ogg" % [kind, randi_range(1, 3)])
 	_feet.pitch_scale = randf_range(0.92, 1.08)
 	_feet.play()
-	if kind == "troll" and _gap().length() < 9.0:
+	if kind == "troll" and _player_gap().length() < 9.0:
 		_player.quake(0.004)
 
 

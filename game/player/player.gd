@@ -328,6 +328,10 @@ func leave_work() -> void:
 	global_position = Vector3(_stood.x, global_position.y, _stood.z)
 
 
+func is_seated() -> bool:
+	return _seated
+
+
 ## 두 손으로 다른 일을 하는 중인가. 방을 꾸밀 때는 일하면서도 걷고 둘러본다
 func is_working() -> bool:
 	return _working or arranging

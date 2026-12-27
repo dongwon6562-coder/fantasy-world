@@ -166,7 +166,7 @@ func _take(amount: float, from: Vector3, shock: float) -> void:
 ## 밤길에서는 가장 가까운 빠져나갈 길로 달아난다
 func _flee() -> void:
 	drop_loot()
-	if _go_to(way_out, _k.run) or _time > 6.0 and _gap().length() > FLED:
+	if _go_to(way_out, _k.run) or _time > 6.0 and _player_gap().length() > FLED:
 		gone.emit(false)
 		queue_free()
 

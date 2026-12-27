@@ -5,7 +5,7 @@ extends Node
 const NEAR := 1.7                ## 이 안의 사람은 비켜 간다
 const RUN_AWAY := 2.3            ## 겁에 질려 달아나는 빠르기
 
-var guest: Guest                 ## 큰 사건에 나온 동안 할 일을 대신 정해 준다. 여느 날에는 비어 있다
+var guest: Guest                 ## 큰 사건에 나왔거나 플레이어와 함께 다니는 동안 할 일을 대신 정해 준다. 여느 날에는 비어 있다
 
 var _body: PersonBody
 var _talk: PersonTalk
@@ -45,8 +45,16 @@ func is_set() -> bool:
 	return _body != null and _body.walk != null
 
 
+## 플레이어의 끔찍한 짓을 보았다. 함께 다니던 사람이면 곁을 떠난다
+func part_ways() -> void:
+	if guest is Companion:
+		dismiss()
+
+
 ## 무서운 일을 보거나 당했다. 하던 일을 버리고 달아나 얼마 동안 나오지 않는다
 func flee(how_long: float) -> void:
+	if guest is Companion and guest.endures():
+		return
 	dismiss()
 	if _scared <= 0.0:
 		_usual = _body.walk.speed
@@ -62,12 +70,13 @@ func is_fleeing() -> bool:
 
 ## 쓰러졌다. 일어날 때까지 아무 일도 하지 않는다
 func lie_down() -> void:
-	dismiss()
+	if not guest is Companion:
+		dismiss()
 	_going = false
 	_paused = false
 	_body.walk.stop()
 	remove_from_group("errands")
-	set("doing", "out")
+	set("doing", "event" if guest is Companion else "out")
 	set_process(false)
 
 
@@ -92,6 +101,10 @@ func _process(delta: float) -> void:
 	for node: Node3D in [player] + get_tree().get_nodes_in_group("errands").map(func(other: Node) -> Node: return other.owner):
 		if node != owner and node.visible and node.global_position.distance_to(owner.global_position) < NEAR:
 			walk.obstacles.append(node.global_position)
+	if guest is Companion:           # 플레이어를 따라다니는 동안에는 걸으면서도 말한다
+		walk.obstacles.clear()
+		guest.run(delta)
+		return
 	if _talk.is_busy():
 		if _going and not _paused:
 			_paused = true
@@ -146,6 +159,11 @@ func can_come() -> bool:
 	return is_set() and guest == null and not _talk.is_busy() and _talk.partner == null and not _talk.harm.is_out() and _scared <= 0.0
 
 
+## 함께 가자고 할 수 있는 때인가
+func can_join() -> bool:
+	return is_set() and guest == null and not _talk.harm.is_out() and _scared <= 0.0 and get("doing") not in ["enter", "exit", "late"]
+
+
 ## 골목과 광장을 지나 그곳까지 가는 길
 static func way_between(here: Vector3, to: Vector3) -> Array[Vector3]:
 	var inside := SquareRoute.knows(here)
@@ -195,7 +213,11 @@ func _on_arrived() -> void:
 
 func _on_step(at: Vector3) -> void:
 	_steps.global_position = at
-	var floor_kind := "res://bakery/sounds/step_wood_%d.ogg" % randi_range(1, 4) if Place.is_indoors(at) else "res://alley/sounds/step_stone_%d.ogg" % randi_range(1, 6)
+	var floor_kind := "res://alley/sounds/step_stone_%d.ogg" % randi_range(1, 6)
+	if Forest.is_outside(at) and not Place.is_indoors(at) and not City.holds(at):
+		floor_kind = "res://forest/sounds/step_earth_%d.ogg" % randi_range(1, 4)
+	elif Place.is_indoors(at) and not Ruin.holds(at) and not Deep.holds(at):
+		floor_kind = "res://bakery/sounds/step_wood_%d.ogg" % randi_range(1, 4)
 	_steps.stream = load(floor_kind)
 	_steps.pitch_scale = randf_range(0.92, 1.05)
 	_steps.bus = _body.bus()

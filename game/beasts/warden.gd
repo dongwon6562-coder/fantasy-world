@@ -51,7 +51,7 @@ func _process(delta: float) -> void:
 	var hot := 1.0 + 0.5 * float(fierce) + 1.3 * float(is_open() and state != "dead") * (0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.012))
 	(body as WardenBody).awake = _glow * hot
 	if state == "roar":
-		_walk().face(_player.global_position)
+		_walk().face(_mark())
 		body.guard = 1.0
 		if _time > ROAR:
 			_begin("chase")
@@ -96,12 +96,12 @@ func _on_struck() -> void:
 	super()
 	if state != "swing":
 		return
-	_player.quake(0.030 * clampf(1.6 - _gap().length() / 9.0, 0.0, 1.0))
+	_player.quake(0.030 * clampf(1.6 - _player_gap().length() / 9.0, 0.0, 1.0))
 	if _swing != "chop":
 		return
 	_feet.stream = load("res://guild/sounds/warden_slam.ogg")
 	_feet.play()
-	_player.quake(0.05 * clampf(1.4 - _gap().length() / 12.0, 0.0, 1.0))
+	_player.quake(0.05 * clampf(1.4 - _player_gap().length() / 12.0, 0.0, 1.0))
 	get_tree().create_timer(STUCK[0]).timeout.connect(func() -> void:
 		if state == "swing":
 			_stuck = STUCK[1])

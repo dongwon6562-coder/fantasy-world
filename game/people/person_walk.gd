@@ -32,6 +32,10 @@ var obstacles: Array[Vector3] = []
 var player_at := Vector3.INF
 ## 몸놀림의 재빠름. 사람은 1, 고블린은 더 크다
 var quick := 1.0
+## 길 끝에서 멈추는 솜씨. 클수록 늦게까지 달리다가 선다
+var brake := 1.0
+## 발을 디딜 땅을 이만큼 위에서부터 찾는다. 비탈을 빨리 오르는 사람은 높아야 땅속으로 빠지지 않는다
+var climb := 0.55
 ## 보는 쪽은 그대로 두고 옆이나 뒤로 옮기는 빠르기(세상 좌표, m/s). 스스로 잦아든다
 var slide := Vector3.ZERO
 ## 무릎을 굽혀 몸을 낮춘 만큼(m)
@@ -260,7 +264,7 @@ func _travel(delta: float) -> void:
 		else:
 			turn = clampf(off * 3.2, -TURN_RATE, TURN_RATE) * quick
 			# 많이 틀어야 하면 느리게 돌아 나간다
-			wish = minf(speed * (1.0 - 0.42 * _body.hurt), sqrt(2.0 * SLOWING * maxf(rest - 0.05, 0.0)) + 0.12) * clampf(1.15 - absf(off) * 0.75, 0.12, 1.0)
+			wish = minf(speed * (1.0 - 0.42 * _body.hurt), sqrt(2.0 * SLOWING * brake * maxf(rest - 0.05, 0.0)) + 0.12) * clampf(1.15 - absf(off) * 0.75, 0.12, 1.0)
 			if _is_blocked():
 				wish = 0.0
 				_waiting += delta
@@ -470,7 +474,7 @@ func _own_bodies() -> Array[RID]:
 
 
 func _ground(point: Vector3) -> float:
-	var query := PhysicsRayQueryParameters3D.create(Vector3(point.x, _root.global_position.y + 0.55, point.z), Vector3(point.x, _root.global_position.y - 4.0, point.z))
+	var query := PhysicsRayQueryParameters3D.create(Vector3(point.x, _root.global_position.y + climb, point.z), Vector3(point.x, _root.global_position.y - 4.0, point.z))
 	query.exclude = _own_bodies()
 	var hit := _root.get_world_3d().direct_space_state.intersect_ray(query)
 	return hit.position.y if hit and hit.normal.y > 0.5 else _root.global_position.y

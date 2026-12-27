@@ -549,7 +549,7 @@ func _is_walled(from: Vector3, to: Vector3, beast: Node3D) -> bool:
 
 func _cut_person(from: Vector3, way: Vector3) -> bool:
 	for person: PersonTalk in get_tree().get_nodes_in_group("talkers"):
-		if not person.owner.visible or person.harm.state == "down":
+		if not person.owner.visible or person.harm.state == "down" or Company.is_shielded(person):
 			continue
 		var gap: Vector3 = person.eyes() - Vector3(0, 0.35, 0) - from
 		if gap.length() < _reach() - 0.3 and gap.normalized().dot(way) > 0.80:

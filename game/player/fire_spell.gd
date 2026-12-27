@@ -151,7 +151,7 @@ func _physics_process(delta: float) -> void:
 			beast.burn(from)
 			return
 	for person: PersonTalk in get_tree().get_nodes_in_group("talkers"):
-		if not person.owner.visible:
+		if not person.owner.visible or Company.is_shielded(person):
 			continue
 		var near := Geometry3D.get_closest_points_between_segments(from, to, person.owner.global_position + Vector3(0, 0.2, 0), person.eyes())
 		var gap := near[0].distance_to(near[1])

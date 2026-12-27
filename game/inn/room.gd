@@ -50,6 +50,11 @@ func _label() -> String:
 	return "일어나기" if _lying else words
 
 
+## 누워 있거나 자고 있는가
+func is_taken() -> bool:
+	return _lying or _asleep
+
+
 func _use() -> void:
 	if _asleep:
 		return

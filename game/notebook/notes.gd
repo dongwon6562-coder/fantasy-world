@@ -25,6 +25,8 @@ const LESSONS := {
 	"city": ["큰 도시", "숲 북쪽 끝에서 돌다리를 건너면 성문이다. 송어와 버섯은 여기서 더 비싸게 팔린다. 칼은 칼집에 넣어 두자.", "숲 너머로 성의 탑이 보인다. 그 아래에 큰 도시가 있다고 한다.", "place citygate"],
 	"mountain": ["바람 부는 산", "큰 바람 앞에는 휘파람 같은 소리가 난다. 멈춰 서거나 바위 뒤에 붙으면 밀리지 않는다. 비룡은 덮치기 전에 운다. 그때 옆으로 비키거나 방패로 막자.", "마을 서쪽에 바람 부는 산이 있다. 꼭대기에는 무언가 큰 것이 돌고 있다.", "place foot"],
 	"hollow": ["숲의 마법사", "이르마에게 얼음과 치유를 배웠다. 얼음은 물을 얼려 길을 내고, 얼어붙은 몬스터는 세게 치면 깨진다. 치유는 배가 고파지지만 다친 사람과 시든 풀을 살린다.", "숲 동쪽 깊은 데에 안개가 걷히지 않는 곳이 있다고 한다.", "place hollow"],
+	"company": ["길동무", "함께 가자고 하면 숲과 산, 유적까지 따라나선다. 말을 걸어 기다리게 하거나 불을 피우고 쉴 수 있다. 크게 다치면 물러나니 쉬게 해 주자. 쓰러지면 얼른 묶어 주어야 한다.", "정이 든 사람에게 같이 가자고 해 보자. 콘라트, 루카, 이졸데는 싸울 줄 아는 것 같다.", "who konrad"],
+	"camp": ["모닥불", "불가에 앉으면 상처가 빨리 아물고, 길동무가 불을 지키는 동안 아침까지 잘 수 있다. 비가 오면 불을 피울 수 없다. 이야기는 쉴 때마다 조금씩 더 들려준다.", "길동무와 숲이나 산에 나가면 불을 피우고 쉬었다 갈 수 있다.", "who konrad"],
 	"build": ["집 짓기", "주춧돌, 마루, 기둥, 벽, 지붕, 침대 차례로 짓는다. 통나무는 숲에서 벤다.", "숲 어귀에 볕 좋은 빈터가 있다. 경비병 로타르가 맡아 둔 땅이다.", "place plot"],
 }
 
@@ -58,6 +60,8 @@ func promises() -> Array:
 	var house: House = _first("house")
 	if house != null and house.todo():
 		out.append({key = "house", title = "집 짓기", from = "나와의 약속", text = house.todo(), goal = "place plot", ready = false})
+	if Company.here != null and Company.here.friend != null and Company.here.friend.waiting:
+		out.append({key = "company", title = "기다리는 길동무", from = PersonHarm.name_of(Company.here.who), text = "내가 돌아올 때까지 그 자리에서 기다리고 있다. 다시 같이 가자고 말하자.", goal = "who " + Company.here.who, ready = false})
 	out.append_array(_events())
 	var early := out.filter(func(one: Dictionary) -> bool: return one.ready)
 	return early + out.filter(func(one: Dictionary) -> bool: return not one.ready)
@@ -164,6 +168,11 @@ func ideas() -> Array:
 		if "jan" in Ties.heard or "valter" in Ties.heard:
 			if Ties.quarrel != "peace":
 				_add(out, "fence", "얀과 발터의 다툼", "경계 때문에 둘이 말도 안 한다. 오래 산 사람에게 옛날 일을 물어보자.", "who jan" if "stone" in Ties.heard else "who fritz")
+	if not learned.has("company"):
+		for who: String in Companion.MAKE:
+			if Company.can_ask(who) and Village.is_alive(who):
+				_add(out, "learn_company", "%s 함께 길 나서기" % PersonHarm.with(PersonHarm.name_of(who), "과", "와"), "이제 친구가 되었다. 같이 가자고 하면 따라나설지도 모른다.", "who " + who)
+				break
 	var friend := _fond_one()
 	if friend:
 		_add(out, "gift", "%s에게 선물하기" % PersonHarm.PEOPLE[friend], "좋아하는 것을 마침 가지고 있다.", "who " + friend)
