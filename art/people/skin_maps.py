@@ -24,6 +24,11 @@ KINDS = {
     "woman_young": (S1 + "young_caucasian_female/young_lightskinned_female_diffuse.png", S1 + "middleage_caucasian_female/middleage_lightskinned_female_diffuse.png", .3, .5),
     "woman_middle": (S1 + "middleage_caucasian_female/middleage_lightskinned_female_diffuse.png", S1 + "old_caucasian_female/old_lightskinned_female_diffuse.png", .5, .8),
     "woman_old": (S1 + "old_caucasian_female/old_lightskinned_female_diffuse.png", S1 + "old_caucasian_female/old_lightskinned_female_diffuse.png", 1.0, .5),
+    # 다른 고장에서 온 사람들
+    "man_dark": (S1 + "young_african_male/young_darkskinned_male_diffuse.png", S1 + "middleage_african_male/middleage_darkskinned_male_diffuse.png", .5, .35),
+    "man_dark_middle": (S1 + "middleage_african_male/middleage_darkskinned_male_diffuse.png", S1 + "old_african_male/old_darkskinned_male_diffuse.png", .5, .35),
+    "woman_dark": (S1 + "middleage_african_female/middleage_darkskinned_female_diffuse.png", S1 + "old_african_female/old_darkskinned_female_diffuse.png", .35, .35),
+    "woman_east": (S1 + "young_asian_female/young_lightskinned_female_diffuse3.png", S1 + "middleage_asian_female/middleage_lightskinned_female_diffuse2.png", .35, .5),
 }
 OWN = json.load(open(who, encoding="utf-8"))["make"]["skin"] if who.endswith(".json") else {}
 MID, OLD, AGE, RED = KINDS[OWN.get("kind", who)]
@@ -108,6 +113,20 @@ for way in OWN.get("scars", []) if part == "head" else []:   # 옛 흉터. 왼�
         wide = np.where(d < near, np.sin(np.clip((i + k) / (len(way) - 1), .06, .94) * np.pi), wide); near = np.minimum(near, d)
     line = np.exp(-(near / (.0004 + .0011 * wide)) ** 2) * (pos[..., 2] > le[2] - .05); rim = np.exp(-(near / .0042) ** 2) * (pos[..., 2] > le[2] - .05)
     col = col * (1 - rim[..., None] * np.array([.02, .14, .14], np.float32)); col = col + (np.array([.60, .40, .34], np.float32) - col) * (line * .62)[..., None]
+LINES, WEAR = OWN.get("lines"), None      # 한 사람만의 주름. lines: [이마, 미간, 눈가, 볼] 0~1
+if LINES and part == "head":
+    from creases import Creases
+    WEAR = Creases(N, np.load(f"{out}/lm_px.npy"), OWN.get("seed", 1))
+    for draw, much in zip((WEAR.forehead, WEAR.frown, WEAR.eyes, WEAR.cheeks), LINES):
+        if much > .02: draw(much)
+    col *= np.exp(-WEAR.groove[..., None] * np.array([.30, .46, .52], np.float32) - WEAR.swell[..., None] * np.array([.03, .06, .07], np.float32))
+    tired = WEAR.under_eyes() * OWN.get("tired", .3); col *= np.exp(-tired[..., None] * np.array([.42, .50, .36], np.float32))
+    moles = WEAR.spots(OWN.get("moles", 0), .25, .8, (1.6, 4.6)); col *= np.exp(-moles[..., None] * np.array([.95, 1.35, 1.5], np.float32))
+    age_spots = WEAR.spots(OWN.get("spots", 0), .15, .5, (5, 15)); col *= np.exp(-age_spots[..., None] * np.array([.30, .48, .62], np.float32))
+    pocks = WEAR.spots(OWN.get("pocks", 0), .3, 1, (3, 7)); col *= np.exp(-pocks[..., None] * np.array([.10, .20, .20], np.float32))
+    if OWN.get("shadow"):     # 깎은 수염 자리. 털구멍마다 짙다
+        hairs = G((rng.random((N, N)) > .90).astype(np.float32), .8); hairs /= hairs.max(); under = WEAR.beard() * OWN["shadow"] * (.55 + .9 * hairs)
+        col *= np.exp(-under[..., None] * np.array([.62, .55, .44], np.float32))
 if OWN.get("pale"):     # 사람의 붉은 기를 뺀다. 고블린의 살갗
     dull = lum(col)[..., None]; col = dull + (col - dull) * (1 - OWN["pale"])
 col = col * np.array(OWN.get("tone", (1, 1, 1)), np.float32)   # 볕에 그을리거나 흰 정도
@@ -123,6 +142,8 @@ if part == "head" and AGE == 1.0 and OWN:   # 노인은 굵은 주름까지 골�
 pore = cv2.resize(rng.random((N, N)).astype(np.float32), (N, N)); pore = G((pore > .965).astype(np.float32), 1.0); pore /= pore.max()
 h = h * 1.0 - pore * .05 + fbm(5, 2, 7) * .008
 h = h.astype(np.float32); s = 2.6
+if WEAR:
+    h += -np.clip(WEAR.groove, 0, 1.2) * .55 + WEAR.swell * .16 + moles * .22 - pocks * .30 + fbm(9, 3, 12) * .012 * (1 + 2 * max(LINES))
 gx, gy = cv2.Sobel(h, cv2.CV_32F, 1, 0, scale=1 / 8), cv2.Sobel(h, cv2.CV_32F, 0, 1, scale=1 / 8)
 n = np.stack([-gx * s, gy * s, np.ones_like(h)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True)
 rough = np.clip(rough - h * .5 + fbm(16, 3, 9) * .015, .25, .8)

@@ -4,8 +4,8 @@
 		"sex": "woman",
 		"stand": "woman",
 		"face": {
-			"15": 0.72,
-			"4": 0.34
+			"21": 0.92,
+			"25": 0.14
 		},
 		"body": [
 			-0.57,
@@ -16,19 +16,37 @@
 		"smile": 0.95,
 		"skin": {
 			"kind": "woman_young",
-			"red": 0.62,
+			"red": 0.8,
 			"tone": [
-				1.01,
-				1.014,
-				1.018
+				0.9,
+				0.81,
+				0.747
 			],
-			"freckles": 0.24
+			"freckles": 1.1,
+			"lines": [
+				0.05,
+				0,
+				0.12,
+				0.12
+			],
+			"seed": 444,
+			"moles": 2,
+			"hand": [
+				1.015,
+				0.896,
+				0.857
+			]
 		},
 		"hair": {
 			"head": "crown",
 			"beard": "none",
 			"grey": 0.16,
-			"thin": 0.45
+			"thin": 0.45,
+			"brow": [
+				0.9,
+				1.2,
+				0.5
+			]
 		},
 		"wear": [
 			"gown",
@@ -48,7 +66,15 @@
 			"name": "F5",
 			"pitch": 1.01,
 			"speed": 1.02
-		}
+		},
+		"bones": {
+			"nose_up": 2,
+			"eye_big": 2.5,
+			"lips_full": 1.5,
+			"jaw_wide": -2,
+			"brow_low": -1.5
+		},
+		"vary": true
 	},
 	"hair": [
 		[

@@ -4,8 +4,8 @@
 		"sex": "man",
 		"stand": "man",
 		"face": {
-			"14": 0.61,
-			"13": 0.45
+			"21": 0.96,
+			"26": 0.1
 		},
 		"body": [
 			0.13,
@@ -18,17 +18,38 @@
 			"kind": "man_middle",
 			"red": 1.04,
 			"tone": [
-				0.879,
-				0.835,
-				0.793
+				0.84,
+				0.739,
+				0.638
 			],
-			"freckles": 0
+			"freckles": 0,
+			"lines": [
+				0.9,
+				0.4,
+				0.85,
+				0.9
+			],
+			"seed": 851,
+			"shadow": 0.4,
+			"spots": 30,
+			"moles": 5,
+			"tired": 0.6,
+			"hand": [
+				0.915,
+				0.774,
+				0.681
+			]
 		},
 		"hair": {
 			"head": "capped",
 			"beard": "none",
 			"grey": 0.25,
-			"thin": 0.45
+			"thin": 0.45,
+			"brow": [
+				0.9,
+				1,
+				0.5
+			]
 		},
 		"wear": [
 			"trousers",
@@ -39,16 +60,26 @@
 			"shoes",
 			"hat"
 		],
-		"leave_out": [],
+		"leave_out": [
+			"leather__hatband"
+		],
 		"settings": {
-			"NECK": ".066"
+			"NECK": ".066",
+			"HAT": "felt"
 		},
 		"eye": "blue",
 		"voice": {
 			"name": "M5",
 			"pitch": 1.04,
 			"speed": 1.08
-		}
+		},
+		"bones": {
+			"nose_long": 2.5,
+			"nose_hump": 2,
+			"hollow": 5,
+			"chin_long": 3.5
+		},
+		"vary": true
 	},
 	"hair": [
 		[

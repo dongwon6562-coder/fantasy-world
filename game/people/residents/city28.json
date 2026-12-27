@@ -4,11 +4,11 @@
 		"sex": "woman",
 		"stand": "woman",
 		"face": {
-			"12": 0.58,
-			"10": 0.5
+			"23": 0.92,
+			"27": 0.14
 		},
 		"body": [
-			-0.2,
+			0.45,
 			1.15,
 			1.5
 		],
@@ -16,19 +16,37 @@
 		"smile": 1.0,
 		"skin": {
 			"kind": "woman_middle",
-			"red": 1.0,
+			"red": 1.2,
 			"tone": [
-				0.98,
-				0.94,
-				0.9
+				0.88,
+				0.792,
+				0.73
 			],
-			"freckles": 0.4
+			"freckles": 0.7,
+			"lines": [
+				0.25,
+				0.1,
+				0.75,
+				0.65
+			],
+			"seed": 2812,
+			"moles": 4,
+			"hand": [
+				0.926,
+				0.754,
+				0.681
+			]
 		},
 		"hair": {
 			"head": "crown",
 			"beard": "none",
 			"grey": 0.3,
-			"thin": 0.45
+			"thin": 0.45,
+			"brow": [
+				1,
+				1,
+				0.4
+			]
 		},
 		"wear": [
 			"gown",
@@ -46,7 +64,13 @@
 			"name": "F3",
 			"pitch": 0.97,
 			"speed": 1.03
-		}
+		},
+		"bones": {
+			"nose_up": 1.5,
+			"mouth_wide": 2,
+			"cheek_wide": 1
+		},
+		"vary": true
 	},
 	"hair": [
 		[

@@ -4,8 +4,8 @@
 		"sex": "woman",
 		"stand": "old",
 		"face": {
-			"5": 0.54,
-			"1": 0.52
+			"18": 0.95,
+			"24": 0.14
 		},
 		"body": [
 			0.85,
@@ -16,19 +16,39 @@
 		"smile": 0.52,
 		"skin": {
 			"kind": "woman_old",
-			"red": 0.58,
+			"red": 0.7,
 			"tone": [
-				0.927,
-				0.899,
-				0.872
+				0.86,
+				0.757,
+				0.654
 			],
-			"freckles": 0
+			"freckles": 0,
+			"lines": [
+				1,
+				0.7,
+				1,
+				1.05
+			],
+			"seed": 592,
+			"spots": 70,
+			"moles": 7,
+			"tired": 0.7,
+			"hand": [
+				0.893,
+				0.724,
+				0.638
+			]
 		},
 		"hair": {
 			"head": "veiled",
 			"beard": "none",
 			"grey": 0.95,
-			"thin": 0.45
+			"thin": 0.45,
+			"brow": [
+				0.9,
+				0.8,
+				-0.8
+			]
 		},
 		"wear": [
 			"gown",
@@ -48,7 +68,14 @@
 			"name": "F1",
 			"pitch": 1.01,
 			"speed": 0.9
-		}
+		},
+		"bones": {
+			"hollow": 5,
+			"nose_long": 3,
+			"chin_out": 2.5,
+			"lips_full": -2
+		},
+		"vary": true
 	},
 	"hair": [
 		[

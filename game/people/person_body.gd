@@ -42,6 +42,8 @@ var habits: Array = []
 var waist: Array = []            ## 허리의 [앞, 뒤, 옆, 엉덩이의 높이]
 ## 이를 드러낸 정도 0~1
 var bare := 0.0
+## 타고난 얼굴의 차이. 표정과 달리 늘 그대로다(be_로 시작하는 모양)
+var build := {}
 ## 숨이 끊어졌다
 var lifeless := false
 ## 다쳤을 때 쥔 것을 놓치는 정도. 싸움에 익은 사람은 다쳐도 놓지 않는다
@@ -740,4 +742,4 @@ func _face(delta: float) -> void:
 	_values["wide"] = maxf(maxf(_values["wide"], _feels.wide), 0.9 * bare)
 	for face in _faces:
 		for shape: String in face.shapes:
-			face.mesh.set_blend_shape_value(face.shapes[shape], _values.get(shape, 0.0))
+			face.mesh.set_blend_shape_value(face.shapes[shape], _values[shape] if _values.has(shape) else build.get(shape, 0.0))

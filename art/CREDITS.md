@@ -55,11 +55,12 @@
 ## 사람
 
 - 몸과 얼굴의 형태, 표정, 뼈대: Google GNM, https://github.com/google/GNM (Copyright Google LLC, Apache License 2.0,
-  https://www.apache.org/licenses/LICENSE-2.0). 통계 모형에서 고른 체형에 얼굴 표본 둘을 섞고 자세와 표정을 바꿨다.
+  https://www.apache.org/licenses/LICENSE-2.0). 통계 모형에서 고른 체형에 얼굴 표본 둘을 섞고(표본도 모형이 지어낸 얼굴이다) 뼈대와 자세와 표정을 바꿨다.
   실제 인물을 본뜬 것이 아니다. 출처와 라이선스는 앱 안의 화면(`game/ui/credits.gd`, `licenses.json`)에도 있다.
 - 피부와 눈동자 사진: MakeHuman 에셋(CC0, http://www.makehumancommunity.org), middleage_caucasian_male,
   onlytheghosts_old_eurasian_male, young/middleage/old_caucasian_female,
-  young/old_caucasian_male, 눈동자는 기본 에셋의 여러 색. 얼굴에 맞게 옮기고 섞었다.
+  young/old_caucasian_male, young/middleage/old_african_male, middleage/old_african_female,
+  young/middleage_asian_female, 눈동자는 기본 에셋의 여러 색. 얼굴에 맞게 옮기고 섞었다.
 
 ## 목소리와 글꼴
 

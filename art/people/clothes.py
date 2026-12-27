@@ -3,7 +3,7 @@
 /root/bv/bin/python clothes.py <작업 폴더> <표정> shirt|trousers|apron|cap|shoes      (빵집 주인)
                                     ... gown|skirt|veil|shoes                   (이웃 여인)
                                     ... shirt|trousers|vest|apron|shoes   (여관 주인: 조끼가 있으면 허리 앞치마를 두른다)
-                                    ... hat   (주민: 챙이 있는 모자. HAT=straw면 밀짚모자)
+                                    ... hat   (주민: 챙이 있는 모자. HAT=straw면 밀짚모자, felt면 둥글게 눌러쓴 옛날 펠트 모자)
                                     ... shirt|trousers|cuirass|mail|shoes|helm   (경비병: 가슴받이, 사슬 어깨 덮개, 챙 달린 투구)
                                     ... shirt|tunic|sash|hood|shawl|pouch|satchel   (도시 사람: 허벅지를 덮는 웃옷 자락, 허리띠, 어깨 덮개가 달린 두건, 숄, 주머니, 가방)
 수건의 길이는 VEIL(옆), VEIL_HEM(목 아래)으로 바꾼다.
@@ -433,13 +433,15 @@ elif WHAT == "hat":   # 챙이 있는 모자. 펠트는 정수리가 앞뒤로 �
         o = np.array(o)
         for _ in range(10): o = (np.roll(o, 1) + np.roll(o, -1) + 2 * o) / 4
         return o
-    b0 = head_ring(0) + .010; rg = np.random.default_rng(4); bend = .010 * np.cos(2 * a + .3) + .006 * np.sin(3 * a + 1) + .004 * np.sin(5 * a); brim = .078 if straw else .060
-    crown = [(0, 1.0), (.030, 1.0), (.058, .965), (.080, .87), (.092, .70), (.097, .45), (.098, .15)] if straw else [(0, 1.0), (.030, .985), (.062, .94), (.088, .86), (.104, .72), (.106, .50), (.100, .28), (.096, .08)]
+    felt = os.environ.get("HAT") == "felt"      # 둥글게 눌러쓴 옛날 펠트 모자. 뒤쪽 챙은 위로 접혀 있다
+    b0 = head_ring(0) + .010; rg = np.random.default_rng(4); bend = .010 * np.cos(2 * a + .3) + .006 * np.sin(3 * a + 1) + .004 * np.sin(5 * a); brim = .078 if straw else .040 if felt else .060
+    if felt: bend = .004 * np.sin(3 * a + 1) + .003 * np.sin(5 * a + 2) + .006 + .046 * np.clip(-np.cos(a) * .9 + .35, 0, 1) - .016 * np.clip(np.cos(a), 0, 1)
+    crown = [(0, 1.0), (.030, 1.0), (.058, .965), (.080, .87), (.092, .70), (.097, .45), (.098, .15)] if straw else [(0, 1.0), (.022, 1.04), (.046, 1.03), (.068, .96), (.086, .82), (.098, .60), (.104, .34), (.106, .10), (.1062, .004)] if felt else [(0, 1.0), (.030, .985), (.062, .94), (.088, .86), (.104, .72), (.106, .50), (.100, .28), (.096, .08)]
     t = np.linspace(0, len(crown) - 1, 26); hh, rr = np.interp(t, range(len(crown)), [x for x, _ in crown]), np.interp(t, range(len(crown)), [x for _, x in crown])
     rings = []
     for s_ in (1., .985, .8, .6, .4, .2, .05): rings.append(c + D * (b0 + brim * s_)[:, None] + up * ((bend - .012 + .010 * np.cos(a * 2)) * s_ ** 1.5 + (.0 if s_ < 1 else -.0015))[:, None])   # 챙의 윗면
     for h, x in zip(hh, rr):
-        dent = 0 if straw else .020 * np.clip(1 - np.abs(np.sin(a)) * b0 * x / .030, 0, 1) * np.clip((h - .085) / .015, 0, 1)
+        dent = 0 if straw else (.004 * np.sin(a + .8) + .0025 * np.sin(3 * a)) * np.clip((h - .03) / .05, 0, 1) * min(1, x * 1.6) if felt else .020 * np.clip(1 - np.abs(np.sin(a)) * b0 * x / .030, 0, 1) * np.clip((h - .085) / .015, 0, 1)
         rings.append(c + D * (b0 * x * (1 + .012 * np.sin(3 * a + h * 40)))[:, None] + up * (h - dent)[:, None] if not np.isscalar(dent) else c + D * (b0 * x)[:, None] + up * h)
     top = np.concatenate(rings); m = len(rings); under = np.concatenate([rings[i] - up * .0035 for i in range(0, 7)] + [c + D * (b0 - .004)[:, None] + up * .012]); n = 8
     dist = np.r_[0, np.cumsum([np.linalg.norm(rings[i + 1] - rings[i], axis=1).mean() for i in range(m - 1)])]

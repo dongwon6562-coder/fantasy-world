@@ -4,8 +4,8 @@
 		"sex": "man",
 		"stand": "man",
 		"face": {
-			"9": 0.59,
-			"12": 0.47
+			"31": 0.88,
+			"19": 0.18
 		},
 		"body": [
 			-0.9,
@@ -15,20 +15,39 @@
 		"seed": 407,
 		"smile": 0.86,
 		"skin": {
-			"kind": "man_young",
+			"kind": "man_dark",
 			"red": 0.78,
 			"tone": [
-				0.956,
-				0.938,
-				0.921
+				1.0,
+				0.98,
+				0.95
 			],
-			"freckles": 0
+			"freckles": 0,
+			"lines": [
+				0.12,
+				0.1,
+				0.15,
+				0.2
+			],
+			"seed": 407,
+			"shadow": 0.25,
+			"moles": 2,
+			"hand": [
+				0.17,
+				0.104,
+				0.077
+			]
 		},
 		"hair": {
 			"head": "capped",
 			"beard": "stubble",
 			"grey": 0.16,
-			"thin": 0.45
+			"thin": 0.45,
+			"brow": [
+				1.0,
+				1.2,
+				0.2
+			]
 		},
 		"wear": [
 			"trousers",
@@ -40,32 +59,41 @@
 			"shoes",
 			"hat"
 		],
-		"leave_out": [],
+		"leave_out": [
+			"leather__hatband"
+		],
 		"settings": {
-			"NECK": ".066"
+			"NECK": ".066",
+			"HAT": "felt"
 		},
 		"eye": "brown",
 		"voice": {
 			"name": "M2",
 			"pitch": 1.02,
 			"speed": 1.0
-		}
+		},
+		"bones": {
+			"jaw_wide": -1,
+			"chin_long": 1,
+			"brow_out": 1
+		},
+		"vary": true
 	},
 	"hair": [
 		[
-			0.06,
-			0.038,
-			0.025
+			0.016,
+			0.013,
+			0.012
 		],
 		[
-			0.17,
-			0.105,
-			0.065
+			0.05,
+			0.04,
+			0.034
 		],
 		[
-			0.31,
-			0.278,
-			0.258
+			0.3,
+			0.29,
+			0.28
 		]
 	],
 	"clothes": {

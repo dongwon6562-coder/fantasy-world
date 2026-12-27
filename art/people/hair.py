@@ -124,12 +124,13 @@ else:
     stubble = beard; beard, must = beard * 0, must * 0
 LOCKS = {"short": (.010, .62, .0065), "back": (.009, .45, .0030), "bun": (.012, .46, .0050), "veiled": (.010, .38, .0030)}
 MAN = HEAD not in ("veiled", "bun")
-# 눈썹
+# 눈썹. brow: [두께, 숱, 아치(+는 솟고 -는 처진다)]
+THICK, DENSE, ARCH = OWN.get("brow", (1., 1., 0.))
 for a in (LM[17:22], LM[22:27]):
-    s = rng.random(int((560 if MAN else 300) * (THIN + 1) / 2)) ** .9; inner = a[-1][0] < 512
+    s = rng.random(int((560 if MAN else 300) * (THIN + 1) / 2 * DENSE)) ** .9; inner = a[-1][0] < 512
     q = a if inner else a[::-1]                       # 바깥쪽에서 안쪽으로
     xs, ys = np.interp(s, np.linspace(0, 1, 5), q[:, 0]), np.interp(s, np.linspace(0, 1, 5), q[:, 1])
-    th = np.interp(s, [0, .25, .7, 1], [1.2, 3.0, 4.6, 4.2]) * (1 if MAN else .72); off = rng.normal(0, .5, len(s)); ys = ys - 1 + off * th; xs = xs + rng.normal(0, 1.5, len(s)) + (3 if inner else -3)
+    th = np.interp(s, [0, .25, .7, 1], [1.2, 3.0, 4.6, 4.2]) * (1 if MAN else .72) * THICK; off = rng.normal(0, .5, len(s)); ys = ys - 1 + off * th - ARCH * np.interp(s, [0, .3, .65, 1], [-1.5, 4, 2, -1]); xs = xs + rng.normal(0, 1.5, len(s)) + (3 if inner else -3)
     yi, xi = ys.round().astype(int), xs.round().astype(int); p, n = P[yi, xi] + rng.normal(0, .0002, (len(s), 3)), norm(NN[yi, xi]); k = len(p); sg = side_of(xi)
     ribbons("hair__brow", p, n, np.stack([sg * (1.0 - .75 * np.clip((s - .75) / .25, 0, 1)), .55 * s ** 2 * 1.4 - off * .35 - .15, 0 * s], -1) + rng.normal(0, .12, (k, 3)), R(k, .0082 if MAN else .0062, .0014) * np.interp(s, [0, .3, 1], [.7, 1, .85]), R(k, .0010 if MAN else .00055, .0001), R(k, .16, .06), .16, .12, seg=4, grey=BROW)
 # 속눈썹: 눈꺼풀 가장자리를 따라
@@ -225,7 +226,7 @@ elif HEAD == "bun":   # 가르마에서 뒤로 모아 틀어 올린다
     # 머리선에서 삐져나온 짧은 잔머리. 이마와 머리의 경계가 모자처럼 또렷하지 않게 한다
     line = ((scalp > .12) & (scalp < .75) & ~(cv2.dilate(ear, np.ones((9, 9))) > .1)).astype(float)
     p, n, x, y = scatter(line * low, 30); m = (p[:, 1] > eyes - .03) & (p[:, 2] > hc[2] - .02); p, n = p[m], n[m]; k = len(p); sg = np.sign((p - hc) @ TURN.T @ np.array([1., 0, 0])); sg[sg == 0] = 1
-    ribbons("hair__head", p, n, gathered(sg, p) @ TURN + rng.normal(0, .28, (k, 3)), R(k, .013, .004), R(k, .0013, .0003), R(k, .16, .06), .10, .20, seg=4, grey=.24 if GREY is None else GREY)
+    ribbons("hair__head", p, n, gathered(sg, p) @ TURN + rng.normal(0, .28, (k, 3)), R(k, .013 if "brow" not in OWN else .007, .0025), R(k, .0013, .0003), R(k, .16, .06), .10, .20, seg=4, grey=.24 if GREY is None else GREY)
     # 틀어 올린 머리: 굵은 타래가 가운데를 두 바퀴 감는다
     A = norm(np.cross(back, [1., 0, 0])); C = np.cross(A, back)
     for turn, (major, minor, lift, n) in enumerate(((.030, .0165, .006, 420), (.012, .0150, .020, 220))):
@@ -278,5 +279,14 @@ if OWN and HEAD != "back":   # 머리밑은 머리카락 빛으로 물들인다.
     crown = cv2.resize(cv2.GaussianBlur((scalp * low).astype(np.float32), (0, 0), 5), (M, M)); grain = cv2.GaussianBlur(rng.random((M, M)).astype(np.float32), (0, 0), 1.6); grain = (grain - grain.mean()) / grain.std()
     cover = np.clip(np.clip(crown * 1.5 - .25, 0, 1) * (.88 + .06 * grain), 0, .96)[..., None]
     face = Image.fromarray((np.clip(skin * (1 - shade * np.array([.62, .66, .66])) * (1 - cover) + root * cover, 0, 1) * 255).astype(np.uint8))
+if "brow" in OWN:   # 눈썹 밑의 살갗도 털빛으로 물들인다. 띠만으로는 멀리서 눈썹이 사라진다
+    dark = np.array(json.load(open(WHO, encoding="utf-8"))["hair"][0], np.float32); root = (dark * (1 - GREY * .6) + .22 * GREY * .6) ** (1 / 2.2); ink = np.zeros((M, M), np.float32); u = np.linspace(0, 1, 5)
+    for a in (LM[17:22], LM[22:27]):
+        q = a if a[-1][0] < 512 else a[::-1]; s = np.linspace(.04, .99, 60); mid = np.interp(s, u, q[:, 1]) - 1 - ARCH * np.interp(s, [0, .3, .65, 1], [-1.5, 4, 2, -1]); th = np.interp(s, [0, .25, .7, 1], [1.2, 3.0, 4.6, 4.2]) * (1 if MAN else .72) * THICK * .85
+        side = np.stack([np.interp(s, u, q[:, 0]) + (3 if a[-1][0] < 512 else -3), mid], -1); ring = np.r_[side - np.c_[0 * th, th], (side + np.c_[0 * th, th])[::-1]] * M / 1024
+        cv2.fillPoly(ink, [ring.round().astype(np.int32)], 1.)
+    grain = cv2.GaussianBlur(rng.random((M, M)).astype(np.float32), (0, 0), 1.2); grain = (grain - grain.mean()) / grain.std()
+    ink = np.clip(cv2.GaussianBlur(ink, (0, 0), 2.6 * M / 1024) * (.52 + .16 * grain) * min(DENSE, 1.4), 0, .85)[..., None]; now = np.asarray(face).astype(np.float32) / 255
+    face = Image.fromarray((np.clip(now * (1 - ink) + root * ink, 0, 1) * 255).astype(np.uint8))
 if OWN: face = face.resize((1024, 1024), Image.LANCZOS)
 face.save(os.path.join(os.path.dirname(TEX), NAME), quality=93)

@@ -9,6 +9,8 @@ import numpy as np
 from scipy.spatial import cKDTree
 sys.path.insert(0, sys.argv[1])
 from gnm.shape import gnm_numpy as g, gnm_utils  # noqa: E402
+sys.path.insert(1, __file__.rsplit("/", 1)[0])
+import bones  # noqa: E402
 
 # 사람마다 다른 것. mix: 섞을 얼굴 표본 {번호: 비율}, body: 살집과 남녀 체형 등, pose: 뼈마다의 회전(도)
 FINGERS = {"left": (14, 18, 22, 26), "right": (14, 18, 22, 26)}
@@ -47,7 +49,7 @@ def resident(path):
     """주민 한 사람의 글(game/people/residents/*.json)을 위의 표와 같은 꼴로 바꾼다."""
     m = json.load(open(path, encoding="utf-8"))["make"]
     f = (18, 22, 26, 30)
-    return dict(mix={int(i): k for i, k in m["face"].items()}, body=m["body"], seed=m["seed"], smile=m["smile"], fingers={"left": f, "right": f}, pose=STANDS[m["stand"]])
+    return dict(mix={int(i): k for i, k in m["face"].items()}, bones=m.get("bones", {}), vary=m.get("vary", False), body=m["body"], seed=m["seed"], smile=m["smile"], fingers={"left": f, "right": f}, pose=STANDS[m["stand"]])
 
 
 WHO = sys.argv[4] if len(sys.argv) > 4 else "baker"
@@ -61,14 +63,21 @@ hv = np.asarray(body.vertex_group_indices("head"))
 
 # 얼굴: 표본 두 개를 섞어 세상에 없는 한 사람을 만든다
 I = np.load(sys.argv[2])["I"]
-target = np.asarray(head(identity=sum(I[i] * k for i, k in ME["mix"].items()).astype(np.float32)), float)
+LM = [l.split() for l in open(sys.argv[1] + "/gnm/shape/data/landmarks/head_sparse_68.txt")]
+LM = [l for l in LM if len(l) >= 6]
+self_ = sum(I[i] * k for i, k in ME["mix"].items())
+SCULPT = bones.Sculptor(head, LM, gnm_utils.region_to_component_indices_map(gnm_utils.BasisType.IDENTITY, head)["head"])
+if ME.get("bones"):
+    self_ = self_ + SCULPT.solve(ME["bones"])
+target = np.asarray(head(identity=self_.astype(np.float32)), float)
 # 머리 모형과 몸 모형은 점의 순서가 다르다. 기본형을 겹쳐 놓고 움직인 양을 옮긴다
 ht = np.asarray(head.template_vertex_positions, float)
 bt = np.asarray(body.template_vertex_positions, float)
 shift = bt[body.vertex_group_indices("irises")].mean(0) - ht[head.vertex_group_indices("irises")].mean(0)
 dist, near = cKDTree(ht + shift).query(bt[hv], k=6)
 iw = 1 / (dist + 1e-6) ** 2
-target = bt[hv] - shift + ((target - ht)[near] * (iw / iw.sum(1, keepdims=True))[..., None]).sum(1)
+carry = lambda moved: (moved[near] * (iw / iw.sum(1, keepdims=True))[..., None]).sum(1)
+target = bt[hv] - shift + carry(target - ht)
 
 idn = np.zeros(body.identity_dim, np.float32)
 idn[ix["body"][0]], idn[ix["body"][1]], idn[ix["body"][2]] = ME["body"]   # 살집, 남자(-)와 여자(+) 체형, 키와 비율
@@ -96,12 +105,19 @@ print("scale head->body", k)
 fitted = f(target)
 v = base.copy()
 v[hv] += (fitted - base[hv]) * w
+VARY = {}      # 같은 얼굴이라도 도시에서는 사람마다 조금씩 다르다(game/city/crowd_body.gd). 눈은 제자리에 둔다
+for nm, want in bones.VARY.items() if ME.get("vary") else ():
+    d_ = np.asarray(head(identity=(self_ + SCULPT.solve(want)).astype(np.float32)), float) - np.asarray(head(identity=self_.astype(np.float32)), float)
+    d_ = (f(target + carry(d_)) - fitted) * w
+    size = np.clip((np.linalg.norm(d_, axis=1, keepdims=True) * 1000 - .25) / .9, 0, 1)      # 조금만 움직이는 뒤통수와 목은 가만히 둔다(표정마다 점을 모두 저장하기 때문이다)
+    size = size * np.clip((fitted[:, 2:] - fitted[:, 2].mean() - .004) / .036, 0, 1)          # 귀 뒤와 목은 모자와 옷깃이 맞닿아 있다
+    for eye in ("left_eye", "right_eye"):
+        size = size * np.clip((np.linalg.norm(fitted - fitted[np.asarray(body.vertex_group(eye))[hv] > .5].mean(0), axis=1, keepdims=True) - .017) / .012, 0, 1)
+    VARY[nm] = np.zeros_like(v); VARY[nm][hv] = d_ * size * size * (3 - 2 * size)
 
 # 표정과 자세는 GNM의 뼈대로 준다. 정체성 차이는 휴식 자세에서 더해 둔다
 delta = v - base
 # 입을 다문 옅은 미소: 표정 공간 안에서 입꼬리와 눈꺼풀이 원하는 자리로 가는 가장 자연스러운 조합을 푼다
-LM = [l.split() for l in open(sys.argv[1] + "/gnm/shape/data/landmarks/head_sparse_68.txt")]
-LM = [l for l in LM if len(l) >= 6]
 h2b = cKDTree(bt).query(ht + shift)[1]
 EB = np.asarray(body.expression_basis, float)
 en = [str(n) for n in body.expression_names]
@@ -218,6 +234,13 @@ for nm, ex in SHAPES.items():
     p = np.asarray(body(identity=idn, expression=CALM + ex, rotations=local)); p[:, 1] -= low
     rig["d_" + nm] = p - out["smile"]
     print(nm, "max mm", np.linalg.norm(rig["d_" + nm], axis=1).max() * 1000)
+still = np.asarray(body.template_vertex_positions).copy()
+for nm, moved in VARY.items():
+    body.template_vertex_positions = still + moved.astype(np.float32)
+    p = np.asarray(body(identity=idn, expression=CALM, rotations=local)); p[:, 1] -= low
+    rig["d_" + nm] = p - out["smile"]
+    print(nm, "max mm", np.linalg.norm(rig["d_" + nm], axis=1).max() * 1000)
+body.template_vertex_positions = still
 np.savez(sys.argv[3].replace("body.npz", "rig.npz"), **rig)
 
 if WHO.endswith(".json"):   # 게임이 알아야 할 자리: 두 눈 사이, 고개가 향한 쪽, 가운데에서 발까지

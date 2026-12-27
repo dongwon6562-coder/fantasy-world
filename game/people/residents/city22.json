@@ -4,11 +4,11 @@
 		"sex": "man",
 		"stand": "man",
 		"face": {
-			"7": 0.58,
-			"0": 0.48
+			"23": 0.86,
+			"18": 0.12
 		},
 		"body": [
-			-0.13,
+			1.0,
 			-1.03,
 			-0.55
 		],
@@ -16,19 +16,40 @@
 		"smile": 0.51,
 		"skin": {
 			"kind": "man_middle",
-			"red": 1.06,
+			"red": 1.5,
 			"tone": [
-				0.858,
-				0.807,
-				0.759
+				0.82,
+				0.738,
+				0.681
 			],
-			"freckles": 0
+			"freckles": 0,
+			"lines": [
+				0.55,
+				0.7,
+				0.4,
+				0.7
+			],
+			"seed": 814,
+			"shadow": 0.95,
+			"pocks": 170,
+			"moles": 4,
+			"tired": 0.55,
+			"hand": [
+				0.901,
+				0.774,
+				0.726
+			]
 		},
 		"hair": {
 			"head": "back",
 			"beard": "stubble",
 			"grey": 0.23,
-			"thin": 0.45
+			"thin": 0.45,
+			"brow": [
+				1.25,
+				1.35,
+				-0.3
+			]
 		},
 		"wear": [
 			"trousers",
@@ -45,7 +66,13 @@
 			"name": "M3",
 			"pitch": 1.02,
 			"speed": 1.02
-		}
+		},
+		"bones": {
+			"nose_wide": 2.5,
+			"nose_out": 1.5,
+			"brow_low": 1.5
+		},
+		"vary": true
 	},
 	"hair": [
 		[
