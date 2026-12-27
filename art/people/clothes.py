@@ -5,6 +5,7 @@
                                     ... shirt|trousers|vest|apron|shoes   (여관 주인: 조끼가 있으면 허리 앞치마를 두른다)
                                     ... hat   (주민: 챙이 있는 모자. HAT=straw면 밀짚모자)
                                     ... shirt|trousers|cuirass|mail|shoes|helm   (경비병: 가슴받이, 사슬 어깨 덮개, 챙 달린 투구)
+                                    ... shirt|tunic|sash|hood|shawl|pouch|satchel   (도시 사람: 허벅지를 덮는 웃옷 자락, 허리띠, 어깨 덮개가 달린 두건, 숄, 주머니, 가방)
 수건의 길이는 VEIL(옆), VEIL_HEM(목 아래)으로 바꾼다.
 Blender 좌표: (x, -z, y)
 """
@@ -666,3 +667,133 @@ elif WHAT == "veil":   # 머리에 얹어 어깨로 늘어뜨린 아마포 수�
     bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, hem), plane_no=(0, .10, 1), clear_inner=True)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.to_mesh(o.data); bm.free(); o.data.update(); print("veil faces", len(o.data.polygons))
     save("cloth__veil", [chunk(o, False)])
+
+ARMS = d["g_right_hand"] + d["g_left_hand"] + d["g_right_forearm"] + d["g_left_forearm"] + (np.abs(r[:, 0]) > jn["left_arm"][0] + .035)
+
+
+def worn(names, trunk=False):
+    """입고 있는 옷들을 한 덩어리로. trunk면 팔에 걸친 데를 뺀다. (점, 면)"""
+    V, F, k = [], [], 0; near = cKDTree(v)
+    for n in names:
+        if not os.path.exists(f"{B}/part_{n}.npz"): continue
+        a, f = drape(n); f = [q for q in (list(dict.fromkeys(q)) for q in f.tolist()) if len(q) > 2]
+        if trunk: out = ARMS[near.query(a)[1]] > .5; f = [q for q in f if not out[q].any()]
+        V.append(a); F += [[i + k for i in q] for q in f]; k += len(a)
+    return np.concatenate(V), F
+
+
+def tree(V, F): return BVHTree.FromPolygons([Vector(a) for a in V], [tuple(map(int, f)) for f in F])
+
+
+OVER = ["cloth__shirt", "cloth__trousers", "cloth__tunic", "cloth__vest", "cloth__gown", "cloth__skirt", "cloth__waistapron", "cloth__apron"]
+
+if WHAT == "tunic":   # 허리띠 밑으로 허벅지까지 내려오는 웃옷 자락
+    from scipy.ndimage import gaussian_filter
+    V, F = worn(["cloth__shirt", "cloth__trousers"], True); t = tree(V, F); wz = jn["hips"][2] + .075; yc = jn["hips"][1] + .01; hem = jn["left_knee"][2] + float(os.environ.get("TUNIC", .13))
+    nz, nx = 34, 168; zs = np.linspace(wz, hem, nz); th = np.linspace(0, 2 * np.pi, nx, endpoint=False); D = np.stack([np.sin(th), -np.cos(th), 0 * th], -1); rad = np.zeros((nz, nx))
+    for i, z in enumerate(zs):
+        for j in range(nx):
+            h = t.ray_cast(Vector((0, yc, z)) + Vector(D[j]) * .5, -Vector(D[j]), .5); rad[i, j] = .5 - h[3] if h[0] is not None else 0
+    for i in range(1, nz): rad[i] = np.maximum(rad[i], rad[i - 1] - .0006)
+    rad = gaussian_filter(rad, (1.2, 3), mode=("nearest", "wrap")) + .007; k = np.linspace(0, 1, nz)[:, None]; rg = np.random.default_rng(7); ph = np.cumsum(rg.uniform(.5, 1.5, nx)); ph = ph / ph[-1] * 2 * np.pi
+    rad += k * .050 + np.minimum(k * 4, 1) * .003 * np.sin(ph * 22)[None] + k * .013 * np.sin(ph * 11 + .6)[None]
+    P = np.stack([rad * D[:, 0], yc + rad * D[:, 1], np.broadcast_to(zs[:, None], rad.shape)], -1); idx = np.arange(nz * nx).reshape(nz, nx); nxt = np.roll(idx, -1, 1)
+    FF = np.stack([idx[:-1], idx[1:], nxt[1:], nxt[:-1]], -1).reshape(-1, 4); arc = np.linspace(0, 1.35, nx + 1); dn = np.linspace(0, wz - hem, nz) * 1.02
+    box = lambda i0, i1, j0, j1: np.stack([np.stack([j0, i0], -1), np.stack([j0, i1], -1), np.stack([j1, i1], -1), np.stack([j1, i0], -1)], 2)
+    A0, A1 = arc[:-1][None].repeat(nz - 1, 0), arc[1:][None].repeat(nz - 1, 0); UV = box(dn[:-1, None].repeat(nx, 1), dn[1:, None].repeat(nx, 1), A0, A1).reshape(-1, 4, 2)
+    o = obj("tunic", P.reshape(-1, 3), FF); o.data.uv_layers.new(name="uv").data.foreach_set("uv", UV.ravel()); pin = np.zeros((nz, nx)); pin[:2] = 1; pin[2:5] = np.array([.6, .3, .1])[:, None]
+    collider("under", V, F, .004); simulate(o, pin.ravel(), 36, mass=.35, bend=2.0, tension=18); smooth(o, .5, 6); push_out(o, V, F, .006); smooth(o, .5, 3)
+    A = co(o); F_ = [list(p.vertices) for p in o.data.polygons]; ring = A.reshape(nz, nx, 3)[-1]; inner = ring - D * .0035; q = np.concatenate([ring, inner, inner + [0, 0, .022]])
+    HF = [[j * nx + i, (j + 1) * nx + i, (j + 1) * nx + (i + 1) % nx, j * nx + (i + 1) % nx] for j in range(2) for i in range(nx)]; HU = [[(arc[i], j * .02), (arc[i], j * .02 + .02), (arc[i + 1], j * .02 + .02), (arc[i + 1], j * .02)] for j in range(2) for i in range(nx)]
+    save("cloth__tunic", [(A, F_, UV), (q, HF, HU)])
+
+elif WHAT == "sash":   # 웃옷 위로 두른 가죽 허리띠와 늘어진 끝
+    if all(os.path.exists(f"{B}/part_cloth__{n}.npz") for n in ("vest", "tunic")):   # 조끼 밑의 자락은 안으로 밀어 넣는다
+        for _ in range(2): tuck("cloth__tunic", tree(*drape("cloth__vest")), .009, .045, lambda q: q - Vector((0, jn["hips"][1], q.z)))
+    V, F = worn(OVER, True); t = tree(V, F); yc = jn["hips"][1] + .01; bz = jn["hips"][2] + .068; a = np.linspace(-np.pi, np.pi, 110); E = np.stack([np.sin(a), -np.cos(a), 0 * a], -1); rr = []
+    for x in E: rr.append(max(.4 - h[3] if h[0] is not None else 0 for h in (t.ray_cast(Vector((0, yc, bz + dz)) + Vector(x) * .4, -Vector(x), .4) for dz in (-.014, 0, .014))))
+    rr = np.array(rr); rr = np.minimum(np.where(rr > 0, rr, np.median(rr)), np.median(rr) * 1.4)
+    for _ in range(5): rr = np.maximum(rr, (np.roll(rr, 1) + np.roll(rr, -1)) / 2)
+    q = np.array([0, yc, bz]) + E * (rr + .002)[:, None]; at = lambda g: q[int(np.argmin(np.abs(a - g)))]
+    s = np.linspace(0, 1, 9); p0 = at(.14) + [0, -.004, 0]; tail = p0 + np.stack([.012 * s, -.006 - .010 * np.sin(s * 2.2), .012 - .165 * s], -1); tail[0] += [0, .004, 0]
+    save("leather__belt", [ribbon(q, E, .034, .0032), ribbon(tail, np.tile([0, -1., 0], (9, 1)), .026, .0028)])
+    c = at(.0) + [0, -.0045, 0]; k = 40; g = np.linspace(0, 2 * np.pi, k, endpoint=False); sq = lambda w, h: np.stack([w * np.sign(np.cos(g)) * np.abs(np.cos(g)) ** .5, 0 * g, h * np.sign(np.sin(g)) * np.abs(np.sin(g)) ** .5], -1)
+    R = [sq(.019, .021), sq(.0215, .0235) - [0, .003, 0], sq(.024, .026)]; P = c + np.concatenate(R); FB = [[j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i] for j in range(2) for i in range(k)]; save("steel__buckle", [(P, FB, [[tuple(P[i][[0, 2]]) for i in f] for f in FB])])
+
+elif WHAT in ("hood", "shawl"):   # 어깨를 덮는 천. 두건은 목 뒤로 젖혀 놓고, 숄은 등에서 세모로 내려와 가슴에서 묶는다
+    from scipy.ndimage import gaussian_filter, grey_dilation, gaussian_filter1d
+    HOOD = WHAT == "hood"; nk = jn["neck"]; C = nk - [0, -.005, .13 if HOOD else .19]; V, F = worn(["cloth__shirt", "cloth__vest", "cloth__gown"]); bf = np.asarray(body_faces); bf = bf[(v[bf][:, :, 2].max(1) < nk[2] + .075)]
+    t = tree(np.concatenate([V, v]), list(F) + [list(q + len(V)) for q in bf]); nx, nz = 176, 90; g = np.linspace(0, 2 * np.pi, nx, endpoint=False); D = np.stack([np.sin(g), -np.cos(g), 0 * g], -1); up = np.array([0, 0, 1.]); po = np.linspace(.12, 2.62, nz)
+    R = np.full((nz, nx), np.nan)      # 가슴 속 한 점에서 사방으로 내다본 가장 바깥쪽
+    for i, q in enumerate(po):
+        for j in range(nx):
+            x = D[j] * np.sin(q) + up * np.cos(q); h = t.ray_cast(Vector(C + x * .7), -Vector(x), .69); R[i, j] = .7 - h[3] if h[0] is not None else np.nan
+    for j in range(nx): ok = ~np.isnan(R[:, j]); R[:, j] = np.interp(po, po[ok], R[ok, j])
+    S = gaussian_filter(grey_dilation(R, (3, 3), mode="nearest"), (1.6, 4.0), mode=("nearest", "wrap")); S = np.maximum(S, R + .002); S = gaussian_filter(S, (.8, 1.6), mode=("nearest", "wrap")) + .008
+    side = np.abs(np.sin(g)); back = np.clip(-np.cos(g), 0, 1); front = np.clip(np.cos(g), 0, 1); wide_ = .006 + .010 * front ** 2
+    if HOOD: low = nk[2] - .165 - .030 * side ** 2 + .005 * np.sin(g * 5 + 1)
+    else: low = nk[2] - .175 - .020 * side ** 2 - .205 * np.clip(1 - np.abs(np.angle(np.exp(1j * (g - np.pi)))) / 1.15, 0, 1) + .004 * np.sin(g * 6)
+    n1 = 44; P = np.zeros((n1, nx, 3)); RH, Z = S * np.sin(po)[:, None], C[2] + S * np.cos(po)[:, None]; A0, A1 = np.zeros(nx), np.zeros(nx)
+    for i in range(1, nz): RH[i] = np.where(Z[i] < nk[2] - .02, np.maximum(RH[i], RH[i - 1] - .18 * np.maximum(Z[i - 1] - Z[i], 0)), RH[i])
+    for j in range(nx):      # 목에서 벗어나는 자리(A0)부터 자락 끝(A1)까지
+        rh, z = RH[:, j], Z[:, j]; goal = rh[int(np.where(z < nk[2] + .062)[0][0])] + wide_[j]; k = max(np.where((rh > goal) & (z < nk[2] + .058))[0][0] - 1, 0); A0[j] = k + np.clip((goal - rh[k]) / (rh[k + 1] - rh[k] + 1e-9), 0, 1)
+        k = np.where(z < low[j])[0]; k = k[0] - 1 if len(k) else nz - 2; A1[j] = k + np.clip((low[j] - z[k]) / (z[k + 1] - z[k] - 1e-9), 0, 1)
+    A0, A1 = gaussian_filter1d(A0, 5, mode="wrap"), gaussian_filter1d(A1, 2, mode="wrap")
+    for j in range(nx):
+        f = np.linspace(A0[j], A1[j], 200); rr, zz = np.interp(f, np.arange(nz), RH[:, j]), np.interp(f, np.arange(nz), Z[:, j]); L = np.r_[0, np.cumsum(np.hypot(np.diff(rr), np.diff(zz)))]; e = np.linspace(0, L[-1], n1); P[:, j] = C * [1, 1, 0] + D[j] * np.interp(e, L, rr)[:, None] + up * np.interp(e, L, zz)[:, None]
+    P = gaussian_filter(P, (1., 1.5, 0), mode=("nearest", "wrap", "nearest"))
+
+    def normals(P):
+        n = np.cross(np.gradient(P, axis=0), np.roll(P, -1, 1) - np.roll(P, 1, 1)); n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9; return n if (n * D).sum() > 0 else -n
+    N0 = normals(P); dep = np.linspace(0, 1, n1)[:, None]; wv = np.sin(g * 13 + 1.6 * np.sin(g * 3 + .5))[None] * .0075 + np.sin(g * 8 + 1 + dep * 1.2) * .0055 + np.sin(g * 21 + 2 * np.sin(g * 2))[None] * .0025; P = P + N0 * (dep ** 1.2 * (wv + .012))[..., None]
+    if not HOOD: P = P + N0 * (.0035 * np.sin(dep * 24 + 3 * np.sin(g)[None]) * np.clip(1 - dep * 2.2, 0, 1) + .004 * np.clip(1 - dep * 5, 0, 1))[..., None]      # 목둘레의 잔주름
+    N0 = normals(P); idx = np.arange(n1 * nx).reshape(n1, nx); nxt = np.roll(idx, -1, 1); Q = np.stack([idx[:-1], idx[1:], nxt[1:], nxt[:-1]], -1).reshape(-1, 4); al = np.linspace(0, np.linalg.norm(np.diff(P[-1], axis=0), axis=1).sum(), nx + 1); dn = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=-1).mean(1))]
+    uv_ = lambda y: [[(y[i + a_], al[j + b_]) for a_, b_ in ((0, 0), (1, 0), (1, 1), (0, 1))] for i in range(len(y) - 1) for j in range(nx)]
+    rim = lambda ring, nr, into: (np.concatenate([ring, ring - nr * .005, ring - nr * .005 + into]), [[k_ * nx + j, (k_ + 1) * nx + j, (k_ + 1) * nx + (j + 1) % nx, k_ * nx + (j + 1) % nx] for k_ in range(2) for j in range(nx)], uv_([0, .006, .026]))
+    e = P[-4] - P[-1]; e = e / np.linalg.norm(e, axis=-1, keepdims=True) * .018; o1 = rim(P[-1], N0[-1], e); o2 = rim(P[0], N0[0], -up * .016); out = [(P.reshape(-1, 3), Q.tolist(), uv_(dn)), o1, (o2[0], [f[::-1] for f in o2[1]], o2[2])]; A = tree(P.reshape(-1, 3), Q)
+    if HOOD:   # 젖혀 놓은 두건: 덮개 위에 얹힌 두툼한 고리가 등 쪽에서 자루처럼 처진다
+        k = 30; ph = np.linspace(0, 2 * np.pi, k, endpoint=False); b = gaussian_filter1d(back ** 1.4, 5, mode="wrap"); ln = np.linalg.norm(np.diff(P, axis=0), axis=-1); G = np.zeros((nx, k, 3)); w1 = .004 * np.sin(g * 5 + .7) + .003 * np.sin(g * 9 + 2)
+        for j in range(nx):
+            L = np.r_[0, np.cumsum(ln[:, j])]; s0 = .024 + .058 * b[j] + w1[j]; at_ = lambda M: np.array([np.interp(s0, L, M[:, j, q]) for q in range(3)]); c, n = at_(P), norm(at_(N0)); tg = norm(np.cross(n, np.cross(D[j], up))); tg = tg if tg[2] < 0 else -tg
+            al_, th_ = .027 + .046 * b[j] + w1[j] * .5, .0165 + .012 * b[j] + w1[j] * .3; sag = .25 * b[j] * np.sin(ph) * np.clip(np.cos(ph), 0, 1); fold = 1 + .10 * np.sin(ph * 3 + g[j] * 4 + 1.5 * np.sin(g[j] * 3)) * np.clip(np.sin(ph) + .3, 0, 1); G[j] = c + n * (th_ * .72) + np.outer(np.cos(ph) * al_ * fold, tg) + np.outer((np.sin(ph) + sag) * th_ * fold, n)
+        G = gaussian_filter(G, (1.6, .8, 0), mode=("wrap", "wrap", "nearest")); GV = G.reshape(-1, 3); FB = [[j * k + i, ((j + 1) % nx) * k + i, ((j + 1) % nx) * k + (i + 1) % k, j * k + (i + 1) % k] for j in range(nx) for i in range(k)]
+        f0 = np.array(FB); fn = np.cross(GV[f0[:, 2]] - GV[f0[:, 0]], GV[f0[:, 3]] - GV[f0[:, 1]]); FB = [f[::-1] for f in FB] if (fn * (GV[f0].mean(1) - G.mean(1)[f0[:, 0] // k])).sum() < 0 else FB; out.append((GV, FB, [[((i + di) * .008, (j + dj) * .0055) for dj, di in ((0, 0), (1, 0), (1, 1), (0, 1))] for j in range(nx) for i in range(k)]))
+    else:      # 매듭과 두 끝
+        h = A.ray_cast(Vector((.004, -.6, nk[2] - .150)), Vector((0, 1, 0)), .8)[0]; c0 = np.array(h) + [0, -.010, 0]; th, ph = np.linspace(0, np.pi, 10), np.linspace(0, 2 * np.pi, 18, endpoint=False)
+        K = c0 + np.stack([.025 * np.outer(np.sin(th), np.cos(ph)), .016 * np.outer(np.sin(th), np.sin(ph)), .020 * np.outer(np.cos(th), np.ones(18))], -1) * (1 + .10 * np.sin(ph * 3 + th[:, None] * 4))[..., None]; K = K.reshape(-1, 3)
+        KF = [[j * 18 + i, (j + 1) * 18 + i, (j + 1) * 18 + (i + 1) % 18, j * 18 + (i + 1) % 18] for j in range(9) for i in range(18)]; out.append((K, KF, [[((i + di) * .005, (j + dj) * .006) for dj, di in ((0, 0), (1, 0), (1, 1), (0, 1))] for j in range(9) for i in range(18)]))
+        T = tree(V, F)
+        for sg, long in ((1, .150), (-1, .125)):
+            s = np.linspace(0, 1, 12); x = c0[0] + sg * (.008 + .045 * s); z = c0[2] - long * s; y = []
+            for x_, z_ in zip(x, z):
+                q = T.ray_cast(Vector((x_, -.6, z_)), Vector((0, 1, 0)), .8)[0]; y.append((q[1] if q is not None else c0[1]) - .009)
+            y = np.array(y); y[:2] = c0[1] - .004; y = np.minimum.accumulate(y[::-1])[::-1] * .5 + y * .5; out.append(ribbon(np.stack([x, y - .004 * np.sin(s * 6), z], -1), np.tile([sg * .25, -1., 0], (12, 1)), .020 + .040 * np.sin(np.clip(s * 1.25, 0, 1) * np.pi / 2) - .030 * np.clip(s - .8, 0, 1) * 5, .003))
+    save(f"cloth__{WHAT}", out)
+    for nm in ("cloth__shirt", "cloth__gown", "cloth__vest", "cloth__chemise"):      # 덮인 옷은 밑으로 밀어 넣는다
+        if os.path.exists(f"{B}/part_{nm}.npz"): tuck(nm, A, .007, .03, lambda q: q - Vector((0, nk[1], min(q.z, nk[2] - .15))))
+
+elif WHAT == "pouch":   # 허리띠에 매단 가죽 주머니
+    V, F = worn(OVER + ["leather__belt"], True); t = tree(V, F); yc = jn["hips"][1] + .01; g = float(os.environ.get("POUCH", .75)); x = np.array([np.sin(g), -np.cos(g), 0]); side = np.array([np.cos(g), np.sin(g), 0]); bz = jn["hips"][2] + .06
+    h = max(.5 - q[3] for q in (t.ray_cast(Vector((0, yc, bz - z)) + Vector(x) * .5, -Vector(x), .5) for z in (0, .04, .08)) if q[0] is not None); c = np.array([0, yc, bz - .058]) + x * (h + .013); th, ph = np.linspace(0, np.pi, 18), np.linspace(0, 2 * np.pi, 32, endpoint=False)
+    Z = np.cos(th); w = np.sin(th) ** .7 * (1 - .32 * np.clip(Z, 0, 1) ** 1.2 + .06 * np.clip(-Z, 0, 1)); fold = 1 + .05 * np.clip(Z + .2, 0, 1)[:, None] * np.sin(ph * 9)[None]
+    P = c + (np.outer(w, np.cos(ph)) * fold * .046)[..., None] * side + (np.outer(w, np.sin(ph)) * fold * .024)[..., None] * x + (Z * .055)[:, None, None] * np.array([0, 0, 1.]); P = P.reshape(-1, 3); k = 32
+    FB = [[j * k + i, (j + 1) * k + i, (j + 1) * k + (i + 1) % k, j * k + (i + 1) % k] for j in range(17) for i in range(k)]; f0 = np.array(FB[8 * k:9 * k]); fn = np.cross(P[f0[:, 2]] - P[f0[:, 0]], P[f0[:, 3]] - P[f0[:, 1]])
+    FB = [f[::-1] for f in FB] if (fn * (P[f0].mean(1) - c)).sum() < 0 else FB; U = [[((i + di) * .006, (j + dj) * .007) for dj, di in ((0, 0), (1, 0), (1, 1), (0, 1))] for j in range(17) for i in range(k)]
+    s = np.linspace(-1, 1, 14); flap = c + x * (.0255 * np.sqrt(np.clip(1 - (s * .55) ** 2, 0, 1)))[:, None] + side * 0 + np.outer(-s * .034 + .016, [0, 0, 1.]); loop = lambda sg: c + side * sg * .016 + np.stack([x * y_ + np.array([0, 0, z_]) for y_, z_ in ((-.004, .040), (.004, .060), (.000, .078), (-.012, .086))])
+    save("leather__pouch", [(P, FB, U), ribbon(flap, np.tile(x, (14, 1)), .070, .003)] + [ribbon(loop(sg), np.tile(x, (4, 1)), .012, .0025) for sg in (-1, 1)])
+
+elif WHAT == "satchel":   # 어깨에 비스듬히 멘 천 가방
+    V, F = worn(OVER + ["cloth__hood", "cloth__shawl", "leather__belt"], True); t = tree(V, F); nk = jn["neck"]; sg = float(os.environ.get("SIDE", 1)); a0 = np.array([sg * .088, nk[1] + .012, nk[2] - .005]); a1 = np.array([-sg * .185, jn["hips"][1] + .01, jn["hips"][2] - .02])
+    mid = (a0 + a1) / 2; up = norm(a0 - a1); up[1] = 0; up = norm(up); y = np.array([0, 1., 0]); g = np.linspace(0, 2 * np.pi, 120); pts, ns = [], []; from scipy.ndimage import gaussian_filter1d
+    for q in g:
+        x = up * np.cos(q) + y * np.sin(q); w_ = np.cross(up, y); h = [.6 - h[3] for h in (t.ray_cast(Vector(mid + x * .6 + w_ * o_), -Vector(x), .6) for o_ in (-.017, 0, .017)) if h[0] is not None]; pts.append(max(h) if h else np.nan); ns.append(x)
+    pts, ns = np.array(pts), np.array(ns); ok = ~np.isnan(pts); pts = np.interp(g, g[ok], pts[ok]); L = mid + ns * pts[:, None]
+    for _ in range(12):      # 팽팽한 끈은 움푹한 데를 건너뛴다
+        Q = (np.roll(L[:-1], 1, 0) + np.roll(L[:-1], -1, 0)) / 2; far = ((Q - mid) * ns[:-1]).sum(1) > ((L[:-1] - mid) * ns[:-1]).sum(1); L[:-1][far] = Q[far]; L[-1] = L[0]
+    L = np.stack([gaussian_filter1d(L[:-1, q], 2, mode='wrap') for q in range(3)], -1); L = np.r_[L, L[:1]]; strap = ribbon(L + ns * .006, ns, .034, .003); h = t.ray_cast(Vector((-sg * .6, a1[1], a1[2] - .07)), Vector((sg, 0, 0)), .6)[0]; c = np.array([(h[0] if h is not None else -sg * .19) - sg * .032, a1[1] + .005, a1[2] - .085])
+    n_, k = 15, 40; ph = np.linspace(0, 2 * np.pi, k, endpoint=False); e = lambda q, w: np.sign(q) * np.abs(q) ** w; zz = np.linspace(1, -1, n_); wide = (1 - np.abs(zz) ** 5 * .45) * (1 + .05 * -zz)
+    P = c + np.stack([np.outer(wide, e(np.sin(ph), .75)) * .030 * (1 + .25 * np.clip(-zz, -.3, 1))[:, None], np.outer(wide, e(np.cos(ph), .55)) * .115, np.repeat(zz[:, None] * .092, k, 1) - .010 * np.cos(ph)[None] ** 2 * (1 - zz[:, None]) * .5], -1); P += .0025 * np.sin(P[..., [1]] * 90 + P[..., [2]] * 50); P = P.reshape(-1, 3); P = np.r_[P, [P[:k].mean(0)], [P[-k:].mean(0)]]
+    FB = [[j * k + i, (j + 1) * k + i, (j + 1) * k + (i + 1) % k, j * k + (i + 1) % k] for j in range(n_ - 1) for i in range(k)] + [[len(P) - 2, i, (i + 1) % k, (i + 1) % k] for i in range(k)] + [[len(P) - 1, (n_ - 1) * k + (i + 1) % k, (n_ - 1) * k + i, (n_ - 1) * k + i] for i in range(k)]
+    f0 = np.array(FB[7 * k:8 * k]); fn = np.cross(P[f0[:, 2]] - P[f0[:, 0]], P[f0[:, 3]] - P[f0[:, 1]]); FB = [f[::-1] for f in FB] if (fn * (P[f0].mean(1) - c)).sum() < 0 else FB; U = [[(float(P[i][1]), float(P[i][2])) for i in f] for f in FB]
+    s = np.linspace(0, 1, 12); out = -sg * np.array([.012, .0335, .037, .038, .038, .038, .038, .0385, .039, .039, .0385, .037]); top = np.array([.094, .092, .080, .066, .052, .038, .024, .010, -.004, -.016, -.026, -.034]); flap = c + np.stack([out, 0 * s, top], -1); nn_ = np.stack([-sg * np.minimum(s * 6, 1), 0 * s, 1 - np.minimum(s * 6, 1)], -1) + 1e-6
+    save("cloth__satchel", [(P, FB, U), ribbon(flap, nn_, .215, .003)]); save("leather__satchelstrap", [strap])

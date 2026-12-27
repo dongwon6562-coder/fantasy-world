@@ -15,11 +15,20 @@ uniform float rough = 0.9;
 uniform float sheen = 0.25;                    // 잔털에 걸리는 빛
 uniform float through = 0.0;                   // 얇은 천을 뚫고 오는 빛
 
+uniform float over = 0.0;                      // 멀리서 보는 사람 쪽으로 당기는 거리(PersonLook.OVER)
+uniform float mud = 0.0;                       // 땅에 가까운 자락에 묻은 흙
+uniform float faded = 0.0;                     // 볕과 빨래에 바랜 정도
+
 varying vec3 local_pos;
 varying vec3 geo_normal;
 
 void vertex() {
 	local_pos = VERTEX;
+	if (over > 0.0) {
+		vec3 way = (CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz) * mat3(MODEL_MATRIX) - VERTEX;
+		float far = length(way);
+		VERTEX += way / far * over * smoothstep(3.5, 6.0, far);
+	}
 }
 
 float blotch(vec3 p) {
@@ -53,6 +62,14 @@ void fragment() {
 	vec3 c = mix(tint, stain, grime * stain_amount) * (0.52 + 0.9 * w) * (0.78 + 0.44 * worn);
 	float dust = smoothstep(0.45, 0.85, blotch(local_pos * 11.0 + 3.0) * 0.45 + blotch(local_pos * 47.0) * 0.30 + blotch(local_pos * 190.0) * 0.25) * flour;
 	c = mix(c, vec3(0.80, 0.76, 0.69), dust * 0.75);
+	if (faded > 0.0) {
+		float light = dot(c, vec3(0.3, 0.59, 0.11));
+		c = mix(c, mix(vec3(light), c, 0.62) * vec3(1.45, 1.36, 1.22) + 0.010, faded * smoothstep(0.25, 0.85, blotch(local_pos * 3.1 + 5.0) * 0.6 + blotch(local_pos * 14.0) * 0.25 + clamp((INV_VIEW_MATRIX * vec4(geo_normal, 0.0)).y, 0.0, 1.0) * 0.3));
+	}
+	if (mud > 0.0) {
+		float low = local_pos.y + (blotch(local_pos * 7.0) - 0.5) * 0.30 + (blotch(local_pos * 31.0) - 0.5) * 0.12;
+		c = mix(c, vec3(0.105, 0.078, 0.052) * (0.75 + 0.5 * w), mud * (1.0 - smoothstep(0.02, 0.42, low)));
+	}
 	c = calm_in_sun(c);
 	ALBEDO = c;
 	ROUGHNESS = rough;

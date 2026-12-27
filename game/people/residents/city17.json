@@ -34,6 +34,7 @@
 			"gown",
 			"skirt",
 			"veil",
+			"pouch",
 			"shoes"
 		],
 		"leave_out": [],
@@ -69,16 +70,16 @@
 			"wool",
 			{
 				"tint": [
-					0.13,
-					0.05,
-					0.12
+					0.115,
+					0.07,
+					0.095
 				],
 				"stain": [
 					0.1,
 					0.08,
 					0.06
 				],
-				"stain_amount": 0.3,
+				"stain_amount": 0.4,
 				"sheen": 0.45
 			}
 		],
@@ -86,16 +87,16 @@
 			"wool",
 			{
 				"tint": [
-					0.13,
-					0.05,
-					0.12
+					0.115,
+					0.07,
+					0.095
 				],
 				"stain": [
 					0.1,
 					0.08,
 					0.06
 				],
-				"stain_amount": 0.3,
+				"stain_amount": 0.4,
 				"sheen": 0.45
 			}
 		],

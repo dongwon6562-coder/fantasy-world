@@ -520,9 +520,22 @@ func _stand_easy(delta: float) -> void:
 			_hands.right = {at = Vector3(-0.030 * size, waist[3] + 0.070 * size, waist[0] + 0.030), much = much, fist = 0.25}
 		"hip":                   # 한 손을 허리에 얹는다
 			_hands.right = {at = Vector3(-waist[2] + 0.004, waist[3] + 0.120 * size, 0.020), much = much, fist = 0.3}
+		"cross":                 # 팔짱을 낀다
+			_hands.left = {at = Vector3(-0.090 * size, waist[3] + 0.260 * size, waist[0] + 0.060), along = Vector3(0.1, 1.0, -0.5), much = much, fist = 0.5}
+			_hands.right = {at = Vector3(0.090 * size, waist[3] + 0.225 * size, waist[0] + 0.105), along = Vector3(-0.1, 1.0, -0.5), much = much, fist = 0.5}
+		"belt":                  # 두 손을 허리춤에 건다
+			_hands.left = {at = Vector3(0.138 * size, waist[3] + 0.050 * size, waist[0] - 0.052), much = much, fist = 0.55}
+			_hands.right = {at = Vector3(-0.138 * size, waist[3] + 0.050 * size, waist[0] - 0.052), much = much, fist = 0.55}
 		"behind":                # 뒷짐을 진다
 			_hands.left = {at = Vector3(0.030 * size, waist[3] + 0.040 * size, waist[1] - 0.058), much = much, fist = 0.3}
 			_hands.right = {at = Vector3(-0.030 * size, waist[3] + 0.020 * size, waist[1] - 0.078), much = much, fist = 0.3}
+
+
+## 멀리서 보던 자세 그대로 이어받는다
+func take_stance(habit: String) -> void:
+	_habit = habit
+	_habit_much = 1.0 if habit else 0.0
+	_habit_wait = randf_range(5.0, 14.0)
 
 
 ## 앉아서 하는 손짓은 무릎이나 탁자에 놓인 손에서 시작한다

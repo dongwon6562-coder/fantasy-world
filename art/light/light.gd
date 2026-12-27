@@ -12,10 +12,10 @@ const STRANDS := [0.14, 0.08]     ## 남기는 머리카락의 비율: [멀리�
 const LASHES := 0.35
 ## 아주 멀리서 그리는 한 덩어리: 부품마다 남기는 삼각형 수. 적지 않은 부품은 그리지 않는다
 const FAR := {"skin_head": 1100, "skin_arms": 460, "eye": 60, "hair__brow": 90, "hair": 700, "cloth__chemise": 120, "cloth__waistapron": 620, "cloth__veil": 460, "cloth__hat": 260, "cloth__cap": 260, "cloth__skirt": 760,
-	"cloth__trousers": 620, "cloth": 860, "leather__shoes": 240, "leather__belt": 60, "leather__hatband": 40, "steel__buckle": 0, "steel__cuirass": 1300, "steel__mail": 640, "steel__helm": 360, "wicker": 300}
-const PARTS := {"hair": 1.0, "cloth__skirt": 2.0, "cloth__gown": 2.0, "cloth__vest": 2.0, "cloth__tunic": 2.0, "cloth__shirt": 3.0, "cloth__trousers": 3.0, "cloth__hat": 3.0, "cloth": 4.0, "leather": 5.0, "steel": 5.0, "wicker": 5.0}
+	"cloth__trousers": 620, "cloth": 860, "cloth__tunic": 520, "cloth__hood": 640, "cloth__shawl": 480, "cloth__satchel": 130, "leather__satchelstrap": 70, "leather__pouch": 70, "leather__shoes": 240, "leather__belt": 60, "leather__hatband": 40, "steel__buckle": 0, "steel__cuirass": 1300, "steel__mail": 640, "steel__helm": 360, "wicker": 300}
+const PARTS := {"hair": 1.0, "cloth__skirt": 2.0, "cloth__gown": 2.0, "cloth__vest": 2.0, "cloth__tunic": 3.0, "cloth__shirt": 3.0, "cloth__trousers": 3.0, "cloth__hat": 3.0, "cloth__hood": 6.0, "cloth__shawl": 6.0, "cloth__satchel": 7.0, "leather__satchelstrap": 8.0, "cloth": 4.0, "leather": 5.0, "steel": 5.0, "wicker": 5.0}
 ## 겹쳐 입은 옷은 간단히 하면 서로 뚫고 나오므로 겉옷일수록 바깥으로 띄운다(미터)
-const LOOSE := {"cloth__waistapron": 0.022, "cloth__apron": 0.020, "cloth__vest": 0.018, "steel__cuirass": 0.018, "steel__mail": 0.026, "leather__belt": 0.014, "cloth__veil": 0.008, "steel__helm": 0.012, "cloth__hat": 0.010}
+const LOOSE := {"cloth__waistapron": 0.022, "cloth__apron": 0.020, "cloth__vest": 0.018, "steel__cuirass": 0.018, "steel__mail": 0.026, "leather__belt": 0.014, "leather__pouch": 0.016, "cloth__tunic": 0.006, "cloth__hood": 0.016, "cloth__shawl": 0.016, "cloth__satchel": 0.018, "leather__satchelstrap": 0.022, "cloth__veil": 0.008, "steel__helm": 0.012, "cloth__hat": 0.010}
 const LINED := ["cloth__apron", "cloth__waistapron", "steel__cuirass", "steel__mail"]     ## 안감이 있는 겉옷
 const LINING := 0.007            ## 간단히 한 안감이 겉감을 뚫고 나오지 않게 이만큼 떼어 놓는다(미터)
 const HAIRY := 0.011             ## 털이 이만큼 가까이 있는 살갗은 털빛으로 칠한다
@@ -88,6 +88,11 @@ func _make_far(model: Node3D, who: String, skin: Skin) -> void:
 	var pieces := []
 	var is_covered := model.find_child("cloth__vest", true, false) != null or model.find_child("steel__cuirass", true, false) != null
 	var hair := {}
+	var tunic := Vector2.ZERO                # 웃옷 자락의 아래 끝과 위 끝
+	var gown := model.find_child("cloth__tunic", true, false) as MeshInstance3D
+	if gown != null:
+		var box := gown.mesh.get_aabb()
+		tunic = Vector2(box.position.y, box.end.y)
 	for part: String in ["hair__head", "hair__beard"]:
 		var node := model.find_child(part, true, false) as MeshInstance3D
 		if node != null:
@@ -105,14 +110,16 @@ func _make_far(model: Node3D, who: String, skin: Skin) -> void:
 		var push: float = -0.010 if name == "cloth__shirt" and is_covered else LOOSE.get(name, 0.0)
 		if push != 0.0:
 			_loosen(arrays, push)
+		if tunic != Vector2.ZERO and name in ["cloth__trousers", "cloth__shirt"]:      # 웃옷 자락에 덮여 보이지 않는 곳은 그리지 않는다. 남기면 간단히 할 때 뚫고 나온다
+			_cut(arrays, tunic.x + 0.07 if name == "cloth__trousers" else -INF, INF if name == "cloth__trousers" else tunic.y - 0.02)
 		if name.begins_with("hair"):
 			pieces.append(_thin(arrays, most * 3.0 / arrays[Mesh.ARRAY_INDEX].size(), 4.6))
 		else:
 			var whole := _weld(arrays)
 			pieces.append(_pick(whole, _fewest(_steps(whole, _bone_flags(node.mesh)), most)))
-		var spots := PackedVector2Array()       # 어느 부위인가. 인파의 옷과 머리를 물들일 때 쓴다(art/city/crowd.gd)
+		var spots := PackedVector2Array()       # 어느 부위인가, 몇 겹째 옷인가. 인파의 옷과 머리를 물들일 때 쓴다(art/city/crowd.gd)
 		spots.resize(pieces[-1][Mesh.ARRAY_VERTEX].size())
-		spots.fill(Vector2(2.0 if name == "cloth__shirt" and not is_covered else PARTS.get(name, PARTS.get(name.split("_")[0], 0.0)), 0.0))
+		spots.fill(Vector2(2.0 if name in ["cloth__shirt", "cloth__tunic"] and not is_covered else PARTS.get(name, PARTS.get(name.split("_")[0], 0.0)), PersonLook.over(name)))
 		pieces[-1][Mesh.ARRAY_TEX_UV] = spots
 	var one := _join(pieces, [Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV])
 	var skeleton: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
@@ -135,6 +142,19 @@ func _part_lining(arrays: Array) -> void:
 		if normal.dot((points[i] * Vector3(1, 0, 1)).normalized()) < -0.3:
 			points[i] += normal * LINING
 	arrays[Mesh.ARRAY_VERTEX] = points
+
+
+## over보다 위에만 있는 면과 under보다 아래에만 있는 면을 버린다. 쓰지 않는 쪽은 -INF와 INF로 둔다
+func _cut(arrays: Array, over: float, under: float) -> void:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var kept := PackedInt32Array()
+	for i in range(0, index.size(), 3):
+		var low := minf(points[index[i]].y, minf(points[index[i + 1]].y, points[index[i + 2]].y))
+		var high := maxf(points[index[i]].y, maxf(points[index[i + 1]].y, points[index[i + 2]].y))
+		if (over == -INF or low < over) and (under == INF or high > under):
+			kept.append_array([index[i], index[i + 1], index[i + 2]])
+	arrays[Mesh.ARRAY_INDEX] = kept
 
 
 ## 몸통에서 바깥으로 띄운다

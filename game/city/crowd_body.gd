@@ -4,6 +4,8 @@ extends Node3D
 ## 몸은 모습마다 하나둘씩 만들어 두고, 인파(Crowd)가 가장 가까운 사람들에게 돌아가며 입힌다.
 
 const SEEN := 3.4                ## 이만큼 가까우면 가끔 쳐다본다
+## 사람마다 서 있는 버릇이 다르다. 빈 이름은 팔을 늘어뜨린다
+const HABITS: Array = [["cross", "cross", ""], ["hip", "belt", ""], ["clasp", "clasp", "hip"], ["behind", "behind", ""], ["belt", "cross"], ["belt", "belt", "clasp"], ["hip", "hip", "behind"], ["clasp", "cross", ""]]
 const MOUTH := "aeiouaeaoieauieoa"
 
 var look := 0
@@ -13,6 +15,8 @@ var person: PersonBody
 var _figure: Node3D
 var _cloths: Array = []          # [재질, 옷의 종류, 본디 빛깔, 본디 얼룩 빛깔]
 var _hairs: Array = []           # [재질, 본디 세 빛깔]
+var _skins: Array = []           # [재질, 본디 살빛]
+var _extras: Array = []          # [몸에 두르거나 멘 것, 그 종류]
 var _voice := AudioStreamPlayer3D.new()
 var _doing := -1
 var _lute: CityLute              # 류트를 타는 사람만 갖는다
@@ -37,17 +41,25 @@ func _ready() -> void:
 		node.layers |= 2
 		node.visibility_range_end = 16.0
 		var kind := _kind(String(node.name), vested)
-		if kind == 0:
+		if kind >= 6:
+			_extras.append([node, kind])
+		if not node.material_override is ShaderMaterial or kind == 0 and not (node.name.begins_with("skin") or node.name.begins_with("leather")):
 			continue
 		if not own.has(node.material_override):
 			var mine: ShaderMaterial = node.material_override.duplicate()
 			own[node.material_override] = mine
-			if kind == 1:
+			if kind == 0 and node.name.begins_with("skin"):
+				_skins.append([mine, mine.get_shader_parameter("tint") if mine.get_shader_parameter("tint") != null else Vector3(0.86, 0.85, 0.83)])
+			elif kind == 1:
 				_hairs.append([mine, [mine.get_shader_parameter("dark"), mine.get_shader_parameter("bright"), mine.get_shader_parameter("grey")]])
 			else:
 				_cloths.append([mine, kind, mine.get_shader_parameter("tint"), mine.get_shader_parameter("stain")])
 		node.material_override = own[node.material_override]
 	PersonLook.lighten(_figure, who)
+	for extra: Array in _extras.duplicate():      # 멀리서 대신 그리는 것도 함께 감춘다
+		var twin := _figure.find_child("far_" + extra[0].name, true, false)
+		if twin != null:
+			_extras.append([twin, extra[1]])
 	var whole := _figure.find_child("whole", true, false)
 	if whole:
 		whole.queue_free()
@@ -72,13 +84,17 @@ func _ready() -> void:
 	rest()
 
 
-## 0 물들이지 않음, 1 머리, 2 큰 옷, 3 다른 옷, 4 흰 천. art/light/light.gd의 PARTS와 같다
+## 0 물들이지 않음, 1 머리, 2 큰 옷, 3 다른 옷, 4 흰 천, 6 두건과 숄, 7 가방, 8 가방의 끈. art/light/light.gd의 PARTS와 같다
 func _kind(name: String, vested: bool) -> int:
 	if name.begins_with("hair"):
 		return 1
-	if name == "cloth__shirt":
+	if name in ["cloth__hood", "cloth__shawl"]:
+		return 6
+	if name in ["cloth__satchel", "leather__satchelstrap"]:
+		return 7 if name == "cloth__satchel" else 8
+	if name in ["cloth__shirt", "cloth__tunic"]:
 		return 3 if vested else 2
-	if name in ["cloth__skirt", "cloth__gown", "cloth__vest", "cloth__tunic"]:
+	if name in ["cloth__skirt", "cloth__gown", "cloth__vest"]:
 		return 2
 	if name in ["cloth__trousers", "cloth__hat"]:
 		return 3
@@ -101,9 +117,21 @@ func rest() -> void:
 func become(one: Crowd.Walker, stride: float) -> void:
 	walker = one
 	one.body = self
+	scale = Vector3.ONE * one.size
 	visible = true
 	process_mode = Node.PROCESS_MODE_INHERIT
+	for extra: Array in _extras:
+		extra[0].visible = Crowd.wears(one.mark, extra[1])
+	for skin: Array in _skins:
+		skin[0].set_shader_parameter("tint", skin[1] * Crowd.dye(one.mark, 0))
+	person.habits = HABITS[int(fmod(one.mark * 41.3, 1.0) * (HABITS.size() - 0.001))].duplicate()
+	if Resident.spec(Crowd.LOOKS[look]).make.sex == "woman":
+		person.habits = person.habits.map(func(habit: String) -> String: return "clasp" if habit == "belt" else habit)
 	for cloth: Array in _cloths:
+		cloth[0].set_shader_parameter("mud", 0.75 * fmod(one.mark * 11.3, 1.0))
+		if cloth[1] == 0 or cloth[1] == 8:
+			continue
+		cloth[0].set_shader_parameter("faded", 0.15 + 0.6 * fmod(one.mark * 19.7, 1.0))
 		var dye := Crowd.dye(one.mark, cloth[1])
 		cloth[0].set_shader_parameter("tint", Crowd.blend(cloth[2], dye))
 		if cloth[3] != null:
@@ -114,6 +142,7 @@ func become(one: Crowd.Walker, stride: float) -> void:
 			if hair[1][i] != null:
 				var c: Variant = hair[1][i]
 				hair[0].set_shader_parameter(["dark", "bright", "grey"][i], Color(c.r * sqrt(tone.x), c.g * sqrt(tone.y), c.b * sqrt(tone.z)) if c is Color else c * tone)
+	person.take_stance(Crowd.stance(Crowd.LOOKS[look], one.clip))
 	person.hush()
 	person.looking = false
 	person.feel = ""

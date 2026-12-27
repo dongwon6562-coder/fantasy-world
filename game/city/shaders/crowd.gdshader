@@ -1,12 +1,13 @@
 shader_type spatial;
 render_mode cull_disabled, ambient_light_disabled;
 // 인파. 뼈가 놓인 자리를 적은 그림(art/city/crowd_maker.gd)을 읽어 점을 옮긴다. 빛은 멀리 있는 주민(people/shaders/far)과 같다.
-// CUSTOM0 뼈 번호, CUSTOM1 무게, UV.x 부위. INSTANCE_CUSTOM: 지금 장면, 앞 몸짓의 장면, 지금 몸짓으로 옮겨 온 정도, 사람마다 다른 수
+// CUSTOM0 뼈 번호, CUSTOM1 무게, UV.x 부위, UV.y 겹쳐 입은 차례(보는 사람 쪽으로 당기는 거리). INSTANCE_CUSTOM: 지금 장면, 앞 몸짓의 장면, 지금 몸짓으로 옮겨 온 정도, 사람마다 다른 수
 #include "res://alley/shaders/common.gdshaderinc"
 
 uniform sampler2D poses : filter_nearest, repeat_disable;
 uniform vec3 dyes[12];           // 옷에 곱하는 빛깔
 uniform vec3 hairs[6];
+uniform vec3 skins[8];
 uniform int bones_used = 4;
 
 varying float occ;
@@ -55,12 +56,25 @@ void vertex() {
 	paint = pow(COLOR.rgb, vec3(2.2));
 	float who = INSTANCE_CUSTOM.w;
 	int part = int(UV.x + 0.5);
-	if (part == 1) {
-		paint *= hairs[int(who * 5.999)];
-	} else if (part == 2 || part == 3) {
-		paint = mix(paint, vec3(dot(paint, vec3(0.3, 0.59, 0.11))), 0.62) * dyes[int(fract(part == 2 ? who * 7.31 : who * 13.77 + 0.31) * 11.999)];
-	} else if (part == 4) {
+	int skin = int(fract(who * 23.17) * 7.999);
+	float high = VERTEX.y;
+	if (part == 0) {
+		paint *= skins[skin];
+	} else if (part == 1) {
+		paint *= hairs[skin > 5 ? 1 : int(who * 5.999)];
+	} else if (part == 2 || part == 3 || part == 6) {
+		paint = mix(paint, vec3(dot(paint, vec3(0.3, 0.59, 0.11))), 0.58) * dyes[int(fract(part == 2 ? who * 7.31 : part == 3 ? who * 13.77 + 0.31 : who * 3.91 + 0.57) * 11.999)];
+	} else if (part == 4 || part == 7) {
 		paint *= 0.72 + 0.4 * fract(who * 5.13);
+	}
+	if (part >= 2) {
+		paint = mix(paint, vec3(0.105, 0.078, 0.052), 0.75 * fract(who * 11.3) * (1.0 - smoothstep(0.02, 0.40, high)));
+	}
+	if (part == 6 && fract(who * 17.3 + 0.2) > 0.62 || part >= 7 && fract(who * 29.1) > 0.5) {     // 두르지 않은 사람
+		VERTEX = vec3(0.0, 0.5, 0.0);
+	} else if (UV.y > 0.0) {
+		vec3 way = (CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz) * mat3(MODEL_MATRIX) - VERTEX;
+		VERTEX += normalize(way) * UV.y;
 	}
 }
 
