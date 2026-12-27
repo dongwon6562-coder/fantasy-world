@@ -118,5 +118,9 @@
 	"eve_soup_0": {
 		"shape": "eeeeeeeeeeeeeeeiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiieeeeeeiiiiiiiiieeeeaaaaaiiiiaaaaaaaaaaa",
 		"open": "046999997600868995775112336886643100000000000397983357742598663586866599887656875322110000"
+	},
+	"ride_seen_0": {
+		"shape": "aaaaaaooooiiiiaaaaaaaaaaaaiiiiaaaaiiiiiiiieeeeeiiiiiiiiiiiiiiiiiiiiiiiiiaaaeeeeooooeeeeeeeeeeeeeeeeeeeeeeooooeeeeeeeeiiiieeeeeeeeeeeeeeeeeeeeiiiioooooooooo",
+		"open": "12287786333354797322259690679952337745555433226643211100000000000123439996699774544433221110000000000000139738633069939978973189899639710486153332222110000"
 	}
 }

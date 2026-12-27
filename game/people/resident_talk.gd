@@ -6,11 +6,12 @@ var topics := []
 var _spell: Node
 var _saw_light := false
 var _beast_day := -1             # 동물 이야기를 먼저 꺼낸 날
+var _saw_ride := false
 var _thanked := -1               # 늑대를 쫓아 주어 고맙다고 한 밤
 
 
 func remember() -> Dictionary:
-	return {met = _met, saw_light = _saw_light, fire = _fire, thanked = _thanked, beast_day = _beast_day}
+	return {met = _met, saw_light = _saw_light, fire = _fire, thanked = _thanked, beast_day = _beast_day, saw_ride = _saw_ride}
 
 
 func recall(kept: Dictionary) -> void:
@@ -18,6 +19,7 @@ func recall(kept: Dictionary) -> void:
 	_saw_light = kept.get("saw_light", false)
 	_fire = kept.get("fire", "")
 	_thanked = int(kept.get("thanked", -1))
+	_saw_ride = kept.get("saw_ride", false)
 	_beast_day = int(kept.get("beast_day", -1))
 
 
@@ -47,6 +49,10 @@ func _remark() -> bool:
 		_thanked = _wolf.last_night
 		_say("wolf_won")
 		return true
+	if _met and not _saw_ride and _player.riding.is_on() and _lines.has("ride_seen"):
+		_saw_ride = true
+		_say("ride_seen")
+		return true
 	var beast := _beast_word()
 	if _met and beast:
 		_say(beast)
@@ -69,7 +75,10 @@ func _beast_word() -> String:
 
 
 func _topics() -> Array:
-	return Ties.topics(_who, topics)
+	var usual := topics
+	if _lines.has("ride_fee") and Steed.here.is_allowed():      # 이미 빌렸으면 다시 묻지 않는다
+		usual = topics.filter(func(topic: Array) -> bool: return topic[0] != "ride")
+	return Ties.topics(_who, usual)
 
 
 ## 베르타가 숲에서 딴 것을 사는 값
@@ -88,6 +97,21 @@ func _answer(topic: String) -> void:
 		get_tree().call_group("animals", "allow_eggs")
 	Ties.hear(_who, topic)
 	match topic:
+		"ride":                          # 발터가 하누스를 빌려준다. 말과 친해졌으면 거저, 아니면 하루 값을 받는다
+			var animals: Animals = get_tree().get_first_node_in_group("animals")
+			if animals.is_friend("horse") or Bonds.is_friend(_who):
+				Steed.here.lend(true)
+				_say("ride_yes", _offer_topics)
+			else:
+				_say("ride_fee", _offer.bind([["ride_pay", "하루 빌릴게요. (동전 %s 닢)" % Purse.words(Steed.FEE)], ["keep", "친해진 다음에 올게요."]]))
+			return
+		"ride_pay":
+			if Purse.pay(Steed.FEE):
+				Steed.here.lend(false)
+				_say("ride_lent", _offer_topics)
+			else:
+				_say("ride_short", _offer_topics)
+			return
 		"old_coin":
 			var first := "coin" not in Finds.shown
 			Finds.show_to(_who, "coin")

@@ -14,6 +14,8 @@ const LESSONS := {
 	"step": {text = "비키면 그 순간에는 맞지 않아요", ring = "step", stay = 12.0},
 	"fire": {text = "불을 던지면 짐승이 겁을 먹어요", ring = "fire", stay = 12.0},
 	"brace": {text = "바람이 몰아치면 멈춰 서서 버텨요. 바위 뒤는 안전해요", stay = 9.0},
+	"ride": {text = "왼쪽을 밀면 나아가고, 기울이면 돌고, 당기면 멈춰요", drag = "left", stay = 14.0},
+	"spur": {text = "앞으로 밀면서 박차를 넣으면 내달려요", ring = "spur", stay = 14.0},
 	"look": {text = "화면 오른쪽을 끌면 둘러봐요", drag = "right", stay = 40.0},
 	"walk": {text = "화면 왼쪽을 끌면 걸어요. 끝까지 밀면 빨라져요", drag = "left", stay = 40.0},
 	"hungry": {text = "배가 고파요. 가방에서 꺼내 먹거나 빵집에 들러요", ring = "bag", stay = 12.0},
@@ -25,6 +27,7 @@ const LESSONS := {
 	"draw": {text = "길드 앞 허수아비에게 칼을 연습할 수 있어요", ring = "draw", stay = 14.0},
 	"wind": {text = "바람은 불을 키우고 가벼운 것을 밀어내요", ring = "wind", stay = 12.0},
 	"easier": {text = "싸움이 벅차면 메뉴의 설정에서 세기를 낮출 수 있어요", ring = "menu", stay = 9.0},
+	"whistle": {text = "휘파람을 불면 말이 달려와요", ring = "whistle", stay = 14.0},
 	"menu": {text = "하던 곳은 저절로 이어져요. 설정과 저장은 메뉴에 있어요", ring = "menu", stay = 9.0},
 }
 
@@ -148,7 +151,7 @@ func _finish(did: bool) -> void:
 
 ## 다른 것을 하는 동안에는 안내를 감춘다
 func _is_busy() -> bool:
-	if _player.wounds.fallen or _player.is_working() or Spot.hushed or _is_bag_open():
+	if _player.wounds.fallen or _player.is_working() or Spot.hushed and not _player.riding.is_on() or _is_bag_open():
 		return true
 	for person: PersonTalk in get_tree().get_nodes_in_group("talkers"):
 		if person.is_choosing():
@@ -161,6 +164,9 @@ func _is_time(name: String) -> bool:
 	var blade: Blade = _player.blade
 	match name:
 		"look": return true
+		"ride": return _player.riding.is_on()
+		"spur": return _player.riding.is_on() and known.has("ride")
+		"whistle": return Steed.here.is_calling_far()
 		"brace": return is_instance_valid(Gale.here) and Gale.here.is_coming()
 		"walk": return true
 		"talk": return known.has("walk") and not Memory.risky and Day.part in [0, 4, 5]
@@ -182,6 +188,9 @@ func _is_time(name: String) -> bool:
 func _is_done(name: String) -> bool:
 	var blade: Blade = _player.blade
 	match name:
+		"ride": return _player.riding.speed > 2.5
+		"spur": return _player.riding.speed > Riding.CANTER + 1.0
+		"whistle": return Steed.here.has_called
 		"look": return _turned - _from.get("turned", 0.0) > 0.9
 		"brace": return Gale.here.strength > 0.85 and not _player.is_striding()
 		"walk": return _walked - _from.get("walked", 0.0) > 3.0

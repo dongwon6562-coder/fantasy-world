@@ -4,6 +4,7 @@ extends RefCounted
 
 ## 촘촘한 털을 그리는 거리(미터)
 const NEAR := {cat = 3.5, chick = 2.0, dog = 6.0, doe = 9.0, stag = 9.0}
+const MANE := 4.0                ## 갈기를 올올이 그리는 거리
 const EYES := {
 	cat = {inner = Vector3(0.34, 0.30, 0.05), outer = Vector3(0.20, 0.27, 0.07), pupil = Vector2(2.6, 0.62), pupil_size = 0.42, iris_size = 1.05},
 	dog = {inner = Vector3(0.040, 0.018, 0.008), outer = Vector3(0.075, 0.033, 0.013), pupil = Vector2.ONE, pupil_size = 0.42, iris_size = 1.04},
@@ -28,6 +29,12 @@ static func dress(model: Node, who: String, color := "") -> void:
 		node.material_override = material(who, key, color)
 		var is_body := key.begins_with("coat") or key == "skin" or key == "antler"
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if is_body else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if key == "mane_near":           # 곁에 섰거나 올라탔을 때만 올올이 그린다
+			node.visibility_range_end = MANE
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif key == "mane_far":
+			node.visibility_range_begin = MANE
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		if key == "mane":
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		if key == "fur_near":
@@ -41,7 +48,7 @@ static func dress(model: Node, who: String, color := "") -> void:
 
 
 static func material(who: String, key: String, color := "") -> ShaderMaterial:
-	var is_fur := key in ["fur_near", "fur_far", "mane"]
+	var is_fur := key in ["fur_near", "fur_far", "mane", "mane_near", "mane_far"]
 	var name := ("fur" if is_fur else "hide" if key in ["skin", "mouth", "whisker"] else who + "/" + key) + "/" + color
 	if _materials.has(name):
 		return _materials[name]

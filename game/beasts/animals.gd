@@ -10,7 +10,7 @@ const NESTS := Vector3(52.9, 0, 15.12)
 const NEST_GAP := 0.40
 const GRAIN := Vector3(54.7, 0, 14.4)
 const PASTURE := [Vector3(59.6, 0, 11.0), Vector3(58.0, 0, 7.8), Vector3(61.6, 0, 8.4), Vector3(58.2, 0, 13.2), Vector3(61.4, 0, 12.6)]
-const TROUGH := Vector3(58.0, 0, 14.9)
+const TROUGH := Vector3(61.2, 0, 14.9)
 ## 새로 둘러친 울타리. 농부네 뒷마당의 모서리에서 밀밭 울타리까지
 const RAILS: Array[Vector2] = [Vector2(56.2, 9.4), Vector2(56.2, 5.6), Vector2(63.8, 5.6), Vector2(63.8, 12.4)]
 const BED := Vector3(52.7, 0, 23.0)               ## 버찌가 자는 짚자리
@@ -159,6 +159,7 @@ func _show_far(node: Node3D, far: float) -> void:
 
 func _fence() -> void:
 	var solid := StaticBody3D.new()
+	solid.add_to_group("hurdle")      # 말을 타고 뛰어넘을 수 있다
 	add_child(solid)
 	for i in RAILS.size() - 1:
 		var a := RAILS[i]
@@ -236,6 +237,8 @@ func _gather_near() -> void:
 	var eye := _player.global_position
 	for row: Array in _who():
 		var who: String = row[0]
+		if who == "horse" and Steed.here.is_out():      # 누가 타고 나갔다
+			continue
 		var home := _haunt(who, row[3])
 		var one: Creature = _herd.get(who)
 		var away := Vector2(eye.x - home.x, eye.z - home.z).length() if one == null else Vector2(eye.x - one.global_position.x, eye.z - one.global_position.z).length()
@@ -281,11 +284,29 @@ func _bring(row: Array, home: Vector3) -> void:
 	else:
 		one.put(Vector3(at.x, _ground(at), at.z), yaw)
 	one.plan = _next.bind(one)
-	if row[1] in ["horse", "dog", "cat", "doe", "stag"]:
-		var spot := Spot.new(Vector3(0, one.TRAITS[row[1]].head * (0.86 if row[1] == "horse" else 0.7), one.nose() * 0.55), {"horse": 2.9, "doe": 3.0, "stag": 3.0}.get(row[1], 2.3), _label.bind(one))
+	if row[1] == "horse":
+		fit_head(one)
+		Steed.here.fit(one)
+	elif row[1] in ["dog", "cat", "doe", "stag"]:
+		var spot := Spot.new(Vector3(0, one.TRAITS[row[1]].head * 0.7, one.nose() * 0.55), {"doe": 3.0, "stag": 3.0}.get(row[1], 2.3), _label.bind(one))
 		spot.used.connect(_use.bind(one))
 		one.add_child(spot)
 		_spots[row[0]] = spot
+
+
+## 말머리에 먹이고 쓰다듬는 자리를 단다
+func fit_head(one: Creature) -> void:
+	var spot := Spot.new(Vector3(0, one.TRAITS.horse.head * 0.86, one.nose() * 0.72), 2.9, _label.bind(one))
+	spot.used.connect(_use.bind(one))
+	one.add_child(spot)
+	_spots["horse"] = spot
+
+
+## 타고 나가는 말을 내어 준다
+func let_go(who: String) -> void:
+	_herd.erase(who)
+	_spots.erase(who)
+	_here.erase(who)
 
 
 ## 지금 있어야 할 곳
@@ -763,6 +784,8 @@ func where_is(who: String) -> Vector3:
 	match who:
 		"deer": return MEADOW
 		"fowl": return Vector3(YARD.get_center().x, 0, YARD.get_center().y)
+	if who == "horse" and Steed.here.is_out():
+		return Steed.here.place()
 	if _herd.has(who):
 		return _herd[who].global_position
 	# 아직 모형을 읽는 중이면 늘 지내는 자리를 알려 준다

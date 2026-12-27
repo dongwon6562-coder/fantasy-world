@@ -42,3 +42,13 @@
 4. 소리는 `../mountain/sounds.py`
 
 게임 쪽: `wyvern_body.gd` 날갯짓, 걸음, 덮치기와 쓰러지는 몸짓, `wyvern.gd` 봉우리를 돌고 싸우는 행동. 몸짓은 뼈를 그때그때 돌려 만들므로 모형에는 움직임이 들어 있지 않다.
+
+## 말 타기
+
+1. `hoof.py horse ...` 갈기는 멀리서 보는 것(`mane_far`)과 말 위에서 보는 가는 것(`mane_near`)으로 나뉜다
+2. `tack.py <hoof.py가 남긴 horse_parts.npz> game/people/models/arm_grip.glb game/beasts/models/tack.glb` 깔개, 안장, 배띠, 등자, 굴레, 재갈과 탄 사람의 다리, 소매
+3. `ride_sounds.py` 돌, 흙, 나무 위의 발굽 소리와 안장 소리, 휘파람을 계산해 만든다
+
+게임 쪽: `tack.gd` 뼈에 붙는 안장과 고삐, 손. `steed.gd` 누가 태워 주는가, 세워 두기, 매어 두기, 휘파람, 저장. `../player/riding.gd` 몰기, 뛰어넘기, 멈추기, 눈높이.
+뛰어넘을 수 있는 것은 "hurdle" 무리에 넣은 부딪힘이다. 말은 문 안, 벼랑, 산막 위쪽으로 가지 않는다.
+사진을 찍을 때는 `RenderingServer.frame_post_draw` 다음에 화면을 읽는다. `force_draw`로 찍으면 말이 한 장면 뒤처져 보인다.

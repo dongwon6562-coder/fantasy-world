@@ -146,5 +146,33 @@
 	"horse_1": {
 		"shape": "aaaaaaaiiiiiiiioooooooeeeeiiiiiiiiiiiioooooaaaaaaaaiiiiiiiiooooooooeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeooooiiiiioooooaaaaaaaaaaaaooooooooaaaaiiiiiiiiooooaaaaaaaaaaaaaaa",
 		"open": "026867758978873226620199577653210111217741209579736762101369995100202762264211000000000000022998997707622177612999883100177431002366763987887525759886665421100000"
+	},
+	"ride_yes_0": {
+		"shape": "aaaaaaooooiiiaaaaaaaaaeeeeiiiooooooeeeeeeaaaaaaaooooooiiiieeeooooeeeeoooiiiiiiiiiiiiiiiiiiiiiiieeeiiiiiiiiiiiiaaaaaaaaaaaaaaaaaaaooooiiiiiiiiiiiiieeeeeeeaaaaaeeeeeeeeee",
+		"open": "026967862222737997132487799680711685104970784298410133685998432489763596312321100000000000001178907611585100223321000000000000024973994021017851029971012336423752110000"
+	},
+	"ride_yes_1": {
+		"shape": "oooooooooiiiiiiiiaaaaaaaaoooeeeeeeeeeeeeeeeeeeeeeeeeeooooiiiieeeeeeeeaaaaiiiiieeeeeeeeeeeeeeeeeeeeeeaaaaeeeeeeeiiiiiiiii",
+		"open": "029910058098874324489723498631324555311100000000000023990988887533269966991476073667075400051237910238987325412432200000"
+	},
+	"ride_fee_0": {
+		"shape": "ooooooiiiiiiiiaaaaaaaaiiiiiiieeeeoooooeeeeaaaaaaaaaooooiiiiioooooiiiiiiiieeeeeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaaiiiiiiiiaaaaoooooeeeeeiiiieeeeeeeeiiiiiiieeeeiiiiieeeeeeeeeeee",
+		"open": "00099969889987435989906885112799867788075532111122378787322221796223067559465311000000000000000577753897202336677649988859962005478622056654220620144327898322412442110000"
+	},
+	"ride_fee_1": {
+		"shape": "eeeeeeiiiiiaaaaaaaeeeeeaaaaaaaaooooeeeeeoooooooeeeeeeeeeiiiiiiaaaaaaaaaaaaaaaaaaaaaiiiiieeeeaaaaaeeeeeeeeeoooooooooiiiiiiiiiii",
+		"open": "034998884008310159008888643211233997999994124788973997653314006654400000000000027877499656565788389965575389622321224432100000"
+	},
+	"ride_lent_0": {
+		"shape": "eeeeeeeeeiiiiiiiiaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeooooiiiiaaaaooooiiiiaaaaeeeeeaaaaiiiiaaaaaaaaaaaaaaaaaaooooiiiiiaaaaooooeeeeiiiiioooooooooo",
+		"open": "012317998889000000982986544432111000000000000289999996437977878988853378668806886354532111000000000143085997642333983370879732452034211000"
+	},
+	"ride_short_0": {
+		"shape": "oooooooeeeeiiiiooooaaaaaaaaiiiioooooeeeeaaaaaaaaaaaaaaaaaaaaaaiiiiiiiioooooooaaaaoooooooooooooooooooiiiiiiiiieeeeaaaaiiiiaaaaaaaaaaaa",
+		"open": "0297997499868760579729985876454431430443321100000000000000269668669788876212589973039997983235973332328997887775400456633343321100000"
+	},
+	"horse_caught_0": {
+		"shape": "eeeeeeiiiiaaaaaaaaaaaaaaaaaaaaaaaiiiiiiiiiiiiiiooooooooooiiiiiiooooooaaaaaaaaaeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiiiiiaaaaoooooooaaaaaaaaaaaaiiiiiiiiii",
+		"open": "068999999987600000000000000000000379887508885134720100115623778087000498289944075566544552006610222363332211100000000000000059099978995445834971023369999961122432210000"
 	}
 }

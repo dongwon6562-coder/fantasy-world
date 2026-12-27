@@ -49,7 +49,7 @@ func go() -> void:
 	var again := _twice and _since > 0.12
 	if _since < TIME + AGAIN and not again:
 		return
-	if _player.wounds.fallen or _player.is_working() or _player._seated or _player.held_load() != null or not _player.is_on_floor():
+	if _player.wounds.fallen or _player.riding.is_on() or _player.is_working() or _player._seated or _player.held_load() != null or not _player.is_on_floor():
 		return
 	var blade: Blade = _player.blade
 	var cost := BREATH * (0.6 if Skill.has("light") else 1.0) / Skill.power("step")
@@ -117,4 +117,4 @@ func _process(delta: float) -> void:
 	if _look > 0.0:
 		return
 	_look = 0.25
-	_button.visible = not _choosing and (_player.blade.out or get_tree().get_nodes_in_group("beasts").any(func(beast: Node3D) -> bool: return beast.is_hunting() and beast.global_position.distance_to(_player.global_position) < 22.0))
+	_button.visible = not _choosing and not _player.riding.is_on() and (_player.blade.out or get_tree().get_nodes_in_group("beasts").any(func(beast: Node3D) -> bool: return beast.is_hunting() and beast.global_position.distance_to(_player.global_position) < 22.0))

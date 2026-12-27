@@ -172,7 +172,8 @@
 		"kin_niko": ["니코 오빠가 당신이랑 친구래요. 저랑 먼저 친구 아니었어요?"],
 		"chat_plan": ["이번에도 내가 이길걸. 너는 늘 신발이 벗겨지잖아."],
 		"eve_shoe": ["음… 나무 위에요. 아니, 물통 안이었나?"],
-		"dog_seen": ["버찌다! 버찌, 나랑 달리기 하자!"]
+		"dog_seen": ["버찌다! 버찌, 나랑 달리기 하자!"],
+		"ride_seen": ["말이랑 달리기하면 누가 이겨요? 나 진짜 빠른데!"]
 	},
 	"moods": {
 		"hello": ["greet", 0.8],
@@ -201,6 +202,7 @@
 		"kin_niko": ["nod", 0.7],
 		"chat_plan": ["explain", 0.6],
 		"eve_shoe": ["explain", 0.6],
-		"dog_seen": ["laugh", 0.9]
+		"dog_seen": ["laugh", 0.9],
+		"ride_seen": ["laugh", 0.9]
 	}
 }

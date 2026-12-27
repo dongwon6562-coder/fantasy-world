@@ -138,5 +138,9 @@
 	"eggs_caught_0": {
 		"shape": "eeeeeeeeeeeeeeeeeeeeeiiiiaaaaaiiiiooooooooiiiiiiiiiaaaaaaaiiiiiiiiieeeeeooooaaaaaaaaaaaaaaaaaaiiiiooooooeeeeiiiiieeeeeeeeeooooeeeeeeoooooooooooooooooooo",
 		"open": "08999907653100000000043899888849889875100699997250037651110530087887465556655410000000000002599990006513599999998099964788088799728800556665555553100000"
+	},
+	"ride_seen_0": {
+		"shape": "eeeeeeeeeeeeeeeeeeeeeeeeeaaaaoooooiiiiiooooeeeeeeeeeeeooooiiiiiiiiaaaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiiiaaaaaaaaaooooooooo",
+		"open": "0899990665200000000000002379998433468888999954397259990888761009777863576779980066676655443100000000000687587724643578977066766666655310000"
 	}
 }

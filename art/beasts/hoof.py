@@ -104,10 +104,18 @@ else:
     L = np.interp(s, [0, .15, .8, 1], [.14, .30, .36, .30]) * rng.uniform(.65, 1.15, k); side = np.where(rng.random(k) < .30, 1, -1); way = np.c_[side * rng.uniform(.35, 1.1, k), rng.uniform(.35, 1.0, k), rng.normal(-.12, .20, k)]; L = np.where(side > 0, L * .72, L)
     pts, N = hang(root, way, L, 6, .008 + .012 * rng.random(k), .42); hair = linear(C(.50, .37, .24)); dark = linear(C(.20, .13, .08)); g = rng.random(k); col = mix(np.tile(dark, (k, 1)), hair, .25 + .75 * g)
     ww = w[tree.query(pts.reshape(-1, 3))[1]].reshape(k, 7, -1); ww = .35 * ww + .65 * ww[:, :1]
-    K.ribbons("mane", root, N, None, L, rng.uniform(.018, .034, k), None, col, np.zeros(k), ww, 6, path=pts, occ=np.interp(g, [0, 1], [.75, 1]), thin=.5)
+    K.ribbons("mane_far", root, N, None, L, rng.uniform(.018, .034, k), None, col, np.zeros(k), ww, 6, path=pts, occ=np.interp(g, [0, 1], [.75, 1]), thin=.5)
     # 앞머리
     k = 90; top = crest[-1] + C(0, 0, .02); root = top + rng.normal(0, 1, (k, 3)) * C(.018, .004, .015); L = rng.uniform(.16, .26, k); pts, N = hang(root, np.c_[rng.normal(0, .35, k), np.full(k, .2), np.ones(k)], L, 5, .008 + .01 * rng.random(k), .35); g = rng.random(k)
     K.ribbons("mane", root, N, None, L, rng.uniform(.014, .024, k), None, mix(np.tile(dark, (k, 1)), hair, .3 + .7 * g), np.zeros(k), K.one(k, "head"), 5, path=pts, thin=.5)
+    # 안장 위에서 내려다볼 때의 가는 갈기. 다발로 뭉쳐 오른쪽으로 흘러내린다
+    own = np.random.default_rng(21); k = 6800; s = own.uniform(0, 1, k); i = s * 58; j = i.astype(int); lock = (s * 46 + own.normal(0, .16, k)).round(); turn, sag, tone = [own.normal(0, 1, 80)[np.int64(np.clip(lock, 0, 60))] for _ in range(3)]
+    root = crest[j] + (crest[j + 1] - crest[j]) * (i - j)[:, None] + np.c_[own.normal(.0, .009, k), own.uniform(-.008, .006, k), np.zeros(k)]; side = np.where(own.random(k) < .16 + .10 * (turn > 1.1), 1, -1)
+    L = np.interp(s, [0, .15, .8, 1], [.17, .34, .42, .34]) * own.uniform(.55, 1.12, k) * (1 + .12 * sag); L = np.where(side > 0, L * .62, L); way = np.c_[side * own.uniform(.55, 1.0, k), own.uniform(.35, .85, k), -.10 + .22 * turn + own.normal(0, .10, k)]
+    pts, N = hang(root, way, L, 6, .006 + .022 * own.random(k) ** 1.6, .40); mid = (lock / 46 * 58).clip(0, 58); m0 = mid.astype(int); to = crest[m0][:, 2] + .10 * turn * .3 - .03; pull = np.linspace(0, 1, 7)[None] ** 1.5 * .55
+    pts[..., 2] += (to[:, None] - pts[..., 2]) * pull; pts += np.sin(np.linspace(0, 5, 7)[None, :, None] + own.uniform(0, 6, (k, 1, 1))) * own.normal(0, .004, (k, 1, 3)) * np.linspace(0, 1, 7)[None, :, None]
+    g = np.clip(own.random(k) * .75 + .16 * tone + .12, 0, 1); col = mix(np.tile(dark, (k, 1)), linear(C(.56, .42, .275)), .34 + .56 * g); ww = w[tree.query(pts.reshape(-1, 3))[1]].reshape(k, 7, -1); ww = .35 * ww + .65 * ww[:, :1]
+    K.ribbons("mane_near", root, N, None, L, own.uniform(.0035, .0085, k), None, col, np.zeros(k), ww, 6, path=pts, occ=np.interp(g, [0, 1], [.62, 1]), thin=.45)
     # 꼬리
     k = 620; dock = np.array([(0, *a) for a in SPEC["tail"]]); s = rng.uniform(0, .42, k) ** 1.2; i = s * 2.4; j = np.minimum(i.astype(int), 1); root = dock[j] + (dock[j + 1] - dock[j]) * (i - j)[:, None] + rng.normal(0, 1, (k, 3)) * C(.022, .01, .018); L = rng.uniform(.65, 1.02, k) * (1 - s * .25)
     pts = [root]; t = norm(np.c_[rng.normal(0, .22, k), -np.ones(k) * .8, rng.uniform(-.9, -.35, k)]); q = root

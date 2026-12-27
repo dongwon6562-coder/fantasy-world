@@ -22,6 +22,10 @@ var chew := 0.0                  ## 우물거리는 정도
 var purr := 0.0                  ## 쓰다듬는 손에 머리를 비비는 정도
 var voice := 0.0                 ## 짖거나 우느라 입을 벌린 정도
 
+var back := false                ## 뒷걸음친다
+var leap := -1.0                 ## 뛰어넘는 중이면 0(떠오름)에서 1(내려앉음)
+var tack: Tack                   ## 안장과 굴레. 없으면 null
+
 var _kind: Dictionary
 var _tall := 1.0                 # 늑대의 몸에 견준 다리 길이
 var _leg := 1.0
@@ -54,6 +58,35 @@ func _finish_model(_model_: Node3D) -> void:
 
 func _glow() -> void:
 	pass
+
+
+## 안장과 굴레를 채운다
+func saddle_up() -> Tack:
+	if tack == null:
+		tack = Tack.make(self)
+		tack.follow(1.0)
+	return tack
+
+
+func unsaddle() -> void:
+	if tack != null:
+		tack.remove()
+		tack = null
+
+
+## 뼈들이 함께 쓰는 축
+func frame() -> Basis:
+	return _frame
+
+
+## 그 뼈가 제자리에서 옮겨 간 만큼(모형 좌표)
+func shift(bone: String) -> Vector3:
+	return _at.get(bone, _rest[bone]) - _rest[bone]
+
+
+## 그 뼈에 붙은 점이 지금 있는 자리(모형 좌표)
+func carried(bone: String, at: Vector3) -> Vector3:
+	return _at.get(bone, _rest[bone]) + _spin.get(bone, Basis()) * (at - _rest[bone])
 
 
 ## 엉덩이뼈부터 등, 목을 지나 머리까지 이어진 자리(세계 좌표)
@@ -144,6 +177,9 @@ func _pose(gait: Dictionary) -> void:
 	for i in 4:
 		var part := fposmod(_phase - gait.order[i], 1.0)
 		var foot := _foot(part, gait)
+		if leap >= 0.0:              # 앞다리를 접어 올리고, 넘은 다음에는 뒷다리를 접는다
+			var tuck := sin(PI * clampf((leap - (0.18 if i % 2 == 0 else 0.0)) / 0.82, 0.0, 1.0))
+			foot = [lerpf(-0.30, 0.34, leap) * _leg if i % 2 == 0 else lerpf(0.30, 0.42, leap) * _leg, tuck * 0.46 * _leg, -0.9 * tuck, false]
 		var side: String = LEGS[i]
 		if i % 2 == 0:
 			if folded > 0.0:
@@ -162,6 +198,14 @@ func _pose(gait: Dictionary) -> void:
 		if not _spin.has(bone):
 			_bend(bone, 0.0, 0.0, 0.0)
 	_apply()
+
+
+func move(delta: float) -> void:
+	if back:                         # 걸음을 거꾸로 돌린다
+		_phase = fposmod(_phase - 2.0 * delta / _gait().time, 1.0)
+	super(delta)
+	if tack != null:
+		tack.follow(delta)
 
 
 func _tail(wave: float, walk: float, bound: float, curl: float) -> void:
@@ -248,3 +292,5 @@ func study(kind: String, time: float) -> void:
 	_phase = fposmod(time, 1.0)
 	_going = 1.0 if speed > 0.0 else 0.0
 	_pose(_gait())
+	if tack != null:
+		tack.follow(1.0)

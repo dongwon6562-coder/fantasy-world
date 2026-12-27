@@ -28,6 +28,8 @@ var doing := "stand"             ## stand, graze, sit, lie, walk
 var held := false                ## 플레이어가 먹이거나 쓰다듬는 중이라 제 일을 멈췄다
 var scared := 0.0                ## 이만큼 더 달아난다
 var lift := 0.0                  ## 땅에서 이만큼 올라선다. 닭장의 발판
+var ridden := false              ## 사람이 고삐를 쥐고 있다
+var solid: AnimatableBody3D      ## 부딪히는 몸. 작은 짐승은 없다
 var plan := Callable()           ## 할 일이 끝나면 불러 다음 일을 정한다
 
 var _traits: Dictionary
@@ -45,6 +47,7 @@ var _blocked_in := 0.0
 var _owed := 0.0
 var _voice := AudioStreamPlayer3D.new()
 var _steps := AudioStreamPlayer3D.new()
+var _hooves := {}                # 바닥마다의 말발굽 소리
 var _slide := Vector3.ZERO
 var _slide_left := 0.0
 
@@ -64,7 +67,7 @@ func _ready() -> void:
 	for node: VisualInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 		node.layers |= 2             # 등불의 빛을 받는다
 	if _traits.solid:
-		var solid := AnimatableBody3D.new()
+		solid = AnimatableBody3D.new()
 		solid.sync_to_physics = false
 		var shape := CollisionShape3D.new()
 		var capsule := CapsuleShape3D.new()
@@ -84,6 +87,7 @@ func _ready() -> void:
 		_steps.unit_size = 1.8
 		_steps.max_distance = 20.0
 		_steps.volume_db = -8.0 if kind == "horse" else -20.0
+		_steps.max_polyphony = 4
 		_steps.bus = "Outside"
 		add_child(_steps)
 		body.stepped.connect(_on_step)
@@ -128,6 +132,11 @@ func pace_to(at: Vector3, time: float) -> void:
 func watch(what: Node3D, time: float) -> void:
 	_look = what
 	_look_left = time
+
+
+## 다 와 가니 걸음을 늦춘다
+func slow_down() -> void:
+	_fast = minf(_fast, lerpf(_traits.walk, _traits.run, 0.2))
 
 
 func is_going() -> bool:
@@ -178,6 +187,46 @@ func mouth() -> Vector3:
 
 func heading() -> float:
 	return _heading
+
+
+# ---------------------------------------------------------------- 사람을 태울 때
+
+## 고삐를 쥐거나 놓는다. 쥐고 있는 동안에는 제 마음대로 움직이지 않는다
+func take_reins(on: bool) -> void:
+	ridden = on
+	held = on
+	_path.clear()
+	_look_left = 0.0
+	doing = "stand"
+	_left = 3.0
+	_speed = 0.0
+	if not on:
+		_floor = global_position.y
+		body.leap = -1.0
+		body.back = false
+
+
+## 사람이 모는 대로 그 자리에 그 빠르기로 옮긴다
+func carry(at: Vector3, yaw: float, fast: float, tilt: float, delta: float) -> void:
+	_heading = yaw
+	_speed = absf(fast)
+	rotation.y = yaw
+	global_position = at
+	body.rotation.x = -tilt
+	body.back = fast < -0.05
+	body.speed = _speed
+	body.graze = lerpf(body.graze, 0.0, 1.0 - exp(-6.0 * delta))
+	body.lie = 0.0
+	body.chew = 0.0
+	body.alert = lerpf(body.alert, 0.35, 1.0 - exp(-3.0 * delta))
+	body.gaze = body.gaze.lerp(Vector2(body.turn * 0.35, 0.0), 1.0 - exp(-4.0 * delta))
+	body.move(delta)
+
+
+## 뛰어넘고 네 발로 내려앉는 소리
+func thud() -> void:
+	for i in 3:
+		_hoof(1.0 + i * 0.5)
 
 
 # ---------------------------------------------------------------- 움직임
@@ -301,6 +350,25 @@ func ground(at: Vector3) -> float:
 func _on_step(_at: Vector3) -> void:
 	if get_viewport().get_camera_3d().global_position.distance_to(global_position) > 18.0:
 		return
+	if kind == "horse":
+		_hoof(0.0)
+		return
 	_steps.stream = load("res://alley/sounds/step_stone_%d.ogg" % randi_range(1, 6))
-	_steps.pitch_scale = randf_range(0.62, 0.72) if kind == "horse" else randf_range(1.5, 1.8)
+	_steps.pitch_scale = randf_range(1.5, 1.8)
+	_steps.play()
+
+
+## 말발굽 소리. 돌과 흙과 나무에서 다르고, 빠를수록 크다
+func _hoof(louder: float) -> void:
+	var floor_kind := Riding.floor_at(global_position)
+	if not _hooves.has(floor_kind):
+		var sounds := AudioStreamRandomizer.new()
+		sounds.random_pitch = 1.10
+		sounds.random_volume_offset_db = 2.5
+		for i in range(1, 5):
+			sounds.add_stream(-1, load("res://beasts/sounds/hoof_%s_%d.ogg" % [floor_kind, i]))
+		_hooves[floor_kind] = sounds
+	if _steps.stream != _hooves[floor_kind]:
+		_steps.stream = _hooves[floor_kind]
+	_steps.volume_db = lerpf(-11.0, -2.0, smoothstep(1.0, 9.0, _speed)) + louder
 	_steps.play()
