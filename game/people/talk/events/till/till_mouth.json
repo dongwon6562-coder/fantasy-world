@@ -1,0 +1,38 @@
+{
+	"feast_soon_0": {
+		"shape": "eeeeeeiiiioooooooeeeeeeeeoooooooooooooooaaaaaaaaoooooaaaaaeeeeeeeeeeeeeeiiiiieeeeeeeeooooooooooooooaaaaiiiiiiiiiiiiiiieeeeeeeeeeeeeeee",
+		"open": "06889863330000798789866666551000000000038876542366299822444974971598098895078888897574000000000048789777740000000000040710398754100000"
+	},
+	"feast_now_0": {
+		"shape": "aaaaaaaeeeeeiiiiiiieeeeeeeeeeiiiiiiiiiiiiiaaaaaaeeeeeeooooooooooooooooooooeeeeeeeeeeee",
+		"open": "05765765556933329999766673475569841149789988875566671499787006654100069976006532210000"
+	},
+	"feast_after_0": {
+		"shape": "aaaaaeeeeeeeeiiiiioooooaaaaeeeeeeeeooooiiiiiiiiiiiiieeeeoooooooeeeeoooooooo",
+		"open": "059887899479931399031880988698222888876540000000004749997521177666653410000"
+	},
+	"raid_soon_0": {
+		"shape": "eeeeeooooaaaaaaaaaoooooooeeeeoooeeeeoooiiiiiiiiiiiiiieeeeeeeeeeeaaaaaaaaaaaooooooeeeeoooooooo",
+		"open": "079708488797326200497007639999984565444445300000000016696376589769977678736622144555546300000"
+	},
+	"raid_won_0": {
+		"shape": "oooooiiiiiiieeeaaaaaaeeeeooooooaaaaaaaaaaoooeeeaaaaaaeeeooooooooo",
+		"open": "02994076663206503272159988730003720805830986043000899988664100000"
+	},
+	"raid_lost_0": {
+		"shape": "oooooiiiiiiiiiiiaaaaooooaaaaaaaeeeeeeaaaaeeeeeeeeeeeoooaaaaaaaaaaoooooooo",
+		"open": "0399508678788953339579989438759566321455444541000000267310576044433310000"
+	},
+	"flood_soon_0": {
+		"shape": "eeeeeeooooiiiiiiooooooooeeeeeeeeeeeeeeeoooooooooooooooeeeaaaaaaaaaaaaaaaaaaiiiaaaaiiiiaaaaeeeeooooooooo",
+		"open": "0278999877882006685277998596221787888776651000000000068800073685335410999954883767877709988877765200000"
+	},
+	"flood_saved_0": {
+		"shape": "ooooooiiiiiiiiaaaaeeeeeeeeeeeeeeooooeeeeeeeeeeeeeeeooooooooaaaaeeeeeeeeeeeeeeeooooooooo",
+		"open": "067774474977709599799543269988888877663000000000270565673866564993953226777888876410000"
+	},
+	"flood_flooded_0": {
+		"shape": "oooooiiiiiiiieeeeooooiiiiiiiieeeeooooeeeeiiiiaaaaiiiieeeaaaaaaiiiieeeeeeeeeeeooooiiiieeeeeeeeeeeeaaaaaaaaooooeeeeeeeeoooooooo",
+		"open": "06777435489906447068734999988734888877434367709756448069679422455444341000000289767599986327678800998789973325987777766510000"
+	}
+}

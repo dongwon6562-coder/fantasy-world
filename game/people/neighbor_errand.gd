@@ -75,7 +75,7 @@ func _height_at(z: float) -> float:
 func _process(delta: float) -> void:
 	super(delta)
 	# 어두워지면 하던 일을 접는다
-	if Day.night > HOME_NIGHT and Day.part != 3 and doing not in ["home", "away", "talk", "late"] and _talk.partner == null and not _talk.is_busy():
+	if Day.night > HOME_NIGHT and Day.part != 3 and doing not in ["home", "away", "talk", "late", "event"] and _talk.partner == null and not _talk.is_busy():
 		_head_home()
 	elif Weather.is_raining() and doing in ["buy", "rest"] and _talk.partner == null and not _talk.is_busy():
 		take_shelter()
@@ -90,7 +90,7 @@ func _visit() -> void:
 
 func _head_home() -> void:
 	doing = "home"
-	_go(PersonRoute.along(owner.global_position, HOME), HOME + Vector3(0, 0, -5))
+	_go(way_between(owner.global_position, HOME), HOME + Vector3(0, 0, -5))
 
 
 ## 늑대가 우는데 아직 밖에 있다. 누가 들여보내 주거나 늑대가 올 때까지 두리번거린다
@@ -100,6 +100,14 @@ func be_late(at: Vector3) -> void:
 	_body.walk.stand_at(at, PI)
 	_look_at = at + Vector3(1.0, 0, 2.0)
 	_stay = 9999.0
+
+
+func can_come() -> bool:
+	return super() and doing not in ["talk", "late"]
+
+
+func go_back() -> void:
+	_head_home()
 
 
 func get_up() -> void:
@@ -117,6 +125,7 @@ func take_shelter() -> void:
 func start_day() -> void:
 	if doing == "talk" or _talk.is_busy():
 		return
+	dismiss()
 	_leave()
 	_body.walk.stand_at(HOME, 0.0)
 	_stay = 0.0

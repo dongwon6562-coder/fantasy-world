@@ -19,6 +19,8 @@ var rain := 0.0
 var mist := 0.0
 var wet := 0.0
 
+var held := ""                    ## 큰 사건이 붙들어 둔 날씨. 비어 있으면 제 차례대로 흐른다
+
 var _left := FIRST_RAIN          # 이 날씨가 이만큼 더 간다
 var _seen_rain := false
 var _was_raining := false
@@ -55,7 +57,9 @@ func is_raining() -> bool:
 func _process(delta: float) -> void:
 	var passed: float = delta * Day.hurry
 	_left -= passed
-	if _left <= 0.0:
+	if held:
+		_left = maxf(_left, 60.0)
+	elif _left <= 0.0:
 		_change()
 	_flow(passed)
 	if is_raining() != _was_raining:
@@ -103,6 +107,13 @@ func _change() -> void:
 func set_kind(name: String, how_long: float) -> void:
 	kind = name
 	_left = how_long
+
+
+## 큰 사건이 벌어지는 동안 날씨를 붙들어 둔다. 빈 글이면 놓아준다
+func hold(name: String) -> void:
+	held = name
+	if name:
+		set_kind(name, 60.0)
 
 
 ## 자고 일어나면 날씨도 바뀌어 있다

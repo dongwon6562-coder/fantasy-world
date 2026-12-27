@@ -169,7 +169,12 @@ func _label(who: String, item: String) -> String:
 	if not _is_open(who) or _seller(who).is_choosing() or _player().is_working():
 		return ""
 	var amount: int = Bag.ITEMS[item][1]
-	return "%s%s 사기" % [Bag.name_of(item), " 둘" if amount == 2 else ""]
+	return "%s%s 사기%s" % [Bag.name_of(item), " 둘" if amount == 2 else "", "" if _price() == PRICE else " (%s 닢)" % Purse.words(_price())]
+
+
+## 가판을 털렸거나 밭이 잠긴 뒤 며칠은 채소가 귀하다
+static func _price() -> int:
+	return PRICE + int(Happenings.fresh().get("how", "") in ["lost", "flooded"])
 
 
 func _buy(who: String, item: String, pile: Node3D) -> void:
@@ -177,9 +182,9 @@ func _buy(who: String, item: String, pile: Node3D) -> void:
 	if Bag.count(item) >= Bag.ROOM:
 		get_tree().call_group("notice", "tell", "가방에 %s 더 넣을 자리가 없다." % Bag.with_object(item))
 		return
-	if not Purse.pay(PRICE):
+	if not Purse.pay(_price()):
 		if not seller.remark_on("broke"):
-			get_tree().call_group("notice", "tell", "돈이 없다. 한 닢이 필요하다.")
+			get_tree().call_group("notice", "tell", "돈이 모자란다. %s 닢이 필요하다." % Purse.words(_price()))
 		return
 	Bag.put(item, Bag.ITEMS[item][1])
 	_pick(item, pile)

@@ -90,6 +90,31 @@ func lie_down() -> void:
 	super()
 
 
+func can_come() -> bool:
+	return super() and doing not in ["talk", "enter", "exit", "late"]
+
+
+func invite(one: Guest) -> void:
+	_leave_seat()
+	super(one)
+
+
+func dismiss() -> void:
+	if guest != null:
+		_leave_seat()
+	super()
+
+
+## 밤이면 집으로, 낮이면 첫 자리로 간다
+func go_back() -> void:
+	if owner.visible and not _is_bedtime() and not Weather.is_raining():
+		_visit(0)
+	elif owner.visible:
+		_head_home()
+	else:
+		_leave()
+
+
 func get_up() -> void:
 	super()
 	if Place.is_indoors(owner.global_position):
@@ -126,6 +151,7 @@ func be_late(at: Vector3) -> void:
 func start_day() -> void:
 	if _talk.is_busy():
 		return
+	dismiss()
 	if _talk.partner != null:        # 밤에 나누던 이야기를 아침까지 끌지 않는다
 		_talk.stop_short()
 	_leave()
@@ -185,15 +211,7 @@ func _visit(index: int) -> void:
 
 
 func _way(to: Vector3) -> Array[Vector3]:
-	var here: Vector3 = owner.global_position
-	var inside := SquareRoute.knows(here)
-	if inside and SquareRoute.knows(to):
-		return SquareRoute.along(here, to)
-	if inside:
-		return SquareRoute.along(here, GATE) + PersonRoute.along(GATE, to)
-	if SquareRoute.knows(to):
-		return PersonRoute.along(here, GATE) + SquareRoute.along(GATE, to)
-	return PersonRoute.along(here, to)
+	return way_between(owner.global_position, to)
 
 
 ## 이다음에 갈 자리. 때가 맞지 않는 자리는 건너뛴다
@@ -342,6 +360,8 @@ func is_at_home() -> bool:
 
 ## 저녁을 보내는 곳에서 제가 차지한 자리: at, look, way 문에서 가는 길, do, chats
 func _seat() -> Dictionary:
+	if guest != null:
+		return guest.place
 	return inn if _hall == "inn" else home.get("inside", {})
 
 
@@ -519,7 +539,7 @@ func _hold_door(on: bool) -> void:
 
 ## 여관의 자리는 여관 건물에서 본 자리로, 집의 자리는 세상의 자리로 적혀 있다
 func _hall_spot(at: Array) -> Vector3:
-	return Place.INN * Vector3(at[0], 0.0, at[1]) if _hall == "inn" else _spot(at)
+	return Place.INN * Vector3(at[0], 0.0, at[1]) if _hall == "inn" and guest == null else _spot(at)
 
 
 ## 집에 들어가 있는 동안에는 보이지도 부딪히지도 않는다

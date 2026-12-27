@@ -235,6 +235,7 @@ func lock_up() -> void:
 	await fall.finished
 	for i in nights:
 		Day.skip_to("night")
+		Happenings.sleep_through()
 		Day.skip_to("morning", 50.0)
 	settle()
 	await get_tree().process_frame

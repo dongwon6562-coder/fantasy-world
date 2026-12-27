@@ -48,9 +48,12 @@ var _quake := 0.0                 # 땅이 울리는 정도
 var _fall := 0.0                  # 쓰러진 정도
 var _rush := Vector3.ZERO         # 몸을 던져 옮겨 가는 빠르기
 var _dip := Vector2.ZERO          # 몸을 던질 때 기우는 고개(기울기, 낮춤)
+var _swing := 0.0                 # 춤추며 좌우로 기우는 고개
+var _stamp := 0.0                 # 발을 굴러 몸이 꺼진 정도
 var _punch := 0.0                 # 부딪힌 순간 시야가 조여드는 정도
 var _wide := 50.0                 # 평소의 시야
 var _still := 0.0                 # 멈춘 것 같은 순간이 남은 시간
+var drag := 1.0                  ## 물속을 걸을 때 느려지는 정도
 var _slow := 0.0                  # 느리게 흐르는 순간이 남은 시간
 var _slowness := 1.0
 
@@ -261,6 +264,7 @@ func release(at: Vector3, look: Vector3) -> void:
 	velocity = Vector3.ZERO
 	_working = false
 	_seated = false
+	_swing = 0.0
 	_fall = 0.0
 	wounds.fallen = false
 	wounds.heal(1.0)
@@ -277,6 +281,16 @@ func sit(at: Vector3, way: Vector3, eye_height := SEAT_HEIGHT) -> void:
 	velocity = Vector3.ZERO
 	create_tween().tween_property(self, "global_position", Vector3(at.x, global_position.y, at.z), 0.7).set_trans(Tween.TRANS_SINE)
 	face(_camera.global_position + way * 10.0)
+
+
+## 춤추며 몸을 좌우로 기울인다
+func sway(lean: float) -> void:
+	_swing = lean
+
+
+## 발을 굴러 몸이 잠깐 꺼진다
+func bob(much: float) -> void:
+	_stamp = much
 
 
 ## 일하는 자리에 서서 그곳을 들여다본다. leave_work를 부를 때까지 걷거나 둘러보지 않는다
@@ -400,7 +414,7 @@ func _physics_process(delta: float) -> void:
 	var input := _stick_value + _keyboard() if not wounds.fallen else Vector2.ZERO
 	var strength := clampf(input.length(), 0.0, 1.0)
 	# 살짝 밀면 걷고, 끝까지 밀면 빠르게 걷는다
-	var speed := 0.0 if strength < 0.12 else lerpf(WALK_SPEED * 0.6, RUN_SPEED, smoothstep(0.12, 1.0, strength)) * wounds.pace() * hunger.pace() * blade.pace()
+	var speed := 0.0 if strength < 0.12 else lerpf(WALK_SPEED * 0.6, RUN_SPEED, smoothstep(0.12, 1.0, strength)) * wounds.pace() * hunger.pace() * blade.pace() * drag
 	if held_load() != null:
 		speed = minf(speed, held_load().top_speed())
 	var direction := Basis(Vector3.UP, _yaw) * Vector3(input.x, 0, input.y).normalized()
@@ -438,13 +452,14 @@ func _process(delta: float) -> void:
 		if Weather.wet > 0.35 and not Place.is_indoors(global_position):
 			_puddles.volume_db = linear_to_db(Weather.wet) - 13.0
 			_puddles.play()
+	_stamp = maxf(_stamp - delta * 3.0, 0.0)
 	_bob = lerpf(_bob, clampf(speed / RUN_SPEED, 0.0, 1.0), 1.0 - exp(-6.0 * delta))
 	var phase := _walked / STRIDE * PI
 	_height = lerpf(_height, _seat_height if _seated else EYE_HEIGHT, 1.0 - exp(-4.0 * delta))
 	# 다치면 한쪽 다리를 절고, 숨이 거칠어 시야가 흔들린다
 	var limp := wounds.limp()
 	var hobble := maxf(sin(phase), 0.0) * 0.05 * _bob * limp
-	_camera.position = Vector3(cos(phase) * 0.012 * _bob, lerpf(_height - absf(sin(phase)) * 0.032 * _bob - hobble - _dip.y, 0.24, _fall), 0)
+	_camera.position = Vector3(cos(phase) * 0.012 * _bob, lerpf(_height - absf(sin(phase)) * 0.032 * _bob - hobble - _dip.y - _stamp * 0.07, 0.24, _fall), 0)
 	_jolt = _jolt.lerp(Vector3.ZERO, 1.0 - exp(-5.0 * delta))
 	_breath += delta
 	_quake = lerpf(_quake, 0.0, 1.0 - exp(-4.5 * delta))
@@ -453,7 +468,7 @@ func _process(delta: float) -> void:
 	merry = maxf(merry - delta * Day.hurry / 150.0, 0.0)
 	sway += Vector2(sin(_breath * 0.8) * 0.022, sin(_breath * 0.57) * 0.05) * smoothstep(1.0, 4.0, merry)
 	sway += Vector2(sin(_breath * 0.9) * 0.05, sin(_breath * 0.63) * 0.11) * smoothstep(0.0, 0.5, wounds.queasy)      # 독버섯에 취했다
-	_camera.rotation = Vector3(lerpf(_nod + _jolt.x + sway.x + tremble.x, 0.12, _fall), _jolt.y + tremble.y * 0.5, _jolt.z + sway.y + _dip.x - hobble * 0.6 + 1.25 * _fall)
+	_camera.rotation = Vector3(lerpf(_nod + _jolt.x + sway.x + tremble.x, 0.12, _fall), _jolt.y + tremble.y * 0.5, _jolt.z + sway.y + _dip.x + _swing - hobble * 0.6 + 1.25 * _fall)
 
 
 func _keyboard() -> Vector2:

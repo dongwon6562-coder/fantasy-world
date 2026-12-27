@@ -27,6 +27,7 @@ const SURFACES := {
 	"yellow_onion": ["yellow_onion", {tint = Color(0.80, 0.78, 0.70), saturation = 0.8}],
 	"wooden_bowl_02": ["wooden_bowl_02", {tint = Color(0.95, 0.85, 0.78), saturation = 0.6}],
 	"roofing": ["roofing", {grime = 0.25}],
+	"ceramic_jug": ["plaster", {tint = Color(0.46, 0.27, 0.17), roughness_scale = 0.45, normal_depth = 0.6}],
 	"crust": ["crust", {}], "crust_long": ["crust_long", {}],
 	"straw": ["straw", {tint = Color(0.92, 0.84, 0.68)}],
 	"bark_block": ["bark", {tint = Color(1.0, 0.9, 0.8)}],
@@ -114,6 +115,30 @@ func dress_place(root: Node3D, place: String, folder: String) -> void:
 	_dress(root.get_node("Nature"), place)
 	for node: VisualInstance3D in root.get_node("Nature").find_children("*", "MeshInstance3D", true, false):
 		node.layers |= LIVING_LAYER
+
+
+## 축제의 물건에 재질을 입힌다. 광장도 이때부터 축제의 빛을 받는다
+func dress_festival(root: Node3D, folder: String) -> void:
+	_take_light("festival", folder)
+	for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		var key := String(node.name).get_slice("__", 0)
+		if key not in ["paper", "flag"]:
+			node.material_override = _material(key, "festival")
+	for id: String in _materials:
+		for place: String in ["festival", "square"]:
+			if id.ends_with("/" + place) and _materials[id].shader.resource_path.get_file() in ["surface.gdshader", "street.gdshader"]:
+				_materials[id].set_shader_parameter("feastmap", load(folder + "feast_" + place + ".res"))
+				_materials[id].set_shader_parameter("feasting", 1.0)
+
+
+func undress_festival() -> void:
+	for id: String in _materials.keys():
+		if id.ends_with("/square"):
+			_materials[id].set_shader_parameter("feasting", 0.0)
+			_materials[id].set_shader_parameter("feastmap", null)
+		elif id.ends_with("/festival"):
+			_materials.erase(id)
+	_lights.erase("festival")
 
 
 ## 내려놓은 곳의 재질과 구운 빛을 잊어 메모리를 돌려준다

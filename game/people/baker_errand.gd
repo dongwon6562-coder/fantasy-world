@@ -54,6 +54,7 @@ func _is_unsafe() -> bool:
 func start_day() -> void:
 	if doing == "post" or _talk.is_busy():
 		return
+	dismiss()
 	if _loaf != null:
 		_put_loaf()
 	if _door != null:
@@ -65,6 +66,15 @@ func start_day() -> void:
 	_body.walk.stand_at(POST, atan2(POST_LOOK.x - POST.x, POST_LOOK.z - POST.z))
 	_look_at = POST_LOOK
 	_stay = randf_range(50.0, 80.0)
+
+
+func can_come() -> bool:
+	return super() and is_at_post()
+
+
+func go_back() -> void:
+	doing = "post"
+	_go(way_between(owner.global_position, POST), POST_LOOK)
 
 
 func get_up() -> void:

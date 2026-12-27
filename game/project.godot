@@ -26,6 +26,7 @@ Skill="*res://system/skill.gd"
 Finds="*res://system/finds.gd"
 Gear="*res://system/gear.gd"
 Requests="*res://guild/requests.gd"
+Happenings="*res://events/happenings.gd"
 FpsOverlay="*res://debug/fps_overlay.gd"
 
 [display]
@@ -105,6 +106,10 @@ indoors={
 "value": 0.0
 }
 cave={
+"type": "float",
+"value": 0.0
+}
+feast={
 "type": "float",
 "value": 0.0
 }

@@ -10,6 +10,8 @@ uniform float ajar = 0.0;        // 문이 열린 정도. 닫힌 채로 구운 �
 uniform sampler2D lightmap : filter_linear, repeat_disable;
 uniform sampler2D nightmap : filter_linear, repeat_disable;
 uniform sampler2D daymap : filter_linear, repeat_disable;
+uniform sampler2D feastmap : filter_linear, repeat_disable;   // 축제의 등불과 모닥불에서 오는 빛
+uniform float feasting = 0.0;    // 축제의 빛을 받는 곳이면 1
 uniform vec3 tint = vec3(1.0);
 uniform float saturation = 1.0;
 uniform float normal_depth = 1.0;
@@ -55,6 +57,9 @@ void fragment() {
 	NORMAL = n;
 
 	vec3 light = baked_light(lightmap, nightmap, daymap, UV2);
+	if (feast * feasting > 0.0) {
+		light += texture(feastmap, UV2).rgb * feast;
+	}
 	light = mix(light, dusk(vec3(0.34, 0.20, 0.13)) + vec3(0.05, 0.028, 0.012), ajar);
 	light *= clamp(1.0 + dot(bump, vec3(0.0, 0.55, 0.0) + sun_direction * 0.45), 0.35, 1.7);
 	float open = clamp(dot(light, vec3(0.5)) * 1.6, 0.0, 1.0);

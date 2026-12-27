@@ -80,6 +80,10 @@ func _sleep() -> void:
 	fall.tween_property(_dark, "color:a", 1.0, 2.2).set_trans(Tween.TRANS_SINE)
 	fall.tween_interval(0.6)
 	await fall.finished
+	if is_inn and Raid.will_wake():
+		await _wake_to_bell()
+		return
+	Happenings.sleep_through()
 	Day.skip_to("morning", MORNING)
 	Weather.sleep_through()
 	get_tree().call_group("errands", "start_day")
@@ -101,6 +105,19 @@ func _sleep() -> void:
 	_dark.visible = false
 	_asleep = false
 	_tell("새소리에 눈을 떴다. 상처가 아물었다." if hurt else "새소리에 눈을 떴다. 몸이 가볍다.")
+
+
+## 고블린이 쳐들어온 밤에는 종소리가 잠을 깨운다
+func _wake_to_bell() -> void:
+	Day.skip_to("night", Raid.WHEN * 420.0 + 0.5)
+	get_tree().get_first_node_in_group("player").face(to_global(window))
+	var wake := create_tween()
+	wake.tween_interval(2.2)
+	wake.tween_property(_dark, "color:a", 0.0, 0.7).set_trans(Tween.TRANS_SINE)
+	await wake.finished
+	_dark.visible = false
+	_asleep = false
+	_get_up()
 
 
 func _get_up() -> void:

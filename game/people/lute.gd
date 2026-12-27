@@ -17,6 +17,7 @@ var _strum := 0.0
 var _next := 0
 var _much := 0.0                 # 류트를 안은 정도
 var _beat := 0.0
+var _led := false                # 축제의 춤곡에 맞춰 손을 놀린다
 
 
 func setup(body: PersonBody, errand: ResidentErrand) -> void:
@@ -49,10 +50,10 @@ func _hold(on: bool, delta: float) -> void:
 		_body.grasp.erase("left")
 		_body.grasp.erase("right")
 		return
-	_beat += delta if is_playing() else 0.0
+	_beat += delta if is_playing() or _led else 0.0
 	var from := _body.skeleton.global_transform.affine_inverse() * _front.global_transform
 	var fret := NECK + Vector3(0.05 * sin(_beat * 0.9) * sin(_beat * 0.37), 0, 0)
-	var sweep := Vector3(0.012 * sin(_beat * 2.1), 0.028 * sin(_beat * 7.8), 0.0) if is_playing() else Vector3.ZERO
+	var sweep := Vector3(0.012 * sin(_beat * 2.1), 0.028 * sin(_beat * 7.8), 0.0) if is_playing() or _led else Vector3.ZERO
 	_body.grasp.left = {at = from * fret, along = from.basis * Vector3(1.0, 0.0, 0.15), much = _much, fist = 0.72}
 	_body.grasp.right = {at = from * (STRINGS + sweep), much = _much, fist = 0.42}
 
@@ -70,10 +71,25 @@ func is_playing() -> bool:
 	return _sound.playing and not _sound.stream_paused
 
 
+## 축제의 악사로 탄다
+func _perform(guest: Guest, delta: float) -> void:
+	var on: bool = guest.place.get("tune", false) and guest.is_free() and _body.walk.sitting > 0.9
+	if _sound.playing:
+		_sound.stop()
+	_front.visible = on
+	_back.visible = not on
+	_led = on and get_tree().get_first_node_in_group("feast").is_dancing()
+	_hold(on, delta)
+
+
 func _process(delta: float) -> void:
 	if _body == null:
 		return
 	var place: Dictionary = _errand._seat() if _errand.doing == "inn" else _errand.day[_errand._index] if _errand.doing == "day" else {}
+	var guest := _errand.guest
+	if guest != null:                # 축제에서는 가락을 축제가 맡고, 류트는 손만 놀린다
+		_perform(guest, delta)
+		return
 	var ready: bool = place.get("tune", false) and not _errand._going and not Weather.is_raining() or place.get("tune", false) and _errand.doing == "inn" and not _errand._going
 	var free: bool = ready and not _body.is_talking() and not _errand._talk.is_busy() and _errand._talk.partner == null
 	_front.visible = ready

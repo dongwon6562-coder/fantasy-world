@@ -35,6 +35,7 @@ var _errand: ResidentErrand
 var _sound := AudioStreamPlayer3D.new()
 var _sparks := CPUParticles3D.new()
 var _on_anvil := false
+var _holding := false
 
 
 ## kinds는 이 사람이 쓰는 연장들. on_anvil이면 쇠를 두드린다
@@ -91,9 +92,12 @@ func _process(delta: float) -> void:
 	for kind: String in _held:
 		_held[kind].visible = kind == _kind and _much > 0.0
 	if _much <= 0.0:
-		_body.grasp.erase("right")
-		_body.grasp.erase("left")
+		if _holding:             # 일을 쉬는 동안 다른 것을 쥐었을 수 있으니 한 번만 놓는다
+			_holding = false
+			_body.grasp.erase("right")
+			_body.grasp.erase("left")
 		return
+	_holding = true
 	if _body.grasp.has("right") and _body.grasp.right.has("held_at"):    # 방금 손이 닿은 자리에 연장을 둔다
 		var ahead: Vector3 = _body.grasp.right.held_along
 		_held[_kind].global_transform = _body.skeleton.global_transform.orthonormalized() * Transform3D(Basis.looking_at(-ahead, Vector3.UP), _body.grasp.right.held_at)

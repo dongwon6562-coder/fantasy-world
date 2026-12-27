@@ -232,7 +232,7 @@ func _begin(next: String) -> void:
 ## 이번 밤에 아직 오지 않았으면, 어두워진 뒤 얼마쯤 지나 온다
 func _rest(delta: float) -> void:
 	var dark := (Day.part == 1 and Day.night > 0.5) or Day.part == 2
-	if not dark or last_night == Day.count:
+	if not dark or last_night == Day.count or Happenings.is_taken():
 		_wait = maxf(_wait, 4.0)
 		return
 	_wait -= delta

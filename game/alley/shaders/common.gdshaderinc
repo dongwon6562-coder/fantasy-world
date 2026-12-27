@@ -6,6 +6,7 @@ global uniform float daylight;       // 1이면 환한 낮, 0이면 노을이나
 global uniform vec3 day_tint;        // 낮의 빛깔과 세기. 아침과 저녁 무렵에는 붉고 약하다
 global uniform float overcast;       // 1이면 하늘이 비구름으로 덮였다
 global uniform float indoors;        // 1이면 플레이어가 문 닫힌 빵집 안에 있다
+global uniform float feast;          // 축제의 등불이 켜진 정도
 global uniform float cave;           // 1이면 플레이어가 빛이 들지 않는 지하에 있다
 
 // 구름 낀 하늘에서 고르게 내려오는 빛. up이 1이면 머리 위

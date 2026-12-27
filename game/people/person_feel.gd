@@ -25,6 +25,7 @@ const WORDS := {
 	"harm_pain": "pain", "harm_beg": "fear", "harm_saved": "care", "harm_witness": "fear", "harm_murder": "fear", "harm_fear": "fear", "harm_victim": "anger",
 	"harm_sorry": "stern", "harm_unforgiven": "anger", "harm_wounded": "pain", "harm_hero": "joy", "harm_mourn": "sad", "harm_kin": "anger", "harm_go": "fear",
 	"fire_close": "fear", "fire": "surprise", "howl": "fear", "shelter": "fear", "wind": "surprise", "light": "surprise", "hurt": "care", "close": "doubt",
+	"ev_feast": "joy", "ev_raid_soon": "fear", "ev_raid_won": "proud", "ev_raid_lost": "sad", "ev_flood_soon": "care", "ev_flood_saved": "joy", "ev_flood_flooded": "sad",
 	"wolf_won": "joy", "friend": "joy", "story": "care", "eve_song": "joy", "eve_star": "joy",
 }
 

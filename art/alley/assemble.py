@@ -250,8 +250,9 @@ ALBEDO = dict(cobble=(.20, .17, .13), stone=(.24, .21, .16), stone2=(.33, .28, .
 PLANT_MATS = {v[0] for v in PLANTS.values()} | {"ivy", "grasscard", "castle"}
 
 
-def bake(kind, size, samples, blend=f"{OUT}/alley.blend", out_dir=OUT, beside=f"{OUT}/square/square.blend", albedo=ALBEDO):
-    """blend의 static에 빛을 굽는다. beside의 물체도 그림자를 드리우고 빛을 튕기지만 굽지는 않는다."""
+def bake(kind, size, samples, blend=f"{OUT}/alley.blend", out_dir=OUT, beside=f"{OUT}/square/square.blend", albedo=ALBEDO, ready=None):
+    """blend의 static에 빛을 굽는다. beside의 물체도 그림자를 드리우고 빛을 튕기지만 굽지는 않는다.
+    ready는 굽기 전에 장면에 손을 대는 함수. 구울 물체의 목록을 받아 돌려준다."""
     bpy.ops.wm.open_mainfile(filepath=blend)
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
@@ -269,6 +270,8 @@ def bake(kind, size, samples, blend=f"{OUT}/alley.blend", out_dir=OUT, beside=f"
             here.objects = [n for n in there.objects if "__" in n and n.split("__")[0] not in PLANT_MATS and not n.startswith("land")]
         for o in here.objects:
             sc.collection.objects.link(o)
+    if ready:
+        mine = ready(mine)
     img = bpy.data.images.new("lm", size, size, alpha=False, float_buffer=True, is_data=True)
     for m in bpy.data.materials:
         m.use_nodes = True
