@@ -53,6 +53,10 @@ scaling_3d/scale=0.8
 
 [shader_globals]
 
+gale={
+"type": "float",
+"value": 0.0
+}
 noise_tex={
 "type": "sampler2D",
 "value": "res://alley/textures/noise.png"

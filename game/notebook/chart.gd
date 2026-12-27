@@ -7,6 +7,8 @@ signal picked(key: String)
 const PICTURE: Texture2D = preload("res://notebook/chart.webp")
 const RUIN: Texture2D = preload("res://notebook/chart_ruin.webp")
 const CITY: Texture2D = preload("res://notebook/chart_city.webp")       ## 위쪽에 이어 붙인 종이. 큰 도시
+const MOUNTAIN: Texture2D = preload("res://notebook/chart_mountain.webp")       ## 왼쪽에 이어 붙인 종이. 바람 부는 산. 절반 크기로 그려 두었다
+const MOUNTAIN_SIZE := Vector2(3600, 5184)
 const RUIN_AT := Vector2(403, 206)
 const X0 := -64.0
 const Z_MID := -48.5             ## 그림에 담은 z의 가운데
@@ -37,9 +39,9 @@ var _over := Control.new()       # 핀과 화살표는 번지지 않게 위에 �
 var _names := {}                 # 지금 보이는 이름표: 곳 -> Rect2
 
 
-## 두 장을 이은 종이 전체. 큰 도시는 마을 지도의 위쪽이라 y가 0보다 작다
+## 세 장을 이은 종이 전체. 큰 도시는 마을 지도의 위쪽, 산은 두 장의 왼쪽이라 0보다 작다
 static func _whole() -> Rect2:
-	return Rect2(0, -CITY.get_height(), PICTURE.get_width(), PICTURE.get_height() + CITY.get_height())
+	return Rect2(-MOUNTAIN_SIZE.x, -CITY.get_height(), PICTURE.get_width() + MOUNTAIN_SIZE.x, MOUNTAIN_SIZE.y)
 
 
 static func spot(at: Vector3) -> Vector2:
@@ -62,7 +64,7 @@ func _init() -> void:
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_RESIZED, NOTIFICATION_READY]:
 		(material as ShaderMaterial).set_shader_parameter("size", size)
-		_far = maxf(size.y / _whole().size.y, size.x / PICTURE.get_width())
+		_far = maxf(size.y / _whole().size.y, size.x / _whole().size.x)
 		_settle()
 
 
@@ -85,7 +87,7 @@ func _settle() -> void:
 	var half := size * 0.5 / _scale
 	var whole := _whole()
 	var middle := whole.get_center()
-	_middle.x = clampf(_middle.x, minf(half.x, middle.x), maxf(whole.end.x - half.x, middle.x))
+	_middle.x = clampf(_middle.x, minf(whole.position.x + half.x, middle.x), maxf(whole.end.x - half.x, middle.x))
 	_middle.y = clampf(_middle.y, minf(whole.position.y + half.y, middle.y), maxf(whole.end.y - half.y, middle.y))
 	queue_redraw()
 	_over.queue_redraw()
@@ -142,6 +144,7 @@ func _draw() -> void:
 	var whole := Rect2(_on_page(Vector2.ZERO), PICTURE.get_size() * _scale)
 	draw_texture_rect(PICTURE, whole, false)
 	draw_texture_rect(CITY, Rect2(_on_page(Vector2(0, -CITY.get_height())), CITY.get_size() * _scale), false)
+	draw_texture_rect(MOUNTAIN, Rect2(_on_page(Vector2(-MOUNTAIN_SIZE.x, -CITY.get_height())), MOUNTAIN_SIZE * _scale), false)
 	if "ruin" in found:
 		draw_texture_rect(RUIN, Rect2(_on_page(RUIN_AT), RUIN.get_size() * _scale), false)
 	_draw_way()
@@ -179,6 +182,8 @@ func _draw_way() -> void:
 static func _height(at: Vector3) -> float:
 	if City.holds(at):
 		return lerpf(-5.0, -1.0, smoothstep(-150.0, -205.0, at.z)) + 3.7 * smoothstep(-238.0, -244.5, at.z)
+	if Mountain.on_land(at):
+		return Mountain.near_path(at).y
 	return -smoothstep(-22.0, -46.0, at.z) * 2.6 - smoothstep(-60.0, -96.0, at.z) * 1.4 + smoothstep(-100.0, -112.0, at.z) * 0.4
 
 

@@ -3,7 +3,7 @@ extends RefCounted
 ## 수첩에 적을 것을 세상에서 모은다: 맡은 약속, 해 볼 만한 일, 배운 것.
 ## 한 가지는 {key, title, from, text, goal(길 안내의 목적지), ready(받으러 가거나 갚으러 갈 수 있다)}이다.
 
-const HUNTS := {"wolf": "place gate", "goblin_few": "site meadow", "goblin_camp": "site camp", "rockback": "place ruin", "troll": "site road", "warden": "place ruin"}
+const HUNTS := {"wolf": "place gate", "goblin_few": "site meadow", "goblin_camp": "site camp", "rockback": "place ruin", "troll": "site road", "warden": "place ruin", "wyvern": "place nest"}
 const SEEKS := {"seek_ring": "place bridge", "seek_axe": "place pool"}
 const IDEAS := 3                 ## 해 볼 만한 일은 이만큼만 적는다
 const FONDEST := 4
@@ -22,6 +22,7 @@ const LESSONS := {
 	"tavern": ["주점의 밤", "저녁이면 여관에 사람들이 모인다. 맥주 한 잔을 사서 긴 탁자에 앉으면 건배할 수 있다.", "저녁이면 여관에서 노랫소리가 난다.", "place inn"],
 	"room": ["방 꾸미기", "리네트와 군터에게 산 것을 내 방에 놓는다. 가구도 옮길 수 있다.", "방이 조금 허전하다. 천 가게와 그릇 가게를 둘러보자.", "place cloth"],
 	"city": ["큰 도시", "숲 북쪽 끝에서 돌다리를 건너면 성문이다. 송어와 버섯은 여기서 더 비싸게 팔린다. 칼은 칼집에 넣어 두자.", "숲 너머로 성의 탑이 보인다. 그 아래에 큰 도시가 있다고 한다.", "place citygate"],
+	"mountain": ["바람 부는 산", "큰 바람 앞에는 휘파람 같은 소리가 난다. 멈춰 서거나 바위 뒤에 붙으면 밀리지 않는다. 비룡은 덮치기 전에 운다. 그때 옆으로 비키거나 방패로 막자.", "마을 서쪽에 바람 부는 산이 있다. 꼭대기에는 무언가 큰 것이 돌고 있다.", "place foot"],
 	"build": ["집 짓기", "주춧돌, 마루, 기둥, 벽, 지붕, 침대 차례로 짓는다. 통나무는 숲에서 벤다.", "숲 어귀에 볕 좋은 빈터가 있다. 경비병 로타르가 맡아 둔 땅이다.", "place plot"],
 }
 
@@ -151,6 +152,8 @@ func ideas() -> Array:
 				_add(out, "learn_" + key, LESSONS[key][0], LESSONS[key][2], LESSONS[key][3])
 		if not learned.has("city") and not City.here.law.is_barred():
 			_add(out, "learn_city", "큰 도시에 가 보기", LESSONS.city[2], "place citygate")
+		elif not learned.has("mountain"):
+			_add(out, "learn_mountain", "산에 올라 보기", LESSONS.mountain[2], "place foot")
 		elif not City.here.law.is_barred() and (Bag.count("trout") > 1 or Bag.count("chanterelle") > 2):
 			_add(out, "sell_city", "큰 시장에서 팔기", "숲에서 얻은 것이 모였다. 큰 도시에서는 값을 더 쳐준다고 한다.", "place market")
 		if "jan" in Ties.heard or "valter" in Ties.heard:

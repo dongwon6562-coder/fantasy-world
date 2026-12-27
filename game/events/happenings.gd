@@ -24,13 +24,16 @@ var _seen_day := -1
 var _hush := 0.0
 var _told := {}                  # 이 사건의 이야기를 이미 한 사람: 이름 -> 말
 
+var _peak := {}                  # 산의 비룡 이야기를 한 사람: 이름 -> 말
+var _peak_day := -1
+
 
 func _ready() -> void:
 	Memory.keep(self, "happenings")
 
 
 func remember() -> Dictionary:
-	return {kind = kind, day = day, stage = stage, past = past.duplicate(true), notes = notes.duplicate(true), wish = wish, told = _told.duplicate()}
+	return {kind = kind, day = day, stage = stage, past = past.duplicate(true), notes = notes.duplicate(true), wish = wish, told = _told.duplicate(), peak = _peak.duplicate(), peak_day = _peak_day}
 
 
 func recall(kept: Dictionary) -> void:
@@ -45,6 +48,8 @@ func recall(kept: Dictionary) -> void:
 	for one: Dictionary in past:
 		one.day = int(one.day)
 	_told = kept.get("told", {}).duplicate()
+	_peak = kept.get("peak", {}).duplicate()
+	_peak_day = int(kept.get("peak_day", -1))
 	_seen_day = -1
 	changed.emit()
 
@@ -154,4 +159,20 @@ func word_for(who: String, has: Callable) -> String:
 			_hush = HUSH
 			_told[who] = word
 			return word
-	return ""
+	return _peak_word(who, has) if stage != "on" else ""
+
+
+## 산의 비룡을 두고 하는 말. 비룡이 사는 동안 한 번, 잡힌 뒤 사흘 안에 한 번 한다
+func _peak_word(who: String, has: Callable) -> String:
+	if not is_instance_valid(Wyvern.here) or _hush > 0.0 or Day.count < 1:
+		return ""
+	var since := Day.count - Wyvern.here.slain if Wyvern.here.slain >= 0 else -1
+	var word := "ev_wyvern_near" if since < 0 else "ev_wyvern_slain" if since <= TALKED else ""
+	if word == "" or not has.call(word) or _peak.get(who, "") == word:
+		return ""
+	if since < 0 and (_peak.has(who) or _peak_day == Day.count):       # 비룡이 산다는 이야기는 하루에 한 사람만 꺼낸다
+		return ""
+	_peak_day = Day.count
+	_peak[who] = word
+	_hush = HUSH
+	return word

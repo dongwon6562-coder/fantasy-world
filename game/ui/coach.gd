@@ -13,6 +13,7 @@ const LESSONS := {
 	"guard": {text = "맞기 바로 전에 막으면 상대가 비틀거려요", ring = "guard", stay = 12.0},
 	"step": {text = "비키면 그 순간에는 맞지 않아요", ring = "step", stay = 12.0},
 	"fire": {text = "불을 던지면 짐승이 겁을 먹어요", ring = "fire", stay = 12.0},
+	"brace": {text = "바람이 몰아치면 멈춰 서서 버텨요. 바위 뒤는 안전해요", stay = 9.0},
 	"look": {text = "화면 오른쪽을 끌면 둘러봐요", drag = "right", stay = 40.0},
 	"walk": {text = "화면 왼쪽을 끌면 걸어요. 끝까지 밀면 빨라져요", drag = "left", stay = 40.0},
 	"hungry": {text = "배가 고파요. 가방에서 꺼내 먹거나 빵집에 들러요", ring = "bag", stay = 12.0},
@@ -160,6 +161,7 @@ func _is_time(name: String) -> bool:
 	var blade: Blade = _player.blade
 	match name:
 		"look": return true
+		"brace": return is_instance_valid(Gale.here) and Gale.here.is_coming()
 		"walk": return true
 		"talk": return known.has("walk") and not Memory.risky and Day.part in [0, 4, 5]
 		"notebook": return known.has("talk") and not Memory.risky
@@ -181,6 +183,7 @@ func _is_done(name: String) -> bool:
 	var blade: Blade = _player.blade
 	match name:
 		"look": return _turned - _from.get("turned", 0.0) > 0.9
+		"brace": return Gale.here.strength > 0.85 and not _player.is_striding()
 		"walk": return _walked - _from.get("walked", 0.0) > 3.0
 		"talk": return not (_notebook().notes.met() as Array).is_empty()
 		"notebook": return _notebook().was_opened()

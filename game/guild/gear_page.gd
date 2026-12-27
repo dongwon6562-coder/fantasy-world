@@ -5,11 +5,11 @@ extends CanvasLayer
 
 signal chosen(what: String)
 
-const FROM := {"scrap": "고블린과 그 천막", "leather": "고블린과 그 천막", "fang": "칼로 쫓아낸 늑대", "scale": "옛 유적의 바위등", "hide": "돌트롤", "charm": "고블린", "blue": "유적의 깊은 곳"}
+const FROM := {"scrap": "고블린과 그 천막", "leather": "고블린과 그 천막", "fang": "칼로 쫓아낸 늑대", "scale": "옛 유적의 바위등", "hide": "돌트롤", "charm": "고블린", "blue": "유적의 깊은 곳", "drake": "산꼭대기의 비룡", "talon": "산꼭대기의 비룡"}
 ## 자리마다 견주는 것: [이름, 값의 이름, 없을 때의 값, 가장 작은 값, 가장 큰 값, 작을수록 좋은가]
 const MEASURES := {
-	"sword": [["베는 힘", "power", 1.0, 0.5, 1.9, false], ["빠르기", "quick", 1.0, 0.5, 1.4, false], ["닿는 거리", "reach", 0.0, -0.2, 0.24, false], ["숨 아끼기", "tire", 1.0, 0.5, 1.6, true]],
-	"shield": [["받아 내는 힘", "stop", 1.0, 0.3, 2.0, false]],
+	"sword": [["베는 힘", "power", 1.0, 0.5, 2.1, false], ["빠르기", "quick", 1.0, 0.5, 1.4, false], ["닿는 거리", "reach", 0.0, -0.2, 0.24, false], ["숨 아끼기", "tire", 1.0, 0.5, 1.6, true]],
+	"shield": [["받아 내는 힘", "stop", 1.0, 0.3, 2.3, false]],
 	"armor": [["덜 다치기", "ward", 0.0, 0.0, 0.48, false], ["몸 가볍기", "pace", 1.0, 0.86, 1.0, false]],
 }
 const STATES := ["말짱하다", "조금 무뎌졌다", "많이 무뎌졌다"]

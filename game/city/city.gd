@@ -99,7 +99,7 @@ func _process(_delta: float) -> void:
 		town.process_mode = PROCESS_MODE_DISABLED if deep else PROCESS_MODE_INHERIT
 	if deep:
 		return
-	if town == null and z < FETCH_Z:
+	if town == null and z < FETCH_Z and not Mountain.on_land(camera.global_position):
 		_fetch(z < EDGE_Z + 12.0)
 	elif town != null and z > LEAVE_Z:
 		_drop()

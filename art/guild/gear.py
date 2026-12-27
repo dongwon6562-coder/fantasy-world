@@ -2,7 +2,7 @@
 
 /root/bv/bin/python art/guild/gear.py [출력.glb]   -> game/guild/models/gear.glb
 자리와 정점 색은 arms.py와 같다. 손에 쥐는 자리가 원점이고 앞(+z)으로 뻗으며, 외날의 날은 아래(-y)를 본다.
-long 장검, blue 푸른 쇠 칼, fang 송곳니 칼, scale 돌비늘 칼, kite 강철 방패, hide 트롤 가죽 방패,
+long 장검, blue 푸른 쇠 칼, fang 송곳니 칼, scale 돌비늘 칼, kite 강철 방패, hide 트롤 가죽 방패, talon 비룡 송곳니 칼, drake 비룡 비늘 방패,
 m_* 재료(z가 위): 고철, 가죽 조각, 송곳니, 돌비늘, 트롤 가죽, 목걸이. tongs 집게, maul 큰 망치, pull 풀무 손잡이.
 """
 import os
@@ -75,6 +75,18 @@ for i in range(4):
     a = i * np.pi / 2 + .5; q = np.linspace(-.25, 2.35, 11); put("scale", "dark", tube(np.c_[np.sin(q + .55) * np.cos(a) * .0232, np.sin(q + .55) * np.sin(a) * .0262, -.094 + .0250 * np.cos(q + .55)], .0032 - .0008 * np.linspace(0, 1, 11), 7), rust=.12, worn=.6, sharp=70)
 put("scale", "dark", turned([(.0140, .004), (.0165, .001), (.0160, -.004), (.0120, -.007)], 16, (0, 0, -.070)), rust=.1, worn=.5)
 
+# ── 비룡 송곳니 칼: 송곳니를 통째로 갈아 만든 휜 날. 날 쪽에는 쇠를 물리고, 칼막이는 발톱 둘, 자루에는 비늘 가죽을 감았다 ────────
+z = np.r_[np.linspace(.050, .74, 60), np.linspace(.752, .895, 18)]; t = (z - .050) / .845; arc = -.050 * np.sin(np.pi * t * .92) + .062 * t ** 2.4; w = .052 - .018 * t; tip = ease(t, .74, 1.) ** 1.25
+back = arc + .022 - .004 * t; edge = back - w * (1 - tip * .985); jag = .0022 * np.maximum(0, np.sin(z * 118)) * (1 - ease(t, .55, .8))
+v, f, uv = plate(np.c_[z, back + jag, edge + .010 * (1 - tip), .0092 - .0052 * t], lambda t: np.sqrt(np.clip(1 - (2 * t - .84).clip(-1, 1) ** 2 * .82, .02, 1)), 19)
+v[:, 0] += np.sign(v[:, 0]) * .0007 * fbm(v * [0, 1, .28], 62); part = (np.interp(v[:, 2], z, back) - v[:, 1]) / np.interp(v[:, 2], z, w); v[:, 0] *= 1 - .42 * np.exp(-((part - .30) / .06) ** 2) * (1 - ease((v[:, 2] - .05) / .845, .50, .66))
+put("talon", "bone", (v, f, uv), worn=.55, sharp=44)
+v, f, uv = plate(np.c_[z[:-2], (edge + .0165 * (1 - tip))[:-2], edge[:-2], (.0066 - .0036 * t)[:-2]], lambda t: 1 - .94 * t, 9); v[:, 0] += .0004 * np.sign(v[:, 0]) * (fbm(v * [0, 1, 1], 70) > .1); put("talon", "steel", (v, f, uv), rust=.0, worn=.95, sharp=30)
+for h in (.092, .150, .208): k = int(np.argmin(abs(z - h))); [rivet("talon", (s * .0083, edge[k] + .0215, h), (s, 0, 0), .0032, "brass", worn=.7) for s in (-1, 1)]
+put("talon", "dark", tube([[0, .036, .044], [0, .018, .049], [0, -.008, .050], [0, -.034, .047]], [.0098, .0135, .0135, .0098], 12, 1.0), rust=.05, worn=.6, sharp=50)
+for c, d, b in (((0, .030, .046), (0, 1, .25), (0, -.1, .75)), ((0, -.028, .048), (0, -1, .35), (0, .1, .7))): put("talon", "horn", fang(c, d, .072, .0112, b, 11, 16), worn=.4, sharp=80); put("talon", "brass", turned([(.0110, -.004), (.0128, -.002), (.0128, .003), (.0106, .005)], 16, tuple(np.asarray(c) + norm(np.asarray(d, float)) * .010), norm(np.asarray(d, float))), worn=.6)
+put("talon", "drake", wrap(-.070, .040, .0142, 8, .82)); put("talon", "dark", turned([(.0132, .004), (.0160, .000), (.0158, -.006), (.0122, -.010)], 18, (0, 0, -.068)), rust=.05, worn=.6); put("talon", "horn", fang((0, .001, -.076), (0, .15, -1), .058, .0128, (0, -.6, 0), 13, 18), worn=.4, sharp=80)
+
 # ── 방패 둘. 앞면이 +z ────────────────────────────────────────────────────────────
 
 
@@ -110,6 +122,26 @@ for pts in ([line(0, y) + [0, 0, .001] for y in np.linspace(.060, -.318, 20)], [
 prof = [(.052, 0), (.050, .004), (.043, .006), (.041, .010), (.034, .026), (.020, .038), (.009, .043), (.006, .050), (.0002, .054)]; put("kite", "steel", turned(prof, 28, (0, .060, .013)), rust=.02, worn=.85, sharp=30); [rivet("kite", (np.cos(a) * .0465, .060 + np.sin(a) * .0465, .017), (0, 0, 1), .0040, "brass", worn=.7) for a in np.arange(8) * np.pi / 4]
 straps("kite", -.0070, .108)
 t = np.linspace(-1, 1, 25); put("kite", "leather", tube(np.c_[-.085 + .0 * t, t * .085, -.016 - .050 * np.sqrt(np.clip(1 - t ** 2, 0, 1)) ** .8], .015, 10, .22, (0, 0, 1), (8., 8.)), sharp=60)
+
+# 비룡 비늘 방패: 강철 방패의 틀에 비늘을 기와처럼 겹쳐 덮었다. 가운데에 발톱이 솟았다
+half_v = lambda y: half_w((y + .010) * .97) * 1.03
+X, Y, Z = face(half_v, .250, -.3445, .30, .003); Y = Y + .022 * (1 - (X / .21) ** 2) * ease(Y, .10, .25); H = Z + .012 * np.exp(-np.abs(X) / .05); U = np.stack([X, Y], -1) * 3
+put("drake", "dark", facing(grid(np.stack([X, Y, H - .001], -1), U, False), 1), rust=.05, worn=.4, sharp=60, sheet=True); put("drake", "back", facing(grid(np.stack([X, Y, H - .0046], -1), U, False), -1), sharp=60, sheet=True)
+P = np.stack([X, Y, H], -1); rim = np.r_[P[:, 0], P[-1, 1:], P[::-1, -1][1:], P[0, ::-1][1:]]; rim = rim[np.r_[True, np.linalg.norm(np.diff(rim, axis=0), axis=1) > 1e-4]]; put("drake", "dark", tube(rim + [0, 0, .001], .0088, 9, 1.0, (0, 0, 1)), rust=.05, worn=.8, sharp=60)
+high = lambda x, y: -(x ** 2) / .60 - .10 * (y - .02) ** 2 + .012 * np.exp(-np.abs(x) / .05); seed = np.random.default_rng(21)
+for row in range(16):        # 아래에서 위로 덮어 올라간다
+    y0 = -.300 + row * .0385; wide = .047 - .0004 * row
+    for k in range(-5, 6):
+        x0 = (k + .5 * (row % 2)) * wide * .93; room = float(half_v(np.array([y0]))[0]) - .008
+        if abs(x0) > room - .004 or y0 > .262: continue
+        a, b = np.meshgrid(np.linspace(0, 1, 9), np.linspace(-1, 1, 9), indexing="ij"); out = np.where(a < .45, 1 - .10 * (1 - a / .45), np.sqrt(np.clip(1 - ((a - .45) / .56) ** 2.1, .0, 1))); long = .066 * seed.uniform(.94, 1.08); size = seed.uniform(.94, 1.04)
+        xx = np.clip(x0 + b * wide * .56 * size * np.maximum(out, .03), -room - .006, room + .006); yy = y0 + .030 - a * long; room2 = np.maximum(half_v(np.clip(yy, -.3445, .25)) - .006, .002); xx = np.clip(xx, -room2, room2); yy = np.clip(yy, -.336, .262); base = high(xx, yy)
+        zz = base + .0015 + .0085 * a + .0052 * (1 - b ** 2) * np.maximum(out, 0) ** .5 + .0030 * np.exp(-(b / .14) ** 2) * (1 - a * .5); Q = np.stack([xx, yy, zz], -1); Q[..., 2] += .0006 * fbm(Q.reshape(-1, 3) + row, 90).reshape(xx.shape)
+        put("drake", "drake", facing(grid(Q, np.stack([xx * 7 + row * .31, yy * 7 + k * .17], -1), False), 1), worn=.25 + .5 * seed.random(), sharp=70, sheet=True)
+        edge = np.r_[Q[:, 0], Q[-1, 1:-1], Q[::-1, -1]]; low = edge - [0, 0, .0036]; put("drake", "drake", facing(grid(np.stack([edge, low]), np.stack([np.stack([edge[:, 0] * 7, edge[:, 1] * 7], -1)] * 2), False), 1), worn=.5, sharp=70, sheet=True)
+put("drake", "dark", turned([(.050, 0), (.047, .006), (.038, .012), (.026, .022), (.021, .026)], 24, (0, .055, high(0, .055) + .010)), rust=.05, worn=.75, sharp=35); put("drake", "horn", fang((0, .055, high(0, .055) + .030), (0, .05, 1), .082, .0215, (0, -.55, 0), 13, 18), worn=.4, sharp=80)
+for i in range(6): b = i * np.pi / 3 + .3; rivet("drake", (np.cos(b) * .043, .055 + np.sin(b) * .043, high(0, .055) + .0175), (0, 0, 1), .0050, "brass", worn=.7)
+straps("drake", -.0085, .108)
 
 # 트롤 가죽 방패: 둥근 널에 가죽을 씌워 뒤로 젖히고 힘줄로 꿰맸다. 앞에는 쇠 혹과 뿔
 R = .318; dome = lambda r: -.060 * (r / R) ** 2; a = np.linspace(0, 2 * np.pi, 97); r = np.r_[np.linspace(.02, R - .012, 22), R - .004, R + .002]; wob = lambda b: 1 + .006 * np.sin(3 * b + 1) + .004 * np.sin(7 * b)
@@ -159,6 +191,9 @@ for i, (x, y, b) in enumerate(((0, 0, .4), (.022, .012, 1.2), (-.020, .018, -.5)
 for i, (x, y, b, s) in enumerate(((0, 0, .3, 1.), (.045, .020, 1.7, .72))):     # 돌비늘
     a, e = np.meshgrid(np.linspace(0, 1, 19), np.linspace(-1, 1, 19), indexing="ij"); out = np.where(a < .35, np.sqrt(np.clip(a / .35, .03, 1)), 1 - ((a - .35) / .65) ** 1.8) ** .8; X, Y = (a - .4) * .115 * s, e * .040 * s * np.maximum(out, .03)
     Z = .006 + .016 * s * (1 - e ** 2) * np.sin(np.pi * np.clip(a * .8 + .15, 0, 1)) + .012 * i; Q = np.stack([X, Y, Z], -1); Q += .0030 * fbm(Q.reshape(-1, 3) + i, 40).reshape(19, 19, 1); c, q = np.cos(b), np.sin(b); T = np.stack([Q[..., 0] * c - Q[..., 1] * q + x, Q[..., 0] * q + Q[..., 1] * c + y, Q[..., 2]], -1); U = np.stack([X, Y], -1) * 7; put("m_scale", "stone", grid(T, U, False), worn=.2, sharp=40); T = T.copy(); T[..., 2] = .001 + .012 * i; v, f, uv = grid(T, U, False); put("m_scale", "stone", (v, f[:, ::-1], uv[:, ::-1]), sharp=40)
+for q in [q for q in THINGS["drake"] if q[0] == "drake"][60:66]:      # 비룡의 비늘 몇 장
+    p = q[1] - q[1].mean(0); i = len(THINGS.get("m_drake", [])); c, d = np.cos(i // 2 * 1.9), np.sin(i // 2 * 1.9); put("m_drake", "drake", (np.c_[p[:, 0] * c - p[:, 1] * d, p[:, 0] * d + p[:, 1] * c, p[:, 2]] * 1.5 + [.030 * (i // 2 - 1), .022 * (i // 2 % 2), .010 + .010 * (i // 2)], q[2], q[3]), worn=.4, sharp=70, sheet=True)
+for i, (x, y, b) in enumerate(((0, 0, .5), (.030, .030, 1.4))): d = np.array([np.cos(b), np.sin(b), .04]); put("m_talon", "bone", fang((x - d[0] * .06, y - d[1] * .06, .016), d, .130, .0165, (-d[1], d[0], 0), 14, 20), worn=.6, sharp=80)
 b = np.linspace(0, 2 * np.pi, 61); cord = np.c_[np.cos(b) * .070, np.sin(b) * .055, .004 + .002 * np.sin(b * 3)]; put("m_charm", "leather", tube(cord, .0022, 6), sharp=80)      # 고블린의 목걸이: 이빨, 단추, 동전
 for i in range(9): t = -np.pi / 2 + (i - 4) * .20; c = np.array([np.cos(t) * .070, np.sin(t) * .055, .006]); d = norm(c * [1, 1, 0]); put("m_charm", *(("bone", fang(c, d, .024 + .006 * (i % 3), .0042, (0, 0, .12), 8, 10)) if i % 2 == 0 else ("brass", turned([(.0002, .0014), (.0085, .0014), (.0092, 0), (.0085, -.0014), (.0002, -.0014)], 14, c + d * .009, (.1, .1, 1))) if i != 3 else ("iron", turned([(.0002, .002), (.0095, .001), (.0095, -.001), (.0002, -.002)], 12, c + d * .009, (-.1, .2, 1)))), worn=.5, sharp=70)
 

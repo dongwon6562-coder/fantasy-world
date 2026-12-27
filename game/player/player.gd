@@ -53,6 +53,8 @@ var _stamp := 0.0                 # 발을 굴러 몸이 꺼진 정도
 var _punch := 0.0                 # 부딪힌 순간 시야가 조여드는 정도
 var _wide := 50.0                 # 평소의 시야
 var _still := 0.0                 # 멈춘 것 같은 순간이 남은 시간
+var wind := Vector3.ZERO         ## 산바람에 떠밀리는 빠르기
+var bound := Vector3.ZERO        ## 이쪽으로는 더 갈 수 없다
 var drag := 1.0                  ## 물속을 걸을 때 느려지는 정도
 var _slow := 0.0                  # 느리게 흐르는 순간이 남은 시간
 var _slowness := 1.0
@@ -81,7 +83,7 @@ func _ready() -> void:
 
 
 func remember() -> Dictionary:
-	var at := _stood if _seated else global_position
+	var at := _stood if _seated else MountainEdge.keepable(global_position)
 	var bread: Food = _hand.held()
 	return {x = at.x, y = at.y, z = at.z, yaw = _yaw, bread = bread.remember() if bread else {}}
 
@@ -90,7 +92,7 @@ func recall(kept: Dictionary) -> void:
 	if kept.get("bread", {}):
 		hold_bread(Food.revive(kept.bread), func() -> void: get_tree().call_group("baker", "hear_taste"))
 	var at := Vector3(kept.get("x", 0.0), kept.get("y", 0.0), kept.get("z", 0.0))
-	if at.y < (-21.0 if Deep.holds(at) else -12.0 if Forest.is_outside(at) else -4.0) or at.y > 4.0:   # 이상한 곳에 있었다면 처음 자리에서 시작한다
+	if at.y < (-21.0 if Deep.holds(at) else -12.0 if Forest.is_outside(at) else -4.0) or at.y > (150.0 if Mountain.on_land(at) else 4.0):   # 이상한 곳에 있었다면 처음 자리에서 시작한다
 		return
 	global_position = at + Vector3(0, 0.05, 0)
 	_yaw = kept.get("yaw", _yaw)
@@ -348,6 +350,11 @@ func stand(at := Vector3.INF) -> void:
 	_seated = false
 
 
+## 걷는 중인가. 바람에 밀리는 것은 걷는 것이 아니다
+func is_striding() -> bool:
+	return (_stick_value + _keyboard()).length() > 0.12
+
+
 func is_holding() -> bool:
 	return _hand.is_holding()
 
@@ -418,7 +425,7 @@ func _physics_process(delta: float) -> void:
 	if held_load() != null:
 		speed = minf(speed, held_load().top_speed())
 	var direction := Basis(Vector3.UP, _yaw) * Vector3(input.x, 0, input.y).normalized()
-	var target := direction * speed
+	var target := direction * speed + wind
 	velocity.x = lerpf(velocity.x, target.x, 1.0 - exp(-ACCELERATION * delta))
 	velocity.z = lerpf(velocity.z, target.z, 1.0 - exp(-ACCELERATION * delta))
 	if _rush.length() > 0.8:             # 몸을 던지는 동안에는 걸음이 끼어들지 않는다
@@ -426,6 +433,8 @@ func _physics_process(delta: float) -> void:
 		velocity.z = _rush.z + target.z * 0.25
 	_rush = _rush.lerp(Vector3.ZERO, 1.0 - exp(-7.5 * delta))
 	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
+	if bound:
+		velocity -= bound * maxf(velocity.dot(bound), 0.0)
 	move_and_slide()
 
 
@@ -440,11 +449,11 @@ func _process(delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, _yaw, follow)
 	_nod = lerp_angle(_nod, _pitch, follow)
 	# 걸음에 맞춘 아주 작은 흔들림
-	var speed := Vector2(velocity.x, velocity.z).length()
+	var speed := Vector2(velocity.x - wind.x, velocity.z - wind.z).length()
 	var stride_before := floori(_walked / STRIDE)
 	_walked += speed * delta
 	if floori(_walked / STRIDE) != stride_before and is_on_floor():
-		var ground := "" if not Forest.is_outside(global_position) else "wood" if House.standing() and House.mine.has_floor(global_position) else "stone" if Ruin.has_floor(global_position) else "earth"
+		var ground := "" if not Forest.is_outside(global_position) else "wood" if House.standing() and House.mine.has_floor(global_position) else "wood" if MountainThings.on_bridge(global_position) else "stone" if Ruin.has_floor(global_position) else "earth"
 		if ground != _ground:
 			_ground = ground
 			walk_on(ground if ground else "stone")
