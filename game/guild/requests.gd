@@ -20,6 +20,7 @@ const ALL := {
 	"goblin_few": {kind = "hunt", who = "valter", beast = "goblin", many = 3, days = 3, pay = 14, fame = 4, rank = 1, title = "밭을 뒤지는 것들", text = "자고 일어나면 순무가 없소. 발자국이 애들 것만 한데, 발톱이 있소."},
 	"goblin_camp": {kind = "hunt", who = "lothar", beast = "goblin", many = 6, days = 4, pay = 26, fame = 6, rank = 2, title = "숲속의 천막", text = "고블린이 숲에 자리를 잡았다. 소굴이 되기 전에 몰아내야 한다. 여럿이 한꺼번에 덤비니 등을 보이지 말 것."},
 	"rockback": {kind = "hunt", who = "berta", beast = "rockback", many = 1, days = 5, pay = 24, fame = 6, rank = 2, title = "눈 없는 것", text = "유적 아래에서 돌 구르는 소리가 난다더구나. 눈이 없으니 네가 조용하면 그것도 모른단다."},
+	"warden": {kind = "hunt", who = "berta", beast = "warden", many = 1, days = 9, pay = 60, fame = 14, rank = 2, title = "돌문 아래", text = "유적의 돌문 뒤로 계단이 더 있다더구나. 거기 선 갑옷은 비어 있는데도 걷는단다. 가려거든 기둥 많은 데서 싸우고, 가슴을 보거라."},
 	"troll": {kind = "hunt", who = "konrad", beast = "troll", many = 1, days = 6, pay = 45, fame = 10, rank = 3, title = "산길을 막은 것", text = "수레를 버리고 나만 살아 왔소. 키가 집 처마만 했소. 돈은 있는 대로 드리리다."},
 }
 const RANKS := [["나무패", 0], ["구리패", 6], ["쇠패", 20], ["은패", 45]]       ## 이름, 그때까지 쌓인 이름값
@@ -82,7 +83,7 @@ func to_next() -> int:
 ## 오늘 게시판에 붙은 의뢰. 같은 날에는 늘 같다
 func board() -> Array:
 	var able := ALL.keys().filter(func(name: String) -> bool:
-		return not taken.has(name) and ALL[name].rank <= rank() and _is_well(ALL[name].who) and Day.count - int(_tried.get(name, -99)) > 3)
+		return not taken.has(name) and ALL[name].rank <= rank() and _is_well(ALL[name].who) and _can_be(name) and Day.count - int(_tried.get(name, -99)) > 3)
 	var dice := RandomNumberGenerator.new()
 	dice.seed = hash("board %d" % Day.count)
 	var order := {}
@@ -90,6 +91,11 @@ func board() -> Array:
 		order[name] = dice.randf() - 0.12 * ALL[name].rank
 	able.sort_custom(func(a: String, b: String) -> bool: return order[a] < order[b])
 	return able.slice(0, ON_BOARD - taken.size())
+
+
+## 돌지기는 하나뿐이고, 푸른 돌이 있어야 만나러 갈 수 있다
+func _can_be(name: String) -> bool:
+	return name != "warden" or Magic.stone and is_instance_valid(Deep.here) and not Deep.here.fallen
 
 
 ## 이름을 올리고 칼과 방패를 받는다

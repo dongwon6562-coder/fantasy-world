@@ -21,10 +21,11 @@ const LOOKS := {
 	"stone": [1.0, "res://alley/textures/rock", Color(0.27, 0.33, 0.37), 2.2, 1.8],
 	"steel": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 0.35],
 	"dark": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 1.6],
+	"azure": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 0.35],
 	"brass": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 0.4],
 }
 ## 쇠붙이의 빛깔. 적지 않은 것은 닳은 쇠
-const METALS := {"steel": Color(0.45, 0.457, 0.475), "dark": Color(0.17, 0.175, 0.19), "brass": Color(0.60, 0.40, 0.16)}
+const METALS := {"steel": Color(0.45, 0.457, 0.475), "dark": Color(0.17, 0.175, 0.19), "brass": Color(0.60, 0.40, 0.16), "azure": Color(0.125, 0.20, 0.325)}
 const CLUB_WOOD := Color(0.50, 0.40, 0.31)
 
 static var _materials := {}
@@ -49,8 +50,13 @@ static func make(name: String) -> Node3D:
 static func _material(name: String, stuff: String) -> ShaderMaterial:
 	var key := name + "/" + stuff
 	if not _materials.has(key):
-		var look: Array = LOOKS[stuff]
 		var material := ShaderMaterial.new()
+		if stuff == "rune":            # 푸른 쇠의 골을 따라 흐르는 빛
+			material.shader = load("res://guild/shaders/warden_glow.gdshader")
+			material.set_shader_parameter("awake", 3.4)
+			_materials[key] = material
+			return material
+		var look: Array = LOOKS[stuff]
 		material.shader = load(SHADER)
 		material.set_shader_parameter("kind", look[0])
 		material.set_shader_parameter("color_tex", load(look[1] + ".webp"))
@@ -59,7 +65,7 @@ static func _material(name: String, stuff: String) -> ShaderMaterial:
 		material.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
 		material.set_shader_parameter("tiling", look[3])
 		material.set_shader_parameter("depth", look[4])
-		material.set_shader_parameter("polish", {"steel": 0.95, "brass": 0.7}.get(stuff, 0.0))
+		material.set_shader_parameter("polish", {"steel": 0.95, "azure": 0.95, "brass": 0.7}.get(stuff, 0.0))
 		material.set_shader_parameter("shade", 0.28 if name in ["tongs", "maul", "pull"] else 1.0)
 		if METALS.has(stuff):
 			material.set_shader_parameter("metal", Vector3(METALS[stuff].r, METALS[stuff].g, METALS[stuff].b))

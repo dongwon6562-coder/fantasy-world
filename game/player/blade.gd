@@ -397,7 +397,7 @@ func _land(power: float, heavy: bool, wide: bool) -> bool:
 		at.y = lerpf(at.y, from.y - 0.15, 0.35)
 		hit = true
 		var soft := _bite(beast, from, power, heavy)
-		_mark(at, soft, power)
+		_mark(at, soft and not beast.has_method("is_hollow"), power)
 		felt = maxf(felt, (0.5 if soft else 0.8) * (1.7 if power > 2.4 else 1.0))
 		if not heavy and not wide:
 			break
@@ -489,7 +489,7 @@ func _send_gust(power: float) -> void:
 			continue
 		get_tree().create_timer(gap.length() / 19.0).timeout.connect(func() -> void:
 			if is_instance_valid(beast):
-				_mark(beast.chest(), beast.cut(from, power * 0.8 * Magic.power("wind"), false))
+				_mark(beast.chest(), beast.cut(from, power * 0.8 * Magic.power("wind"), false) and not beast.has_method("is_hollow"))
 				if beast.has_method("blow"):
 					beast.blow(from, 0.45))
 

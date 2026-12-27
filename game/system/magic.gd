@@ -12,10 +12,12 @@ const GROWN := {
 }
 const PER_LEVEL := 0.16
 const FROM_STONE := 0.25
+const FROM_HEART := 0.20
 
 var used := {"light": 0, "fire": 0, "wind": 0}
 var knows_wind := false
 var stone := false               ## 푸른 돌을 지녔다
+var heart := false               ## 돌지기의 가슴에 있던 큰 돌을 지녔다
 
 
 func _ready() -> void:
@@ -23,7 +25,7 @@ func _ready() -> void:
 
 
 func remember() -> Dictionary:
-	return {used = used.duplicate(), knows_wind = knows_wind, stone = stone}
+	return {used = used.duplicate(), knows_wind = knows_wind, stone = stone, heart = heart}
 
 
 func recall(kept: Dictionary) -> void:
@@ -31,6 +33,7 @@ func recall(kept: Dictionary) -> void:
 		used[kind] = int(kept.get("used", {}).get(kind, 0))
 	knows_wind = kept.get("knows_wind", false)
 	stone = kept.get("stone", false)
+	heart = kept.get("heart", false)
 
 
 func practise(kind: String) -> void:
@@ -46,7 +49,7 @@ func level(kind: String) -> int:
 
 ## 처음에는 1. 자랄수록 커진다
 func power(kind: String) -> float:
-	return 1.0 + PER_LEVEL * level(kind) + FROM_STONE * float(stone)
+	return 1.0 + PER_LEVEL * level(kind) + FROM_STONE * float(stone) + FROM_HEART * float(heart)
 
 
 ## 가방에 보여 줄 말

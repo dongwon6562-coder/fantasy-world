@@ -4,7 +4,7 @@ extends Node3D
 ## 무엇이 어떻게 생겼는지만 말하고, 누가 왜 두었는지는 말하지 않는다.
 
 const CARVING := Vector3(-44.30, -8.24, -123.9)
-const RELIC := Vector3(-27.35, -8.86, -113.8)
+const RELIC := Vector3(-28.05, -8.86, -113.8)
 const TABLET := Vector3(-41.05, -9.38, -125.9)
 ## 은화가 놓인 자리와 개수
 const COINS := [[Vector3(-40.75, -9.40, -122.1), 2], [Vector3(-42.6, -10.40, -110.2), 3], [Vector3(-30.3, -10.40, -118.2), 2], [Vector3(-26.75, -10.0, -112.75), 3]]
@@ -76,13 +76,7 @@ func _process(delta: float) -> void:
 		_tumble(minf(delta, 0.04))
 	_glow_carving(delta)
 	for fire: Dictionary in _fires:
-		if fire.root.visible:
-			fire.flare = move_toward(fire.flare, 0.0, delta / FLARE)
-			var much: float = fire.flare * fire.flare
-			var flicker := 0.88 + 0.14 * sin(_time * 17.0 + fire.at.x) * sin(_time * 9.3 + fire.at.z)
-			fire.root.scale = Vector3(1.0 + 0.5 * much, 1.0 + 1.6 * much, 1.0 + 0.5 * much)
-			fire.lamp.light_energy = (2.0 + 4.5 * much) * flicker
-			fire.lamp.omni_range = 6.5 + 4.5 * much
+		flicker(fire, _time, delta)
 	for i in _glints.size():
 		if is_instance_valid(_glints[i]):
 			_glints[i].scale = Vector3.ONE * maxf(pow(maxf(sin(_time * 1.7 + i * 2.1), 0.0), 6.0), 0.02)
@@ -175,9 +169,32 @@ func _tumble(delta: float) -> void:
 func _add_brazier(index: int) -> void:
 	var spot: Array = _ruin.plan.braziers[index]
 	var at := Vector3(spot[0], spot[1], spot[2])
-	var node := _ruin.piece("brazier")
+	_fires.append(make_fire(_ruin, self, at))
+	var target := WindTarget.new(func(_from: Vector3, _power: float) -> void:
+		if lit[index]:
+			_fires[index].flare = 1.0
+			_play_at("fire_burst", at, 0.0, "res://player/"))
+	target.position = at + Vector3(0, 1.0, 0)
+	add_child(target)
+
+
+## 타는 불이 일렁인다. 바람을 받으면(flare) 커졌다가 가라앉는다
+static func flicker(fire: Dictionary, time: float, delta: float, strong := 1.0) -> void:
+	if not fire.root.visible:
+		return
+	fire.flare = move_toward(fire.flare, 0.0, delta / FLARE)
+	var much: float = fire.flare * fire.flare
+	var wave := 0.88 + 0.14 * sin(time * 17.0 + fire.at.x) * sin(time * 9.3 + fire.at.z)
+	fire.root.scale = Vector3(1.0 + 0.5 * much, 1.0 + 1.6 * much, 1.0 + 0.5 * much) * lerpf(0.45, 1.0, strong)
+	fire.lamp.light_energy = (2.0 + 4.5 * much) * wave * strong
+	fire.lamp.omni_range = 6.5 + 4.5 * much
+
+
+## 아직 불이 없는 화로를 세운다: {root 불꽃, lamp, sound, flare, at 불이 있는 자리}
+static func make_fire(ruin: Ruin, into: Node3D, at: Vector3) -> Dictionary:
+	var node := ruin.piece("brazier")
 	node.position = at
-	add_child(node)
+	into.add_child(node)
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var drum := CylinderShape3D.new()
@@ -210,7 +227,7 @@ func _add_brazier(index: int) -> void:
 	lamp.omni_attenuation = 1.2
 	lamp.position = at + Vector3(0, 1.75, 0)
 	lamp.visible = false
-	add_child(lamp)
+	into.add_child(lamp)
 	var crackle := AudioStreamPlayer3D.new()
 	crackle.stream = load("res://bakery/sounds/fire.ogg")
 	crackle.stream.loop = true
@@ -218,13 +235,7 @@ func _add_brazier(index: int) -> void:
 	crackle.max_distance = 16.0
 	crackle.position.y = 1.0
 	node.add_child(crackle)
-	_fires.append({root = root, lamp = lamp, sound = crackle, flare = 0.0, at = at + Vector3(0, 0.95, 0)})
-	var target := WindTarget.new(func(_from: Vector3, _power: float) -> void:
-		if lit[index]:
-			_fires[index].flare = 1.0
-			_play_at("fire_burst", at, 0.0, "res://player/"))
-	target.position = at + Vector3(0, 1.0, 0)
-	add_child(target)
+	return {root = root, lamp = lamp, sound = crackle, flare = 0.0, at = at + Vector3(0, 0.95, 0)}
 
 
 ## 불이 그 자리에서 터졌다. 가까운 화로에 옮겨붙는다

@@ -129,7 +129,7 @@ func _process(delta: float) -> void:
 			danger = danger or _bands[site].is_hunting()
 			if away > LEAVE and not _bands[site].is_hunting():
 				_put_away(site)
-		elif away < COME and Forest.is_outside(player.global_position) and is_there(site) and _is_loaded(SITES[site].who[0][0]):
+		elif away < COME and Forest.is_outside(player.global_position) and not Deep.holds(player.global_position) and is_there(site) and _is_loaded(SITES[site].who[0][0]):
 			_bring(site)
 	_mind(danger)
 

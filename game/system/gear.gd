@@ -5,7 +5,7 @@ extends Node
 signal changed
 
 ## 재료: [이름, 팔 때 하나의 값]
-const STUFF := {"scrap": ["고철", 0.5], "leather": ["가죽 조각", 1.0], "fang": ["늑대 송곳니", 2.0], "scale": ["돌비늘", 4.0], "hide": ["트롤 가죽", 9.0], "charm": ["고블린 목걸이", 3.0]}
+const STUFF := {"scrap": ["고철", 0.5], "leather": ["가죽 조각", 1.0], "fang": ["늑대 송곳니", 2.0], "scale": ["돌비늘", 4.0], "hide": ["트롤 가죽", 9.0], "charm": ["고블린 목걸이", 3.0], "blue": ["푸른 쇠", 12.0]}
 const SLOTS := {"sword": "칼", "shield": "방패", "armor": "갑옷"}
 ## power 베는 힘, quick 휘두르는 빠르기, reach 더 닿는 거리, tire 숨이 차는 정도, stop 방패가 받아 내는 힘, ward 덜 다치는 만큼, pace 걸음, long 칼의 길이
 const KINDS := {
@@ -13,6 +13,7 @@ const KINDS := {
 	"long": {slot = "sword", name = "장검", long = 0.94, power = 1.22, reach = 0.18, needs = {"scrap": 6}, price = 8, text = "길고 곧은 양날. 한 걸음 밖에서 먼저 닿는다."},
 	"fang": {slot = "sword", name = "송곳니 칼", power = 1.02, quick = 1.26, tire = 0.68, needs = {"scrap": 4, "fang": 3}, price = 10, text = "가볍게 휜 외날. 숨이 차기 전에 몇 번이고 벨 수 있다."},
 	"scale": {slot = "sword", name = "돌비늘 칼", long = 0.90, power = 1.62, quick = 0.84, tire = 1.30, reach = 0.08, needs = {"scrap": 8, "scale": 3, "hide": 1}, price = 20, text = "넓고 무거운 검은 쇠에 돌비늘을 물렸다. 느린 만큼 깊이 벤다."},
+	"blue": {slot = "sword", name = "푸른 쇠 칼", long = 0.94, power = 1.92, quick = 1.04, tire = 0.92, reach = 0.20, needs = {"blue": 6, "scrap": 6, "leather": 2}, price = 34, text = "어둠 속에서 날을 따라 푸른 빛이 흐른다. 돌을 쳐도 이가 나가지 않는다."},
 	"shield": {slot = "shield", name = "길드의 방패", text = "널빤지에 쇠테를 두른 둥근 방패."},
 	"kite": {slot = "shield", name = "강철 방패", stop = 1.45, needs = {"scrap": 8, "leather": 1}, price = 12, text = "쇠를 얇게 펴서 만든 방패. 받아도 숨이 덜 찬다."},
 	"hide": {slot = "shield", name = "트롤 가죽 방패", stop = 1.75, spikes = true, needs = {"hide": 2, "scrap": 4}, price = 16, text = "질긴 가죽이 매를 삼킨다. 덤벼든 쪽이 뿔에 찔린다."},

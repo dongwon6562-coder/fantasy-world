@@ -98,7 +98,7 @@ func _answer(topic: String) -> void:
 				Bonds.add(_who, "trade")
 				_say("old_coin_sold", _offer_topics)
 			return
-		"tablet", "scale":
+		"tablet", "scale", "heart":
 			Finds.show_to(_who, topic)
 			Bonds.add(_who, "gift")
 			_say(topic, _offer_topics)

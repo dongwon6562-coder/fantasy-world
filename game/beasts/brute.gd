@@ -12,6 +12,17 @@ const KINDS := {
 		girth = 0.34, tall = 0.80, height = 1.25, push = 5.5, burn = 1.6, ring = 2.7},
 	"troll": {hp = 30.0, sight = 18.0, near = 5.0, walk = 0.7, run = 2.0, reach = 2.55, hurt = {"chop": 0.46, "sweep": 0.36}, pause = [0.8, 1.8], poise = 4.6, daze = 1.7, parried = 1.9,
 		girth = 0.72, tall = 1.45, height = 2.4, push = 1.2, burn = 1.9, ring = 3.4},
+	"husk": {hp = 9.0, sight = 12.0, near = 6.0, walk = 0.8, run = 1.9, reach = 1.95, hurt = {"chop": 0.26, "sweep": 0.20}, pause = [0.9, 2.0], poise = 2.6, daze = 1.1, parried = 1.7,
+		girth = 0.44, tall = 1.22, height = 1.8, push = 2.6, burn = 1.2, ring = 3.0},
+	"warden": {hp = 72.0, sight = 26.0, near = 26.0, walk = 0.8, run = 2.3, reach = 3.2, hurt = {"chop": 0.52, "sweep": 0.36, "back": 0.32, "stab": 0.40}, pause = [0.7, 1.5], poise = 9.0, daze = 2.2, parried = 0.9,
+		girth = 0.80, tall = 1.86, height = 2.9, push = 0.5, burn = 1.5, ring = 4.0},
+}
+## 때마다 내는 소리. 여럿이면 그 가운데 하나를 고른다
+const VOICES := {
+	"goblin": {mutter = ["goblin_mutter_1", "goblin_mutter_2"], shout = ["goblin_shriek"], bark = ["goblin_bark_1", "goblin_bark_2", "goblin_bark_3"], chat = ["goblin_laugh", "goblin_bark_1", "goblin_bark_2"], hurt = ["goblin_hurt_1", "goblin_hurt_2"]},
+	"troll": {mutter = ["troll_grunt_1", "troll_grunt_2", "troll_grunt_3"], shout = ["troll_roar"], bark = ["troll_grunt_1", "troll_grunt_2", "troll_grunt_3"], chat = ["troll_grunt_1", "troll_grunt_2", "troll_grunt_3"], hurt = ["troll_hurt"]},
+	"husk": {mutter = ["husk_creak_1", "husk_creak_2"], shout = ["husk_wake"], bark = ["husk_creak_1", "husk_creak_2"], chat = ["husk_creak_1", "husk_creak_2"], hurt = ["husk_hit_1", "husk_hit_2"]},
+	"warden": {mutter = ["warden_breath"], shout = ["warden_roar"], bark = ["warden_grunt_1", "warden_grunt_2", "warden_grunt_3"], chat = ["warden_breath"], hurt = ["warden_hit_1", "warden_hit_2"]},
 }
 const LOSE := 9.0                ## 이만큼 보지 못하면 돌아간다
 const LEASH := 34.0              ## 제자리에서 이보다 멀리는 쫓지 않는다
@@ -28,7 +39,7 @@ var state := "idle"
 var band: Node                   ## 무리. may_attack(brute), alarm(brute), is_broken()에 답한다
 var kind := "goblin"
 var hp := 1.0
-var body := GoblinBody.new()
+var body := _make_body()
 
 var _k: Dictionary
 var _player: Node3D
@@ -62,6 +73,19 @@ func _init(what := "goblin") -> void:
 	_k = KINDS[kind]
 	hp = _k.hp
 	name = kind.capitalize()
+
+
+func _make_body() -> GoblinBody:
+	return GoblinBody.new()
+
+
+func _say(act: String, louder := 0.0) -> void:
+	body.speak(VOICES[kind][act].pick_random(), louder)
+
+
+## 싸움이 이어질 수 있는 자리인가. 고블린과 트롤은 마을과 실내로 따라 들어오지 않는다
+func _is_hunting_ground(at: Vector3) -> bool:
+	return Forest.is_outside(at) and not Place.is_indoors(at)
 
 
 ## 몸을 입고 그 자리에 선다. 장면에 넣은 다음에 부른다
@@ -112,7 +136,7 @@ func chest() -> Vector3:
 
 ## 얼마나 센 상대인가. 센 상대에게서 더 배운다
 func might() -> float:
-	return 1.0 if kind == "goblin" else 2.6
+	return {"goblin": 1.0, "husk": 1.6, "troll": 2.6}.get(kind, 3.4)
 
 
 ## 얼마나 곧 맞을 참인가 0~1
@@ -214,12 +238,14 @@ func _idle(delta: float) -> void:
 	_chat -= delta
 	if _chat <= 0.0:
 		_chat = randf_range(6.0, 16.0)
-		body.speak(("goblin_mutter_%d" % randi_range(1, 2)) if kind == "goblin" else "troll_grunt_%d" % randi_range(1, 3), -7.0)
+		_say("mutter", -7.0)
 	_watch(delta)
 
 
 ## 보이는 만큼 조금씩 알아챈다
 func _watch(delta: float) -> void:
+	if absf(_player.global_position.y - global_position.y) > 4.0:       # 발밑의 지하에 있는 사람은 모른다
+		return
 	var way := _gap()
 	var away := way.length()
 	var clear: float = 0.0
@@ -243,7 +269,7 @@ func _reach_of_sight() -> float:
 
 
 func _can_see() -> bool:
-	if _player.wounds.fallen or Place.is_indoors(_player.global_position):
+	if _player.wounds.fallen or not _is_hunting_ground(_player.global_position):
 		return false
 	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, _k.height * 0.85, 0), _player.eye_position())
 	query.exclude = _others() + [_player.get_rid()]
@@ -260,13 +286,13 @@ func notice(first := true) -> void:
 	_begin("alarm")
 	_wait = randf_range(0.7, 1.0) if first else randf_range(0.3, 1.1)
 	if first:
-		body.speak("goblin_shriek" if kind == "goblin" else "troll_roar", 5.0)
+		_say("shout", 5.0)
 		band.alarm(self)
 
 
 func _alarm() -> void:
 	_walk().face(_player.global_position)
-	if _time > _wait + (0.9 if kind == "troll" else 0.0):
+	if _time > _wait + (0.9 if kind != "goblin" else 0.0):
 		_begin("chase")
 
 
@@ -274,7 +300,7 @@ func _chase(delta: float) -> void:
 	var way := _gap()
 	var away := way.length()
 	_lost = 0.0 if away < 26.0 and _can_see() else _lost + delta
-	if _lost > LOSE or _flat(global_position - _post).length() > LEASH or _player.wounds.fallen or not Forest.is_outside(_player.global_position):
+	if _lost > LOSE or _flat(global_position - _post).length() > LEASH or _player.wounds.fallen or not Forest.is_outside(_player.global_position) or Deep.holds(_player.global_position) != Deep.holds(global_position):
 		_give_up()
 		return
 	_dodge_blade(way, away)
@@ -329,7 +355,7 @@ func _attack(how := "") -> void:
 	_swing = how if how else "chop" if randf() < 0.55 else "sweep"
 	_begin("swing")
 	body.swing(_swing)
-	body.speak(("goblin_bark_%d" % randi_range(1, 3)) if kind == "goblin" else "troll_grunt_%d" % randi_range(1, 3), 2.0)
+	_say("bark", 2.0)
 
 
 func _swinging(delta: float) -> void:
@@ -585,7 +611,7 @@ func _take(amount: float, from: Vector3, shock: float) -> void:
 	if state == "down":
 		body.speak("goblin_hurt_%d" % randi_range(1, 2), 3.0)
 		return
-	body.speak(("goblin_hurt_%d" % randi_range(1, 2)) if kind == "goblin" else "troll_hurt", 3.0)
+	_say("hurt", 3.0)
 	if _strain > _k.poise and state != "daze" or kind == "goblin":
 		_strain = 0.0
 		_reel(from, _k.daze)
@@ -647,7 +673,7 @@ func _chatter(delta: float) -> void:
 	_chat -= delta
 	if _chat <= 0.0:
 		_chat = randf_range(2.0, 5.0)
-		body.speak(["goblin_laugh", "goblin_bark_1", "goblin_bark_2"].pick_random() if kind == "goblin" else "troll_grunt_%d" % randi_range(1, 3), -2.0)
+		_say("chat", -2.0)
 
 
 func _on_step(at: Vector3) -> void:

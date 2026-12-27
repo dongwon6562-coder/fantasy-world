@@ -43,12 +43,12 @@ static func is_built() -> bool:
 
 ## 도시의 땅에 있는가
 static func holds(at: Vector3) -> bool:
-	return at.z < EDGE_Z
+	return at.z < EDGE_Z and not Deep.holds(at)      # 유적의 깊은 홀은 도시로 가는 길 밑까지 뻗어 있다
 
 
 ## 성문 안인가
 static func inside(at: Vector3) -> bool:
-	return at.z < GATE_Z
+	return at.z < GATE_Z and not Deep.holds(at)
 
 
 func _ready() -> void:
@@ -93,6 +93,12 @@ func _process(_delta: float) -> void:
 	if camera == null:
 		return
 	var z := camera.global_position.z
+	var deep := Deep.holds(camera.global_position)
+	if town != null and town.visible == deep:       # 땅속에 있는 동안에는 도시도 쉰다
+		town.visible = not deep
+		town.process_mode = PROCESS_MODE_DISABLED if deep else PROCESS_MODE_INHERIT
+	if deep:
+		return
 	if town == null and z < FETCH_Z:
 		_fetch(z < EDGE_Z + 12.0)
 	elif town != null and z > LEAVE_Z:

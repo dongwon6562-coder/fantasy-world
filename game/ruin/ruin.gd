@@ -19,6 +19,7 @@ const SURFACES := {
 	"bark": ["res://bakery/textures/bark", {tint = Color(1.25, 1.08, 0.92), saturation = 0.6}],
 	"coal": ["res://bakery/textures/bark", {tint = Color(0.10, 0.095, 0.09), saturation = 0.1}],
 	"silver": [PICTURES + "stone", {tint = Color(0.95, 0.93, 0.88), metal = 0.25, gloss = 0.55, saturation = 0.2}],
+	"iron": ["res://alley/textures/rock", {tint = Color(0.16, 0.13, 0.11), metal = 0.55, gloss = 0.35, saturation = 0.4}],
 	"relic": [PICTURES + "stone", {tint = Color(0.13, 0.20, 0.22), gloss = 1.0, saturation = 0.3}],
 }
 
@@ -45,9 +46,14 @@ static func holds(at: Vector3) -> bool:
 			or at.y < ROOF - 0.6 and at.z > -119.2 and DEPTH.has_point(Vector2(at.x, at.z))
 
 
+## 지하 어디든, 더 깊은 곳까지
+static func is_under(at: Vector3) -> bool:
+	return holds(at) or Deep.holds(at)
+
+
 ## 돌바닥 위에 있는가
 static func has_floor(at: Vector3) -> bool:
-	return holds(at) or COURT.has_point(Vector2(at.x, at.z))
+	return is_under(at) or COURT.has_point(Vector2(at.x, at.z))
 
 
 func _ready() -> void:
@@ -55,11 +61,7 @@ func _ready() -> void:
 	add_child(_above)
 	add_child(_below)
 	add_child(_body)
-	var made: Node = load(MODEL).instantiate()
-	for node: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
-		var name := String(node.name).split("__")
-		_pieces.get_or_add(name[0], {})[name[1]] = node.mesh
-	made.free()
+	take_apart(load(MODEL).instantiate())
 	for name: String in _pieces:
 		if name.begins_with("court"):
 			var part := piece(name, false)
@@ -77,16 +79,29 @@ func _ready() -> void:
 	_add_shaft()
 	add_child(RuinFinds.new(self))
 	add_child(Rockback.new())
+	add_child(Deep.new(self))
 	_air.stream = load("res://ruin/sounds/cave.ogg")
 	_air.stream.loop = true
 	_air.volume_db = -60.0
 	add_child(_air)
 
 
+## 모형을 조각으로 나누어 둔다. 이름은 "조각__재질"이다
+func take_apart(made: Node) -> void:
+	for node: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
+		var name := String(node.name).split("__")
+		_pieces.get_or_add(name[0], {})[name[1]] = node.mesh
+	made.free()
+
+
 func surface(key: String, deep := true) -> ShaderMaterial:
 	var id := key + ("" if deep else "@")
 	if not _materials.has(id):
 		var material := ShaderMaterial.new()
+		if key == "crystal":
+			material.shader = load("res://ruin/shaders/crystal.gdshader")
+			_materials[id] = material
+			return material
 		material.shader = load("res://ruin/shaders/%s.gdshader" % ("under" if deep else "ruin"))
 		material.set_shader_parameter("albedo_tex", load(SURFACES[key][0] + ".webp"))
 		material.set_shader_parameter("detail_tex", load(SURFACES[key][0] + "_n.webp"))
@@ -111,13 +126,7 @@ func piece(name: String, deep := true) -> Node3D:
 
 
 func _block() -> void:
-	for box: Array in plan.solid:
-		var shape := BoxShape3D.new()
-		shape.size = Vector3(box[3], box[4], box[5])
-		var node := CollisionShape3D.new()
-		node.shape = shape
-		node.transform = Transform3D(Basis(Vector3.UP, box[6]) * Basis(Vector3.RIGHT, box[7]), Vector3(box[0], box[1], box[2]))
-		_body.add_child(node)
+	block_with(plan.solid)
 	# 천장이 무너진 틈으로 떨어지지 않게 막는다
 	var lid := BoxShape3D.new()
 	var hole: Array = plan.crack
@@ -128,11 +137,26 @@ func _block() -> void:
 	_body.add_child(node)
 
 
-## 지하의 돌은 촘촘해서, 빛 마법의 그림자는 부딪히는 상자로 만든 성긴 모형이 대신 드리운다
+## 부딪히는 상자: 가운데, 크기, 도는 각, 기우는 각
+func block_with(boxes: Array) -> void:
+	for box: Array in boxes:
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(box[3], box[4], box[5])
+		var node := CollisionShape3D.new()
+		node.shape = shape
+		node.transform = Transform3D(Basis(Vector3.UP, box[6]) * Basis(Vector3.RIGHT, box[7]), Vector3(box[0], box[1], box[2]))
+		_body.add_child(node)
+
+
 func _add_shades() -> void:
+	_below.add_child(shades_of(plan.solid))
+
+
+## 지하의 돌은 촘촘해서, 빛 마법의 그림자는 부딪히는 상자로 만든 성긴 모형이 대신 드리운다
+static func shades_of(boxes: Array) -> MeshInstance3D:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for box: Array in plan.solid:
+	for box: Array in boxes:
 		if box[1] > -6.8:
 			continue
 		var mesh := BoxMesh.new()
@@ -141,7 +165,7 @@ func _add_shades() -> void:
 	var shades := MeshInstance3D.new()
 	shades.mesh = tool.commit()
 	shades.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	_below.add_child(shades)
+	return shades
 
 
 ## 틈으로 드는 빛줄기: 서로 엇갈린 얇은 막 여섯 장
@@ -184,11 +208,12 @@ func _process(_delta: float) -> void:
 	if camera == null:
 		return
 	var eye := camera.global_position
-	var under := holds(eye)
-	_below.visible = under or Vector2(eye.x + 32.0, eye.z + 124.0).length() < 26.0 and eye.z < -108.0
+	var lower := Deep.holds(eye)
+	var under := lower or holds(eye)
+	_below.visible = lower and eye.y > -12.5 or under and not lower or Vector2(eye.x + 32.0, eye.z + 124.0).length() < 26.0 and eye.z < -108.0
 	var dark := 0.0
 	if under:
-		dark = 1.0 if eye.x < BLIND_X or eye.z > -126.5 else smoothstep(-127.4, -129.6, eye.z) * 0.9
+		dark = 1.0 if lower or eye.x < BLIND_X or eye.z > -126.5 else smoothstep(-127.4, -129.6, eye.z) * 0.9
 	RenderingServer.global_shader_parameter_set("cave", dark)
 	_air.volume_db = linear_to_db(maxf(dark * 0.55, 0.001))
 	if dark > 0.0 and not _air.playing:

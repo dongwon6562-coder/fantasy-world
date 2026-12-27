@@ -140,7 +140,7 @@ func _measure_thumbs() -> void:
 func see_faces(parts: Array) -> void:
 	_faces.clear()
 	for node: MeshInstance3D in parts:
-		if node.mesh.get_blend_shape_count() == 0:
+		if not node.mesh is ArrayMesh or node.mesh.get_blend_shape_count() == 0:
 			continue
 		var shapes := {}
 		for i in node.mesh.get_blend_shape_count():

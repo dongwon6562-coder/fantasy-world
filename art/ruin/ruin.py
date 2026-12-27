@@ -470,6 +470,9 @@ def nook(boxes):
     return ao
 
 
+BARE = .06                              # 바닥돌이 빠진 정도
+
+
 def room(piece, x0, x1, z0, z1, floor, ceil, doors=(), vault=0.0, along="x", crack=None, holes=0.0, tiles=.75):
     """네모난 방. doors: [(어느 벽 'w e n s', 시작, 끝, 위 높이, 문턱)]. vault는 천장이 둥글게 솟은 높이"""
     ao = nook((x0, x1, floor, ceil, z0, z1))
@@ -526,7 +529,7 @@ def room(piece, x0, x1, z0, z1, floor, ceil, doors=(), vault=0.0, along="x", cra
                     y += h
             u = hi
         wall(u, long, floor, high)
-    dirty = lambda u, v: g.random() > .06
+    dirty = lambda u, v: g.random() > BARE
     masonry(piece, plane((x0, floor, z0), (1, 0, 0), (0, 0, 1), (0, 1, 0)), (0, x1 - x0), (0, z1 - z0), tiles, 1.0, dirty, out=.008, ao=ao, moss=.2, spill=(.16,) * 4)
     box(x0 - .3, x1 + .3, floor - .5, floor, z0 - .3, z1 + .3)
     roof(piece, x0, x1, z0, z1, ceil, vault, along, crack, ao)
@@ -673,13 +676,27 @@ def spandrel(a, b, z, s, spring, top, r):
     put("hall", "dirt", quads(V, np.tile(A(0, 0, s), (34, 1)), V[:, :2] / 1.3, c, [[i, i + 1, 18 + i, 17 + i] for i in range(16)]))
 
 
+def chamber():
+    """푸른 돌의 방. 더 깊은 곳(deep.py)으로 가는 동쪽 문은 나중에 냈다. 다른 방의 돌이 바뀌지 않게 문 없이 쌓았을 때와 난수를 맞춘다"""
+    global g
+    old, solid = {k: len(v) for k, v in S.items()}, len(SOLID)
+    where, west, begun = (-29.5, -26.4, -115.2, -112.4, F3, -7.3), ("w", -115.2, -112.4, -6.9, F3), g.bit_generator.state
+    room("hall", *where, [west], vault=.42)
+    after = g.bit_generator.state
+    for k, v in S.items(): del v[old.get(k, 0):]
+    del SOLID[solid:]
+    g.bit_generator.state = begun
+    room("hall", *where, [west, ("e", -114.7, -112.9, -7.9, F3)], vault=.42)
+    g.bit_generator.state = after
+
+
 def under():
     room("rooms", -34.0, -30.0, -130.2, -127.36, F1, -6.6, [("s", -32.83, -31.17, -6.95, F1), ("w", -129.4, -127.7, -7.1, F1)], holes=.02)
     room("rooms", -43.6, -34.0, -129.4, -127.7, F1, -7.1, [("e", -129.4, -127.7, -6.9, F1), ("s", -43.6, -42.0, -7.2, F1)], vault=.30, holes=.03)
     room("rooms", -43.6, -42.0, -127.7, -126.4, F1, -7.0, [("n", -43.6, -42.0, -6.9, F1), ("s", -43.6, -42.0, -6.9, F1)], tiles=.65)
     room("rooms", -45.2, -40.2, -126.4, -121.4, F1, -6.75, [("n", -43.6, -42.0, -7.2, F1), ("s", -43.4, -41.8, -7.2, F1)], vault=.55, along="z", holes=.02)
     room("rooms", -43.4, -41.8, -121.4, -119.0, F1, -7.05, [("n", -43.4, -41.8, -6.9, F1), ("s", -43.4, -41.8, -6.9, F1)], tiles=.65)
-    room("hall", -29.5, -26.4, -115.2, -112.4, F3, -7.3, [("w", -115.2, -112.4, -6.9, F3)], vault=.42)
+    chamber()
     hall()
     # 단으로 오르는 두 단
     for i in range(2):
@@ -695,10 +712,10 @@ def under():
     scatter(-36.5, -127.95, 6, .28, .3, F1, "rooms", .1)
     scatter(-33.5, -129.8, 7, .3, .34, F1, "rooms", .1)
     # 받침돌
-    m = A(-27.35, F3, -113.8)
+    m = A(-28.05, F3, -113.8)
     put("hall", "stone", rock(m + A(0, .09, 0), (.95, .2, .95), wear=.035, moss=0))
     put("hall", "stone", lathe(m + A(0, .18, 0), [(.33, 0), (.34, .05), (.25, .14), (.22, .45), (.25, .68), (.36, .78), (.37, .86), (.35, .88), (.12, .87), (0, .84)], 18, moss=0, noise=.004))
-    box(-27.75, -26.95, F3, F3 + 1.05, -114.2, -113.4)
+    box(-28.45, -27.65, F3, F3 + 1.05, -114.2, -113.4)
 
 
 def shell():
