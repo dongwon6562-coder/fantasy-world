@@ -8,6 +8,9 @@ uniform sampler2D color_tex : source_color, filter_linear_mipmap_anisotropic, re
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float kind = 0.0;
 uniform vec3 tint = vec3(1.0);
+uniform vec3 metal = vec3(0.42, 0.415, 0.40);   // 쇠붙이의 빛깔
+uniform float polish = 0.0;                    // 갓 갈아 낸 쇠처럼 매끈한 정도
+uniform float shade = 1.0;                     // 지붕 밑에서만 쓰는 연장은 하늘빛을 덜 받는다
 uniform float tiling = 1.0;
 uniform float depth = 1.0;
 uniform float blood = 0.0;                     // 짐승을 벤 뒤 잠깐 남는 얼룩
@@ -40,14 +43,14 @@ void fragment() {
 	NORMAL = n;
 	float o = max(COLOR.r, 0.12);
 	float scratch = smoothstep(0.72, 0.80, value_noise(vec2(at.z * 23.0 + at.y * 160.0, at.y * 900.0 - at.z * 420.0))) * COLOR.b;
-	vec3 metal = vec3(0.42, 0.415, 0.40) * mix(0.80, 1.12, fine) * (0.72 + 0.42 * COLOR.b) + scratch * 0.12;
+	vec3 bare = metal * mix(0.80 + 0.13 * polish, 1.12 - 0.06 * polish, fine) * (0.72 + 0.42 * COLOR.b) + scratch * 0.12 * (1.0 - 0.6 * polish);
 	vec3 brown = mix(vec3(0.115, 0.050, 0.022), vec3(0.27, 0.115, 0.040), fine) * (0.6 + look.r);
-	vec3 c = mix(look * tint, mix(metal, brown, rust), iron);
+	vec3 c = mix(look * tint, mix(bare, brown, rust), iron);
 	float marks = smoothstep(0.66, 0.74, value_noise(vec2(at.x * 31.0 + at.y * 9.0, at.y * 130.0 - at.x * 44.0))) * cut * kind;
 	c = mix(c, c * 1.7 + 0.03, marks);
 	c = mix(c, vec3(0.10, 0.012, 0.008), smoothstep(0.62 - blood * 0.35, 0.72 - blood * 0.30, layers(at * 27.0 + 4.0)) * blood);
 	ALBEDO = c;
-	ROUGHNESS = mix(mix(0.72, 0.52, COLOR.b), mix(0.36 + 0.14 * fine - 0.10 * COLOR.b, 0.92, rust), iron);
+	ROUGHNESS = mix(mix(0.72, 0.52, COLOR.b), mix((0.36 + 0.14 * fine - 0.10 * COLOR.b) * (1.0 - 0.35 * polish), 0.92, rust), iron);
 	LIGHT_VERTEX += geo_normal * 0.006;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz;
 	vec3 soft = sky_color(normalize(wn + vec3(0.0, 0.35, 0.0)));
@@ -58,7 +61,7 @@ void fragment() {
 	float edge = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 5.0);
 	vec3 plain = c * (soft * vec3(0.52, 0.54, 0.50) + bounce);
 	vec3 shiny = mix(c, vec3(0.7), edge * 0.35 * (1.0 - rust)) * mirror + c * bounce * 0.8;
-	EMISSION = mix(plain, shiny, iron * (1.0 - rust * 0.8)) * pow(o, 1.2);
+	EMISSION = mix(plain, shiny, iron * (1.0 - rust * 0.8)) * pow(o, 1.2) * shade;
 }
 
 void light() {

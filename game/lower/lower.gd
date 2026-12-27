@@ -23,6 +23,7 @@ var _noise := FastNoiseLite.new()
 var _glow := OmniLight3D.new()
 var _forge := OmniLight3D.new()
 var _forge_fire := HearthFire.new()
+var _fanned := 0.0               # 풀무가 보낸 바람
 var _player: Node3D              # 이 마을보다 늦게 들어온다
 
 
@@ -57,6 +58,7 @@ func _ready() -> void:
 	_forge.distance_fade_begin = 24.0
 	_forge.distance_fade_length = 6.0
 	add_child(_forge)
+	add_child(Forge.new())
 	get_parent().ready.connect(_take_outer_doors)
 	_refresh()
 
@@ -118,7 +120,8 @@ func _process(delta: float) -> void:
 		_light_windows(_look)
 		_look = 0.0
 	var flicker := 1.0 + _noise.get_noise_1d(_time * 7.0) * 0.22 + _noise.get_noise_1d(_time * 1.3 + 90.0) * 0.18
-	_forge.light_energy = lerpf(2.6, 1.0, Day.light) * flicker      # 환한 낮에는 불빛이 벽을 물들이지 못한다
+	_fanned = move_toward(_fanned, 0.0, delta * 0.8)
+	_forge.light_energy = lerpf(2.6, 1.0, Day.light) * flicker * (1.0 + 1.3 * _fanned)      # 환한 낮에는 불빛이 벽을 물들이지 못한다
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
 		return
@@ -224,3 +227,8 @@ func _add_collision() -> void:
 	body.add_child(collider)
 	add_child(body)
 	model.free()
+
+
+## 풀무를 당기면 숯불이 환해진다
+func fan(much: float) -> void:
+	_fanned = maxf(_fanned, much)

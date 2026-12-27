@@ -24,6 +24,7 @@ Ties="*res://system/ties.gd"
 Magic="*res://system/magic.gd"
 Skill="*res://system/skill.gd"
 Finds="*res://system/finds.gd"
+Gear="*res://system/gear.gd"
 Requests="*res://guild/requests.gd"
 FpsOverlay="*res://debug/fps_overlay.gd"
 

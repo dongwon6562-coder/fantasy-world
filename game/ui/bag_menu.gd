@@ -6,6 +6,7 @@ var _panel: PanelContainer
 var _rows: VBoxContainer
 var _player: Node3D
 var _wait := 0.0
+var _gear: GearPage
 
 
 func _ready() -> void:
@@ -75,9 +76,16 @@ func _refresh() -> void:
 		_line(", ".join(words), UiStyle.INK)
 	if Finds.words():
 		_line(Finds.words(), UiStyle.INK)
+	if Gear.has_stuff():
+		_line(Gear.words(), UiStyle.INK)
 	for name: String in Requests.taken:
 		_line("%s: %s" % [Requests.ALL[name].title, Requests.progress(name)], UiStyle.GOLD)
 	_line(Magic.words(), Color(UiStyle.INK, 0.75)).add_theme_constant_override("line_spacing", -3)
+	if Requests.armed:
+		var gear := UiStyle.button("장비 보기")
+		gear.custom_minimum_size.y = 42
+		gear.pressed.connect(_open_gear)
+		_rows.add_child(gear)
 	if Bag.count("apple") > 0 and not _player.is_holding():
 		var eat := UiStyle.button("사과 꺼내 먹기")
 		eat.custom_minimum_size.y = 42
@@ -98,6 +106,14 @@ func _line(text: String, color: Color) -> Label:
 	line.custom_minimum_size.x = 204
 	_rows.add_child(line)
 	return line
+
+
+func _open_gear() -> void:
+	_toggle()
+	if _gear == null:
+		_gear = GearPage.new()
+		add_child(_gear)
+	_gear.open("wear")
 
 
 func _eat_berry() -> void:

@@ -33,3 +33,13 @@
 - 싸울 상대는 "beasts" 그룹에 들고 `chest()`, `girth()`, `is_hunting()`, `cut()`에 답한다. 있으면 쓰는 것: `might()` 센 정도, `threat()` 곧 때릴 참인 정도, `is_open()` 빈틈, `shoved()`, `dazzled()`, `smoulder()`, `parried()`
 - `fight_sounds.py` 비키는 발, 힘껏 베기, 스쳐 지나간 순간 같은 소리
 - 허수아비의 모형은 `arms.py`의 post와 dummy, 움직임은 `game/guild/dummy.gd`
+
+## 장비와 전리품 (0.1.26)
+
+- `shapes.py` 칼날과 방패를 짓는 함수. `gear.py`가 이것으로 장검, 송곳니 칼, 돌비늘 칼, 강철 방패, 트롤 가죽 방패와 대장간의 집게, 큰 망치, 풀무 손잡이를 지어 `game/guild/models/gear.glb`로 쓴다
+- `arm_gear.py <손 모형 폴더>` 일인칭 팔에 입히는 가죽과 사슬 소매 → `game/people/models/arm_gear.glb`. 팔의 자세마다 하나씩이라, 새 팔 자세를 만들면 다시 돌리고 `Gear.keep_dressed(팔, 자세)`를 부른다
+- `forge_sounds.py` 풀무, 담금질, 쇠가 지글거리는 소리
+- `game/system/gear.gd` 재료, 장비의 숫자, 입은 것, 무뎌짐, 값(자동 로드 `Gear`). 새 장비는 `KINDS`에 한 줄 더하고 `gear.glb`에 같은 이름의 모형을 넣는다. 재료는 `Gear.gain({이름: 개수})`로 준다
+- `game/guild/forge.gd` 하겐의 대장간에서 달구고 두드리는 장면. 아랫마을(`lower.gd`)이 만든다. 달구는 빛은 `shaders/blank.gdshader`
+- `game/guild/gear_page.gd` 만들기와 갈아입기 화면. 온몸의 갑옷은 `suit.gd`가 다른 주민의 옷을 빌려 재질만 바꾼다
+- `game/people/hagen_talk.gd` 만들기, 고치기, 전리품 팔기의 말

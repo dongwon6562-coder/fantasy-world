@@ -152,4 +152,5 @@ func _search() -> void:
 	_searched = Day.count
 	Input.vibrate_handheld(25)
 	Purse.gain(PRIZE)
+	Gear.gain({"scrap": 4, "leather": 2}, "고블린이 모아 둔 ")
 	get_tree().call_group("notice", "tell", "자루 밑에서 동전 %s 닢이 나왔다. 발터의 순무도 여기 있다." % Purse.words(PRIZE))

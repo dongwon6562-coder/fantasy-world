@@ -47,6 +47,13 @@ const CLOTHES := {
 	"petal__pale": ["linen", {tint = Color(0.72, 0.70, 0.64), stain = Color(0.60, 0.48, 0.42), stain_amount = 0.3, depth = 0.1, through = 0.4}],
 	"petal__violet": ["linen", {tint = Color(0.20, 0.12, 0.42), stain = Color(0.32, 0.16, 0.40), stain_amount = 0.5, depth = 0.1, through = 0.4}],
 	"petal__heart": ["linen", {tint = Color(0.62, 0.40, 0.05), stain = Color(0.35, 0.18, 0.03), stain_amount = 0.6, depth = 0.4}],
+	"leather__glove": ["leather", {tint = Color(0.135, 0.075, 0.042), stain = Color(0.06, 0.035, 0.022), stain_amount = 0.55, tiling = 9.0, depth = 1.8, rough = 0.62, sheen = 0.05}],
+	"leather__bracer": ["leather", {tint = Color(0.085, 0.046, 0.028), stain = Color(0.04, 0.025, 0.018), stain_amount = 0.5, tiling = 7.0, depth = 1.6, rough = 0.5, sheen = 0.05}],
+	"leather__plate": ["leather", {tint = Color(0.19, 0.092, 0.045), stain = Color(0.07, 0.036, 0.02), stain_amount = 0.6, tiling = 6.0, depth = 1.8, rough = 0.46, sheen = 0.05}],
+	"cloth__stitch": ["linen", {tint = Color(0.45, 0.36, 0.24), stain_amount = 0.2}],
+	"cloth__padded": ["wool", {tint = Color(0.10, 0.105, 0.075), stain = Color(0.06, 0.055, 0.04), stain_amount = 0.5, sheen = 0.45}],
+	"steel__splint": ["steel", {}],
+	"steel__hand": ["steel", {}],
 	"leather__shoes": ["leather", {tint = Color(0.115, 0.062, 0.034), stain = Color(0.19, 0.14, 0.10), stain_amount = 0.6, flour = 0.15, tiling = 12.0, rough = 0.55, sheen = 0.05}],
 }
 

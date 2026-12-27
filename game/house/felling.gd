@@ -38,6 +38,7 @@ func _ready() -> void:
 	_axe.add_child(HouseModel.piece("axe"))
 	var arm: Node3D = load("res://people/models/arm_grip.glb").instantiate()
 	PersonLook.dress(arm)
+	Gear.keep_dressed(arm, "grip")
 	arm.basis = Basis(Vector3.UP, deg_to_rad(-12)) * Basis(Vector3.BACK, deg_to_rad(112)) * Basis(Vector3.RIGHT, PI / 2.0)
 	arm.position = -(arm.basis * Kitchen.GRIP)
 	_axe.add_child(arm)

@@ -85,6 +85,8 @@ func hurt(amount: float, from: Vector3, by := "wolf", foe: Node = null) -> void:
 	amount = get_parent().blade.take(amount, from, foe)
 	if amount < 0.01:
 		return
+	Gear.rub("armor", amount * 0.10)
+	amount *= 1.0 - Gear.worth("armor", "ward", 0.0)
 	var first := health > 0.95
 	health = maxf(health - amount, 0.0)
 	_pain = 1.0

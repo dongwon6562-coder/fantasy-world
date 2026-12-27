@@ -19,6 +19,7 @@ func _init() -> void:
 	add_child(_mug)
 	var arm: Node3D = load("res://people/models/arm_grip.glb").instantiate()
 	PersonLook.dress(arm)
+	Gear.keep_dressed(arm, "grip")
 	for mesh: MeshInstance3D in arm.find_children("*", "MeshInstance3D", true, false):
 		mesh.layers = 4   # light_spell.gd의 ARM_LAYER
 	var fore := Vector3(0.50, 0.0, 0.866)            # 팔은 오른쪽 뒤로 뻗고 엄지가 위로 온다

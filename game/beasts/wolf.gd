@@ -53,6 +53,7 @@ var _yaw := 0.0
 var _speed := 0.0
 var _burns := 0
 var _cuts := 0.0                 # 베인 깊이
+var _struck := false             # 칼에 베이거나 방패에 튕겨 나간 적이 있다
 var _bites := 0
 var _hidden := 0.0               # 플레이어가 숨은 시간
 var _side := 1.0
@@ -505,6 +506,7 @@ func cut(from: Vector3, power: float, _heavy: bool) -> bool:
 	if state in ["gone", "call", "flee", "leap"]:
 		return true
 	_cuts += power
+	_struck = true
 	if _cuts >= DEEP:
 		_cuts = 0.0
 		burn(from, false)
@@ -519,6 +521,7 @@ func cut(from: Vector3, power: float, _heavy: bool) -> bool:
 
 ## 물려다가 방패에 튕겨 나갔다
 func parried() -> void:
+	_struck = true
 	_body.bite = 0.0
 	_play("yelp", 1.0)
 	_yaw_away(_player.global_position)
@@ -573,10 +576,26 @@ func _go_away(delta: float) -> void:
 func _finish(how: String) -> void:
 	if how == "won":
 		Requests.count_deed("hunt", "wolf")
+		if _struck:              # 칼이나 방패에 부딪혀 이가 부러졌다. 불로 쫓으면 남지 않는다
+			_drop_fang()
+	_struck = false
 	ending = how
 	_prey = null
 	last_night = Day.count - int(Day.part in [0, 4, 5])   # 날이 샌 뒤에 물러가도 지난밤의 일이다
 	Memory.risky = false
+
+
+func _drop_fang() -> void:
+	var fang := Arms.make("m_fang")
+	fang.rotation = Vector3(0, randf() * TAU, 0)
+	var spot := Spot.new(Vector3.ZERO, 2.6, func() -> String: return "송곳니 줍기")
+	spot.top_level = true
+	spot.add_child(fang)
+	spot.used.connect(func() -> void:
+		Gear.gain({"fang": randi_range(1, 2)}, "부러진 ")
+		spot.queue_free())
+	get_parent().add_child(spot)
+	spot.global_position = global_position + Vector3(0, 0.02, 0)
 
 
 func _vanish() -> void:
