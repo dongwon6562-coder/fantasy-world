@@ -473,6 +473,8 @@ func _process(delta: float) -> void:
 	_fear = maxf(_fear - delta, 0.0)
 	_note_places()
 	var here := Vector2(_player.global_position.x, _player.global_position.z) if _player else Vector2.INF
+	if _player and _player.riding.is_on():       # 말의 가슴 앞을 본다
+		here += Vector2(sin(_player.riding.heading), cos(_player.riding.heading)) * 1.0
 	for i in walkers.size():
 		var one := walkers[i]
 		one.owed += delta
@@ -563,7 +565,8 @@ func _live(one: Walker, delta: float, here: Vector2) -> void:
 ## 서 있는데 플레이어가 바짝 밀고 들어오면 옆으로 비켜 선다
 func _give_way(one: Walker, delta: float, here: Vector2) -> void:
 	var gap := one.at - here
-	if gap.length_squared() > ELBOW * ELBOW or gap.is_zero_approx():
+	var elbow := ELBOW if not _player.riding.is_on() else 2.3       # 말이 다가오면 멀찍이 비켜 선다
+	if gap.length_squared() > elbow * elbow or gap.is_zero_approx():
 		return
 	var ahead := Vector2(-sin(_player.rotation.y), -cos(_player.rotation.y))
 	var side := Vector2(-ahead.y, ahead.x)
@@ -691,11 +694,12 @@ func _walk(one: Walker, delta: float, here: Vector2) -> void:
 						slow = minf(slow, 0.35)
 	var to_player := here - one.at
 	var close := to_player.length()
-	if close < 1.7:
+	var room := 1.7 if _player == null or not _player.riding.is_on() else 2.8      # 말에게는 더 멀찍이 비킨다
+	if close < room:
 		var ahead := to_player.dot(way) / maxf(close, 0.01)
-		push -= to_player / maxf(close, 0.01) * maxf(0.95 - close, 0.0) * 3.0
+		push -= to_player / maxf(close, 0.01) * maxf(room * 0.56 - close, 0.0) * 3.0
 		if ahead > 0.1:
-			push += side * (1.7 - close) * (1.0 if to_player.dot(side) <= 0.1 else -1.0) * 1.1
+			push += side * (room - close) * (1.0 if to_player.dot(side) <= 0.1 else -1.0) * 1.1
 			if close < 0.75 and ahead > 0.6:
 				slow = minf(slow, 0.1)
 	var fast := 3.9 if one.doing == "chase" else one.pace * (2.4 if one.doing == "flee" else 1.0)
@@ -729,6 +733,15 @@ func _walk(one: Walker, delta: float, here: Vector2) -> void:
 		_play(one, WALK)
 	elif one.clip == WALK and one.speed < 0.05:
 		_play(one, STAND)
+
+
+## 가까이 있는 사람들의 자리
+func around(here: Vector2, reach: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for one in walkers:
+		if not one.hidden and not one.fallen and one.at.distance_squared_to(here) < reach * reach:
+			out.append(one.at)
+	return out
 
 
 ## 칼이나 불에 맞을 만한 사람. at은 칼이나 불의 자리, way는 향하는 쪽(없으면 둘레 모두)

@@ -106,7 +106,7 @@ func _is_someone_talking() -> bool:
 
 
 func _label() -> String:
-	if _near == null or _deal or _player.is_working() or Village.locking:
+	if _near == null or _deal or _player.is_working() or _player.riding.is_on() or Village.locking:
 		return ""
 	return "%s와 흥정하기" % _title(_near) if _near.stall >= 0 and _near.doing == "keep" and not law.is_feared() else "말 걸기"
 

@@ -122,5 +122,9 @@
 	"dog_seen_0": {
 		"shape": "eeeeeeeeeeeeeeeeeeiiiaaaaaaaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeiiiiooooooooooeeeooooaaaeeeeoooooooo",
 		"open": "0797200000020861035566127768667667789865661000000000398798595552551019709949999868998888887300000"
+	},
+	"ride_seen_0": {
+		"shape": "ooooooaaaaaaaaooooooooooiiiiaaaaaaaaaaaaaaaaaaaiiiiaaaaaaaaaaaaaaiiiiooooaaaaaeeeeaaaaiiiieeeeoooooooooooooooaaaaooooooooooooooooooooaaaaoooooooooo",
+		"open": "099999856777644431100026955765494137810000077777666420000000000665576024458416967977676698887630000000001590027766763000000000005940088998885100000"
 	}
 }

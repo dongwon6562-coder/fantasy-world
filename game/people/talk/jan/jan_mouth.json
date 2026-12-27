@@ -130,5 +130,9 @@
 	"chat_peace_0": {
 		"shape": "eeeeeeeooooaaaaaiiiiiiiooooooooooooooooooooooaaaaaiiiiiiiieeeeeiiiiooooeeeeeooooiiiiiiiiiiiiiiiiiaaaaaeeeeiiiieeeeeeeeeeeeeoooooaaaaeeeeeeeeee",
 		"open": "0008414045875176530265543110000000000007983389768899899998999776699959873375244554211000000000024498877866665031000000043788763055852454210000"
+	},
+	"ride_seen_0": {
+		"shape": "oooooooaaaaiiiiiiiieeeeeeiiiiaaaaiiiiooooooooooooooooooooooooiiiiiiiieeeeaaaaaaaaaaaaaiiiiooooooooo",
+		"open": "099841599599999998878610078870564366542100000000000043972465809997787888887767677806654555443210000"
 	}
 }

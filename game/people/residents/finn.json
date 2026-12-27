@@ -173,7 +173,8 @@
 		"tav_cheer": ["건배! 앗, 넘쳤다."],
 		"tav_treat": ["진짜요? 우와, 잘 마실게요!"],
 		"tav_join": ["여기요, 여기! 여기 앉으세요!"],
-		"dog_seen": ["버찌, 너 출세했다? 모험가를 다 따라다니고!"]
+		"dog_seen": ["버찌, 너 출세했다? 모험가를 다 따라다니고!"],
+		"ride_seen": ["말이다! 그거면 제 심부름이 반나절 만에 끝날 텐데요!"]
 	},
 	"moods": {
 		"hello": ["greet", 0.8],
@@ -215,6 +216,7 @@
 		"tav_cheer": ["", 1.0],
 		"tav_treat": ["nod", 1.0],
 		"tav_join": ["greet", 1.0],
-		"dog_seen": ["laugh", 0.8]
+		"dog_seen": ["laugh", 0.8],
+		"ride_seen": ["laugh", 0.8]
 	}
 }

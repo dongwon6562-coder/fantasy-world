@@ -19,6 +19,7 @@ const LESSONS := {
 	"forge": ["쇠 벼리기", "쇠는 노랗게 달아올랐을 때 꺼내서 두꺼운 데를 고르게 친다. 식은 쇠나 이미 얇은 데를 치면 솜씨가 떨어진다. 무뎌진 것은 하겐이 고쳐 준다.", "고블린이 떨어뜨린 쇠붙이를 하겐에게 가져가면 무언가 만들 수 있을 것 같다.", "who hagen"],
 	"deep": ["돌문 아래의 갑옷", "큰 칼을 내려찍으면 칼끝이 바닥에 박힌다. 그때 가슴의 푸른 돌을 친다. 바닥을 타고 오는 푸른 물결은 기둥이 막아 준다.", "유적에서 푸른 돌이 놓여 있던 방에 닫힌 돌문이 있다. 가운데에 둥근 홈이 있었다.", "place ruin"],
 	"beast": ["동물 사귀기", "먹이를 주고 쓰다듬으면 정이 든다. 곁에서 뛰거나 칼을 휘두르면 싫어한다.", "농가의 닭과 말, 광장의 고양이. 먹을 것을 들고 다가가 보자.", "place farm"],
+	"ride": ["말 타기", "막대를 끝까지 밀면 빠르게 걷고, 박차를 넣으면 달린다. 달리다가 낮은 울타리를 만나면 뛰어넘는다. 멀리 두고 왔으면 휘파람을 불자. 기둥에 매어 두면 밤에도 돌아가지 않는다.", "농가 풀밭에 하누스라는 말이 있다. 친해지거나 발터에게 물어보면 태워 줄지도 모른다.", "beast horse"],
 	"tavern": ["주점의 밤", "저녁이면 여관에 사람들이 모인다. 맥주 한 잔을 사서 긴 탁자에 앉으면 건배할 수 있다.", "저녁이면 여관에서 노랫소리가 난다.", "place inn"],
 	"room": ["방 꾸미기", "리네트와 군터에게 산 것을 내 방에 놓는다. 가구도 옮길 수 있다.", "방이 조금 허전하다. 천 가게와 그릇 가게를 둘러보자.", "place cloth"],
 	"city": ["큰 도시", "숲 북쪽 끝에서 돌다리를 건너면 성문이다. 송어와 버섯은 여기서 더 비싸게 팔린다. 칼은 칼집에 넣어 두자.", "숲 너머로 성의 탑이 보인다. 그 아래에 큰 도시가 있다고 한다.", "place citygate"],
@@ -150,6 +151,8 @@ func ideas() -> Array:
 		for key: String in ["gather", "fish", "carry", "bake", "beast"]:
 			if not learned.has(key) and out.size() < 8:
 				_add(out, "learn_" + key, LESSONS[key][0], LESSONS[key][2], LESSONS[key][3])
+		if not learned.has("ride") and learned.has("beast") and Village.is_alive("valter"):
+			_add(out, "learn_ride", "말 타 보기", LESSONS.ride[2], LESSONS.ride[3])
 		if not learned.has("city") and not City.here.law.is_barred():
 			_add(out, "learn_city", "큰 도시에 가 보기", LESSONS.city[2], "place citygate")
 		elif not learned.has("mountain"):

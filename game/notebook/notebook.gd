@@ -634,7 +634,7 @@ func _beast_page(who: String, animals: Animals) -> void:
 		_write(box, "오늘 모이를 주었다." if animals.sprinkled == Day.count else "오늘은 아직 모이를 주지 않았다. 모이는 마당의 자루에 있다.", 22)
 		_write(box, "달걀을 가져가도 된다고 엘자가 말했다." if animals.allowed else "달걀은 엘자네 것이다. 가져가려면 먼저 물어보자.", 22, NoteStyle.INK if animals.allowed else NoteStyle.FADED)
 	else:
-		var under: String = {"horse": "농가 풀밭의 말", "dog": "틸의 개", "cat": "노부부의 고양이", "deer": "숲에 사는 사슴 셋"}[who]
+		var under: String = {"horse": "농가 풀밭의 말" if Steed.here == null or not Steed.here.is_out() else "내가 타고 나온 말", "dog": "틸의 개", "cat": "노부부의 고양이", "deer": "숲에 사는 사슴 셋"}[who]
 		_portrait(box, who, Animals.NAMES[who], under, points, "나를 경계한다" if points < 0.0 else ["나를 모른다", "냄새를 기억한다", "다가와도 가만히 있다", "친구", "아주 좋은 친구", "떨어지기 싫어한다"][Notes.leaves(points, Animals.FRIEND)], Animals.FRIEND)
 		_write(box, "먹는 것: %s" % ", ".join(Animals.FOODS[who].map(func(item: String) -> String: return "빵" if item == "bread" else Bag.name_of(item))), 22)
 		var meals: Array = animals.fed.get(who, [-1, 0])
@@ -642,6 +642,9 @@ func _beast_page(who: String, animals: Animals) -> void:
 		_write(box, "오늘은 배가 부르다." if today >= Animals.FEEDS else "오늘 한 번 먹었다." if today == 1 else "오늘은 아직 아무것도 주지 않았다.", 22)
 		if who == "dog":
 			_write(box, "부르면 따라온다. 밤길에 함께 가면 든든하다." if animals.is_friend("dog") else "친구가 되면 따라올지도 모른다.", 22, NoteStyle.FADED)
+		elif who == "horse":
+			if Village.is_alive("valter"):
+				_write(box, "발터가 언제든 타도 된다고 했다." if Steed.here.free else "더 친해지면 발터가 그냥 태워 줄 것 같다.", 22, NoteStyle.FADED)
 		elif who == "deer":
 			_write(box, "뛰면 달아난다. 먹이를 내려놓고 물러서서 기다리자.", 22, NoteStyle.FADED)
 	_add_guide_button("beast " + who, "", "찾아가기")

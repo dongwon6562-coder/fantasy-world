@@ -65,6 +65,8 @@ var _slowness := 1.0
 @onready var hunger: Hunger = $Hunger
 ## 칼과 방패
 @onready var blade: Blade = $Camera/Blade
+## 말타기
+@onready var riding: Riding = $Riding
 ## 옆으로 비키기
 @onready var sidestep: Sidestep = $Sidestep
 
@@ -84,6 +86,9 @@ func _ready() -> void:
 
 func remember() -> Dictionary:
 	var at := _stood if _seated else MountainEdge.keepable(global_position)
+	if riding.is_on():               # 말 위에서 저장하면 내려선 자리에서 이어진다
+		var beside := riding._landing()
+		at = beside if beside.is_finite() else at
 	var bread: Food = _hand.held()
 	return {x = at.x, y = at.y, z = at.z, yaw = _yaw, bread = bread.remember() if bread else {}}
 
@@ -182,6 +187,9 @@ func jolt(turn: Vector3, push: Vector3) -> void:
 	_jolt = turn
 	if held_load() != null:
 		held_load().shake(0.35)
+	if riding.is_on():
+		riding.startle()
+		return
 	velocity += Vector3(push.x, 0, push.z).normalized() * 3.2
 
 
@@ -202,7 +210,7 @@ func punch(much: float) -> void:
 
 ## 바라보는 쪽으로 내디딘다
 func lunge(fast: float) -> void:
-	if held_load() == null and not _seated:
+	if held_load() == null and not _seated and not riding.is_on():
 		_rush = Basis(Vector3.UP, _yaw) * Vector3(0, 0, -fast)
 
 
@@ -325,6 +333,11 @@ func is_working() -> bool:
 	return _working or arranging
 
 
+## 오른손으로 무언가를 들거나 마법을 부리는 중인가
+func is_hand_busy() -> bool:
+	return _hand.visible
+
+
 ## 다른 손 모형이 일하는 동안 들고 있던 것을 감춘다
 func hide_hand(on: bool) -> void:
 	_hand.tuck(on)
@@ -416,6 +429,9 @@ func _look(relative: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if riding.is_on():
+		riding.drive(delta, _stick_value + _keyboard())
+		return
 	if _seated:
 		return
 	var input := _stick_value + _keyboard() if not wounds.fallen else Vector2.ZERO
@@ -444,7 +460,7 @@ func _process(delta: float) -> void:
 	_dip = _dip.lerp(Vector2.ZERO, 1.0 - exp(-7.0 * delta))
 	_punch = lerpf(_punch, 0.0, 1.0 - exp(-11.0 * delta))
 	_zoom = lerpf(_zoom, zoom, 1.0 - exp(-4.0 * delta))
-	_camera.fov = _wide * _zoom * (1.0 - 0.045 * _punch + 0.05 * clampf(_rush.length() / 7.0, 0.0, 1.0))
+	_camera.fov = _wide * _zoom * (1.0 - 0.045 * _punch + riding.wide() + 0.05 * clampf(_rush.length() / 7.0, 0.0, 1.0))
 	var follow := 1.0 - exp(-_follow * delta)
 	rotation.y = lerp_angle(rotation.y, _yaw, follow)
 	_nod = lerp_angle(_nod, _pitch, follow)
@@ -452,7 +468,9 @@ func _process(delta: float) -> void:
 	var speed := Vector2(velocity.x - wind.x, velocity.z - wind.z).length()
 	var stride_before := floori(_walked / STRIDE)
 	_walked += speed * delta
-	if floori(_walked / STRIDE) != stride_before and is_on_floor():
+	if riding.is_on():
+		speed = 0.0
+	elif floori(_walked / STRIDE) != stride_before and is_on_floor():
 		var ground := "" if not Forest.is_outside(global_position) else "wood" if House.standing() and House.mine.has_floor(global_position) else "wood" if MountainThings.on_bridge(global_position) else "stone" if Ruin.has_floor(global_position) else "earth"
 		if ground != _ground:
 			_ground = ground
@@ -469,6 +487,10 @@ func _process(delta: float) -> void:
 	var limp := wounds.limp()
 	var hobble := maxf(sin(phase), 0.0) * 0.05 * _bob * limp
 	_camera.position = Vector3(cos(phase) * 0.012 * _bob, lerpf(_height - absf(sin(phase)) * 0.032 * _bob - hobble - _dip.y - _stamp * 0.07, 0.24, _fall), 0)
+	if riding.is_on():
+		riding.show_horse(delta)
+		if riding.is_on():
+			_camera.global_position = riding.eye() - Vector3(0, _stamp * 0.10, 0)
 	_jolt = _jolt.lerp(Vector3.ZERO, 1.0 - exp(-5.0 * delta))
 	_breath += delta
 	_quake = lerpf(_quake, 0.0, 1.0 - exp(-4.5 * delta))

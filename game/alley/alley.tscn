@@ -38,6 +38,7 @@
 [ext_resource type="Script" path="res://people/memorials.gd" id="32"]
 [ext_resource type="Script" path="res://market/market.gd" id="33"]
 [ext_resource type="Script" path="res://beasts/animals.gd" id="animals"]
+[ext_resource type="Script" path="res://beasts/steed.gd" id="steed"]
 [ext_resource type="Script" path="res://market/porter.gd" id="34"]
 [ext_resource type="Script" path="res://events/stage.gd" id="stage"]
 [ext_resource type="Script" path="res://ui/bag_menu.gd" id="35"]
@@ -294,6 +295,9 @@ script = ExtResource("17")
 
 [node name="Player" parent="." instance=ExtResource("7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4.6)
+
+[node name="Steed" type="Node3D" parent="."]
+script = ExtResource("steed")
 
 [node name="Animals" type="Node3D" parent="."]
 script = ExtResource("animals")

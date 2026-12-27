@@ -213,7 +213,7 @@ func _idle_feel() -> String:
 
 
 func _wants_prompt() -> bool:
-	return _player != null and not _in_talk and not _is_fleeing() and not _is_absorbed() and _distance < TALK_DISTANCE and _is_together() and _player.is_facing(eyes())
+	return _player != null and not _player.riding.is_on() and not _in_talk and not _is_fleeing() and not _is_absorbed() and _distance < TALK_DISTANCE and _is_together() and _player.is_facing(eyes())
 
 
 ## 달아나는 사람은 말을 섞지 않는다

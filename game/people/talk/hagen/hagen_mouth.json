@@ -250,5 +250,9 @@
 	"blue_1": {
 		"shape": "eeeeeeeeeeeeeeeeeiiiiaaaaoooooaaaaoooooeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaaaaeeeeiiiiiiiieeeeeeeeeooooooiiiiieeeeoooooooooiiiiiiiiieeeeeeeeeeeee",
 		"open": "0589964893102999998880787007788877762144432000000000000022809963787778880599988887743576997769951022742885990036743753310011606654443210000"
+	},
+	"ride_seen_0": {
+		"shape": "aaaaaaooooiiiiiieeeeaaaiiiieeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiiiiiieeeeeoooiiiiaaaaaaaaaaaaiiiiiiiiiiiiiiiiiiiiiieeeeeooooiiiiaaaaaaaaa",
+		"open": "1279998334630269086598888777773684230644761001432100000000000002687889841069873217889679886550300013687510000000000002186798532999504453753210000"
 	}
 }

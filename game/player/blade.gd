@@ -198,7 +198,7 @@ func make_room(choosing: bool) -> void:
 	var has: bool = Requests.armed and not choosing
 	_draw_button.visible = has
 	_cut_button.visible = has and out
-	_guard_button.visible = has and out
+	_guard_button.visible = has and out and not owner.riding.is_on()      # 말 위에서는 왼손이 고삐를 쥔다
 	if choosing and out:
 		sheathe()
 
@@ -211,7 +211,7 @@ func draw() -> void:
 	breath = 1.0
 	_draw_button.text = "넣기"
 	_sword.visible = true
-	_shield.visible = true
+	_shield.visible = not owner.riding.is_on()
 	_pose = AWAY
 	_shield_pose = SHIELD_AWAY
 	_play("draw")
@@ -271,7 +271,7 @@ func enrage() -> void:
 
 
 func guard(on: bool) -> void:
-	if on and not out:
+	if on and (not out or owner.riding.is_on()):
 		return
 	guarding = on
 	_raised = 0.0

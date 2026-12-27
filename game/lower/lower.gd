@@ -9,6 +9,9 @@ const HOUSEHOLDS := {"n1": [["fritz", "hilda"], -0.16], "s1": [["jan", "klara"],
 const GLOW := 1.25               ## 불을 켠 창의 밝기
 const FORGE := Vector3(40.12, 0.40, 18.21)       ## 화로의 숯불(art/lower의 plan.json)
 
+## 아랫마을 들판의 끝: [가운데, 크기]
+const LIMITS := [[Vector3(55, 6, -11.0), Vector3(76, 24, 1)], [Vector3(86.5, 6, 25.0), Vector3(1, 24, 74)], [Vector3(52, 6, 59.5), Vector3(76, 24, 1)]]
+
 var doors := {}                  # 집: 문
 var _rooms := {}                 # 집: 그 안의 것들
 var _shown := {}
@@ -227,6 +230,12 @@ func _add_collision() -> void:
 	body.add_child(collider)
 	add_child(body)
 	model.free()
+	for side: Array in LIMITS:       # 땅이 끝나는 언덕 너머로는 나가지 못한다
+		var wall := CollisionShape3D.new()
+		wall.shape = BoxShape3D.new()
+		wall.shape.size = side[1]
+		wall.position = side[0]
+		body.add_child(wall)
 
 
 ## 풀무를 당기면 숯불이 환해진다
