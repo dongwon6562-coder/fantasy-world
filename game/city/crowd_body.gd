@@ -181,8 +181,9 @@ func _follow(at_once: bool) -> void:
 	person.song_at = -1.0
 	match _doing:
 		Crowd.SIT:
-			var back := Vector2(sin(walker.face), cos(walker.face)) * 0.42
-			person.walk.sit(Vector3(walker.at.x - back.x, walker.high, walker.at.y - back.y), walker.face, 0.46, at_once)
+			var face := _facing()
+			var back := Vector2(sin(face), cos(face)) * 0.42
+			person.walk.sit(Vector3(walker.at.x - back.x, walker.high, walker.at.y - back.y), face, 0.46, at_once)
 			person.rest_hands = {"left": {at = Vector3(0.12, 0.60, -0.02), along = Vector3(-0.2, 0.05, 1), much = 1.0, fist = 0.2}, "right": {at = Vector3(-0.12, 0.60, -0.02), along = Vector3(0.2, 0.05, 1), much = 1.0, fist = 0.2}}
 		Crowd.TALK:
 			person.feel = ["", "joy", "care", "doubt", "proud", "laugh"].pick_random()
@@ -210,6 +211,11 @@ func _babble() -> void:
 	person.sing({shape = shape, open = open})
 
 
+## 막 자리를 뜨는 사람은 보는 쪽(face)이 없다(NAN). 그대로 쓰면 뼈가 모두 셀 수 없는 수가 되어 몸이 사라진다
+func _facing() -> float:
+	return walker.yaw if is_nan(walker.face) else walker.face
+
+
 func _process(delta: float) -> void:
 	if walker == null:
 		return
@@ -219,6 +225,7 @@ func _process(delta: float) -> void:
 		return
 	var eye: Vector3 = player.eye_position()
 	var away := global_position.distance_to(eye)
+	var face := _facing()
 	_glance -= delta
 	if walker.chat > 0.0:
 		person.looking = true
@@ -234,11 +241,11 @@ func _process(delta: float) -> void:
 			person.cheer = 0.35 if fmod(walker.mark * 9.0, 1.0) > 0.45 else 0.0
 	elif _doing in [Crowd.LISTEN, Crowd.TALK] and walker.doing == "ring":
 		person.looking = true
-		var way := Vector3(sin(walker.face), 0, cos(walker.face)) * 1.2
+		var way := Vector3(sin(face), 0, cos(face)) * 1.2
 		person.target = person.eye_position() + way + Vector3(0, -0.03, 0)
 	elif _doing == Crowd.BROWSE:
 		person.looking = true
-		person.target = global_position + Vector3(sin(walker.face + sin(Time.get_ticks_msec() * 0.0006 + walker.mark * 20.0) * 0.5) * 0.9, 0.85, cos(walker.face) * 0.9)
+		person.target = global_position + Vector3(sin(face + sin(Time.get_ticks_msec() * 0.0006 + walker.mark * 20.0) * 0.5) * 0.9, 0.85, cos(face) * 0.9)
 	elif _glance > 0.0:
 		person.looking = false
 	_act_in -= delta

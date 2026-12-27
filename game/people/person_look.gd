@@ -175,7 +175,7 @@ static func lighten(root: Node, who: String) -> void:
 	var shade := _twin(first, light.get_meta("shade"), "shade")
 	shade.material_override = _shade
 	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	shade.lod_bias = 0.5
+	shade.lod_bias = 0.25     # 그림자는 가장자리가 부드럽다
 	if has_far(who):
 		shade.visibility_range_end = FAR_FROM
 		if first.get_parent().find_child("whole", false, false) == null:

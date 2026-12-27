@@ -12,7 +12,7 @@ const LEAVE_Z := -84.0           ## 이보다 남쪽이면 내려놓는다
 const EDGE_Z := -137.0           ## 숲의 끝. 이보다 북쪽은 도시의 땅이다
 const GATE_Z := -161.0           ## 성문
 const PEOPLE := 240              ## 도시에 사는 사람 가운데 거리로 나오는 수
-const PARTS := ["models/static.glb", "models/nature.glb", "models/collision.glb", "models/shade.glb", "textures/lightmap.res", "textures/nightmap.res", "textures/daymap.res",
+const PARTS := ["models/static.glb", "models/nature.glb", "models/collision.glb", "models/shade.glb", "models/thin.glb", "textures/lightmap.res", "textures/nightmap.res", "textures/daymap.res",
 	"textures/roofing.webp", "textures/roofing_n.webp"]
 
 ## 멀리서 보이는 도시의 재질: [그림, 셰이더 값]

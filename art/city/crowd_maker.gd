@@ -11,8 +11,12 @@ const SPEED := 1.12              ## 이 빠르기로 걸으며 적는다
 ## 몸짓: [장면 수, 길이(초)]. walk의 길이는 두 걸음에 걸린 시간으로 잰다
 const CLIPS := {"walk": [24, 0.0], "stand": [18, 6.0], "talk": [48, 7.0], "listen": [18, 5.0], "browse": [30, 6.0], "sit": [18, 6.0], "clap": [22, 1.9], "run": [18, 0.0]}
 const LOOP := 0.7                ## 끝이 처음과 이어지도록 이만큼은 섞는다(초)
-const FEW := 480                 ## 가장 먼 모형의 삼각형 수
-const LEVELS := [1.0, 0.34, 0.085]     ## 거리마다 남기는 삼각형의 비율
+## 8m와 19m보다 멀 때(crowd.gd의 LEVEL_TO) 부위마다 남기는 삼각형 수. 부위의 번호는 art/light/light.gd의 PARTS와 같고 0은 살갗이다.
+## slack은 어긋나도 되는 거리(키에 대한 비율), lumped는 가까운 점끼리 뭉쳐 줄이는 부위다
+const LEVELS: Array[Dictionary] = [
+	{0: 420, 1: 260, 2: 560, 3: 420, 4: 180, 5: 60, "slack": 0.03, "lumped": [1]},
+	{0: 110, 1: 70, 2: 130, 3: 100, 4: 50, 5: 16, "slack": 0.06, "lumped": [0, 1]},
+]
 var _root: Node3D
 var _body: PersonBody
 var _skin: Skin
@@ -79,9 +83,8 @@ func _person(who: String) -> void:
 	found.set_meta("poses", ImageTexture.create_from_image(image))
 	found.set_meta("clips", clips)
 	found.set_meta("stride", stride)
-	var meshes := []
-	for i in LEVELS.size():
-		meshes.append(_simplify(whole.mesh, LEVELS[i], who))
+	var meshes: Array = [_convert(whole.mesh)]
+	meshes.append_array(_lighter(meshes[0]))
 	found.set_meta("meshes", meshes)
 	found.set_meta("height", _body.height())
 	ResourceSaver.save(found, OUT + who + ".res", ResourceSaver.FLAG_COMPRESS)
@@ -216,9 +219,45 @@ func _look_for(clip: String, t: float) -> void:
 	_body._idle_wait = 9.0
 
 
-## 가까이 모인 점들을 하나로 합쳐 삼각형이 most보다 적어질 때까지 줄인다. 스무 걸음 밖에서만 보인다
+## 멀리서 보는 모형들. 부위마다 따로 줄인다. 한꺼번에 줄이면 엔진이 작은 덩어리부터 버려, 머리나 윗몸이 통째로 사라진다
+func _lighter(mesh: ArrayMesh) -> Array:
+	var arrays := mesh.surface_get_arrays(0)
+	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var parts := {}
+	for i in range(0, index.size(), 3):
+		var part := roundi(arrays[Mesh.ARRAY_TEX_UV][index[i]].x)
+		if not parts.has(part):
+			parts[part] = PackedInt32Array()
+		parts[part].append_array([index[i], index[i + 1], index[i + 2]])
+	var meshes := []
+	for level: Dictionary in LEVELS:
+		var kept := PackedInt32Array()
+		for part: int in parts:
+			kept.append_array(_reduce(arrays, parts[part], level[part], 0.0 if part in level.lumped else level.slack))
+		meshes.append(_pick(arrays, kept))
+	return meshes
+
+
+## 한 부위를 삼각형이 most쯤 되게 줄인다. 머리카락은 가닥이 떨어져 있어 가까운 점끼리 뭉친다
+func _reduce(arrays: Array, index: PackedInt32Array, most: int, slack: float) -> PackedInt32Array:
+	if index.size() / 3 <= most:
+		return index
+	if slack == 0.0:
+		return _cluster(arrays, index, most)
+	var tool := SurfaceTool.new()
+	var bare := []
+	bare.resize(Mesh.ARRAY_MAX)
+	bare[Mesh.ARRAY_VERTEX] = arrays[Mesh.ARRAY_VERTEX]
+	bare[Mesh.ARRAY_INDEX] = index
+	tool.create_from_arrays(bare)
+	var found := tool.generate_lod(slack, most * 3)
+	return found if found.size() / 3 <= most * 1.5 else _cluster(arrays, found, most)
+
+
+## 가까이 모인 점들을 하나로 합쳐 삼각형이 most보다 적어질 때까지 줄인다
 func _cluster(arrays: Array, index: PackedInt32Array, most: int) -> PackedInt32Array:
-	var cell := 0.03
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var cell := 0.016
 	while true:
 		var place := {}
 		var found := PackedInt32Array()
@@ -227,38 +266,53 @@ func _cluster(arrays: Array, index: PackedInt32Array, most: int) -> PackedInt32A
 			var three := []
 			for k in 3:
 				var at := index[i + k]
-				var key := "%s %d" % [(arrays[Mesh.ARRAY_VERTEX][at] / cell).round(), int(arrays[Mesh.ARRAY_TEX_UV][at].x)]
-				three.append(place.get_or_add(key, at))
+				three.append(place.get_or_add(Vector3i((points[at] / cell).round()), at))
 			var mark: Array = three.duplicate()
 			mark.sort()
 			if three[0] != three[1] and three[1] != three[2] and three[0] != three[2] and not seen.has(mark):
 				seen[mark] = true
 				found.append_array(three)
-		if found.size() / 3 <= most or cell > 0.09:
+		if found.size() / 3 <= most or cell > 0.12:
 			return found
-		cell *= 1.12
+		cell *= 1.1
 	return index
 
 
-## 뼈와 무게를 셰이더가 읽는 자리로 옮기고, 삼각형을 줄인다
-func _simplify(mesh: Mesh, keep: float, who: String) -> ArrayMesh:
+## 쓰는 점만 남긴 모형
+func _pick(arrays: Array, index: PackedInt32Array) -> ArrayMesh:
+	var place := {}
+	var used := PackedInt32Array()
+	var fresh := PackedInt32Array()
+	for at in index:
+		if not place.has(at):
+			place[at] = used.size()
+			used.append(at)
+		fresh.append(place[at])
+	var made := []
+	made.resize(Mesh.ARRAY_MAX)
+	for kind: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1]:
+		var each: int = arrays[kind].size() / arrays[Mesh.ARRAY_VERTEX].size()
+		var values: Variant = arrays[kind].duplicate()
+		values.resize(used.size() * each)
+		for i in used.size():
+			for k in each:
+				values[i * each + k] = arrays[kind][used[i] * each + k]
+		made[kind] = values
+	made[Mesh.ARRAY_INDEX] = fresh
+	return _made(made)
+
+
+func _made(arrays: Array) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT | Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
+	out.custom_aabb = AABB(Vector3(-0.9, -0.1, -0.9), Vector3(1.8, 2.2, 1.8))
+	return out
+
+
+## 뼈와 무게를 셰이더가 읽는 자리로 옮긴다
+func _convert(mesh: Mesh) -> ArrayMesh:
 	var arrays := mesh.surface_get_arrays(0)
 	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	if keep < 1.0:
-		var maker := ImporterMesh.new()
-		var bare := []
-		bare.resize(Mesh.ARRAY_MAX)
-		for kind: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_INDEX]:
-			bare[kind] = arrays[kind]
-		maker.add_surface(Mesh.PRIMITIVE_TRIANGLES, bare)
-		maker.generate_lods(60.0, 60.0, [])
-		var goal := index.size() * keep
-		for i in maker.get_surface_lod_count(0):
-			var lod := maker.get_surface_lod_indices(0, i)
-			if absf(lod.size() - goal) < absf(index.size() - goal):
-				index = lod
-	if keep < 0.2:
-		index = _cluster(arrays, index, FEW)
 	var total: int = arrays[Mesh.ARRAY_VERTEX].size()
 	var each: int = arrays[Mesh.ARRAY_BONES].size() / total
 	var place := {}
@@ -296,7 +350,4 @@ func _simplify(mesh: Mesh, keep: float, who: String) -> ArrayMesh:
 	made[Mesh.ARRAY_CUSTOM0] = bones
 	made[Mesh.ARRAY_CUSTOM1] = weights
 	made[Mesh.ARRAY_INDEX] = fresh
-	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, made, [], {}, Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT | Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
-	out.custom_aabb = AABB(Vector3(-0.9, -0.1, -0.9), Vector3(1.8, 2.2, 1.8))
-	return out
+	return _made(made)

@@ -72,5 +72,7 @@ func _show() -> void:
 		_hidden[i] = hide
 		if _casts[i] == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			_pieces[i].layers = 0 if hide else _layers[i]
+			if _pieces[i].has_node("thin"):      # 멀리서 대신 그리는 성긴 잎
+				_pieces[i].get_node("thin").layers = _pieces[i].layers
 		else:                    # 보이지 않는 것도 그림자는 보일 수 있다
 			_pieces[i].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if hide else _casts[i] as GeometryInstance3D.ShadowCastingSetting

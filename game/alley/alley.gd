@@ -51,11 +51,15 @@ const PLANTS := {
 }
 ## 이 거리보다 먼 작은 풀은 그리지 않는다
 const PLANT_DISTANCE := 34.0
+## 덩굴과 꽃 무더기는 가장자리가 이보다 멀면 성긴 잎으로 바꿔 그린다
+const THIN_FROM := 7.0
 ## 작은 물건은 이 거리까지만 그린다
 ## 가판 위의 자잘한 물건. 그림자는 구운 빛에 들어 있어 실시간으로는 드리우지 않는다
 const TRINKETS := ["food_apple_01", "yellow_onion", "wicker_basket_01", "ceramic_pot", "wooden_bowl_02", "carved_wooden_plate", "brass_pot_01", "iron", "rope", "water", "dark"]
 const SMALL := ["props", "bench", "cart", "stalls"]
 const SMALL_DISTANCE := 48.0
+## 그림자는 가장자리가 부드러워 모습보다 훨씬 간단해도 티가 나지 않는다
+const SHADE_DETAIL := 0.3
 const DAY_SUN := Color(0.963, 0.929, 0.866)          ## 한낮의 햇빛. art/alley/day.py의 SUN과 같다
 const MORNING_SKY := Vector3(0.80, 0.62, 0.56)      ## 해가 낮을 때 낮의 빛에 곱하는 빛깔
 const LIVING_LAYER := 2          ## 밤에 등불의 실제 빛을 받는 것들
@@ -228,7 +232,8 @@ func _aim(at: Vector2) -> void:
 
 
 func _dress(root: Node, place: String) -> void:
-	var shades := _shades(place) if root.name == "Static" else {}
+	var shades := _twins(place, "shade") if root.name == "Static" else {}
+	var thins := _twins(place, "thin") if root.name == "Nature" else {}
 	for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var parts := String(node.name).split("__")
 		var key := parts[0]
@@ -255,13 +260,28 @@ func _dress(root: Node, place: String) -> void:
 			shade.material_override = _shade
 			shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			shade.visibility_range_end = node.visibility_range_end
+			shade.lod_bias = SHADE_DETAIL
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			node.add_child(shade)
+		if thins.has(String(node.name)):   # 멀리서는 잎을 솎아 키운 것으로 바꿔 그린다
+			var thin := MeshInstance3D.new()
+			thin.name = "thin"
+			thin.mesh = thins[String(node.name)]
+			thin.material_override = node.material_override
+			thin.lod_bias = node.lod_bias
+			thin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			thin.visibility_range_begin = THIN_FROM + thin.mesh.get_aabb().get_longest_axis_size() * 0.5
+			node.visibility_range_end = thin.visibility_range_begin
+			if _plants.has(node):
+				_plants[thin] = _plants[node]
+				_plants.erase(node)
+			_leaves.append(thin)
+			node.add_child(thin)
 
 
-## art/light/shade.py가 만든, 그림자만 드리우는 모형
-func _shades(place: String) -> Dictionary:
-	var model: Node = load("res://%s/models/shade.glb" % place).instantiate()
+## 같은 이름의 조각을 대신하는 모형. shade는 그림자만 드리우고(art/light/shade.py), thin은 멀리서 그리는 성긴 잎이다(art/light/thin.py)
+func _twins(place: String, kind: String) -> Dictionary:
+	var model: Node = load("res://%s/models/%s.glb" % [place, kind]).instantiate()
 	var found := {}
 	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		found[String(node.name)] = node.mesh

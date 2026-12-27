@@ -5,6 +5,7 @@ extends SceneTree
 ## 사람마다 멀리서 대신 그리는 부품과, 그림자만 드리우는 한 덩어리, 아주 멀리서 그리는 한 덩어리(<이름>_far.res)를 만든다. 배경의 그림자는 shade.py가 만든다.
 
 const PEOPLE := "res://people/models/"
+const HONEST := preload("res://system/honest_lod.gd")     ## 멀어지면 바꿔 그릴 모양을 단다
 ## 부품마다 모양이 어긋나도 되는 거리(미터): [멀리서 그릴 때, 그림자]
 const SLACK := {"skin_head": [0.0042, 0.0075], "skin_arms": [0.0075, 0.014], "skin_legs": [0.0075, 0.014], "skin_body": [0.012, 0.020], "cloth": [0.015, 0.018], "leather": [0.017, 0.020], "steel": [0.010, 0.018], "wicker": [0.07, 0.02], "mouth": [0.014, 0.0]}
 const STRANDS := [0.14, 0.08]     ## 남기는 머리카락의 비율: [멀리서 그릴 때, 그림자]
@@ -45,7 +46,7 @@ func _person(who: String) -> void:
 		var is_hair := name.begins_with("hair")
 		var slack: Array = SLACK.get(name, SLACK.get(name.split("__")[0], [0.003, 0.005]))
 		if name != "lash":
-			var light := _thin(arrays, STRANDS[0]) if is_hair else _thin(arrays, LASHES) if name.begins_with("lash") else _pick(arrays, _level(node.mesh, slack[0]))
+			var light := _thin(arrays, STRANDS[0]) if is_hair else _thin(arrays, LASHES) if name.begins_with("lash") else _pick(arrays, _level(_steps(arrays, _bone_flags(node.mesh)), slack[0]))
 			if name in LINED:
 				_part_lining(light)
 			parts[name] = _mesh(light, not is_hair, _bone_flags(node.mesh))
@@ -108,7 +109,7 @@ func _make_far(model: Node3D, who: String, skin: Skin) -> void:
 			pieces.append(_thin(arrays, most * 3.0 / arrays[Mesh.ARRAY_INDEX].size(), 4.6))
 		else:
 			var whole := _weld(arrays)
-			pieces.append(_pick(whole, _fewest(_mesh(whole, true, _bone_flags(node.mesh)), most)))
+			pieces.append(_pick(whole, _fewest(_steps(whole, _bone_flags(node.mesh)), most)))
 		var spots := PackedVector2Array()       # 어느 부위인가. 인파의 옷과 머리를 물들일 때 쓴다(art/city/crowd.gd)
 		spots.resize(pieces[-1][Mesh.ARRAY_VERTEX].size())
 		spots.fill(Vector2(2.0 if name == "cloth__shirt" and not is_covered else PARTS.get(name, PARTS.get(name.split("_")[0], 0.0)), 0.0))
@@ -317,7 +318,7 @@ func _thin(arrays: Array, keep: float, most := 2.6) -> Array:
 ## 그림자에는 자리만 있으면 된다. 이음매를 없애면 훨씬 더 간단하게 줄일 수 있다
 func _soften(arrays: Array, slack: float, flags: int) -> Array:
 	var whole := _weld(arrays)
-	return _pick(whole, _level(_mesh(whole, true, flags), slack))
+	return _pick(whole, _level(_steps(whole, flags), slack))
 
 
 ## 같은 자리의 점을 합친다
@@ -392,6 +393,12 @@ func _bone_flags(mesh: ArrayMesh) -> int:
 func _mesh(arrays: Array, steps: bool, flags: int) -> ArrayMesh:
 	var maker := ImporterMesh.new()
 	maker.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, null, "", flags)   # 뼈로 움직이는 모형은 눌러 담으면 깨진다
-	if steps:
-		maker.generate_lods(25.0, 60.0, [])
+	return HONEST.again(maker.get_mesh()) if steps else maker.get_mesh()
+
+
+## 엔진이 간단히 해 본 모양들. SLACK과 FAR는 엔진이 적은 어긋남에 맞춘 값이다
+func _steps(arrays: Array, flags: int) -> ArrayMesh:
+	var maker := ImporterMesh.new()
+	maker.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, null, "", flags)
+	maker.generate_lods(25.0, 60.0, [])
 	return maker.get_mesh()
