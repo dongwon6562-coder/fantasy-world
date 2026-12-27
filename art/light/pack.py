@@ -3,7 +3,8 @@
 python pack.py <glb> ...            사람과 짐승
 python pack.py --press <glb> ...    풀과 나무(nature.glb)
 
-- 자리는 0.03mm, 그림의 자리는 8천 분의 1에 맞춘다. 눈에 보이지 않지만 소수점 아래가 가지런해져 압축이 잘 된다.
+- 자리는 0.03mm, 표정이 옮기는 거리는 0.12mm, 그림의 자리는 8천 분의 1에 맞춘다. 눈에 보이지 않지만 소수점 아래가 가지런해져 압축이 잘 된다.
+- 사람과 짐승의 법선과 접선은 엔진이 적는 방식(팔면체로 편 두 수)에 맞춰 촘촘한 눈금에 둔다. 1도(살갗은 0.2도) 안쪽이라 보이지 않고, 표정마다 되풀이해 적는 값까지 압축이 잘 된다.
 - --press는 법선을 고쳐 둔 잎과 풀에 법선과 꼭 직각인 접선을 적어 둔다. 직각이 아니면 엔진이 정점을 눌러 담지 못해 메모리를 절반쯤 더 쓴다.
 """
 import json
@@ -15,7 +16,7 @@ import numpy as np
 
 KIND = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 TYPE = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
-PLACE, SHAPE, WAY = 2. ** -15, 2. ** -15, 2. ** -9
+PLACE, SHAPE, WAY = 2. ** -15, 2. ** -13, 2. ** -9
 
 
 class Model:
@@ -53,7 +54,7 @@ class Model:
             a["min"], a["max"] = low.tolist(), high.tolist()
 
     def add(self, x):
-        self.data += b"\0" * (-len(self.data) % 4)
+        self.data = self.data + b"\0" * (-len(self.data) % 4)       # 읽어 둔 값이 옛 자리를 가리키고 있으면 늘리지 못해 새로 만든다
         self.j["bufferViews"].append({"buffer": 0, "byteOffset": len(self.data), "byteLength": x.nbytes, "target": 34962})
         self.data += x.tobytes()
         self.j["accessors"].append({"bufferView": len(self.j["bufferViews"]) - 1, "componentType": 5126, "count": len(x), "type": "VEC4"})
@@ -95,6 +96,19 @@ def tangents(place, normal, uv, order):
     return np.hstack([t, side[:, None]]).astype(np.float32)
 
 
+def settle(way, steps):
+    """방향을 팔면체로 편 눈금 위로 옮긴다. steps는 -1에서 1까지를 나누는 수의 절반"""
+    n = way.astype(np.float64)
+    n /= np.maximum(np.abs(n).sum(1, keepdims=True), 1e-20)
+    flat = np.where(n[:, 2:] < 0, (1 - np.abs(n[:, 1::-1])) * np.where(n[:, :2] >= 0, 1, -1), n[:, :2])
+    flat = np.round(flat * steps) / steps
+    z = 1 - np.abs(flat).sum(1, keepdims=True)
+    under = np.maximum(-z, 0)
+    n = np.hstack([flat + np.where(flat >= 0, -under, under), z])
+    return (n / np.linalg.norm(n, axis=1, keepdims=True)).astype(np.float32)
+
+
+SMOOTH = ("skin", "cornea", "eye", "mouth")     # 매끈하고 번들거려 법선이 조금만 거칠어도 보이는 것
 BENT = ("branches", "grass_medium_01", "leafcard", "periwinkle_plant", "celandine_01", "dandelion_01")     # 법선을 고쳐 둔 것
 
 
@@ -118,6 +132,18 @@ def pack(path, press):
                     r = np.round(w * 255)
                     r[np.arange(len(r)), r.argmax(1)] += 255 - r.sum(1)
                     w[:] = r / 255
+                if "NORMAL" in a and a["NORMAL"] not in m.done:
+                    m.done.add(a["NORMAL"])
+                    smooth = mesh["name"].startswith(SMOOTH)
+                    n = m.view(a["NORMAL"])
+                    if not smooth and "TANGENT" not in a and "TEXCOORD_0" in a:
+                        t = tangents(m.view(a["POSITION"]).astype(np.float64), n, m.view(a["TEXCOORD_0"]).astype(np.float64), m.view(p["indices"]).reshape(-1, 3).astype(int))
+                        t[:, :3] = settle(t[:, :3], 128)
+                        n[:] = settle(n, 128)
+                        del n, w
+                        a["TANGENT"] = m.add(t)
+                    else:
+                        n[:] = settle(n, 512)
             elif press and mesh["name"].split("__")[0].endswith(BENT) and "TANGENT" not in a and "TEXCOORD_0" in a and "NORMAL" in a:
                 a["TANGENT"] = m.add(tangents(m.view(a["POSITION"]).astype(np.float64), m.view(a["NORMAL"]), m.view(a["TEXCOORD_0"]).astype(np.float64), m.view(p["indices"]).reshape(-1, 3).astype(int)))
     m.save(path)

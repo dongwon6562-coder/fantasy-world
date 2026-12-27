@@ -77,6 +77,7 @@ var _books: Array[Resource] = []       # 모습마다의 몸짓 기록
 var _firsts := []                      # 모습마다 몸짓이 시작하는 줄과 장면 수와 빠르기
 var _strides := PackedFloat32Array()
 var _groups := []                      # [모습][거리] -> MultiMesh
+var _shadows := []                     # [모습][거리] -> 그림자만 드리우는 MultiMesh. 한 단계 간단한 모형이다
 var _nodes: Array[MultiMeshInstance3D] = []
 var _buffers := []
 var _lists := []                       # 이번에 그릴 사람들
@@ -150,6 +151,7 @@ func _load_looks() -> void:
 			_firsts.append([])
 			_strides.append(1.24)
 			_groups.append([])
+			_shadows.append([])
 			_buffers.append([])
 			continue
 		var book: Resource = load(FOLDER + name + ".res")
@@ -161,28 +163,37 @@ func _load_looks() -> void:
 		_firsts.append(firsts)
 		_strides.append(book.get_meta("stride"))
 		var levels := []
+		var shadows := []
 		var buffers := []
 		for level in 3:
-			var many := MultiMesh.new()
-			many.transform_format = MultiMesh.TRANSFORM_3D
-			many.use_custom_data = true
-			many.mesh = book.get_meta("meshes")[level]
-			many.instance_count = MOST
-			many.visible_instance_count = 0
-			var node := MultiMeshInstance3D.new()
-			node.multimesh = many
-			node.material_override = _paint(book, dyes, hairs, 4 if level == 0 else 2)
-			node.custom_aabb = AABB(Vector3(-40, -8, -258), Vector3(56, 14, 130))
-			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if level < 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			node.layers = 3
-			add_child(node)
-			_nodes.append(node)
+			var many := _many(book, level, _paint(book, dyes, hairs, 4 if level == 0 else 2), false)
+			if level < 2:
+				shadows.append(_many(book, level + 1, _paint(book, dyes, hairs, 2), true))
 			levels.append(many)
 			var numbers := PackedFloat32Array()
 			numbers.resize(MOST * 16)
 			buffers.append(numbers)
 		_groups.append(levels)
+		_shadows.append(shadows)
 		_buffers.append(buffers)
+
+
+func _many(book: Resource, level: int, paint: ShaderMaterial, only_shadow: bool) -> MultiMesh:
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_custom_data = true
+	many.mesh = book.get_meta("meshes")[level]
+	many.instance_count = MOST
+	many.visible_instance_count = 0
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = many
+	node.material_override = paint
+	node.custom_aabb = AABB(Vector3(-40, -8, -258), Vector3(56, 14, 130))
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if only_shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.layers = 3
+	add_child(node)
+	_nodes.append(node)
+	return many
 
 
 func _paint(book: Resource, dyes: PackedVector3Array, hairs: PackedVector3Array, bones: int) -> ShaderMaterial:
@@ -990,6 +1001,8 @@ func _draw_all(camera: Camera3D, eye: Vector2) -> void:
 func _draw(look: int, level: int, list: Array) -> void:
 	var many: MultiMesh = _groups[look][level]
 	many.visible_instance_count = list.size()
+	if level < 2:
+		_shadows[look][level].visible_instance_count = list.size()
 	if list.is_empty():
 		return
 	var numbers: PackedFloat32Array = _buffers[look][level]
@@ -1028,6 +1041,8 @@ func _draw(look: int, level: int, list: Array) -> void:
 		numbers[at + 15] = one.mark
 		at += 16
 	many.buffer = numbers
+	if level < 2:
+		_shadows[look][level].buffer = numbers
 
 
 ## 그 자리에서 가장 가까운 사람. 없으면 null

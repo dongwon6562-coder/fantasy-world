@@ -4,11 +4,18 @@
 
 1. `python slim.py alley | square | lower` 작은 소품과 기와의 삼각형을 덜어 낸다. `art/alley/assemble.py`나 `art/square/build_square.py`, `art/lower/build_lower.py`로 배경을 다시 만든 다음에 한 번만 돌린다. bpy가 든 파이썬으로 돌린다.
 2. `python shade.py alley | square | lower | city` 배경의 그림자만 드리우는 `shade.glb`를 만든다. 어떤 물건이 그림자를 드리우는지는 `game/alley/alley.gd`의 `_dress`와 맞춰야 한다.
-3. `python pack.py <사람과 짐승의 glb>`와 `python pack.py --press <nature.glb>` 보이는 모습은 그대로 두고 파일과 메모리를 줄인다. 그다음 `godot --headless --path game --import`
-4. `godot --headless --path game -s ../art/light/light.gd -- <이름> <이름> ...` 사람마다 `<이름>_light.res`와 `<이름>_far.res`를 만든다. 사람의 모형을 고쳤으면 꼭 다시 돌린다. 안 돌리면 멀리서는 옛 모습이 보인다.
-5. `art/light/sight.gd` 마을의 칸마다 무엇이 보이는지 재서 `game/alley/sight.json`에 적는다. 게임은 `game/alley/sight.gd`가 이것을 읽어, 집과 담에 가려 안 보이는 조각을 그리지 않는다. 배경의 모형이나 조각의 이름을 바꾸면 다시 돌린다. 안 돌리면 새 조각이 사라져 보일 수 있다. 둘로 나누어 돌리면 한 시간쯤 걸린다.
+3. `python strands.py <사람의 glb>` 머리카락과 수염의 띠에서 없어도 모양이 같은 마디를 덜어 낸다. `art/people`로 사람을 새로 만든 다음 한 번만 돌린다.
+4. `python pack.py <사람과 짐승의 glb>`와 `python pack.py --press <nature.glb>` 보이는 모습은 그대로 두고 파일과 메모리를 줄인다. 그다음 `godot --headless --path game --import`
+5. `python thin.py alley | square | lower | city` 멀리서 대신 그리는 성긴 덩굴과 꽃 `thin.glb`를 만든다. 긴 덩굴은 나눠서 `nature.glb`에 다시 담고 `sight.json`에도 적는다.
+6. `godot --headless --path game -s ../art/light/light.gd -- <이름> <이름> ...` 사람마다 `<이름>_light.res`와 `<이름>_far.res`를 만든다. 사람의 모형을 고쳤으면 꼭 다시 돌린다. 안 돌리면 멀리서는 옛 모습이 보인다.
+7. 큰 도시 사람(`city..`)을 고쳤으면 `art/city/crowd.gd`로 인파 모형도 다시 만든다.
+8. `art/light/sight.gd` 마을의 칸마다 무엇이 보이는지 재서 `game/alley/sight.json`에 적는다. 게임은 `game/alley/sight.gd`가 이것을 읽어, 집과 담에 가려 안 보이는 조각을 그리지 않는다. 배경의 모형이나 조각의 이름을 바꾸면 다시 돌린다. 안 돌리면 새 조각이 사라져 보일 수 있다. 둘로 나누어 돌리면 한 시간쯤 걸린다.
 
 사람은 5m(`PersonLook.LIGHT_FROM`)보다 멀면 가벼운 모형으로, `PersonLook.FAR_FROM`보다 멀면 그림 한 장 없이 정점 색만 입힌 한 덩어리로 바뀐다. 그보다 멀리 있는 사람은 가까이 올 때까지 자세한 모형을 읽어 들이지 않는다(`game/people/resident.gd`). 뼈로 움직이는 모형은 정점을 눌러 담으면(COMPRESS_ATTRIBUTES) 화면이 깨진다.
+
+멀어지면 바꿔 그리는 간단한 모양(LOD)은 `game/system/honest_lod.gd`가 모형을 가져올 때 다시 만든다. 엔진이 적는 어긋남은 각진 나무 기둥에서 실제의 열 배가 넘어, 멀리서도 가장 자세한 모양을 그리기 때문이다. 배경의 `static.glb`, `shade.glb`와 사람의 `.import`에 `import_script/path`로 적혀 있다. 새 모형을 더하면 같은 줄을 적는다. 얼굴과 줄무늬 천은 달라 보여서 엔진의 것을 그대로 쓴다. 이 스크립트를 고치면 모형 파일을 `touch`하고 `.godot/imported`의 같은 이름 `.md5`를 지운 다음 다시 가져온다.
+
+인파는 부위마다 따로 줄인다(`art/city/crowd_maker.gd`). 한꺼번에 줄이면 머리나 윗몸이 통째로 사라진다. 그림자는 한 단계 간단한 모형이 맡는다.
 
 담는 설정(`.import`)도 크기를 가른다.
 - 그림은 `compress/mode=2`와 `mipmaps/generate=true`로 담는다. 빠뜨리면 한 장이 메모리를 4배로 쓰고 멀리서 자글거린다.
@@ -21,3 +28,11 @@
 | 골목 | 135만 + 125만 | 96만 + 35만 |
 | 광장 입구 | 127만 + 92만 | 85만 + 32만 |
 | 광장 끝에서 본 전체 | 183만 + 121만 | 123만 + 42만 |
+
+0.1.25에서 큰 도시를 줄인 결과. 사람은 멀리서 보는 인파 모형만 있을 때다.
+
+| 화질 Q2에서 본 곳 | 전 (모습 + 그림자) | 후 |
+|---|---|---|
+| 시장 | 62만 + 60만 | 45만 + 21만 |
+| 거리 | 95만 + 27만 | 56만 + 9만 |
+| 성 앞마당 | 92만 + 50만 | 58만 + 17만 |

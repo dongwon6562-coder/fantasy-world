@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bb5rrull7cnmx"
-path="res://.godot/imported/city22_head_color.webp-69a6784ae481615a1e95a410979c8afa.ctex"
+path.bptc="res://.godot/imported/city22_head_color.webp-69a6784ae481615a1e95a410979c8afa.bptc.ctex"
+path.astc="res://.godot/imported/city22_head_color.webp-69a6784ae481615a1e95a410979c8afa.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://people/textures/city22_head_color.webp"
-dest_files=["res://.godot/imported/city22_head_color.webp-69a6784ae481615a1e95a410979c8afa.ctex"]
+dest_files=["res://.godot/imported/city22_head_color.webp-69a6784ae481615a1e95a410979c8afa.bptc.ctex", "res://.godot/imported/city22_head_color.webp-69a6784ae481615a1e95a410979c8afa.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -24,7 +26,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
