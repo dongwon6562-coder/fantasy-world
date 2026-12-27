@@ -34,9 +34,10 @@ static func again(mesh: ArrayMesh, flat := false, care := CARE) -> ArrayMesh:
 		made.add_blend_shape(mesh.get_blend_shape_name(i))
 	for i in mesh.get_surface_count():
 		var arrays := mesh.surface_get_arrays(i)
+		var lit := flat and arrays[Mesh.ARRAY_NORMAL] != null     # 그림자만 드리우는 모형에는 결이 없다
 		var flags := mesh.surface_get_format(i) & ~((1 << Mesh.ARRAY_MAX) - 1)
-		var levels := _levels(arrays, mesh.get_aabb().get_longest_axis_size(), 0.6 if flat else WORTH, care)
-		if flat:
+		var levels := _levels(arrays, mesh.get_aabb().get_longest_axis_size(), 0.6 if lit else WORTH, care)
+		if lit:
 			for gap: float in levels:
 				levels[gap] = _flatten(arrays, levels[gap])
 		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, mesh.surface_get_blend_shape_arrays(i), levels, flags)
