@@ -8,7 +8,7 @@ const CALL := [9.0, 170.0]       ## 휘파람을 불 수 있는 거리
 const TIED := 3.4                ## 가로대에서 이 안에 내리면 매어 둔다
 const HOME := 26.0               ## 풀밭에서 이보다 멀리 두고 자면 혼자 돌아간다
 ## 말을 매는 가로대: [자리, 보는 쪽(도)]
-const RAILS := [[Vector3(-8.2, 0, -44.5), 96.0], [Vector3(-14.2, 0, -156.5), 90.0], [Vector3(-146.6, 0, -57.2), 20.0]]
+const RAILS := [[Vector3(-8.2, 0, -44.5), 96.0], [Vector3(-12.5, -5.55, -143.6), 78.0], [Vector3(-146.6, 0, -57.2), 20.0]]
 
 static var here: Steed
 
@@ -364,11 +364,14 @@ func _build_rails() -> void:
 		var at: Vector3 = rail[0]
 		var query := PhysicsRayQueryParameters3D.create(Vector3(at.x, 90.0 if at.x < Mountain.WEST else 6.0, at.z), Vector3(at.x, -20.0, at.z))
 		var hit := get_world_3d().direct_space_state.intersect_ray(query)
-		if hit:
+		if hit and at.y == 0.0:      # 도시 앞의 땅은 가까이 가야 놓여서 높이를 적어 둔다
 			at = hit.position
 		var node := Kit.piece("rail", "pen")
 		add_child(node)
 		node.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(rail[1])), at - Basis(Vector3.UP, deg_to_rad(rail[1])) * Vector3(0.95, 0, 0))
+		var other := Kit.piece("rail", "pen")      # 기둥이 한쪽에만 있어 돌려서 하나 더 댄다
+		other.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(1.9, 0, 0))
+		node.add_child(other)
 		for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 			mesh.layers |= 2
 			mesh.visibility_range_end = 60.0
