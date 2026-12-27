@@ -27,7 +27,7 @@ var _name: Label
 var _text: Label
 var _facts: VBoxContainer
 var _act: Button
-var _view: SubViewportContainer
+var _view: TextureRect
 var _stage: SubViewport
 var _hold := Node3D.new()        # 돌아가는 받침
 var _camera := Camera3D.new()
@@ -112,8 +112,10 @@ func _ready() -> void:
 
 ## 물건을 세워 두고 비추는 작은 방
 func _build_stage() -> void:
-	_view = SubViewportContainer.new()
-	_view.stretch = true
+	_view = TextureRect.new()
+	_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_view.mouse_filter = Control.MOUSE_FILTER_STOP
+	_view.resized.connect(_fit)
 	_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_view.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventScreenDrag or event is InputEventMouseMotion and event.button_mask:
@@ -121,14 +123,14 @@ func _build_stage() -> void:
 			_hold.rotation.y += _drag)
 	_stage = SubViewport.new()
 	_stage.own_world_3d = true
+	_stage.transparent_bg = true
 	_stage.msaa_3d = Viewport.MSAA_4X
 	_stage.scaling_3d_scale = 1.0
 	_stage.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_view.add_child(_stage)
+	_view.texture = _stage.get_texture()
 	var room := WorldEnvironment.new()
 	room.environment = Environment.new()
-	room.environment.background_mode = Environment.BG_COLOR
-	room.environment.background_color = Color(0.030, 0.022, 0.017)
 	room.environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	_stage.add_child(room)
 	for light: Array in [[Vector3(-42, 35, 0), 1.15, Color(1.0, 0.93, 0.83)], [Vector3(-12, -128, 0), 0.8, Color(0.62, 0.76, 1.0)], [Vector3(-20, -40, 0), 0.3, Color(1.0, 0.95, 0.9)]]:
@@ -140,6 +142,11 @@ func _build_stage() -> void:
 	_camera.fov = 30.0
 	_stage.add_child(_camera)
 	_stage.add_child(_hold)
+
+
+## 화면의 진짜 화소 수에 맞춰 그려야 또렷하다. 두 배까지만
+func _fit() -> void:
+	_stage.size = Vector2i((_view.size * minf(get_viewport().get_final_transform().x.length(), 2.0)).max(Vector2(8, 8)))
 
 
 func open(mode: String) -> void:

@@ -469,14 +469,14 @@ func _reveal() -> void:
 	_show = Suit.make(what) if slot == "armor" else Arms.make(what)
 	add_child(_show)
 	if slot == "sword":
-		_show.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(68)) * Basis(Vector3.BACK, PI / 2.0), ANVIL + Vector3(-0.40, 0.022, -0.10))
+		_show.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(68)) * Basis(Vector3.BACK, PI / 2.0), ANVIL + Vector3(-0.50, 0.022, -0.14))
 	elif slot == "shield":
 		_show.global_transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-28)), ANVIL + Vector3(0, 0.36, 0.02))
 	else:
 		_show.global_transform = Transform3D(Basis(Vector3.UP, 0.25), Vector3(ANVIL.x, _ground() - 0.18, ANVIL.z - 0.40))
 	_light.visible = true
 	_light.global_position = ANVIL + Vector3(0.25, 0.75, 0.55)
-	_player().zoom = 0.80
+	_player().zoom = 0.94 if slot == "sword" else 0.80
 	var look := ANVIL + Vector3(0, {"sword": 0.02, "shield": 0.30, "armor": 0.60}[slot], 0)
 	_player().work_at(VIEWS.strike[0], look, VIEWS.strike[2], 0.1)
 
