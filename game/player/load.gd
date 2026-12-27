@@ -12,6 +12,7 @@ const KINDS := {
 	"crate": {pieces = ["crate"], wide = 0.205, low = 0.105, lift = 0.150, words = ["상자 속에서 그릇이 부딪친다. 천천히 걸어야겠다.", "안에서 그릇 깨지는 소리가 났다."], sound = "clink_%d", sounds = 3},
 	"logs": {wide = 0.30, low = -0.03, lift = 0.02, tough = true},
 	"stones": {wide = 0.245, low = 0.08, lift = 0.05, tough = true},
+	"sandbag": {wide = 0.22, low = -0.01, lift = 0.05, tough = true},
 	"apples": {pieces = ["basket", "apples"], wide = 0.175, low = 0.080, lift = 0.165, words = ["사과가 굴러떨어진다. 천천히 걸어야겠다.", "사과가 반이나 떨어졌다."], sound = "soft_%d", sounds = 4},
 }
 
@@ -46,6 +47,8 @@ func _init(what := "water") -> void:
 			_body.add_child(log_)
 	elif kind == "stones":
 		_body.add_child(HouseModel.piece("stones"))
+	elif kind == "sandbag":
+		_body.add_child(Flood.bag(randi() % 3))
 	for piece: String in KINDS[kind].get("pieces", []):
 		var part := Kit.piece(piece, "loads")
 		_body.add_child(part)

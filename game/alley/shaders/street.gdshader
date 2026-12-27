@@ -11,6 +11,8 @@ uniform sampler2D mud_detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D lightmap : filter_linear, repeat_disable;
 uniform sampler2D nightmap : filter_linear, repeat_disable;
 uniform sampler2D daymap : filter_linear, repeat_disable;
+uniform sampler2D feastmap : filter_linear, repeat_disable;   // 축제의 등불과 모닥불에서 오는 빛
+uniform float feasting = 0.0;    // 축제의 빛을 받는 곳이면 1
 
 global uniform vec4 beast;     // 늑대의 자리(x, z), 향한 각도, 땅에 붙은 정도
 varying vec3 world_pos;
@@ -75,6 +77,9 @@ void fragment() {
 	}
 
 	vec3 light = baked_light(lightmap, nightmap, daymap, UV2);
+	if (feast * feasting > 0.0) {
+		light += texture(feastmap, UV2).rgb * feast;
+	}
 	if (beast.w > 0.01) {
 		light *= under_beast(world_pos.xz);
 	}

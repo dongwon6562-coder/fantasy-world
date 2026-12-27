@@ -55,8 +55,29 @@ func promises() -> Array:
 	var house: House = _first("house")
 	if house != null and house.todo():
 		out.append({key = "house", title = "집 짓기", from = "나와의 약속", text = house.todo(), goal = "place plot", ready = false})
+	out.append_array(_events())
 	var early := out.filter(func(one: Dictionary) -> bool: return one.ready)
 	return early + out.filter(func(one: Dictionary) -> bool: return not one.ready)
+
+
+## 다가오거나 벌어지고 있는 큰 사건
+func _events() -> Array:
+	var flood: Flood = _first("flood")
+	if flood != null and Happenings.is_on("flood"):
+		return flood.promises()
+	if Happenings.is_on("raid"):
+		return [{key = "raid", title = "고블린을 막자", from = "종이 울린다", text = "고블린이 가판의 물건을 노린다. 짐을 진 놈을 때리면 떨어뜨린다.", goal = "place well", ready = false}]
+	if Happenings.stage == "over":
+		return []
+	if Happenings.is_today("feast"):
+		return [{key = "feast", title = "등불 축제", from = "마을 사람들", text = "해가 지면 광장에 모두 모인다. 춤추고, 사과를 던지고, 밤이 깊으면 하늘등을 띄운다.", goal = "place well", ready = false}]
+	if Happenings.is_tomorrow("feast"):
+		return [{key = "feast", title = "내일은 등불 축제", from = "마을 사람들", text = "내일 해 질 녘에 광장에서 열린다.", goal = "place well", ready = false}]
+	if Happenings.is_today("raid"):
+		return [{key = "raid", title = "오늘 밤을 조심하자", from = "마을의 소문", text = "고블린이 마을 가까이까지 왔다고 한다. 칼을 챙겨 두자. 밤에 종이 울리면 광장으로 가자.", goal = "place well", ready = false}]
+	if Happenings.is_tomorrow("flood") or Happenings.is_today("flood"):
+		return [{key = "flood", title = "큰비가 온다", from = "마을의 소문", text = "개울이 넘치면 아랫마을의 농부네 집이 가장 먼저 잠긴다. 낮이 되면 가 보자.", goal = "place farm", ready = false}]
+	return []
 
 
 func _request(name: String) -> Dictionary:

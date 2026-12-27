@@ -5,6 +5,8 @@ extends Node
 const NEAR := 1.7                ## 이 안의 사람은 비켜 간다
 const RUN_AWAY := 2.3            ## 겁에 질려 달아나는 빠르기
 
+var guest: Guest                 ## 큰 사건에 나온 동안 할 일을 대신 정해 준다. 여느 날에는 비어 있다
+
 var _body: PersonBody
 var _talk: PersonTalk
 var _path: Array[Vector3] = []   # 지금 가는 길
@@ -45,6 +47,7 @@ func is_set() -> bool:
 
 ## 무서운 일을 보거나 당했다. 하던 일을 버리고 달아나 얼마 동안 나오지 않는다
 func flee(how_long: float) -> void:
+	dismiss()
 	if _scared <= 0.0:
 		_usual = _body.walk.speed
 	_scared = maxf(_scared, how_long)
@@ -59,6 +62,7 @@ func is_fleeing() -> bool:
 
 ## 쓰러졌다. 일어날 때까지 아무 일도 하지 않는다
 func lie_down() -> void:
+	dismiss()
 	_going = false
 	_paused = false
 	_body.walk.stop()
@@ -104,10 +108,54 @@ func _process(delta: float) -> void:
 		walk.face(_talk.partner.owner.global_position)
 		return
 	walk.face(_look_at)
+	if guest != null:
+		guest.be(delta)
+		return
 	_stay -= delta
 	_wait(delta)
 	if _stay <= 0.0 and not _going:
 		_next()
+
+
+## 큰 사건에 불려 나온다. 하던 일은 그만둔다
+func invite(one: Guest) -> void:
+	guest = one
+	_going = false
+	_paused = false
+	_body.walk.stop()
+	set("doing", "event")
+
+
+## 불려 나왔던 일이 끝났다. 제 일로 돌아가는 것은 go_back이 한다
+func dismiss() -> void:
+	if guest == null:
+		return
+	guest.leave()
+	guest = null
+	_going = false
+	_body.walk.stop()
+
+
+## 큰 사건이 끝나 하던 일로 돌아간다
+func go_back() -> void:
+	pass
+
+
+## 지금 불러도 되는가
+func can_come() -> bool:
+	return is_set() and guest == null and not _talk.is_busy() and _talk.partner == null and not _talk.harm.is_out() and _scared <= 0.0
+
+
+## 골목과 광장을 지나 그곳까지 가는 길
+static func way_between(here: Vector3, to: Vector3) -> Array[Vector3]:
+	var inside := SquareRoute.knows(here)
+	if inside and SquareRoute.knows(to):
+		return SquareRoute.along(here, to)
+	if inside:
+		return SquareRoute.along(here, ResidentErrand.GATE) + PersonRoute.along(ResidentErrand.GATE, to)
+	if SquareRoute.knows(to):
+		return PersonRoute.along(here, ResidentErrand.GATE) + SquareRoute.along(ResidentErrand.GATE, to)
+	return PersonRoute.along(here, to)
 
 
 ## 플레이어가 자고 일어나 새 아침이 되었다
@@ -139,6 +187,9 @@ func _on_arrived() -> void:
 	if _paused:
 		return
 	_going = false
+	if guest != null:
+		guest.arrive()
+		return
 	_reached()
 
 

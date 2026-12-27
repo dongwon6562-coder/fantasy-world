@@ -88,6 +88,11 @@ func _is_hunting_ground(at: Vector3) -> bool:
 	return Forest.is_outside(at) and not Place.is_indoors(at)
 
 
+## 제자리에서 이보다 멀리는 쫓지 않는다
+func _leash() -> float:
+	return LEASH
+
+
 ## 몸을 입고 그 자리에 선다. 장면에 넣은 다음에 부른다
 func setup(weapon: String, look: float, at: Vector3, yaw: float) -> void:
 	position = at
@@ -300,7 +305,7 @@ func _chase(delta: float) -> void:
 	var way := _gap()
 	var away := way.length()
 	_lost = 0.0 if away < 26.0 and _can_see() else _lost + delta
-	if _lost > LOSE or _flat(global_position - _post).length() > LEASH or _player.wounds.fallen or not Forest.is_outside(_player.global_position) or Deep.holds(_player.global_position) != Deep.holds(global_position):
+	if _lost > LOSE or _flat(global_position - _post).length() > _leash() or _player.wounds.fallen or not _is_hunting_ground(_player.global_position) or Deep.holds(_player.global_position) != Deep.holds(global_position):
 		_give_up()
 		return
 	_dodge_blade(way, away)

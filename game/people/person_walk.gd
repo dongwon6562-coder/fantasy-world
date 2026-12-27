@@ -41,6 +41,8 @@ var low := 0.0
 var sitting := 0.0
 ## 참이면 스스로 길을 가지 않고 lead가 정하는 대로 옮긴다(큰 도시의 인파)
 var led := false
+## 이끌려 갈 때 나아가는 쪽. 비어 있으면 얼굴이 향한 쪽이다. 춤출 때는 옆을 보며 돈다
+var side_way := Vector3.ZERO
 
 var _seat := {}                    # 앉은 자리: at, yaw, height 바닥에서 앉는 판까지, from과 from_yaw 앉기 전에 서 있던 곳, floor 바닥의 높이
 var _down := false                 # 앉으려는 중이거나 앉아 있다
@@ -390,7 +392,7 @@ func rise() -> void:
 
 
 func _step(delta: float) -> void:
-	var ahead := Vector3(sin(_yaw), 0, cos(_yaw))
+	var ahead := side_way if side_way != Vector3.ZERO else Vector3(sin(_yaw), 0, cos(_yaw))
 	var stride := _stride()
 	var moving := _velocity > 0.06
 	for i in 2:
@@ -541,7 +543,7 @@ func place_legs(hips_turn: Vector3, delta: float) -> void:
 		var reach: float = minf(way.length(), (leg.thigh + leg.shin) * 0.9995)
 		var line := way.normalized()
 		var bend: float = clampf((leg.thigh * leg.thigh + reach * reach - leg.shin * leg.shin) / (2.0 * leg.thigh * reach), -1.0, 1.0)
-		var front := (twist * Vector3.BACK).slerp(Vector3.BACK, 0.5)
+		var front := Vector3.BACK.rotated(Vector3.UP, angle_difference(_yaw, foot.yaw) * 0.5)
 		var pole := (front - line * front.dot(line)).normalized()
 		var knee: Vector3 = hip + (line * bend + pole * sqrt(1.0 - bend * bend)) * leg.thigh
 		var thigh: Quaternion = (_frame(knee - hip, front) * leg.thigh_rest.inverse()).get_rotation_quaternion()

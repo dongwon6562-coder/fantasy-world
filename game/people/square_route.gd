@@ -30,7 +30,19 @@ const LINKS := [
 const BLOCKS: Array[Vector3] = [Vector3(0.6, 19.6, 1.75), Vector3(-5.6, 15.6, 2.1), Vector3(6.8, 12.4, 1.75), Vector3(7.6, 17.4, 1.75), Vector3(-7.5, 21.3, 1.75), Vector3(5.6, 26.4, 1.75), Vector3(-5.6, 32.0, 2.4)]
 const GATE_Z := 8.4
 
+## 축제 때만 다니는 자리: 잔칫상의 양 끝과 모닥불의 바깥쪽
+const FESTIVE: Array[Vector2] = [Vector2(-1.95, 24.8), Vector2(3.15, 24.8), Vector2(4.05, 13.6)]
+const FESTIVE_LINKS := [[65, 7], [65, 10], [65, 18], [66, 4], [66, 28], [66, 29], [67, 19], [67, 3]]
+const FESTIVE_SHUT := [2, 5, 6]          ## 잔칫상과 춤추는 자리에 막힌 자리
+
 static var _map: AStar3D
+static var _is_festive := false
+
+
+## 축제의 물건을 돌아가게 한다
+static func festive(on: bool) -> void:
+	_is_festive = on
+	_map = null
 
 
 ## 광장 안인가
@@ -65,6 +77,13 @@ static func along(from: Vector3, to: Vector3) -> Array[Vector3]:
 			_map.add_point(i, Vector3(POINTS[i].x, 0, POINTS[i].y))
 		for link: Array in LINKS:
 			_map.connect_points(link[0], link[1])
+		if _is_festive:
+			for i in FESTIVE.size():
+				_map.add_point(POINTS.size() + i, Vector3(FESTIVE[i].x, 0, FESTIVE[i].y))
+			for link: Array in FESTIVE_LINKS:
+				_map.connect_points(link[0], link[1])
+			for i: int in FESTIVE_SHUT:
+				_map.remove_point(i)
 	var points: Array[Vector3] = []
 	var start := Vector3(from.x, 0, from.z)
 	var goal := Vector3(to.x, 0, to.z)

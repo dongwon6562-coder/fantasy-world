@@ -5,6 +5,7 @@ extends VBoxContainer
 var _sliders := {}
 var _values := {}
 var _flip: Button
+var _told: Label
 var _teach: Button
 var _fights: Array[Button] = []
 
@@ -49,6 +50,22 @@ func _init() -> void:
 	row.add_child(gap)
 	row.add_child(_teach)
 	row.add_child(again)
+	_add_event_calls()
+
+
+## 시험하는 동안에만 두는 줄. 출시 전에 지운다
+func _add_event_calls() -> void:
+	var row := _add_row("시험용: 큰 사건")
+	for what: String in Happenings.KINDS:
+		var one := UiStyle.button(Happenings.NAMES[what])
+		one.custom_minimum_size = Vector2(130, 40)
+		one.pressed.connect(func() -> void:
+			Happenings.call_up(what)
+			_told.text = "%s 찾아와요" % ("오늘" if Happenings.is_today(what) else "내일") if Happenings.kind == what else "지금은 안 돼요")
+		row.add_child(one)
+	_told = UiStyle.label(UiStyle.REGULAR, 15, UiStyle.GOLD)
+	row.add_child(_told)
+
 
 
 func refresh() -> void:
@@ -56,6 +73,7 @@ func refresh() -> void:
 		_sliders[name].set_value_no_signal(Settings.get(name))
 		_say(name)
 	_teach.text = "조작 안내 다시 보기"
+	_told.text = ""
 	for i in _fights.size():
 		_fights[i].modulate.a = 1.0 if i == Settings.fight else 0.45
 		_fights[i].add_theme_color_override("font_color", UiStyle.GOLD if i == Settings.fight else UiStyle.INK)

@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Fantasy World"
-config/version="0.1.28"
+config/version="0.1.29"
 run/main_scene="res://alley/alley.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.png"
@@ -26,6 +26,7 @@ Skill="*res://system/skill.gd"
 Finds="*res://system/finds.gd"
 Gear="*res://system/gear.gd"
 Requests="*res://guild/requests.gd"
+Happenings="*res://events/happenings.gd"
 FpsOverlay="*res://debug/fps_overlay.gd"
 
 [display]
@@ -105,6 +106,10 @@ indoors={
 "value": 0.0
 }
 cave={
+"type": "float",
+"value": 0.0
+}
+feast={
 "type": "float",
 "value": 0.0
 }

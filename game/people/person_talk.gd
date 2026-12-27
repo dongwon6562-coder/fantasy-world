@@ -18,6 +18,8 @@ const GUILD := "res://people/talk/guild/%s/"      ## 의뢰를 맡겼거나 꾸�
 const HARM_MOODS := {"pain": ["startle", -0.6], "beg": ["", -0.5], "saved": ["nod", 0.5], "witness": ["startle", -0.5], "murder": ["startle", -0.7], "fear": ["startle", -0.5], "victim": ["startle", -0.35], "sorry": ["nod", 0.0], "unforgiven": ["nod", -0.4], "wounded": ["nod", 0.0], "hero": ["greet", 0.8], "mourn": ["nod", -0.35], "kin": ["nod", -0.6]}
 const RUEFUL := [["harm_sorry", "미안해요. 제가 잘못했어요."], ["harm_leave", "가 볼게요."]]
 const GIFT := ["gift_which", "이거 드릴게요."]
+const EVENTS := "res://people/talk/events/%s/"     ## 축제, 고블린 습격, 큰비를 두고 하는 말
+const EVENT_MOODS := {"feast": ["laugh", 0.8], "raid_soon": ["explain", -0.2], "raid_won": ["greet", 0.7], "raid_lost": ["nod", -0.4], "flood_soon": ["explain", -0.1], "flood_saved": ["greet", 0.7], "flood_flooded": ["nod", -0.4]}
 const PARCEL := ["guild_parcel", "길드에서 꾸러미를 가져왔어요."]
 const STORY := ["story", "속이야기 좀 들려주세요."]
 const CROWD := 6                 ## 화면에 한꺼번에 뜨는 선택지의 수
@@ -99,6 +101,13 @@ func setup(body: PersonBody, ui: CanvasLayer, folder: String, who: String) -> vo
 		more = load(GUILD % who + who + "_mouth.json").data
 		for key: String in more:
 			_mouths["guild_" + key] = more[key]
+	if ResourceLoader.exists(EVENTS % who + who + "_mouth.json"):
+		more = load(EVENTS % who + who + ".json").data
+		for topic: String in more:
+			_lines["ev_" + topic] = more[topic]
+		more = load(EVENTS % who + who + "_mouth.json").data
+		for key: String in more:
+			_mouths["ev_" + key] = more[key]
 	harm = PersonHarm.new()
 	owner.add_child.call_deferred(harm)
 	harm.ready.connect(func() -> void: harm.setup(who, _body, self), CONNECT_ONE_SHOT)
@@ -120,7 +129,7 @@ func is_showing_line() -> bool:
 
 ## 곁에 있고 한가하면 한마디 한다
 func remark_on(topic: String) -> bool:
-	if is_busy() or partner != null or not _is_floor_free() or not _is_together() or _distance > HEAR_DISTANCE or harm.is_out() or _is_fleeing():
+	if is_busy() or partner != null or _is_absorbed() or not _is_floor_free() or not _is_together() or _distance > HEAR_DISTANCE or harm.is_out() or _is_fleeing():
 		return false
 	_greeted = true
 	_met = true
@@ -158,6 +167,10 @@ func _process(delta: float) -> void:
 	if partner != null:   # 서로 보며 이야기하다가, 다가온 사람을 흘끗 본다
 		_body.looking = true
 		_body.target = eye if near < HELLO_DISTANCE and fmod(Time.get_ticks_msec() / 1000.0, 7.0) < 1.6 else partner.eyes()
+	var guest: Guest = owner.get_node("Errand").guest
+	if guest != null and guest.gaze != Vector3.INF and partner == null and not is_busy():
+		_body.looking = true
+		_body.target = guest.gaze
 	_close_wait -= delta
 	if _in_talk and near > LEAVE_DISTANCE:   # 하던 말만 마치고 그만둔다
 		_queue.clear()
@@ -172,8 +185,8 @@ func _process(delta: float) -> void:
 	if busy:
 		if _distance < EARSHOT or _in_talk:
 			_floor = self
-	elif partner == null and _is_floor_free() and not _is_fleeing():
-		if near < HELLO_DISTANCE and (_reckon() or _remark()):
+	elif partner == null and _is_floor_free() and not _is_fleeing() and not _is_absorbed():
+		if near < HELLO_DISTANCE and (_reckon() or _remark() or _tell_event()):
 			_greeted = true
 			_met = true
 		elif near < HELLO_DISTANCE and not _greeted:
@@ -200,12 +213,18 @@ func _idle_feel() -> String:
 
 
 func _wants_prompt() -> bool:
-	return _player != null and not _in_talk and not _is_fleeing() and _distance < TALK_DISTANCE and _is_together() and _player.is_facing(eyes())
+	return _player != null and not _in_talk and not _is_fleeing() and not _is_absorbed() and _distance < TALK_DISTANCE and _is_together() and _player.is_facing(eyes())
 
 
 ## 달아나는 사람은 말을 섞지 않는다
 func _is_fleeing() -> bool:
 	return owner.get_node("Errand").is_fleeing()
+
+
+## 춤추는 동안에는 말을 걸 수 없다
+func _is_absorbed() -> bool:
+	var guest: Guest = owner.get_node("Errand").guest
+	return guest != null and guest.busy
 
 
 ## 플레이어 곁에서 말하는 사람은 한 번에 한 명. 멀리 여관에서 떠드는 사람은 세지 않는다
@@ -485,8 +504,8 @@ func _next_line() -> void:
 
 
 func _utter(key: String, text: String, shown: bool) -> void:
-	var folder := HARM % _who if key.begins_with("harm_") else GUILD % _who if key.begins_with("guild_") else _folder
-	var mood: Array = moods[key] if folder == _folder else ["nod", 0.6] if key.begins_with("guild_") else HARM_MOODS[key.trim_prefix("harm_").get_slice("_", 0)]
+	var folder := EVENTS % _who if key.begins_with("ev_") else HARM % _who if key.begins_with("harm_") else GUILD % _who if key.begins_with("guild_") else _folder
+	var mood: Array = moods[key] if folder == _folder else ["nod", 0.6] if key.begins_with("guild_") else _event_mood(key) if key.begins_with("ev_") else HARM_MOODS[key.trim_prefix("harm_").get_slice("_", 0)]
 	_body.cheer = mood[1]
 	_body.feel = PersonFeel.of(key, mood)
 	if mood[0] and (mood[0] != "explain" or _body.waist.is_empty()):
@@ -497,9 +516,25 @@ func _utter(key: String, text: String, shown: bool) -> void:
 		if other != self:
 			other._body.listen(_body.feel)
 	get_tree().call_group("tavern", "heard", self, _body.feel)
-	_body.talk(load(folder + key.trim_prefix("harm_").trim_prefix("guild_") + ".ogg"), _mouths[key])
+	_body.talk(load(folder + key.trim_prefix("harm_").trim_prefix("guild_").trim_prefix("ev_") + ".ogg"), _mouths[key])
 	if shown:
 		_ui.show_line(title, text)
+
+
+static func _event_mood(key: String) -> Array:
+	var parts := key.split("_")
+	return EVENT_MOODS.get(parts[1] + "_" + parts[2], EVENT_MOODS.get(parts[1], ["nod", 0.0]))
+
+
+## 큰 사건을 두고 할 말이 있으면 먼저 꺼낸다
+func _tell_event() -> bool:
+	if not _met:
+		return false
+	var word := Happenings.word_for(_who, func(name: String) -> bool: return _lines.has(name) and _mouths.has(name + "_0"))
+	if word == "":
+		return false
+	_say(word)
+	return true
 
 
 func _on_line_finished() -> void:
