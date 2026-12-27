@@ -49,6 +49,8 @@ func _ready() -> void:
 	var me := spec(who)
 	if me.has("talk"):               # 저마다 다르게 말하는 사람은 따로 쓴 말의 흐름을 쓴다
 		$Talk.set_script(load("res://people/%s_talk.gd" % me.talk))
+	if me.has("errand"):
+		$Errand.set_script(load("res://people/%s_errand.gd" % me.errand))
 	_figure = PersonLook.make_far(who)
 	_figure.name = "Model"   # 빵집이 안 보이는 사람을 감출 때 찾는 이름
 	add_child(_figure)

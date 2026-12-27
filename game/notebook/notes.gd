@@ -24,6 +24,7 @@ const LESSONS := {
 	"room": ["방 꾸미기", "리네트와 군터에게 산 것을 내 방에 놓는다. 가구도 옮길 수 있다.", "방이 조금 허전하다. 천 가게와 그릇 가게를 둘러보자.", "place cloth"],
 	"city": ["큰 도시", "숲 북쪽 끝에서 돌다리를 건너면 성문이다. 송어와 버섯은 여기서 더 비싸게 팔린다. 칼은 칼집에 넣어 두자.", "숲 너머로 성의 탑이 보인다. 그 아래에 큰 도시가 있다고 한다.", "place citygate"],
 	"mountain": ["바람 부는 산", "큰 바람 앞에는 휘파람 같은 소리가 난다. 멈춰 서거나 바위 뒤에 붙으면 밀리지 않는다. 비룡은 덮치기 전에 운다. 그때 옆으로 비키거나 방패로 막자.", "마을 서쪽에 바람 부는 산이 있다. 꼭대기에는 무언가 큰 것이 돌고 있다.", "place foot"],
+	"hollow": ["숲의 마법사", "이르마에게 얼음과 치유를 배웠다. 얼음은 물을 얼려 길을 내고, 얼어붙은 몬스터는 세게 치면 깨진다. 치유는 배가 고파지지만 다친 사람과 시든 풀을 살린다.", "숲 동쪽 깊은 데에 안개가 걷히지 않는 곳이 있다고 한다.", "place hollow"],
 	"build": ["집 짓기", "주춧돌, 마루, 기둥, 벽, 지붕, 침대 차례로 짓는다. 통나무는 숲에서 벤다.", "숲 어귀에 볕 좋은 빈터가 있다. 경비병 로타르가 맡아 둔 땅이다.", "place plot"],
 }
 
@@ -115,6 +116,7 @@ func ideas() -> Array:
 		_add(out, "tablet", "새김돌 보여 주기", "글자 같은 것이 새겨진 돌이다. 베르타 할머니라면 알지도 모른다.", "who berta")
 	if Magic.stone and is_instance_valid(Deep.here) and not Deep.here.fallen and Requests.joined and player.wounds.health > 0.8:
 		_add(out, "learn_deep", LESSONS.deep[0] if Deep.here.opened else "닫힌 돌문 열어 보기", LESSONS.deep[2] if not Deep.here.opened else "돌문 아래에 빈 갑옷들이 서 있다. 푸르게 빛나는 돌이 돋은 홀까지 내려가 보자. 빛 마법과 튼튼한 방패가 있어야 한다.", "place ruin")
+	_seek_teacher(out)
 	if late:
 		if not learned.has("tavern") or Day.count % 2 == 0:
 			_add(out, "tavern", "여관의 저녁", "일을 마친 사람들이 여관에 모인다. 노래하는 날도 있다.", "place inn")
@@ -166,11 +168,41 @@ func ideas() -> Array:
 	if friend:
 		_add(out, "gift", "%s에게 선물하기" % PersonHarm.PEOPLE[friend], "좋아하는 것을 마침 가지고 있다.", "who " + friend)
 	# 급한 것은 늘 적고, 나머지는 날마다 돌려 적는다
-	var urgent := out.filter(func(one: Dictionary) -> bool: return one.key in ["eat", "rest", "bed", "coin", "tablet", "hello"])
+	var urgent := out.filter(func(one: Dictionary) -> bool: return one.key in ["eat", "rest", "bed", "coin", "tablet", "hello", "hollow"])
 	var rest := out.filter(func(one: Dictionary) -> bool: return one not in urgent)
 	for i in mini(Day.count % maxi(rest.size(), 1), maxi(rest.size() - IDEAS, 0)):
 		rest.append(rest.pop_front())
 	return (urgent + rest).slice(0, IDEAS)
+
+
+## 숲의 마법사를 찾아가 배우는 일
+func _seek_teacher(out: Array) -> void:
+	if not Hollow.is_built():
+		return
+	var hollow := Hollow.here
+	if not hollow.opened:
+		if hollow.awake_count() > 0:
+			_add(out, "hollow", "남은 표식 깨우기", "나무에 새겨진 소용돌이가 빛을 머금었다. 둘레의 전나무에 같은 것이 더 있을 것이다. 빛을 켜고 가까이 가 보자.", "place hollow")
+		elif hollow.asked or hollow.met:
+			_add(out, "hollow", "안개 속의 옛 동무 찾기", "숲 동쪽 깊은 데, 안개가 걷히지 않는 곳. 나무에 새긴 소용돌이에 빛을 가까이 대 보라고 했다." if hollow.asked else "안개 속에서 길을 잃었다. 베르타 할머니라면 이 숲을 알지도 모른다.", "place hollow" if hollow.asked else "who berta")
+		elif Magic.used.light > 2:
+			_add(out, "ask_light", "베르타에게 빛 이야기 듣기", "베르타 할머니는 내 빛을 보고도 놀라지 않았다. 전에도 본 적이 있는 것 같다.", "who berta")
+		return
+	match hollow.lesson:
+		0: _add(out, "hollow", "안개가 걷힌 숲으로", "표식이 모두 깨어났다. 숲 안쪽에 누가 살고 있을까.", "who irma")
+		1:
+			if hollow.flower:
+				_add(out, "hollow", "흰 꽃을 이르마에게", "꽃을 꺾었다. 이르마에게 보여 주자.", "who irma")
+			else:
+				_add(out, "hollow", "연못의 섬까지 건너기", "물을 얼려 길을 내고, 섬에 핀 흰 꽃을 꺾어 오라고 했다. 발 디딜 만큼씩 앞을 얼리자.", "who irma")
+		2:
+			if Day.count > hollow.lesson_day:
+				_add(out, "hollow", "두 번째 마법 배우기", "하룻밤이 지났다. 이르마가 다른 마법도 가르쳐 준다고 했다.", "who irma")
+		3: _add(out, "hollow", "시든 꽃밭 살리기", "이르마의 꽃밭 둘에 치유 마법을 나누어 주자. 배를 채우고 가는 게 좋겠다.", "who irma")
+	match hollow.tea:
+		1: _add(out, "tea", "베르타에게 안부 전하기", "이르마가 살아 있다는 것을 알려 주자.", "who berta")
+		2: _add(out, "tea", "향초차 전해 주기", "베르타가 말린 향초차다. 숲의 이르마에게 가져다주자.", "who irma")
+		3: _add(out, "tea", "베르타에게 답 전하기", "이르마가 찾아오겠다고 했다. 베르타가 기다릴 것이다.", "who berta")
 
 
 func _add(out: Array, key: String, title: String, text: String, goal: String) -> void:

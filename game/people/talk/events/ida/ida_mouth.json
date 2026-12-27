@@ -34,5 +34,13 @@
 	"flood_flooded_0": {
 		"shape": "iiiiiiiiiiiooooiiiiiiiieeeeeeeeeeeeeeeooooiiiioooooeeeeeeeeoooooooooooeeeeaaaaaaeeeeiiiiiiiieeeeooooooooo",
 		"open": "042985999877899984453807547623289999626768887333226665556654210010027882697431784425269888876555665300000"
+	},
+	"ice_0": {
+		"shape": "eeeeeeeeeeeeeeeeeeaaaaaaaaaaooooaaaaaaaaaaaaaaaaaaaaaeeeeeeaaaaaaaaaeeeeeeeeeeeeeeoooooooooo",
+		"open": "07999908741000000003236159999998588703110000000000099877871661356887882663333565544553100000"
+	},
+	"healed_0": {
+		"shape": "ooooooiiiiiiiiiaaaaaaaaaaaeeeeeeeeeooooaaaaiiiiiiiiiiiiiiiaaaaeeeeeaaaaaaaaaaeeeeaaaaaeeeeeeeeooooooooo",
+		"open": "0369993145676644339910267544643333776666665532000001998983486776136332379798998777516677665444554300000"
 	}
 }

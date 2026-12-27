@@ -8,7 +8,7 @@ const CELL := 200.0
 const ACROSS := 8
 const MARK := 96.0
 const ORDER := ["baker", "bea", "berta", "cat", "doe", "dog", "elsa", "finn", "fritz", "gerda", "greta", "gunter", "hagen", "helga", "hen", "hilda", "horse", "ida",
-	"innkeeper", "isolde", "jan", "kaspar", "klara", "konrad", "linet", "lothar", "lotti", "luka", "mina", "neighbor", "niko", "samir", "sophie", "stag", "till", "valter"]
+	"innkeeper", "irma", "isolde", "jan", "kaspar", "klara", "konrad", "linet", "lothar", "lotti", "luka", "mina", "neighbor", "niko", "samir", "sophie", "stag", "till", "valter"]
 const KINDS := ["leaf", "bare", "box", "ticked", "pin", "me", "star", "line"]
 const BEASTS := {"deer": "stag", "fowl": "hen"}
 

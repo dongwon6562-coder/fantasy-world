@@ -17,7 +17,7 @@ B, FACE, TEX = sys.argv[1:4]; WHO = sys.argv[4] if len(sys.argv) > 4 else "baker
 STYLE = {"baker": ("full", "capped", .22), "neighbor": ("none", "veiled", .36), "innkeeper": ("whiskers", "back", .60)}
 OWN = json.load(open(WHO, encoding="utf-8"))["make"]["hair"] if WHO.endswith(".json") else {}
 BEARD, HEAD, BROW = (OWN["beard"], OWN["head"], OWN["grey"]) if OWN else STYLE[WHO]
-CROWN = HEAD == "crown"; HEAD = "bun" if CROWN else HEAD
+CROWN = HEAD == "crown"; LONG = HEAD == "braid"; HEAD = "bun" if CROWN or LONG else HEAD
 GREY = OWN.get("grey"); THIN = OWN.get("thin", .62) if OWN else 1.   # 주민은 띠를 덜 심고 대신 넓힌다
 d = np.load(f"{B}/body.npz"); LM = np.load(f"{B}/lm_px.npy") / 2
 v, quads, uv, tile = d["v_" + FACE].astype(float), d["quads"], d["uv"].astype(float), d["tile"]
@@ -185,6 +185,18 @@ if HEAD in ("veiled", "bun", "short"):   # 이마의 머리선이 더 낮고 둥
     if HEAD == "bun": scalp = np.maximum(scalp, poly([(560, 820), (610, 800), (650, 690), (728, 590), (822, 528), (1025, 500), (1025, 200), (500, 200), (480, 700)], 5))   # 수건이 가리지 않아 이마가 넓어 보인다
 scalp *= 1 - np.clip(cv2.dilate(ear, np.ones((7, 7))), 0, 1)
 low = np.nan_to_num(P[..., 1]) < v[d["g_head"] > .5][:, 1].max() - .055
+def plait(path, pn, fat=1., slim=1.):
+    """세 갈래로 땋은 머리를 길을 따라 놓는다. pn은 길마다 바깥쪽, fat은 굵기, slim은 끝의 가늘기."""
+    at = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]; ways = norm(np.gradient(path, axis=0)); across = norm(np.cross(ways, pn)); turn = 2 * np.pi / (.046 * fat)
+    for strand in range(3):
+        k, seg = int(620 * (1 + THIN) / 2 * at[-1] / .42), 6; L = R(k, .034, .005); s0 = rng.uniform(-.004, at[-1] - .02, k); a0 = rng.uniform(0, 2 * np.pi, k); ss = np.clip(s0[:, None] + np.linspace(0, 1, seg + 1)[None] * L[:, None], 0, at[-1]); ph = ss * turn + strand * 2 * np.pi / 3
+        I = lambda M: np.stack([np.interp(ss, at, M[:, j]) for j in range(3)], -1); thin_ = (np.clip(np.minimum(ss, at[-1] - ss) / .03, .45, 1) * np.interp(ss, [0, at[-1] * .55, at[-1]], [1, 1, slim]))[..., None]; mid = I(path) + I(across) * np.sin(ph)[..., None] * .0095 * fat * thin_ + I(pn) * (.0075 + .0042 * np.sin(2 * ph))[..., None] * fat * thin_
+        ns = norm(I(across) * np.cos(a0)[:, None, None] + I(pn) * np.sin(a0)[:, None, None]); pts = mid + ns * .0070 * fat * thin_ * rng.uniform(.88, 1.08, (k, 1, 1)); side = norm(np.cross(np.gradient(pts, axis=1), ns)); w = R(k, .0062, .0012)[:, None, None] / 2; V = np.stack([pts - side * w, pts + side * w], 2).reshape(-1, 3)
+        base = np.arange(k)[:, None] * (seg + 1) * 2 + np.arange(seg)[None] * 2; F = np.stack([base, base + 1, base + 3, base + 2], -1).reshape(-1, 4); cc = rng.integers(0, 4, k); u0, u1, yy = cc / 4 + .01, (cc + 1) / 4 - .01, np.linspace(.98, .30, seg + 1)
+        UV = np.stack([np.stack([np.stack([a_, np.full(k, yy[b])], -1) for a_, b in ((u0, s), (u1, s), (u1, s + 1), (u0, s + 1))], 1) for s in range(seg)], 1)
+        o = out["hair__head"]; o[0].append(V); o[1].append(F + o[5]); o[2].append(UV.reshape(-1, 4, 2)); o[3].append(np.repeat(ns, 2, 1).reshape(-1, 3)); o[4].append(np.repeat(np.c_[np.clip((GREY or 0) + .1 + rng.normal(0, .14, k), 0, 1), rng.random(k)], (seg + 1) * 2, 0)); o[5] += len(V); o[6].append(np.repeat(I(path)[:, 0] - I(pn)[:, 0] * .004, (seg + 1) * 2, 0))
+
+
 if HEAD == "capped":
     p, n, x, y = scatter(scalp * low, 15)
     m = np.linalg.norm(p - v[d["g_mouth_sock"] > .5].mean(0), axis=1) > .075; p, n, x, y = p[m], n[m], x[m], y[m]   # 입안도 이 칸에 펼쳐져 있어 뺀다
@@ -229,14 +241,21 @@ elif HEAD == "bun":   # 가르마에서 뒤로 모아 틀어 올린다
         for q in g:
             i = look.query(norm(np.array([1., 0, 0]) * np.sin(q) + lean * np.cos(q)), k=30)[1]; path.append(top[i].mean(0)); pn.append(norm(tn[i].mean(0)))
         from scipy.ndimage import gaussian_filter1d
-        path, pn = gaussian_filter1d(np.array(path), 6, axis=0, mode="nearest"), norm(gaussian_filter1d(np.array(pn), 8, axis=0, mode="nearest")); at = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]; ways = norm(np.gradient(path, axis=0)); across = norm(np.cross(ways, pn)); turn = 2 * np.pi / .046
-        for strand in range(3):
-            k, seg = int(620 * (1 + THIN) / 2), 6; L = R(k, .034, .005); s0 = rng.uniform(-.004, at[-1] - .02, k); a0 = rng.uniform(0, 2 * np.pi, k); ss = np.clip(s0[:, None] + np.linspace(0, 1, seg + 1)[None] * L[:, None], 0, at[-1]); ph = ss * turn + strand * 2 * np.pi / 3
-            I = lambda M: np.stack([np.interp(ss, at, M[:, j]) for j in range(3)], -1); thin_ = np.clip(np.minimum(ss, at[-1] - ss) / .03, .45, 1)[..., None]; mid = I(path) + I(across) * np.sin(ph)[..., None] * .0095 * thin_ + I(pn) * (.0075 + .0042 * np.sin(2 * ph))[..., None] * thin_
-            ns = norm(I(across) * np.cos(a0)[:, None, None] + I(pn) * np.sin(a0)[:, None, None]); pts = mid + ns * .0070 * thin_ * rng.uniform(.88, 1.08, (k, 1, 1)); side = norm(np.cross(np.gradient(pts, axis=1), ns)); w = R(k, .0062, .0012)[:, None, None] / 2; V = np.stack([pts - side * w, pts + side * w], 2).reshape(-1, 3)
-            base = np.arange(k)[:, None] * (seg + 1) * 2 + np.arange(seg)[None] * 2; F = np.stack([base, base + 1, base + 3, base + 2], -1).reshape(-1, 4); cc = rng.integers(0, 4, k); u0, u1, yy = cc / 4 + .01, (cc + 1) / 4 - .01, np.linspace(.98, .30, seg + 1)
-            UV = np.stack([np.stack([np.stack([a_, np.full(k, yy[b])], -1) for a_, b in ((u0, s), (u1, s), (u1, s + 1), (u0, s + 1))], 1) for s in range(seg)], 1)
-            o = out["hair__head"]; o[0].append(V); o[1].append(F + o[5]); o[2].append(UV.reshape(-1, 4, 2)); o[3].append(np.repeat(ns, 2, 1).reshape(-1, 3)); o[4].append(np.repeat(np.c_[np.clip((GREY or 0) + .1 + rng.normal(0, .14, k), 0, 1), rng.random(k)], (seg + 1) * 2, 0)); o[5] += len(V); o[6].append(np.repeat(I(path)[:, 0] - I(pn)[:, 0] * .004, (seg + 1) * 2, 0))
+        path, pn = gaussian_filter1d(np.array(path), 6, axis=0, mode="nearest"), norm(gaussian_filter1d(np.array(pn), 8, axis=0, mode="nearest"))
+        plait(path, pn)
+    if LONG:       # 목덜미에서 하나로 땋아 왼어깨 앞으로 늘어뜨린다. 젖혀 놓은 두건 위에 얹히게 살에서 조금 띄운다
+        from scipy.ndimage import gaussian_filter1d
+        path = [knot + [0, -.004, -.004]]
+        def front(x, y):
+            near = v[(np.abs(v[:, 0] - hc[0] - x) < .022) & (np.abs(v[:, 1] - y) < .022)]; return near[:, 2].max()
+        shoulder = lambda x: v[(np.abs(v[:, 0] - hc[0] - x) < .015) & (v[:, 1] < eyes - .12) & (np.abs(v[:, 2] - hc[2] + .02) < .05)][:, 1].max()
+        path += [np.array([hc[0] + .022, eyes - .060, knot[2] + .004]), np.array([hc[0] + .058, eyes - .120, hc[2] - .070])]
+        path += [np.array([hc[0] + .092, shoulder(.092) + .050, hc[2] - .020])]
+        for x, dy in ((.100, .055), (.098, .110), (.092, .170), (.088, .230), (.086, .290), (.085, .345)):
+            y = shoulder(.092) - dy; path.append(np.array([hc[0] + x, y, front(x, y) + .040 - .012 * min(dy / .2, 1)]))
+        path = np.array(path); q = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]; g = np.linspace(0, q[-1], 220); path = gaussian_filter1d(np.stack([np.interp(g, q, path[:, j]) for j in range(3)], -1), 9, axis=0, mode="nearest")
+        core = np.stack([np.full(220, hc[0] + .03), path[:, 1] - .06, np.full(220, hc[2] - .01)], -1); pn = norm(gaussian_filter1d(norm(path - core), 8, axis=0, mode="nearest"))
+        plait(path, pn, 1.45, .62)
 else:   # 가운데 가르마에서 귀 뒤로, 두피를 따라 빗어 넘긴다
     low = np.nan_to_num(P[..., 2]) > np.nanpercentile(P[scalp > .5][:, 2], 38)   # 나머지는 머릿수건이 덮는다
     hc = v[d["g_head"] > .5].mean(0); eyes = v[d["g_left_eye"] > .5][:, 1].mean()   # 입안도 이 칸에 펼쳐져 있어 높이로 뺀다

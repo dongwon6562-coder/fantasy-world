@@ -4,7 +4,7 @@ extends Node
 
 const PEOPLE := {"baker": "오토", "neighbor": "마르타", "innkeeper": "브루노", "helga": "헬가", "linet": "리네트", "gunter": "군터", "finn": "핀", "berta": "베르타 할머니", "lothar": "로타르", "gerda": "게르다",
 	"hagen": "하겐", "ida": "이다", "niko": "니코", "mina": "미나", "valter": "발터", "elsa": "엘자", "kaspar": "카스파", "till": "틸", "fritz": "프리츠 할아버지", "hilda": "힐다 할머니", "jan": "얀", "klara": "클라라", "lotti": "로티",
-	"greta": "그레타", "bea": "베아", "sophie": "소피", "luka": "루카", "samir": "사미르", "isolde": "이졸데", "konrad": "콘라트"}
+	"greta": "그레타", "bea": "베아", "sophie": "소피", "luka": "루카", "samir": "사미르", "isolde": "이졸데", "konrad": "콘라트", "irma": "이르마 할머니"}
 const BLEED := 90.0              ## 쓰러진 뒤 숨이 붙어 있는 시간
 const BEG := 13.0                ## 도움을 부르는 사이
 const BIND := 2.6                ## 상처를 묶는 시간
@@ -308,9 +308,24 @@ func _bind_wound() -> void:
 	_get_up()
 
 
-func _get_up() -> void:
+## 치유 마법을 받았다. 쓰러졌으면 일어나고, 다쳤으면 낫는다. 한 번 고맙다고 하면 지난 원망도 풀린다
+func mend_by_magic(power: float) -> void:
+	if state == "down":
+		_get_up(0.55 * power)
+		return
+	if state != "hurt":
+		return
+	health = minf(health + 0.6 * power, 1.0)
+	_feel()
+	if health > 0.9:
+		state = "well"
+	Bonds.shift(_who, 1.5)
+	_talk.thank_for_magic()
+
+
+func _get_up(much := 0.3) -> void:
 	state = "hurt"
-	health = 0.3
+	health = minf(much, 1.0)
 	_feel()
 	_body.rise()
 	_body.walk.rise()

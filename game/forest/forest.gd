@@ -42,6 +42,8 @@ const LOOKS := {
 
 var plan: Dictionary = load("res://forest/plan.json").data
 
+var earth: ShaderMaterial        ## 숲 바닥의 재질. 빈터의 땅(hollow)도 함께 쓴다
+
 var _meshes := {}
 var _materials := {}
 var _stands: Array = []          # 거리마다 바꿔 그리는 것: {rows, spots, at, layers: [[MultiMeshInstance3D]], upto}
@@ -69,7 +71,7 @@ func _ready() -> void:
 	_add_obstacles()
 	_open_gate()
 	_lay_bridge()
-	for part: Node3D in [Gather.new(), Fishing.new(), ForestSounds.new(), House.new(), Lairs.new(), GoblinCamp.new()]:
+	for part: Node3D in [Gather.new(), Fishing.new(), ForestSounds.new(), House.new(), Lairs.new(), GoblinCamp.new(), Hollow.new()]:
 		add_child(part)
 	set_quality(Quality.LEVELS[Quality.level])
 
@@ -94,6 +96,7 @@ func _lay_ground() -> void:
 		ground.set_shader_parameter(part + "_detail", load(TEXTURES + part + "_n.webp"))
 	ground.set_shader_parameter("mud_tex", load("res://alley/textures/mud.webp"))
 	ground.set_shader_parameter("mud_detail", load("res://alley/textures/mud_n.webp"))
+	earth = ground
 	for node: MeshInstance3D in land.find_children("*", "MeshInstance3D", true, false):
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if node.name == "water":

@@ -71,6 +71,17 @@ func _strike(from: Vector3, way: Vector3, reach: float, much: float) -> Vector3:
 	return at
 
 
+## 곁에 쓰러진 도시 사람을 치유 마법으로 일으키는 법. 없으면 빈 사전
+static func patient() -> Dictionary:
+	var law := City.here.law
+	var one = law._patient
+	if one == null or law._binding or one.bleed <= 0.0:
+		return {}
+	return {at = law._spot.global_position, do = func(_power: float) -> void:
+		if City.is_built() and one.fallen and one.bleed > 0.0:
+			City.here.crowd.help_up(one), word = "상처가 아물었다. 어리둥절한 얼굴로 일어선다."}
+
+
 ## 도시 사람들이 플레이어를 무서워하는가
 func is_feared() -> bool:
 	return worst != "" and Day.count - last < int(FORGET[worst])

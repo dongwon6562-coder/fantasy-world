@@ -42,5 +42,13 @@
 	"wyvern_slain_0": {
 		"shape": "iiiiiiieeeeeeaaaaaaaaaaeeeeeeaaaaaeeeeeeeeeeeeeeeooooooooooeeeeeeaaaaaaaaaaoooooiiiiieeeeeeeeeee",
 		"open": "065789843881799243487993784433259640000000000332408877778880087763000008899959899986465553100000"
+	},
+	"ice_0": {
+		"shape": "oooooooooooooooooooooooooooaaaaeeeeeeeeeeeeeeeeeeee",
+		"open": "000289988963000000000021975999876863331699874100000"
+	},
+	"healed_0": {
+		"shape": "aaaaaaaiiiiieeeaaaaaaaaaaaaaaaaaaaaaoooaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaooooaaaoooooooo",
+		"open": "089610660034654321000000000123998918999778820065700000000000000000000000000089999908776300000"
 	}
 }

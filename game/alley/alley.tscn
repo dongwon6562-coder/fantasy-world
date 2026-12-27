@@ -176,6 +176,10 @@ who = "finn"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0, 21.02)
 who = "berta"
 
+[node name="Irma" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.45, -5.5, -116.75)
+who = "irma"
+
 [node name="Lothar" parent="." instance=ExtResource("31")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, 28.2)
 who = "lothar"

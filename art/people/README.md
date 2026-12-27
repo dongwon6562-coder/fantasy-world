@@ -74,3 +74,5 @@
 
 남자 주민의 셔츠 목둘레(`NECK`)는 `.060` 아래로 내리지 않는다. 자르는 면이 어깨를 지나 옷깃이 벌어진다(`shirt.log`의 첫 줄에서 목둘레 고리가 270점을 넘으면 의심한다).
 주민의 `make.lids`(기본 .15)는 평소 눈꺼풀이 내려온 정도다.
+
+이르마(`resident.py irma`)의 땋아 늘인 머리는 `hair.py`의 `HEAD == "braid"`와 `plait()`이 만든다. 이르마의 하루와 가르치는 차례는 `irma_errand.gd`, `irma_talk.gd`(집과 연못은 `art/hollow/README.md`). 얼음과 치유 마법의 소리는 `magic_sounds.py`.

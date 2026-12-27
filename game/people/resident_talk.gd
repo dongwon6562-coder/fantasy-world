@@ -78,6 +78,8 @@ func _topics() -> Array:
 	var usual := topics
 	if _lines.has("ride_fee") and Steed.here.is_allowed():      # 이미 빌렸으면 다시 묻지 않는다
 		usual = topics.filter(func(topic: Array) -> bool: return topic[0] != "ride")
+	if _who == "berta" and Hollow.is_built():
+		usual = Hollow.here.topics_for_berta() + topics
 	return Ties.topics(_who, usual)
 
 
@@ -93,6 +95,8 @@ func _answer(topic: String) -> void:
 		var item := topic.trim_prefix("sell_")
 		_sell(item, FORAGE[item], "bought_red" if item == "flyagaric" else "bought")
 		return
+	if topic.begins_with("irma_"):       # 숲에 숨어 사는 옛 동무
+		Hollow.here.hear(topic)
 	if topic == "hens":                  # 엘자가 알을 가져가도 좋다고 한다
 		get_tree().call_group("animals", "allow_eggs")
 	Ties.hear(_who, topic)

@@ -690,8 +690,9 @@ func _lesson_page(key: String) -> void:
 		_heading(box, "마법")
 		_write(box, "쓸수록 손에 익는다. 사람들은 마법을 보면 놀란다.", 22)
 		for kind: String in Magic.NAMES:
-			if kind == "wind" and not Magic.knows_wind:
-				_write(box, "아직 모르는 마법이 하나 더 있는 것 같다.", 22, NoteStyle.FADED)
+			if not Magic.knows(kind):
+				if kind == "wind" or kind == "ice":
+					_write(box, "아직 모르는 마법이 더 있는 것 같다.", 22, NoteStyle.FADED)
 				continue
 			var line := HBoxContainer.new()
 			line.add_theme_constant_override("separation", 2)
