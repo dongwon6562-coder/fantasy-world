@@ -12,11 +12,20 @@ uniform float pore_depth = 0.55;
 uniform float normal_depth = 2.4;
 uniform float relief = 0.9;       // 사진에 담긴 잔주름, 잡티, 실핏줄을 얼마나 또렷하게 할지
 uniform float ambient = 1.0;
+uniform float over = 0.0;         // 멀리서 보는 사람 쪽으로 당기는 거리(PersonLook.OVER)
 uniform vec3 tint = vec3(0.86, 0.85, 0.83);
 
 varying vec3 smooth_normal;
 varying float thin;
 varying float occ;
+
+void vertex() {
+	if (over > 0.0) {
+		vec3 way = (CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz) * mat3(MODEL_MATRIX) - VERTEX;
+		float far = length(way);
+		VERTEX += way / far * over * smoothstep(3.5, 6.0, far);
+	}
+}
 
 void fragment() {
 	vec3 c = texture(color_tex, UV).rgb;

@@ -2,7 +2,7 @@
 
 python hair.py <작업 폴더> <표정> <hair.webp> [baker|neighbor|innkeeper|주민.json]
 여관 주인은 콧수염과 구레나룻을 기르고, 이마가 벗어진 센 머리를 뒤로 빗어 넘긴다. 이웃 여인은 수염 없이, 가운데 가르마를 타서 빗어 넘긴 머리를 심는다. 띠 그림(hair.webp)은 strands.py가 만들고 모두가 함께 쓴다.
-주민은 글에 적은 대로 고른다. 머리: capped(모자 밑) back(벗어진 머리를 뒤로) veiled(수건 밑 가르마) short(짧은 머리) bun(뒤로 틀어 올림), 수염: full whiskers stubble none
+주민은 글에 적은 대로 고른다. 머리: capped(모자 밑) back(벗어진 머리를 뒤로) veiled(수건 밑 가르마) short(짧은 머리) bun(뒤로 틀어 올림) crown(땋아서 머리에 두르고 틀어 올림), 수염: full whiskers stubble none
 """
 import json
 import os
@@ -17,6 +17,7 @@ B, FACE, TEX = sys.argv[1:4]; WHO = sys.argv[4] if len(sys.argv) > 4 else "baker
 STYLE = {"baker": ("full", "capped", .22), "neighbor": ("none", "veiled", .36), "innkeeper": ("whiskers", "back", .60)}
 OWN = json.load(open(WHO, encoding="utf-8"))["make"]["hair"] if WHO.endswith(".json") else {}
 BEARD, HEAD, BROW = (OWN["beard"], OWN["head"], OWN["grey"]) if OWN else STYLE[WHO]
+CROWN = HEAD == "crown"; HEAD = "bun" if CROWN else HEAD
 GREY = OWN.get("grey"); THIN = OWN.get("thin", .62) if OWN else 1.   # 주민은 띠를 덜 심고 대신 넓힌다
 d = np.load(f"{B}/body.npz"); LM = np.load(f"{B}/lm_px.npy") / 2
 v, quads, uv, tile = d["v_" + FACE].astype(float), d["quads"], d["uv"].astype(float), d["tile"]
@@ -222,6 +223,20 @@ elif HEAD == "bun":   # 가르마에서 뒤로 모아 틀어 올린다
         base = np.arange(k)[:, None] * (seg + 1) * 2 + np.arange(seg)[None] * 2; F = np.stack([base, base + 1, base + 3, base + 2], -1).reshape(-1, 4); cc = rng.integers(0, 4, k); u0, u1, yy = cc / 4 + .01, (cc + 1) / 4 - .01, np.linspace(.98, .25, seg + 1)
         UV = np.stack([np.stack([np.stack([a_, np.full(k, yy[b])], -1) for a_, b in ((u0, s), (u1, s), (u1, s + 1), (u0, s + 1))], 1) for s in range(seg)], 1)
         o = out["hair__head"]; o[0].append(V); o[1].append(F + o[5]); o[2].append(UV.reshape(-1, 4, 2)); o[3].append(np.repeat(ns, 2, 1).reshape(-1, 3)); o[4].append(np.repeat(np.c_[np.clip((GREY or 0) + rng.normal(0, .14, k), 0, 1), rng.random(k)], (seg + 1) * 2, 0)); o[5] += len(V); o[6].append(np.repeat(np.repeat(knot[None] + [0, 0, .03], k, 0), (seg + 1) * 2, 0))
+    if CROWN:      # 세 갈래로 땋은 머리를 귀 뒤에서 정수리 앞으로 둘러 올린다
+        flat = ok & (cv2.dilate(ear, np.ones((5, 5))) < .1); top = P[flat]; tn = norm(NN[flat]); g = np.linspace(-1.62, 1.62, 260); c0 = np.array([hc[0], eyes + .004, hc[2] - .012]); lean = norm(np.array([0, 1., .16])); path, pn = [], []
+        rel = top - c0; far = np.linalg.norm(rel, axis=1); un = rel / far[:, None]; look = cKDTree(un)
+        for q in g:
+            i = look.query(norm(np.array([1., 0, 0]) * np.sin(q) + lean * np.cos(q)), k=30)[1]; path.append(top[i].mean(0)); pn.append(norm(tn[i].mean(0)))
+        from scipy.ndimage import gaussian_filter1d
+        path, pn = gaussian_filter1d(np.array(path), 6, axis=0, mode="nearest"), norm(gaussian_filter1d(np.array(pn), 8, axis=0, mode="nearest")); at = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]; ways = norm(np.gradient(path, axis=0)); across = norm(np.cross(ways, pn)); turn = 2 * np.pi / .046
+        for strand in range(3):
+            k, seg = int(620 * (1 + THIN) / 2), 6; L = R(k, .034, .005); s0 = rng.uniform(-.004, at[-1] - .02, k); a0 = rng.uniform(0, 2 * np.pi, k); ss = np.clip(s0[:, None] + np.linspace(0, 1, seg + 1)[None] * L[:, None], 0, at[-1]); ph = ss * turn + strand * 2 * np.pi / 3
+            I = lambda M: np.stack([np.interp(ss, at, M[:, j]) for j in range(3)], -1); thin_ = np.clip(np.minimum(ss, at[-1] - ss) / .03, .45, 1)[..., None]; mid = I(path) + I(across) * np.sin(ph)[..., None] * .0095 * thin_ + I(pn) * (.0075 + .0042 * np.sin(2 * ph))[..., None] * thin_
+            ns = norm(I(across) * np.cos(a0)[:, None, None] + I(pn) * np.sin(a0)[:, None, None]); pts = mid + ns * .0070 * thin_ * rng.uniform(.88, 1.08, (k, 1, 1)); side = norm(np.cross(np.gradient(pts, axis=1), ns)); w = R(k, .0062, .0012)[:, None, None] / 2; V = np.stack([pts - side * w, pts + side * w], 2).reshape(-1, 3)
+            base = np.arange(k)[:, None] * (seg + 1) * 2 + np.arange(seg)[None] * 2; F = np.stack([base, base + 1, base + 3, base + 2], -1).reshape(-1, 4); cc = rng.integers(0, 4, k); u0, u1, yy = cc / 4 + .01, (cc + 1) / 4 - .01, np.linspace(.98, .30, seg + 1)
+            UV = np.stack([np.stack([np.stack([a_, np.full(k, yy[b])], -1) for a_, b in ((u0, s), (u1, s), (u1, s + 1), (u0, s + 1))], 1) for s in range(seg)], 1)
+            o = out["hair__head"]; o[0].append(V); o[1].append(F + o[5]); o[2].append(UV.reshape(-1, 4, 2)); o[3].append(np.repeat(ns, 2, 1).reshape(-1, 3)); o[4].append(np.repeat(np.c_[np.clip((GREY or 0) + .1 + rng.normal(0, .14, k), 0, 1), rng.random(k)], (seg + 1) * 2, 0)); o[5] += len(V); o[6].append(np.repeat(I(path)[:, 0] - I(pn)[:, 0] * .004, (seg + 1) * 2, 0))
 else:   # 가운데 가르마에서 귀 뒤로, 두피를 따라 빗어 넘긴다
     low = np.nan_to_num(P[..., 2]) > np.nanpercentile(P[scalp > .5][:, 2], 38)   # 나머지는 머릿수건이 덮는다
     hc = v[d["g_head"] > .5].mean(0); eyes = v[d["g_left_eye"] > .5][:, 1].mean()   # 입안도 이 칸에 펼쳐져 있어 높이로 뺀다

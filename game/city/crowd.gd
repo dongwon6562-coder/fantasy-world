@@ -4,8 +4,8 @@ extends Node3D
 ## 가볍게 그리는 모형(art/city/crowd_maker.gd)이라 수백 명이 한꺼번에 다닌다. 바로 곁의 몇 명은 CrowdBody가 진짜 사람으로 바꿔 세운다.
 
 const FOLDER := "res://city/people/"
-const LOOKS: Array[String] = ["city11", "city12", "city13", "city14", "city15", "city16", "city17", "city19", "city20", "city22", "city23", "city26", "city25"]
-const GUARD := "city25"
+const LOOKS: Array[String] = ["city11", "city12", "city13", "city14", "city15", "city16", "city17", "city19", "city20", "city22", "city23", "city26", "city24", "city28", "city29", "city25", "city27"]
+const GUARD := ["city25", "city27"]
 const LEVEL_TO := [8.0, 19.0, 95.0]      ## 모형을 바꾸는 거리
 const CLIPS: Array[String] = ["walk", "stand", "talk", "listen", "browse", "sit", "clap", "run"]
 enum {WALK, STAND, TALK, LISTEN, BROWSE, SIT, CLAP, RUN}
@@ -18,8 +18,10 @@ const ELBOW := 0.78              ## 플레이어가 이보다 가까이 오면 �
 const MOUTH := Vector2(-11.0, 199.0)      ## 거리가 시장과 만나는 곳
 const CLOSE := 26.0              ## 이보다 먼 사람은 세 장에 한 번만 움직인다
 ## 옷을 물들이는 빛깔. 본디 빛깔의 밝기에 곱한다
-const DYES: Array[Vector3] = [Vector3(1.05, 0.98, 0.86), Vector3(1.55, 0.66, 0.50), Vector3(0.66, 0.90, 1.38), Vector3(0.86, 1.08, 0.62), Vector3(1.42, 1.08, 0.52), Vector3(0.58, 0.54, 0.54),
-	Vector3(1.70, 1.56, 1.36), Vector3(1.12, 0.72, 0.92), Vector3(0.92, 1.06, 1.12), Vector3(1.20, 0.94, 0.68), Vector3(0.80, 0.66, 0.52), Vector3(1.30, 0.86, 0.72)]
+const DYES: Array[Vector3] = [Vector3(1.02, 0.96, 0.84), Vector3(1.52, 0.72, 0.54), Vector3(0.74, 0.90, 1.14), Vector3(0.84, 0.98, 0.66), Vector3(1.42, 1.10, 0.56), Vector3(0.60, 0.56, 0.54),
+	Vector3(1.55, 1.42, 1.22), Vector3(1.05, 0.76, 0.80), Vector3(0.88, 0.98, 1.00), Vector3(1.14, 0.92, 0.70), Vector3(0.78, 0.64, 0.50), Vector3(1.18, 0.84, 0.68)]
+## 살빛. 뒤의 둘은 머리도 검다
+const SKINS: Array[Vector3] = [Vector3(1, 1, 1), Vector3(1.03, 0.98, 0.95), Vector3(0.95, 0.91, 0.87), Vector3(0.90, 0.84, 0.78), Vector3(0.98, 0.94, 0.88), Vector3(0.84, 0.75, 0.67), Vector3(0.70, 0.58, 0.48), Vector3(0.52, 0.40, 0.32)]
 const HAIRS: Array[Vector3] = [Vector3(1, 1, 1), Vector3(0.45, 0.42, 0.42), Vector3(1.45, 1.22, 0.95), Vector3(0.70, 0.62, 0.58), Vector3(1.15, 0.88, 0.72), Vector3(1.0, 0.95, 0.90)]
 ## 때마다 거리에 나와 있는 사람의 비율
 const BUSY := {"dusk": 0.85, "nightfall": 0.50, "night": 0.13, "dawn": 0.18, "morning": 0.72, "day": 1.0}
@@ -102,13 +104,31 @@ var _fear := 0.0                       # 무서운 일이 있은 뒤 남은 시�
 ## 그 사람의 옷 빛깔. kind는 옷의 종류(2 큰 옷, 3 다른 옷, 4 흰 천)
 static func dye(mark: float, kind: int) -> Vector3:
 	match kind:
+		0: return SKINS[skin(mark)]
 		2: return DYES[int(fmod(mark * 7.31, 1.0) * 11.999)]
+		6: return DYES[int(fmod(mark * 3.91 + 0.57, 1.0) * 11.999)]
 		3: return DYES[int(fmod(mark * 13.77 + 0.31, 1.0) * 11.999)]
 	return Vector3.ONE * -(0.72 + 0.4 * fmod(mark * 5.13, 1.0))
 
 
 static func hair(mark: float) -> Vector3:
-	return HAIRS[int(mark * 5.999)]
+	return HAIRS[1 if skin(mark) > 5 else int(mark * 5.999)]      # 살빛이 짙으면 머리도 검다
+
+
+static func skin(mark: float) -> int:
+	return int(fmod(mark * 23.17, 1.0) * 7.999)
+
+
+## 멀리 있을 때의 서 있는 자세. 모습마다 다르고, 인파의 모형을 만들 때(art/city/crowd_maker.gd)와 진짜 몸으로 바뀔 때 함께 쓴다
+static func stance(who: String, clip: int) -> String:
+	var ways: Array = {STAND: ["", "hip", "cross", "", "belt", "behind"], LISTEN: ["clasp", "cross", "behind", "belt", "hip", "cross"], BROWSE: ["hip", "clasp", "behind", "", "belt", "clasp"]}.get(clip, [""])
+	var found: String = ways[LOOKS.find(who) % ways.size()]
+	return "clasp" if found == "belt" and Resident.spec(who).make.sex == "woman" else found
+
+
+## 그 사람이 두르거나 멘 것인가. 두건과 숄(6), 가방(7, 8)
+static func wears(mark: float, kind: int) -> bool:
+	return fmod(mark * 17.3 + 0.2, 1.0) <= 0.62 if kind == 6 else fmod(mark * 29.1, 1.0) <= 0.5 if kind >= 7 else true
 
 
 ## 본디 빛깔에 물을 들인다. crowd.gdshader의 셈과 같다
@@ -117,7 +137,7 @@ static func blend(base: Variant, how: Vector3) -> Vector3:
 	if how.x < 0.0:              # 흰 천은 밝기만 다르다
 		return c * -how.x
 	var grey := c.dot(Vector3(0.3, 0.59, 0.11))
-	return c.lerp(Vector3.ONE * grey, 0.62) * how
+	return c.lerp(Vector3.ONE * grey, 0.58) * how
 
 
 func _ready() -> void:
@@ -202,6 +222,7 @@ func _paint(book: Resource, dyes: PackedVector3Array, hairs: PackedVector3Array,
 	material.set_shader_parameter("poses", book.get_meta("poses"))
 	material.set_shader_parameter("dyes", dyes)
 	material.set_shader_parameter("hairs", hairs)
+	material.set_shader_parameter("skins", PackedVector3Array(SKINS))
 	material.set_shader_parameter("bones_used", bones)
 	return material
 
@@ -213,7 +234,7 @@ func fill(count: int) -> void:
 	_want = count
 	var townsfolk: Array[int] = []
 	for i in LOOKS.size():
-		if _books[i] != null and LOOKS[i] != GUARD:
+		if _books[i] != null and LOOKS[i] not in GUARD:
 			townsfolk.append(i)
 	for i in ways.plan.stalls.size():          # 가판의 주인
 		var one := _new(townsfolk[(i * 5 + 3) % townsfolk.size()])
@@ -225,10 +246,11 @@ func fill(count: int) -> void:
 		one.stall = i
 		_keep_post(one)
 		_settle(one)
-	var guard := LOOKS.find(GUARD)
-	if _books[guard] != null:
-		for post: Array in GUARDS:
-			var one := _new(guard)
+	var guards: Array = GUARD.map(LOOKS.find).filter(func(look: int) -> bool: return _books[look] != null)
+	if guards:
+		for i in GUARDS.size():
+			var post: Array = GUARDS[i]
+			var one := _new(guards[i % guards.size()])
 			one.mark = 0.0
 			one.fixed = true
 			one.at = Vector2(post[0], post[1])
@@ -299,7 +321,7 @@ func _new(look: int) -> Walker:
 	var one := Walker.new()
 	one.look = look
 	one.mark = _dice.randf_range(0.001, 0.999)
-	one.size = _dice.randf_range(0.975, 1.025)
+	one.size = _dice.randf_range(0.945, 1.045)
 	one.pace = _dice.randf_range(0.92, 1.30)
 	one.time = _dice.randf() * 10.0
 	one.at = Vector2(_dice.randf_range(-13, -9), _dice.randf_range(-200, -172))
@@ -640,7 +662,7 @@ func _come_out(one: Walker) -> void:
 
 func _send_back(one: Walker) -> void:
 	one.face = NAN
-	one.next = "guard" if LOOKS[one.look] == GUARD else "keep"
+	one.next = "guard" if LOOKS[one.look] in GUARD else "keep"
 	one.doing = "walk"
 	one.path = ways.path(one.at, one.post, one.lane)
 	one.step = 0
@@ -812,7 +834,7 @@ func panic(at: Vector3, reach: float, hunt: bool) -> void:
 		if one.hidden or one.fallen or one.doing == "flee":
 			continue
 		var away := one.at.distance_to(here)
-		if LOOKS[one.look] == GUARD:
+		if LOOKS[one.look] in GUARD:
 			if hunt and away < 70.0 and one.doing != "chase":
 				one.doing = "chase"
 				one.face = NAN
@@ -823,7 +845,7 @@ func panic(at: Vector3, reach: float, hunt: bool) -> void:
 
 
 func _flee(one: Walker, from: Vector2) -> void:
-	if LOOKS[one.look] == GUARD:
+	if LOOKS[one.look] in GUARD:
 		return
 	_leave(one)
 	var best := Vector2.INF

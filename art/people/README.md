@@ -49,6 +49,10 @@
 
 경비병과 다치는 사람:
 
+- 도시 사람의 옷: `tunic`(허벅지를 덮는 자락. 셔츠와 바지 다음, 길이는 `TUNIC`), `sash`(허리띠. 조끼까지 입힌 다음), `hood`(두건)와 `shawl`(숄), `pouch`, `satchel`은 그다음 이 순서로. 두건과 숄은 가슴 속 한 점에서 사방으로 내다본 가장 바깥쪽을 덮는 천이라, 밑에 무엇을 입어도 주름지거나 뚫리지 않는다. 자락은 천 시뮬레이션으로 만들고 허벅지 뼈를 나눠 따른다.
+- 두건, 숄, 가방은 사람마다 둘렀다 벗었다 하므로(`game/city/crowd.gd`의 `wears`) 밑의 옷을 지우지도, 그늘을 남기지도 않는다.
+- 머리 `crown`은 땋은 머리를 정수리에 두르고 뒤에서 틀어 올린 것이다.
+- 사람을 새로 만들었으면 `../light/strands.py <glb>`를 한 번 돌리고, 새 이름의 `.glb.import`에 `import_script/path="res://system/honest_lod.gd"`를 적는다.
 - 로타르의 가슴받이, 사슬, 투구는 `clothes.py`의 `cuirass`, `mail`, `helm`. 셔츠, 바지, 가슴받이, 사슬 순서로 만든다. 사슬은 밑에 가려진 셔츠를 지우므로 다시 만들 때는 셔츠부터 만든다.
 - `keepsakes.py` 떠난 사람의 자리에 놓는 꽃과 초, 로타르의 칼
 - 다칠 때, 볼 때, 기릴 때의 말은 `game/people/talk/harm/<이름>/`. 규칙은 `village.gd`(소문과 벌), `person_harm.gd`(다침과 죽음), `guard_errand.gd`(추격)에 있다.

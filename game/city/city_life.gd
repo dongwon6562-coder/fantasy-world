@@ -112,7 +112,7 @@ func _label() -> String:
 
 
 func _title(one: Crowd.Walker) -> String:
-	if Crowd.LOOKS[one.look] == Crowd.GUARD:
+	if Crowd.LOOKS[one.look] in Crowd.GUARD:
 		return "성 경비병" if one.post.y < -240.0 else "경비병" if one.post.y < -170.0 else "성문 경비병"
 	if one.stall >= 0:
 		return SELLERS[crowd.ways.plan.stalls[one.stall].kind]
@@ -298,7 +298,7 @@ func _crunch() -> void:
 func alarm() -> void:
 	_part()
 	for one in crowd.walkers:
-		if one.body != null and not one.fallen and Crowd.LOOKS[one.look] == Crowd.GUARD:
+		if one.body != null and not one.fallen and Crowd.LOOKS[one.look] in Crowd.GUARD:
 			cry(one, "halt")
 			return
 
@@ -311,7 +311,7 @@ func see_blade() -> void:
 	for one in crowd.walkers:
 		if one.hidden or one.fallen or one.at.distance_to(here) > 9.0:
 			continue
-		if Crowd.LOOKS[one.look] == Crowd.GUARD:
+		if Crowd.LOOKS[one.look] in Crowd.GUARD:
 			if one.body != null and Time.get_ticks_msec() > _warned and _with == null:
 				_warned = Time.get_ticks_msec() + 30000
 				_say(one, "sword")

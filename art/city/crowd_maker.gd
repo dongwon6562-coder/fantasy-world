@@ -14,12 +14,13 @@ const LOOP := 0.7                ## 끝이 처음과 이어지도록 이만큼�
 ## 8m와 19m보다 멀 때(crowd.gd의 LEVEL_TO) 부위마다 남기는 삼각형 수. 부위의 번호는 art/light/light.gd의 PARTS와 같고 0은 살갗이다.
 ## slack은 어긋나도 되는 거리(키에 대한 비율), lumped는 가까운 점끼리 뭉쳐 줄이는 부위다
 const LEVELS: Array[Dictionary] = [
-	{0: 420, 1: 260, 2: 560, 3: 420, 4: 180, 5: 60, "slack": 0.03, "lumped": [1]},
-	{0: 110, 1: 70, 2: 130, 3: 100, 4: 50, 5: 16, "slack": 0.06, "lumped": [0, 1]},
+	{0: 420, 1: 260, 2: 560, 3: 420, 4: 180, 5: 100, 6: 240, 7: 60, 8: 40, "slack": 0.03, "lumped": [1]},
+	{0: 110, 1: 70, 2: 130, 3: 100, 4: 50, 5: 24, 6: 60, 7: 14, 8: 12, "slack": 0.06, "lumped": [0, 1]},
 ]
 var _root: Node3D
 var _body: PersonBody
 var _skin: Skin
+var _who := ""
 var _bones := PackedInt32Array()
 
 
@@ -38,6 +39,7 @@ func work(people: PackedStringArray) -> void:
 
 func _person(who: String) -> void:
 	seed(hash(who))
+	_who = who
 	_root = Node3D.new()
 	add_child(_root)
 	var figure := PersonLook.make_far(who)
@@ -164,13 +166,10 @@ func _record(clip: String, count: int, length: float) -> Array[PackedFloat32Arra
 	match clip:
 		"talk": acts = [[0.5, "beat"], [2.9, "open"], [4.9, "beat_left"]]
 		"clap": acts = [[0.0, "clap"]]
-		"listen":
-			_body._habit = "clasp"
-			_body._habit_wait = 60.0
-		"browse":
-			_body._habit = "hip"
-			_body._habit_wait = 60.0
-			acts = [[2.0, "chin"]]
+		"stand", "listen", "browse":
+			_body._habit = Crowd.stance(_who, Crowd.STAND if clip == "stand" else Crowd.LISTEN if clip == "listen" else Crowd.BROWSE)
+			if clip == "browse":
+				acts = [[2.0, "chin"]]
 		"sit":
 			_body.walk.sit(Vector3(0, 0, -0.42), 0.0, 0.46, true)
 			var hip := _body.walk

@@ -22,4 +22,6 @@
 - `city.gd` 가까이 가면 불러오고 돌아서면 내려놓는다
 - `crowd.gd` 240명이 할 일을 고르고 걷는다. `crowd_body.gd`는 가장 가까운 몇 명을 진짜 몸으로 바꾼다. 새 모습을 더하면 `LOOKS`에 적는다
 - `city_life.gd` 말 걸기와 흥정, `city_law.gd` 다친 사람과 경비병, `city_air.gd` 소리와 등불과 연기와 깃발
+- 사람마다 다른 수(`mark`) 하나에서 옷 빛깔, 살빛(`SKINS`), 머리, 바랜 정도, 자락의 흙, 두건과 가방, 서 있는 버릇이 모두 나온다. 멀리 있을 때의 자세는 `stance`를 `crowd_maker.gd`와 함께 쓰므로, 고치면 `crowd.gd`(art)를 다시 돌린다
+- 겹쳐 입은 옷은 간단해지면 안쪽이 뚫고 나온다. `person_look.gd`의 `OVER`만큼 겉옷을 보는 사람 쪽으로 당겨 그리고, 자락에 덮인 바지와 셔츠는 `light.gd`가 덜어 낸다
 - 옷 빛깔의 셈은 `crowd.gd`의 `blend`와 `shaders/crowd.gdshader`가 같아야 한다

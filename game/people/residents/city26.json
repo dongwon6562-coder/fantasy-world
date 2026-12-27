@@ -25,7 +25,7 @@
 			"freckles": 0.13
 		},
 		"hair": {
-			"head": "bun",
+			"head": "veiled",
 			"beard": "none",
 			"grey": 0.58,
 			"thin": 0.45
@@ -33,6 +33,9 @@
 		"wear": [
 			"gown",
 			"skirt",
+			"shawl",
+			"veil",
+			"pouch",
 			"shoes"
 		],
 		"leave_out": [
@@ -70,16 +73,16 @@
 			"wool",
 			{
 				"tint": [
-					0.3,
-					0.19,
-					0.05
+					0.2,
+					0.145,
+					0.07
 				],
 				"stain": [
 					0.1,
 					0.08,
 					0.06
 				],
-				"stain_amount": 0.3,
+				"stain_amount": 0.4,
 				"sheen": 0.45
 			}
 		],
@@ -87,17 +90,51 @@
 			"wool",
 			{
 				"tint": [
-					0.055,
-					0.12,
-					0.05
+					0.075,
+					0.11,
+					0.065
 				],
 				"stain": [
 					0.1,
 					0.08,
 					0.06
 				],
-				"stain_amount": 0.3,
+				"stain_amount": 0.4,
 				"sheen": 0.45
+			}
+		],
+		"cloth__shawl": [
+			"wool",
+			{
+				"tint": [
+					0.17,
+					0.075,
+					0.055
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.4,
+				"sheen": 0.45
+			}
+		],
+		"cloth__veil": [
+			"linen",
+			{
+				"tint": [
+					0.55,
+					0.47,
+					0.35
+				],
+				"stain": [
+					0.35,
+					0.27,
+					0.18
+				],
+				"stain_amount": 0.35,
+				"through": 0.09
 			}
 		]
 	},
