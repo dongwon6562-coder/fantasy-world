@@ -73,6 +73,7 @@
 
 - `bread.py` 빵 껍질과 속살 그림, 베어 문 모형, 술통에 덮는 천
 - `coins.py` 동전 소리(`game/system/coins.ogg`)
+- `sleeves.py` 소매의 무게를 바로잡는다. 늘어뜨린 팔은 옆구리와 가까워 소매 점의 일부가 몸통을 따라가고, 팔을 굽히면 옷이 뜯긴 듯 늘어났다. 팔꿈치 바깥에서 천을 따라 잰 거리로 소매와 몸통을 가르고, 어깨에 두른 숄은 밑의 옷과 같은 무게를 준다. `build.py`가 부르므로 새 사람은 저절로 되고, 이미 만든 glb는 `python sleeves.py <glb>`로 고친 다음 `../light/light.gd`와 (도시 사람은) `../city/crowd.gd`를 다시 돌린다
 - `player_arm.py` 플레이어의 손과 소매. 빵을 받쳐 든 `cup`(`arm.glb`), 자루를 쥔 `grip`, 재료를 누르는 `claw`, 짐을 든 `hold`(`arm_<자세>.glb`) (`mesh`로 모양을 뽑고 `glb`로 내보낸다)
 
 게임 쪽:

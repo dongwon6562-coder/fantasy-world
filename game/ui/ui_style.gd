@@ -46,6 +46,30 @@ static func place_action(made: Button, row: int) -> void:
 	made.offset_bottom = made.offset_top + 46
 
 
+## 칼이나 활을 들면 place_action의 자리에 베기와 막기가 온다. 그동안은 메뉴 줄 바로 밑에 나란히 놓는다
+static func keep_clear(made: Button, row: int, player: Node) -> void:
+	var armed: bool = player != null and not player.riding.is_on() and (player.blade.out or player.bow.out or player.bow.is_ready() and made.text.length() > 9)
+	if made.get_meta("armed", false) == armed:
+		return
+	made.set_meta("armed", armed)
+	if not armed:
+		place_action(made, row)
+		return
+	made.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	made.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	made.offset_right = -MARGIN - 120 * row
+	made.offset_left = made.offset_right - 112
+	made.offset_top = 70
+	made.offset_bottom = 116
+
+
+## 마법 단추 위로, 화면 오른쪽에서 활과 칼의 단추가 차지하는 너비
+static func taken(player: Node) -> float:
+	if player == null:
+		return 0.0
+	return 374.0 if player.bow.is_ready() else 272.0 if player.blade.out else 0.0
+
+
 ## 화면 오른쪽 아래 모서리에서 잰 단추 자리
 static func place_corner(made: Control, left: float, right: float, top: float, bottom: float) -> void:
 	made.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)

@@ -195,7 +195,7 @@ func run(delta: float) -> void:
 ## 가파른 데서 발이 땅속에 묻혔으면 끌어올린다
 func _keep_afoot() -> void:
 	var hit := _ray(at() + Vector3.UP * 1.7, at() + Vector3.UP * 0.35)
-	if hit and hit.normal.y > 0.6 and _me.visible:
+	if hit and hit.collider is StaticBody3D and hit.collider is not AnimatableBody3D and hit.normal.y > 0.6 and _me.visible:      # 지나가는 사람의 정수리에 올라서지 않게
 		body.walk.stand_at(hit.position + Vector3.UP * 0.2, body.walk.heading())
 
 

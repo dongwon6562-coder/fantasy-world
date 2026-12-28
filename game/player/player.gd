@@ -6,6 +6,8 @@ extends CharacterBody3D
 const WALK_SPEED := 1.7
 const RUN_SPEED := 3.4
 const ACCELERATION := 9.0
+const ABYSS := -40.0               ## 가장 깊은 지하(-20)보다도 한참 아래
+const START := Vector3(0, 0.3, 12)
 const GRAVITY := 18.0
 const STICK_RADIUS := 64.0
 const LOOK_SPEED := 0.0052        ## 화면 1포인트를 끌 때 도는 각도(라디안)
@@ -48,6 +50,7 @@ var _ground := ""                 # 마을 밖에서 밟는 바닥. 마을 안�
 var _jolt := Vector3.ZERO         # 부딪혀 꺾인 고개(위아래, 좌우, 기울기)
 var _quake := 0.0                 # 땅이 울리는 정도
 var _fall := 0.0                  # 쓰러진 정도
+var _firm := Vector3.INF          # 마지막으로 단단히 딛고 선 자리
 var _rush := Vector3.ZERO         # 몸을 던져 옮겨 가는 빠르기
 var _dip := Vector2.ZERO          # 몸을 던질 때 기우는 고개(기울기, 낮춤)
 var _swing := 0.0                 # 춤추며 좌우로 기우는 고개
@@ -475,8 +478,18 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
+## 틈으로 빠져 땅 밑으로 끝없이 떨어지면, 마지막으로 딛고 선 자리로 돌려놓는다
+func _keep_above() -> void:
+	if global_position.y < ABYSS:
+		velocity = Vector3.ZERO
+		global_position = _firm if _firm.is_finite() else START
+	elif is_on_floor() and not (_firm.is_finite() and _firm.distance_squared_to(global_position) < 1.0):
+		_firm = global_position + Vector3.UP * 0.1
+
+
 func _process(delta: float) -> void:
 	_keep_time(delta)
+	_keep_above()
 	_follow = move_toward(_follow, LOOK_SMOOTHING, delta * 12.0)
 	_dip = _dip.lerp(Vector2.ZERO, 1.0 - exp(-7.0 * delta))
 	_punch = lerpf(_punch, 0.0, 1.0 - exp(-11.0 * delta))

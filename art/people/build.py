@@ -11,6 +11,7 @@ import sys
 import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
+import sleeves
 from mathutils import Vector
 from scipy.sparse import coo_matrix, diags
 from scipy.spatial import cKDTree
@@ -336,7 +337,12 @@ for name, p, f, fuv, n, c, src in parts:
     me.normals_split_custom_set_from_vertices(np.stack([nn[:, 0], -nn[:, 2], nn[:, 1]], -1).tolist())
     m = bpy.data.materials.get(name.split("__")[0]) or bpy.data.materials.new(name.split("__")[0]); me.materials.append(m)
     ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); ob.parent = arm; ob.modifiers.new("Rig", "ARMATURE").object = arm
-    o = weights(name, src, f); top = np.argsort(-o, 1)[:, :4]; tw = np.take_along_axis(o, top, 1); tw /= tw.sum(1, keepdims=True)
+    o = weights(name, src, f)
+    if name in sleeves.CLOTHS: o, _ = sleeves.fix(p, f, o, JN, PJ)
+    if name == "cloth__shawl":
+        under = next(q for q in parts if q[0] in ("cloth__gown", "cloth__shirt"))
+        o = sleeves.drape(p, under[1], sleeves.fix(under[1], under[2], weights(under[0], under[6], under[2]), JN, PJ)[0])
+    top = np.argsort(-o, 1)[:, :4]; tw = np.take_along_axis(o, top, 1); tw /= tw.sum(1, keepdims=True)
     for j in np.unique(top[tw > .004]):
         vg = ob.vertex_groups.new(name=JN[j]); hit = (top == j) & (tw > .004); i = np.where(hit.any(1))[0]
         for a, w in zip(i.tolist(), (tw * hit).sum(1)[i].tolist()): vg.add([a], w, "REPLACE")

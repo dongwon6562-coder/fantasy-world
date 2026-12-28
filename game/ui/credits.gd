@@ -1,11 +1,14 @@
 extends CanvasLayer
 ## 오른쪽 위의 작은 단추로 여는 만든 재료와 라이선스 화면.
 
+const CLOSED := 20
+const OPEN := 23                 ## 펼치면 메뉴 단추보다 위로 온다
+
 var _panel: Panel
 
 
 func _ready() -> void:
-	layer = 20
+	layer = CLOSED
 	var open := UiStyle.button("i")
 	open.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	open.offset_left = -UiStyle.MARGIN - 34
@@ -22,6 +25,7 @@ func _toggle() -> void:
 		_build()
 	else:
 		_panel.visible = not _panel.visible
+	layer = OPEN if _panel.visible else CLOSED
 
 
 func _build() -> void:

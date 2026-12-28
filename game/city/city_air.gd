@@ -134,7 +134,7 @@ func _add_pennants(list: Array) -> void:
 
 ## 때가 바뀌면 종이 울린다
 func _follow_time() -> void:
-	if _day >= 0 and Day.part != _day and Day.PARTS[Day.part][0] in ["morning", "day", "dusk", "nightfall"]:
+	if is_inside_tree() and _day >= 0 and Day.part != _day and Day.PARTS[Day.part][0] in ["morning", "day", "dusk", "nightfall"]:
 		var player: Node3D = get_tree().get_first_node_in_group("player")
 		if player != null and City.holds(player.global_position):
 			for i in {"morning": 3, "day": 5, "dusk": 4}.get(Day.PARTS[Day.part][0], 2):

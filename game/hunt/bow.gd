@@ -116,7 +116,7 @@ func _build_buttons() -> void:
 	layer.add_child(_mark)
 	_button = UiStyle.button("활")
 	UiStyle.place_corner(_button, 292, 220, 146, 90)
-	_button.pressed.connect(func() -> void: put_away() if out else draw())
+	_button.pressed.connect(_switch)
 	_pull_button = UiStyle.button("")
 	UiStyle.place_corner(_pull_button, 100, 0, 170, 82)
 	_pull_button.button_down.connect(begin)
@@ -154,6 +154,11 @@ func make_room(choosing: bool) -> void:
 		put_away()
 
 
+## 활을 지녀 꺼내는 단추가 떠 있는가
+func is_ready() -> bool:
+	return _button != null and _button.visible
+
+
 func draw() -> void:
 	if out or _busy or Gear.worn.bow == "" or owner.is_holding() or owner.is_working() or owner.is_hand_busy() or owner.riding.is_on():
 		return
@@ -172,6 +177,13 @@ func draw() -> void:
 	get_tree().call_group("talkers", "see_blade")
 	get_tree().call_group("city", "see_blade")
 	make_room(_choosing)
+
+
+func _switch() -> void:
+	if out:
+		put_away()
+	else:
+		draw()
 
 
 func put_away() -> void:

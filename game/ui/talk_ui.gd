@@ -1,3 +1,4 @@
+class_name TalkUi
 extends CanvasLayer
 ## 대화 화면. 아래쪽 자막, 오른쪽 선택지, 말 걸기 단추.
 
@@ -6,11 +7,15 @@ signal choice_pressed(index: int)
 signal skip_pressed
 
 var _line: Control
+var _box := VBoxContainer.new()
+var _shade := ShaderMaterial.new()
 var _name: Label
 var _text: Label
 var _prompt: Button
 var _choices: VBoxContainer
 var _fades := {}
+
+static var _seen: TalkUi    # 지금 자막을 띄운 화면. 자막은 한 번에 하나만 보인다
 
 
 func _ready() -> void:
@@ -23,8 +28,15 @@ func _ready() -> void:
 var speaking := false
 
 
-func show_line(who: String, text: String) -> void:
+## held면 나와 나누는 말이라 누르면 넘어간다. 아니면 지나가며 하는 말이라, 그 자리를 눌러도 걷고 둘러볼 수 있다
+func show_line(who: String, text: String, held := true) -> void:
+	_box.mouse_filter = Control.MOUSE_FILTER_STOP if held else Control.MOUSE_FILTER_IGNORE
 	speaking = true
+	if is_instance_valid(_seen) and _seen != self:
+		_seen._fade(_seen._line, false)
+		_seen._line.visible = false
+	_seen = self
+	_find_room(text)
 	_name.text = who
 	_text.text = text
 	_fade(_line, true)
@@ -34,12 +46,30 @@ func show_line(who: String, text: String) -> void:
 	tween.tween_property(_text, "visible_ratio", 1.0, text.length() * 0.045)
 
 
+## 떠 있는 자막의 윗변이 화면 밑에서 얼마나 높은가
+static func top() -> float:
+	return _seen._line.offset_top + 22.0 if is_instance_valid(_seen) and _seen.speaking and _seen._line.visible else 0.0
+
+
+## 마법을 여럿 배워 단추가 아래를 채우면, 자막은 단추 위로 올라간다
+func _find_room(text: String) -> void:
+	var raised := Magic.knows_wind or Magic.knows_ice or Magic.knows_heal
+	var taken := UiStyle.taken(get_tree().get_first_node_in_group("player"))
+	_box.offset_right = -maxf(taken, 272.0 if raised else 204.0)
+	_box.offset_bottom = -80 if raised else -18
+	_shade.set_shader_parameter("raised", raised)
+	var lines := ceilf(text.length() * 16.5 / (get_viewport().get_visible_rect().size.x - UiStyle.MARGIN * 1.6 + _box.offset_right))
+	_line.offset_top = _box.offset_bottom - 50.0 - 25.0 * maxf(lines, 2.0)
+
+
 func hide_line() -> void:
 	speaking = false
 	_fade(_line, false)
 
 
 func show_prompt(on: bool) -> void:
+	if on:
+		UiStyle.keep_clear(_prompt, 0, get_tree().get_first_node_in_group("player"))
 	_fade(_prompt, on)
 
 
@@ -64,28 +94,22 @@ func _build_line() -> void:
 	_line = Control.new()
 	_line.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_line.offset_top = -118
-	_line.gui_input.connect(_on_line_input)
+	_line.mouse_filter = Control.MOUSE_FILTER_IGNORE      # 자막이 떠 있어도 옆과 밑의 단추는 눌린다
 	add_child(_line)
 	# 글이 잘 읽히도록 아래쪽만 부드럽게 어둡게 한다
-	var shade := TextureRect.new()
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
-	gradient.colors = PackedColorArray([Color(0.05, 0.03, 0.02, 0.0), Color(0.05, 0.03, 0.02, 0.50), Color(0.05, 0.03, 0.02, 0.78)])
-	var texture := GradientTexture2D.new()
-	texture.gradient = gradient
-	texture.fill_to = Vector2(0, 1)
-	texture.width = 4
-	shade.texture = texture
+	var shade := ColorRect.new()
+	_shade.shader = load("res://ui/subtitle_shade.gdshader")
+	shade.material = _shade
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_line.add_child(shade)
-	var box := VBoxContainer.new()
+	var box := _box
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	box.offset_left = UiStyle.MARGIN * 1.6
-	box.offset_right = -UiStyle.MARGIN * 1.6
+	box.offset_right = -204      # 오른쪽 아래 마법 단추 앞에서 줄을 바꾼다
 	box.offset_top = 26
 	box.offset_bottom = -18
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.gui_input.connect(_on_line_input)
 	box.add_theme_constant_override("separation", 4)
 	_line.add_child(box)
 	_name = UiStyle.label(UiStyle.BOLD, 14, UiStyle.GOLD)

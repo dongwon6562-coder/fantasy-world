@@ -69,8 +69,9 @@ func _show_parts() -> void:
 	(town.get_node("Lower") as Lower).show_outside(outside and (_where in ["lower", "high"] or _through), outside)
 	var trimmed := _where == "lower" and not _through
 	if trimmed == _hidden_square.is_empty():
-		for node in _hidden_square:
-			node.visible = true
+		for i in _hidden_square.size():
+			if is_instance_valid(_hidden_square[i]):      # 가려 둔 사이에 치운 물건도 있다
+				_hidden_square[i].visible = true
 		_hidden_square.clear()
 		if trimmed:
 			for node: Node3D in town.get_node("Square").find_children("*__*", "MeshInstance3D", true, false):

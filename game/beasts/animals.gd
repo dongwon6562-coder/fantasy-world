@@ -517,7 +517,7 @@ func _next_dog(from: Vector3, one_: Creature) -> void:
 		return
 	var wolf: Wolf = get_tree().get_first_node_in_group("wolf")
 	if wolf != null and wolf.is_here() and wolf.global_position.distance_to(here) < 26.0:
-		if following and wolf.is_hunting() and wolf.global_position.distance_to(here) < 9.0 and _barked != Day.count and wolf.state == "prowl":
+		if following and wolf.state in ["prowl", "charge"] and wolf.global_position.distance_to(here) < 12.0 and _barked != Day.count:
 			_barked = Day.count             # 하룻밤에 한 번, 늑대를 막아서서 물러나게 한다
 			wolf.blow(here, 0.7)
 			get_tree().call_group("notice", "tell", "버찌가 늑대를 막아서며 짖는다!")
