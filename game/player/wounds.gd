@@ -98,6 +98,7 @@ func hurt(amount: float, from: Vector3, by := "wolf", foe: Node = null) -> void:
 	if by != "guard":                 # 벌은 고른 세기와 상관없다
 		amount *= Settings.harm()
 	amount *= 1.0 - Gear.worth("armor", "ward", 0.0)
+	amount *= (0.85 if Skill.on_path("warrior", 1) else 1.0) * (0.5 if Skill.has("unmoved") and get_parent().blade.is_swinging_great() else 1.0)
 	var first := health > 0.95
 	health = maxf(health - amount, 0.0)
 	_pain = 1.0

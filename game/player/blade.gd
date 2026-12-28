@@ -1,6 +1,6 @@
 class_name Blade
 extends Node3D
-## 칼과 방패. 뽑아 들면 "베기"와 "막기" 단추가 나온다. 카메라에 붙어 있다.
+## 손에 든 무기와 방패. 뽑아 들면 "베기"와 "막기" 단추가 나온다. 카메라에 붙어 있다. 칼, 창, 대검, 단검의 손놀림은 handling.gd에 있다.
 ## 잇달아 베면 오른쪽에서, 왼쪽에서, 위에서 내려친다. 누르고 있다가 놓으면 힘껏 벤다. 맞기 바로 전에 막으면 상대가 비틀거린다.
 ## 베이는 것은 "beasts" 그룹의 cut(from, power, heavy)로 응한다. 쳐 낸 상대는 parried()로 비틀거린다.
 ## 칼을 든 채 불, 바람, 얼음을 길게 누르면 칼에 실린다. 솜씨와 기술은 Skill이 기억한다.
@@ -10,25 +10,15 @@ signal imbued(kind: String)      ## 칼에 불, 바람, 얼음을 실었다
 
 const ARM_LAYER := 4
 const REACH := 2.15              ## 칼끝이 닿는 거리
-const WIDE := 0.62               ## 바라보는 쪽에서 이만큼 안에 있어야 벤다
-const POWER := [1.0, 1.0, 1.7]
 const PERFECT := 0.24            ## 막기를 시작하고 이 안에 맞으면 쳐 낸다
 const TIRE := 0.13               ## 한 번 벨 때 차는 숨
 const REST := 0.42               ## 1초에 고르는 숨
 const SPIKES := 0.35             ## 뿔 달린 방패로 막았을 때 찔리는 만큼
 const PERSON := 0.6              ## 사람이 한 번 베였을 때 다치는 만큼
 const GRIP := Vector3(0.0, -0.034, -0.008)
-## 자세: [손의 자리, 칼끝이 가리키는 쪽, 날이 향하는 쪽]
-const HOLD := [Vector3(0.25, -0.25, -0.52), Vector3(-0.30, 0.62, -0.72), Vector3(-0.35, -0.75, -0.55)]
-const AWAY := [Vector3(0.30, -0.70, -0.30), Vector3(-0.10, 0.10, -1.0), Vector3(0, -1, 0)]
-const GUARD := [Vector3(0.31, -0.27, -0.44), Vector3(0.10, 0.80, -0.58), Vector3(-0.35, -0.60, -0.70)]
-## 힘을 모으는 자세와, 방패로 밀치는 자세
-const GATHERED := [Vector3(0.26, 0.10, -0.30), Vector3(0.30, 0.62, 0.72), Vector3(0, 0.60, -0.80)]
+const AWAY := Handling.AWAY
+## 방패로 밀치는 자세
 const SHIELD_PUSH := [Vector3(-0.04, -0.12, -0.80), Vector3(-6, 4, -4)]
-## 크게 돌려 베기: 오른쪽 뒤에서 왼쪽 뒤까지 옆으로 휩쓴다
-const ROUND := [[Vector3(0.42, -0.10, -0.36), Vector3(0.86, 0.18, 0.48), Vector3(-0.50, 0.10, -0.86)], [Vector3(0.05, -0.16, -0.70), Vector3(-0.05, 0.02, -1.0), Vector3(-1.0, -0.10, 0)], [Vector3(-0.34, -0.20, -0.40), Vector3(-0.92, -0.05, 0.38), Vector3(-0.35, -0.30, 0.86)]]
-const CHARGE := 0.75             ## 힘을 다 모으는 데 걸리는 시간
-const HEAVY := [1.7, 3.1]        ## 힘껏 베기의 세기: 바로 놓았을 때와 다 모았을 때
 const HELD := 0.12               ## 치켜들고도 이만큼 더 누르고 있으면 힘을 모은다
 const ABLAZE := 11.0             ## 칼에 붙은 불이 가는 시간
 const FROSTY := 12.0             ## 칼에 앉은 서리가 가는 시간
@@ -38,14 +28,12 @@ const GUST_REACH := 6.5
 const OPEN := 1.7                ## 빈틈 가르기, 뒤로 돌아들기로 더 깊이 베는 만큼
 const BEHIND := 1.5
 const FURY := 1.7
-## 베기: [치켜든 자세, 스치는 자세, 휘두른 끝], 걸리는 시간
-const CUTS := [
-	[[Vector3(0.38, -0.05, -0.42), Vector3(0.42, 0.88, 0.12), Vector3(-0.75, 0.05, -0.65)], [Vector3(0.06, -0.12, -0.66), Vector3(-0.10, 0.12, -1.0), Vector3(-1.0, -0.35, 0)], [Vector3(-0.20, -0.27, -0.50), Vector3(-0.88, -0.32, -0.34), Vector3(-0.35, -0.80, 0.30)]],
-	[[Vector3(-0.16, -0.10, -0.46), Vector3(-0.82, 0.50, 0.05), Vector3(-0.45, -0.80, 0.10)], [Vector3(0.10, -0.14, -0.66), Vector3(0.02, 0.05, -1.0), Vector3(-0.90, -0.45, 0)], [Vector3(0.40, -0.22, -0.48), Vector3(0.90, 0.08, -0.40), Vector3(-0.40, -0.60, -0.70)]],
-	[[Vector3(0.18, 0.07, -0.38), Vector3(0.10, 0.80, 0.58), Vector3(0, 0.55, -0.85)], [Vector3(0.08, -0.13, -0.68), Vector3(-0.03, 0.10, -1.0), Vector3(0, -1, -0.1)], [Vector3(0.05, -0.38, -0.60), Vector3(-0.08, -0.72, -0.68), Vector3(0, -0.7, 0.7)]],
-]
-const RISE := [0.17, 0.15, 0.27]
-const FALL := 0.085
+const SNEAK := 1.5               ## 숨죽인 걸음: 나를 모르는 상대를 칠 때
+const WEAK_SPOT := 1.25          ## 약한 곳을 읽고 칠 때
+const BACKSTAB := 1.7            ## 단검으로 뒤나 옆을 찌를 때
+const PRESS := 0.06              ## 밀어붙이기: 잇달아 맞힐 때마다 붙는 힘
+const COOLS := 3.0               ## 붙은 힘이 식는 시간
+const QUAKE := 3.4               ## 땅 울리기가 닿는 거리
 const SHIELD_REST := [Vector3(-0.35, -0.38, -0.56), Vector3(-14, 34, 10)]
 const SHIELD_UP := [Vector3(-0.15, -0.17, -0.55), Vector3(4, 8, 3)]
 const SHIELD_AWAY := [Vector3(-0.45, -0.85, -0.40), Vector3(-30, 50, 20)]
@@ -55,9 +43,19 @@ var guarding := false
 var struck_hard := false         ## 힘껏 베어 본 적이 있다
 var breath := 1.0                ## 남은 숨 0~1
 
+var _way: Dictionary = Handling.WAYS.sword      # 든 무기의 손놀림
 var _sword := Node3D.new()
+var _second := Node3D.new()      # 왼손에 쥔 단검
+var _helper := Node3D.new()      # 긴 자루를 함께 쥔 왼손
+var _arms: Array[Node3D] = []    # 무기를 쥔 오른팔, 짝단검을 쥔 왼팔, 자루를 함께 쥔 왼팔
+var _left_pose: Array = AWAY
+var _streak := 0                 # 잇달아 맞힌 횟수
+var _warm := 0.0                 # 그 힘이 식을 때까지
+var _pressed: Node3D             # 잇달아 베고 있는 상대
+var _pressed_times := 0
 var _shield := Node3D.new()
 var _pose: Array = AWAY
+var _drew_left := false
 var _drawn: Array = AWAY         # 지난 장에 그린 자세
 var _shield_pose: Array = SHIELD_AWAY
 var _busy := false
@@ -92,17 +90,21 @@ var _gauge_back := ColorRect.new()
 func _ready() -> void:
 	add_to_group("blade")
 	add_to_group("beside_choices")
-	var arm := _arm()
-	arm.basis = Basis(Vector3.UP, deg_to_rad(-12)) * Basis(Vector3.BACK, deg_to_rad(62)) * Basis(Vector3.RIGHT, PI / 2.0)
-	arm.position = -(arm.basis * GRIP)
-	_sword.add_child(arm)
+	var held := Basis(Vector3.UP, deg_to_rad(-12)) * Basis(Vector3.BACK, deg_to_rad(62)) * Basis(Vector3.RIGHT, PI / 2.0)
+	for hand: Array in [[_sword, held], [_second, Basis.from_scale(Vector3(-1, 1, 1)) * held], [_helper, Basis.from_scale(Vector3(-1, 1, 1)) * held]]:
+		var arm := _arm()
+		arm.basis = hand[1]
+		arm.position = -(arm.basis * GRIP)
+		hand[0].add_child(arm)
+		_arms.append(arm)
+	_sword.add_child(_helper)
 	var left := _arm()
 	var down := Vector3(-0.42, -0.70, 0.58).normalized()
 	var along := (Vector3(0.0, -1.0, -0.2) - down * down.dot(Vector3(0.0, -1.0, -0.2))).normalized()
 	left.basis = Basis(-along.cross(down), along, down) * Basis.from_scale(Vector3(1, 1, 1))
 	left.position = Vector3(0, 0, 0.036) - left.basis * GRIP
 	_shield.add_child(left)
-	for tool: Node3D in [_sword, _shield]:
+	for tool: Node3D in [_sword, _shield, _second]:
 		tool.visible = false
 		add_child(tool)
 		for mesh: GeometryInstance3D in tool.find_children("*", "MeshInstance3D", true, false):
@@ -123,10 +125,12 @@ func _ready() -> void:
 	make_room(false)
 
 
-## 갖춘 칼과 방패를 손에 쥔다
+## 갖춘 무기와 방패를 손에 쥔다
 func _take_up() -> void:
-	for tool: Array in [[_sword, "sword", 1.0], [_shield, "shield", 0.82]]:
-		var what: String = Gear.worn[tool[1]]
+	_way = Handling.of(Gear.worn.sword)
+	var pair: bool = _way.hand == "second"
+	for tool: Array in [[_sword, Gear.worn.sword, 1.0], [_shield, Gear.worn.shield, 0.82], [_second, Gear.worn.sword if pair else "", 1.0]]:
+		var what: String = tool[1]
 		if tool[0].get_meta("what", "") == what:
 			continue
 		tool[0].set_meta("what", what)
@@ -134,15 +138,34 @@ func _take_up() -> void:
 			var old: Node = tool[0].get_node("Held")
 			tool[0].remove_child(old)
 			old.queue_free()
+		if what == "":
+			continue
 		var thing := _turned(Arms.make(what))
 		thing.name = "Held"
 		thing.scale = Vector3.ONE * tool[2]
-		if tool[1] == "sword":
-			_glow.tip = Gear.KINDS[what].get("long", 0.80)
 		for mesh: GeometryInstance3D in thing.find_children("*", "MeshInstance3D", true, false):
 			mesh.layers = ARM_LAYER
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		tool[0].add_child(thing)
+	_glow.tip = Gear.KINDS[Gear.worn.sword].get("long", 0.80)
+	_glow.hilt = _glow.tip * 0.72 if _way.art == "spear" else 0.16
+	var held := Basis(Vector3.UP, deg_to_rad(-12)) * Basis(Vector3.BACK, deg_to_rad(62)) * Basis(Vector3.RIGHT, PI / 2.0)
+	_arms[0].basis = held
+	_arms[0].position = -(held * GRIP)
+	_combo = 0
+	_show_left()
+	if _cut_button != null:
+		_cut_button.text = _way.act
+		if not out:
+			_draw_button.text = _way.word
+
+
+## 왼손이 할 일에 따라 방패, 짝이 되는 무기, 자루를 함께 쥔 손 가운데 하나만 보인다. 말 위에서는 왼손이 고삐를 쥔다
+func _show_left() -> void:
+	var free: bool = _sword.visible and not owner.riding.is_on()
+	_shield.visible = free and _way.hand == "shield"
+	_second.visible = free and _way.hand == "second"
+	_helper.visible = free and _way.hand == "two"
 
 
 func _arm() -> Node3D:
@@ -161,10 +184,10 @@ func _turned(thing: Node3D) -> Node3D:
 func _build_buttons() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 9
-	_draw_button = UiStyle.button("칼")
+	_draw_button = UiStyle.button(_way.word)
 	UiStyle.place_corner(_draw_button, 284, 212, 72, 16)
 	_draw_button.pressed.connect(_switch)
-	_cut_button = UiStyle.button("베기")
+	_cut_button = UiStyle.button(_way.act)
 	UiStyle.place_corner(_cut_button, 92, 0, 170, 82)
 	_cut_button.button_down.connect(_press)
 	_cut_button.button_up.connect(func() -> void: _pressing = false)
@@ -207,13 +230,14 @@ func draw() -> void:
 	breath = 1.0
 	_draw_button.text = "넣기"
 	_sword.visible = true
-	_shield.visible = not owner.riding.is_on()
+	_show_left()
 	_pose = AWAY
+	_left_pose = Handling.mirrored(AWAY)
 	_shield_pose = SHIELD_AWAY
 	_play("draw")
 	get_tree().call_group("talkers", "see_blade")
 	get_tree().call_group("city", "see_blade")
-	await _move(HOLD, 0.42)
+	await _move(_way.hold, 0.42)
 	_busy = false
 	make_room(false)
 
@@ -231,14 +255,14 @@ func sheathe() -> void:
 	out = false
 	guarding = false
 	_next = false
-	_draw_button.text = "칼"
+	_draw_button.text = _way.word
 	_cut_button.visible = false
 	_guard_button.visible = false
 	_play("sheathe")
 	await _move(AWAY, 0.40)
 	if not out:
 		_sword.visible = false
-		_shield.visible = false
+		_show_left()
 
 
 func lend(on: bool) -> void:
@@ -257,16 +281,17 @@ func _press() -> void:
 func imbue(kind: String) -> bool:
 	if not out:
 		return false
+	var deep := 2.0 if Skill.on_path("mage", 2) else 1.0
 	if kind == "fire":
-		_ablaze = ABLAZE * Magic.power("fire")
+		_ablaze = ABLAZE * Magic.power("fire") * deep
 		_gusts = 0
 		_frosty = 0.0
 	elif kind == "ice":
-		_frosty = FROSTY * Magic.power("ice")
+		_frosty = FROSTY * Magic.power("ice") * deep
 		_gusts = 0
 		_ablaze = 0.0
 	else:
-		_gusts = GUSTS + Magic.level("wind")
+		_gusts = (GUSTS + Magic.level("wind")) * int(deep)
 		_ablaze = 0.0
 		_frosty = 0.0
 	Input.vibrate_handheld(40)
@@ -286,6 +311,16 @@ func guard(on: bool) -> void:
 	_raised = 0.0
 
 
+## 든 무기를 다루는 솜씨. 칼을 오래 쓴 손은 다른 무기도 금세 익힌다
+func _craft() -> float:
+	return maxf(Skill.power(_way.art), lerpf(1.0, Skill.power("blade"), 0.5))
+
+
+## 이어 칠수록 손이 빨라지는 만큼
+func _haste() -> float:
+	return 1.0 + 0.09 * mini(_streak, 5) if Skill.has("drill") and _way.art == "spear" or Skill.has("flurry") and _way.art == "knife" else 1.0
+
+
 ## 벤다. 베는 동안 누르면 이어서 벤다. 치켜든 채로 누르고 있으면 힘을 모은다
 func strike() -> void:
 	if not out or guarding or _lent:
@@ -294,41 +329,55 @@ func strike() -> void:
 		_next = true
 		return
 	_busy = true
-	_combo = 0 if _since > 0.75 else (_combo + 1) % CUTS.size()
-	var weary := lerpf(1.55, 1.0, smoothstep(0.0, 0.45, breath)) / lerpf(1.0, Skill.power("blade"), 0.5) / Gear.worth("sword", "quick")      # 숨이 차면 느려진다
+	var way := _way
+	_combo = 0 if _since > 0.75 else (_combo + 1) % way.cuts.size()
+	var cut: Dictionary = way.cuts[_combo]
+	var weary := lerpf(1.55, 1.0, smoothstep(0.0, 0.45, breath)) / lerpf(1.0, _craft(), 0.5) / Gear.worth("sword", "quick") / _haste()      # 숨이 차면 느려진다
 	var answering := _answer > 0.0
 	if answering:                # 쳐 내자마자 되친다
 		weary *= 0.55
 		_answer = 0.0
-	var wide := _combo == 2 and Skill.has("round")
-	var path: Array = ROUND if wide else CUTS[_combo]
-	var power: float = POWER[_combo] * (2.0 if answering else 1.0)
-	var heavy := _combo == 2
+	var round: bool = _combo == 2 and Skill.has("round") and way.art == "blade"
+	var path: Array = Handling.ROUND if round else cut.path
+	var power: float = cut.power * (2.0 if answering else 1.0)
+	var heavy: bool = cut.get("heavy", false)
+	var wide: float = -0.15 if round else -1.0 if cut.has("shove") and Skill.has("whirl") else cut.get("wide", 1.0)      # 이보다 앞쪽에 있으면 모두 맞는다. 1이면 하나만
+	var hand := "left" if cut.has("left") else "both" if cut.has("both") else "right"
+	if hand == "left" and not _second.visible:
+		hand = "right"
+	var charged := false
 	owner.aim_help(_mark_out())
-	await _move(path[0], RISE[_combo] * weary, Tween.EASE_OUT)
+	await _move(path[0], cut.rise * weary, Tween.EASE_OUT, hand)
 	if _pressing and out and await _gather():
-		path = [GATHERED, CUTS[2][1], CUTS[2][2]]
-		power = lerpf(HEAVY[0], HEAVY[1], _charge)
+		path = [way.gathered, way.finish[1], way.finish[2]]
+		power = lerpf(way.heavy[0], way.heavy[1], _charge)
 		heavy = true
-		wide = false
-		_combo = 2
+		charged = true
+		wide = 1.0
+		hand = "both"
+		_combo = way.cuts.size() - 1
 		_leap(_charge)
 		struck_hard = true
-		_charge = -1.0
+	var full := _charge
 	_charge = -1.0
-	if not out:
+	if not out or way != _way:
 		_busy = false
 		return
 	breath = maxf(breath - TIRE * power * Gear.worth("sword", "tire"), 0.0)
-	_play("swing_heavy" if power > 2.0 else "swing_%d" % (_combo + 1), -3.0)
-	owner.jolt(Vector3(0, 0.024 if wide else [0.018, -0.018, 0.0][_combo], 0) + Vector3(-0.02 * float(heavy and not wide), 0, 0), Vector3.ZERO)
-	await _move(path[1], FALL * weary, Tween.EASE_IN)
+	_play("swing_heavy" if power > 2.0 else "swing_%d" % (_combo % 3 + 1), -3.0)
+	var turn: Vector2 = cut.turn if not charged else Vector2(0, -0.03)
+	owner.jolt(Vector3(turn.y, 0.024 if round else turn.x, 0), Vector3.ZERO)
+	await _move(path[1], cut.fall * weary, Tween.EASE_IN, hand)
 	if _gusts > 0:
 		_gusts -= 1
 		_send_gust(power)
-	if _land(power, heavy, wide):      # 닿으면 칼이 잠깐 멈춘다
+	if _land(power, heavy, wide, charged or cut.has("pierce"), cut.get("shove", 0.0)):      # 닿으면 칼이 잠깐 멈춘다
 		await get_tree().create_timer(0.03).timeout
-	await _move(path[2], FALL * (1.7 if wide else 1.25), Tween.EASE_OUT)
+	else:
+		_streak = 0
+	if charged and way.art == "great":
+		_slam(full)
+	await _move(path[2], cut.fall * (1.7 if round else 1.25), Tween.EASE_OUT, hand)
 	_fury = 0.0
 	_since = 0.0
 	if _next and out:
@@ -337,7 +386,7 @@ func strike() -> void:
 		strike()
 		return
 	if out:
-		await _move(HOLD, 0.30 if power < 2.5 else 0.42)
+		await _move(way.hold, 0.42 if power > 2.5 else 0.20 if way.art == "knife" else 0.30, Tween.EASE_IN_OUT, "both")
 	_busy = false
 	if _next and out:
 		_next = false
@@ -356,8 +405,10 @@ func _gather() -> bool:
 		if _charge < 0.0:
 			_play("charge", -4.0)
 		var before := _charge
-		_charge = clampf((held - HELD) / (CHARGE / Skill.power("blade")), 0.0, 1.0)
-		_pose = _blend(from, GATHERED, smoothstep(0.0, 0.45, _charge))
+		_charge = clampf((held - HELD) / (_way.charge / _craft()), 0.0, 1.0)
+		_pose = _blend(from, _way.gathered, smoothstep(0.0, 0.45, _charge))
+		if _way.hand == "second":
+			_left_pose = _blend(_left_pose, Handling.mirrored(_way.gathered), 1.0 - exp(-10.0 * get_process_delta_time()))
 		if _charge >= 1.0 and before < 1.0:
 			Input.vibrate_handheld(35)
 			_play("ready", -7.0)
@@ -366,12 +417,25 @@ func _gather() -> bool:
 
 ## 힘껏 벨 때는 한 걸음 내디딘다. 파고들어 베기를 익혔으면 멀리 뛰어든다
 func _leap(charge: float) -> void:
-	owner.lunge(lerpf(1.6, 2.6, charge) if not Skill.has("lunge") else lerpf(4.4, 6.6, charge))
+	owner.lunge(lerpf(_way.leap[0], _way.leap[1], charge) if not Skill.has("lunge") or _way.art != "blade" else lerpf(4.4, 6.6, charge))
+
+
+## 대검을 땅까지 내리친다. 땅 울리기를 익혔으면 둘레의 상대가 비틀거린다
+func _slam(charge: float) -> void:
+	owner.quake(0.02 + 0.03 * charge)
+	_play("bash", 1.0)
+	if not Skill.has("quake") or charge < 0.5:
+		return
+	var from: Vector3 = owner.global_position + Vector3(0, 0.6, 0)
+	owner.quake(0.06)
+	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
+		if beast.visible and beast.has_method("shoved") and beast.chest().distance_to(from) - beast.girth() * 0.6 < QUAKE:
+			beast.shoved(from, 1.2 * charge)
 
 
 ## 든 칼의 끝이 닿는 거리
 func _reach() -> float:
-	return REACH + Gear.worth("sword", "reach", 0.0)
+	return REACH + _way.reach + Gear.worth("sword", "reach", 0.0)
 
 
 ## 벨 만한 상대 가운데 가장 앞에 있는 것. 없으면 null
@@ -390,31 +454,44 @@ func _mark_out() -> Node3D:
 	return best
 
 
-## 칼이 지나간 자리에 있는 것을 벤다. wide면 앞쪽의 모두를, heavy면 앞에 겹쳐 선 것까지 벤다
-func _land(power: float, heavy: bool, wide: bool) -> bool:
+## 무기가 지나간 자리에 있는 것을 벤다. 앞쪽 wide 안의 모두를, heavy나 through면 앞에 겹쳐 선 것까지 벤다. shove면 뒤로 밀어낸다
+func _land(power: float, heavy: bool, wide: float, through: bool, shove: float) -> bool:
 	var camera: Node3D = get_parent()
 	var from := camera.global_position
 	var way := -camera.global_basis.z
-	var hit := false
+	var sweeps := wide < 1.0
+	var hits := 0
 	var felt := 0.0                  # 손에 전해지는 만큼
 	get_tree().call_group("animals", "dread", from + way * 0.9)
-	power *= Requests.edge() * Gear.worth("sword", "power") * Skill.power("blade") * (FURY if _fury > 0.0 else 1.0)
+	power *= Requests.edge() * Gear.worth("sword", "power") * _craft() * (FURY * (2.0 / FURY if Skill.has("shadow") and _way.art == "knife" else 1.0) if _fury > 0.0 else 1.0)
+	if Skill.on_path("warrior", 2):
+		power *= 1.0 + PRESS * mini(_streak, 5)
 	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
 		if not beast.visible or not beast.has_method("cut"):
 			continue
 		var chest: Vector3 = beast.chest()
 		var gap := chest - from
 		var ahead := gap.normalized().dot(way)
-		if gap.length() - beast.girth() * 0.6 > _reach() + 0.25 * float(wide) or ahead < (-0.15 if wide else WIDE) or _is_walled(from, chest, beast):
+		var near: bool = gap.length() < 1.3 + beast.girth()      # 바로 앞에 붙은 것은 좁게 찔러도 맞는다
+		if gap.length() - beast.girth() * 0.6 > _reach() + 0.25 * float(sweeps) or ahead < (wide if sweeps else 0.62 if near else _way.narrow) or _is_walled(from, chest, beast):
 			continue
 		var at: Vector3 = chest - gap.normalized() * beast.girth() * 0.55
 		at.y = lerpf(at.y, from.y - 0.15, 0.35)
-		hit = true
+		hits += 1
 		var soft := _bite(beast, from, power, heavy)
 		_mark(at, soft and not beast.has_method("is_hollow"), power)
 		felt = maxf(felt, (0.5 if soft else 0.8) * (1.7 if power > 2.4 else 1.0))
-		if not heavy and not wide:
+		if shove > 0.0 or through and heavy and Skill.has("skewer") and _way.art == "spear":
+			if beast.has_method("shoved"):
+				beast.shoved(from, maxf(shove, 0.8))
+		if not heavy and not sweeps and not through:
 			break
+	if hits > 0:
+		_streak += 1
+		_warm = COOLS
+	if hits > 1 and Skill.has("momentum") and _way.art == "great":
+		breath = minf(breath + 0.30, 1.0)
+	var hit := hits > 0
 	if not hit:
 		hit = _cut_person(from, way)
 		felt = 0.4
@@ -424,7 +501,8 @@ func _land(power: float, heavy: bool, wide: bool) -> bool:
 	if hit:
 		Input.vibrate_handheld(45 if felt < 0.7 else 90)
 		owner.stop_short(0.035 + 0.055 * felt)
-		owner.jolt(Vector3(-0.030, [0.022, -0.022, 0.0][_combo], [0.012, -0.012, 0.0][_combo]) * felt, Vector3.ZERO)
+		var side := signf(_way.cuts[_combo].turn.x)
+		owner.jolt(Vector3(-0.030, 0.022 * side, 0.012 * side) * felt, Vector3.ZERO)
 		owner.punch(felt)
 		cut_through.emit()
 	return hit
@@ -434,10 +512,20 @@ func _land(power: float, heavy: bool, wide: bool) -> bool:
 func _bite(beast: Node3D, from: Vector3, power: float, heavy: bool) -> bool:
 	if Skill.has("finish") and beast.has_method("is_open") and beast.is_open():
 		power *= OPEN
-	if Skill.has("behind") and beast.has_method("_ahead"):
-		var side: Vector3 = (from - beast.global_position) * Vector3(1, 0, 1)
-		if beast._ahead().dot(side.normalized()) < 0.35:
-			power *= BEHIND
+	var knife: bool = _way.art == "knife"
+	var back := is_behind(beast, from)
+	var open: bool = beast.has_method("is_open") and beast.is_open()
+	if back:
+		power *= (BEHIND if Skill.has("behind") else 1.0) * (BACKSTAB if knife else 1.0)
+	if knife and Skill.has("vital") and (back or open):
+		power *= 1.4
+	power *= hunted(beast, from)
+	if beast != _pressed:
+		_pressed = beast
+		_pressed_times = 0
+	if Skill.has("press") and _way.art == "great":
+		power *= 1.0 + 0.15 * mini(_pressed_times, 4)
+	_pressed_times += 1
 	if _ablaze > 0.0:
 		power += 0.55 * Magic.power("fire")
 		if beast.has_method("smoulder"):
@@ -449,14 +537,54 @@ func _bite(beast: Node3D, from: Vector3, power: float, heavy: bool) -> bool:
 	var bitter := Gear.worth("sword", "chill", 0.0)
 	if bitter > 0.0:
 		Chill.touch(beast, bitter * (1.6 if heavy else 1.0))
+	if beast.has_method("is_out") and beast.is_out():
+		_on_felled()
+	elif soft and knife and Skill.has("bleed"):
+		_bleed(beast, from)
 	Gear.rub("sword", 0.007 if soft else 0.016)      # 돌을 치면 날이 빨리 상한다
 	if soft:
-		Skill.practise("blade", 1.5 if heavy else 1.0, beast)
+		Skill.practise(_way.art, (1.5 if heavy else 1.0) * (0.6 if knife else 1.0), beast)
 		if _ablaze > 0.0:
 			Magic.practise("fire")
 		if Skill.has("second_wind"):
 			breath = minf(breath + 0.12, 1.0)
 	return soft
+
+
+## 상대의 옆이나 뒤에 섰는가
+static func is_behind(beast: Node3D, from: Vector3) -> bool:
+	if not beast.has_method("_ahead"):
+		return false
+	var side: Vector3 = (from - beast.global_position) * Vector3(1, 0, 1)
+	return beast._ahead().dot(side.normalized()) < 0.35
+
+
+## 사냥꾼의 길을 걷는 사람이 더 깊이 치는 만큼. 화살도 이것을 쓴다
+static func hunted(beast: Node3D, from: Vector3) -> float:
+	var much := 1.0
+	if Skill.on_path("hunter", 1) and beast.has_method("is_hunting") and not beast.is_hunting():
+		much *= SNEAK
+	if Skill.on_path("hunter", 2) and (is_behind(beast, from) or beast.has_method("is_open") and beast.is_open()):
+		much *= WEAK_SPOT
+	return much
+
+
+## 상대를 쓰러뜨렸다
+func _on_felled() -> void:
+	if Skill.on_path("warrior", 3):
+		breath = 1.0
+		owner.wounds.health = minf(owner.wounds.health + 0.10, 1.0)
+
+
+## 벤 자리에서 피가 흐른다
+func _bleed(beast: Node3D, from: Vector3) -> void:
+	for i in 3:
+		await get_tree().create_timer(0.7).timeout
+		if not is_instance_valid(beast) or not beast.is_inside_tree() or beast.has_method("is_out") and beast.is_out():
+			return
+		beast.cut(from, 0.16 * _craft() * Settings.might(), false)
+		_drops.global_position = beast.chest()
+		_drops.restart()
 
 
 ## 막던 방패를 앞으로 내질러 비틀거리게 한다
@@ -495,7 +623,7 @@ func _send_gust(power: float) -> void:
 	var way := -camera.global_basis.z
 	Magic.practise("wind")
 	_sound_wind()
-	_slash.global_transform = Transform3D(camera.global_basis * Basis(Vector3.BACK, [0.35, -0.35, 1.45][_combo]), from + way * 0.9 - Vector3(0, 0.15, 0))
+	_slash.global_transform = Transform3D(camera.global_basis * Basis(Vector3.BACK, [0.35, -0.35, 1.45, 1.45][_combo]), from + way * 0.9 - Vector3(0, 0.15, 0))
 	_slash.visible = true
 	var fly := create_tween().set_parallel()
 	fly.tween_property(_slash, "global_position", from + way * GUST_REACH, 0.34)
@@ -597,7 +725,7 @@ func take(amount: float, from: Vector3, foe: Node = null) -> float:
 		return amount
 	_kick = 1.0
 	Input.vibrate_handheld(70)
-	if _raised < PERFECT * (1.6 if Skill.has("keen") else 1.0):
+	if _raised < PERFECT * (1.6 if Skill.has("keen") else 1.0) * (1.25 if _way.art == "knife" else 1.0):
 		_play("parry", 1.0)
 		owner.stop_short(0.09)
 		owner.slow(0.38, 0.30)
@@ -614,16 +742,20 @@ func take(amount: float, from: Vector3, foe: Node = null) -> float:
 		get_tree().call_group("light_spell", "flash", foe)
 		return 0.0
 	_play("block_%d" % randi_range(1, 3))
-	Gear.rub("shield", 0.03 * minf(amount, 1.0))
-	if Gear.worth("shield", "spikes", 0.0) and foe != null and foe.has_method("cut") and foe.global_position.distance_to(owner.global_position) < 2.6:
+	var shielded: bool = _way.hand == "shield"
+	Gear.rub("shield" if shielded else "sword", 0.03 * minf(amount, 1.0))
+	if Skill.has("brace") and _way.art == "spear" and foe != null and foe.has_method("cut") and foe.global_position.distance_to(owner.global_position) < 3.4:
+		foe.cut(owner.global_position, 0.9 * _craft() * Gear.worth("sword", "power"), true)
+		_mark(foe.chest(), true)
+	if shielded and Gear.worth("shield", "spikes", 0.0) and foe != null and foe.has_method("cut") and foe.global_position.distance_to(owner.global_position) < 2.6:
 		foe.cut(owner.global_position, SPIKES, false)
-	var numb := Gear.worth("shield", "chill", 0.0)
+	var numb := Gear.worth("shield", "chill", 0.0) if shielded else 0.0
 	if numb > 0.0 and foe != null and foe.has_method("cut") and foe.global_position.distance_to(owner.global_position) < 3.0:
 		Chill.touch(foe, numb)
 	if foe != null:
 		Skill.practise("shield", 0.6, foe)
-	var weight := amount * 1.5 / Gear.worth("shield", "stop") / Skill.power("shield") * (0.5 if Skill.has("steady") else 1.0)
-	var left := maxf(weight - breath, 0.0)      # 숨이 모자라면 방패가 밀려 그만큼 맞는다
+	var weight: float = amount * 1.5 / (Gear.worth("shield", "stop") if shielded else _way.stop) / Skill.power("shield") * (0.5 if Skill.has("steady") else 1.0)
+	var left: float = maxf(weight - breath, 0.0)      # 숨이 모자라면 방패가 밀려 그만큼 맞는다
 	breath = maxf(breath - weight, 0.0)
 	owner.jolt(Vector3(0.05, 0, 0), owner.global_position - from)
 	if left > 0.0:
@@ -639,9 +771,13 @@ func is_striking() -> bool:
 	return out and _busy and _charge < 0.0
 
 
+func is_swinging_great() -> bool:
+	return out and _busy and _way.art == "great"
+
+
 ## 막는 동안에는 천천히 걷는다
 func pace() -> float:
-	var quick: float = Gear.worth("armor", "pace") * (1.12 if out and Skill.has("light") else 1.0)
+	var quick: float = Gear.worth("armor", "pace") * (1.12 if out and Skill.has("light") else 1.0) * (_way.pace if out else 1.0) * (1.10 if out and Skill.on_path("hunter", 3) else 1.0)
 	if guarding:
 		return Gear.worth("armor", "pace") * (0.62 if not Skill.has("steady") else 0.92)
 	return quick * (0.6 if _charge >= 0.0 else 1.0)
@@ -653,6 +789,9 @@ func _process(delta: float) -> void:
 	_raised += delta
 	_kick = move_toward(_kick, 0.0, delta / 0.28)
 	_answer = maxf(_answer - delta, 0.0)
+	_warm -= delta
+	if _warm < 0.0:
+		_streak = 0
 	_fury = maxf(_fury - delta, 0.0)
 	_ablaze = maxf(_ablaze - delta * float(out), 0.0)
 	_frosty = maxf(_frosty - delta * float(out), 0.0)
@@ -666,12 +805,13 @@ func _process(delta: float) -> void:
 		return
 	if out and (owner.is_holding() or owner.is_working()):
 		sheathe()
-	if _lent and out and not _busy:
-		_pose = _blend(_pose, AWAY, 1.0 - exp(-12.0 * delta))
-	elif guarding and not _busy and out:
-		_pose = _blend(_pose, GUARD, 1.0 - exp(-14.0 * delta))
-	elif out and not _busy:
-		_pose = _blend(_pose, HOLD, 1.0 - exp(-10.0 * delta))
+	if not _busy and out:
+		var rest: Array = AWAY if _lent else _way.guard if guarding else _way.hold
+		if _pushing and _way.hand != "shield":
+			rest = [rest[0] + Vector3(0, 0.02, -0.30), rest[1], rest[2]]
+		var soon := 1.0 - exp(-(30.0 if _pushing else 12.0 if _lent else 14.0 if guarding else 10.0) * delta)
+		_pose = _blend(_pose, rest, soon)
+		_left_pose = _blend(_left_pose, Handling.mirrored(_way.guard if guarding else _way.hold), soon)
 	var goal: Array = SHIELD_AWAY if not out else SHIELD_PUSH if _pushing else SHIELD_UP if guarding else SHIELD_REST
 	var quick := 1.0 - exp(-(30.0 if _pushing else 22.0 if guarding else 9.0) * delta)
 	_shield_pose = [_shield_pose[0].lerp(goal[0], quick), _shield_pose[1].lerp(goal[1], quick)]
@@ -680,19 +820,58 @@ func _process(delta: float) -> void:
 	var sway := Vector3(sin(_time * 1.1) * 0.003 + sin(_time * 5.2) * 0.006 * step, sin(_time * 1.7) * 0.003 + absf(sin(_time * 5.2)) * 0.008 * step + sin(_time * 4.4) * heave, 0)
 	if _charge > 0.0:                # 힘을 다 모으면 팔이 떨린다
 		sway += Vector3(sin(_time * 61.0), sin(_time * 53.0), 0) * 0.0022 * _charge
+	var left: bool = _way.cuts[_combo].has("left") and _second.visible
+	var now := _left_pose if left else _pose
+	if left != _drew_left:
+		_drew_left = left
+		_drawn = now
 	if _busy and _charge < 0.0:
 		var path: Array[Transform3D] = []
 		for i in range(1, BladeGlow.BETWEEN + 1):
-			var at := _stand(_blend(_drawn, _pose, i / float(BladeGlow.BETWEEN)))
+			var at := _stand(_blend(_drawn, now, i / float(BladeGlow.BETWEEN)))
 			at.origin += sway
 			path.append(at)
-		if (path[-1] * Vector3(0, 0, -0.8)).distance_to(_stand(_drawn) * Vector3(0, 0, -0.8)) > 2.2 * delta:      # 빠르게 움직일 때만 자국이 남는다
+		if (path[-1] * Vector3(0, 0, -_glow.tip)).distance_to(_stand(_drawn) * Vector3(0, 0, -_glow.tip)) > 2.2 * delta:      # 빠르게 움직일 때만 자국이 남는다
 			_glow.sweep(path)
-	_drawn = _pose
+	_drawn = now
 	_sword.transform = _stand(_pose)
 	_sword.position += sway
+	if _way.hand == "two":
+		_hold_shaft()
+	_second.transform = _stand(_left_pose)
+	if _way.hand == "second":
+		_bend(0, _sword.transform)
+		_bend(1, _second.transform)
+	_second.position += sway * Vector3(-1, 1, 1)
 	_shield.position = _shield_pose[0] + sway * Vector3(-0.8, 1.0, 1) + Vector3(0.0, -0.02, 0.11) * _kick * _kick
 	_shield.rotation_degrees = _shield_pose[1] + Vector3(-9.0 * _kick, 0, 5.0 * _kick)
+
+
+const ELBOWS := [Vector3(0.44, -0.62, 0.04), Vector3(-0.44, -0.62, 0.04), Vector3(-0.36, -0.62, -0.02)]
+const ARM := 0.64      # 어깨에서 손까지, m
+
+
+## 두 손으로 자루를 쥔다. 왼손은 팔이 닿는 데까지만 가고, 창이 더 나가면 자루가 손안에서 미끄러진다
+func _hold_shaft() -> void:
+	var shaft := -_sword.basis.z
+	var far: float = _way.grip
+	if far > 0.0:
+		while far > 0.17 and (_sword.position + shaft * far).length() > ARM:
+			far -= 0.02
+	_helper.position.z = lerpf(_helper.position.z, -far, 0.5)
+	_bend(0, _sword.transform)
+	_bend(2, _sword.transform * _helper.transform)
+
+
+## 손은 자루에 붙인 채 팔뚝을 팔꿈치 쪽으로 돌린다. 그래야 소매 끝이 화면 안에 떠 보이지 않는다
+func _bend(which: int, held: Transform3D) -> void:
+	var out_: Vector3 = (held.basis.inverse() * (ELBOWS[which] - held.origin)).normalized()
+	var lean := clampf(asin(clampf(out_.z, -1.0, 1.0)), -0.55, 0.55)      # 손목이 꺾이는 만큼
+	var side := Vector3(out_.x, out_.y, 0).normalized()
+	var fore := side * cos(lean) + Vector3.BACK * sin(lean)
+	var along := (Vector3.BACK - fore * fore.z).normalized()
+	_arms[which].basis = Basis(along.cross(fore) * (1.0 if which == 0 else -1.0), along, fore)
+	_arms[which].position = -(_arms[which].basis * GRIP)
 
 
 ## 숨이 찼을 때만 베기 단추 아래에 남은 숨을 보여 준다
@@ -716,10 +895,17 @@ func _blend(from: Array, to: Array, part: float) -> Array:
 	return [from[0].lerp(to[0], part), from[1].normalized().slerp(to[1].normalized(), part), from[2].normalized().slerp(to[2].normalized(), part)]
 
 
-func _move(to: Array, time: float, ease := Tween.EASE_IN_OUT) -> void:
+## hand는 움직일 손: right, left, both. 왼손은 오른손을 거울에 비춘 듯 움직인다
+func _move(to: Array, time: float, ease := Tween.EASE_IN_OUT, hand := "both") -> void:
 	var from := _pose
+	var from_left := _left_pose
+	var to_left := Handling.mirrored(to)
 	var tween := create_tween()
-	tween.tween_method(func(t: float) -> void: _pose = _blend(from, to, t), 0.0, 1.0, time).set_trans(Tween.TRANS_QUAD).set_ease(ease)
+	tween.tween_method(func(t: float) -> void:
+		if hand != "left":
+			_pose = _blend(from, to, t)
+		if hand != "right":
+			_left_pose = _blend(from_left, to_left, t), 0.0, 1.0, time).set_trans(Tween.TRANS_QUAD).set_ease(ease)
 	await tween.finished
 
 
