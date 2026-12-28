@@ -11,7 +11,7 @@ const FOOD := {"food": ["apple"], "roots": ["carrot", "onion", "turnip", "thyme"
 const GOODS := {"cloth": ["redrug", "blanket_red", "nighttapestry"], "pots": ["bluetea", "reddish", "vase"], "brass": ["silverstand"]}
 const BREAD := 1                 ## 그 자리에서 먹는 빵의 값
 ## 숲에서 난 것은 도시가 더 비싸게 산다
-const WORTH := {"trout": 3.0, "chanterelle": 3.0, "bolete": 1.0, "flyagaric": 2.0, "berry": 1.0, "egg": 1.0}
+const WORTH := {"trout": 3.0, "chanterelle": 3.0, "bolete": 1.0, "flyagaric": 2.0, "berry": 1.0, "egg": 1.0, "venison": 5.0}
 const BUYERS := ["food", "roots", "baskets", "bread"]
 const LEAVE := ["leave", "다음에 올게요."]
 

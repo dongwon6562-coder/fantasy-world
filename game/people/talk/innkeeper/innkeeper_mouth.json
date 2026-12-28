@@ -250,5 +250,9 @@
 	"tav_laugh_0": {
 		"shape": "aaaaaaaaaaaaaaaaaaaa",
 		"open": "04200432211199400000"
+	},
+	"meat_0": {
+		"shape": "aaaaaaaiiiiioooooiiiioooooooooooooooooooiiiiiaaaaaiiiiiaaaaaiiiiaaaaaeeeeeeiiiieeeeeeeeeeeeeeooooeeeeeeeeeeeeeeeeeeeiiiiiiiiioooooeeeeeeeeeeeaaaaiiiiioooooaaaaeeeeeeiiiiiiiiiiiiiii",
+		"open": "023367644790967997339989510000000000000789977008608888546882999900988979000798800720178510256665400322100000000000029959963474367543110000667333049995229987638841453032355443100000"
 	}
 }

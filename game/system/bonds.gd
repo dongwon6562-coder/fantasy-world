@@ -10,12 +10,12 @@ const HARMED := -8.0             ## 다치게 했다
 const SAVED := 6.0               ## 목숨을 구했다
 ## 저마다 특히 반기는 것
 const FOND := {
-	"baker": ["apple", "berry"], "neighbor": ["berry", "thyme"], "innkeeper": ["trout", "bolete"], "helga": ["berry", "trout"], "linet": ["berry", "chanterelle"],
-	"gunter": ["trout", "root"], "finn": ["apple", "berry"], "berta": ["chanterelle", "flyagaric"], "lothar": ["trout", "apple"], "gerda": ["trout", "bread"],
-	"hagen": ["trout", "bolete"], "ida": ["berry", "thyme"], "niko": ["apple", "berry"], "mina": ["berry", "apple"], "valter": ["trout", "apple"], "elsa": ["bolete", "thyme"], "kaspar": ["berry", "chanterelle"], "till": ["apple", "berry"],
+	"baker": ["apple", "berry"], "neighbor": ["berry", "thyme"], "innkeeper": ["venison", "trout", "bolete"], "helga": ["berry", "trout"], "linet": ["berry", "chanterelle"],
+	"gunter": ["trout", "root"], "finn": ["apple", "berry"], "berta": ["chanterelle", "flyagaric"], "lothar": ["venison", "trout", "apple"], "gerda": ["venison", "trout", "bread"],
+	"hagen": ["venison", "trout", "bolete"], "ida": ["berry", "thyme"], "niko": ["apple", "berry"], "mina": ["berry", "apple"], "valter": ["venison", "trout", "apple"], "elsa": ["bolete", "thyme"], "kaspar": ["berry", "chanterelle"], "till": ["apple", "berry"],
 	"fritz": ["trout", "berry"], "hilda": ["thyme", "berry"], "jan": ["trout", "chanterelle"], "klara": ["berry", "thyme"], "lotti": ["berry", "apple"], "greta": ["chanterelle", "berry"], "bea": ["berry", "bolete"],
-	"sophie": ["berry", "thyme"], "luka": ["trout", "bread"], "samir": ["thyme", "berry"], "isolde": ["berry", "chanterelle"], "konrad": ["trout", "bread"], "irma": ["thyme", "bread"],
-	"rosa": ["trout", "bolete"], "ambros": ["flyagaric", "root"], "mila": ["berry", "apple"], "egon": ["bread", "trout"], "oskar": ["apple", "bread"],
+	"sophie": ["berry", "thyme"], "luka": ["venison", "trout", "bread"], "samir": ["thyme", "berry"], "isolde": ["berry", "chanterelle"], "konrad": ["venison", "trout", "bread"], "irma": ["thyme", "bread"],
+	"rosa": ["venison", "trout", "bolete"], "ambros": ["flyagaric", "root"], "mila": ["berry", "apple"], "egon": ["bread", "trout"], "oskar": ["apple", "bread"],
 }
 
 var points := {}                 ## 이름: 쌓인 정

@@ -1,7 +1,7 @@
 class_name Landmarks
 extends RefCounted
 ## 지도에 적힌 곳과, 길을 물을 수 있는 모든 것의 자리.
-## 목적지는 글 하나로 적는다: "place forge" 곳, "who jan" 사람, "beast dog" 동물, "grow berry" 가장 가까이 난 것, "site camp" 몬스터의 자리.
+## 목적지는 글 하나로 적는다: "place forge" 곳, "who jan" 사람, "beast dog" 동물, "grow berry" 가장 가까이 난 것, "site camp" 몬스터의 자리, "herd" 사슴의 발자국.
 
 const NOWHERE := Vector3.INF
 ## 이름, 자리, 한마디, 지도에 보이기 시작하는 크기(작을수록 멀리서도 보인다)
@@ -97,6 +97,9 @@ static func find(goal: String, from: Node3D) -> Vector3:
 		"grow":
 			var gather: Gather = tree.get_first_node_in_group("gather")
 			return gather.nearest(name, from.global_position) if gather != null else NOWHERE
+		"herd":                 # 발자국이 있는 데까지만 데려다준다. 그다음은 눈으로 따라간다
+			var print_at := Herd.here.tracks.nearest(from.global_position) if Herd.here != null else Vector3.INF
+			return print_at if print_at.is_finite() else Herd.SPOTS[6]
 		"site":
 			return Lairs.SITES[name].at
 	return NOWHERE
@@ -117,5 +120,6 @@ static func title(goal: String) -> String:
 		"who": return PersonHarm.PEOPLE.get(name, "")
 		"beast": return Animals.NAMES.get(name, "")
 		"grow": return Bag.name_of(name)
+		"herd": return "사슴 발자국"
 		"site": return {"meadow": "숲속 풀밭", "camp": "숲속의 천막", "road": "산길"}.get(name, "")
 	return ""

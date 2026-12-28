@@ -15,6 +15,8 @@ const LESSONS := {
 	"carry": ["짐 나르기", "짐을 들면 뛰지 말 것. 성하게 옮길수록 품삯이 많다. 하루에 세 번까지.", "심부름꾼 핀이 혼자 짐을 다 나른다. 도우면 품삯이 있을 것 같다.", "who finn"],
 	"gather": ["버섯과 산딸기", "비가 온 뒤에 버섯이 많이 난다. 향초는 물가에 난다. 딴 자리에는 이틀 뒤에 다시 난다.", "숲에는 따 먹을 것이 많다고 한다.", "grow berry"],
 	"fish": ["낚시", "찌가 쑥 들어가면 당긴다. 달아날 때는 손을 놓고, 지치면 감는다.", "개울 한쪽에 낚싯대가 세워져 있다고 한다.", "place pool"],
+	"hunt": ["활과 사냥", "바람을 얼굴에 맞으며 몸을 숙이고 천천히 다가간다. 고개를 들면 멈춘다. 가슴 앞쪽을 맞히면 멀리 못 간다. 멀수록 조금 위를 겨눈다. 풀밭의 세 마리는 사람을 믿으니 쏘지 않는다.", "여관에 묵는 음유시인 이졸데는 길에서 활로 사냥을 했다고 한다.", "who isolde"],
+	"track": ["발자국 읽기", "뾰족한 쪽이 간 쪽이다. 가장자리가 또렷하면 얼마 안 된 것이다. 핏자국은 마르기 전에 따라간다. 비가 오면 다 씻긴다.", "숲 바닥에 갈라진 발굽 자국이 찍혀 있을 때가 있다.", "herd"],
 	"sword": ["칼싸움", "맞기 바로 앞에 막으면 상대가 비틀거린다. 베기를 누르고 있다가 놓으면 힘껏 벤다. 숨이 차면 칼이 느려진다.", "모험가 길드에 이름을 올리면 칼과 방패를 준다고 한다.", "place guild"],
 	"forge": ["쇠 벼리기", "쇠는 노랗게 달아올랐을 때 꺼내서 두꺼운 데를 고르게 친다. 식은 쇠나 이미 얇은 데를 치면 솜씨가 떨어진다. 무뎌진 것은 하겐이 고쳐 준다.", "고블린이 떨어뜨린 쇠붙이를 하겐에게 가져가면 무언가 만들 수 있을 것 같다.", "who hagen"],
 	"deep": ["돌문 아래의 갑옷", "큰 칼을 내려찍으면 칼끝이 바닥에 박힌다. 그때 가슴의 푸른 돌을 친다. 바닥을 타고 오는 푸른 물결은 기둥이 막아 준다.", "유적에서 푸른 돌이 놓여 있던 방에 닫힌 돌문이 있다. 가운데에 둥근 홈이 있었다.", "place ruin"],
@@ -100,7 +102,7 @@ func _request(name: String) -> Dictionary:
 		text = "해냈다. 길드의 게르다에게 알리면 동전 %s 닢을 받는다." % Purse.words(one.pay)
 	else:
 		match one.kind:
-			"bring": goal = "place pool" if one.item == "trout" else "grow " + one.item
+			"bring": goal = "place pool" if one.item == "trout" else "herd" if one.item == "venison" else "grow " + one.item
 			"parcel": goal = "who " + one.to
 			"seek": goal = SEEKS[name]
 			"hunt": goal = HUNTS[name]
@@ -163,6 +165,11 @@ func ideas() -> Array:
 				_add(out, "learn_" + key, LESSONS[key][0], LESSONS[key][2], LESSONS[key][3])
 		if not learned.has("ride") and learned.has("beast") and Village.is_alive("valter"):
 			_add(out, "learn_ride", "말 타 보기", LESSONS.ride[2], LESSONS.ride[3])
+		if Gear.owned.has("ash"):
+			if not learned.has("track"):
+				_add(out, "learn_track", LESSONS.track[0], LESSONS.track[2], LESSONS.track[3])
+		elif learned.has("gather") and Village.is_alive("isolde"):
+			_add(out, "learn_hunt", "활 배우기", LESSONS.hunt[2], LESSONS.hunt[3])
 		if not learned.has("city") and not City.here.law.is_barred():
 			_add(out, "learn_city", "큰 도시에 가 보기", LESSONS.city[2], "place citygate")
 		elif not learned.has("citydoor") and not City.here.law.is_barred():

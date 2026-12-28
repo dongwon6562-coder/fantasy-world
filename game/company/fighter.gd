@@ -35,7 +35,7 @@ const BOW_LOOSE := [Vector3(0.28, 0.80, 0.14), Vector3(0.06, 0.22, 0.97), Vector
 ## 쏘기: 화살을 뽑음, 시위에 먹임, 다 당김, 놓음, 손을 거둠
 const SHOT := [0.42, 0.85, 1.45, 1.75, 2.25]
 const QUIVER := Vector3(-0.27, 1.02, 0.02)
-const BRACE := 0.165             ## 시위가 활에서 떨어진 거리
+const BRACE := Stave.BRACE
 const PULL := 0.47               ## 다 당겼을 때 손과 활 사이
 const CHIN := Vector3(-0.05, 1.43, 0.17)      ## 다 당긴 손이 닿는 턱 앞
 
@@ -51,9 +51,7 @@ var _body: PersonBody
 var _rest := {}                  # 무기를 들기 전의 쉬는 자세
 var _held: Node3D                # 오른손에 쥔 것
 var _shield: Node3D
-var _bow: Node3D
-var _limbs: Array[Node3D] = []
-var _string: Array[MeshInstance3D] = []
+var _bow: Stave
 var _arrow: Node3D
 var _worn: Array[Node3D] = []    # 몸에 찬 것. 그만둘 때 떼어 낸다
 var _stowed: Array[Node3D] = []  # 뽑으면 보이지 않는 것
@@ -159,47 +157,10 @@ func _hang_sword() -> void:
 
 # ---------------------------------------------------------------- 활
 func _build_bow() -> void:
-	_bow = _take("bow")
-	_bow.visible = true
-	for i in 2:
-		var root := Node3D.new()
-		root.position = Vector3(0, 0.16 * (1 - 2 * i), 0)
-		var limb := Arms.make("limb")
-		_show_all(limb)
-		limb.rotation.z = PI * i
-		root.add_child(limb)
-		_bow.add_child(root)
-		_limbs.append(root)
-		var cord := MeshInstance3D.new()
-		var tube := CylinderMesh.new()
-		tube.top_radius = 0.0013
-		tube.bottom_radius = 0.0013
-		tube.height = 1.0
-		tube.radial_segments = 5
-		tube.rings = 0
-		cord.mesh = tube
-		var flax := StandardMaterial3D.new()
-		flax.albedo_color = Color(0.55, 0.48, 0.36)
-		flax.roughness = 0.9
-		cord.material_override = flax
-		cord.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		cord.visibility_range_end = 18.0
-		cord.layers |= 2
-		_bow.add_child(cord)
-		_string.append(cord)
+	_bow = Stave.make("ash", PULL)
+	_bow.dress(3, Resident.FAR)
+	add_child(_bow)
 	_arrow = _take("arrow")
-	_bend(Vector3(0, 0, -BRACE))
-
-
-## 시위를 그 자리까지 당긴다. 날개는 당긴 만큼 안으로 휜다
-func _bend(nock: Vector3) -> void:
-	var much := clampf((-nock.z - BRACE) / (PULL - BRACE), 0.0, 1.0)
-	for i in 2:
-		var up := 1.0 - 2.0 * i
-		_limbs[i].rotation.x = -0.27 * much * up
-		var tip: Vector3 = _limbs[i].position + _limbs[i].basis * Vector3(0, 0.492 * up, -0.083)
-		var way := nock - tip
-		_string[i].transform = Transform3D(Basis(Quaternion(Vector3.UP, way.normalized())).scaled_local(Vector3(1, way.length(), 1)), (tip + nock) * 0.5)
 
 
 ## 활을 곁의 땅에 내려놓는다
@@ -251,7 +212,7 @@ func _hold_bow(delta: float) -> void:
 	if _swing != "shot":
 		_arrow.visible = false
 		_free_right(delta)
-		_bend(nock)
+		_bow.bend(nock)
 		return
 	_time += delta
 	var rest := _bow.transform * nock
@@ -274,7 +235,7 @@ func _hold_bow(delta: float) -> void:
 	if _time > SHOT[1] and _time < SHOT[3]:
 		nock = _bow.transform.affine_inverse() * hand
 		nock = Vector3(0, 0, clampf(nock.z, -PULL - 0.05, -BRACE))
-	_bend(nock)
+	_bow.bend(nock)
 	_arrow.visible = _time > SHOT[0] * 0.85 and _time < SHOT[3]
 	if _time < SHOT[1]:
 		var part := smoothstep(SHOT[0], SHOT[1], _time)

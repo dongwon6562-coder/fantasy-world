@@ -56,7 +56,7 @@ func _process(delta: float) -> void:
 		return
 	var working: bool = _player.is_working()      # 일하는 동안에는 화면을 비워 준다
 	_open.visible = not working
-	if (working or _player.blade.out) and _panel.visible:        # 싸울 때도 비워 준다
+	if (working or _player.blade.out or _player.bow.out) and _panel.visible:        # 싸울 때도 비워 준다
 		_toggle()
 	_wait -= delta
 	if _panel.visible and _wait <= 0.0:
@@ -88,7 +88,9 @@ func _refresh() -> void:
 	for name: String in Requests.taken:
 		_line("%s: %s" % [Requests.ALL[name].title, Requests.progress(name)], UiStyle.GOLD)
 	_line(Magic.words(), Color(UiStyle.INK, 0.75)).add_theme_constant_override("line_spacing", -3)
-	if Requests.armed:
+	if Gear.owned.has("ash"):
+		_line("화살 %d대" % Gear.arrows if Gear.arrows > 0 else "화살이 없다", UiStyle.INK)
+	if Requests.armed or Gear.owned.has("ash"):
 		var gear := UiStyle.button("장비 보기")
 		gear.custom_minimum_size.y = 42
 		gear.pressed.connect(_open_gear)

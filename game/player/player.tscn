@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://player/hunger.gd" id="7"]
 [ext_resource type="Script" path="res://player/wind_spell.gd" id="8"]
 [ext_resource type="Script" path="res://player/blade.gd" id="9"]
+[ext_resource type="Script" path="res://hunt/bow.gd" id="bow"]
 [ext_resource type="Script" path="res://player/ice_spell.gd" id="ice"]
 [ext_resource type="Script" path="res://player/heal_spell.gd" id="heal"]
 
@@ -56,6 +57,9 @@ script = ExtResource("heal")
 
 [node name="Blade" type="Node3D" parent="Camera"]
 script = ExtResource("9")
+
+[node name="Bow" type="Node3D" parent="Camera"]
+script = ExtResource("bow")
 
 [node name="Wounds" type="CanvasLayer" parent="."]
 script = ExtResource("6")

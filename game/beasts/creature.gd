@@ -28,6 +28,7 @@ var doing := "stand"             ## stand, graze, sit, lie, walk
 var held := false                ## 플레이어가 먹이거나 쓰다듬는 중이라 제 일을 멈췄다
 var scared := 0.0                ## 이만큼 더 달아난다
 var lift := 0.0                  ## 땅에서 이만큼 올라선다. 닭장의 발판
+var sure := false                ## 막힌 데가 없는 길만 받는다. 앞을 살피지 않고 굽이를 크게 돈다
 var ridden := false              ## 사람이 고삐를 쥐고 있다
 var solid: AnimatableBody3D      ## 부딪히는 몸. 작은 짐승은 없다
 var plan := Callable()           ## 할 일이 끝나면 불러 다음 일을 정한다
@@ -252,7 +253,7 @@ func _walk(delta: float) -> void:
 	if not _path.is_empty():
 		var gap := _path[0] - global_position
 		gap.y = 0.0
-		var near: float = maxf(0.12 if _traits.nose < 0.3 else 0.3, _speed * 0.14)
+		var near: float = maxf(0.12 if _traits.nose < 0.3 else 0.3, _speed * (0.24 if sure else 0.14))
 		if gap.length() < near:
 			_path.pop_front()
 			if _path.is_empty():
@@ -266,7 +267,7 @@ func _walk(delta: float) -> void:
 			if _path.size() == 1:        # 다 와 가면 걸음을 늦춘다
 				want = minf(want, maxf(gap.length() * 1.8, _traits.walk * 0.6))
 			_blocked_in -= delta
-			if _blocked_in <= 0.0:
+			if _blocked_in <= 0.0 and not sure:
 				_blocked_in = 0.25
 				if _is_blocked(aim):
 					_path.clear()

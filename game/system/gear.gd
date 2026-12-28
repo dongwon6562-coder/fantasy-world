@@ -5,9 +5,10 @@ extends Node
 signal changed
 
 ## 재료: [이름, 팔 때 하나의 값]
-const STUFF := {"scrap": ["고철", 0.5], "leather": ["가죽 조각", 1.0], "fang": ["늑대 송곳니", 2.0], "scale": ["돌비늘", 4.0], "hide": ["트롤 가죽", 9.0], "charm": ["고블린 목걸이", 3.0], "blue": ["푸른 쇠", 12.0], "drake": ["비룡 비늘", 11.0], "talon": ["비룡 송곳니", 16.0]}
-const SLOTS := {"sword": "칼", "shield": "방패", "armor": "갑옷"}
-## power 베는 힘, quick 휘두르는 빠르기, reach 더 닿는 거리, tire 숨이 차는 정도, stop 방패가 받아 내는 힘, ward 덜 다치는 만큼, pace 걸음, long 칼의 길이
+const STUFF := {"scrap": ["고철", 0.5], "leather": ["가죽 조각", 1.0], "fang": ["늑대 송곳니", 2.0], "scale": ["돌비늘", 4.0], "hide": ["트롤 가죽", 9.0], "charm": ["고블린 목걸이", 3.0], "blue": ["푸른 쇠", 12.0], "drake": ["비룡 비늘", 11.0], "talon": ["비룡 송곳니", 16.0], "pelt": ["사슴 가죽", 4.0], "antler": ["사슴 뿔", 5.0]}
+const SLOTS := {"sword": "칼", "shield": "방패", "armor": "갑옷", "bow": "활", "shoes": "신"}
+## power 베는 힘, quick 휘두르는 빠르기, reach 더 닿는 거리, tire 숨이 차는 정도, stop 방패가 받아 내는 힘, ward 덜 다치는 만큼, pace 걸음, long 칼의 길이,
+## fast 화살의 빠르기, ease 당기는 빠르기, hush 발소리가 줄어드는 만큼. by가 있는 것은 하겐이 아니라 그 사람이 만들어 준다
 const KINDS := {
 	"sword": {slot = "sword", name = "길드의 칼", text = "길드에서 받은 칼. 어디 하나 모난 데가 없다."},
 	"long": {slot = "sword", name = "장검", long = 0.94, power = 1.22, reach = 0.18, needs = {"scrap": 6}, price = 8, text = "길고 곧은 양날. 한 걸음 밖에서 먼저 닿는다."},
@@ -21,18 +22,23 @@ const KINDS := {
 	"drake": {slot = "shield", name = "비룡 비늘 방패", stop = 2.15, needs = {"drake": 4, "scrap": 6, "leather": 2}, price = 28, text = "비늘을 기와처럼 겹쳤다. 내리꽂는 발톱도 미끄러진다."},
 	"leather": {slot = "armor", name = "가죽 갑옷", ward = 0.20, needs = {"leather": 5, "scrap": 2}, price = 10, text = "기름 먹인 가죽을 겹쳐 꿰맸다. 가벼워서 비키는 데 걸리지 않는다."},
 	"mail": {slot = "armor", name = "사슬 갑옷", ward = 0.38, pace = 0.95, needs = {"scrap": 12, "leather": 3}, price = 22, text = "쇠고리 수천 개를 엮었다. 잘 막아 주지만 조금 무겁다."},
+	"ash": {slot = "bow", name = "물푸레나무 활", text = "이졸데가 길에서 쓰던 활. 손때가 묻어 손잡이가 반들반들하다."},
+	"horn": {slot = "bow", name = "뿔활", power = 1.35, fast = 1.16, ease = 0.88, by = "isolde", needs = {"antler": 1, "pelt": 1}, price = 8, text = "나무에 사슴뿔을 덧대 다시 휘었다. 당기기는 뻑뻑해도 화살이 곧게 멀리 간다."},
+	"soft": {slot = "shoes", name = "사슴 가죽 신", hush = 0.45, by = "sophie", needs = {"pelt": 2}, price = 5, text = "소피가 바닥까지 가죽으로 꿰맨 신. 마른 잎을 밟아도 소리가 작다."},
 }
 const FINE := ["쓸 만한", "잘 벼린", "빼어난"]     ## 벼린 솜씨
 const BETTER := 0.06             ## 솜씨가 한 단계 좋을 때마다 좋아지는 만큼
 const DULL := 0.24               ## 다 무뎌졌을 때 떨어지는 만큼
 const WEARY := 0.62              ## 이보다 무뎌지면 알려 준다
-const WORN_OUT := {"sword": "칼날이 무뎌졌다. 하겐에게 맡기면 갈아 줄 것이다.", "shield": "방패가 덜컹거린다. 하겐에게 손봐 달라고 하자.", "armor": "갑옷이 여기저기 뜯어졌다. 하겐이 고칠 수 있을 것이다."}
+const WORN_OUT := {"sword": "칼날이 무뎌졌다. 하겐에게 맡기면 갈아 줄 것이다.", "shield": "방패가 덜컹거린다. 하겐에게 손봐 달라고 하자.", "armor": "갑옷이 여기저기 뜯어졌다. 하겐이 고칠 수 있을 것이다.", "bow": "시위가 해졌다. 하겐에게 맡기면 새로 걸어 줄 것이다."}
+const QUIVER := 20               ## 화살통에 들어가는 화살
 
 var stuff := {}                  ## 재료 이름: 개수
 var owned := {}                  ## 장비 이름: {fine 솜씨 0~2, wear 무뎌진 정도 0~1}
 var making := ""                 ## 대장간에서 두드리는 중인 것. 이때 저장했다가 불러오면 낸 것을 돌려받는다
 var _arms: Array = []            # 갑옷을 따라 입는 팔: [약한 참조, 자세]
 var worn := {}                   ## 자리: 장비 이름
+var arrows := 0                  ## 화살통에 든 화살
 
 
 func _ready() -> void:
@@ -42,13 +48,14 @@ func _ready() -> void:
 
 
 func remember() -> Dictionary:
-	return {stuff = stuff.duplicate(), owned = owned.duplicate(true), worn = worn.duplicate(), making = making}
+	return {stuff = stuff.duplicate(), owned = owned.duplicate(true), worn = worn.duplicate(), making = making, arrows = arrows}
 
 
 func recall(kept: Dictionary) -> void:
 	stuff = {}
 	owned = {"sword": {fine = 0, wear = 0.0}, "shield": {fine = 0, wear = 0.0}}
-	worn = {"sword": "sword", "shield": "shield", "armor": ""}
+	worn = {"sword": "sword", "shield": "shield", "armor": "", "bow": "", "shoes": ""}
+	arrows = clampi(int(kept.get("arrows", 0)), 0, QUIVER)
 	for item: String in kept.get("stuff", {}):
 		if STUFF.has(item):
 			stuff[item] = int(kept.stuff[item])
@@ -105,6 +112,12 @@ func gain(found: Dictionary, words := "") -> void:
 		get_tree().call_group("notice", "tell", "%s%s개를 챙겼다." % [words, "개, ".join(names)])
 
 
+## 화살을 화살통에 넣는다. 다 들어가지 않으면 남는다
+func add_arrows(many: int) -> void:
+	arrows = clampi(arrows + many, 0, QUIVER)
+	changed.emit()
+
+
 func has_stuff() -> bool:
 	return STUFF.keys().any(func(item: String) -> bool: return item != "scale" and count(item) > 0)
 
@@ -154,7 +167,7 @@ func take_off(slot: String) -> void:
 
 ## "잘 벼린 장검"처럼 솜씨까지 붙인 이름
 func title(what: String) -> String:
-	return KINDS[what].name if not KINDS[what].has("needs") else "%s %s" % [FINE[owned[what].fine], KINDS[what].name]
+	return KINDS[what].name if not KINDS[what].has("needs") or KINDS[what].has("by") else "%s %s" % [FINE[owned[what].fine], KINDS[what].name]
 
 
 ## 그 재료를 모두 팔 때 받는 동전
@@ -202,7 +215,7 @@ func is_weary() -> bool:
 ## 지금 만들 수 있는데 아직 없는 것. 없으면 빈 글
 func next_make() -> String:
 	for item: String in KINDS:
-		if KINDS[item].has("needs") and not owned.has(item) and lacks(item).is_empty():
+		if KINDS[item].has("needs") and not KINDS[item].has("by") and not owned.has(item) and lacks(item).is_empty():
 			return item
 	return ""
 
@@ -221,7 +234,7 @@ func mend() -> void:
 	changed.emit()
 
 
-## 갖춘 갑옷에 맞춰 팔을 입힌다. pose는 팔 모형의 자세: cup, grip, claw, hold
+## 갖춘 갑옷에 맞춰 팔을 입힌다. pose는 팔 모형의 자세: cup, grip, claw, hold, draw
 func dress_arm(arm: Node3D, pose: String) -> void:
 	for old in arm.get_children():
 		if old.has_meta("gear"):

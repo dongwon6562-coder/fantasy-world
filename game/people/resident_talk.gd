@@ -80,7 +80,7 @@ func _topics() -> Array:
 		usual = topics.filter(func(topic: Array) -> bool: return topic[0] != "ride")
 	if _who == "berta" and Hollow.is_built():
 		usual = Hollow.here.topics_for_berta() + topics
-	usual = Ties.topics(_who, usual)
+	usual = Ties.topics(_who, HuntTalk.topics(_who, usual))
 	return Company.here.topics_for(self, usual) if Company.here != null else usual
 
 
@@ -90,6 +90,8 @@ const FORAGE := {"bolete": 0.5, "chanterelle": 2.0, "flyagaric": 1.0, "berry": 0
 
 func _answer(topic: String) -> void:
 	if Company.here != null and Company.here.answer(self, topic):
+		return
+	if HuntTalk.answer(self, topic):
 		return
 	if topic == "bought":
 		_offer_sale(FORAGE, "bought_none")

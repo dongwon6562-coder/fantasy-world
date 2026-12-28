@@ -28,7 +28,7 @@ const PETTED := 1.0
 const FEEDS := 2                 ## 하루에 이만큼 먹으면 배가 부르다
 const KNEEL := {"dog": 0.86, "cat": 0.66}       ## 쪼그려 앉은 눈높이
 const NAMES := {"horse": "하누스", "dog": "버찌", "cat": "생강", "deer": "사슴", "fowl": "닭"}
-const FOODS := {"horse": ["carrot", "apple", "turnip"], "dog": ["bread", "trout"], "cat": ["trout"], "deer": ["apple", "carrot", "berry"]}
+const FOODS := {"horse": ["carrot", "apple", "turnip"], "dog": ["bread", "trout", "venison"], "cat": ["trout", "venison"], "deer": ["apple", "carrot", "berry"]}
 
 var points := {}                 ## 이름: 쌓인 정
 var fed := {}                    ## 이름: [날, 횟수]

@@ -36,7 +36,7 @@ const SURFACES := {
 }
 
 ## 숲에서 얻는 것. 모형은 art/forest/forage.py가 만든다
-const FORAGE := ["bolete", "chanterelle", "flyagaric", "berry", "trout"]
+const FORAGE := ["bolete", "chanterelle", "flyagaric", "berry", "trout", "venison"]
 
 static var _scenes := {}
 static var _materials := {}
@@ -141,7 +141,7 @@ static func cook(slice: Node3D, amount: float, shade := 0.0) -> void:
 
 ## 솥에 들어간 조각의 크기
 static func bite_scale(kind: String) -> float:
-	return {"onion": 0.62, "apple": 0.52, "turnip": 0.60, "root": 0.70, "thyme": 0.75, "bolete": 0.55, "chanterelle": 0.66, "flyagaric": 0.60, "trout": 0.42}.get(kind, 0.92)
+	return {"onion": 0.62, "apple": 0.52, "turnip": 0.60, "root": 0.70, "thyme": 0.75, "bolete": 0.55, "chanterelle": 0.66, "flyagaric": 0.60, "trout": 0.42, "venison": 0.62}.get(kind, 0.92)
 
 
 ## 모락모락 오르는 김

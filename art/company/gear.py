@@ -3,6 +3,7 @@
 /root/bv/bin/python art/company/gear.py [출력.glb]   -> game/company/models/gear.glb
 자리와 정점 색은 art/guild/arms.py와 같다. 손에 쥐는 자리가 원점이다.
 bow 활의 가운데(위아래가 y, 시위 쪽이 -z), limb 활의 한쪽 날개(뿌리가 원점, +y로 뻗는다. 아래 날개는 뒤집어 쓴다),
+hornbow와 hornlimb 사슴뿔을 덧댄 활, soft 사슴 가죽으로 지은 신 한 켤레(발끝이 +z, 바닥이 y -0.06),
 arrow 화살(오늬가 원점, +z로 뻗는다), quiver 화살통(입구가 +z), felling 벌목 도끼(날은 아래 -y).
 """
 import os
@@ -28,6 +29,49 @@ put("limb", "wood", tube(np.c_[0 * t, y, z], wide, 14, 1., (1, 0, 0), (6., 6.), 
 part = THINGS["limb"][0]; line = np.interp(part[1][:, 1], y, z); part[1][:, 2] = line + (part[1][:, 2] - line) * np.interp(part[1][:, 1], y, deep / wide)      # 납작하게 깎는다
 put("limb", "horn", tube(np.c_[0 * t[52:], y[52:] + .001, z[52:] + .001], np.interp(t[52:], [.86, .90, 1], [.0062, .0074, .0045]), 12), worn=.6, sharp=60)
 for a in (.10, .47, .82): q = np.linspace(0, 2 * np.pi * 5, 70); c = np.interp(a, t, y); put("limb", "rope", tube(np.c_[np.interp(a, t, wide) * 1.06 * np.cos(q), c + .014 * q / q[-1], np.interp(c, y, z) + np.interp(a, t, deep) * 1.12 * np.sin(q)], .0014, 5), sharp=80)
+
+# ── 뿔활: 배에 뿔을 덧대고 힘줄로 감았다. 물푸레나무 활보다 짧고 끝이 더 크게 되휜다 ─────────────────────
+y = np.linspace(-.185, .185, 41); thick = .0170 - .0045 * ease(abs(y), .06, .16); z = .012 * bump(y, 0, .055) - .012 * (abs(y) / .185) ** 2
+put("hornbow", "wood", tube(np.c_[0 * y, y, z], thick, 16, .82), worn=.6, sharp=60)
+for s in (-1, 1):
+    q = np.linspace(.060, .185, 16) * s; put("hornbow", "horn", tube(np.c_[0 * q, q, np.interp(q, y, z) - .0085], np.interp(abs(q), [.060, .075, .185], [.003, .0105, .0100]), 12, .55), worn=.7, sharp=60)
+    for a in (.066, .150): c = np.linspace(0, 2 * np.pi * 7, 100); put("hornbow", "rope", tube(np.c_[.0152 * np.cos(c), s * (a + .022 * c / c[-1]), np.interp(a, y, z) - .003 + .0165 * np.sin(c)], .0016, 5), sharp=80)
+v, f, uv = stand(wrap(-.058, .058, .0186, 11, .88)); v[:, 2] += .010; put("hornbow", "red", (v, f, uv), sharp=70)
+put("hornbow", "bone", tube([[.013, .064, .004], [.022, .066, .006], [.026, .067, .011]], [.0065, .0055, .003], 10), worn=.6)
+
+t = np.linspace(0, 1, 70); y = .486 * t; z = -.012 - .182 * t ** 1.45 + .125 * ease(t, .66, 1.0) ** 1.25; wide = .0175 - .0088 * t + .0015 * bump(t, .97, .03); deep = .0088 - .0038 * t + .002 * bump(t, .96, .04)
+def limb(stuff, off, w, d, span, **kw):      # 날개를 따라 붙는 납작한 띠
+    k = (t >= span[0]) & (t <= span[1]); v, f, uv = tube(np.c_[0 * t[k], y[k], z[k]], (wide * w)[k], 14, 1., (1, 0, 0), (6., 6.), None); line = np.interp(v[:, 1], y, z); v[:, 2] = line + off * np.interp(v[:, 1], y, deep) + (v[:, 2] - line) * np.interp(v[:, 1], y, deep / wide) * d / w; put("hornlimb", stuff, (v, f, uv), sharp=60, **kw)
+limb("wood", .25, 1., .80, (0, 1), worn=.5)
+limb("horn", -.62, .92, .52, (.0, .80), worn=.75)
+put("hornlimb", "bone", tube(np.c_[0 * t[58:], y[58:] + .001, z[58:] + .001], np.interp(t[58:], [.84, .90, 1], [.0060, .0078, .0045]), 12), worn=.7, sharp=60)
+for a in (.06, .30, .56, .80):
+    q = np.linspace(0, 2 * np.pi * 7, 100); c = np.interp(a, t, y) + .020 * q / q[-1]; put("hornlimb", "rope", tube(np.c_[np.interp(a, t, wide) * 1.07 * np.cos(q), c, np.interp(c, y, z) - .0008 + np.interp(a, t, deep) * 1.24 * np.sin(q)], .0014, 5), sharp=80)
+
+# ── 사슴 가죽 신: 뒤집어 꿰맨 부드러운 신. 높이마다 발 모양의 고리를 쌓는다 ────────────────────────────
+def shoe(side):
+    n = 56; a = np.linspace(0, 2 * np.pi, n + 1)
+    def ring(h, inset=0.):
+        front = np.interp(h, [0, .012, .030, .046, .058, .070, .084, .098, .150], [.150, .160, .158, .134, .104, .074, .046, .034, .036]); back = np.interp(h, [0, .012, .04, .08, .15], [-.086, -.094, -.095, -.084, -.087]); mid, half = (front + back) / 2, (front - back) / 2 - inset
+        c, s_ = np.cos(a), np.sin(a); zz = mid + half * np.sign(c) * abs(c) ** .92; u = (zz - back) / (front - back)
+        fat = np.interp(h, [0, .012, .03, .06, .09, .15], [.90, 1., 1., .86, .74, .78]); foot = .031 + .0135 * bump(u, .72, .30) * np.interp(h, [0, .05, .09], [1, .7, 0]) + .004 * bump(u, .12, .2)
+        x = np.sign(s_) * abs(s_) ** .86 * (foot * fat - inset); x += side * .010 * np.sin(np.clip(u, 0, 1) * np.pi * 1.1 - .4) * np.interp(h, [0, .08], [1, 0])
+        return np.stack([x, np.full(n + 1, h), zz], 1)
+    hs = np.r_[0, .003, np.linspace(.008, .148, 40)]; rows = [ring(0) * [.90, 1, .96], *[ring(h) for h in hs[1:]]]; P = np.array(rows)
+    q = P.reshape(-1, 3); w = np.interp(q[:, 1], [0, .02, .07, .15], [0, .0012, .0042, .0036]); fold = np.sin(q[:, 1] * 210 + 5 * fbm(q * 14, 3) + 2.2 * np.cos(np.arctan2(q[:, 0], q[:, 2])))
+    d = q - np.c_[0 * q[:, 0], q[:, 1], np.clip(q[:, 2], -.04, .10)]; d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-6; q = q + d * (w * fold * .55 + .0016 * fbm(q * 40, 5))[:, None]; P = q.reshape(P.shape); P[:, -1] = P[:, 0]
+    top = P[-1]; inn = [top + [0, .0025, 0]] + [np.c_[top[:, 0] * k, np.full(n + 1, h), (top[:, 2] - .0) * k + (1 - k) * top[:, 2].mean()] for h, k in ((.149, .93), (.12, .90), (.06, .88), (.022, .86), (.0215, .02))]; P = np.concatenate([P, inn])
+    U = np.stack([np.repeat(np.linspace(0, 1.4, n + 1)[None], len(P), 0), np.repeat(np.linspace(0, .7, len(P))[:, None], n + 1, 1)], -1); return P, U, ring
+for side in (-1, 1):
+    P, U, ring = shoe(side); at = np.array([side * .058, -.06, -.02]); v, f, uv = grid(P + at, U, False); put("soft", "back", (v, f, uv), worn=.45, sharp=60, sheet=False)
+    base = ring(0.) * [.98, 0, .99] + at; cap = np.array([np.c_[base[:, 0] * k + (1 - k) * at[0], base[:, 1] + e, (base[:, 2] - .01) * k + (1 - k) * .01 + .01 * k] for k, e in ((.0, -.002), (.6, -.002), (.97, -.002), (1.03, .001), (1.02, .005))]); v, f, uv = grid(cap, np.stack([cap[..., 0] * 6, cap[..., 2] * 6], -1), False); put("soft", "leather", (v, f, uv), worn=.4, sharp=60)
+    welt = ring(.0065); welt = welt * [1.03, 1, 1.01] + at; put("soft", "rope", tube(welt[::1], .0011, 5), sharp=80)      # 밑창을 돌아가는 꿰맨 줄
+    seam = np.array([[0, h, ring(h)[0, 2]] for h in np.linspace(.040, .078, 14)])      # 발등의 솔기와 지그재그 바늘땀
+    seam[:, 0] = ring(.05)[0, 0]; seam += at + [0, .002, .0015]; zig = np.repeat(seam, 2, 0); zig[:, 0] += np.tile([-.0045, .0045], len(seam)); put("soft", "rope", tube(zig, .0009, 5), sharp=80)
+    for h, dz in ((.098, 0), (.106, .001)): band = ring(h) * [1.07, 1, 1.0] + at; band[:, 2] = (band[:, 2] - at[2] + .028) * 1.05 + at[2] - .028; put("soft", "leather", tube(band, .0027, 8, .7, (0, 1, 0)), worn=.3, sharp=80)      # 발목을 두 번 감은 끈
+    k = np.array([side * .060, -.06 + .102, .024]); 
+    for g in (-1, 1): put("soft", "leather", tube(np.array([k, k + [g * .012, .010, .008], k + [g * .021, .003, .012], k + [g * .012, -.005, .009], k]), .0021, 7), sharp=80); put("soft", "leather", tube(np.array([k, k + [g * .007, -.016, .010], k + [g * .013, -.036, .020]]), [.0021, .0021, .0017], 7), sharp=80)
+    put("soft", "leather", turned(np.array([[.0005, -.005], [.0048, -.003], [.0055, 0], [.0048, .003], [.0005, .005]]), 10, k, (1, 0, 0)), sharp=80)
 
 # ── 화살: 물푸레나무 대, 거위 깃 셋, 버들잎 촉 ────────────────────────────────────────────
 z = np.linspace(0, .70, 12); put("arrow", "wood", stick(z, np.full(12, .0040), 8, 1., None, (8., 3.)), worn=.4)

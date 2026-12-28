@@ -11,6 +11,7 @@ const ALL := {
 	"bolete": {kind = "bring", who = "elsa", item = "bolete", many = 3, days = 3, pay = 6, fame = 1, rank = 0, title = "갈색 버섯 셋", text = "밭일하는 사람 넷이 먹을 스튜에 넣을 겁니다. 붉은 버섯은 안 됩니다. 정말 안 됩니다."},
 	"trout": {kind = "bring", who = "fritz", item = "trout", many = 2, days = 3, pay = 8, fame = 2, rank = 0, title = "송어 두 마리", text = "젊을 때는 하루에 열 마리도 잡았네. 이제는 무릎이 말을 안 들어. 힐다에게는 내가 잡았다고 할 테니 그리 알게."},
 	"thyme": {kind = "bring", who = "hilda", item = "thyme", many = 4, days = 2, pay = 5, fame = 1, rank = 0, title = "향초 네 줄기", text = "영감 기침이 길어지네요. 숲 가장자리에 나는 향초면 됩니다. 물 뚝뚝 떨어지는 건 말고요."},
+	"venison": {kind = "bring", who = "gerda", item = "venison", many = 3, days = 4, pay = 14, fame = 3, rank = 0, title = "길드의 저녁상", text = "신참들이 순무만 먹고는 못 싸우겠다고 투덜댑니다. 숲의 사슴고기 세 덩이. 풀밭에서 사과 받아먹는 세 마리는 건드리지 말 것."},
 	"parcel_forge": {kind = "parcel", who = "gunter", to = "hagen", days = 1, pay = 3, fame = 1, rank = 0, title = "대장간에 갈 꾸러미", text = "하겐이 부탁한 쇠 집게요. 무거우니 떨어뜨리지 마시오. 발등에는 더더욱."},
 	"parcel_cloth": {kind = "parcel", who = "linet", to = "sophie", days = 1, pay = 3, fame = 1, rank = 0, title = "재봉사에게 갈 천", text = "소피가 기다리는 파란 천이에요. 비 맞히지 말아 주세요. 물이 빠져요."},
 	"parcel_song": {kind = "parcel", who = "isolde", to = "luka", days = 1, pay = 4, fame = 1, rank = 0, title = "펴 보지 말 것", text = "루카에게 전해 주세요. 무엇인지 묻지 말고, 펴 보지도 말고, 웃지도 말고."},

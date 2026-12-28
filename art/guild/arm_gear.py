@@ -1,7 +1,7 @@
 """갑옷을 입은 팔. 플레이어의 팔(art/people/player_arm.py)이 쥔 자세마다 장갑과 팔 보호대, 소매를 만든다.
 
 /root/bv/bin/python art/guild/arm_gear.py <자세.npz들이 있는 폴더>   -> game/people/models/arm_gear.glb
-자세는 cup, grip, claw, hold. 이름은 <자세>_<갑옷>__<부품>이고, 원점은 팔 모형과 같다.
+자세는 cup, grip, claw, hold, draw. 이름은 <자세>_<갑옷>__<부품>이고, 원점은 팔 모형과 같다.
 leather 가죽 갑옷: 장갑, 끈으로 조인 팔 보호대, 두툼한 천 소매. mail 사슬 갑옷: 장갑, 손등의 쇠판, 쇠살을 댄 팔 보호대, 사슬 소매.
 """
 import os
@@ -133,5 +133,5 @@ def dress(folder, pose):
             me.color_attributes.new("Color", "FLOAT_COLOR", "POINT").data.foreach_set("color", np.c_[ao, 0 * ao, 0 * ao, np.ones(len(p))].astype(np.float32).ravel()); me.materials.append(bpy.data.materials.get(name) or bpy.data.materials.new(name)); ob = bpy.data.objects.new(me.name, me); bpy.context.scene.collection.objects.link(ob); ob.parent = root; print(ob.name, len(p), "ao %.2f" % ao.mean())
 
 
-for pose in ("grip", "hold", "cup", "claw"): dress(sys.argv[1], pose)
+for pose in ("grip", "hold", "cup", "claw", "draw"): dress(sys.argv[1], pose)
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_yup=True, export_tangents=False, export_vertex_color="ACTIVE", export_all_vertex_colors=True, export_animations=False)
