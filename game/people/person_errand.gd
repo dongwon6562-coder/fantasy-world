@@ -170,6 +170,8 @@ func _leave_seat() -> void:
 
 ## 큰 사건에 불려 나온다. 하던 일은 그만둔다
 func invite(one: Guest) -> void:
+	if guest != null:
+		guest.leave()
 	guest = one
 	_going = false
 	_paused = false
@@ -199,7 +201,7 @@ func can_come() -> bool:
 
 ## 함께 가자고 할 수 있는 때인가
 func can_join() -> bool:
-	return is_set() and guest == null and not _talk.harm.is_out() and _scared <= 0.0 and get("doing") not in ["enter", "exit", "late"]
+	return is_set() and (guest == null or guest is Housemate) and not _talk.harm.is_out() and _scared <= 0.0 and get("doing") not in ["enter", "exit", "late"]
 
 
 ## 골목과 광장을 지나 그곳까지 가는 길

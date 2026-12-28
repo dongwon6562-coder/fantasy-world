@@ -17,6 +17,11 @@ func _initialize():
 			for g in t.get_groups(): root.get_node("Bonds").points[String(g)]=40.0
 		for i in 3: G.gain({"hide":4,"fang":4,"pelt":4,"horn":3} if false else {"pelt":4,"antler":2,"scrap":5,"leather":5,"fang":3,"blue":2})
 		G.receive("ash",1); G.wear("ash"); G.arrows=20; G.receive("sword",1); G.wear("sword")
+		var H=root.get_node("Hearts"); H.befriend_all(); H.since=0
+		for w in H.ARCS: if randf()<.5: H.arcs[w]={step=randi()%6,day=-1}
+		if randf()<.6:
+			H.love=H.AGES.keys().pick_random(); H.walks[H.love]={times=randi()%3,day=-1,slow=false}; H.date={who=H.love,day=day.count}
+			load("res://house/house.gd").mine.recall({mine=true,stones=6,done=["floor","frame","roof","bed"],walls=["wall","door","window","wall","wall","window","wall","wall","wall","window","wall","wall","window","wall"]}); H.home=randf()<.6
 		root.get_node("Requests").call_deferred("notify_property_list_changed")
 	var ov={}
 	var log=[]; var t0=Time.get_ticks_msec(); var n=0

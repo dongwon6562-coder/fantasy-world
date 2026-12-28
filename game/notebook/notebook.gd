@@ -609,7 +609,7 @@ func _person_page(who: String) -> void:
 		return
 	var alive := Village.is_alive(who)
 	var name: String = PersonHarm.PEOPLE[who]
-	_portrait(box, who, name, Notes.title_of(who), Bonds.of(who), Notes.bond_words(Bonds.of(who)) if alive else "세상을 떠났다")
+	_portrait(box, who, name, Notes.title_of(who) + (", " + Hearts.YEARS[who] if Hearts.YEARS.has(who) else ""), Bonds.of(who), "세상을 떠났다" if not alive else Hearts.bond_words(who) if Hearts.bond_words(who) else Notes.bond_words(Bonds.of(who)))
 	var kin := Ties.family(who).filter(func(one: String) -> bool: return one in notes.met())
 	if not kin.is_empty():
 		_write(box, "식구: %s" % ", ".join(kin.map(func(one: String) -> String: return PersonHarm.PEOPLE[one].get_slice(" ", 0))), 22)

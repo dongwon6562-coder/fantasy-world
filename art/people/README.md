@@ -89,3 +89,11 @@
 주민의 `make.lids`(기본 .15)는 평소 눈꺼풀이 내려온 정도다.
 
 이르마(`resident.py irma`)의 땋아 늘인 머리는 `hair.py`의 `HEAD == "braid"`와 `plait()`이 만든다. 이르마의 하루와 가르치는 차례는 `irma_errand.gd`, `irma_talk.gd`(집과 연못은 `art/hollow/README.md`). 얼음과 치유 마법의 소리는 `magic_sounds.py`.
+
+## 더 깊은 사이 (0.1.42)
+
+- 대사는 `game/people/talk/hearts/<이름>/<이름>.json`에 쓰고, `voice.py`로 목소리와 입 모양을 같은 폴더에 만든다. 고칠 때는 그 줄의 `.ogg`를 지우고 `_mouth.json`에서도 그 열쇠를 지운 뒤 다시 돌린다.
+- `game/hearts/hearts.gd`가 고민(ARCS), 연인, 저녁 약속, 함께 사는 집을 기억한다. 대화에서는 `he_`를 붙여 부른다.
+- 저녁 약속은 `sweetheart.gd`, 함께 사는 사람은 `housemate.gd`가 맡는다. 둘 다 큰 사건의 `Guest`를 이어받는다.
+- 연인이 될 수 있는 사람(AGES)은 다 자란 어른뿐이다. 아이는 절대 넣지 않는다. 몸을 다루는 장면은 안기까지만 있다.
+- 출시 전에 설정의 "시험용: 친해지기"와 `Hearts.befriend_all()`을 지운다.
