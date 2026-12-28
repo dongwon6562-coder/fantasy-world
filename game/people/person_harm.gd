@@ -4,7 +4,8 @@ extends Node
 
 const PEOPLE := {"baker": "오토", "neighbor": "마르타", "innkeeper": "브루노", "helga": "헬가", "linet": "리네트", "gunter": "군터", "finn": "핀", "berta": "베르타 할머니", "lothar": "로타르", "gerda": "게르다",
 	"hagen": "하겐", "ida": "이다", "niko": "니코", "mina": "미나", "valter": "발터", "elsa": "엘자", "kaspar": "카스파", "till": "틸", "fritz": "프리츠 할아버지", "hilda": "힐다 할머니", "jan": "얀", "klara": "클라라", "lotti": "로티",
-	"greta": "그레타", "bea": "베아", "sophie": "소피", "luka": "루카", "samir": "사미르", "isolde": "이졸데", "konrad": "콘라트", "irma": "이르마 할머니"}
+	"greta": "그레타", "bea": "베아", "sophie": "소피", "luka": "루카", "samir": "사미르", "isolde": "이졸데", "konrad": "콘라트", "irma": "이르마 할머니",
+	"rosa": "로자", "ambros": "암브로스", "mila": "밀라", "egon": "에곤", "oskar": "오스카"}
 const BLEED := 90.0              ## 쓰러진 뒤 숨이 붙어 있는 시간
 const BEG := 13.0                ## 도움을 부르는 사이
 const BIND := 2.6                ## 상처를 묶는 시간
@@ -162,6 +163,8 @@ func hit(amount: float, by: String, from: Vector3) -> void:
 		thankful = false
 		Bonds.hurt(_who)
 		Village.add_news("hurt", _who, seen + [_who])
+		if CitizenErrand.is_citizen(_who) and City.is_built():
+			City.here.law.charge(false, at)
 	if health > 0.03:
 		state = "hurt"
 		_feel()
@@ -238,6 +241,8 @@ func _die(seen: Array) -> void:
 	_found = {}
 	if _by == "player":
 		Village.add_news("kill", _who, seen.filter(func(who: String) -> bool: return who != _who))
+		if CitizenErrand.is_citizen(_who) and City.is_built():
+			City.here.law.charge(true, _body.chest())
 	Village.add_news("death", _who, seen.filter(func(who: String) -> bool: return who != _who))
 	for who: String in seen:
 		if Village.is_well(who) and who != _who:

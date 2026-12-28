@@ -23,6 +23,7 @@ const LESSONS := {
 	"tavern": ["주점의 밤", "저녁이면 여관에 사람들이 모인다. 맥주 한 잔을 사서 긴 탁자에 앉으면 건배할 수 있다.", "저녁이면 여관에서 노랫소리가 난다.", "place inn"],
 	"room": ["방 꾸미기", "리네트와 군터에게 산 것을 내 방에 놓는다. 가구도 옮길 수 있다.", "방이 조금 허전하다. 천 가게와 그릇 가게를 둘러보자.", "place cloth"],
 	"city": ["큰 도시", "숲 북쪽 끝에서 돌다리를 건너면 성문이다. 송어와 버섯은 여기서 더 비싸게 팔린다. 칼은 칼집에 넣어 두자.", "숲 너머로 성의 탑이 보인다. 그 아래에 큰 도시가 있다고 한다.", "place citygate"],
+	"citydoor": ["도시의 가게들", "주점에서는 저녁을 먹고 하룻밤 묵을 수 있다. 다친 데는 약방에서 고치고, 초 가게의 상자를 날라 주면 심부름값을 받는다. 저마다 사는 사람의 하루가 있어, 밤이면 다들 주점에 모인다.", "시장 옆에 불을 켠 주점이 있다. 도시 사람들은 저녁이면 거기 모인다고 한다.", "place cityinn"],
 	"mountain": ["바람 부는 산", "큰 바람 앞에는 휘파람 같은 소리가 난다. 멈춰 서거나 바위 뒤에 붙으면 밀리지 않는다. 비룡은 덮치기 전에 운다. 그때 옆으로 비키거나 방패로 막자.", "마을 서쪽에 바람 부는 산이 있다. 꼭대기에는 무언가 큰 것이 돌고 있다.", "place foot"],
 	"hollow": ["숲의 마법사", "이르마에게 얼음과 치유를 배웠다. 얼음은 물을 얼려 길을 내고, 얼어붙은 몬스터는 세게 치면 깨진다. 치유는 배가 고파지지만 다친 사람과 시든 풀을 살린다.", "숲 동쪽 깊은 데에 안개가 걷히지 않는 곳이 있다고 한다.", "place hollow"],
 	"company": ["길동무", "함께 가자고 하면 숲과 산, 유적까지 따라나선다. 말을 걸어 기다리게 하거나 불을 피우고 쉴 수 있다. 크게 다치면 물러나니 쉬게 해 주자. 쓰러지면 얼른 묶어 주어야 한다.", "정이 든 사람에게 같이 가자고 해 보자. 콘라트, 루카, 이졸데는 싸울 줄 아는 것 같다.", "who konrad"],
@@ -54,6 +55,9 @@ func promises() -> Array:
 		var talk := Landmarks.talk_of(who, tree)
 		if talk != null and Village.is_alive(who):
 			out.append_array(talk.call("promises"))
+	var mila := CitizenTalk.one("mila")
+	if mila != null and mila.box and Village.is_alive(mila.box):
+		out.append({key = "candlebox", title = "초 상자 전하기", from = "밀라의 부탁", text = "%s에게 가져다주면 심부름값으로 동전 %s 닢을 받는다." % ["주점의 로자" if mila.box == "rosa" else "약방의 암브로스", Purse.words(CitizenTalk.ERRAND)], goal = "who " + mila.box, ready = false})
 	var porter := _first("porter")
 	if porter != null:
 		out.append_array(porter.promises())
@@ -161,6 +165,8 @@ func ideas() -> Array:
 			_add(out, "learn_ride", "말 타 보기", LESSONS.ride[2], LESSONS.ride[3])
 		if not learned.has("city") and not City.here.law.is_barred():
 			_add(out, "learn_city", "큰 도시에 가 보기", LESSONS.city[2], "place citygate")
+		elif not learned.has("citydoor") and not City.here.law.is_barred():
+			_add(out, "learn_citydoor", "도시의 주점에 들르기", LESSONS.citydoor[2], "place cityinn")
 		elif not learned.has("mountain"):
 			_add(out, "learn_mountain", "산에 올라 보기", LESSONS.mountain[2], "place foot")
 		elif not City.here.law.is_barred() and (Bag.count("trout") > 1 or Bag.count("chanterelle") > 2):

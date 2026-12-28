@@ -602,7 +602,7 @@ func _overlap(a: Vector2, half_a: Vector2, yaw_a: float, b: Vector2, half_b: Vec
 func _light(delta: float) -> void:
 	var lamp: Decor = null
 	for thing in _things:
-		if thing.kind in ["candle", "silverstand"]:
+		if Decor.FLAMES.has(Decor.KINDS[thing.kind].get("like", thing.kind)):
 			lamp = thing
 	_flicker += delta
 	_shine(lamp if Day.light < 0.3 and is_visible_in_tree() else null)

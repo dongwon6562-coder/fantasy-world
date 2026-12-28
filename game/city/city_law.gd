@@ -62,13 +62,19 @@ func _strike(from: Vector3, way: Vector3, reach: float, much: float) -> Vector3:
 		_tell("숨이 멎었다. 이 사람에게도 돌아갈 집이 있었을 것이다.")
 	elif gone == "down":
 		_tell("쓰러졌다. 아직 숨이 붙어 있다.")
-	worst = "kill" if gone == "dead" or worst == "kill" and is_feared() else "hurt"
+	charge(gone == "dead", from)
+	return at
+
+
+## 사람을 다치게 하거나 죽인 일로 쫓기게 되었다
+func charge(killed: bool, from: Vector3) -> void:
+	var crowd := City.here.crowd
+	worst = "kill" if killed or worst == "kill" and is_feared() else "hurt"
 	last = Day.count
 	wanted = true
 	crowd.hunting = true
 	crowd.panic(from, 24.0, true)
 	City.here.life.alarm()
-	return at
 
 
 ## 곁에 쓰러진 도시 사람을 치유 마법으로 일으키는 법. 없으면 빈 사전
@@ -97,6 +103,7 @@ func seize() -> void:
 		return
 	wanted = false
 	City.here.crowd.calm()
+	Village.settle_city()
 	var player := get_tree().get_first_node_in_group("player")
 	var fine := mini(MURDER if worst == "kill" else FINE, Purse.coins)
 	barred = Day.count

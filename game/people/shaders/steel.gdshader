@@ -13,6 +13,7 @@ uniform float depth = 1.0;
 uniform float gaps = 0.0;                      // 1이면 고리 사이가 비어 어둡다
 
 uniform float over = 0.0;       // 멀리서 보는 사람 쪽으로 당기는 거리(PersonLook.OVER)
+uniform float close = 0.0;                     // 가까이에서도 당기는 몫(PersonLook.CLOSE)
 varying vec3 local_pos;
 varying vec3 geo_normal;
 
@@ -21,7 +22,7 @@ void vertex() {
 	if (over > 0.0) {
 		vec3 way = (CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz) * mat3(MODEL_MATRIX) - VERTEX;
 		float far = length(way);
-		VERTEX += way / far * over * smoothstep(3.5, 6.0, far);
+		VERTEX += way / far * over * max(close, smoothstep(3.5, 6.0, far));
 	}
 }
 

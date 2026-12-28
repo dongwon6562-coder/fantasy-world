@@ -31,6 +31,9 @@ func _init() -> void:
 		elif _walk[i] < 14:          # 벽에 붙어 걷지 않는다
 			_grid.set_point_weight_scale(at, 1.0 + (14 - _walk[i]) * 0.14)
 	plan.doors = plan.doors.filter(func(door: Array) -> bool: return not path(Vector2(-11.0, -190.0), Vector2(door[0], -door[1])).is_empty())   # 기둥 뒤에 막힌 문으로는 드나들지 않는다
+	for house: String in CityRooms.all:         # 이름 있는 사람이 사는 집으로 아무나 들어가 사라지지 않는다
+		var step := CityRooms.doorway(house, 1.0)
+		plan.doors = plan.doors.filter(func(door: Array) -> bool: return Vector2(door[0], -door[1]).distance_to(Vector2(step.x, step.z)) > 1.8)
 
 
 func _index(at: Vector2) -> int:

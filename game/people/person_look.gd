@@ -107,6 +107,8 @@ const FAR_FROM := 14.0
 ## 겹쳐 입은 차례. 멀리서는 모형이 간단해져 안쪽 옷이 뚫고 나오므로, 겉옷일수록 보는 사람 쪽으로 조금 당겨 그린다(미터)
 const OVER := {"skin_arms": 0.034, "cloth__chemise": 0.004, "cloth__trousers": 0.006, "cloth__shirt": 0.010, "cloth__skirt": 0.014, "cloth__gown": 0.016, "cloth__tunic": 0.016, "cloth__vest": 0.020, "steel__cuirass": 0.020, "cloth__apron": 0.028, "cloth__waistapron": 0.028,
 	"cloth__veil": 0.038, "steel__mail": 0.028, "leather__belt": 0.030, "leather__straps": 0.034, "steel__buckle": 0.036, "leather__pouch": 0.034, "cloth__hood": 0.034, "cloth__shawl": 0.034, "leather__satchelstrap": 0.040, "cloth__satchel": 0.036, "cloth__hat": 0.020, "leather__hatband": 0.026, "steel__helm": 0.020}
+## 앉으면 접힌 허리에서 치마가 앞치마를 뚫는다. 그래서 이 옷들은 가까이에서도 이만큼은 당겨 그린다
+const CLOSE := {"cloth__waistapron": 0.75, "leather__belt": 0.8, "steel__buckle": 0.8}
 
 static var _materials := {}
 static var _shade: StandardMaterial3D
@@ -295,6 +297,7 @@ static func _make_material(key: String, person: Dictionary, cloth: Array) -> Sha
 			material.set_shader_parameter(name, Vector3(value.r, value.g, value.b) if value is Color else value)
 		if over(key) > 0.0:
 			material.set_shader_parameter("over", over(key))
+			material.set_shader_parameter("close", CLOSE.get(key, 0.0))
 		return material
 	if kind == "wicker":
 		material.shader = load("res://people/shaders/wicker.gdshader")

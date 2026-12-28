@@ -250,7 +250,7 @@ func _process(delta: float) -> void:
 
 func _is_near() -> bool:
 	var at := _player.global_position
-	return at.z > -45.0 and Place.of(at) != "city"
+	return at.z > -45.0 and not City.holds(at)
 
 
 ## 물속을 걷는 플레이어: 걸음이 느려지고 물소리가 난다

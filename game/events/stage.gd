@@ -65,7 +65,7 @@ func _build_feast() -> void:
 
 # ---------------------------------------------------------------- 고블린의 밤
 func _keep_raid() -> void:
-	var near := _player.global_position.z > -60.0 and Place.of(_player.global_position) != "city"
+	var near := _player.global_position.z > -60.0 and not City.holds(_player.global_position)
 	if raid == null:
 		if Happenings.is_on("raid") or Happenings.is_today("raid") and Day.part in [1, 2] and near:
 			if _fetch(Raid.needs()):

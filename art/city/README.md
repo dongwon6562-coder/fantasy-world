@@ -13,6 +13,16 @@
 7. `far.py front …`, `far.py model` 멀리서 보이는 도시와 뒷골목 집 예순두 채
 8. `ways.py` 걸을 수 있는 곳, 가판과 벤치와 문의 자리를 `game/city/plan.json`에 적는다. 건물을 옮기면 다시 한다
 
+## 들어가는 집
+거리의 집 셋을 열어 주점(n1), 약방(o2), 초 가게(w4)로 쓴다. 방의 뼈대와 굽는 법은 `../lower`의 것을 빌린다.
+1. `inside.py geometry` 방과 가구, `homes.json`(자리, 문, 불, 창). `look 이름:눈:보는 곳`으로 빛 없이 본다
+2. `inside.py door` 거리의 모형에서 문짝을 떼어 `plank__tvdoor_0`처럼 이름을 붙이고, 부딪힘 모형에 문과 방 자리를 비운다(`doors.py`). 2번의 `static.glb`나 `collision.glb`를 새로 만들면 다시 한다
+3. `inside.py bake <lamp|fire|sun|sky> 2048 <표본>` 하나씩 굽는다. 표본 48이면 하나에 삼십 분쯤 걸린다. `inside.py light 2048`과 `../pack_light.gd`로 묶는다
+4. `signs.py` 문 위에 내건 간판 세 장의 그림. 다는 자리는 `city_rooms.gd`의 `_make_sign`
+
+## 이름 있는 사람
+다섯 명의 글은 `game/people/residents/`의 rosa, ambros, mila, egon, oskar. 때마다 갈 자리(`city`)를 그 집의 도면 좌표로 적는다(`people/citizen_errand.gd` 머리말). 장사와 놀이는 `citizen_talk.gd`에 있다. 도시의 일은 도시 사람끼리만 안다(`village.gd`).
+
 ## 사람
 1. 모습은 `../people/resident.py`가 `game/people/residents/city*.json`으로 만든다. 하루 일과와 이름은 없다
 2. `../light/light.gd -- 이름…` 다음에 `crowd.gd --fixed-fps 60 -- 이름…`(움직임을 진짜 몸에서 찍어 그림 한 장에 담는다)
@@ -22,6 +32,7 @@
 - `city.gd` 가까이 가면 불러오고 돌아서면 내려놓는다
 - `crowd.gd` 240명이 할 일을 고르고 걷는다. `crowd_body.gd`는 가장 가까운 몇 명을 진짜 몸으로 바꾼다. 새 모습을 더하면 `LOOKS`에 적는다
 - `city_life.gd` 말 걸기와 흥정, `city_law.gd` 다친 사람과 경비병, `city_air.gd` 소리와 등불과 연기와 깃발
+- `city_rooms.gd` 들어가는 집의 문, 방, 불빛, 간판. `dice_throw.gd` 에곤의 주사위
 - 얼굴은 `../people/README.md`의 "얼굴을 저마다 다르게"
 - 사람마다 다른 수(`mark`) 하나에서 옷 빛깔, 살빛(`SKINS`), 머리, 바랜 정도, 자락의 흙, 두건과 가방, 서 있는 버릇이 모두 나온다. 멀리 있을 때의 자세는 `stance`를 `crowd_maker.gd`와 함께 쓰므로, 고치면 `crowd.gd`(art)를 다시 돌린다
 - 겹쳐 입은 옷은 간단해지면 안쪽이 뚫고 나온다. `person_look.gd`의 `OVER`만큼 겉옷을 보는 사람 쪽으로 당겨 그리고, 자락에 덮인 바지와 셔츠는 `light.gd`가 덜어 낸다

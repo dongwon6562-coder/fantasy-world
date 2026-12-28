@@ -13,7 +13,8 @@ const EDGE_Z := -137.0           ## 숲의 끝. 이보다 북쪽은 도시의 �
 const GATE_Z := -161.0           ## 성문
 const PEOPLE := 240              ## 도시에 사는 사람 가운데 거리로 나오는 수
 const PARTS := ["models/static.glb", "models/nature.glb", "models/collision.glb", "models/shade.glb", "models/thin.glb", "textures/lightmap.res", "textures/nightmap.res", "textures/daymap.res",
-	"textures/roofing.webp", "textures/roofing_n.webp"]
+	"textures/roofing.webp", "textures/roofing_n.webp",
+	"inside/models/rooms.glb", "inside/models/rooms_collision.glb", "inside/textures/lightmap.res", "inside/textures/nightmap.res", "inside/textures/daymap.res", "inside/textures/firemap.res"]
 
 ## 멀리서 보이는 도시의 재질: [그림, 셰이더 값]
 const FAR := {
@@ -32,6 +33,7 @@ var town: Node3D                 # 불러온 도시. 없으면 null
 var crowd: Crowd
 var life: CityLife
 var law := CityLaw.new()
+var rooms: CityRooms             # 들어갈 수 있는 집들
 var _wanted := false
 var _been := false
 var _far: Array[MeshInstance3D] = []
@@ -147,6 +149,7 @@ func _build(parts: Array) -> void:
 	for node in _far:
 		node.visible = false
 	crowd = Crowd.new()
+	crowd.name = "Crowd"
 	town.add_child(crowd)
 	crowd.fill(PEOPLE)
 	crowd.caught.connect(law.seize)
@@ -155,12 +158,17 @@ func _build(parts: Array) -> void:
 	life.law = law
 	town.add_child(life)
 	var air := CityAir.new()
+	air.name = "Air"
 	air.crowd = crowd
 	town.add_child(air)
 	var sight := Sight.new()          # 집에 가려 보이지 않는 조각은 그리지 않는다
 	sight.file = "res://city/sight.json"
 	sight.ground = crowd.ways.ground
 	town.add_child(sight)
+	rooms = CityRooms.new()
+	town.add_child(rooms)
+	var first := PARTS.find("inside/models/rooms.glb")
+	rooms.setup(parts.slice(first, first + 2), parts.slice(first + 2, first + 6))
 	arrived.emit()
 
 
@@ -170,6 +178,7 @@ func _drop() -> void:
 	town = null
 	crowd = null
 	life = null
+	rooms = null
 	for node in _far:
 		node.visible = true
 	left.emit()
