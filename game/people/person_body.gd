@@ -8,6 +8,10 @@ signal finished_talking
 const LEG := 0.86
 const MOUTH_RATE := 30.0
 const TURN_LIMIT := 72.0
+## 왼손의 생김새. 오른손은 x를 뒤집는다
+const GRIP := Vector3(0.301, 0.361, 0.883)       ## 쉬고 있는 손에서 새끼손가락에서 집게손가락 쪽
+const FINGERS := Vector3(0.10, -0.78, 0.62)
+const PALM := Vector3(-0.024, -0.058, 0.046)     ## 손목에서 손바닥까지
 const FALL_TIME := 1.15          ## 쓰러지는 데 걸리는 시간
 const RISE_TIME := 3.2
 
@@ -34,6 +38,11 @@ var walk: PersonWalk
 var hurt := 0.0
 ## 땅에 쓰러져 있다
 var fallen := false
+var sip := 0.0                      ## 잔에 입을 대고 고개를 젖힌 정도
+## 손에 든 일감을 내려다보는 정도
+var bowed := 0.0
+## 그릇이나 잔을 닦는 일. 그런 일을 하지 않는 사람은 비어 있다
+var polish: Polish
 ## 손에 쥔 것. "left"와 "right"마다 {at 손바닥이 닿는 자리, along 자루가 뻗는 쪽(없으면 손목을 펴 둔다), much 쥔 정도}. 모두 모델의 좌표다.
 ## 팔은 그 자리에 닿도록 굽힌다. 실제로 닿은 자리는 held_at과 held_along에 적어 준다
 var grasp := {}
@@ -123,6 +132,10 @@ func setup(model: Node3D, voice: AudioStreamPlayer3D, who := "baker", walks := f
 	_measure_thumbs()
 	if walks:
 		walk = PersonWalk.new(owner, self, person)
+	if Polish.WHO.has(who):
+		polish = Polish.new()
+		add_child(polish)
+		polish.setup(self, who)
 	see_faces(model.find_children("*", "MeshInstance3D", true, false))
 
 
@@ -197,6 +210,11 @@ func is_moving() -> bool:
 
 
 func gesture(kind: String) -> void:
+	if kind == "wipe" and polish != null:
+		if not polish.at_counter() or randf() < 0.6:
+			polish.start()
+			return
+		polish.wipe_counter(_moves[kind][-1][0])
 	_gesture = kind
 	_gesture_time = 0.0
 
@@ -265,6 +283,12 @@ func seen_from() -> Vector3:
 	return skeleton.get_bone_global_pose(head) * skeleton.get_bone_global_rest(head).affine_inverse() * _eyes
 
 
+## 고개가 모형의 처음 자세에서 얼마나 돌아갔는지
+func head_turn() -> Basis:
+	var head: int = _bones["head"]
+	return (skeleton.get_bone_global_pose(head).basis * skeleton.get_bone_global_rest(head).basis.inverse()).orthonormalized()
+
+
 ## 앉으면 눈도 내려온다
 func _eyes_now() -> Vector3:
 	return _eyes + (walk.hips if walk and walk.sitting > 0.0 else Vector3.ZERO)
@@ -329,6 +353,15 @@ func _process(delta: float) -> void:
 	_gaze(delta)
 	_heed(delta)
 	_speak(delta)
+	if bowed > 0.0:
+		add("neck", Vector3(6.0 * bowed, 0, 0))
+		add("head", Vector3(7.0 * bowed, 0, 0))
+		if bowed > 0.5:
+			_idle_look = Vector2(_face_yaw - 4.0, _face_pitch + 24.0)
+			_idle_wait = 0.6
+	if sip > 0.0:
+		add("neck", Vector3(-7.0 * sip, 0, 0))
+		add("head", Vector3(-11.0 * sip, 0, 0))
 	_face(delta)
 	if hurt > 0.01 and _lying <= 0.0:
 		_stoop()
@@ -362,9 +395,10 @@ func _show_face() -> void:
 ## 손이 정한 자리를 쥐도록 어깨와 팔꿈치, 손목을 돌린다. 팔꿈치는 아래쪽 바깥으로 굽는다
 func _reach(side: String, hold: Dictionary, free: float) -> void:
 	var out := 1.0 if side == "left" else -1.0
-	var grip := Vector3(0.30 * out, 0.36, 0.88).normalized()     # 쉬고 있는 손에서 새끼손가락에서 집게손가락 쪽
-	var fingers := Vector3(0.10 * out, -0.78, 0.62)
-	var palm := Vector3(-0.024 * out, -0.058, 0.046)
+	var mirror := Vector3(out, 1, 1)
+	var grip := GRIP * mirror
+	var fingers := FINGERS * mirror
+	var middle := PALM * mirror
 	var arm: int = _bones[side + "_arm"]
 	var elbow: int = _bones[side + "_elbow"]
 	var hand: int = _bones[side + "_hand"]
@@ -372,7 +406,7 @@ func _reach(side: String, hold: Dictionary, free: float) -> void:
 	var rest := skeleton.get_bone_global_rest(hand).basis
 	var now := skeleton.get_bone_global_pose(hand)
 	var turn := (now.basis * rest.inverse()).orthonormalized()
-	var at: Vector3 = (now.origin + turn * palm).lerp(hold.at, much)
+	var at: Vector3 = (now.origin + turn * middle).lerp(hold.at, much)
 	var along: Vector3 = turn * grip
 	if hold.has("along"):
 		along = along.slerp(hold.along.normalized(), much)
@@ -387,7 +421,7 @@ func _reach(side: String, hold: Dictionary, free: float) -> void:
 			turn = _frame(along, forearm) * _frame(grip, fingers).inverse()
 		else:
 			turn = Basis(Quaternion(fingers.normalized(), forearm.normalized())).slerp(turn, 0.5)
-		var way := at - turn * palm - shoulder
+		var way := at - turn * middle - shoulder
 		var far := clampf(way.length(), absf(upper - lower) + 0.02, (upper + lower) * 0.998)
 		way = way.normalized()
 		var near := (upper * upper + far * far - lower * lower) / (2.0 * far)
@@ -396,6 +430,23 @@ func _reach(side: String, hold: Dictionary, free: float) -> void:
 		_aim(arm, elbow, shoulder + way * near + pole * sqrt(maxf(upper * upper - near * near, 0.0)))
 		_aim(elbow, hand, shoulder + way * far)
 	_turn_to(hand, turn * rest)
+	hold.held = palm(side)
+
+
+## 지금 손바닥의 자리. 모델의 좌표이고, x는 새끼손가락에서 집게손가락 쪽, y는 손바닥이 보는 쪽이다
+func palm(side: String) -> Transform3D:
+	var out := 1.0 if side == "left" else -1.0
+	var hand: int = _bones[side + "_hand"]
+	var now := skeleton.get_bone_global_pose(hand)
+	var turn := (now.basis * skeleton.get_bone_global_rest(hand).basis.inverse()).orthonormalized()
+	var thumb := turn * (GRIP * Vector3(out, 1, 1))
+	var face := ((turn * (FINGERS * Vector3(out, 1, 1))).cross(thumb) * out).normalized()
+	return Transform3D(Basis(thumb, face, thumb.cross(face)), now.origin + turn * (PALM * Vector3(out, 1, 1)))
+
+
+## 지금 어깨의 자리. 모델의 좌표
+func shoulder(side: String) -> Vector3:
+	return skeleton.get_bone_global_pose(_bones[side + "_arm"]).origin
 
 
 ## 어깨에서 그 자리까지 팔이 넉넉히 닿는가. 모델의 좌표
@@ -506,7 +557,7 @@ func _stand_easy(delta: float) -> void:
 		_hands = PersonActs.at(_act, _act_time, waist)
 		if rest_hands and _hands:
 			_lift_from_rest()
-		if _hands.is_empty() or not grasp.is_empty():
+		if _hands.is_empty() or _gripping():
 			_act = ""
 			_hands = {}
 		_habit_much = 0.0
@@ -547,6 +598,11 @@ func _stand_easy(delta: float) -> void:
 		"behind":                # 뒷짐을 진다
 			_hands.left = {at = Vector3(0.030 * size, waist[3] + 0.040 * size, waist[1] - 0.058), much = much, fist = 0.3}
 			_hands.right = {at = Vector3(-0.030 * size, waist[3] + 0.020 * size, waist[1] - 0.078), much = much, fist = 0.3}
+
+
+## 놓을 수 없는 것을 쥐고 있는가. 잔에 손만 얹고 있을 때는 손짓을 해도 된다
+func _gripping() -> bool:
+	return grasp.values().any(func(hold: Dictionary) -> bool: return not hold.get("light", false))
 
 
 ## 멀리서 보던 자세 그대로 이어받는다
@@ -754,3 +810,10 @@ func _face(delta: float) -> void:
 		_values[shape] = _mouth[shape]
 	_values["open"] = maxf(maxf(maxf(_values["open"], _feels.open), 0.10 * _lying + 0.08 * hurt), 0.45 * bare)
 	_values["wide"] = maxf(maxf(_values["wide"], _feels.wide), 0.9 * bare)
+	if sip > 0.0:         # 잔에 입을 대고 마신다
+		_values["open"] = lerpf(_values["open"], 0.09, sip)
+		_values["round"] = lerpf(_values["round"], 0.60, sip)
+		for shape: String in ["wide", "grin", "glad"]:
+			_values[shape] *= 1.0 - sip
+		for eye: String in ["blink_l", "blink_r"]:
+			_values[eye] = maxf(_values[eye], 0.42 * sip)

@@ -55,6 +55,9 @@
 - 모양을 섞어 감정으로 만드는 표는 `person_feel.gd`, 말할 때의 손짓은 `person_acts.gd`. 말마다의 감정과 손짓은 주민 json의 `moods`.
 - `split.py` 표정에 움직이지 않는 뒤통수와 목을 `skin_head__still`로 떼어 낸다. 표정마다 모든 점을 저장하기 때문에 30명에 30MB쯤 준다. `build.py`가 저절로 부르고, `light.gd`는 다시 이어서 쓴다.
 - 손으로 물건을 쥘 때(`grasp`)는 `fist`를 적지 않으면 꽉 쥔 것으로 본다.
+- 손바닥의 자리는 `PersonBody.palm(side)`가 준다. x는 새끼손가락에서 집게손가락 쪽, y는 손바닥이 보는 쪽이라 물건을 이 자리에 붙이면 손과 어긋나지 않는다. `grasp`에 `light`를 적으면 손짓이 먼저다.
+- 잔은 `mug.gd`(쉴 때 손잡이를 쥐고, 마실 때 `LIPS`에 가장자리를 댄다), 닦기는 `polish.gd`(누가 무엇을 닦는지는 `WHO`), 건네기와 동전은 `handing.gd`. `Purse.pay`와 `gain`, `Player.hold_bread`를 부르기만 하면 말하던 사람이 저절로 주고받는다.
+- 이의 자리는 모형을 들여올 때 `face_book.gd`의 `TEETH`만큼 옮긴다. 새 사람의 `.glb.import`에는 `import_script/path="res://system/honest_lod.gd"`와 `gltf/texture_map_mode=1`이 꼭 있어야 한다. 빠지면 이가 어긋나고 표정이 메모리를 더 쓴다.
 
 경비병과 다치는 사람:
 

@@ -48,7 +48,7 @@ func make_room(choosing: bool) -> void:
 
 ## 두 손으로 일하는 동안 들고 있던 것을 감춘다
 func tuck(on: bool) -> void:
-	visible = not on and _bread != null
+	visible = not on and _bread != null and _bread.get_parent() == self
 	_button.visible = visible and _bread.is_food() or _load != null and not on
 
 
@@ -94,11 +94,54 @@ func hold(bread: Food, on_eaten: Callable) -> void:
 	_button.visible = visible and _bread != null and _bread.is_food()
 
 
+## 곧 건네받을 것. 아직 남의 손에 있지만 이미 플레이어의 것이다
+func expect(food: Food, on_eaten: Callable) -> void:
+	_bread = food
+	_eaten_call = on_eaten
+	_busy = true
+
+
+## 빈손을 세상의 그 자리로 뻗는다. 팔이 닿는 데까지만 간다
+func reach_for(at: Vector3, time: float) -> void:
+	owner.blade.lend(true)
+	visible = true
+	_arm.visible = _bread == null or not _bread.brings_hand()
+	_place = AWAY
+	_turn = HELD_TURN
+	var there: Vector3 = get_parent().to_local(at)
+	await _move(Vector3(clampf(there.x, -0.10, 0.18), clampf(there.y, -0.34, -0.06), clampf(there.z, -0.62, -0.40)), HELD_TURN, time)
+
+
+## 남의 손에 있던 것을 받아 들고 앞으로 가져온다
+func take(food: Food) -> void:
+	var was := food.global_transform
+	food.get_parent().remove_child(food)
+	food.top_level = false
+	add_child(food)
+	food.global_transform = was
+	food.show_hand(true)
+	_button.text = food.verb()
+	_arm.visible = not food.brings_hand()
+	visible = true
+	owner.blade.lend(false)
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(food, "position", Vector3.ZERO, 0.28)
+	tween.tween_property(food, "quaternion", Quaternion.IDENTITY, 0.45)
+	await _move(HELD, HELD_TURN, 0.75)
+	if _bread != food:
+		return
+	food.transform = Transform3D.IDENTITY
+	_busy = false
+	_button.visible = visible and food.is_food()
+
+
 ## 들고 있던 것을 내어 준다. 손은 화면 밖으로 내려간다
 func release() -> Food:
 	var bread := _bread
 	_bread = null
-	remove_child(bread)
+	if bread.get_parent() != null:
+		bread.get_parent().remove_child(bread)
+	bread.top_level = false
 	_button.visible = false
 	lower()
 	return bread

@@ -143,7 +143,7 @@ func _sit_down(place: Dictionary, spot: Callable, at_once: bool) -> void:
 	if place.has("mug"):
 		mug = Mug.new()
 		owner.add_child(mug)
-		mug.setup(_body, spot.call([place.mug[0], place.mug[1]]) + Vector3.UP * place.table)
+		mug.setup(_body, spot.call([place.mug[0], place.mug[1]]) + Vector3.UP * place.table, atan2(way.x, way.z))
 
 
 ## 상이 있으면 팔을 상에 얹고, 없으면 무릎에 둔다
@@ -152,9 +152,9 @@ func _resting(place: Dictionary) -> Dictionary:
 	for side: String in ["left", "right"]:
 		var out := 1.0 if side == "left" else -1.0
 		if place.has("table"):
-			hands[side] = {at = Vector3((0.15 if side == "left" else 0.19) * out, place.table + 0.035, place.get("reach", 0.40)), along = Vector3(-0.85 * out, 0.30, 0.35).normalized(), fist = 0.30, much = 1.0}
+			hands[side] = {at = Vector3((0.15 if side == "left" else 0.19) * out, place.table + 0.032, place.get("reach", 0.40)), along = Vector3(-0.90 * out, 0.12, 0.35).normalized(), fist = 0.14, much = 1.0}
 		else:
-			hands[side] = {at = Vector3(0.105 * out, place.sit + 0.185, 0.27), along = Vector3(-0.90 * out, 0.25, 0.25).normalized(), fist = 0.25, much = 1.0}
+			hands[side] = {at = Vector3(0.105 * out, place.sit + 0.185, 0.27), along = Vector3(-0.90 * out, 0.25, 0.25).normalized(), fist = 0.18, much = 1.0}
 	return hands
 
 

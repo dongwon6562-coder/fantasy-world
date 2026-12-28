@@ -57,6 +57,16 @@ func brings_hand() -> bool:
 	return false
 
 
+## 제 손까지 그리는 것이 남의 손에 있는 동안 그 손을 감춘다
+func show_hand(_on: bool) -> void:
+	pass
+
+
+## 건넬 때 손바닥에 올리지 않고 옆을 감싸 쥐는가
+func is_gripped() -> bool:
+	return false
+
+
 ## 다 먹었을 때 몸에 남는 것
 func leave_in(_eater: Node3D) -> void:
 	pass

@@ -20,6 +20,7 @@ const STRIDE := 0.72              ## 한 걸음의 길이(미터)
 @onready var _steps: AudioStreamPlayer = $Steps
 @onready var _stick: Control = $Controls/Stick
 
+var _handing := Handing.new()     # 사람과 물건을 주고받는 손
 var _move_finger := -1
 var _look_finger := -1
 var _stick_center := Vector2.ZERO
@@ -82,6 +83,8 @@ func _ready() -> void:
 	_floors["earth"] = _step_sounds("res://forest/sounds/step_earth_%d.ogg", 4)
 	walk_on("stone")
 	Memory.keep(self, "player")
+	add_child(_handing)
+	_handing.setup(_hand)
 
 
 func remember() -> Dictionary:
@@ -411,7 +414,11 @@ func put_load_down() -> Load:
 
 ## 먹을 것을 받아 든다. 다 먹으면 eaten을 부른다
 func hold_bread(bread: Food, eaten := Callable()) -> void:
-	_hand.hold(bread, eaten)
+	var giver := _handing.giver()
+	if giver != null:
+		_handing.give(bread, eaten, giver)
+	else:
+		_hand.hold(bread, eaten)
 
 
 ## 들고 있던 빵을 내려놓는다

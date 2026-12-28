@@ -17,6 +17,7 @@ const CLOTHES := {
 	"cloth__gown": ["wool", {tint = Color(0.075, 0.125, 0.125), stain = Color(0.10, 0.10, 0.085), stain_amount = 0.35, sheen = 0.5}],
 	"cloth__skirt": ["wool", {tint = Color(0.075, 0.125, 0.125), stain = Color(0.13, 0.11, 0.08), stain_amount = 0.5, sheen = 0.5}],
 	"cloth__chemise": ["linen", {tint = Color(0.60, 0.54, 0.44), stain = Color(0.42, 0.34, 0.24), stain_amount = 0.25, through = 0.12}],
+	"cloth__rag": ["linen", {tint = Color(0.36, 0.32, 0.25), stain = Color(0.24, 0.18, 0.12), stain_amount = 0.5, through = 0.10}],
 	"cloth__waistapron": ["linen", {tint = Color(0.52, 0.45, 0.34), stain = Color(0.30, 0.22, 0.14), stain_amount = 0.45, through = 0.05}],
 	"cloth__veil": ["linen", {tint = Color(0.62, 0.56, 0.46), stain = Color(0.47, 0.39, 0.29), stain_amount = 0.22, through = 0.09}],
 	"cloth__liner": ["linen", {tint = Color(0.50, 0.42, 0.31), stain = Color(0.33, 0.25, 0.16), stain_amount = 0.4, through = 0.08}],
@@ -46,6 +47,7 @@ const CLOTHES := {
 	"steel__mail": ["mail", {tint = Color(0.19, 0.187, 0.18), tiling = 3.5, gaps = 1.0, depth = 1.3}],
 	"steel__chape": ["steel", {}],
 	"steel__guard": ["steel", {}],
+	"steel__coin": ["steel", {tint = Color(0.62, 0.37, 0.15), stain = Color(0.20, 0.10, 0.04), stain_amount = 0.35, tiling = 14.0, depth = 0.5}],
 	"steel__string": ["steel", {}],
 	"wood__back": ["leather", {tint = Color(0.150, 0.070, 0.030), stain = Color(0.05, 0.02, 0.01), stain_amount = 0.5, tiling = 5.0, depth = 0.25, rough = 0.32, sheen = 0.03}],
 	"wood__board": ["leather", {tint = Color(0.400, 0.270, 0.130), stain = Color(0.24, 0.15, 0.07), stain_amount = 0.5, tiling = 5.0, depth = 0.2, rough = 0.42, sheen = 0.03}],
@@ -186,6 +188,13 @@ static func dress(root: Node, who := "baker") -> void:
 		node.lod_bias = 2.0   # 사람은 배경보다 늦게 간단해진다
 		if key in ["cornea", "eye", "lash", "mouth"] or node.name in FLAT or (me.prefix == "neighbor_" and node.name == "hair__head"):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## 사람의 것이 아닌 작은 물건에 입힐 재질 하나
+static func cloth_of(key: String) -> ShaderMaterial:
+	if not _materials.has(key):
+		_materials[key] = _make_material(key, {}, CLOTHES[key])
+	return _materials[key]
 
 
 ## 멀리서는 가벼운 모형으로 바꿔 그리고, 그림자는 간단한 한 덩어리가 맡는다. 모형은 art/light/light.gd가 만든다.

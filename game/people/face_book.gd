@@ -11,8 +11,19 @@ const KINDS: Array[String] = ["skin", "hair", "lash", "mouth"]      ## 이 그�
 const CURVED: Array[String] = ["skin"]                   ## 결까지 적는 것. 나머지는 결이 달라져도 눈에 띄지 않는다
 const LEAST := 0.0002                                    ## 이보다 덜 움직이는 모양은 적지 않는다(미터)
 
+## 웃을 때 윗니가 보이고 아랫니는 입술에 가려지도록 옮기는 거리(미터). 본디 모형은 두 줄이 모두 입술보다 높이 있다
+const TEETH := {"mouth__upper": Vector3(0, -0.0050, 0.0008), "mouth__lower": Vector3(0, -0.0095, -0.0024)}
+
 
 static func press(scene: Node) -> void:
+	_press(scene)
+	for name: String in TEETH:
+		var node: MeshInstance3D = scene.find_child(name, true, false)
+		if node != null and node.mesh is ArrayMesh and node.mesh.get_blend_shape_count() == 0:
+			node.mesh = _bare(node.mesh, TEETH[name])
+
+
+static func _press(scene: Node) -> void:
 	var whole := PackedByteArray()
 	var parts: Array[MeshInstance3D] = []
 	for node: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
@@ -85,7 +96,8 @@ static func _page(ways: PackedVector3Array, rows: int) -> PackedByteArray:
 
 
 ## 표정 모양을 뺀 같은 모형. 멀 때 바꿔 그리는 모양도 그대로 옮긴다
-static func _bare(mesh: ArrayMesh) -> ArrayMesh:
+## shift만큼 통째로 옮길 수도 있다
+static func _bare(mesh: ArrayMesh, shift := Vector3.ZERO) -> ArrayMesh:
 	var made := ArrayMesh.new()
 	made.resource_name = mesh.resource_name
 	for i in mesh.get_surface_count():
@@ -103,7 +115,13 @@ static func _bare(mesh: ArrayMesh) -> ArrayMesh:
 					order[k] = bytes.decode_u16(k * 2)
 			levels[level.edge_length] = order
 		var flags := mesh.surface_get_format(i) & ~((1 << Mesh.ARRAY_MAX) - 1)
-		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh.surface_get_arrays(i), [], levels, flags)
+		var arrays := mesh.surface_get_arrays(i)
+		if shift:
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for k in points.size():
+				points[k] += shift
+			arrays[Mesh.ARRAY_VERTEX] = points
+		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels, flags)
 		made.surface_set_name(i, mesh.surface_get_name(i))
 		made.surface_set_material(i, mesh.surface_get_material(i))
 	return made

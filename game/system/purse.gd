@@ -3,6 +3,8 @@ extends Node
 
 const COUNT := ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"]
 
+signal moved(amount: int)       ## 받으면 0보다 크고 내면 작다
+
 var coins := 0
 var _clink := AudioStreamPlayer.new()
 
@@ -28,6 +30,7 @@ func has(amount: int) -> bool:
 func gain(amount: int) -> void:
 	coins += amount
 	_tell("동전 %s 닢을 받았다." % words(amount))
+	moved.emit(amount)
 
 
 ## 낼 돈이 모자라면 아무 일도 하지 않고 거짓을 돌려준다
@@ -36,6 +39,7 @@ func pay(amount: int) -> bool:
 		return false
 	coins -= amount
 	_tell("동전 %s 닢을 냈다." % words(amount))
+	moved.emit(-amount)
 	return true
 
 
