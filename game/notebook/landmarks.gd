@@ -46,7 +46,7 @@ const PLACES := {
 	"nest": ["비룡의 둥지", Vector3(-214.5, 113.0, -55.5), "비룡이 사는 너른 바위. 숨을 만한 데가 없다.", 0.0],
 	"top": ["산꼭대기", Vector3(-237.0, 136.1, -66.0), "마을과 숲과 도시가 모두 내려다보인다.", 0.0],
 }
-const FOUND := ["ruin", "camp", "hollow", "hut", "icecave", "rope", "nest", "top"]          ## 가 보아야 지도에 적히는 곳
+const FOUND := ["ruin", "camp", "hollow", "hut", "rope", "nest", "top"]          ## 가 보아야 지도에 적히는 곳
 const NEAR := 9.0
 
 

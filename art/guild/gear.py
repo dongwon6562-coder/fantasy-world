@@ -2,7 +2,7 @@
 
 /root/bv/bin/python art/guild/gear.py [출력.glb]   -> game/guild/models/gear.glb
 자리와 정점 색은 arms.py와 같다. 손에 쥐는 자리가 원점이고 앞(+z)으로 뻗으며, 외날의 날은 아래(-y)를 본다.
-long 장검, blue 푸른 쇠 칼, fang 송곳니 칼, scale 돌비늘 칼, kite 강철 방패, hide 트롤 가죽 방패, talon 비룡 송곳니 칼, drake 비룡 비늘 방패,
+long 장검, blue 푸른 쇠 칼, fang 송곳니 칼, scale 돌비늘 칼, kite 강철 방패, hide 트롤 가죽 방패, talon 비룡 송곳니 칼, drake 비룡 비늘 방패, rime 서리 칼, shell 서리 껍질 방패,
 m_* 재료(z가 위): 고철, 가죽 조각, 송곳니, 돌비늘, 트롤 가죽, 목걸이. tongs 집게, maul 큰 망치, pull 풀무 손잡이.
 """
 import os
@@ -87,6 +87,20 @@ put("talon", "dark", tube([[0, .036, .044], [0, .018, .049], [0, -.008, .050], [
 for c, d, b in (((0, .030, .046), (0, 1, .25), (0, -.1, .75)), ((0, -.028, .048), (0, -1, .35), (0, .1, .7))): put("talon", "horn", fang(c, d, .072, .0112, b, 11, 16), worn=.4, sharp=80); put("talon", "brass", turned([(.0110, -.004), (.0128, -.002), (.0128, .003), (.0106, .005)], 16, tuple(np.asarray(c) + norm(np.asarray(d, float)) * .010), norm(np.asarray(d, float))), worn=.6)
 put("talon", "drake", wrap(-.070, .040, .0142, 8, .82)); put("talon", "dark", turned([(.0132, .004), (.0160, .000), (.0158, -.006), (.0122, -.010)], 18, (0, 0, -.068)), rust=.05, worn=.6); put("talon", "horn", fang((0, .001, -.076), (0, .15, -1), .058, .0128, (0, -.6, 0), 13, 18), worn=.4, sharp=80)
 
+# ── 서리 칼: 서리지네의 독턱을 통째로 자루에 물렸다. 검은 껍질의 등에 마디가 지고, 안쪽으로 휜 날은 얼음처럼 비친다 ──────────────
+z = np.r_[np.linspace(.050, .74, 74), np.linspace(.750, .890, 20)]; t = (z - .050) / .84; arc = .046 * np.sin(np.pi * t ** .85) - .058 * t ** 2.6; w = .050 - .012 * t + .008 * bump(t, .16, .10); tip = ease(t, .70, 1.) ** 1.35
+knot = sum(bump(z, h, .011) for h in np.linspace(.115, .640, 8)); back = arc + .020 + .0042 * knot; edge = arc + .020 - w * (1 - tip * .985); saw = .0034 * np.abs(((z * 34) % 1) - .5) * 2 * (1 - ease(t, .60, .82)) * ease(t, .06, .12); cut = back - (back - edge) * .52
+v, f, uv = plate(np.c_[z, back, cut - .006 * (1 - tip), (.0098 - .0060 * t) * (1 + .22 * knot)], lambda t: np.sqrt(np.clip(1 - (2 * t - .92).clip(-1, 1) ** 2 * .90, .02, 1)), 19); v[:, 0] += np.sign(v[:, 0]) * .0008 * fbm(v * [0, 1, .5], 70)
+put("rime", "chitin", (v, f, uv), worn=.35, sharp=44)
+v, f, uv = plate(np.c_[z[:-1], (cut + .004 * (1 - tip))[:-1], (edge + saw)[:-1], (.0066 - .0038 * t)[:-1]], lambda t: 1 - .95 * t ** .8, 13); v[:, 0] += np.sign(v[:, 0]) * .0007 * np.maximum(0, fbm(v * [0, 1, 1], 48)); put("rime", "frost", (v, f, uv), worn=.8, sharp=24)
+for i, h in enumerate(np.linspace(.115, .640, 8)):      # 등의 마디마다 돋은 가시
+    k = int(np.argmin(abs(z - h))); put("rime", "chitin", fang((0, back[k] - .004, h), (0, 1, .55), .026 - .0014 * i, .0066 - .0003 * i, (0, 0, .7), 8, 9), worn=.5, sharp=80)
+for i in range(7):      # 칼막이에서 날로 자라난 얼음
+    b = i * 2.4; put("rime", "frost", fang((.0085 * np.cos(b), -.006 + .022 * np.sin(b), .048), (.18 * np.cos(b), .25 * np.sin(b), 1), .045 + .022 * (i % 3), .0052, (0, 0, 0), 5, 6), worn=.6, sharp=12)
+put("rime", "dark", tube([[0, .044, .058], [0, .026, .049], [0, 0, .047], [0, -.026, .049], [0, -.044, .058]], [.0072, .0108, .0142, .0108, .0072], 12, 1.0), rust=.04, worn=.6, sharp=50)
+for s in (-1, 1): put("rime", "chitin", fang((0, s * .036, .053), (0, s, .55), .060, .0092, (0, -s * .25, .75), 10, 14), worn=.45, sharp=80)
+put("rime", "back", wrap(-.068, .040, .0138, 10, .82)); put("rime", "dark", turned([(.0130, .004), (.0162, .000), (.0162, -.007), (.0120, -.012)], 18, (0, 0, -.066)), rust=.04, worn=.6); put("rime", "frost", fang((0, 0, -.074), (0, .05, -1), .040, .0112, (0, 0, 0), 6, 7), worn=.6, sharp=12)
+
 # ── 방패 둘. 앞면이 +z ────────────────────────────────────────────────────────────
 
 
@@ -165,6 +179,20 @@ for i in range(5):           # 앞으로 솟은 뿔
     b = i * 2 * np.pi / 5 + .55; c = np.array([np.cos(b) * .205, np.sin(b) * .205, dome(.205) + .008]); out = np.array([np.cos(b), np.sin(b), 0]); put("hide", "bone", fang(c, out * .35 + [0, 0, 1], .088, .0190, -out * .8, 14, 16), worn=.4, sharp=80); put("hide", "dark", turned([(.026, -.002), (.0255, .004), (.019, .009), (.017, .010)], 16, c, out * .35 + [0, 0, 1]), rust=.2, worn=.5, sharp=40)
 for y in (-.15, .15): x = np.linspace(-.27, .27, 21); put("hide", "wood", tube(np.c_[x, np.full(21, y), [dome(np.hypot(q, y)) - .012 for q in x]], .015, 8, .55, (0, 0, 1), (3., 3.)), sharp=50)
 straps("hide", -.0150, .118)
+
+# 서리 껍질 방패: 서리지네의 등껍질 다섯 장을 위에서 아래로 겹쳤다. 옆으로 다리 밑동의 가시가 뻗고, 겹친 틈마다 서리가 자란다
+side = lambda y: np.interp(y, [-.33, -.30, -.24, -.16, -.06, .06, .15, .21, .245, .262], [.004, .040, .088, .138, .178, .200, .198, .176, .128, .050])      # 위는 둥글고 아래로 뾰족한 테
+for i in range(5):
+    y0 = .235 - i * .102; a, b = np.meshgrid(np.linspace(-1, 1, 41), np.linspace(0, 1, 15), indexing="ij"); peak = 1 - np.abs(a) ** 1.7; Y = y0 + (.026 if i == 0 else -.012) * peak * (1 - b) - (.128 + .010 * (i == 4)) * b - .036 * peak * b; X = a * side(Y) * (1 + .035 * b ** 2)
+    H = .046 - 1.55 * X ** 2 - .42 * (Y - .02) ** 2 + .016 * b ** 1.5 - .0055 * bump(b, .16, .12) + .0065 * bump(a, 0, .06) + .0042 * bump(np.abs(a), .46, .07) * b - .0030 * np.abs(np.sin(b * 9)) * (np.abs(a) > .5); P = np.stack([X, Y, H], -1)
+    P[..., 2] += .0030 * fbm(P.reshape(-1, 3) * [1, 1, 0] + i, 20).reshape(a.shape) + .0011 * fbm(P.reshape(-1, 3) * [1, 1, 0] + i, 75).reshape(a.shape); U = np.stack([X * 4 + i * .4, Y * 4], -1); put("shell", "husk", facing(grid(P, U, False), 1), worn=.5, sharp=70, sheet=True)
+    low = P - [0, 0, .0075]; put("shell", "husk", facing(grid(low, U, False), -1), worn=.1, sharp=70, sheet=True); ring = np.r_[P[::-1, 0], P[0, 1:], P[1:, -1], P[-1, ::-1][1:]]; put("shell", "husk", tube(ring - [0, 0, .0037], .0044, 6, 1., (0, 0, 1)), worn=1., sharp=70)
+    for s in (-1, 1): e = P[-1 if s > 0 else 0, 9]; put("shell", "husk", fang(e - [s * .014, 0, .003], (s, -.30, .05), .058 - .006 * abs(i - 1), .0135, (0, -.75, .05), 10, 14), worn=.8, sharp=80)
+    for k in range(0 if i == 4 else 11):      # 겹친 틈에서 자란 서리. 한쪽으로 몰려 있다
+        n = int(np.clip(rng.normal((9, 30, 14, 27)[i], 4.5), 1, 39)); q = P[n, 14]; put("shell", "frost", fang(q + [0, .004, -.003], (rng.normal(0, .5), -1, rng.uniform(.0, .5)), rng.uniform(.008, .034) * np.exp(-((k - 5) / 5) ** 2), rng.uniform(.0040, .0085), (0, 0, 0), 5, 5), worn=.6, sharp=12)
+back_ = np.stack(np.meshgrid(np.linspace(-.085, .085, 9), np.linspace(-.215, .215, 17), indexing="ij"), -1); P = np.stack([back_[..., 0], back_[..., 1], -.020 - .10 * back_[..., 1] ** 2 - .4 * back_[..., 0] ** 2], -1); put("shell", "back", facing(grid(P, back_ * 3, False), -1), worn=.1, sharp=80, sheet=True)
+for y in (-.13, .13): x = np.linspace(-.17, .17, 15); put("shell", "dark", tube(np.c_[x, np.full(15, y), -.022 - .5 * x ** 2 - .10 * y * y], .0085, 8, .6, (0, 0, 1)), rust=.05, worn=.5, sharp=50)
+straps("shell", -.0250, .104)
 
 # ── 재료. 바닥에 놓인 모습이고 z가 위 ──────────────────────────────────────────────────
 rng = np.random.default_rng(9)

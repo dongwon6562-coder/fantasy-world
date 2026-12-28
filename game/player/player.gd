@@ -516,6 +516,8 @@ func _process(delta: float) -> void:
 		var ground := "" if not Forest.is_outside(global_position) else "wood" if House.standing() and House.mine.has_floor(global_position) else "wood" if MountainThings.on_bridge(global_position) else "stone" if Ruin.has_floor(global_position) else "earth"
 		if ground in ["", "earth"] and Weather.snow > 0.25 and not Place.is_indoors(global_position):
 			ground = "snow"
+		if IceCave.holds(global_position):
+			ground = "stone" if global_position.y < IceCave.LAKE + 0.25 else "snow"
 		if ground != _ground:
 			_ground = ground
 			walk_on(ground if ground else "stone")

@@ -52,3 +52,9 @@
 게임 쪽: `tack.gd` 뼈에 붙는 안장과 고삐, 손. `steed.gd` 누가 태워 주는가, 세워 두기, 매어 두기, 휘파람, 저장. `../player/riding.gd` 몰기, 뛰어넘기, 멈추기, 눈높이.
 뛰어넘을 수 있는 것은 "hurdle" 무리에 넣은 부딪힘이다. 말은 문 안, 벼랑, 산막 위쪽으로 가지 않는다.
 사진을 찍을 때는 `RenderingServer.frame_post_draw` 다음에 화면을 읽는다. `force_draw`로 찍으면 말이 한 장면 뒤처져 보인다.
+
+## 얼음 동굴의 몬스터 (0.1.43)
+
+- `gaunt_body.py` 서리귀의 몸과 뼈대. 게임 쪽 `gaunt_body.gd`(몸짓), `gaunt.gd`(듣고, 울고, 뛰어들고, 문다)
+- `creeper_parts.py` 서리지네의 머리, 마디, 다리. 몸은 머리가 지나간 길을 마디가 따라가며 그때그때 놓인다. 게임 쪽 `creeper_body.gd`, `creeper.gd`
+- 소리는 `../icecave/sounds.py`

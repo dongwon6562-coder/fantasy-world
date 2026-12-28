@@ -8,7 +8,7 @@ signal changed
 const STUFF := {"scrap": ["고철", 0.5], "leather": ["가죽 조각", 1.0], "fang": ["늑대 송곳니", 2.0], "scale": ["돌비늘", 4.0], "hide": ["트롤 가죽", 9.0], "charm": ["고블린 목걸이", 3.0], "blue": ["푸른 쇠", 12.0], "drake": ["비룡 비늘", 11.0], "talon": ["비룡 송곳니", 16.0], "pelt": ["사슴 가죽", 4.0], "antler": ["사슴 뿔", 5.0], "claw": ["서리귀 발톱", 3.0], "rime": ["서리 껍질", 13.0], "hook": ["서리지네의 독턱", 30.0]}
 const SLOTS := {"sword": "칼", "shield": "방패", "armor": "갑옷", "bow": "활", "shoes": "신", "cloak": "겉옷"}
 ## power 베는 힘, quick 휘두르는 빠르기, reach 더 닿는 거리, tire 숨이 차는 정도, stop 방패가 받아 내는 힘, ward 덜 다치는 만큼, pace 걸음, long 칼의 길이,
-## fast 화살의 빠르기, ease 당기는 빠르기, hush 발소리가 줄어드는 만큼, warm 추위를 막는 만큼. by가 있는 것은 하겐이 아니라 그 사람이 만들어 준다
+## fast 화살의 빠르기, ease 당기는 빠르기, hush 발소리가 줄어드는 만큼, warm 추위를 막는 만큼, chill 벤 쪽이나 막은 쪽에 스미는 냉기. by가 있는 것은 하겐이 아니라 그 사람이 만들어 준다
 const KINDS := {
 	"sword": {slot = "sword", name = "길드의 칼", text = "길드에서 받은 칼. 어디 하나 모난 데가 없다."},
 	"long": {slot = "sword", name = "장검", long = 0.94, power = 1.22, reach = 0.18, needs = {"scrap": 6}, price = 8, text = "길고 곧은 양날. 한 걸음 밖에서 먼저 닿는다."},
@@ -16,10 +16,12 @@ const KINDS := {
 	"scale": {slot = "sword", name = "돌비늘 칼", long = 0.90, power = 1.62, quick = 0.84, tire = 1.30, reach = 0.08, needs = {"scrap": 8, "scale": 3, "hide": 1}, price = 20, text = "넓고 무거운 검은 쇠에 돌비늘을 물렸다. 느린 만큼 깊이 벤다."},
 	"blue": {slot = "sword", name = "푸른 쇠 칼", long = 0.94, power = 1.92, quick = 1.04, tire = 0.92, reach = 0.20, needs = {"blue": 6, "scrap": 6, "leather": 2}, price = 34, text = "어둠 속에서 날을 따라 푸른 빛이 흐른다. 돌을 쳐도 이가 나가지 않는다."},
 	"talon": {slot = "sword", name = "비룡 송곳니 칼", long = 0.89, power = 2.12, quick = 1.14, tire = 0.82, reach = 0.14, needs = {"talon": 2, "drake": 2, "blue": 2}, price = 42, text = "송곳니를 통째로 갈아 쇠를 물렸다. 휘두르면 바람 우는 소리가 난다."},
+	"rime": {slot = "sword", name = "서리 칼", long = 0.89, power = 2.02, quick = 1.08, tire = 0.88, reach = 0.14, chill = 0.28, needs = {"hook": 1, "rime": 2, "claw": 2}, price = 46, text = "서리지네의 독턱을 물린 검은 칼. 벨 때마다 냉기가 스며, 몇 번 이어 베면 얼어붙는다."},
 	"shield": {slot = "shield", name = "길드의 방패", text = "널빤지에 쇠테를 두른 둥근 방패."},
 	"kite": {slot = "shield", name = "강철 방패", stop = 1.45, needs = {"scrap": 8, "leather": 1}, price = 12, text = "쇠를 얇게 펴서 만든 방패. 받아도 숨이 덜 찬다."},
 	"hide": {slot = "shield", name = "트롤 가죽 방패", stop = 1.75, spikes = true, needs = {"hide": 2, "scrap": 4}, price = 16, text = "질긴 가죽이 매를 삼킨다. 덤벼든 쪽이 뿔에 찔린다."},
 	"drake": {slot = "shield", name = "비룡 비늘 방패", stop = 2.15, needs = {"drake": 4, "scrap": 6, "leather": 2}, price = 28, text = "비늘을 기와처럼 겹쳤다. 내리꽂는 발톱도 미끄러진다."},
+	"shell": {slot = "shield", name = "서리 껍질 방패", stop = 2.05, chill = 0.40, needs = {"rime": 3, "claw": 4, "scrap": 6}, price = 30, text = "등껍질 다섯 장을 겹쳤다. 방패를 친 쪽의 손발이 먼저 언다."},
 	"leather": {slot = "armor", name = "가죽 갑옷", ward = 0.20, needs = {"leather": 5, "scrap": 2}, price = 10, text = "기름 먹인 가죽을 겹쳐 꿰맸다. 가벼워서 비키는 데 걸리지 않는다."},
 	"mail": {slot = "armor", name = "사슬 갑옷", ward = 0.38, pace = 0.95, needs = {"scrap": 12, "leather": 3}, price = 22, text = "쇠고리 수천 개를 엮었다. 잘 막아 주지만 조금 무겁다."},
 	"ash": {slot = "bow", name = "물푸레나무 활", text = "이졸데가 길에서 쓰던 활. 손때가 묻어 손잡이가 반들반들하다."},

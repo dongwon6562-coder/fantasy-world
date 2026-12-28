@@ -244,7 +244,9 @@ func _raise_wall() -> void:
 		var v := data.get_vertex(i)
 		v.z = bumps.get_noise_2d(v.x, v.y) * 0.55 + 0.25 * cos(v.y * 0.7)
 		data.set_vertex(i, v)
-		data.set_vertex_color(i, Color(0.95, 0.40, 0.16, 0.0))
+		var rim := smoothstep(2.3, 0.9, Vector2(v.x, v.y * 1.1).length())
+		var pack := smoothstep(0.75, 0.3, Vector2(v.x * 0.8, v.y + 0.95).length())       # 얼음 너머로 비치는 짐
+		data.set_vertex_color(i, Color(lerpf(0.35, 0.95, rim) * (1.0 - 0.45 * pack), lerpf(0.13, 0.20, rim) * (1.0 - 0.45 * pack), 0.05 * rim * (1.0 - pack), 0.0))
 	var mesh := ArrayMesh.new()
 	data.commit_to_surface(mesh)
 	tool.create_from(mesh, 0)
@@ -438,6 +440,8 @@ func _leave() -> void:
 	player.global_position = (hit.position if hit else OUTSIDE) + Vector3(0, 0.05, 0)
 	player.face(player.global_position + Vector3(5, 1.2, 2))
 	await get_tree().create_timer(0.4).timeout
+	if Company.here != null and Company.here.friend != null:
+		Company.here.friend.rejoin()
 	var rise := create_tween()
 	rise.tween_property(dark, "color:a", 0.0, 1.3)
 	await rise.finished

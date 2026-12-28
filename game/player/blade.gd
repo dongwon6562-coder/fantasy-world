@@ -446,6 +446,9 @@ func _bite(beast: Node3D, from: Vector3, power: float, heavy: bool) -> bool:
 	var soft: bool = beast.cut(from, power, heavy)
 	if _frosty > 0.0 and Chill.touch(beast, FROST_BITE * Magic.power("ice")):
 		Magic.practise("ice")
+	var bitter := Gear.worth("sword", "chill", 0.0)
+	if bitter > 0.0:
+		Chill.touch(beast, bitter * (1.6 if heavy else 1.0))
 	Gear.rub("sword", 0.007 if soft else 0.016)      # 돌을 치면 날이 빨리 상한다
 	if soft:
 		Skill.practise("blade", 1.5 if heavy else 1.0, beast)
@@ -614,6 +617,9 @@ func take(amount: float, from: Vector3, foe: Node = null) -> float:
 	Gear.rub("shield", 0.03 * minf(amount, 1.0))
 	if Gear.worth("shield", "spikes", 0.0) and foe != null and foe.has_method("cut") and foe.global_position.distance_to(owner.global_position) < 2.6:
 		foe.cut(owner.global_position, SPIKES, false)
+	var numb := Gear.worth("shield", "chill", 0.0)
+	if numb > 0.0 and foe != null and foe.has_method("cut") and foe.global_position.distance_to(owner.global_position) < 3.0:
+		Chill.touch(foe, numb)
 	if foe != null:
 		Skill.practise("shield", 0.6, foe)
 	var weight := amount * 1.5 / Gear.worth("shield", "stop") / Skill.power("shield") * (0.5 if Skill.has("steady") else 1.0)

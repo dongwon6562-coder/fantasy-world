@@ -22,6 +22,9 @@ const LOOKS := {
 	"horn": [1.0, "res://people/textures/leather", Color(0.40, 0.31, 0.22), 1.0, 0.6],
 	"feather": [1.0, "res://bakery/textures/sack", Color(1.05, 1.0, 0.92), 3.0, 0.5],
 	"drake": [1.0, "res://people/textures/leather", Color(0.29, 0.245, 0.20), 1.6, 1.9],
+	"chitin": [1.0, "res://people/textures/leather", Color(0.155, 0.125, 0.115), 1.2, 1.1],
+	"husk": [1.0, "res://alley/textures/rock", Color(0.082, 0.078, 0.084), 1.5, 1.2],
+	"frost": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.2, 0.7],
 	"stone": [1.0, "res://alley/textures/rock", Color(0.27, 0.33, 0.37), 2.2, 1.8],
 	"steel": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 0.35],
 	"dark": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 1.6],
@@ -29,7 +32,7 @@ const LOOKS := {
 	"brass": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 0.4],
 }
 ## 쇠붙이의 빛깔. 적지 않은 것은 닳은 쇠
-const METALS := {"steel": Color(0.45, 0.457, 0.475), "dark": Color(0.17, 0.175, 0.19), "brass": Color(0.60, 0.40, 0.16), "azure": Color(0.125, 0.20, 0.325)}
+const METALS := {"steel": Color(0.45, 0.457, 0.475), "dark": Color(0.17, 0.175, 0.19), "brass": Color(0.60, 0.40, 0.16), "azure": Color(0.125, 0.20, 0.325), "frost": Color(0.34, 0.53, 0.62)}
 const CLUB_WOOD := Color(0.50, 0.40, 0.31)
 
 static var _materials := {}
@@ -71,7 +74,7 @@ static func _material(name: String, stuff: String) -> ShaderMaterial:
 		material.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
 		material.set_shader_parameter("tiling", look[3])
 		material.set_shader_parameter("depth", look[4])
-		material.set_shader_parameter("polish", {"steel": 0.95, "azure": 0.95, "brass": 0.7}.get(stuff, 0.0))
+		material.set_shader_parameter("polish", {"steel": 0.95, "azure": 0.95, "frost": 0.95, "brass": 0.7, "chitin": 0.5, "husk": 0.9}.get(stuff, 0.0))
 		material.set_shader_parameter("shade", 0.28 if name in ["tongs", "maul", "pull"] else 1.0)
 		if METALS.has(stuff):
 			material.set_shader_parameter("metal", Vector3(METALS[stuff].r, METALS[stuff].g, METALS[stuff].b))

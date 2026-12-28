@@ -777,7 +777,7 @@ func _draw_lake(delta: float) -> void:
 		var at := body.back_at(i * 1.45).origin
 		under.append(Vector4(at.x, at.z, _shade * (1.0 - i * 0.05) if is_below() or at.y < LAKE - 0.4 and state != "dead" else 0.0, 0))
 	lake.set_shader_parameter("under", under)
-	var power := clampf(_time / WARN, 0.0, 1.0) if state == "warn" else maxf(1.0 - _time * 2.0, 0.0) if state == "burst" else 0.0
+	var power := lerpf(0.55, 1.0, clampf(_time / WARN, 0.0, 1.0)) * smoothstep(0.0, 0.18, _time) if state == "warn" else maxf(1.0 - _time * 2.0, 0.0) if state == "burst" else 0.0
 	lake.set_shader_parameter("burst", Vector4(_mark.x, _mark.z, 3.0, power * power))
 	for i in 3:                      # 구멍은 벌어졌다가 천천히 다시 언다
 		if _holes[i].z > 0.0:

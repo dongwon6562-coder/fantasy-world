@@ -29,6 +29,7 @@
 ## ambientCG (https://ambientcg.com, CC0: https://docs.ambientcg.com/license/)
 
 - 담쟁이 잎: LeafSet029
+- 얼음 동굴의 얼음과 눈: Ice001, Ice003, Snow006 (겹치고 색을 바꿈)
 
 ## OpenGameArt (각 자료 페이지에 CC0로 표시됨)
 

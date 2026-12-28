@@ -204,7 +204,7 @@ static func _shape(tall: float, wide: float, number: int) -> ArrayMesh:
 		for k in AROUND:
 			var a := k * TAU / AROUND
 			tool.set_normal(Vector3(cos(a), -0.12, sin(a)).normalized())
-			tool.set_color(Color(0.75 + 0.25 * t, 0.42, t, 0))
+			tool.set_color(Color(0.75 + 0.25 * t, 0.24, t, 0))
 			tool.add_vertex(Vector3(cos(a) * r * lumps[k] + lean.x * t * t * tall, -t * tall, sin(a) * r * lumps[k] + lean.y * t * t * tall))
 	for i in rows:
 		for k in AROUND:

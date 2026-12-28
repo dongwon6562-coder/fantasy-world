@@ -183,6 +183,10 @@ func ideas() -> Array:
 			_add(out, "learn_citydoor", "도시의 주점에 들르기", LESSONS.citydoor[2], "place cityinn")
 		elif not learned.has("mountain"):
 			_add(out, "learn_mountain", "산에 올라 보기", LESSONS.mountain[2], "place foot")
+		elif not learned.has("icecave"):
+			_add(out, "learn_icecave", "얼음 동굴 찾아가기", LESSONS.icecave[2], LESSONS.icecave[3])
+		elif not learned.has("creeper"):
+			_add(out, "learn_creeper", "언 호수의 그림자", LESSONS.creeper[2], LESSONS.creeper[3])
 		elif not City.here.law.is_barred() and (Bag.count("trout") > 1 or Bag.count("chanterelle") > 2):
 			_add(out, "sell_city", "큰 시장에서 팔기", "숲에서 얻은 것이 모였다. 큰 도시에서는 값을 더 쳐준다고 한다.", "place market")
 		if "jan" in Ties.heard or "valter" in Ties.heard:
