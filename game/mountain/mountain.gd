@@ -27,6 +27,7 @@ func _ready() -> void:
 	_lay_ground()
 	add_child(MountainPlants.new())
 	add_child(MountainThings.new())
+	add_child(IceCave.new())
 	for part: Node3D in [MountainHut.new(), Gale.new(), MountainEdge.new(), Wyvern.new()]:
 		add_child(part)
 	_lay_horizon()
