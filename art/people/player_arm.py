@@ -1,6 +1,6 @@
-"""플레이어의 손: 손바닥을 위로 하고 빵을 받쳐 든 오른팔과 소매(cup), 자루를 쥔 손(grip), 재료를 누르는 손(claw), 짐의 옆을 받치는 손(hold).
+"""플레이어의 손: 손바닥을 위로 하고 빵을 받쳐 든 오른팔과 소매(cup), 자루를 쥔 손(grip), 재료를 누르는 손(claw), 짐의 옆을 받치는 손(hold), 활시위를 세 손가락에 건 손(draw).
 
-1) python player_arm.py mesh <GNM 저장소> <arm.npz> [cup|grip|claw|hold]
+1) python player_arm.py mesh <GNM 저장소> <arm.npz> [cup|grip|claw|hold|draw]
 2) /root/bv/bin/python player_arm.py glb <arm.npz> <arm.glb>
 원점은 빵 바닥의 가운데, y가 위(손바닥이 보는 쪽), -z가 손끝 쪽. 왼손은 게임에서 좌우로 뒤집어 쓴다.
 """
@@ -16,8 +16,8 @@ if sys.argv[1] == "mesh":
     pose = sys.argv[4] if len(sys.argv) > 4 else "cup"
     CURL = {"hold": ((6, 16, 12), (8, 17, 13), (11, 19, 14), (15, 20, 15)), "cup": ((10, 24, 16), (13, 26, 18), (17, 28, 20), (22, 28, 20)),
             "grip": ((52, 78, 44), (62, 84, 48), (68, 84, 50), (72, 82, 50)),
-            "claw": ((34, 52, 36), (38, 56, 38), (42, 56, 38), (46, 52, 36))}[pose]
-    THUMB = {"hold": (), "cup": (), "grip": ((30, 30, 0), (40, 0, 0), (40, 0, 0)), "claw": ((14, 0, 0), (12, 0, 0), (12, 0, 0))}[pose]
+            "claw": ((34, 52, 36), (38, 56, 38), (42, 56, 38), (46, 52, 36)), "draw": ((22, 74, 40), (26, 78, 40), (32, 78, 42), (54, 84, 50))}[pose]
+    THUMB = {"hold": (), "cup": (), "grip": ((30, 30, 0), (40, 0, 0), (40, 0, 0)), "claw": ((14, 0, 0), (12, 0, 0), (12, 0, 0)), "draw": ((22, 22, 0), (26, 0, 0), (34, 0, 0))}[pose]
     for j, turn in enumerate(THUMB): rot[names.index(f"right_hand_thumb_{j + 1}")] = np.array(turn) * s
     for f, c in zip(("index", "middle", "ring", "pinky"), CURL):
         for j in range(3): rot[names.index(f"right_hand_{f}_{j + 1}")] = (0, 0, c[j] * s)
@@ -38,6 +38,8 @@ if sys.argv[1] == "mesh":
     u, inv = np.unique(q[keep], return_inverse=True)
     el, wr = [((j(n) - o) @ M) - [0, near[:, 1].max() - .004, 0] for n in ("elbow", "hand")]
     np.savez(sys.argv[3], pose=pose, v=p[u], f=inv.reshape(-1, 4), uv=(uv[keep] - .5) * 2, elbow=el, wrist=wr); print("verts", len(u), "elbow", el, "wrist", wr, "det", np.linalg.det(M))
+    if pose == "draw":                          # 시위가 걸리는 곳: 굽힌 가운뎃마디의 안쪽
+        for n in ("index", "middle", "ring"): print(n, *[(((j(f"hand_{n}_{k}") - o) @ M) - [0, near[:, 1].max() - .004, 0]).round(4) for k in (1, 2, 3)])
 else:
     import bpy
     from mathutils import Vector

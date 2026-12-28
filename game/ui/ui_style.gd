@@ -46,6 +46,15 @@ static func place_action(made: Button, row: int) -> void:
 	made.offset_bottom = made.offset_top + 46
 
 
+## 화면 오른쪽 아래 모서리에서 잰 단추 자리
+static func place_corner(made: Control, left: float, right: float, top: float, bottom: float) -> void:
+	made.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	made.offset_left = -MARGIN - left
+	made.offset_right = -MARGIN - right
+	made.offset_top = -top
+	made.offset_bottom = -bottom
+
+
 static func panel(alpha: float) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color(0.085, 0.055, 0.035, alpha)

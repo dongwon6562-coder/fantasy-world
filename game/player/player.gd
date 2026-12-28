@@ -12,6 +12,7 @@ const LOOK_SPEED := 0.0052        ## 화면 1포인트를 끌 때 도는 각도(
 const LOOK_SMOOTHING := 26.0
 const PITCH_LIMIT := deg_to_rad(80)
 const EYE_HEIGHT := 1.62
+const LOW_HEIGHT := 1.02           ## 몸을 숙였을 때의 눈높이
 const SEAT_HEIGHT := 1.16          ## 앉았을 때의 눈높이
 const STRIDE := 0.72              ## 한 걸음의 길이(미터)
 
@@ -56,6 +57,7 @@ var _wide := 50.0                 # 평소의 시야
 var _still := 0.0                 # 멈춘 것 같은 순간이 남은 시간
 var wind := Vector3.ZERO         ## 산바람에 떠밀리는 빠르기
 var bound := Vector3.ZERO        ## 이쪽으로는 더 갈 수 없다
+var low := false                 ## 몸을 숙여 살금살금 걷는다
 var drag := 1.0                  ## 물속을 걸을 때 느려지는 정도
 var _slow := 0.0                  # 느리게 흐르는 순간이 남은 시간
 var _slowness := 1.0
@@ -66,6 +68,8 @@ var _slowness := 1.0
 @onready var hunger: Hunger = $Hunger
 ## 칼과 방패
 @onready var blade: Blade = $Camera/Blade
+## 활
+@onready var bow: Bow = $Camera/Bow
 ## 말타기
 @onready var riding: Riding = $Riding
 ## 옆으로 비키기
@@ -375,6 +379,12 @@ func is_striding() -> bool:
 	return (_stick_value + _keyboard()).length() > 0.12
 
 
+## 짐승의 귀에 닿는 발소리. 가만히 있으면 0, 끝까지 뛰면 1
+func noise() -> float:
+	var speed := Vector2(velocity.x - wind.x, velocity.z - wind.z).length()
+	return smoothstep(0.1, RUN_SPEED, speed) * (0.55 if low else 1.0) * (1.0 - Gear.worth("shoes", "hush", 0.0))
+
+
 func is_holding() -> bool:
 	return _hand.is_holding()
 
@@ -448,7 +458,7 @@ func _physics_process(delta: float) -> void:
 	var input := _stick_value + _keyboard() if not wounds.fallen else Vector2.ZERO
 	var strength := clampf(input.length(), 0.0, 1.0)
 	# 살짝 밀면 걷고, 끝까지 밀면 빠르게 걷는다
-	var speed := 0.0 if strength < 0.12 else lerpf(WALK_SPEED * 0.6, RUN_SPEED, smoothstep(0.12, 1.0, strength)) * wounds.pace() * hunger.pace() * blade.pace() * drag
+	var speed := 0.0 if strength < 0.12 else lerpf(WALK_SPEED * 0.6, RUN_SPEED, smoothstep(0.12, 1.0, strength)) * wounds.pace() * hunger.pace() * blade.pace() * bow.pace() * (0.52 if low else 1.0) * drag
 	if held_load() != null:
 		speed = minf(speed, held_load().top_speed())
 	var direction := Basis(Vector3.UP, _yaw) * Vector3(input.x, 0, input.y).normalized()
@@ -493,7 +503,7 @@ func _process(delta: float) -> void:
 	_stamp = maxf(_stamp - delta * 3.0, 0.0)
 	_bob = lerpf(_bob, clampf(speed / RUN_SPEED, 0.0, 1.0), 1.0 - exp(-6.0 * delta))
 	var phase := _walked / STRIDE * PI
-	_height = lerpf(_height, _seat_height if _seated else EYE_HEIGHT, 1.0 - exp(-4.0 * delta))
+	_height = lerpf(_height, _seat_height if _seated else LOW_HEIGHT if low else EYE_HEIGHT, 1.0 - exp(-4.0 * delta))
 	# 다치면 한쪽 다리를 절고, 숨이 거칠어 시야가 흔들린다
 	var limp := wounds.limp()
 	var hobble := maxf(sin(phase), 0.0) * 0.05 * _bob * limp

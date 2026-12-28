@@ -162,14 +162,14 @@ func _build_buttons() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 9
 	_draw_button = UiStyle.button("칼")
-	_place(_draw_button, 284, 212, 72, 16)
+	UiStyle.place_corner(_draw_button, 284, 212, 72, 16)
 	_draw_button.pressed.connect(func() -> void: sheathe() if out else draw())
 	_cut_button = UiStyle.button("베기")
-	_place(_cut_button, 92, 0, 170, 82)
+	UiStyle.place_corner(_cut_button, 92, 0, 170, 82)
 	_cut_button.button_down.connect(_press)
 	_cut_button.button_up.connect(func() -> void: _pressing = false)
 	_guard_button = UiStyle.button("막기")
-	_place(_guard_button, 192, 100, 170, 82)
+	UiStyle.place_corner(_guard_button, 192, 100, 170, 82)
 	_guard_button.button_down.connect(func() -> void: guard(true))
 	_guard_button.button_up.connect(func() -> void: guard(false))
 	for made: Button in [_draw_button, _cut_button, _guard_button]:
@@ -188,14 +188,6 @@ func _build_buttons() -> void:
 	add_child(layer)
 
 
-func _place(made: Button, left: float, right: float, top: float, bottom: float) -> void:
-	made.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	made.offset_left = -UiStyle.MARGIN - left
-	made.offset_right = -UiStyle.MARGIN - right
-	made.offset_top = -top
-	made.offset_bottom = -bottom
-
-
 ## 대화 선택지가 떠 있는 동안에는 단추를 감춘다
 func make_room(choosing: bool) -> void:
 	var has: bool = Requests.armed and not choosing
@@ -209,6 +201,7 @@ func make_room(choosing: bool) -> void:
 func draw() -> void:
 	if out or _busy or not Requests.armed or owner.is_holding() or owner.is_working():
 		return
+	owner.bow.put_away()
 	out = true
 	_busy = true
 	breath = 1.0

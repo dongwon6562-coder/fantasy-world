@@ -8,7 +8,7 @@
 1. `fir.py`(bv): 전나무를 카드와 줄기로 줄인다. cards, far, trunks를 차례로
 2. `forest.py land | plants | textures`(bv): 땅과 물, 심은 자리(`plan.json`)와 모형, 그림
 3. `forest.py cut`(bv): 골목의 모형에서 숲과 겹치는 옛 땅, 풀, 먼 나무와 보이지 않는 벽을 도려낸다. 골목을 다시 만들면 다시 돌린다
-4. `forage.py`(gv): 버섯, 산딸기, 송어
+4. `forage.py`(gv): 버섯, 산딸기, 송어, 사슴고기
 5. `sounds.py <소리 폴더>`(gv): 숲, 개울, 흙길 발소리, 따는 소리, 낚시 소리
 
 땅의 높이, 개울, 길, 다리, 집터(`PLOT`), 심는 자리는 모두 `plan.py`에 있다. 나무를 옮기려면 여기를 고치고 2를 다시 돌린다.

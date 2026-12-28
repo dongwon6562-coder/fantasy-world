@@ -1,4 +1,4 @@
-"""숲에서 얻는 것: 버섯 셋, 산딸기, 송어. 도마에서 썰 수 있게 미리 조각내 둔다.
+"""숲에서 얻는 것: 버섯 셋, 산딸기, 송어, 사슴고기. 도마에서 썰 수 있게 미리 조각내 둔다.
 
 gv python forage.py        -> game/kitchen/models/forage.glb
 마디 이름은 kitchen/food.glb와 같다: 재료_조각번호. 재료는 x축으로 누워 있고 바닥이 y 0이다. 색은 정점에 칠한다.
@@ -185,10 +185,27 @@ def trout():
     return s
 
 
+def venison():
+    red, dark, fat, skin = np.array([.27, .040, .032]), np.array([.13, .022, .020]), np.array([.72, .60, .46]), np.array([.40, .17, .13])
+
+    def paint(p, c, a):
+        q = p.reshape(-1, 3)
+        rough = lambda k, j: noise(q * np.array(k), j).reshape(p.shape[:2])[..., None]
+        grain = rough([18, 260, 260], 5) + .6 * rough([30, 420, 420], 7)      # 결은 길이를 따라 간다
+        wet = rough([70, 60, 60], 6)
+        c = red + (dark - red) * np.clip(.40 + grain * .8 + wet * .6, 0, 1)
+        cap = np.clip((np.cos(a - .5)[None, :, None] - .86 + wet * .22 + rough([24, 130, 130], 9) * .16) * 7, 0, 1)      # 위쪽 가장자리의 기름
+        c = c * (1 - cap) + (fat * .85 + (skin - fat) * np.clip(.25 + grain * .5, 0, .6)) * cap
+        film = np.clip(rough([26, 120, 120], 8) * 3.2 - 1.7, 0, 1) * .45      # 은빛 막
+        return np.clip(c * (1 - film) + skin * 1.15 * film, 0, 1)
+    return lathe([(0, .004, red), (.006, .022, red), (.022, .034, red), (.060, .043, red), (.105, .045, red), (.150, .039, red), (.176, .027, red), (.186, .012, red), (.189, .003, red)],
+                 (.040, .076, .112, .148), (.33, .048, .040), seg=72, steps=80, flat=(.74, 1.12), bend=-.004, wob=.09, seed=12, paint=paint)
+
+
 def main():
     m = glb.Model()
     m.j["materials"] = [{"name": "forage"}]
-    for name, make in (("bolete", bolete), ("chanterelle", chanterelle), ("flyagaric", flyagaric), ("berry", berry), ("trout", trout)):
+    for name, make in (("bolete", bolete), ("chanterelle", chanterelle), ("flyagaric", flyagaric), ("berry", berry), ("trout", trout), ("venison", venison)):
         slices = make()
         low = min(s[0][:, 1].min() for s in slices)
         mid = np.mean([min(s[0][:, 0].min() for s in slices), max(s[0][:, 0].max() for s in slices)])

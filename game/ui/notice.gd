@@ -4,6 +4,7 @@ extends CanvasLayer
 
 const ABOVE_LINE := 48.0
 const ABOVE_BUTTONS := 26.0      ## 마법 단추와 겹치지 않게 띄운다
+const WEAPONS := 320.0           ## 무기를 든 동안에는 오른쪽의 단추들을 비켜 왼쪽에 쓴다
 
 var _label: Label
 var _tween: Tween
@@ -34,6 +35,8 @@ func _process(_delta: float) -> void:
 	for person: PersonTalk in get_tree().get_nodes_in_group("talkers"):
 		if person.is_showing_line():
 			up = ABOVE_LINE
+	var player := get_tree().get_first_node_in_group("player")
+	_label.offset_right = -WEAPONS if player != null and (player.bow.out or player.blade.out) else 0.0
 	_label.offset_top = -86 - up
 	_label.offset_bottom = -56 - up
 

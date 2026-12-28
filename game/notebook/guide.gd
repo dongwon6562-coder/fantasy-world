@@ -8,7 +8,7 @@ const GUST := 3.4                ## 잎이 다시 날릴 때까지
 const FLIGHT := 3.0              ## 한 잎이 날아가는 시간
 const FAR := 11.0                ## 잎이 앞서가는 거리
 const LOOK := 7.0                ## 나침반은 길의 이만큼 앞을 가리킨다
-const CLOSE := {"place": 3.0, "who": 2.4, "beast": 3.4, "grow": 2.2, "site": 15.0}
+const CLOSE := {"place": 3.0, "who": 2.4, "beast": 3.4, "grow": 2.2, "site": 15.0, "herd": 4.0}
 
 var goal := ""                   ## Landmarks.find에 넘길 목적지. 비어 있으면 쉰다
 var task := ""                   ## 이 약속을 따라가는 중이면 그 이름

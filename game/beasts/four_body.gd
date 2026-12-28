@@ -20,6 +20,8 @@ var wag := 0.0                   ## 꼬리를 흔드는 정도
 var alert := 0.0                 ## 고개를 들고 귀를 세운 정도
 var chew := 0.0                  ## 우물거리는 정도
 var purr := 0.0                  ## 쓰다듬는 손에 머리를 비비는 정도
+var fallen := 0.0                ## 쓰러져 늘어진 정도
+var slump := 1.0                 ## 쓰러졌을 때 위로 온 쪽(+가 왼쪽)
 var voice := 0.0                 ## 짖거나 우느라 입을 벌린 정도
 
 var back := false                ## 뒷걸음친다
@@ -131,7 +133,7 @@ func _pose(gait: Dictionary) -> void:
 	_bound = bound
 	var walk := _going * (1.0 - bound)
 	var k := _tall
-	var breath := sin(_time * TAU * lerpf(0.22 if _kind.hoof else 0.40, 1.1, clampf(speed / 6.0, 0.0, 1.0)))
+	var breath := (1.0 - fallen) * sin(_time * TAU * lerpf(0.22 if _kind.hoof else 0.40, 1.1, clampf(speed / 6.0, 0.0, 1.0)))
 	var curl := sin(wave - 3.8) * bound
 	# 몸통. 앉으면 엉덩이만, 엎드리면 온몸이 내려간다
 	var root_at: Vector3 = _rest.root + Vector3(sin(wave) * 0.010 * walk * k, 0, 0)
@@ -172,6 +174,12 @@ func _pose(gait: Dictionary) -> void:
 		var swing := sin(_time * 0.31 + s * 0.9) * 0.22 * (1.0 - alert) * float(_kind.hoof)
 		_bend("ear_" + side, -flat * 0.7 - purr * 0.25 + flick * 0.25 + 0.10 * alert, s * (flat * 0.6 + swing - 0.10 * alert), -s * flat * 0.2)
 	_tail(wave, walk, bound, curl)
+	if fallen > 0.0:                 # 쓰러지면 목이 늘어지고 숨이 멎는다
+		var slack := smoothstep(0.35, 1.0, fallen)
+		_bend("neck_1", 0.55 * slack, 0.0, 0.10 * slack)
+		_bend("neck_2", 0.20 * slack, 0.0, 0.12 * slack)
+		_bend("head", -0.25 * slack, 0.0, 0.10 * slack)
+		_bend("jaw", 0.05 * slack, 0.0, 0.0)
 	# 다리
 	var folded := maxf(sit, lie)
 	for i in 4:
@@ -180,6 +188,8 @@ func _pose(gait: Dictionary) -> void:
 		if leap >= 0.0:              # 앞다리를 접어 올리고, 넘은 다음에는 뒷다리를 접는다
 			var tuck := sin(PI * clampf((leap - (0.18 if i % 2 == 0 else 0.0)) / 0.82, 0.0, 1.0))
 			foot = [lerpf(-0.30, 0.34, leap) * _leg if i % 2 == 0 else lerpf(0.30, 0.42, leap) * _leg, tuck * 0.46 * _leg, -0.9 * tuck, false]
+		if fallen > 0.0:             # 늘어진 다리는 저마다 조금씩 굽는다
+			foot = [[0.10, -0.13, -0.05, 0.16][i] * _leg * fallen, [0.14, 0.17, 0.08, 0.10][i] * _leg * fallen, -0.55 * fallen, false]
 		var side: String = LEGS[i]
 		if i % 2 == 0:
 			if folded > 0.0:
@@ -271,10 +281,12 @@ func _planted(bone: String, foot: Array) -> Vector3:
 	var is_hind := bone.begins_with("foot")
 	if who == "horse":      # 모형의 다리가 배 밑으로 모여 있어 반듯이 세운다
 		at.z += -0.13 if is_hind else 0.12
-	at.z += foot[0] * _going
-	at.y += foot[1] * _going
+	at.z += foot[0] * maxf(_going, fallen)
+	at.y += foot[1] * maxf(_going, fallen)
 	at.z -= 0.09 * _tall * _bound if is_hind else 0.0
 	at.x *= 1.0 - 0.25 * _going
+	if fallen > 0.0 and at.x * slump > 0.0:      # 위로 온 다리는 땅으로 처진다
+		at.x -= slump * 0.26 * _tall * fallen
 	if foot[3]:
 		at.y += maxf(-foot[2], 0.0) * 0.035 * _tall * _going
 	return at

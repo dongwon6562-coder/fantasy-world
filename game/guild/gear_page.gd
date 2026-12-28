@@ -5,14 +5,18 @@ extends CanvasLayer
 
 signal chosen(what: String)
 
-const FROM := {"scrap": "고블린과 그 천막", "leather": "고블린과 그 천막", "fang": "칼로 쫓아낸 늑대", "scale": "옛 유적의 바위등", "hide": "돌트롤", "charm": "고블린", "blue": "유적의 깊은 곳", "drake": "산꼭대기의 비룡", "talon": "산꼭대기의 비룡"}
+const FROM := {"scrap": "고블린과 그 천막", "leather": "고블린과 그 천막", "fang": "칼로 쫓아낸 늑대", "scale": "옛 유적의 바위등", "hide": "돌트롤", "charm": "고블린", "blue": "유적의 깊은 곳", "drake": "산꼭대기의 비룡", "talon": "산꼭대기의 비룡", "pelt": "숲의 사슴", "antler": "숲의 수사슴"}
 ## 자리마다 견주는 것: [이름, 값의 이름, 없을 때의 값, 가장 작은 값, 가장 큰 값, 작을수록 좋은가]
 const MEASURES := {
 	"sword": [["베는 힘", "power", 1.0, 0.5, 2.1, false], ["빠르기", "quick", 1.0, 0.5, 1.4, false], ["닿는 거리", "reach", 0.0, -0.2, 0.24, false], ["숨 아끼기", "tire", 1.0, 0.5, 1.6, true]],
 	"shield": [["받아 내는 힘", "stop", 1.0, 0.3, 2.3, false]],
 	"armor": [["덜 다치기", "ward", 0.0, 0.0, 0.48, false], ["몸 가볍기", "pace", 1.0, 0.86, 1.0, false]],
+	"bow": [["꿰뚫는 힘", "power", 1.0, 0.4, 1.6, false], ["화살 빠르기", "fast", 1.0, 0.5, 1.3, false], ["당기기 쉽기", "ease", 1.0, 0.5, 1.1, false]],
+	"shoes": [["조용히 걷기", "hush", 1.0, 0.3, 1.1, true]],
 }
 const STATES := ["말짱하다", "조금 무뎌졌다", "많이 무뎌졌다"]
+## 가진 것이 없을 때: [이름, 얻는 길]
+const NONE := {"armor": ["아직 갑옷이 없다", "대장장이 하겐에게 부탁하면 만들 수 있다."], "bow": ["아직 활이 없다", "여관에 묵는 이졸데가 쓰던 활을 하나 가지고 있다."], "shoes": ["평소에 신던 신이다", "사슴 가죽을 모아 가면 바느질하는 소피가 새로 지어 준다."]}
 const SPIN := 0.45
 
 var _mode := "make"
@@ -65,7 +69,7 @@ func _ready() -> void:
 	top.add_child(_title)
 	for slot: String in Gear.SLOTS:
 		var tab := UiStyle.button(Gear.SLOTS[slot])
-		tab.custom_minimum_size = Vector2(74, 38)
+		tab.custom_minimum_size = Vector2(68, 38)
 		tab.pressed.connect(func() -> void:
 			_slot = slot
 			_picked = ""
@@ -178,13 +182,14 @@ func _process(delta: float) -> void:
 ## 이 쪽에 늘어놓을 장비
 func _items() -> Array:
 	return Gear.KINDS.keys().filter(func(item: String) -> bool:
-		return Gear.KINDS[item].slot == _slot and (Gear.KINDS[item].has("needs") if _mode == "make" else Gear.owned.has(item)))
+		return Gear.KINDS[item].slot == _slot and (Gear.KINDS[item].has("needs") and not Gear.KINDS[item].has("by") if _mode == "make" else Gear.owned.has(item)))
 
 
 func _refresh() -> void:
 	_title.text = "하겐의 대장간" if _mode == "make" else "내 장비"
 	_coins.text = "동전 %s 닢" % Purse.words(Purse.coins) if Purse.coins > 0 else "동전이 없다"
 	for slot: String in _tabs:
+		_tabs[slot].visible = _mode == "wear" or Gear.KINDS.values().any(func(one: Dictionary) -> bool: return one.slot == slot and one.has("needs") and not one.has("by"))
 		_tabs[slot].add_theme_color_override("font_color", UiStyle.GOLD if slot == _slot else UiStyle.INK)
 		_tabs[slot].add_theme_stylebox_override("normal", UiStyle.panel(1.0 if slot == _slot else 0.5))
 	for row in _list.get_children():
@@ -213,8 +218,8 @@ func _show() -> void:
 	_act.visible = _picked != ""
 	_clear()
 	if _picked == "":
-		_name.text = "아직 갑옷이 없다" if _slot == "armor" else "아직 없다"
-		_text.text = "대장장이 하겐에게 부탁하면 만들 수 있다."
+		_name.text = NONE.get(_slot, ["아직 없다"])[0]
+		_text.text = NONE.get(_slot, NONE.armor)[1]
 		return
 	var one: Dictionary = Gear.KINDS[_picked]
 	var mine: bool = Gear.owned.has(_picked)
@@ -237,8 +242,9 @@ func _show() -> void:
 	var wear: float = Gear.owned[_picked].wear
 	_fact("%s. %s" % [STATES[0 if wear < 0.35 else 1 if wear < Gear.WEARY else 2], "" if wear < 0.35 else "하겐이 고쳐 준다."], Color(UiStyle.INK, 0.8))
 	var on: bool = Gear.worn[_slot] == _picked
-	_act.disabled = on and _slot != "armor"
-	_act.text = "벗기" if on and _slot == "armor" else "쓰고 있다" if on else "입기" if _slot == "armor" else "이것을 들기"
+	var clothes := _slot in ["armor", "shoes"]
+	_act.disabled = on and not clothes
+	_act.text = "벗기" if on and clothes else "쓰고 있다" if on else "신기" if _slot == "shoes" else "입기" if clothes else "이것을 들기"
 
 
 func _fact(words: String, color: Color) -> void:
@@ -278,10 +284,12 @@ func _clear() -> void:
 
 
 func _put_on_stage(what: String) -> void:
-	var thing := Suit.make(what) if _slot == "armor" else Arms.make(what)
+	var thing: Node3D = Suit.make(what) if _slot == "armor" else Stave.make(what) if _slot == "bow" else Arms.make(what)
 	for part: MeshInstance3D in thing.find_children("*", "MeshInstance3D", true, false):      # 어두운 방이라 하늘빛을 줄인다
+		if part.material_override is not ShaderMaterial:
+			continue
 		part.material_override = part.material_override.duplicate()
-		part.material_override.set_shader_parameter("shade", 0.30)
+		part.material_override.set_shader_parameter("shade", 0.75 if _slot == "bow" else 0.30)
 	_hold.add_child(thing)
 	_hold.rotation = Vector3(0, -0.5, 0)
 	match _slot:
@@ -295,6 +303,12 @@ func _put_on_stage(what: String) -> void:
 		"armor":
 			thing.position = Vector3(0, -1.22, 0)
 			_camera.position = Vector3(0, 0, 1.74)
+		"bow":
+			_hold.rotation = Vector3(0, 1.2, 0.62)
+			_camera.position = Vector3(0, 0, 2.15)
+		"shoes":
+			_hold.rotation = Vector3(0.42, 0.7, 0)
+			_camera.position = Vector3(0, 0.02, 0.92)
 
 
 func _do() -> void:

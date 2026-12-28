@@ -110,5 +110,17 @@
 	"buy_cloth_end_0": {
 		"shape": "eeeeeaaaaiiiiiiiieeeeeeeaaaaaaaaaoooooaaaaaaaooooooaaaaeeeaaaaaaaaa",
 		"open": "0599599712279977704447637981102775214420159412250226535836974100000"
+	},
+	"shoes_ask_0": {
+		"shape": "aaaaaaaaiiiiaaaaoooooiiiieeeeoooooooooooooooooooooooaaaaiiiieeeeiiiiiiiiiiiiiiiiiooooiiiiieeeeoooooooooooooooooiiiiiiiaaaaaaaaaiiiiiiiaaaaaaooooiiiiiiaaaaaaaaaooooiiiiiiiiaaaaeeeeiiiiaaaaaaaaoooooooooo",
+		"open": "121499437600389922632654655678742000000000000014773997789899098333566888623399972223554222488755521000000000001095122907318983372123884145328869999612357702279776487112139988788764444468877777753200000"
+	},
+	"shoes_done_0": {
+		"shape": "iiiiieeeoooeeeooooooooooooooooaaoooooooeeeeeeeeeeeeeeeeeeeeeiiieeooooiiiieeeoooiiiooooeeeeooooooeeeeiiiooooooooo",
+		"open": "0225699408523665410000000000103760012974100000000000218989626599972153149744789995861268266100375132333322100000"
+	},
+	"shoes_poor_0": {
+		"shape": "iiiiiiiiaaaaiiiiiooooiiiioooaaaaaaaooooooooooooooooooaaaooooiiiiaaaaaaaaaiiiiaaaiiiiiiiiiiiieeeeeeeeiiiioooeeeeeoooooooo",
+		"open": "122882189523542683289968002899888766652100010000011269825579973246579922999855655545432200220874009877886632167655310000"
 	}
 }

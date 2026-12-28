@@ -16,6 +16,9 @@ const LESSONS := {
 	"brace": {text = "바람이 몰아치면 멈춰 서서 버텨요. 바위 뒤는 안전해요", stay = 9.0},
 	"ride": {text = "왼쪽을 밀면 나아가고, 기울이면 돌고, 당기면 멈춰요", drag = "left", stay = 14.0},
 	"spur": {text = "앞으로 밀면서 박차를 넣으면 내달려요", ring = "spur", stay = 14.0},
+	"pull": {text = "누르고 있으면 시위를 당겨요. 그대로 끌어 겨누고, 놓으면 쏴요", ring = "pull", stay = 16.0},
+	"low": {text = "몸을 숙이면 짐승이 잘 알아채지 못해요", ring = "low", stay = 12.0},
+	"bow": {text = "활을 꺼내 볼 수 있어요", ring = "bow", stay = 14.0},
 	"look": {text = "화면 오른쪽을 끌면 둘러봐요", drag = "right", stay = 40.0},
 	"walk": {text = "화면 왼쪽을 끌면 걸어요. 끝까지 밀면 빨라져요", drag = "left", stay = 40.0},
 	"hungry": {text = "배가 고파요. 가방에서 꺼내 먹거나 빵집에 들러요", ring = "bag", stay = 12.0},
@@ -181,6 +184,9 @@ func _is_time(name: String) -> bool:
 		"sleep": return known.has("walk") and not Memory.risky and Day.part == 2 and Day.count == 0
 		"draw": return Requests.armed and not blade.out and not Memory.risky and _is_near_dummy()
 		"strike": return blade.out
+		"bow": return Gear.owned.has("ash") and not _player.bow.out and not blade.out and not Memory.risky and _at.z < Forest.GATE
+		"pull": return _player.bow.out and Gear.arrows > 0
+		"low": return _player.bow.out and known.has("pull") and Herd.here.deer.any(func(one: Deer) -> bool: return not one.dead and one.at.distance_to(_at) < 45.0)
 		"guard", "step": return blade.out and known.has("strike") and _is_near_foe()
 		"fire": return Memory.risky and not blade.out
 		"wind": return Magic.knows_wind and not Memory.risky
@@ -208,6 +214,9 @@ func _is_done(name: String) -> bool:
 		"hungry": return _is_bag_open()
 		"dark": return _player.get_node("Camera/LightSpell").lit
 		"draw": return blade.out
+		"bow": return _player.bow.out
+		"pull": return _player.bow.shots > 0
+		"low": return _player.low
 		"strike": return blade.struck_hard
 		"guard": return blade.guarding
 		"step": return _player.sidestep.is_going()
