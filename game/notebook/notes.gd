@@ -60,6 +60,7 @@ func promises() -> Array:
 	var mila := CitizenTalk.one("mila")
 	if mila != null and mila.box and Village.is_alive(mila.box):
 		out.append({key = "candlebox", title = "초 상자 전하기", from = "밀라의 부탁", text = "%s에게 가져다주면 심부름값으로 동전 %s 닢을 받는다." % ["주점의 로자" if mila.box == "rosa" else "약방의 암브로스", Purse.words(CitizenTalk.ERRAND)], goal = "who " + mila.box, ready = false})
+	out.append_array(Hearts.promises())
 	var porter := _first("porter")
 	if porter != null:
 		out.append_array(porter.promises())
@@ -190,6 +191,9 @@ func ideas() -> Array:
 			if Company.can_ask(who) and Village.is_alive(who):
 				_add(out, "learn_company", "%s 함께 길 나서기" % PersonHarm.with(PersonHarm.name_of(who), "과", "와"), "이제 친구가 되었다. 같이 가자고 하면 따라나설지도 모른다.", "who " + who)
 				break
+	var troubled := Hearts.troubled()
+	if troubled:
+		_add(out, "heart", "%s 살펴보기" % PersonHarm.with(PersonHarm.name_of(troubled), "을", "를"), "요즘 무슨 걱정이 있는 얼굴이다. 나에게라면 털어놓을지도 모른다.", "who " + troubled)
 	var friend := _fond_one()
 	if friend:
 		_add(out, "gift", "%s에게 선물하기" % PersonHarm.PEOPLE[friend], "좋아하는 것을 마침 가지고 있다.", "who " + friend)

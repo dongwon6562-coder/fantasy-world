@@ -52,6 +52,11 @@ func has_done(who: String, deed: String) -> bool:
 	return _done.get(who + " " + deed, -1) == Day.count
 
 
+## 한 번이라도 한 일인가
+func has_ever(who: String, deed: String) -> bool:
+	return _done.has(who + " " + deed)
+
+
 func add(who: String, deed: String) -> void:
 	if has_done(who, deed):
 		return

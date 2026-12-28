@@ -39,6 +39,7 @@ var walls := WALLS
 var rail := RAIL
 var where := "room"                           ## 이 방의 이름(Place)
 var key := "home"                             ## 저장할 때의 이름
+var brought: Decor                            ## 함께 사는 사람이 켜 둔 등불. 내 촛불이 없을 때 방을 밝힌다
 var guest: Home                               ## 궤짝을 함께 쓰는 다른 집
 
 var _things: Array[Decor] = []
@@ -604,6 +605,8 @@ func _light(delta: float) -> void:
 	for thing in _things:
 		if Decor.FLAMES.has(Decor.KINDS[thing.kind].get("like", thing.kind)):
 			lamp = thing
+	if lamp == null and is_instance_valid(brought):
+		lamp = brought
 	_flicker += delta
 	_shine(lamp if Day.light < 0.3 and is_visible_in_tree() else null)
 

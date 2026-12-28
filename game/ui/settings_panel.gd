@@ -73,6 +73,13 @@ func _add_event_calls() -> void:
 			Season.jump(i)
 			_told.text = "%s이 되었어요" % Season.NAMES[i])
 		row.add_child(one)
+	row = _add_row("시험용: 친해지기")
+	var warm := UiStyle.button("마을 사람들과 친해지기")
+	warm.custom_minimum_size = Vector2(230, 40)
+	warm.pressed.connect(func() -> void:
+		Hearts.befriend_all()
+		_told.text = "모두와 가까워졌어요")
+	row.add_child(warm)
 
 
 func refresh() -> void:

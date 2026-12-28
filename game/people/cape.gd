@@ -22,6 +22,7 @@ static func hang(skeleton: Skeleton3D, bound: Skin, who: String, body: Node3D) -
 	var cape := Cape.new()
 	cape.name = "cape"
 	cape.skin = bound
+	cape.skeleton = NodePath("..")   # 적지 않으면 뼈를 따라 굽지 않아, 앉은 사람의 머리를 덮는다
 	cape._who = who
 	cape._body = body
 	cape.visible = false

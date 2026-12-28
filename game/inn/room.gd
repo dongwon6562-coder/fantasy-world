@@ -95,7 +95,9 @@ func _sleep() -> void:
 	Day.skip_to("morning", MORNING)
 	Weather.sleep_through()
 	get_tree().call_group("errands", "start_day")
-	if is_inn:
+	if not is_inn:
+		Hearts.wake()
+	else:
 		get_tree().call_group("innkeeper", "count_night")
 	player.wounds.heal(1.0)
 	player.hunger.sleep()

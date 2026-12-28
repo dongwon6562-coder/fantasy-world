@@ -119,6 +119,13 @@ func setup(body: PersonBody, ui: CanvasLayer, folder: String, who: String) -> vo
 		more = load(SEASON % who + who + "_mouth.json").data
 		for key: String in more:
 			_mouths["se_" + key] = more[key]
+	if ResourceLoader.exists(Hearts.LINES % who + who + "_mouth.json"):
+		more = load(Hearts.LINES % who + who + ".json").data
+		for topic: String in more:
+			_lines["he_" + topic] = more[topic]
+		more = load(Hearts.LINES % who + who + "_mouth.json").data
+		for key: String in more:
+			_mouths["he_" + key] = more[key]
 	if ResourceLoader.exists(COMPANY % who + who + "_mouth.json"):
 		more = load(COMPANY % who + who + ".json").data
 		for topic: String in more:
@@ -218,7 +225,7 @@ func _process(delta: float) -> void:
 			_met = true
 		elif near < HELLO_DISTANCE and not _greeted:
 			_greeted = true
-			if is_companion():       # 늘 곁에 있으니 인사는 하지 않는다
+			if is_companion() or Hearts.is_with_me(self) and not Hearts.is_at_home(self):       # 늘 곁에 있으니 인사는 하지 않는다
 				return
 			_say(_hail() if _met else "hello")
 			_met = true
@@ -268,7 +275,7 @@ func _is_urgent() -> bool:
 
 ## 늑대가 울었다. 하던 이야기를 그만두고 몸을 피한다
 func hear_howl() -> void:
-	if is_companion():
+	if is_companion() or Hearts.is_at_home(self):
 		return
 	_part()
 	_alarm = owner.visible
@@ -498,6 +505,9 @@ func _greeting() -> String:
 
 ## 늘 하는 인사 대신 날씨나 정든 마음을 먼저 꺼내기도 한다. 같은 말은 하루에 한 번
 func _hail() -> String:
+	var dear := Hearts.hail(self)
+	if dear:
+		return dear
 	var usual := _greeting()
 	var errand: Node = owner.get_node("Errand")
 	if errand is ResidentErrand and errand.is_at_inn() and _lines.has("evening") and _spoke_of.get("evening", -1) != Day.count:
@@ -571,12 +581,14 @@ func _live(_delta: float, _busy: bool) -> void:
 	pass
 
 
-func _say(topic: String, after := Callable()) -> void:
+## only가 있으면 그 줄 하나만 말한다
+func _say(topic: String, after := Callable(), only := -1) -> void:
 	_shouting = false
 	_floor = self   # 같은 순간에 다른 사람도 입을 열지 않게 바로 알린다
 	_queue.clear()
 	for i in _lines[topic].size():
-		_queue.append(["%s_%d" % [topic, i], _lines[topic][i]])
+		if only < 0 or i == only:
+			_queue.append(["%s_%d" % [topic, i], _lines[topic][i]])
 	_after = after
 	_next_line()
 
@@ -594,8 +606,8 @@ func _next_line() -> void:
 
 
 func _utter(key: String, text: String, shown: bool) -> void:
-	var folder := SEASON % _who if key.begins_with("se_") else COMPANY % _who if key.begins_with("co_") else EVENTS % _who if key.begins_with("ev_") else HARM % _who if key.begins_with("harm_") else GUILD % _who if key.begins_with("guild_") else _folder
-	var mood: Array = moods[key] if folder == _folder else SEASON_MOODS.get(key.get_slice("_", 1), ["explain", 0.6]) if key.begins_with("se_") else ["nod", 0.6] if key.begins_with("guild_") else _event_mood(key) if key.begins_with("ev_") else Company.mood(key) if key.begins_with("co_") else HARM_MOODS[key.trim_prefix("harm_").get_slice("_", 0)]
+	var folder := Hearts.LINES % _who if key.begins_with("he_") else SEASON % _who if key.begins_with("se_") else COMPANY % _who if key.begins_with("co_") else EVENTS % _who if key.begins_with("ev_") else HARM % _who if key.begins_with("harm_") else GUILD % _who if key.begins_with("guild_") else _folder
+	var mood: Array = moods[key] if folder == _folder else Hearts.mood(key) if key.begins_with("he_") else SEASON_MOODS.get(key.get_slice("_", 1), ["explain", 0.6]) if key.begins_with("se_") else ["nod", 0.6] if key.begins_with("guild_") else _event_mood(key) if key.begins_with("ev_") else Company.mood(key) if key.begins_with("co_") else HARM_MOODS[key.trim_prefix("harm_").get_slice("_", 0)]
 	_body.cheer = mood[1]
 	_body.feel = PersonFeel.of(key, mood)
 	if mood[0] and (mood[0] != "explain" or _body.waist.is_empty()):
@@ -606,7 +618,7 @@ func _utter(key: String, text: String, shown: bool) -> void:
 		if other != self:
 			other._body.listen(_body.feel)
 	get_tree().call_group("tavern", "heard", self, _body.feel)
-	_body.talk(load(folder + key.trim_prefix("harm_").trim_prefix("guild_").trim_prefix("ev_").trim_prefix("co_").trim_prefix("se_") + ".ogg"), _mouths[key])
+	_body.talk(load(folder + key.trim_prefix("harm_").trim_prefix("guild_").trim_prefix("ev_").trim_prefix("co_").trim_prefix("se_").trim_prefix("he_") + ".ogg"), _mouths[key])
 	if shown:
 		_ui.show_line(title, text, _in_talk)
 
@@ -721,7 +733,7 @@ func _start_talk() -> void:
 
 
 func _offer_topics() -> void:
-	if not _in_talk:
+	if not _in_talk or Hearts.leads(self):
 		return
 	_body.cheer = 0.5
 	var topics := _topics()
@@ -734,6 +746,7 @@ func _offer_topics() -> void:
 
 ## 선물과 속이야기는 누구에게나 할 수 있다. 자리가 모자라면 늘 묻는 말을 뺀다
 func _with_heart(topics: Array) -> Array:
+	topics = Hearts.topics(self) + topics
 	var more := []
 	if _lines.has("guild_parcel") and Requests.has_parcel_for(_who):
 		more.append(PARCEL)
@@ -810,6 +823,8 @@ func _choose(index: int) -> void:
 			_offer_gifts()
 		"keep":
 			_offer_topics()
+		_ when topic.begins_with("he_"):
+			Hearts.answer(self, topic)
 		"story":
 			Bonds.add(_who, "story")
 			_say("story", _offer_topics)
