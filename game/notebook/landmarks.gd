@@ -33,6 +33,9 @@ const PLACES := {
 	"ruin": ["옛 유적", Vector3(-25.6, -3.0, -120.6), "숲 너머의 무너진 돌집. 아래로 내려가는 계단이 있다.", 0.0],
 	"citygate": ["큰 도시", Vector3(-11.2, -4.3, -158.0), "성 아래에 있는 큰 도시. 숲 북쪽 끝에서 돌다리를 건넌다.", 0.0],
 	"market": ["큰 시장", Vector3(-13.5, -1.0, -215.6), "과일, 천, 그릇, 놋그릇. 숲에서 난 것도 값을 잘 쳐준다.", 0.0],
+	"cityinn": ["도시 주점", Vector3(-31.7, -1.0, -237.0), "로자의 주점. 맥주와 따뜻한 저녁이 있고, 위층에서 묵을 수 있다.", 0.22],
+	"apothecary": ["약방", Vector3(8.0, -1.0, -222.9), "암브로스의 약방. 상처를 고쳐 주고, 숲에서 딴 것을 산다.", 0.22],
+	"candles": ["초 가게", Vector3(-13.1, -1.3, -204.2), "밀라의 가게. 초와 등불을 판다.", 0.22],
 	"castle": ["성 앞마당", Vector3(-17.0, 2.8, -247.0), "성문은 닫혀 있다. 계단에 서면 도시가 내려다보인다.", 0.22],
 	"hollow": ["안개 낀 숲", Vector3(9.6, -5.8, -108.4), "안개가 걷히지 않는 숲. 나무마다 소용돌이가 새겨져 있다.", 0.0],
 	"camp": ["고블린의 천막", Vector3(-12.6, -3.6, -121.8), "여럿이 모여 산다. 조심해서 다가가자.", 0.0],
@@ -85,6 +88,8 @@ static func find(goal: String, from: Node3D) -> Vector3:
 			return PLACES[name][1] if PLACES.has(name) else NOWHERE
 		"who":
 			var talk := talk_of(name, tree)
+			if CitizenErrand.is_citizen(name) and Village.is_alive(name) and not (talk != null and talk.owner.visible):      # 도시 사람은 멀리 있거나 쉬는 동안에는 가게 앞으로 찾아간다
+				return PLACES[{"ambros": "apothecary", "mila": "candles"}.get(name, "cityinn")][1]
 			return talk.get_parent().global_position if talk != null and Village.is_alive(name) else NOWHERE
 		"beast":
 			var animals: Animals = tree.get_first_node_in_group("animals")

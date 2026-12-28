@@ -1,0 +1,66 @@
+{
+	"pain_0": {
+		"shape": "aaaaaaaaaaaaaaaaaiiiiiiiiiiiiieeeeeeeeooooooooo",
+		"open": "09998985310000000689985888815778635887777300000"
+	},
+	"beg_0": {
+		"shape": "oooooooooooooooooooeeeeeooooeeeeeooooaaaaaaaaaaaaaaaaeeeeeeeeoooooiiiiiiieeeeeeeeiiiieeeeooooooooo",
+		"open": "02009880850000499807996199824443576666420000000000004599348880403397631324437786332276666654300000"
+	},
+	"saved_0": {
+		"shape": "eeeeeeaaaaaaaaeeeeooooooooooooooaaaaaeeeeiiiiooooooooooooooooaaaaaiiiiiiiiiaaaaaaaaaaaaaeeeeaaaaaoooooaaaaiiiiiiiiaaaaaaaaaa",
+		"open": "0479638988532367777731000100000326854889988887765200000000299005003580751778653100001110358900873227990520337076425433100000"
+	},
+	"witness_0": {
+		"shape": "aaaaaaiiiiaaaaeeeeooooooooiiiiaaaaaaaaaaaaaaaaoooooooooo",
+		"open": "03664568990435887776531100052734987997478887666665200000"
+	},
+	"murder_0": {
+		"shape": "ooooooiiiiiiiiiiiiiiiiaaaaaaaaaoooooooooooooiiiiiaaaaoooooiiiiiieeeeeooooooooo",
+		"open": "079990456266335799888887766666654310000000379888998889899033415766556665300000"
+	},
+	"fear_0": {
+		"shape": "ooooooiiiiaaaaaeeeeooooooooooooooooooooiiiiiiiiiaaaaaaaaaeeeeaaaaaeeeeeooooooooooooooooooooiiiiiaaaaaaaaaeeeeoooooooooo",
+		"open": "06997337890086334667777605421000000001034499988645999988435753873995426666654210000000001898358908980863357766664200000"
+	},
+	"victim_0": {
+		"shape": "aaaaaiiiiaaaaaaaaaaoooooooooooooooooooiiiieeeeiiiiiieeeeaaaaaaaaaeeeeaaaaaaaaooooooooo",
+		"open": "09974847992027900877653000000000000068788633799971088998009843166577889876656665300000"
+	},
+	"sorry_0": {
+		"shape": "eeeeeaaaaiiiiiooooiiiiiiiiiiiiiieeeeaaaaiiiiiiiiiiiiieeeiiiiaaaaiiiiiiooooaaaaoooooeeeeoooooeeeeooooooooo",
+		"open": "034890999678323776421000000000348990988863144993348878843799637998852256778922335124742432166666653100000"
+	},
+	"unforgiven_0": {
+		"shape": "aaaaaaiiiiiiiiooooooooiiiiiaaaaaaaaooooooooaaaaaoooooooooooiiiiaaaaeeeeoooooooooo",
+		"open": "099833635888980998436556779079997277578877899766565310000010899888976655553200000"
+	},
+	"wounded_0": {
+		"shape": "iiiiiiaaaaaaaaoooooooooooooooooooooooiiiiooooooooiiiiiiiiiiiiiooooooooiiiiieeeeooooooooo",
+		"open": "0399930798998777764100000000003899983767767862863346063567661366623246633327666665300000"
+	},
+	"hero_0": {
+		"shape": "aaaaaaaaaaaiiiiiiooooaaaaaaeeeeeaaaaeeeeeeeeeeeeeeeeeeeeooooeeeeeeiiiieeeeeiiiiieeeeeeeeeeiiiiaaaaeeeeeeeeoooooooooo",
+		"open": "12347989980861229997556116999888535606677753200000000000338986153789878225786442499170056688875553322676655554100000"
+	},
+	"mourn_oskar_0": {
+		"shape": "aaaaaaaaaaaiiiiiiiiieeeeooooaaaaaaaaaaiiiieeeeeeeeeeeeeeeeeeeeeeooooaaaaaaaaoooooaaaaooooeeeeeooooeeeeeeeeeeeooooooiiiiieeeeeeeeeoooooooooo",
+		"open": "0223577639948743689972565437767899770033338870666531000000000001348799379999999997538077799748766653100010078051068746843234665555543100000"
+	},
+	"mourn_rosa_0": {
+		"shape": "ooooooooiiiieeeeeeeeeeaaaaaaaaaaaaaaooooooooooooeeeeeiiiieeeeeeeeeooooooooooooooooooaaaaiiiiiiiiiaaaaaaaeeeeeeeeeeeeeeoooooeeeeooooooooo",
+		"open": "0245500209877754071799877888888776666544100000015279968888833355544431000000000000489639998243999920240043676578709520065436765555410000"
+	},
+	"mourn_egon_0": {
+		"shape": "aaaaaaaaaeeeeiiiiaaaaiiiieeeeeeoooooiiiiieeeeooooeeeeoooooooooooooooeeeeiiiiioooeeeeeaaaaiiiieeeeooooooooooooo",
+		"open": "02397993800345238995889875032170074032534643322665545543220000000001389978777889876033689995777666555554200000"
+	},
+	"mourn_ambros_0": {
+		"shape": "aaaaaaaaaaeeeeiiiiiiiiiiiieeeeeeeiiiiaaaaiiiiooooiiiiaaaaaaaaaooooaaaaeeeeeeeeooooooooooooooiiiiieeeeeeeeeiiiieeeeeeeeoooooooooo",
+		"open": "02879947850579888999989999723268999820578854908435679724578898248864263333465555541000000000259499942337746486443266655554200000"
+	},
+	"mourn_other_0": {
+		"shape": "ooooooiiiiaaaaiiiiioooooiiiiaaaaaaaaaaaaeeeeeeeeooooooooooooeeeeaaaaoooooeeeeeeeeooooooooo",
+		"open": "079997778909994887300767679888513606113876655444444310000017977887750098567665554454300000"
+	}
+}

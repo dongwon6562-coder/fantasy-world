@@ -8,6 +8,7 @@
 1. `woven.py`(gv): 깔개, 벽걸이, 접시, 유약, 놋쇠 그림
 2. `goods.py`(bv): 물건들(`home.glb`). 이름은 `<물건>__<재질>`이다. `roll`(만 깔개)과 `fold`(갠 커튼)는 가판에만 놓는다.
    촛대는 Poly Haven의 brass_candleholders, 나무 가구는 여관에서 쓰던 스캔이고 나머지는 직접 만들었다.
+   큰 도시의 초 가게에서 파는 것은 `candles.py`(bv)가 `candles.glb`로 따로 만든다.
 3. `probe_light.py`(gv): `../inn/build_inn.py probes`로 잰 빛을 `light.json`으로 묶는다. 방의 모양이나 창을 바꾸면 다시 잰다.
 4. `sounds.py <녹음 폴더>`(gv): 천, 놓기, 들기, 궤짝 소리
 

@@ -16,6 +16,7 @@ uniform float sheen = 0.25;                    // 잔털에 걸리는 빛
 uniform float through = 0.0;                   // 얇은 천을 뚫고 오는 빛
 
 uniform float over = 0.0;                      // 멀리서 보는 사람 쪽으로 당기는 거리(PersonLook.OVER)
+uniform float close = 0.0;                     // 가까이에서도 당기는 몫(PersonLook.CLOSE)
 uniform float mud = 0.0;                       // 땅에 가까운 자락에 묻은 흙
 uniform float faded = 0.0;                     // 볕과 빨래에 바랜 정도
 
@@ -27,7 +28,7 @@ void vertex() {
 	if (over > 0.0) {
 		vec3 way = (CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz) * mat3(MODEL_MATRIX) - VERTEX;
 		float far = length(way);
-		VERTEX += way / far * over * smoothstep(3.5, 6.0, far);
+		VERTEX += way / far * over * max(close, smoothstep(3.5, 6.0, far));
 	}
 }
 

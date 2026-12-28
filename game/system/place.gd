@@ -1,6 +1,6 @@
 class_name Place
 extends RefCounted
-## 어떤 자리가 어디인지 알려 준다: 골목(street), 빵집(bakery), 여관의 주점(hall), 2층 복도(loft), 내 방(room), 내 손으로 지은 집(cabin), 옛 유적의 지하(ruin)와 더 깊은 곳(deep), 아랫마을의 집(home_n1~3), 모험가 길드(guild), 성 아래 큰 도시(city), 산의 산막(hut), 숲속 고목의 집(hollow).
+## 어떤 자리가 어디인지 알려 준다: 골목(street), 빵집(bakery), 여관의 주점(hall), 2층 복도(loft), 내 방(room), 내 손으로 지은 집(cabin), 옛 유적의 지하(ruin)와 더 깊은 곳(deep), 아랫마을의 집(home_n1~3), 모험가 길드(guild), 성 아래 큰 도시(city)와 그 가게들(shop_tv, ap, cd), 산의 산막(hut), 숲속 고목의 집(hollow).
 
 ## 여관이 놓인 자리. art/alley/inn.py의 place()와 같다
 const INN := Transform3D(Basis(Vector3(0.973579, 0, -0.228351), Vector3(0, 1, 0), Vector3(0.228351, 0, 0.973579)), Vector3(-3.64407, -1.20, -28.3))
@@ -12,7 +12,8 @@ static func of(at: Vector3) -> String:
 	if Deep.holds(at):
 		return "deep"
 	if City.holds(at):
-		return "city"
+		var shop := CityRooms.of(at)
+		return "shop_" + shop if shop else "city"
 	if Mountain.on_land(at):
 		return "hut" if MountainHut.holds(at) else "street"
 	if at.z < Forest.GATE:
@@ -61,6 +62,8 @@ static func describe(at: Vector3) -> String:
 		return "숲속의 옛 유적"
 	if name == "street" and Hollow.is_built() and Hollow.here.opened and Vector2(at.x - Hollow.here.middle.x, at.z - Hollow.here.middle.z).length() < 9.0:
 		return "안개 속의 빈터"
+	if name.begins_with("shop_"):
+		return CityRooms.NAMES[name.right(2)]
 	if name.begins_with("home_"):
 		return Homes.NAMES[name.right(2)]
 	if name == "street" and Homes.has(at):

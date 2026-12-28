@@ -7,6 +7,8 @@ const RUN_AWAY := 2.3            ## 겁에 질려 달아나는 빠르기
 
 var guest: Guest                 ## 큰 사건에 나왔거나 플레이어와 함께 다니는 동안 할 일을 대신 정해 준다. 여느 날에는 비어 있다
 
+var mug: Mug                     ## 앉은 자리의 술잔. 없으면 비어 있다
+
 var _body: PersonBody
 var _talk: PersonTalk
 var _path: Array[Vector3] = []   # 지금 가는 길
@@ -128,6 +130,42 @@ func _process(delta: float) -> void:
 	_wait(delta)
 	if _stay <= 0.0 and not _going:
 		_next()
+
+
+## 의자에 앉는다. seat는 엉덩이가 놓일 곳, sit은 앉는 판의 높이, mug는 잔이 놓일 곳, table은 손을 얹는 상의 높이. spot은 자리에 적힌 두 수를 세상의 자리로 바꾼다
+func _sit_down(place: Dictionary, spot: Callable, at_once: bool) -> void:
+	if not place.has("seat"):
+		return
+	var at: Vector3 = spot.call(place.seat)
+	var way: Vector3 = spot.call(place.look) - at
+	_body.walk.sit(at, atan2(way.x, way.z), place.sit, at_once, 9.0 if place.has("table") else -2.0)
+	_body.rest_hands = _resting(place)
+	if place.has("mug"):
+		mug = Mug.new()
+		owner.add_child(mug)
+		mug.setup(_body, spot.call([place.mug[0], place.mug[1]]) + Vector3.UP * place.table)
+
+
+## 상이 있으면 팔을 상에 얹고, 없으면 무릎에 둔다
+func _resting(place: Dictionary) -> Dictionary:
+	var hands := {}
+	for side: String in ["left", "right"]:
+		var out := 1.0 if side == "left" else -1.0
+		if place.has("table"):
+			hands[side] = {at = Vector3((0.15 if side == "left" else 0.19) * out, place.table + 0.035, place.get("reach", 0.40)), along = Vector3(-0.85 * out, 0.30, 0.35).normalized(), fist = 0.30, much = 1.0}
+		else:
+			hands[side] = {at = Vector3(0.105 * out, place.sit + 0.185, 0.27), along = Vector3(-0.90 * out, 0.25, 0.25).normalized(), fist = 0.25, much = 1.0}
+	return hands
+
+
+## 잔을 두고 일어선다
+func _leave_seat() -> void:
+	if mug != null:
+		mug.let_go()
+		mug.queue_free()
+		mug = null
+		_body.grasp.erase("right")
+	_body.rest_hands = {}
 
 
 ## 큰 사건에 불려 나온다. 하던 일은 그만둔다

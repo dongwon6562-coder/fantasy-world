@@ -63,7 +63,7 @@ func _process(delta: float) -> void:
 	for item: Dictionary in news:
 		if item.get("report", 0.0) > 0.0:
 			item.report -= delta
-			if item.report <= 0.0 and item.known.any(func(who: String) -> bool: return is_well(who)) and is_well(GUARD):
+			if item.report <= 0.0 and not CitizenErrand.is_citizen(item.whom) and item.known.any(func(who: String) -> bool: return is_well(who)) and is_well(GUARD):
 				_learn(item, GUARD)
 	_spread -= delta * Day.hurry
 	if _spread <= 0.0:
@@ -97,7 +97,10 @@ func tell_all(item: Dictionary) -> void:
 
 
 ## 다정한 일은 가까운 사람들 사이에서만 이야깃거리가 된다
+## 큰 도시의 일은 도시 사람들만, 마을의 일은 마을 사람들만 안다
 func _concerns(item: Dictionary, who: String) -> bool:
+	if CitizenErrand.is_citizen(item.whom) != CitizenErrand.is_citizen(who):
+		return false
 	return item.kind != "kind" or Ties.is_near(who, item.whom)
 
 
@@ -182,12 +185,22 @@ func witnesses(at: Vector3, but: String) -> Array:
 		var talk: PersonTalk = get_tree().get_first_node_in_group(who)
 		if who == but or not talk.owner.visible or talk.eyes().distance_to(at) > SIGHT or not Place.is_together(talk.owner.global_position, at):
 			continue
+		if Place.of(at).get_slice("_", 0) in ["home", "shop"]:       # 방 하나짜리 집 안에서는 상 너머로도 다 보인다
+			seen.append(who)
+			continue
 		var query := PhysicsRayQueryParameters3D.create(talk.eyes(), at + Vector3(0, 0.3, 0))
 		var hit: Dictionary = talk.owner.get_world_3d().direct_space_state.intersect_ray(query)
 		# 사람에 가린 것은 가린 것으로 치지 않는다
 		if not hit or hit.collider is AnimatableBody3D or hit.collider is CharacterBody3D or hit.position.distance_to(at) < 0.9:
 			seen.append(who)
 	return seen
+
+
+## 도시의 경비병에게 붙잡혀 값을 치렀다
+func settle_city() -> void:
+	for item: Dictionary in news:
+		if item.kind in TERMS and CitizenErrand.is_citizen(item.whom):
+			item["paid"] = Day.count
 
 
 func bury(who: String) -> void:

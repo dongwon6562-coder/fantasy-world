@@ -219,7 +219,7 @@ func _leave_crumb() -> void:
 
 
 func _is_shut_out(place_name: String) -> bool:
-	return place_name in OUTSIDE or place_name.begins_with("home_")
+	return place_name in OUTSIDE or place_name.begins_with("home_") or place_name.begins_with("shop_")
 
 
 # ---------------------------------------------------------------- 따라가기

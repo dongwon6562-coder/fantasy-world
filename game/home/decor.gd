@@ -33,6 +33,10 @@ const KINDS := {
 	"nighttapestry": {name = "밤빛 벽걸이", on = "wall", size = Vector3(1.17, 1.42, 0.06), price = 18, most = 1, like = "tapestry", paint = {tapestry = "tapestry_night"}},
 	"silverstand": {name = "은빛 촛대", on = "top", size = Vector3(0.26, 0.40, 0.12), price = 16, most = 1, like = "candle", paint = {brass = "silver"}},
 	"bluetea": {name = "푸른 찻주전자", on = "top", size = Vector3(0.38, 0.16, 0.29), price = 9, most = 1, like = "teaset", paint = {glaze = "glaze_blue"}},
+	# 큰 거리의 초 가게에서만 파는 것
+	"waxes": {name = "밀랍초 셋", on = "top", size = Vector3(0.23, 0.18, 0.23), price = 4, most = 3},
+	"lantern": {name = "작은 등불", on = "top", size = Vector3(0.19, 0.37, 0.19), price = 8, most = 2},
+	"redcandle": {name = "붉은 초를 꽂은 촛대", on = "top", size = Vector3(0.26, 0.40, 0.12), price = 9, most = 1, like = "candle", paint = {wax = "wax_red"}},
 	"reddish": {name = "붉은 무늬 접시", on = "wall", size = Vector3(0.27, 0.27, 0.04), price = 4, most = 4, like = "dish", paint = {plate = "plate_red"}},
 }
 
@@ -53,6 +57,7 @@ const SURFACES := {
 	"wool_blanket_red": [INN + "wool", {saturation = 0.0, tint = Color(1.15, 0.36, 0.26)}],
 	"glaze": [HERE + "textures/glaze", {}],
 	"wax": [HERE + "textures/glaze", {roughness_scale = 1.6}],
+	"wax_red": [HERE + "textures/glaze", {roughness_scale = 1.6, tint = Color(1.05, 0.22, 0.14)}],
 	"leafy": [HERE + "textures/glaze", {tint = Color(1.2, 1.2, 1.2), roughness_scale = 2.6}],
 	"brass": [HERE + "textures/brass", {metal = 0.75, tint = Color(1.15, 0.95, 0.70)}],
 	"wool_blanket_blue": [INN + "wool", {saturation = 0.0, tint = Color(0.42, 0.68, 1.15)}],
@@ -65,7 +70,12 @@ const SURFACES := {
 	"treasure_chest": [INN + "treasure_chest", {}],
 	"ceramic_pot": [BAKERY + "ceramic_pot", {}],
 }
-const FLAMES := [Vector3(-0.106, 0.360, 0.0), Vector3(0.0, 0.376, 0.0), Vector3(0.106, 0.358, 0.0)]     ## 촛대의 심지
+## 물건마다 심지의 자리
+const FLAMES := {
+	"candle": [Vector3(-0.106, 0.360, 0.0), Vector3(0.0, 0.376, 0.0), Vector3(0.106, 0.358, 0.0)],
+	"waxes": [Vector3(-0.038, 0.173, -0.022), Vector3(0.040, 0.121, -0.030), Vector3(0.006, 0.085, 0.044)],
+	"lantern": [Vector3(0.0, 0.142, 0.0)],
+}
 
 static var _meshes: Array[Node] = []
 static var _materials := {}
@@ -128,7 +138,8 @@ static func is_for_sale(what: String) -> bool:
 ## 물건의 모형. where가 room이면 여관의 내 방, cabin이면 내가 지은 집의 빛을, 빈 글이면 바깥의 진짜 빛을 받는다
 static func model(what: String, where: String) -> Node3D:
 	if _meshes.is_empty():
-		_meshes = load(HERE + "models/home.glb").instantiate().find_children("*", "MeshInstance3D", true, false)
+		for file: String in ["home", "candles"]:
+			_meshes.append_array(load(HERE + "models/%s.glb" % file).instantiate().find_children("*", "MeshInstance3D", true, false))
 	var root := Node3D.new()
 	root.name = "Model"
 	var shape: String = KINDS.get(what, {}).get("like", what)
@@ -142,8 +153,10 @@ static func model(what: String, where: String) -> Node3D:
 		copy.material_override = material(paint[parts[1]] if paint.has(parts[1]) else "wool_" + what if parts[1] == "wool" else parts[1], where)
 		copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(copy)
-	if shape == "candle" and where:
-		root.add_child(Flames.new())
+	if FLAMES.has(shape) and where:
+		var flames := Flames.new()
+		flames.shape = shape
+		root.add_child(flames)
 	return root
 
 
@@ -220,10 +233,12 @@ func half() -> Vector2:
 	return Vector2(KINDS[kind].size.x, KINDS[kind].size.z) * 0.5
 
 
-## 촛대의 불꽃. 해가 지면 켜진다
+## 초의 불꽃. 해가 지면 켜진다
 class Flames extends BakeryFire:
+	var shape := "candle"
+
 	func _ready() -> void:
-		for at: Vector3 in FLAMES:
+		for at: Vector3 in FLAMES[shape]:
 			_flame(at, 0.024, 0.052, CANDLE)
 		Day.changed.connect(_follow_time)
 		_follow_time()

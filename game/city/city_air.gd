@@ -55,6 +55,7 @@ func _voice(sound: String, at: Vector3, near: float, far: float) -> AudioStreamP
 	player.position = at
 	player.unit_size = near
 	player.max_distance = far
+	player.bus = "Outside" if AudioServer.get_bus_index("Outside") >= 0 else "Master"
 	add_child(player)
 	return player
 

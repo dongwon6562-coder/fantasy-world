@@ -26,8 +26,9 @@ func _initialize():
 			if not ResourceLoader.exists(own): made.who = who
 			for k in ["Errand", "Talk"]: if made.has_node(k): made.get_node(k).process_mode = 4
 			sc.add_child(made); made.global_position = Vector3(x, 0, 0); pl.position = Vector3(x + .5, 0, 2.0)
-			for i in 120:
+			for i in 900:
 				await process_frame
+				made.visible = true; made.global_position = Vector3(x, 0, 0)      # 도시 사람은 도시 밖에서 숨는다
 				if not "_parts" in made or not made._parts.is_empty(): break
 			var b = made.get_node("Body"); b.asleep = false; if "walk" in b and b.walk: b.walk.stand_at(Vector3(x, 0, 0), 0.0)
 			await wait(16); head = b.eye_position() + Vector3(0, -.035, -.02)
