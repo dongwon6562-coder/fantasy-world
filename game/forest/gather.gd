@@ -12,6 +12,8 @@ const KINDS := {
 	"bolete": [0.34, 0.90, 1, "갈색 버섯 따기", 1.25], "chanterelle": [0.45, 0.95, 1, "노란 버섯 따기", 1.5], "flyagaric": [0.40, 0.80, 1, "붉은 버섯 따기", 1.25],
 	"berry": [0.62, 0.62, 2, "산딸기 따기", 1.0], "thyme": [0.60, 0.60, 1, "향초 캐기", 2.4],
 }
+## 봄, 여름, 가을, 겨울에 나는 정도. 버섯은 가을이 제철이고 겨울에는 아무것도 없다
+const YIELD := {"bolete": [0.5, 1.0, 1.4, 0.0], "chanterelle": [0.4, 1.0, 1.4, 0.0], "flyagaric": [0.0, 0.8, 1.6, 0.0], "berry": [0.0, 1.2, 0.8, 0.0], "thyme": [1.3, 1.0, 0.8, 0.0]}
 const FIRST := {
 	"bolete": "갓이 갈색이고 줄기가 굵다. 먹어도 되는 것 같다.", "chanterelle": "살구 냄새가 나는 노란 버섯이다. 귀해 보인다.",
 	"flyagaric": "붉은 갓에 흰 점. 예쁘지만 먹으면 안 될 것 같다.", "berry": "잘 익은 산딸기다. 손끝이 빨갛게 물들었다.", "thyme": "개울가에서 향초를 찾았다.",
@@ -81,7 +83,7 @@ func is_grown(key: String) -> bool:
 	if _picked.has(key) and Day.count - _picked[key] < REGROW:
 		return false
 	var kind := key.get_slice(" ", 0)
-	var share: float = KINDS[kind][1 if Day.count - _rained <= FRESH else 0]
+	var share: float = KINDS[kind][1 if Day.count - _rained <= FRESH else 0] * YIELD[kind][Season.now()]
 	return float(hash("%s %d" % [key, Day.count >> 1]) % 1000) / 1000.0 < share
 
 

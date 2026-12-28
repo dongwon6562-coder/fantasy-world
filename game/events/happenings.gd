@@ -56,6 +56,8 @@ func recall(kept: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	_hush = maxf(_hush - delta, 0.0)
+	if kind == "flood" and stage == "" and day > Day.count and Season.on(day) == Season.WINTER:
+		_plan("raid", day)
 	if _seen_day == Day.count:
 		return
 	_seen_day = Day.count
@@ -76,6 +78,8 @@ func _next_kind() -> String:
 
 
 func _plan(what: String, when: int) -> void:
+	if what == "flood" and Season.on(when) == Season.WINTER:      # 겨울에는 비가 오지 않는다
+		what = "raid" if kind == "feast" else "feast"
 	kind = what
 	day = maxi(when, Day.count + 1)
 	stage = ""
@@ -84,7 +88,7 @@ func _plan(what: String, when: int) -> void:
 
 ## 시험할 때 사건을 골라 부른다. 때가 늦지 않았으면 오늘, 아니면 내일 온다
 func call_up(what: String) -> void:
-	if stage == "on":
+	if stage == "on" or what == "flood" and Season.is_winter():
 		return
 	var late := Day.part in [1, 2, 3] or what == "flood" and Day.part == 0
 	_plan(what, Day.count + 1)

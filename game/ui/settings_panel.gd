@@ -65,7 +65,14 @@ func _add_event_calls() -> void:
 		row.add_child(one)
 	_told = UiStyle.label(UiStyle.REGULAR, 15, UiStyle.GOLD)
 	row.add_child(_told)
-
+	row = _add_row("시험용: 계절")
+	for i in Season.NAMES.size():
+		var one := UiStyle.button(Season.NAMES[i])
+		one.custom_minimum_size = Vector2(100, 40)
+		one.pressed.connect(func() -> void:
+			Season.jump(i)
+			_told.text = "%s이 되었어요" % Season.NAMES[i])
+		row.add_child(one)
 
 
 func refresh() -> void:

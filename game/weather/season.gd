@@ -64,6 +64,11 @@ func is_winter() -> bool:
 	return now() == WINTER
 
 
+## 앞으로 올 그날의 계절. day는 Day.count로 센다
+func on(day: int) -> int:
+	return int(fposmod(FIRST + shift + day, LONG * 4.0) / LONG) % 4
+
+
 ## 이 계절에 들어선 지 며칠째인가. 첫날이 0
 func days_in() -> int:
 	return int(fmod(of_year(), LONG))

@@ -1,0 +1,26 @@
+{
+	"autumn_0": {
+		"shape": "ooooooooooooooiiiieeeaaaaaaaaiiiiiaaaaaaaiiiiiiiooooiiiiieeeeeeeeeeeoooooooooooooooaaaiiiiiiiioooooooooeeeaaaaeeeeeeeaaaaiiiaaaaaaaaaooooooooooooo",
+		"open": "06996102740158856902999799767541687787670612226748887321642222876655521100001010127736885112210799814999887877521146555984363577557720765544200000"
+	},
+	"snow_0": {
+		"shape": "oooooooooiiiiaaaaeeeiiiiaaaaaiiiiiiiiaaaaaaaaaooooooooiiiieeeeeeeeeeeeeeooooaaaaaaaaaaaaaaaaaaaaaaaaaaaaeeeeeeeooooaaaaoooooooo",
+		"open": "0379999988977798677678770612328768946030322742899998766665210000001111569843073022266521896179812067854994287123778988876310000"
+	},
+	"cold_0": {
+		"shape": "ooooooooooeeeeaaaaiiiiiiaaaaaoooooiiiiaaaaaaaeeeooooooooeeeeiiiiiiiiiiiiiiiiiiaaaaooooiiiiiiooooeeeeiiieeeeaaaaaaaaaaaaiiiiooooiiiiiiieeeeooooooooooooo",
+		"open": "0100787766099999643227903266675259823738971127724999887666663100001000101116977899775640289368797688877005706332122897086870436611167899887666653100000"
+	},
+	"spring_0": {
+		"shape": "iiiiieeeeeeeeooooeeeoooiiiiiiieeeeeeeeooooooooooooooooooooaaaiiiiiiiiiiiiieeeeeeeeeeeeeeeeooooooooo",
+		"open": "056379412620199998752567978799899724624765311001000011228878888732162665114897777410676654555200000"
+	},
+	"fur_ask_0": {
+		"shape": "aaaaaoooooooeeeeaaaaaaaaiiiieeeeiiiiooooeeeeeeeeeeeeeeeeeeiiiiaaaaiiiiooooeeeeeeeeeeeeoooooooooooiiiiiiiiiiieeeiiiiiiiiiieeeeeeeeeeeeeeeeeeooooooooooaaaaiiieeeeeeeeiiiiiiiiiiieeeeoooooooooo",
+		"open": "023498424621232292100198778808887515667764200000000011119969987777689689989999722897448940015467641227999516356400255666541100000000000256653290412304866657994379667770000566666555422100000"
+	},
+	"fur_done_0": {
+		"shape": "aaaaaeeeeeeeeeeoooooooiiiiiiiiiiiiiiiiiaaaaaaaaaaaaaaoooooooaaaaaaaaaaaaaaaeeeeeeeeeaaaaooooooooooooeeeeeeeeeeeoooiiiiiiiiiiiiiaaaaaoooaaaaaaiiiiiiiaaaaoooooooooooooo",
+		"open": "0009900997699920766655321000010011012665301805567984299777770000000000005799969820297328885212862861674474211576555421100010124761597673215722567765077631667764100000"
+	}
+}

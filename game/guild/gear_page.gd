@@ -13,10 +13,11 @@ const MEASURES := {
 	"armor": [["덜 다치기", "ward", 0.0, 0.0, 0.48, false], ["몸 가볍기", "pace", 1.0, 0.86, 1.0, false]],
 	"bow": [["꿰뚫는 힘", "power", 1.0, 0.4, 1.6, false], ["화살 빠르기", "fast", 1.0, 0.5, 1.3, false], ["당기기 쉽기", "ease", 1.0, 0.5, 1.1, false]],
 	"shoes": [["조용히 걷기", "hush", 1.0, 0.3, 1.1, true]],
+	"cloak": [["추위 막기", "warm", 0.0, 0.0, 1.0, false]],
 }
 const STATES := ["말짱하다", "조금 무뎌졌다", "많이 무뎌졌다"]
 ## 가진 것이 없을 때: [이름, 얻는 길]
-const NONE := {"armor": ["아직 갑옷이 없다", "대장장이 하겐에게 부탁하면 만들 수 있다."], "bow": ["아직 활이 없다", "여관에 묵는 이졸데가 쓰던 활을 하나 가지고 있다."], "shoes": ["평소에 신던 신이다", "사슴 가죽을 모아 가면 바느질하는 소피가 새로 지어 준다."]}
+const NONE := {"armor": ["아직 갑옷이 없다", "대장장이 하겐에게 부탁하면 만들 수 있다."], "bow": ["아직 활이 없다", "여관에 묵는 이졸데가 쓰던 활을 하나 가지고 있다."], "shoes": ["평소에 신던 신이다", "사슴 가죽을 모아 가면 바느질하는 소피가 새로 지어 준다."], "cloak": ["겉옷이 없다", "겨울이 오면 천을 파는 리네트에게 두꺼운 망토가 있다."]}
 const SPIN := 0.45
 
 var _mode := "make"
@@ -242,7 +243,7 @@ func _show() -> void:
 	var wear: float = Gear.owned[_picked].wear
 	_fact("%s. %s" % [STATES[0 if wear < 0.35 else 1 if wear < Gear.WEARY else 2], "" if wear < 0.35 else "하겐이 고쳐 준다."], Color(UiStyle.INK, 0.8))
 	var on: bool = Gear.worn[_slot] == _picked
-	var clothes := _slot in ["armor", "shoes"]
+	var clothes := _slot in ["armor", "shoes", "cloak"]
 	_act.disabled = on and not clothes
 	_act.text = "벗기" if on and clothes else "쓰고 있다" if on else "신기" if _slot == "shoes" else "입기" if clothes else "이것을 들기"
 

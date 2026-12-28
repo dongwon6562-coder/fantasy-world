@@ -102,6 +102,7 @@ func leave_in(eater: Node3D) -> void:
 		eater.wounds.sicken(dish.sick)
 	if dish.hearty > 0.0:
 		eater.hunger.hearty = dish.hearty
+		eater.warmth.sip(0.5)
 		get_tree().call_group("notice", "tell", "속이 따뜻하고 든든하다. 몸이 가볍다.")
 
 

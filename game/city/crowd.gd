@@ -135,9 +135,9 @@ static func stance(who: String, clip: int) -> String:
 	return "clasp" if found == "belt" and Resident.spec(who).make.sex == "woman" else found
 
 
-## 그 사람이 두르거나 멘 것인가. 두건과 숄(6), 가방(7, 8)
+## 그 사람이 두르거나 멘 것인가. 두건과 숄(6), 가방(7, 8). 겨울에는 모두 어깨를 덮는다
 static func wears(mark: float, kind: int) -> bool:
-	return fmod(mark * 17.3 + 0.2, 1.0) <= 0.62 if kind == 6 else fmod(mark * 29.1, 1.0) <= 0.5 if kind >= 7 else true
+	return Season.is_winter() or fmod(mark * 17.3 + 0.2, 1.0) <= 0.62 if kind == 6 else fmod(mark * 29.1, 1.0) <= 0.5 if kind >= 7 else true
 
 
 ## 본디 빛깔에 물을 들인다. crowd.gdshader의 셈과 같다

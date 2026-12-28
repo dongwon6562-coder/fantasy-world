@@ -93,6 +93,8 @@ func _refresh() -> void:
 		row.queue_free()
 	_line("동전 %s 닢" % Purse.words(Purse.coins) if Purse.coins > 0 else "동전이 없다", UiStyle.GOLD)
 	_bar(_player.hunger.words(), _player.hunger.full, _player.hunger.full <= Hunger.HUNGRY)
+	if Season.cold() > 0.0 or _player.warmth.warm < 0.9:
+		_bar(_player.warmth.words(), _player.warmth.warm, _player.warmth.warm < Warmth.COLD)
 	_bar(_player.wounds.words(), _player.wounds.health, _player.wounds.health < 0.4)
 	if Bag.is_empty():
 		_line("재료가 없다", Color(UiStyle.INK, 0.65))
@@ -111,7 +113,7 @@ func _refresh() -> void:
 	_line(Magic.words(), Color(UiStyle.INK, 0.75)).add_theme_constant_override("line_spacing", -3)
 	if Gear.owned.has("ash"):
 		_line("화살 %d대" % Gear.arrows if Gear.arrows > 0 else "화살이 없다", UiStyle.INK)
-	if Requests.armed or Gear.owned.has("ash"):
+	if Requests.armed or Gear.owned.has("ash") or Gear.worn.cloak:
 		var gear := UiStyle.button("장비 보기")
 		gear.custom_minimum_size.y = 42
 		gear.pressed.connect(_open_gear)

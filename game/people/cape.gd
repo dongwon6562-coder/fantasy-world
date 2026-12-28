@@ -1,0 +1,55 @@
+class_name Cape
+extends MeshInstance3D
+## 겨울에 어깨에 두르는 두꺼운 양모 덮개. 추운 날 밖에 있을 때만 두르고, 집에 들어가면 벗는다.
+## 모형은 art/people/cape.py가 사람마다 몸에 맞춰 짓는다.
+
+const FILE := "res://people/capes/%s.res"
+const FAR := 34.0                ## 이보다 멀면 그리지 않는다
+## 물들인 양모의 빛깔. 풀, 꼭두서니, 호두 껍질, 쪽으로 낼 수 있는 것들이다
+const DYES := [Color(0.150, 0.098, 0.062), Color(0.092, 0.096, 0.102), Color(0.185, 0.048, 0.036), Color(0.056, 0.082, 0.118), Color(0.088, 0.104, 0.052), Color(0.250, 0.205, 0.145), Color(0.165, 0.105, 0.040), Color(0.105, 0.052, 0.070)]
+## 입은 옷과 어울리게 고른 사람들
+const CHOSEN := {"baker": 5, "neighbor": 2, "innkeeper": 1, "lothar": 3, "gerda": 2, "linet": 7, "finn": 4, "berta": 0, "mina": 2, "niko": 3, "lotti": 6, "till": 4, "irma": 1}
+
+var _wait := 0.0
+var _who := ""
+var _body: Node3D
+
+
+## 뼈대에 달아 둔다. skin은 같은 사람의 옷이 쓰는 것
+static func hang(skeleton: Skeleton3D, bound: Skin, who: String, body: Node3D) -> void:
+	if not ResourceLoader.exists(FILE % who) or skeleton.has_node("cape"):
+		return
+	var cape := Cape.new()
+	cape.name = "cape"
+	cape.skin = bound
+	cape._who = who
+	cape._body = body
+	cape.visible = false
+	cape.layers = 3
+	cape.visibility_range_end = FAR
+	cape.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cape._wait = randf()
+	skeleton.add_child(cape)
+
+
+func _process(delta: float) -> void:
+	_wait -= delta
+	if _wait > 0.0:
+		return
+	_wait = 0.7
+	var on: bool = Season.is_winter() and not Place.is_indoors(_body.global_position)
+	if on and mesh == null:
+		mesh = load(FILE % _who)
+		material_override = _wool(DYES[CHOSEN.get(_who, hash(_who) % DYES.size())])
+	visible = on
+
+
+static func _wool(dye: Color) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = load("res://people/shaders/cloth.gdshader")
+	material.set_shader_parameter("weave_tex", load("res://people/textures/wool.webp"))
+	material.set_shader_parameter("weave_normal", load("res://people/textures/wool_normal.webp"))
+	var values := {tint = Vector3(dye.r, dye.g, dye.b), stain = Vector3(dye.r, dye.g, dye.b) * 0.6, stain_amount = 0.4, sheen = 0.55, tiling = 13.0, depth = 1.5, over = 0.045, close = 0.55}
+	for name: String in values:
+		material.set_shader_parameter(name, values[name])
+	return material
