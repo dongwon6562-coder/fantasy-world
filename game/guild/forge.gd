@@ -469,16 +469,31 @@ func _reveal() -> void:
 	_show = Suit.make(what) if slot == "armor" else Arms.make(what)
 	add_child(_show)
 	if slot == "sword":
-		_show.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(68)) * Basis(Vector3.BACK, PI / 2.0), ANVIL + Vector3(-0.50, 0.022, -0.14))
+		_show.global_transform = lay(what)
 	elif slot == "shield":
 		_show.global_transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-28)), ANVIL + Vector3(0, 0.36, 0.02))
 	else:
 		_show.global_transform = Transform3D(Basis(Vector3.UP, 0.25), Vector3(ANVIL.x, _ground() - 0.18, ANVIL.z - 0.40))
 	_light.visible = true
 	_light.global_position = ANVIL + Vector3(0.25, 0.75, 0.55)
-	_player().zoom = 0.94 if slot == "sword" else 0.80
+	_player().zoom = 0.94 * wide(what) if slot == "sword" else 0.80
 	var look := ANVIL + Vector3(0, {"sword": 0.02, "shield": 0.30, "armor": 0.60}[slot], 0)
 	_player().work_at(VIEWS.strike[0], look, VIEWS.strike[2], 0.1)
+
+
+## 다 된 무기를 모루 위에 가로로 눕힌 자리. 긴 것은 가운데가 모루에 오게 한다
+func lay(weapon: String) -> Transform3D:
+	var turned := Basis(Vector3.UP, deg_to_rad(68)) * Basis(Vector3.BACK, PI / 2.0)
+	var span := Arms.span(weapon)
+	if span.y - span.x < 1.1 and span.y > 0.7:
+		return Transform3D(turned, ANVIL + Vector3(-0.50, 0.022, -0.14))
+	return Transform3D(turned, ANVIL + Vector3(0, 0.030, 0) - turned.z * (span.x + span.y) * 0.5)
+
+
+## 긴 무기는 화면에 다 들어오게 물러나고, 짧은 것은 다가가 본다
+func wide(weapon: String) -> float:
+	var span := Arms.span(weapon)
+	return clampf((span.y - span.x) / 1.15, 0.7, 1.25)
 
 
 func receive() -> void:
