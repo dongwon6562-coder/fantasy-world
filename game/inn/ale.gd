@@ -8,6 +8,7 @@ const AT := Vector3(-0.045, -0.005, 0.0)
 const FIST := Vector3(0.0, -0.034, -0.008)       ## 주먹 쥔 손 모형에서 손잡이가 지나는 자리
 
 var _mug: Node3D
+var _arm: Node3D
 
 
 func _init() -> void:
@@ -26,6 +27,7 @@ func _init() -> void:
 	arm.basis = Basis(Vector3.DOWN, fore.cross(Vector3.DOWN), fore)
 	arm.position = AT + Vector3(cos(HANDLE), 0, -sin(HANDLE)) * 0.080 + Vector3(0, 0.066, 0) - arm.basis * FIST
 	add_child(arm)
+	_arm = arm
 	eaten = 0
 
 
@@ -35,6 +37,14 @@ func _show_eaten() -> void:
 	var foam: Node3D = _mug.find_child("foam", true, false)
 	foam.position.y = -0.085 * float(eaten) / SIPS
 	foam.scale = Vector3(1.0, 1.0, 1.0) * lerpf(1.0, 0.96, float(eaten) / SIPS)
+
+
+func show_hand(on: bool) -> void:
+	_arm.visible = on
+
+
+func is_gripped() -> bool:
+	return true
 
 
 func bites() -> int:

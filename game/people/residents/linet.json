@@ -61,7 +61,7 @@
 			"at": [7.82, 17.37],
 			"look": [5.0, 17.6],
 			"stay": [45, 80],
-			"do": ["explain", "loosen", "wipe"],
+			"do": ["explain", "loosen"],
 			"post": true
 		},
 		{

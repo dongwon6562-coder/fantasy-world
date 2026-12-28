@@ -122,6 +122,10 @@ func setup(body: PersonBody, ui: CanvasLayer, folder: String, who: String) -> vo
 	harm.ready.connect(func() -> void: harm.setup(who, _body, self), CONNECT_ONE_SHOT)
 
 
+func body() -> PersonBody:
+	return _body
+
+
 ## 플레이어와 이야기하는 중인가
 func is_busy() -> bool:
 	return _in_talk or not _queue.is_empty() or (_body.is_talking() and partner == null and not _shouting)
