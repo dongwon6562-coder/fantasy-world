@@ -524,7 +524,7 @@ func _bite(beast: Node3D, from: Vector3, power: float, heavy: bool) -> bool:
 		_pressed = beast
 		_pressed_times = 0
 	if Skill.has("press") and _way.art == "great":
-		power *= 1.0 + 0.15 * mini(_pressed_times, 4)
+		power *= 1.0 + 0.10 * mini(_pressed_times, 4)
 	_pressed_times += 1
 	if _ablaze > 0.0:
 		power += 0.55 * Magic.power("fire")
