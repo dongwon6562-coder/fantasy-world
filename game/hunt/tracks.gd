@@ -150,6 +150,7 @@ func _study() -> void:
 	await get_tree().create_timer(1.1).timeout
 	_busy = false
 	get_tree().call_group("notice", "tell", words(one))
+	get_tree().call_group("notice", "tell", wind_words(player))
 	get_tree().call_group("notebook", "learn", "track")
 
 
@@ -165,6 +166,13 @@ func words(one: Dictionary) -> String:
 		return "핏자국이다. %s %s으로 갔다." % ["아직 젖어 있다." if age < 40.0 else "가장자리가 마르기 시작했다." if age < 200.0 else "거의 말랐다.", way]
 	if one.what == BED:
 		return "풀이 눌려 있다. 여기 누워 쉬었다. " + ("아직 따뜻하다." if age < 60.0 else "이미 식었다.")
-	var fast: String = "깊게 파였다. 놀라서 뛰었다. " if one.much > 1.05 else ""
-	var fresh := "가장자리가 또렷하다. 방금 지나갔다." if age < 60.0 else "지나간 지 얼마 안 됐다." if age < 240.0 else "조금 무너졌다. 한참 전에 지나갔다."
-	return "사슴 발자국이다. %s%s%s %s으로 갔다." % ["여럿이다. " if many.size() > 1 else "혼자다. ", fast, fresh, way]
+	var fresh := "방금" if age < 60.0 else "얼마 전" if age < 240.0 else "한참 전에"
+	return "사슴 발자국이다. %s%s %s %s으로 갔다." % ["여럿이" if many.size() > 1 else "한 마리가", " 놀라 뛰어서" if one.much > 1.05 else "", fresh, way]
+
+
+## 지금 바람이 불어오는 쪽을 플레이어가 보는 방향에 견주어 말한다
+func wind_words(player: Node3D) -> String:
+	var way: Vector3 = player.global_basis.inverse() * Herd.here.breeze
+	if absf(way.z) > absf(way.x):
+		return "바람이 얼굴로 불어온다. 이대로 가면 냄새가 앞으로 가지 않는다." if way.z > 0.0 else "바람이 등 뒤에서 분다. 냄새가 앞으로 날아간다."
+	return "바람이 %s에서 분다." % ("왼쪽" if way.x > 0.0 else "오른쪽")
