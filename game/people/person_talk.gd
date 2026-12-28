@@ -233,7 +233,7 @@ func _idle_feel() -> String:
 
 
 func _wants_prompt() -> bool:
-	return _player != null and not _player.riding.is_on() and not _in_talk and not _is_fleeing() and not _is_absorbed() and _distance < (LEAVE_DISTANCE if is_companion() and _player.is_seated() else TALK_DISTANCE) and _is_together() and _player.is_facing(eyes())
+	return _player != null and not _player.riding.is_on() and not _in_talk and not _is_fleeing() and not _is_absorbed() and _distance < (LEAVE_DISTANCE if is_companion() and _player.is_seated() else TALK_DISTANCE) and _is_together() and _player.is_facing(eyes()) and not get_tree().get_nodes_in_group("bag_menu").any(func(bag: CanvasLayer) -> bool: return bag.is_open())
 
 
 ## 달아나는 사람은 말을 섞지 않는다
@@ -583,7 +583,7 @@ func _utter(key: String, text: String, shown: bool) -> void:
 	get_tree().call_group("tavern", "heard", self, _body.feel)
 	_body.talk(load(folder + key.trim_prefix("harm_").trim_prefix("guild_").trim_prefix("ev_").trim_prefix("co_") + ".ogg"), _mouths[key])
 	if shown:
-		_ui.show_line(title, text)
+		_ui.show_line(title, text, _in_talk)
 
 
 static func _event_mood(key: String) -> Array:

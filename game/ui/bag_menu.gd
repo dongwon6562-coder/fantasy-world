@@ -3,14 +3,16 @@ extends CanvasLayer
 
 var _open: Button
 var _panel: PanelContainer
-var _rows: VBoxContainer
+var _rows := VBoxContainer.new()
+var _scroll := ScrollContainer.new()      # 가진 것이 많으면 글만 밀어 올려 본다. 단추는 늘 밑에 보인다
+var _acts := VBoxContainer.new()
 var _player: Node3D
 var _wait := 0.0
 var _gear: GearPage
 
 
 func _ready() -> void:
-	layer = 9
+	layer = 10                     # 마법 단추를 덮는다
 	add_to_group("bag_menu")
 	_open = UiStyle.button("가방")
 	_open.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -23,7 +25,7 @@ func _ready() -> void:
 	Coach.mark(_open, "bag")
 	add_child(_open)
 	_panel = PanelContainer.new()
-	var box := UiStyle.panel(0.86)
+	var box := UiStyle.panel(0.93)
 	box.content_margin_top = 10
 	box.content_margin_bottom = 12
 	_panel.add_theme_stylebox_override("panel", box)
@@ -34,9 +36,17 @@ func _ready() -> void:
 	_panel.offset_top = 56
 	_panel.visible = false
 	add_child(_panel)
-	_rows = VBoxContainer.new()
+	var all := VBoxContainer.new()
+	all.add_theme_constant_override("separation", 8)
+	_panel.add_child(all)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	all.add_child(_scroll)
 	_rows.add_theme_constant_override("separation", 5)
-	_panel.add_child(_rows)
+	_rows.mouse_filter = Control.MOUSE_FILTER_PASS
+	_scroll.add_child(_rows)
+	_acts.add_theme_constant_override("separation", 5)
+	all.add_child(_acts)
 	Bag.changed.connect(_refresh)
 
 
@@ -59,16 +69,27 @@ func _process(delta: float) -> void:
 	if (working or _player.blade.out or _player.bow.out) and _panel.visible:        # 싸울 때도 비워 준다
 		_toggle()
 	_wait -= delta
-	if _panel.visible and _wait <= 0.0:
-		_refresh()
+	if _panel.visible:
+		if _wait <= 0.0 and not _acts.find_children("*", "Button", true, false).any(func(act: Button) -> bool: return act.is_pressed()):
+			_refresh()
+		_fit()
+
+
+## 화면 밑으로 넘치지 않게 글의 높이를 맞춘다
+func _fit() -> void:
+	var room := get_viewport().get_visible_rect().size.y - _panel.offset_top - 52.0 - _acts.get_combined_minimum_size().y
+	var tall := minf(_rows.get_combined_minimum_size().y, room)
+	if absf(_scroll.custom_minimum_size.y - tall) > 0.5:
+		_scroll.custom_minimum_size.y = tall
+		_panel.reset_size()
 
 
 func _refresh() -> void:
 	if not _panel.visible or _player == null:
 		return
 	_wait = 1.0
-	for row in _rows.get_children():
-		_rows.remove_child(row)
+	for row in _rows.get_children() + _acts.get_children():
+		row.get_parent().remove_child(row)
 		row.queue_free()
 	_line("동전 %s 닢" % Purse.words(Purse.coins) if Purse.coins > 0 else "동전이 없다", UiStyle.GOLD)
 	_bar(_player.hunger.words(), _player.hunger.full, _player.hunger.full <= Hunger.HUNGRY)
@@ -94,18 +115,24 @@ func _refresh() -> void:
 		var gear := UiStyle.button("장비 보기")
 		gear.custom_minimum_size.y = 42
 		gear.pressed.connect(_open_gear)
-		_rows.add_child(gear)
+		_acts.add_child(gear)
+	var meal := HBoxContainer.new()
+	meal.add_theme_constant_override("separation", 5)
 	if Bag.count("apple") > 0 and not _player.is_holding():
-		var eat := UiStyle.button("사과 꺼내 먹기")
+		var eat := UiStyle.button("사과 먹기")
 		eat.custom_minimum_size.y = 42
 		eat.pressed.connect(_take_apple)
-		_rows.add_child(eat)
+		meal.add_child(eat)
 	if Bag.count("berry") > 0:
 		var taste := UiStyle.button("산딸기 먹기")
 		taste.custom_minimum_size.y = 42
 		taste.pressed.connect(_eat_berry)
-		_rows.add_child(taste)
-	_panel.reset_size()
+		meal.add_child(taste)
+	for one: Button in meal.get_children():
+		one.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_acts.add_child(meal)
+	meal.visible = meal.get_child_count() > 0
+	_acts.visible = meal.visible or _acts.get_child_count() > 1
 
 
 ## 글 아래에 얼마나 남았는지 가는 줄로 보여 준다

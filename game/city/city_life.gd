@@ -92,11 +92,11 @@ func _call_out(delta: float, eye: Vector3) -> void:
 			continue
 		if one.stall >= 0 and one.doing == "keep" and Time.get_ticks_msec() - int(_hailed.get(one.stall, -999999)) > 90000 and not law.is_feared():
 			_hailed[one.stall] = Time.get_ticks_msec()
-			_say(one, "keep")
+			_say(one, "keep", false)
 			_chirp = 6.0
 			return
 		if one.stall < 0 and one.spoken == 0 and _player.is_facing(_face_of(one)) and randf() < 0.05:
-			_say(one, _word_for(one))
+			_say(one, _word_for(one), false)
 			_chirp = randf_range(25.0, 50.0)
 			return
 
@@ -145,7 +145,8 @@ func _lines_of(one: Crowd.Walker) -> Dictionary:
 	return _lines[who]
 
 
-func _say(one: Crowd.Walker, topic: String) -> void:
+## held는 내가 말을 걸어서 하는 말인가. 지나가며 하는 말은 누르는 것을 막지 않는다
+func _say(one: Crowd.Walker, topic: String, held := true) -> void:
 	var who := Crowd.LOOKS[one.look]
 	var texts: Array = _lines_of(one)[topic]
 	var i := randi() % texts.size()
@@ -158,7 +159,7 @@ func _say(one: Crowd.Walker, topic: String) -> void:
 	one.spoken += 1
 	one.chat = 1.0
 	_utter(one, key)
-	_ui.show_line(_title(one), texts[i])
+	_ui.show_line(_title(one), texts[i], held)
 
 
 func _utter(one: Crowd.Walker, key: String) -> void:
@@ -314,7 +315,7 @@ func see_blade() -> void:
 		if Crowd.LOOKS[one.look] in Crowd.GUARD:
 			if one.body != null and Time.get_ticks_msec() > _warned and _with == null:
 				_warned = Time.get_ticks_msec() + 30000
-				_say(one, "sword")
+				_say(one, "sword", false)
 		elif one.at.distance_to(here) < 3.0 and one.body != null:
 			one.body.person.gesture("startle")
 

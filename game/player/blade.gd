@@ -163,7 +163,7 @@ func _build_buttons() -> void:
 	layer.layer = 9
 	_draw_button = UiStyle.button("칼")
 	UiStyle.place_corner(_draw_button, 284, 212, 72, 16)
-	_draw_button.pressed.connect(func() -> void: sheathe() if out else draw())
+	_draw_button.pressed.connect(_switch)
 	_cut_button = UiStyle.button("베기")
 	UiStyle.place_corner(_cut_button, 92, 0, 170, 82)
 	_cut_button.button_down.connect(_press)
@@ -216,6 +216,13 @@ func draw() -> void:
 	await _move(HOLD, 0.42)
 	_busy = false
 	make_room(false)
+
+
+func _switch() -> void:
+	if out:
+		sheathe()
+	else:
+		draw()
 
 
 func sheathe() -> void:

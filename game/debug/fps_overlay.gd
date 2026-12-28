@@ -8,7 +8,7 @@ var _elapsed := 0.0
 
 
 func _ready() -> void:
-	layer = 100
+	layer = 19                     # 메뉴와 수첩을 펼치면 그 뒤로 간다
 	_label.position = Vector2(64, 12)
 	_label.flat = true
 	_label.focus_mode = Control.FOCUS_NONE

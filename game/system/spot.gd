@@ -51,7 +51,8 @@ func _process(_delta: float) -> void:
 	_frame = Engine.get_process_frames()
 	var player := get_tree().get_first_node_in_group("player")
 	_best = null
-	if hushed:
+	var bag := get_tree().get_first_node_in_group("bag_menu")
+	if hushed or bag != null and bag.is_open():
 		_button.visible = false
 		return
 	var text := ""
@@ -76,3 +77,4 @@ func _process(_delta: float) -> void:
 	_button.visible = _best != null
 	if _best != null:
 		_button.text = text
+		UiStyle.keep_clear(_button, 1, player)
