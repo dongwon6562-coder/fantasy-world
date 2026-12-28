@@ -58,7 +58,7 @@ func _process(delta: float) -> void:
 	else:
 		warm = maxf(warm - passed / FREEZE * cold * (1.0 - Gear.worth("cloak", "warm", 0.0)) * (0.7 if player.hunger.hearty > 0.0 else 1.0), 0.0)
 	if warm <= NUMB and player.wounds.health > SAFE:
-		player.wounds.health = maxf(player.wounds.health - passed / 240.0, SAFE)
+		player.wounds.health = maxf(player.wounds.health - passed / 110.0, SAFE)
 	_tell()
 	_seen = lerpf(_seen, 1.0 - smoothstep(0.0, COOL, warm), 1.0 - exp(-1.5 * delta))
 	_frost.visible = _seen > 0.01
