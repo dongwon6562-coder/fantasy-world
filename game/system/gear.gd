@@ -6,9 +6,9 @@ signal changed
 
 ## 재료: [이름, 팔 때 하나의 값]
 const STUFF := {"scrap": ["고철", 0.5], "leather": ["가죽 조각", 1.0], "fang": ["늑대 송곳니", 2.0], "scale": ["돌비늘", 4.0], "hide": ["트롤 가죽", 9.0], "charm": ["고블린 목걸이", 3.0], "blue": ["푸른 쇠", 12.0], "drake": ["비룡 비늘", 11.0], "talon": ["비룡 송곳니", 16.0], "pelt": ["사슴 가죽", 4.0], "antler": ["사슴 뿔", 5.0]}
-const SLOTS := {"sword": "칼", "shield": "방패", "armor": "갑옷", "bow": "활", "shoes": "신"}
+const SLOTS := {"sword": "칼", "shield": "방패", "armor": "갑옷", "bow": "활", "shoes": "신", "cloak": "겉옷"}
 ## power 베는 힘, quick 휘두르는 빠르기, reach 더 닿는 거리, tire 숨이 차는 정도, stop 방패가 받아 내는 힘, ward 덜 다치는 만큼, pace 걸음, long 칼의 길이,
-## fast 화살의 빠르기, ease 당기는 빠르기, hush 발소리가 줄어드는 만큼. by가 있는 것은 하겐이 아니라 그 사람이 만들어 준다
+## fast 화살의 빠르기, ease 당기는 빠르기, hush 발소리가 줄어드는 만큼, warm 추위를 막는 만큼. by가 있는 것은 하겐이 아니라 그 사람이 만들어 준다
 const KINDS := {
 	"sword": {slot = "sword", name = "길드의 칼", text = "길드에서 받은 칼. 어디 하나 모난 데가 없다."},
 	"long": {slot = "sword", name = "장검", long = 0.94, power = 1.22, reach = 0.18, needs = {"scrap": 6}, price = 8, text = "길고 곧은 양날. 한 걸음 밖에서 먼저 닿는다."},
@@ -25,6 +25,8 @@ const KINDS := {
 	"ash": {slot = "bow", name = "물푸레나무 활", text = "이졸데가 길에서 쓰던 활. 손때가 묻어 손잡이가 반들반들하다."},
 	"horn": {slot = "bow", name = "뿔활", power = 1.35, fast = 1.16, ease = 0.88, by = "isolde", needs = {"antler": 1, "pelt": 1}, price = 8, text = "나무에 사슴뿔을 덧대 다시 휘었다. 당기기는 뻑뻑해도 화살이 곧게 멀리 간다."},
 	"soft": {slot = "shoes", name = "사슴 가죽 신", hush = 0.45, by = "sophie", needs = {"pelt": 2}, price = 5, text = "소피가 바닥까지 가죽으로 꿰맨 신. 마른 잎을 밟아도 소리가 작다."},
+	"wool": {slot = "cloak", name = "양모 망토", warm = 0.62, by = "linet", price = 7, text = "두 번 두드려 짠 두꺼운 양모. 눈이 와도 겉에서만 녹는다."},
+	"fur": {slot = "cloak", name = "사슴털 외투", warm = 0.85, by = "sophie", needs = {"pelt": 3}, price = 6, text = "털을 안쪽으로 넣어 지은 외투. 눈보라 속에서도 등이 따뜻하다."},
 }
 const FINE := ["쓸 만한", "잘 벼린", "빼어난"]     ## 벼린 솜씨
 const BETTER := 0.06             ## 솜씨가 한 단계 좋을 때마다 좋아지는 만큼
@@ -54,7 +56,7 @@ func remember() -> Dictionary:
 func recall(kept: Dictionary) -> void:
 	stuff = {}
 	owned = {"sword": {fine = 0, wear = 0.0}, "shield": {fine = 0, wear = 0.0}}
-	worn = {"sword": "sword", "shield": "shield", "armor": "", "bow": "", "shoes": ""}
+	worn = {"sword": "sword", "shield": "shield", "armor": "", "bow": "", "shoes": "", "cloak": ""}
 	arrows = clampi(int(kept.get("arrows", 0)), 0, QUIVER)
 	for item: String in kept.get("stuff", {}):
 		if STUFF.has(item):

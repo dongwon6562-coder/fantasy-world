@@ -19,6 +19,7 @@ const GATE_SEEN := -186.0        ## 큰 도시에서 이보다 깊이 들면 성
 var _where := ""                 # 카메라가 있는 곳: near(골목과 광장), far(마을 밖), lower(아랫마을), high(산 위), city(큰 도시의 문 앞), deep(그 안쪽)
 var _through := false            # 광장과 아랫마을 사이의 길 너머가 보이는가
 var _hidden_square: Array[Node3D] = []
+var _hush := 0.0                 # 눈이 바깥 소리를 삼키는 정도
 
 
 func _init() -> void:
@@ -41,6 +42,8 @@ func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return
+	if absf(_hush - (Weather.snow * 0.6 + Weather.snowfall * 0.4)) > 0.021:
+		_set_sound()
 	var eye := camera.global_position
 	var where := "high" if eye.x < Mountain.WEST and eye.y > HIGH else "deep" if eye.z < GATE_SEEN else "city" if eye.z < CITY_FROM else "far" if eye.z < SQUARE_GONE else "lower" if eye.x > Homes.EDGE and eye.z > 0.0 else "near"
 	var through := Homes.sees_through(eye) if where == "lower" or where == "near" and eye.z > SquareRoute.GATE_Z else false
@@ -96,7 +99,13 @@ func tell(who: String, hidden: bool, wall: float) -> void:
 		node.visible = not alone
 		node.process_mode = Node.PROCESS_MODE_DISABLED if alone else Node.PROCESS_MODE_INHERIT
 	_show_parts()
-	var muffled: float = _walls.values().max()
+	_set_sound()
+
+
+func _set_sound() -> void:
+	var muffled: float = _walls.values().max() if _walls else 0.0
 	var bus := AudioServer.get_bus_index("Outside")
-	(AudioServer.get_bus_effect(bus, 0) as AudioEffectLowPassFilter).cutoff_hz = lerpf(18000.0, 420.0, sqrt(muffled))
-	AudioServer.set_bus_volume_db(bus, lerpf(0.0, -9.0, muffled))
+	# 쌓인 눈은 소리를 삼킨다. 눈이 오는 동안에는 더하다
+	_hush = snappedf(Weather.snow * 0.6 + Weather.snowfall * 0.4, 0.02)
+	(AudioServer.get_bus_effect(bus, 0) as AudioEffectLowPassFilter).cutoff_hz = lerpf(18000.0, 420.0, sqrt(muffled)) * lerpf(1.0, 0.30, _hush)
+	AudioServer.set_bus_volume_db(bus, lerpf(0.0, -9.0, muffled) - 4.0 * _hush)

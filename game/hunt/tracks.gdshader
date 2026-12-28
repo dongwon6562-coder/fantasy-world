@@ -52,6 +52,9 @@ void fragment() {
 		much = smoothstep(0.95, 0.35, r) * 0.45 * mine.y * (0.7 + 0.6 * grain(UV * 22.0));
 		tint = vec3(0.060, 0.050, 0.026);
 	}
+	if (mine.x < 0.5 || mine.x > 1.5) {      // 눈 위의 자국은 흙빛 대신 푸른 그늘이다
+		tint = mix(tint, SNOW * vec3(0.34, 0.40, 0.52), smoothstep(0.1, 0.5, snow));
+	}
 	float near = smoothstep(26.0, 17.0, length(VERTEX) * (1.0 - 0.3 * keen));
 	ALBEDO = vec3(0.0);               // 얇게 덮는 것은 나무 그림자를 받지 못해 그늘에서 떠 보인다. 볕은 빼고 하늘빛만 받는다
 	ALPHA = clamp(much, 0.0, 1.0) * near;

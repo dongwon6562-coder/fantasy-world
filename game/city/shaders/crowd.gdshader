@@ -4,6 +4,7 @@ render_mode cull_disabled, ambient_light_disabled;
 // CUSTOM0 뼈 번호, CUSTOM1 무게, UV.x 부위, UV.y 겹쳐 입은 차례(보는 사람 쪽으로 당기는 거리). INSTANCE_CUSTOM: 지금 장면, 앞 몸짓의 장면, 지금 몸짓으로 옮겨 온 정도, 사람마다 다른 수
 #include "res://alley/shaders/common.gdshaderinc"
 
+global uniform vec4 season;                    // y가 다 차면 겨울이라 모두 어깨를 덮는다
 uniform sampler2D poses : filter_nearest, repeat_disable;
 uniform vec3 dyes[12];           // 옷에 곱하는 빛깔
 uniform vec3 hairs[6];
@@ -70,7 +71,7 @@ void vertex() {
 	if (part >= 2) {
 		paint = mix(paint, vec3(0.105, 0.078, 0.052), 0.75 * fract(who * 11.3) * (1.0 - smoothstep(0.02, 0.40, high)));
 	}
-	if (part == 6 && fract(who * 17.3 + 0.2) > 0.62 || part >= 7 && fract(who * 29.1) > 0.5) {     // 두르지 않은 사람
+	if (part == 6 && season.y < 0.995 && fract(who * 17.3 + 0.2) > 0.62 || part >= 7 && fract(who * 29.1) > 0.5) {     // 두르지 않은 사람
 		VERTEX = vec3(0.0, 0.5, 0.0);
 	} else if (UV.y > 0.0) {
 		vec3 way = (CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz) * mat3(MODEL_MATRIX) - VERTEX;

@@ -6,6 +6,7 @@ func _ready() -> void:
 	PersonLook.dress($Model, "innkeeper")
 	PersonLook.lighten($Model, "innkeeper")
 	$Body.setup($Model, $Voice, "innkeeper", true)
+	Cape.hang($Body.skeleton, $Body.skeleton.find_child("whole", false, false).skin, "innkeeper", self)
 	$Talk.title = "여관 주인 브루노"
 	$Talk.moods = InnkeeperTalk.MOODS
 	$Talk.setup($Body, $Ui, "res://people/talk/innkeeper/", "innkeeper")

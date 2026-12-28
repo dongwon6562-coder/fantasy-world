@@ -3,6 +3,7 @@ render_mode ambient_light_disabled;
 // 아랫마을의 땅. 정점 색: R 흙길, G 갈아 놓은 밭, B 얼룩, A 구운 빛을 쓰는 정도(가장자리는 옛 들판의 빛으로 이어진다).
 #include "res://alley/shaders/common.gdshaderinc"
 #include "res://weather/shaders/wet.gdshaderinc"
+#include "res://weather/shaders/snow.gdshaderinc"
 
 uniform sampler2D grass_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D grass_detail : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -78,15 +79,37 @@ void fragment() {
 		a *= 1.0 - 0.35 * pool;
 		ao = mix(ao, 1.0, pool);
 	}
+	if (season.w > 0.0) {
+		a = mix(a, dot(a, vec3(0.33)) * vec3(1.35, 1.06, 0.62), season.w * 0.75 * (1.0 - bare));
+	}
+	if (season.z > 0.0) {
+		a = mix(a, a * vec3(0.80, 1.18, 0.62), season.z * (1.0 - bare));
+	}
+	float white = 0.0;
+	if (snow > 0.01) {
+		float trodden = path * (1.0 - field) * smoothstep(0.25, 0.60, broad * 0.6 + fine * 0.4 + 0.05);
+		white = snow_ground(0.45 * broad + 0.25 * fine + 0.4 * (1.0 - near.a) + 0.15, max(trodden, field * 0.75 * near.a)) * (1.0 - smoothstep(0.25, 0.75, shelter(at) + (fine - 0.5) * 0.4));
+		vec3 relief = snow_relief(at);
+		a = mix(a, SNOW * relief.y * mix(1.0, 0.72, trodden * (1.0 - 0.5 * fine)), white);
+		rough = mix(rough, 0.85, white);
+		ao = mix(ao, 1.0, white * 0.8);
+		n = normalize(mix(n, flat_normal + (VIEW_MATRIX * vec4(relief.x, 0.0, relief.z, 0.0)).xyz, white * 0.85));
+		soaked *= 1.0 - white;
+		pool *= 1.0 - white;
+		stony *= 1.0 - white;
+	}
 	NORMAL = n;
 	vec3 light = dusk(vec3(0.50, 0.40, 0.46));
 	if (COLOR.a > 0.0) {
 		light = mix(light, baked_light(lightmap, nightmap, daymap, UV2), smoothstep(0.0, 1.0, COLOR.a));
 	}
 	light *= clamp(1.0 + dot(bump, vec3(0.0, 0.4, 0.0) + sun_direction * 0.6), 0.35, 1.7);
-	ALBEDO = a * mix(0.55, 1.0, ao);
+	ALBEDO = a * (1.0 - SNOW_CALM * white) * mix(0.55, 1.0, ao);
 	ROUGHNESS = rough;
 	SPECULAR = mix(0.1, 0.4, max(soaked, stony * 0.5));
+	if (white > 0.1) {
+		ALBEDO += white * snow_glitter(world_pos, (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz, length(VERTEX)) * 6.0;
+	}
 	EMISSION = a * light * mix(0.65, 1.0, ao);
 	if (soaked > 0.05 || stony > 0.2) {
 		vec3 wn = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz;

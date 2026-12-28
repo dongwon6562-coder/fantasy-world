@@ -18,6 +18,8 @@ const GUILD := "res://people/talk/guild/%s/"      ## 의뢰를 맡겼거나 꾸�
 const HARM_MOODS := {"pain": ["startle", -0.6], "beg": ["", -0.5], "saved": ["nod", 0.5], "witness": ["startle", -0.5], "murder": ["startle", -0.7], "fear": ["startle", -0.5], "victim": ["startle", -0.35], "sorry": ["nod", 0.0], "unforgiven": ["nod", -0.4], "wounded": ["nod", 0.0], "hero": ["greet", 0.8], "mourn": ["nod", -0.35], "kin": ["nod", -0.6]}
 const RUEFUL := [["harm_sorry", "미안해요. 제가 잘못했어요."], ["harm_leave", "가 볼게요."]]
 const GIFT := ["gift_which", "이거 드릴게요."]
+const SEASON := "res://people/talk/season/%s/"     ## 계절을 두고 하는 말과 겨울 겉옷 이야기
+const SEASON_MOODS := {"autumn": ["explain", 0.5], "snow": ["nod", 0.7], "cold": ["", 0.2], "spring": ["nod", 0.8]}
 const EVENTS := "res://people/talk/events/%s/"     ## 축제, 고블린 습격, 큰비, 산의 비룡을 두고 하는 말
 const EVENT_MOODS := {"feast": ["laugh", 0.8], "raid_soon": ["explain", -0.2], "raid_won": ["greet", 0.7], "raid_lost": ["nod", -0.4], "flood_soon": ["explain", -0.1], "flood_saved": ["greet", 0.7], "flood_flooded": ["nod", -0.4], "ice": ["startle", -0.1], "healed": ["greet", 0.85], "wyvern_near": ["explain", -0.1], "wyvern_slain": ["greet", 0.7]}
 const COMPANY := "res://people/talk/company/%s/"   ## 플레이어와 함께 다니는 동안의 말
@@ -110,6 +112,13 @@ func setup(body: PersonBody, ui: CanvasLayer, folder: String, who: String) -> vo
 		more = load(EVENTS % who + who + "_mouth.json").data
 		for key: String in more:
 			_mouths["ev_" + key] = more[key]
+	if ResourceLoader.exists(SEASON % who + who + "_mouth.json"):
+		more = load(SEASON % who + who + ".json").data
+		for topic: String in more:
+			_lines["se_" + topic] = more[topic]
+		more = load(SEASON % who + who + "_mouth.json").data
+		for key: String in more:
+			_mouths["se_" + key] = more[key]
 	if ResourceLoader.exists(COMPANY % who + who + "_mouth.json"):
 		more = load(COMPANY % who + who + ".json").data
 		for topic: String in more:
@@ -507,10 +516,26 @@ func _hail() -> String:
 	if _lines.has(sky) and _spoke_of.get(sky, -1) != Day.count and usual != "morning":
 		_spoke_of[sky] = Day.count
 		return sky
+	var season := _season_word()
+	if season and usual != "morning":
+		return season
 	if Bonds.is_friend(_who) and _warmed != Day.count:
 		_warmed = Day.count
 		return "friend"
 	return usual
+
+
+## 계절을 두고 하는 말. 계절마다 한 번, 겨울에는 눈이 올 때와 맑을 때 한 번씩 한다
+func _season_word() -> String:
+	var word := ""
+	match Season.now():
+		Season.AUTUMN: word = "se_autumn" if Season.days_in() >= 1 else ""
+		Season.WINTER: word = "se_snow" if Weather.is_snowing() else "se_cold"
+		Season.SPRING: word = "se_spring"
+	if word == "" or not _lines.has(word) or not _mouths.has(word + "_0") or Day.count - _spoke_of.get(word, -99) < Season.LONG:
+		return ""
+	_spoke_of[word] = Day.count
+	return word
 
 
 ## 오늘 처음 하는 아침 인사인가
@@ -569,8 +594,8 @@ func _next_line() -> void:
 
 
 func _utter(key: String, text: String, shown: bool) -> void:
-	var folder := COMPANY % _who if key.begins_with("co_") else EVENTS % _who if key.begins_with("ev_") else HARM % _who if key.begins_with("harm_") else GUILD % _who if key.begins_with("guild_") else _folder
-	var mood: Array = moods[key] if folder == _folder else ["nod", 0.6] if key.begins_with("guild_") else _event_mood(key) if key.begins_with("ev_") else Company.mood(key) if key.begins_with("co_") else HARM_MOODS[key.trim_prefix("harm_").get_slice("_", 0)]
+	var folder := SEASON % _who if key.begins_with("se_") else COMPANY % _who if key.begins_with("co_") else EVENTS % _who if key.begins_with("ev_") else HARM % _who if key.begins_with("harm_") else GUILD % _who if key.begins_with("guild_") else _folder
+	var mood: Array = moods[key] if folder == _folder else SEASON_MOODS.get(key.get_slice("_", 1), ["explain", 0.6]) if key.begins_with("se_") else ["nod", 0.6] if key.begins_with("guild_") else _event_mood(key) if key.begins_with("ev_") else Company.mood(key) if key.begins_with("co_") else HARM_MOODS[key.trim_prefix("harm_").get_slice("_", 0)]
 	_body.cheer = mood[1]
 	_body.feel = PersonFeel.of(key, mood)
 	if mood[0] and (mood[0] != "explain" or _body.waist.is_empty()):
@@ -581,7 +606,7 @@ func _utter(key: String, text: String, shown: bool) -> void:
 		if other != self:
 			other._body.listen(_body.feel)
 	get_tree().call_group("tavern", "heard", self, _body.feel)
-	_body.talk(load(folder + key.trim_prefix("harm_").trim_prefix("guild_").trim_prefix("ev_").trim_prefix("co_") + ".ogg"), _mouths[key])
+	_body.talk(load(folder + key.trim_prefix("harm_").trim_prefix("guild_").trim_prefix("ev_").trim_prefix("co_").trim_prefix("se_") + ".ogg"), _mouths[key])
 	if shown:
 		_ui.show_line(title, text, _in_talk)
 

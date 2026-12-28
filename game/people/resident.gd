@@ -55,6 +55,7 @@ func _ready() -> void:
 	_figure.name = "Model"   # 빵집이 안 보이는 사람을 감출 때 찾는 이름
 	add_child(_figure)
 	$Body.setup(_figure, $Voice, who, true)
+	Cape.hang($Body.skeleton, $Body.skeleton.get_node("whole").skin, who, self)
 	$Body.ease = me.make.get("lids", 0.15)
 	$Talk.title = me.title
 	$Talk.moods = {}

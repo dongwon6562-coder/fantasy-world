@@ -3,6 +3,7 @@ render_mode ambient_light_disabled;
 // 자갈길. 정점 색 R이 클수록 돌이 흙과 풀에 묻히고, G는 돌의 밝기다.
 #include "common.gdshaderinc"
 #include "res://weather/shaders/wet.gdshaderinc"
+#include "res://weather/shaders/snow.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D detail_tex : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -76,6 +77,21 @@ void fragment() {
 		NORMAL = n;
 	}
 
+	float white = 0.0;
+	if (snow > 0.01) {
+		// 길 가운데는 발길에 다져져 돌머리가 드러나고, 가장자리와 틈에는 눈이 남는다
+		float trodden = smoothstep(0.55, 0.10, COLOR.r) * trodden_at(world_pos.xz, broad);
+		white = snow_ground(0.5 * broad + 0.5 * (1.0 - d.a) + 0.18, trodden) * (1.0 - smoothstep(0.25, 0.75, shelter(world_pos.xz) + (broad - 0.5) * 0.4));
+		vec3 relief = snow_relief(world_pos.xz);
+		a = mix(a, SNOW * relief.y * mix(1.0, 0.70, trodden * (1.0 - 0.5 * broad)), white);
+		rough = mix(rough, mix(0.85, 0.55, trodden), white);
+		ao = mix(ao, 1.0, white * 0.8);
+		n = normalize(mix(n, flat_normal + (VIEW_MATRIX * vec4(relief.x, 0.0, relief.z, 0.0)).xyz, white * 0.85));
+		NORMAL = n;
+		soaked *= 1.0 - white;
+		pool *= 1.0 - white;
+	}
+
 	vec3 light = baked_light(lightmap, nightmap, daymap, UV2);
 	if (feast * feasting > 0.0) {
 		light += texture(feastmap, UV2).rgb * feast;
@@ -86,11 +102,14 @@ void fragment() {
 	light *= clamp(1.0 + dot(bump, vec3(0.0, 0.4, 0.0) + sun_direction * 0.6), 0.35, 1.7);
 	float open = clamp(dot(light, vec3(0.5)) * 1.6, 0.0, 1.0);
 
-	ALBEDO = a * mix(0.5, 1.0, ao);
+	ALBEDO = a * (1.0 - SNOW_CALM * white) * mix(0.5, 1.0, ao);
 	ROUGHNESS = rough;
 	SPECULAR = 0.45;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz;
 	vec3 wv = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
+	if (white > 0.1) {
+		ALBEDO += white * snow_glitter(world_pos, wv, length(VERTEX)) * 6.0;
+	}
 	EMISSION = a * light * ao + sky_reflection(wv, wn, rough, open * ao) * (1.0 + 0.9 * soaked);
 	if (soaked > 0.05 && glint_a.w > 0.01) {
 		EMISSION += lamp_glints(world_pos, wv, normalize(mix(wn, vec3(0.0, 1.0, 0.0), 0.6)), mix(14.0, 260.0, pool)) * soaked * mix(0.16 * d.a, 0.9, pool);

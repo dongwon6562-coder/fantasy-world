@@ -25,9 +25,10 @@ func _process(_delta: float) -> void:
 		return
 	var at := camera.global_position
 	var water: Vector3 = get_parent().on_stream(at)
-	_turn("stream", 1.0 - smoothstep(1.5, 26.0, Vector2(at.x - water.x, at.z - water.z).length()))
+	# 겨울에는 가장자리가 얼어 물소리도 여려진다
+	_turn("stream", (0.62 if Season.is_winter() else 1.0) * (1.0 - smoothstep(1.5, 26.0, Vector2(at.x - water.x, at.z - water.z).length())))
 	# 밤에는 새가 자고, 비가 오면 빗소리가 대신한다
-	_turn("forest", smoothstep(-50.0, -72.0, at.z) * (1.0 - Day.night) * (1.0 - 0.7 * Weather.rain))
+	_turn("forest", smoothstep(-50.0, -72.0, at.z) * (1.0 - Day.night) * (1.0 - 0.7 * Weather.rain) * (1.0 if not Season.is_winter() else 0.42 - 0.2 * Weather.snowfall))
 
 
 func _turn(name: String, loud: float) -> void:

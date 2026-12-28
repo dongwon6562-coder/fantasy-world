@@ -1,6 +1,6 @@
 class_name HuntTalk
 extends RefCounted
-## 사냥을 두고 주민과 나누는 말. 이졸데는 옛 활과 화살을 팔고 뿔활을 만들어 주고, 소피는 사슴 가죽으로 신을 짓는다.
+## 사냥과 겨울 채비를 두고 주민과 나누는 말. 리네트는 겨울에 양모 망토를 판다. 이졸데는 옛 활과 화살을 팔고 뿔활을 만들어 주고, 소피는 사슴 가죽으로 신을 짓는다.
 
 const BOW := 3                   ## 옛 활과 화살 여덟 대의 값
 const FIRST := 8
@@ -20,6 +20,10 @@ static func topics(who: String, usual: Array) -> Array:
 				more.append(["bow_horn", "사슴뿔로 활을 고칠 수 있어요?"])
 	elif who == "sophie" and not Gear.owned.has("soft") and Gear.count("pelt") > 0:
 		more.append(["shoes_ask", "이 가죽으로 신을 지을 수 있어요?"])
+	if who == "linet" and Season.now() in [Season.AUTUMN, Season.WINTER] and not Gear.owned.has("wool"):
+		more.append(["cloak_ask", "따뜻한 겉옷이 있을까요?"])
+	elif who == "sophie" and not Gear.owned.has("fur") and _has_stuff("fur"):
+		more.append(["fur_ask", "이 가죽으로 외투를 지을 수 있어요?"])
 	return more + usual
 
 
@@ -54,6 +58,19 @@ static func answer(talk: PersonTalk, topic: String) -> bool:
 			talk._say("shoes_ask", talk._offer.bind([["shoes_yes", "지어 주세요. (동전 %s 닢)" % Purse.words(Gear.KINDS.soft.price)], ["keep", "가죽을 더 모아 올게요."]] if _has_stuff("soft") else [["keep", "가죽을 더 모아 올게요."]]))
 		"shoes_yes":
 			_make(talk, "soft", "소피가 가죽을 마르고 한 땀씩 꿰맸다. 바늘 소리만 들렸다.", "shoes_done", "shoes_poor")
+		"cloak_ask":
+			talk._say("se_cloak_ask", talk._offer.bind([["cloak_yes", "살게요. (동전 %s 닢)" % Purse.words(Gear.KINDS.wool.price)], ["keep", "다음에 올게요."]]))
+		"cloak_yes":
+			if not Purse.pay(Gear.KINDS.wool.price):
+				talk._say("se_cloak_poor", talk._offer_topics)
+				return true
+			Bonds.add(talk._who, "trade")
+			Gear.receive("wool", 1)
+			talk._say("se_cloak_done", talk._offer_topics)
+		"fur_ask":
+			talk._say("se_fur_ask", talk._offer.bind([["fur_yes", "지어 주세요. (동전 %s 닢)" % Purse.words(Gear.KINDS.fur.price)], ["keep", "조금 더 생각할게요."]]))
+		"fur_yes":
+			_make(talk, "fur", "소피가 가죽을 이어 붙이고 안쪽의 털을 빗겼다. 창밖에는 바람이 불었다.", "se_fur_done", "shoes_poor")
 		_:
 			return false
 	return true

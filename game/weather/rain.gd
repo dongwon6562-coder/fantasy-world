@@ -1,9 +1,10 @@
 extends Node3D
-## 보이고 들리는 비: 빗줄기, 튀는 물방울, 빗소리와 먼 천둥, 젖은 바닥에 비치는 등불.
+## 보이고 들리는 비와 눈: 빗줄기, 튀는 물방울, 눈송이, 빗소리와 먼 천둥, 젖은 바닥에 비치는 등불.
 
 const HERE := "res://weather/"
 const DROPS := 1500              ## 화질이 가장 좋을 때의 빗방울 수
 const SPLASHES := 420
+const FLAKES := 2600
 ## 지붕의 그림과 그것이 덮는 땅(낮은 쪽 구석의 x, z와 너비, 깊이). art/weather/weather.py와 같다
 const ROOFS := {
 	"roofs": Vector4(-32.0, -64.0, 102.0, 128.0),
@@ -13,6 +14,7 @@ const GLINTS := ["glint_a", "glint_b", "glint_c"]
 
 var _drops: MultiMeshInstance3D
 var _splashes: MultiMeshInstance3D
+var _flakes: MultiMeshInstance3D
 var _heavy: AudioStreamPlayer
 var _light: AudioStreamPlayer
 var _thunder := AudioStreamPlayer.new()
@@ -26,8 +28,10 @@ func _ready() -> void:
 	add_to_group("quality")
 	_drops = _scatter("rain", DROPS)
 	_splashes = _scatter("splash", SPLASHES)
+	_flakes = _scatter("flake", FLAKES)
 	_heavy = _loop("rain")
 	_light = _loop("drizzle")
+	add_child(Footprints.new())
 	_thunder.stream = load(HERE + "sounds/thunder.ogg")
 	_thunder.bus = "Outside"
 	add_child(_thunder)
@@ -38,6 +42,7 @@ func set_quality(now: Dictionary) -> void:
 	_plenty = lerpf(0.45, 1.0, clampf(inverse_lerp(0.4, 1.0, now.grass), 0.0, 1.0))
 	_drops.multimesh.visible_instance_count = int(DROPS * _plenty)
 	_splashes.multimesh.visible_instance_count = int(SPLASHES * _plenty)
+	_flakes.multimesh.visible_instance_count = int(FLAKES * _plenty)
 
 
 func _scatter(shader: String, amount: int) -> MultiMeshInstance3D:
@@ -74,6 +79,7 @@ func _process(delta: float) -> void:
 	var rain: float = Weather.rain
 	var outdoors: bool = not get_tree().get_first_node_in_group("outside").is_hidden()
 	_drops.visible = rain > 0.01 and outdoors
+	_flakes.visible = Weather.snowfall > 0.01 and outdoors
 	_splashes.visible = rain > 0.05 and outdoors
 	_hush(_heavy, smoothstep(0.35, 1.0, rain), -5.0)
 	_hush(_light, smoothstep(0.0, 0.3, rain) * (1.0 - 0.6 * smoothstep(0.5, 1.0, rain)), -6.0)

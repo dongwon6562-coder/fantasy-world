@@ -116,6 +116,10 @@ func ideas() -> Array:
 	var late: bool = Day.night > 0.4
 	if player.hunger.full < player.hunger.HUNGRY:
 		_add(out, "eat", "배를 채우자", "배가 고프면 힘이 빠지고 상처도 더디 낫는다. 빵은 한 닢이고, 재료가 있으면 여관에서 끓여 먹을 수 있다.", "place inn" if late else "place bakery")
+	if player.warmth.warm < Warmth.COOL and Season.cold() > 0.0:
+		_add(out, "warm", "몸을 녹이자", "몸이 식으면 걸음이 굼떠지고 상처가 생긴다. 집 안이나 불가에 있으면 금세 돌아온다.", "place inn" if late else "place bakery")
+	elif Season.is_winter() and not Gear.worn.cloak:
+		_add(out, "cloak", "겨울 겉옷 구하기", "맨몸으로는 밖에 오래 못 있는다. 천을 파는 리네트에게 두꺼운 양모 망토가 있고, 사슴 가죽 석 장이면 소피가 털외투를 지어 준다.", "who linet")
 	if player.wounds.health < 0.6:
 		_add(out, "rest", "쉬어야겠다", "다친 데가 욱신거린다. 침대에서 자고 나면 낫는다.", "place inn")
 	if Day.part == 2:

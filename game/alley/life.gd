@@ -6,6 +6,7 @@ const CHIMNEYS := [Vector3(-4.44, 10.6, -9.2), Vector3(-10.62, 9.35, -33.75), Ve
 const WIND := Vector3(1.1, 0, 0.5)
 const FLOCK_CENTER := Vector3(-6, 27, -95)
 const BIRD_COUNT := 11
+const CHIRPS := [0.45, 1.0, 0.6, 0.0]     ## 봄, 여름, 가을, 겨울에 풀벌레가 우는 정도
 
 var _birds: MultiMesh
 var _flock: MultiMeshInstance3D
@@ -30,6 +31,7 @@ func _ready() -> void:
 	Day.changed.connect(_follow_time)
 	Weather.rain_began.connect(_follow_time)
 	Weather.rain_ended.connect(_follow_time)
+	Season.changed.connect(_follow_time)
 	_follow_time()
 
 
@@ -39,12 +41,12 @@ func _follow_time() -> void:
 	_flock.visible = night < 0.35 and not Weather.is_raining()
 	_leaves.color = Color.WHITE.lerp(Color(0.05, 0.065, 0.11), smoothstep(0.1, 0.8, night))
 	_dust.visible = not Weather.is_raining() and night < 0.45 and Day.light < 0.6     # 먼지는 낮은 햇살에서만 반짝인다
-	_fireflies.emitting = night > 0.55 and not Weather.is_raining()
-	_moths.visible = night > 0.55
-	var singing := smoothstep(0.1, 0.5, Day.light) * (1.0 if Day.part < 5 else 0.55) * (0.35 if Weather.is_raining() else 1.0)     # 새는 아침에 가장 많이 운다
+	_fireflies.emitting = night > 0.55 and not Weather.is_raining() and Season.now() in [Season.SPRING, Season.SUMMER]
+	_moths.visible = night > 0.55 and not Season.is_winter()
+	var singing := smoothstep(0.1, 0.5, Day.light) * (1.0 if Day.part < 5 else 0.55) * (0.35 if Weather.is_raining() else 1.0) * (0.14 if Season.is_winter() else 1.0)     # 새는 아침에 가장 많이 운다
 	_evening.volume_db = linear_to_db(maxf(1.0 - maxf(night, Day.light * 0.7), 0.001)) - 4.0
 	_songbirds.volume_db = linear_to_db(maxf(singing, 0.001)) - 6.0
-	_crickets.volume_db = linear_to_db(maxf(smoothstep(0.2, 1.0, night), 0.001)) - 7.0
+	_crickets.volume_db = linear_to_db(maxf(smoothstep(0.2, 1.0, night) * CHIRPS[Season.now()], 0.001)) - 7.0
 
 
 func _process(delta: float) -> void:

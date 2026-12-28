@@ -1,5 +1,6 @@
 // 숲속의 빛. 나무 사이로 새어 드는 햇살은 그림자 대신 식으로 어림한다.
 #include "res://alley/shaders/common.gdshaderinc"
+#include "res://weather/shaders/snow.gdshaderinc"
 global uniform float wet;
 global uniform float rain;
 

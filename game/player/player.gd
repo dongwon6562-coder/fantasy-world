@@ -69,6 +69,7 @@ var _slowness := 1.0
 @onready var wounds: Wounds = $Wounds
 ## 배고픔
 @onready var hunger: Hunger = $Hunger
+var warmth := Warmth.new()
 ## 칼과 방패
 @onready var blade: Blade = $Camera/Blade
 ## 활
@@ -87,10 +88,12 @@ func _ready() -> void:
 	_puddles.stream = _step_sounds("res://weather/sounds/step_wet_%d.ogg", 3)
 	add_child(_puddles)
 	_floors["wood"] = _step_sounds("res://bakery/sounds/step_wood_%d.ogg", 4)
+	_floors["snow"] = _step_sounds("res://weather/sounds/step_snow_%d.ogg", 6)
 	_floors["earth"] = _step_sounds("res://forest/sounds/step_earth_%d.ogg", 4)
 	walk_on("stone")
 	Memory.keep(self, "player")
 	add_child(_handing)
+	add_child(warmth)
 	_handing.setup(_hand)
 
 
@@ -125,6 +128,11 @@ func _step_sounds(path: String, count: int) -> AudioStreamRandomizer:
 
 
 ## 밟는 바닥이 바뀌었다: "stone", "wood", "earth"
+## 눈이 쌓인 데서는 발이 푹푹 빠진다
+func _wade() -> float:
+	return 1.0 - 0.10 * smoothstep(0.4, 1.0, Weather.snow) if Forest.is_outside(global_position) and not Place.is_indoors(global_position) else 1.0
+
+
 func walk_on(floor_kind: String) -> void:
 	_steps.stream = _floors[floor_kind]
 
@@ -461,7 +469,7 @@ func _physics_process(delta: float) -> void:
 	var input := _stick_value + _keyboard() if not wounds.fallen else Vector2.ZERO
 	var strength := clampf(input.length(), 0.0, 1.0)
 	# 살짝 밀면 걷고, 끝까지 밀면 빠르게 걷는다
-	var speed := 0.0 if strength < 0.12 else lerpf(WALK_SPEED * 0.6, RUN_SPEED, smoothstep(0.12, 1.0, strength)) * wounds.pace() * hunger.pace() * blade.pace() * bow.pace() * (0.52 if low else 1.0) * drag
+	var speed := 0.0 if strength < 0.12 else lerpf(WALK_SPEED * 0.6, RUN_SPEED, smoothstep(0.12, 1.0, strength)) * wounds.pace() * hunger.pace() * warmth.pace() * _wade() * blade.pace() * bow.pace() * (0.52 if low else 1.0) * drag
 	if held_load() != null:
 		speed = minf(speed, held_load().top_speed())
 	var direction := Basis(Vector3.UP, _yaw) * Vector3(input.x, 0, input.y).normalized()
@@ -506,6 +514,8 @@ func _process(delta: float) -> void:
 		speed = 0.0
 	elif floori(_walked / STRIDE) != stride_before and is_on_floor():
 		var ground := "" if not Forest.is_outside(global_position) else "wood" if House.standing() and House.mine.has_floor(global_position) else "wood" if MountainThings.on_bridge(global_position) else "stone" if Ruin.has_floor(global_position) else "earth"
+		if ground in ["", "earth"] and Weather.snow > 0.25 and not Place.is_indoors(global_position):
+			ground = "snow"
 		if ground != _ground:
 			_ground = ground
 			walk_on(ground if ground else "stone")

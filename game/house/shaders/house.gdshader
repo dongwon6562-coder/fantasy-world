@@ -81,6 +81,11 @@ void fragment() {
 	float damp = wet * (1.0 - inner) * smoothstep(-0.2, 0.5, up + 0.1);
 	a *= mix(1.0, 0.58, damp);
 	rough = mix(rough, 0.32, damp);
+	if (snow > 0.01 && !loose) {
+		float white = snow_on(up, patchy + 0.15) * (1.0 - inner);
+		a = mix(a, SNOW, white);
+		rough = mix(rough, 0.85, white);
+	}
 	float open = 0.92;
 	vec3 light = mix(under_canopy(wn, open) * mix(0.45, 1.0, clamp(here.y * 0.9 + 0.75, 0.0, 1.0)), vec3(0.0), inner);
 	vec3 wv = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;

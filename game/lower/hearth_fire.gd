@@ -28,10 +28,16 @@ func _ready() -> void:
 	for spot: Array in tongues:
 		_flame(_at + Vector3(spot[0], 0, spot[1]) * _size, spot[2] * _size, spot[3] * _size, fire)
 	_add_sparks(_at + Vector3(0, 0.18, 0))
+	add_to_group("warm_fires")
 	_sound = _add_sound(_at + Vector3(0, 0.2, 0))
 	if _heard > 0.0:
 		_sound.max_distance = _heard * 2.0
 		_sound.bus = "Outside" if AudioServer.get_bus_index("Outside") >= 0 else "Master"
+
+
+## 불이 타는 자리
+func middle() -> Vector3:
+	return to_global(_at)
 
 
 func listen(on: bool) -> void:

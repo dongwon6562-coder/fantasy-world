@@ -99,6 +99,8 @@ func board() -> Array:
 func _can_be(name: String) -> bool:
 	if name == "wyvern":
 		return is_instance_valid(Wyvern.here) and Wyvern.here.slain < 0
+	if ALL[name].kind == "bring" and Gather.YIELD.has(ALL[name].item):        # 제철이 아닌 것은 구해 오라고 하지 않는다
+		return Gather.YIELD[ALL[name].item][Season.now()] >= 0.5 and Gather.YIELD[ALL[name].item][Season.on(Day.count + ALL[name].days)] >= 0.5
 	return name != "warden" or Magic.stone and is_instance_valid(Deep.here) and not Deep.here.fallen
 
 

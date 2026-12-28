@@ -10,6 +10,7 @@ uniform vec3 tint = vec3(1.0);
 uniform float moss = 0.5;           // 위를 보는 면에 끼는 이끼
 uniform float tall = 1000.0;
 uniform float bend = 0.0;           // 낚싯대가 휜 정도
+uniform float bough = 1.0;           // 눈이 얹히는 정도. 손에 든 것은 0
 uniform float water_line = 0.0;     // 물에 잠긴 돌이 젖어 있는 높이
 
 varying vec3 world_pos;
@@ -43,9 +44,15 @@ void fragment() {
 	float damp = max(wet * smoothstep(-0.2, 0.6, world_normal.y + 0.15), smoothstep(water_line, water_line - 0.10, height));
 	a *= mix(1.0, 0.55, damp);
 	float rough = mix(mix(0.55, 1.0, d.b), 0.30, damp * (1.0 - 0.5 * green));
+	float white = 0.0;
+	if (snow > 0.01) {
+		white = snow_on(world_normal.y, patchy * 0.8 + 0.3 * (1.0 - d.a) + 0.1) * mix(0.5, 0.97, open) * bough * smoothstep(water_line, water_line + 0.05, height);
+		a = mix(a, SNOW, white);
+		rough = mix(rough, 0.85, white);
+	}
 	float ao = painted ? 1.0 : d.a * COLOR.r;
 	float sun = sunbeams(world_pos, open);
-	ALBEDO = a * sun * mix(0.6, 1.0, ao);
+	ALBEDO = a * (1.0 - SNOW_CALM * white) * sun * mix(0.6, 1.0, ao);
 	ROUGHNESS = rough;
 	SPECULAR = 0.2 * sun;
 	vec3 wv = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;

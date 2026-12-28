@@ -3,6 +3,7 @@ render_mode ambient_light_disabled;
 // 라이트맵을 쓰는 단단한 물체: 돌담, 회벽, 나무, 기와, 소품.
 #include "common.gdshaderinc"
 #include "res://weather/shaders/wet.gdshaderinc"
+#include "res://weather/shaders/snow.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D detail_tex : filter_linear_mipmap_anisotropic, repeat_enable;   // 법선 XY, 거칠기, 가림
@@ -23,14 +24,17 @@ uniform float grime = 0.0;   // 땅 가까운 곳과 위쪽 면에 끼는 때와
 varying vec3 world_pos;
 varying vec3 world_normal;
 varying float rained;        // 비가 닿는 정도
+varying float open_above;    // 눈이 내려앉을 수 있는 정도
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = MODEL_NORMAL_MATRIX * NORMAL;
 	rained = 0.0;
-	if (wet > 0.01) {
+	open_above = 0.0;
+	if (max(wet, snow) > 0.01) {
 		float top = roof_height(world_pos.xz + normalize(world_normal.xz + vec2(1e-4)) * 0.12);
-		rained = wet * smoothstep(0.45, 0.25, top - world_pos.y) * smoothstep(-0.3, 0.4, world_normal.y + 0.25);
+		open_above = smoothstep(0.45, 0.25, top - world_pos.y);
+		rained = wet * open_above * smoothstep(-0.3, 0.4, world_normal.y + 0.25);
 	}
 }
 
@@ -70,7 +74,18 @@ void fragment() {
 		a *= mix(1.0, 0.60, soaked);
 		rough = mix(rough, rough * 0.38, soaked);
 	}
-	ALBEDO = a * mix(0.55, 1.0, d.a);
+	float white = 0.0;
+	if (snow > 0.01 && open_above > 0.01) {
+		float up = normalize(world_normal).y;
+		float drift = smoothstep(0.30, 0.02, world_pos.y - ground_y + broad * 0.22) * smoothstep(-0.2, 0.0, up);     // 벽 밑에 몰린 눈
+		white = max(snow_on(up, 0.55 * broad + 0.45 * (1.0 - d.a) + 0.15), drift * snow) * smoothstep(0.2, 0.8, open_above);
+		a = mix(a, SNOW, white);
+		rough = mix(rough, 0.85, white);
+		d.a = mix(d.a, 1.0, white);
+		n = normalize(mix(n, normalize((VIEW_MATRIX * vec4(world_normal, 0.0)).xyz), white * 0.7));
+		NORMAL = n;
+	}
+	ALBEDO = a * (1.0 - SNOW_CALM * white) * mix(0.55, 1.0, d.a);
 	ROUGHNESS = rough;
 	METALLIC = metal;
 	SPECULAR = 0.18 + metal * 0.4;

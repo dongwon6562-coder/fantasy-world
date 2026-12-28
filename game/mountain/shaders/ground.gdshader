@@ -112,8 +112,9 @@ void fragment() {
 			hole += d.a * path * rest;
 		}
 	}
-	float white = smoothstep(0.35, 0.65, cover.b * (1.0 - smoothstep(0.02, 0.4, form.a)) + (fine - 0.5) * 0.5 + (hole - 0.7) * 0.3);
-	a = mix(a, vec3(0.31, 0.33, 0.365), white);
+	a = mix(a, dot(a, vec3(0.33)) * vec3(1.30, 1.06, 0.66), season.w * 0.6 * rest);
+	float white = smoothstep(0.35, 0.65, max(cover.b, snow * 1.15 * smoothstep(0.50, 0.80, wn.y)) * (1.0 - smoothstep(0.02, 0.4, form.a) * (1.0 - 0.52 * snow)) + (fine - 0.5) * 0.5 + (hole - 0.7) * 0.3);
+	a = mix(a, mix(vec3(0.31, 0.33, 0.365), SNOW * snow_relief(at.xz).y, snow), white);
 	bump *= 1.0 - 0.7 * white;
 	rough = mix(rough, 0.75, white);
 	a *= mix(1.0, 0.62, wet * (1.0 - white));
@@ -124,7 +125,7 @@ void fragment() {
 	float sky = form.b;
 	float ao = mix(0.35, 1.0, hole);
 	float sun = in_sun(uv, time);
-	ALBEDO = a * sun * mix(0.7, 1.0, ao);
+	ALBEDO = a * (1.0 - SNOW_CALM * white * snow) * sun * mix(0.7, 1.0, ao);
 	ROUGHNESS = rough;
 	SPECULAR = 0.15 * sun;
 	vec3 light = sky_color(normalize(n + vec3(0.0, 0.6, 0.0)));

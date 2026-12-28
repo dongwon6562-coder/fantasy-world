@@ -1,0 +1,18 @@
+{
+	"autumn_0": {
+		"shape": "eeeeeeoooooooooiiiieeeeeeeeeeiiiiioooooooooooeeeeeoooooiiiioooooooooooooooooiiiieeeeeeeeeeeeeeiiiioooooooooeeeeeiiiiiaaaaaaaaaa",
+		"open": "0478777777876498359999889873046595099900620368425800563765433210000000000349054388478899588788888888899757633300655424333110000"
+	},
+	"snow_0": {
+		"shape": "ooooooiiiiiaaaaiiiiieeeeiiiiiioooooiiiioooooeeeeeoooooeeeeoooooaaaaaaaaaaaaaaaaaeeeeoooooiiiiaaaaaaaaaaeeeeoooooiiiiiiiiioooooooooo",
+		"open": "07899999985333776789099988997207687378909777777249977776547655504400000000000000587988754369584687766770667033658865654675543210000"
+	},
+	"cold_0": {
+		"shape": "aaaaaaooooiiiieeeeooooeeeeeeeeeeiiiieeeeeeeeeiiiiiiiiiiiiiooooooooooooooooooiiiiaaaaaaaaaaeeeeeeeeeeiiiiiiiiii",
+		"open": "09966708898889845788888698000899999966983155397888457424350032100000000000999688336520087636510367434543100000"
+	},
+	"spring_0": {
+		"shape": "ooooooiiiioooooeeeeoooooooiiiiaaaaeeeeeeeeeeeeeeeeeeeeeeeeoooooaaaaaaaaaaaaaaaaaooooaaaaaooooiiiiiooooiiiiieeeeiiiiiiiiiiii",
+		"open": "000780985797898088904114779999934700300290000483054994477766544333210000000000180668763675340298775454566763443232331100000"
+	}
+}
