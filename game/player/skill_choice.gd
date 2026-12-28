@@ -1,6 +1,6 @@
 class_name SkillChoice
 extends CanvasLayer
-## 솜씨가 한 단계 늘면, 싸움이 끝나고 한숨 돌린 뒤에 기술 둘 가운데 하나를 고르게 한다. 미루면 수첩의 "싸움 솜씨"에서 고를 수 있다.
+## 솜씨가 한 단계 늘면, 싸움이 끝나고 한숨 돌린 뒤에 기술 둘 가운데 하나를 고르게 한다. 솜씨가 쌓이면 갈라지는 길도 여기서 고른다. 미루면 수첩의 "싸움 솜씨"에서 고를 수 있다.
 
 const CALM := 2.2                ## 싸움이 끝나고 이만큼 조용해야 뜬다
 
@@ -29,13 +29,25 @@ func _process(delta: float) -> void:
 		if _in_danger():         # 고르는 중에 습격을 받으면 접어 둔다
 			_close()
 		return
-	var next := Skill.waiting()
-	if next.is_empty() or _busy or _later.has(str(next)) or _in_danger() or get_parent().is_working() or get_parent().wounds.fallen:
+	var next := _next()
+	if next.is_empty() or _busy or _in_danger() or get_parent().is_working() or get_parent().wounds.fallen:
 		_quiet = 0.0
 		return
 	_quiet += delta
 	if _quiet > CALM:
-		show_choice(next[0], next[1])
+		if next[0] == "path":
+			show_paths()
+		else:
+			show_choice(next[0], next[1])
+
+
+## 고를 것 하나: [솜씨, 단계] 또는 ["path", 걸음]. 미룬 것은 건너뛴다
+func _next() -> Array:
+	var skill := Skill.waiting()
+	if skill and not _later.has(str(skill)):
+		return skill
+	var step := ["path", Skill.walked()]
+	return step if Skill.path_waiting() and not _later.has(str(step)) else []
 
 
 func _in_danger() -> bool:
@@ -43,6 +55,26 @@ func _in_danger() -> bool:
 
 
 func show_choice(art: String, step: int) -> void:
+	_open("%s 솜씨가 늘었다. 무엇을 익힐까?" % Skill.NAMES[art], [art, step], Skill.CHOICES[art][step].map(func(one: Array) -> Button:
+		return _card(one[1], one[2], func() -> void:
+			Skill.choose(art, step, one[0])
+			get_tree().call_group("notice", "tell", "기술을 익혔다: %s" % one[1]))))
+
+
+## 전사, 마법사, 사냥꾼 가운데 한 길로 한 걸음. 끝까지 간 길은 나오지 않는다
+func show_paths() -> void:
+	var cards: Array = []
+	for way: String in Skill.PATHS:
+		if Skill.path[way] >= 3:
+			continue
+		var step: Array = Skill.PATHS[way][2][Skill.path[way]]
+		cards.append(_card(Skill.PATHS[way][0], "%s: %s" % step, func() -> void:
+			Skill.walk(way)
+			get_tree().call_group("notice", "tell", "%s의 길을 한 걸음 걸었다: %s" % [Skill.PATHS[way][0], step[0]]), 206, Skill.path[way]))
+	_open("그동안 싸워 온 몸이 한 단계 자랐다. 어느 길로 갈까?" if Skill.walked() == 0 else "다시 갈림길이다. 어느 길로 한 걸음 더 갈까?", ["path", Skill.walked()], cards)
+
+
+func _open(words: String, what: Array, cards: Array) -> void:
 	_close()
 	_panel = ColorRect.new()         # 뒤의 단추가 눌리지 않게 덮는다
 	_panel.color = Color(0.03, 0.02, 0.01, 0.55)
@@ -55,45 +87,45 @@ func show_choice(art: String, step: int) -> void:
 	box.add_theme_constant_override("separation", 10)
 	_panel.add_child(box)
 	var title := UiStyle.label(UiStyle.BOLD, 20, UiStyle.GOLD)
-	title.text = "%s 솜씨가 늘었다. 무엇을 익힐까?" % Skill.NAMES[art]
+	title.text = words
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	box.add_child(row)
-	for one: Array in Skill.CHOICES[art][step]:
-		row.add_child(_card(one, func() -> void:
-			Skill.choose(art, step, one[0])
-			get_tree().call_group("notice", "tell", "기술을 익혔다: %s" % one[1])
-			_close()))
+	for card: Button in cards:
+		row.add_child(card)
 	var later := UiStyle.button("나중에 고르기")
 	later.custom_minimum_size = Vector2(170, 44)
 	later.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	later.pressed.connect(func() -> void:
-		_later[str([art, step])] = true
+		_later[str(what)] = true
 		_close())
 	box.add_child(later)
 	_panel.modulate.a = 0.0
 	create_tween().tween_property(_panel, "modulate:a", 1.0, 0.25)
 
 
-func _card(one: Array, picked: Callable) -> Button:
+## steps를 주면 이름 곁에 걸어온 걸음을 점으로 보여 준다
+func _card(title: String, text: String, picked: Callable, wide := 268, steps := -1) -> Button:
 	var card := UiStyle.button("")
-	card.custom_minimum_size = Vector2(268, 142)
+	card.custom_minimum_size = Vector2(wide, 142)
 	card.add_theme_stylebox_override("normal", UiStyle.panel(0.94))
-	card.pressed.connect(picked)
+	card.pressed.connect(func() -> void:
+		picked.call()
+		_close())
 	var words := VBoxContainer.new()
 	words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	words.add_theme_constant_override("separation", 8)
 	card.add_child(words)
 	var name_ := UiStyle.label(UiStyle.BOLD, 19, UiStyle.INK)
-	name_.text = one[1]
+	name_.text = title + ("   " + "●".repeat(steps) + "○".repeat(3 - steps) if steps >= 0 else "")
 	words.add_child(name_)
 	var about := UiStyle.label(UiStyle.REGULAR, 15, Color(UiStyle.INK, 0.86))
-	about.text = NoteStyle.whole(one[2])
+	about.text = NoteStyle.whole(text)
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	about.custom_minimum_size.x = 236
+	about.custom_minimum_size.x = wide - 32
 	words.add_child(about)
 	return card
 

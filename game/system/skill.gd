@@ -148,8 +148,12 @@ func depth() -> int:
 
 ## 지금 나아갈 수 있는 걸음이 남았는가
 func path_waiting() -> bool:
-	var walked: int = path.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
-	return PATH_AT.filter(func(at: int) -> bool: return depth() >= at).size() > walked
+	return PATH_AT.filter(func(at: int) -> bool: return depth() >= at).size() > walked()
+
+
+## 모든 길에서 걸어온 걸음
+func walked() -> int:
+	return path.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
 
 
 ## 다음 걸음까지 남은 단계. 더 없으면 0

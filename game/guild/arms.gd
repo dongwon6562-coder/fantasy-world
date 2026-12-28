@@ -56,6 +56,17 @@ static func make(name: String) -> Node3D:
 	return thing
 
 
+## 쥔 자리에서 뒤끝(x)과 앞끝(y)까지, m
+static func span(name: String) -> Vector2:
+	var thing := make(name)
+	var ends := Vector2(9, -9)
+	for part: MeshInstance3D in thing.find_children("*", "MeshInstance3D", true, false):
+		var box := part.transform * part.get_aabb()
+		ends = Vector2(minf(ends.x, box.position.z), maxf(ends.y, box.end.z))
+	thing.free()
+	return ends
+
+
 static func _material(name: String, stuff: String) -> ShaderMaterial:
 	var key := name + "/" + stuff
 	if not _materials.has(key):

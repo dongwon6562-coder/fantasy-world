@@ -72,6 +72,26 @@ const WAYS := {
 }
 
 
+const HANDS := {"shield": "한 손으로 쓴다. 왼손에 방패를 든다.", "two": "두 손으로 쥔다. 방패는 쓰지 못하고 무기로 막는다.", "second": "두 손에 하나씩 든다. 방패는 쓰지 못한다."}
+
+
+## 무기끼리 견주는 값. 손놀림까지 셈한다: power 한 번 칠 때의 세기, quick 빠르기, reach 닿는 거리, stop 막아 내는 힘
+static func measure(weapon: String, what: String) -> float:
+	var way := of(weapon)
+	var own: float = Gear.worth_of(weapon, what, 0.0 if what == "reach" else 1.0)
+	match what:
+		"reach":
+			return own + way.reach
+		"stop":
+			return way.stop
+		"tire":
+			return own
+	var add := func(sum: float, cut: Dictionary) -> float: return sum + (cut.power if what == "power" else cut.rise + cut.fall)
+	var mean: float = way.cuts.reduce(add, 0.0) / way.cuts.size()
+	var plain: float = WAYS.sword.cuts.reduce(add, 0.0) / WAYS.sword.cuts.size()
+	return own * (mean / plain if what == "power" else plain / mean)
+
+
 static func of(weapon: String) -> Dictionary:
 	return WAYS[Gear.KINDS[weapon].get("way", "sword")]
 

@@ -486,7 +486,7 @@ func receive() -> void:
 		return
 	var made := what
 	_leave()
-	get_tree().call_group("notice", "tell", "%s %s." % [PersonHarm.with(Gear.title(made), "을", "를"), {"sword": "허리에 찼다", "shield": "등에 멨다", "armor": "입었다"}[Gear.KINDS[made].slot]] if _better else "전에 벼린 것이 더 낫다. 그대로 쓰기로 했다.")
+	get_tree().call_group("notice", "tell", "%s %s." % [PersonHarm.with(Gear.title(made), "을", "를"), {"sword": "등에 멨다" if Handling.of(made).hand == "two" else "허리에 찼다", "shield": "등에 멨다", "armor": "입었다"}[Gear.KINDS[made].slot]] if _better else "전에 벼린 것이 더 낫다. 그대로 쓰기로 했다.")
 	_talk.murmur("fg_give_0", true)
 
 
