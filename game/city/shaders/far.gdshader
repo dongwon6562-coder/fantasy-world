@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode ambient_light_disabled;
 // 멀리서 본 도시와 거리 뒤의 집들. 구운 빛이 없어 하늘과 땅에서 오는 빛을 식으로 어림한다. 정점 색은 빛깔에 곱한다.
 #include "res://alley/shaders/common.gdshaderinc"
+#include "res://weather/shaders/snow.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 tint = vec3(1.0);
@@ -21,6 +22,7 @@ void fragment() {
 	vec4 t = pane ? vec4(0.055, 0.06, 0.07, 1.0) : texture(albedo_tex, UV);
 	vec3 a = mix(vec3(dot(t.rgb, vec3(0.3, 0.59, 0.11))), t.rgb, saturation) * tint * COLOR.rgb;
 	a *= 0.80 + 0.36 * value_noise(world_pos.xz * 0.23 + world_pos.y * 0.31);
+	a = mix(a, SNOW, snow_on(world_normal.y, value_noise(world_pos.xz * 1.3 + world_pos.y) + 0.2) * 0.92 * (1.0 - t.a * shine));
 	float up = world_normal.y * 0.5 + 0.5;
 	vec3 light = mix(dusk(vec3(0.17, 0.115, 0.085)), sky_color(vec3(0.0, 1.0, 0.0)) * 0.62 + sky_color(normalize(vec3(world_normal.x, 0.35, world_normal.z))) * 0.30, up);
 	ALBEDO = a;

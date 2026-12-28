@@ -21,11 +21,13 @@ uniform float calm = 0.35;          // 풋빛을 이만큼 가라앉힌다
 varying float ao;
 varying float open;
 varying float kind;
+varying float high;
 varying vec3 world_pos;
 varying flat float time;
 
 void vertex() {
 	VERTEX *= smoothstep(camp.w * 0.72, camp.w + 0.001, distance(MODEL_MATRIX[3].xz, camp.xz));      // 모닥불 자리의 풀은 밟혀 눕는다
+	VERTEX *= (1.0 - 0.35 * snow) * (1.0 - smoothstep(0.35, 0.75, snow) * step(0.42, INSTANCE_CUSTOM.y));      // 눈에 묻힌다
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float height = world_pos.y - MODEL_MATRIX[3].y;
 	float gust = 0.45 + 0.7 * rain + 0.45 * sin(TIME * 0.4 + world_pos.x * 0.10 + world_pos.z * 0.08);
@@ -35,6 +37,7 @@ void vertex() {
 	VERTEX += back * (lean * 0.30 * COLOR.g + vec3(wave.x, 0.0, wave.y) * gust * sway * COLOR.g);
 	time = sun_time();
 	ao = COLOR.r;
+	high = COLOR.g;
 	open = mix(INSTANCE_CUSTOM.x, 1.0, smoothstep(tall * 0.35, tall, height));
 	kind = fract(INSTANCE_CUSTOM.y + COLOR.b * 0.35);
 }
@@ -44,6 +47,9 @@ void fragment() {
 	vec2 texel = UV * vec2(textureSize(albedo_tex, 0));
 	float lod = max(0.0, 0.5 * log2(max(dot(dFdx(texel), dFdx(texel)), dot(dFdy(texel), dFdy(texel)))));
 	float alpha = t.a * (1.0 + max(lod - 0.6, 0.0) * 0.14 * alpha_boost);
+	if (snow > 0.01) {
+		alpha *= smoothstep(0.02, 0.10, high + 0.02 - snow * (0.10 + 0.30 * value_noise(world_pos.xz * 4.3)));
+	}
 	vec3 face = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
 	alpha *= smoothstep(card_fade * 0.5, card_fade + 0.001, abs(dot(face, VIEW)));
 	alpha = clamp((alpha - 0.45) / max(fwidth(alpha), 0.001) + 0.5, 0.0, 1.0);
@@ -53,12 +59,16 @@ void fragment() {
 	ALPHA = alpha;
 	vec3 a = t.rgb * tint * mix(vec3(0.86, 0.94, 0.90), vec3(1.16, 1.06, 0.82), kind);
 	a = mix(a, vec3(dot(a, vec3(0.3, 0.59, 0.11))) * vec3(0.80, 0.98, 0.72), calm);
+	a = mix(a, dot(a, vec3(0.3, 0.59, 0.11)) * vec3(1.35, 1.08, 0.62), season.w * 0.8);
 	a *= 1.0 - 0.25 * wet;
 	vec2 nxy = texture(detail_tex, UV).xy * 2.0 - 1.0;
 	vec3 base = FRONT_FACING ? NORMAL : -NORMAL;
 	vec3 n = normalize(base + (TANGENT * nxy.x + BINORMAL * nxy.y) * normal_depth);
 	NORMAL = n;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz;
+	if (snow > 0.01) {
+		a = mix(a, SNOW, snow_on(clamp(wn.y * 0.45 + 0.42, 0.0, 1.0), value_noise(world_pos.xz * 4.1) + 0.1) * 0.28);
+	}
 	float sun = in_sun(area_uv(world_pos.xz), time) * mix(0.55, 1.0, ao);
 	ALBEDO = a * sun;
 	ROUGHNESS = 1.0;

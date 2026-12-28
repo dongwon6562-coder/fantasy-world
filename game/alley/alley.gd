@@ -35,19 +35,19 @@ const SURFACES := {
 	"iron": ["timber", {tint = Color(0.20, 0.19, 0.19), metal = 0.1, roughness_scale = 1.0, saturation = 0.1}],
 }
 const PLANTS := {
-	"leafcard": {tint = Color(0.80, 0.70, 0.56), translucency = 0.50, sway = 0.07, dry_amount = 0.45, card_fade = 0.5, through = 0.5, ambient = 1.25, normal_depth = 1.1},
-	"grasscard": {tint = Color(0.95, 0.88, 0.55), translucency = 0.35, sway = 0.09, dry_amount = 0.55, ambient = 1.5,
+	"leafcard": {falls = 1.0, tint = Color(0.80, 0.70, 0.56), translucency = 0.50, sway = 0.07, dry_amount = 0.45, card_fade = 0.5, through = 0.5, ambient = 1.25, normal_depth = 1.1},
+	"grasscard": {grassy = 1.0, tint = Color(0.95, 0.88, 0.55), translucency = 0.35, sway = 0.09, dry_amount = 0.55, ambient = 1.5,
 		alpha_boost = 5.0, through = 0.6, card_fade = 0.3},
 	"ivy": {tint = Color(0.44, 0.46, 0.30), translucency = 0.5, sway = 0.02, dry_amount = 0.35, day_calm = 0.34},
-	"grass_medium_01": {tint = Color(0.85, 0.85, 0.55), ambient = 2.2, through = 0.4, alpha_boost = 7.0, translucency = 0.4, sway = 0.05},
-	"grass_bermuda_01": {tint = Color(0.9, 0.95, 0.6), ambient = 2.0, through = 0.4, alpha_boost = 7.0, translucency = 0.35, sway = 0.03},
+	"grass_medium_01": {grassy = 1.0, tint = Color(0.85, 0.85, 0.55), ambient = 2.2, through = 0.4, alpha_boost = 7.0, translucency = 0.4, sway = 0.05},
+	"grass_bermuda_01": {grassy = 1.0, tint = Color(0.9, 0.95, 0.6), ambient = 2.0, through = 0.4, alpha_boost = 7.0, translucency = 0.35, sway = 0.03},
 	"fern_02": {translucency = 0.7, sway = 0.03},
-	"celandine_01": {translucency = 0.5, sway = 0.015, dry_amount = 0.2},
-	"periwinkle_plant": {translucency = 0.5, sway = 0.02, dry_amount = 0.0},
-	"dandelion_01": {translucency = 0.5, sway = 0.02, dry_amount = 0.1},
+	"celandine_01": {withers = 1.0, translucency = 0.5, sway = 0.015, dry_amount = 0.2},
+	"periwinkle_plant": {withers = 1.0, translucency = 0.5, sway = 0.02, dry_amount = 0.0},
+	"dandelion_01": {withers = 1.0, translucency = 0.5, sway = 0.02, dry_amount = 0.1},
 	"nettle_plant": {translucency = 0.6, sway = 0.03, dry_amount = 0.2},
 	"weed_plant_02": {translucency = 0.4, sway = 0.01, dry_amount = 0.2},
-	"wheat": {tint = Color(0.80, 0.72, 0.58), translucency = 0.45, sway = 0.10, dry_amount = 0.15, ambient = 1.4, alpha_boost = 5.0, through = 0.7, card_fade = 0.25, day_calm = 0.05},
+	"wheat": {withers = 1.0, tint = Color(0.80, 0.72, 0.58), translucency = 0.45, sway = 0.10, dry_amount = 0.15, ambient = 1.4, alpha_boost = 5.0, through = 0.7, card_fade = 0.25, day_calm = 0.05},
 	"cabbage": {tint = Color(0.62, 0.70, 0.62), translucency = 0.35, sway = 0.0, dry_amount = 0.10, ambient = 1.25, through = 0.7},
 }
 ## 이 거리보다 먼 작은 풀은 그리지 않는다
@@ -156,7 +156,7 @@ func forget_place(root: Node3D, place: String) -> void:
 
 ## 엔진은 투명한 물체를 먼 것부터 그린다. 잎은 가까운 것부터 그려야 뒤에 가려진 잎을 건너뛸 수 있어서 순서를 뒤집는다.
 func _process(delta: float) -> void:
-	if absf(Weather.overcast + Weather.mist * 2.0 - _cloud) > 0.004:
+	if absf(Weather.overcast + _haze() * 2.0 - _cloud) > 0.004:
 		_follow_time()
 	_sort_in -= delta
 	var camera := get_viewport().get_camera_3d()
@@ -226,7 +226,7 @@ func _follow_time() -> void:
 		_sun.light_color = dusk.lerp(Color(1.0, 0.60, 0.34).lerp(DAY_SUN, up), light)
 		sunlight *= lerpf(1.0, smoothstep(-0.5, 9.0, Day.sun().y), light)
 	var cloud: float = Weather.overcast
-	_cloud = cloud + Weather.mist * 2.0
+	_cloud = cloud + _haze() * 2.0
 	var clear := 1.0 - smoothstep(0.0, 0.62, cloud)
 	sunlight *= clear
 	_sun.light_energy = 5.0 * sunlight + 0.42 * moonlight * clear
@@ -247,7 +247,7 @@ func _follow_time() -> void:
 	world.fog_density = lerpf(0.003, lerpf(0.0045, 0.0016, up), light)      # 아침에는 엷은 안개가 낀다
 	world.fog_density *= lerpf(1.0, 0.35, _height)                         # 산에 오르면 안개가 발밑에 깔린다
 	world.fog_light_color = world.fog_light_color.lerp(Color(0.72, 0.50, 0.52), 0.65 * _height * (1.0 - night) * (1.0 - light))
-	var mist: float = Weather.mist * (1.0 - 0.45 * night)
+	var mist: float = _haze() * (1.0 - 0.45 * night)
 	var pale := Color(0.80, 0.84, 0.90).lerp(Color(0.62, 0.60, 0.66), (1.0 - light) * (1.0 - night)).lerp(Color(0.16, 0.19, 0.26), night)
 	world.fog_light_color = world.fog_light_color.lerp(pale, maxf(cloud, mist))
 	world.fog_density = lerpf(world.fog_density, 0.048, mist * mist)
@@ -255,6 +255,11 @@ func _follow_time() -> void:
 	world.fog_sun_scatter = 0.12 * clear
 	world.tonemap_exposure = lerpf(lerpf(1.0, 1.45, smoothstep(0.3, 1.0, night)), 1.0, light)   # 어둠에 눈이 익는다
 	world.adjustment_saturation = lerpf(lerpf(lerpf(1.12, 1.0, night), 1.08, light), 0.96, cloud)
+
+
+## 안개와, 자욱하게 내리는 눈이 먼 데를 가리는 정도
+func _haze() -> float:
+	return maxf(Weather.mist, 0.50 * Weather.snowfall)
 
 
 ## 해나 달이 있는 쪽으로 빛을 돌린다. x는 골목 방향에서 오른쪽으로 잰 각도, y는 높이
@@ -341,7 +346,7 @@ func _make_material(key: String, place: String) -> ShaderMaterial:
 	elif key.begins_with("bark_"):
 		shader = "foliage"
 		texture = "bark_island_tree_01" if "island" in key else "bark_tree_small_02"
-		values = {translucency = 0.0, dry_amount = 0.0, sway = 0.07, tint = Color(0.42, 0.36, 0.30)}
+		values = {woody = 1.0, scaffold = 1.0 if "branches" in key else 0.0, translucency = 0.0, dry_amount = 0.0, sway = 0.07, tint = Color(0.42, 0.36, 0.30)}
 	elif key == "cobble":
 		shader = "street"
 	elif key in ["glass", "lampglass"]:
@@ -364,6 +369,8 @@ func _make_material(key: String, place: String) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = load(SHADERS + shader + ".gdshader")
 	if shader == "foliage":
+		if values.get("falls", 0.0) > 0.0:
+			material.set_shader_parameter("twig_tex", load("res://weather/textures/twigs.webp"))
 		material.render_priority = -1   # 연기나 빛 구슬은 잎 위에 겹쳐야 한다
 	if texture:
 		material.set_shader_parameter("albedo_tex", _picture(texture))

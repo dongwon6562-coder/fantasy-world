@@ -54,11 +54,23 @@ void fragment() {
 		near = mix(near, pd, bed);
 		depth = smoothstep(0.02, -0.40, UV2.y);
 	}
+	a = mix(a, dot(a, vec3(0.33)) * vec3(1.35, 1.06, 0.62), season.w * 0.75 * (1.0 - woods) * (1.0 - path) * (1.0 - bed));
+	a = mix(a, a * vec3(0.80, 1.18, 0.62), season.z * (1.0 - woods) * (1.0 - path) * (1.0 - bed));
 	// 물가는 늘 젖어 있고, 비가 오면 어디나 젖는다
 	float damp = max(bed * smoothstep(0.30, 0.04, UV2.y), wet * mix(0.55, 1.0, max(path, bed)));
 	a *= mix(1.0, 0.55, damp);
 	a = mix(a, a * vec3(0.50, 0.68, 0.55), depth);
 
+	float white = 0.0;
+	if (snow > 0.01) {
+		// 나무 밑에는 눈이 덜 쌓이고, 물에 잠긴 바닥에는 없다
+		float cover = clamp(UV2.x, 0.0, 1.0);
+		white = snow_ground(0.40 * broad + 0.30 * fine + 0.35 * (1.0 - near.a) + 0.22 - 0.30 * (1.0 - cover), path * 0.55 * fine) * smoothstep(0.03, 0.12, UV2.y + (1.0 - bed) * 10.0);
+		vec3 relief = snow_relief(world_pos.xz);
+		a = mix(a, SNOW * relief.y * mix(1.0, 0.86, path), white);
+		near = mix(near, vec4(0.5 + 0.5 * relief.x, 0.5 - 0.5 * relief.z, 0.9, 1.0), white * 0.85);
+		damp *= 1.0 - white;
+	}
 	vec3 nm = vec3(near.xy * 2.0 - 1.0, 0.0) * 0.9;
 	vec3 n = normalize(TANGENT * nm.x + BINORMAL * nm.y + NORMAL);
 	NORMAL = n;
@@ -66,10 +78,13 @@ void fragment() {
 	float open = clamp(UV2.x, 0.0, 1.0);
 	float sun = sunbeams(world_pos, open);
 	float rough = mix(mix(0.75, 1.0, near.b), 0.35, damp * mix(0.5, 1.0, path));
-	ALBEDO = a * sun * mix(0.65, 1.0, near.a);
+	ALBEDO = a * (1.0 - SNOW_CALM * white) * sun * mix(0.65, 1.0, near.a);
 	ROUGHNESS = rough;
 	SPECULAR = 0.12 * sun;
 	vec3 wv = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
+	if (white > 0.1) {
+		ALBEDO += white * sun * snow_glitter(world_pos, wv, length(VERTEX)) * 6.0;
+	}
 	vec3 far_glow = a * dusk(vec3(0.50, 0.40, 0.46));       // 옛 들판의 빛과 이어지게
 	EMISSION = mix(a * under_canopy(wn, open) * 0.95, far_glow, (1.0 - woods) * open) * mix(0.7, 1.0, near.a);
 	if (damp > 0.05) {

@@ -15,6 +15,7 @@ Memory="*res://system/memory.gd"
 Settings="*res://system/settings.gd"
 Quality="*res://system/quality.gd"
 Day="*res://system/day.gd"
+Season="*res://weather/season.gd"
 Weather="*res://weather/weather.gd"
 Village="*res://people/village.gd"
 Purse="*res://system/purse.gd"
@@ -72,6 +73,18 @@ hearth={
 overcast={
 "type": "float",
 "value": 0.0
+}
+snowfall={
+"type": "float",
+"value": 0.0
+}
+snow={
+"type": "float",
+"value": 0.0
+}
+season={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
 }
 wet={
 "type": "float",

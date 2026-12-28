@@ -10,7 +10,6 @@ const RIGHT := Rect2(337, 27, 268, 326)
 const SPREAD := Rect2(24, 21, 593, 338)          ## 지도를 그리는 자리
 const TABS := [["today", "오늘", Color(0.72, 0.24, 0.17)], ["map", "지도", Color(0.27, 0.42, 0.50)], ["people", "사람들", Color(0.46, 0.50, 0.24)], ["beasts", "동물", Color(0.74, 0.52, 0.22)], ["known", "배운 것", Color(0.47, 0.31, 0.45)]]
 const PARTS := {"dusk": "저녁", "nightfall": "해 질 무렵", "night": "밤", "dawn": "새벽", "morning": "아침", "day": "낮"}
-const SKIES := {"clear": "맑음", "cloudy": "흐림", "drizzle": "이슬비", "rain": "비", "mist": "안개"}
 
 var notes: Notes
 var found := []                  ## 찾아낸 곳
@@ -369,7 +368,7 @@ func _add_guide_button(goal: String, task := "", text := "길 안내 받기") ->
 func _page_today() -> void:
 	var box := _column(LEFT)
 	_heading(box, "이곳에 온 지 %d일째" % (Day.count + 1))
-	_write(box, "%s, %s. %s." % [PARTS[Day.PARTS[Day.part][0]], SKIES[Weather.kind], _player.hunger.words()], 20, NoteStyle.FADED)
+	_write(box, "%s %s, %s. %s." % [Season.name_of(), PARTS[Day.PARTS[Day.part][0]], Weather.sky_name(), _player.hunger.words()], 20, NoteStyle.FADED)
 	var promises := notes.promises()
 	var ideas := notes.ideas()
 	var keys := (promises + ideas).map(func(one: Dictionary) -> String: return one.key)

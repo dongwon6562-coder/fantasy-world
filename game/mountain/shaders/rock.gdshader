@@ -31,8 +31,8 @@ void fragment() {
 	a = mix(a, vec3(0.30, 0.29, 0.16) * (0.4 + 1.6 * a.g), lichen * 0.5);
 	float turf = smoothstep(0.72, 0.92, up_normal.y + (fine - 0.5) * 0.4) * smoothstep(105.0, 60.0, at.y);
 	a = mix(a, vec3(0.115, 0.115, 0.042) * (0.6 + 0.8 * fine), turf * 0.7);
-	float white = smoothstep(112.0, 132.0, at.y + mid * 14.0) * smoothstep(0.55, 0.80, up_normal.y + (fine - 0.5) * 0.3);
-	a = mix(a, vec3(0.31, 0.33, 0.365), white);
+	float white = smoothstep(112.0 - 130.0 * snow, 132.0 - 130.0 * snow, at.y + mid * 14.0) * smoothstep(0.55, 0.80, up_normal.y + (fine - 0.5) * 0.3);
+	a = mix(a, mix(vec3(0.31, 0.33, 0.365), SNOW, snow), white);
 	a *= mix(1.0, 0.62, wet * (1.0 - white));
 	vec3 nm = vec3(d.xy * 2.0 - 1.0, 0.0);
 	vec3 n = normalize(TANGENT * nm.x + BINORMAL * nm.y + NORMAL);
@@ -41,7 +41,7 @@ void fragment() {
 	float rough = mix(mix(0.65, 1.0, d.b), 0.35, wet * 0.6 * (1.0 - white));
 	float ao = d.a * COLOR.r;
 	float sun = in_sun(area_uv(at.xz), time);
-	ALBEDO = a * sun * mix(0.6, 1.0, ao);
+	ALBEDO = a * (1.0 - SNOW_CALM * white * snow) * sun * mix(0.6, 1.0, ao);
 	ROUGHNESS = rough;
 	SPECULAR = 0.15 * sun;
 	vec3 light = sky_color(normalize(wn + vec3(0.0, 0.6, 0.0)));
