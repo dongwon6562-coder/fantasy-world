@@ -70,7 +70,7 @@ func _ready() -> void:
 	top.add_child(_title)
 	for slot: String in Gear.SLOTS:
 		var tab := UiStyle.button(Gear.SLOTS[slot])
-		tab.custom_minimum_size = Vector2(68, 38)
+		tab.custom_minimum_size = Vector2(60, 38)
 		tab.pressed.connect(func() -> void:
 			_slot = slot
 			_picked = ""
@@ -83,7 +83,7 @@ func _ready() -> void:
 	_coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	top.add_child(_coins)
 	var close := UiStyle.button("닫기")
-	close.custom_minimum_size = Vector2(76, 38)
+	close.custom_minimum_size = Vector2(70, 38)
 	close.pressed.connect(shut)
 	top.add_child(close)
 	var body := HBoxContainer.new()
@@ -187,7 +187,8 @@ func _items() -> Array:
 
 
 func _refresh() -> void:
-	_title.text = "하겐의 대장간" if _mode == "make" else "내 장비"
+	_title.text = "하겐의 대장간"
+	_title.visible = _mode == "make"      # 내 장비를 볼 때는 칸이 많아 제목을 둘 자리가 없다
 	_coins.text = "동전 %s 닢" % Purse.words(Purse.coins) if Purse.coins > 0 else "동전이 없다"
 	for slot: String in _tabs:
 		_tabs[slot].visible = _mode == "wear" or Gear.KINDS.values().any(func(one: Dictionary) -> bool: return one.slot == slot and one.has("needs") and not one.has("by"))
@@ -285,7 +286,7 @@ func _clear() -> void:
 
 
 func _put_on_stage(what: String) -> void:
-	var thing: Node3D = Suit.make(what) if _slot == "armor" else Stave.make(what) if _slot == "bow" else Arms.make(what)
+	var thing: Node3D = Suit.make(what) if _slot == "armor" else Stave.make(what) if _slot == "bow" else Cape.display(what) if _slot == "cloak" else Arms.make(what)
 	for part: MeshInstance3D in thing.find_children("*", "MeshInstance3D", true, false):      # 어두운 방이라 하늘빛을 줄인다
 		if part.material_override is not ShaderMaterial:
 			continue
@@ -307,6 +308,9 @@ func _put_on_stage(what: String) -> void:
 		"bow":
 			_hold.rotation = Vector3(0, 1.2, 0.62)
 			_camera.position = Vector3(0, 0, 2.15)
+		"cloak":
+			thing.position = Vector3(0, -1.06, 0)
+			_camera.position = Vector3(0, 0, 2.3)
 		"shoes":
 			_hold.rotation = Vector3(0.42, 0.7, 0)
 			_camera.position = Vector3(0, 0.02, 0.92)

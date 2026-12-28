@@ -1,6 +1,7 @@
 """겨울에 어깨에 두르는 두꺼운 양모 덮개를 이미 만든 사람의 모형에 맞춰 짓는다. 옷감의 그림은 다른 양모 옷과 나눠 쓴다.
 
 /root/bv/bin/python cape.py <낼 폴더> <모형.glb> ...      뒤에 cape.gd로 game/people/capes/<이름>.res를 만든다
+LONG=.62를 붙이면 장비 화면에 걸어 둘 긴 망토(long, long_collar)를 만든다
 가슴 속 한 점에서 사방으로 내다본 겉옷의 겉면을 따라 천을 두르고, 목에는 말아 접은 깃을 얹는다(clothes.py의 두건과 같은 방법).
 """
 import json, os, struct, sys, zlib
@@ -14,6 +15,7 @@ from sleeves import KIND, WIDE, drape
 NX, N1, KNOT = 84, 20, 14
 UNDER = ("cloth__shirt", "cloth__vest", "cloth__gown", "cloth__chemise", "cloth__tunic", "cloth__apron", "cloth__padded", "leather__straps", "leather__plate", "steel__cuirass", "steel__mail", "skin_arms")
 UP = np.array([0, 0, 1.])
+LONG = float(os.environ.get("LONG", 0))
 
 
 def smooth(a, b, x):
@@ -85,6 +87,9 @@ def cape(path):
     N = normals(P); dep = np.linspace(0, 1, N1)[:, None]; a = rng.uniform(0, 6, 3)
     wave = np.sin(g * 11 + a[0] + 1.6 * np.sin(g * 3 + a[1])) * .0080 + np.sin(g * 7 + a[2] + dep * 1.2) * .0065
     P = P + N * (dep ** 1.2 * (wave + .013))[..., None]; N = normals(P)
+    if LONG:      # 자락을 무릎께까지 늘어뜨린다. 내려갈수록 주름이 깊다
+        k = np.linspace(0, 1, 27)[1:, None]; fold = np.sin(g * 11 + a[0] + 1.6 * np.sin(g * 3 + a[1])) * .034 + np.sin(g * 5 + a[2]) * .020
+        P = np.concatenate([P, P[-1][None] - UP * (LONG * k)[..., None] + D[None] * (.03 * k + fold[None] * k ** .8 - .02 * np.sin(k * np.pi))[..., None]]); N = normals(P)
     # 자락의 두께: 밖으로 도톰하게 말아 안으로 접는다
     e = P[-3] - P[-1]; e = e / np.linalg.norm(e, axis=-1, keepdims=True); rim = np.stack([P[-1], P[-1] - e * .005 - N[-1] * .004, P[-1] - N[-1] * .010, P[-1] - N[-1] * .011 + e * .030]); Q = np.concatenate([P, rim[1:]]); arc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=-1).mean(1))]; around = np.linspace(0, np.linalg.norm(np.diff(P[-1], axis=0), axis=1).sum(), NX + 1)
     out = [grid(Q, arc, around, lambda c: c * [1, 1, 0] + [0, 0, 0], C)]
@@ -105,7 +110,13 @@ def cape(path):
     p, n, uv, f, c = (np.concatenate(arrays[q]) for q in ("p", "n", "uv", "f", "c"))
     w = drape(p, U, W); q = np.round(p, 4); _, inv = np.unique(q, axis=0, return_inverse=True)
     best = np.argsort(-w, 1)[:, :4]; kept = np.take_along_axis(w, best, 1); kept /= kept.sum(1, keepdims=True)
+    if LONG:
+        who = "long"
     low_shade = np.where(c == 0, 1 - .45 * np.exp(-((p[:, 2] - (nk[2] + .01)) / .035) ** 2), 1 - .35 * smooth(.2, -.6, n[:, 2]))    # 깃 밑의 그늘
+    if LONG:
+        for i, name in enumerate(("long", "long_collar")):
+            on = c == i; f1 = f[on[f[:, 0]]] - np.where(on)[0][0]; json.dump({"who": name, "p": back(p[on]).round(5).ravel().tolist(), "n": back(n[on]).round(4).ravel().tolist(), "uv": uv[on].round(4).ravel().tolist(), "f": f1[:, ::-1].ravel().tolist(), "ao": low_shade[on].round(3).tolist(), "b": [0] * int(on.sum() * 4), "w": [1., 0., 0., 0.] * int(on.sum())}, open(f"{sys.argv[1]}/{name}.json", "w"))
+        return
     json.dump({"who": who, "p": back(p).round(5).ravel().tolist(), "n": back(n).round(4).ravel().tolist(), "uv": uv.round(4).ravel().tolist(), "f": f[:, ::-1].ravel().tolist(), "ao": low_shade.round(3).tolist(), "b": best.ravel().tolist(), "w": kept.round(4).ravel().tolist()}, open(f"{sys.argv[1]}/{who}.json", "w"))
     print(who, "size", round(size, 2), "tris", len(f), "long", round(P[-1, :, 2].min() - nk[2], 3))
 

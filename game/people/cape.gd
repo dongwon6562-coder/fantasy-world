@@ -44,6 +44,18 @@ func _process(delta: float) -> void:
 	visible = on
 
 
+## 장비 화면에 걸어 둘 긴 겉옷. 털외투는 가죽에 흰 털 깃을 달았다
+static func display(what: String) -> Node3D:
+	var all := Node3D.new()
+	for part: String in ["long", "long_collar"]:
+		var piece := MeshInstance3D.new()
+		piece.mesh = load(FILE % part)
+		piece.material_override = _wool(Color(0.115, 0.085, 0.060) if what == "wool" else Color(0.155, 0.088, 0.048) if part == "long" else Color(0.52, 0.46, 0.36))
+		piece.material_override.set_shader_parameter("over", 0.0)
+		all.add_child(piece)
+	return all
+
+
 static func _wool(dye: Color) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = load("res://people/shaders/cloth.gdshader")
