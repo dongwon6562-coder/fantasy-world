@@ -16,9 +16,14 @@ static var here: IceCave
 
 var plan: Dictionary = load(FOLDER + "plan.json").data
 
+var life: CaveLife
+
 var _rooms := {}                 # 방: [모형들]
 var _looks := {}
 var _room := "?"
+var _deep := false               # 바깥이 보이지 않는 데까지 들어왔다
+var _line: Array[Vector3] = []   # 어귀에서 둥지까지 이어지는 가운데 길
+var _air := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
@@ -40,6 +45,15 @@ func _ready() -> void:
 		body.add_child(shape)
 	solid.free()
 	add_child(body)
+	for room: String in ["mouth", "blue", "wind", "spear", "drop"]:
+		for one: Array in plan.tunnels[room].slice(0 if _line.is_empty() else 1):
+			_line.append(Vector3(one[0], one[1], one[2]))
+	_line.append_array([HALL + Vector3(4, 0, -6), HALL + Vector3(-9, 0, 7), Vector3(-286.4, 47.4, -38.0)] as Array[Vector3])
+	_air.stream = load(FOLDER + "sounds/air.ogg")
+	(_air.stream as AudioStreamOggVorbis).loop = true
+	add_child(_air)
+	life = CaveLife.new(self)
+	add_child(life)
 
 
 func look(key: String, room: String) -> ShaderMaterial:
@@ -94,6 +108,13 @@ func _process(_delta: float) -> void:
 		return
 	var eye := camera.global_position
 	var room := room_of(eye)
+	_air.volume_db = lerpf(_air.volume_db, {"": -60.0, "mouth": -16.0, "blue": -11.0, "lake": -4.0}.get(room, -7.0), 0.03)
+	if room != "" and not _air.playing:
+		_air.play()
+	elif room == "" and _air.playing and _air.volume_db < -45.0:
+		_air.stop()
+	if room == "" and _deep and holds(_player_at()):      # 벽에 눈이 스쳐도 바깥을 깨우지 않는다
+		return
 	if room == "":
 		room = "out" if eye.distance_to(MOUTH) < 160.0 else "away"
 	if room != _room:
@@ -102,3 +123,51 @@ func _process(_delta: float) -> void:
 		for one: String in _rooms:
 			for part: MeshInstance3D in _rooms[one]:
 				part.visible = one in seen
+		_shut_out(room not in ["out", "away", "mouth", "blue"])
+
+
+func _player_at() -> Vector3:
+	var player: Node3D = get_tree().get_first_node_in_group("player")
+	return player.global_position if player != null else Vector3.INF
+
+
+## 바깥이 보이지 않는 데서는 산과 마을을 쉬게 한다
+func _shut_out(deep: bool) -> void:
+	if deep == _deep:
+		return
+	_deep = deep
+	get_tree().call_group("outside", "tell", "icecave", deep, 0.95 if deep else 0.0)
+	if deep:
+		RenderingServer.global_shader_parameter_set("indoors", 2.0)
+	for part: Node in get_parent().get_children():
+		if part is Node3D and part != self and not part is Wyvern and not part is Gale:
+			part.visible = not deep
+	(get_parent().get_parent().get_node("Environment") as WorldEnvironment).environment.fog_enabled = not deep
+
+
+# ---------------------------------------------------------------- 몬스터가 길을 찾을 때
+
+## 가운데 길을 따라 그쪽으로 조금 나아간 자리
+func along(from: Vector3, to: Vector3) -> Vector3:
+	if room_of(to) == "cell":
+		to = Vector3(-247.6, 61.6, -96.8)
+	var a := _spot_on(from)
+	var b := _spot_on(to)
+	if absf(a - b) < 0.35:
+		return to
+	var step := signf(b - a)
+	var next := floorf(a + 0.35) + 1.0 if step > 0.0 else ceilf(a - 0.35) - 1.0
+	return _line[clampi(int(next), 0, _line.size() - 1)]
+
+
+## 가운데 길의 몇째 자리인가
+func _spot_on(at: Vector3) -> float:
+	var best := INF
+	var found := 0.0
+	for i in _line.size() - 1:
+		var close := Geometry3D.get_closest_point_to_segment(at, _line[i], _line[i + 1])
+		var away := close.distance_squared_to(at)
+		if away < best:
+			best = away
+			found = i + _line[i].distance_to(close) / _line[i].distance_to(_line[i + 1])
+	return found

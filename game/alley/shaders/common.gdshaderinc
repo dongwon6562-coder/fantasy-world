@@ -31,6 +31,9 @@ float value_noise(vec2 p) {
 
 // 노을 하늘을 대신하는 부드러운 색. 반사와 잎의 은은한 빛에 쓴다.
 vec3 open_sky(vec3 d) {
+	if (indoors > 1.5) {    // 얼음 동굴: 얼음을 지나온 푸른 빛
+		return mix(vec3(0.05, 0.16, 0.26), vec3(0.20, 0.42, 0.56), clamp(d.y * 0.5 + 0.5, 0.0, 1.0)) * mix(mix(0.42, 0.10, night), 1.0, daylight);
+	}
 	if (indoors > 0.99) {   // 방 안에서는 창 쪽의 흐린 노을빛과 화덕 쪽의 붉은빛
 		vec3 room = mix(vec3(0.62, 0.42, 0.30), vec3(0.34, 0.20, 0.11), night) * (0.75 + 0.25 * d.y);
 		room = mix(room, vec3(0.62, 0.56, 0.48) * (0.75 + 0.25 * d.y), daylight);

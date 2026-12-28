@@ -154,7 +154,7 @@ func _process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group("player")
 		return
 	var away := _player.global_position.distance_to(global_position)
-	visible = away < SEEN and not Place.of(_player.global_position) in ["ruin", "deep"] and (_player.global_position.z > -190.0 or Mountain.on_land(_player.global_position))
+	visible = away < SEEN and not Place.of(_player.global_position) in ["ruin", "deep", "icecave"] and (_player.global_position.z > -190.0 or Mountain.on_land(_player.global_position))
 	if state == "dead" and Day.count - slain >= RETURN and away > 120.0:
 		slain = -1
 		taken = false
@@ -206,7 +206,7 @@ func _ahead() -> Vector3:
 ## 쫓을 만한 데 있는가
 func _is_prey() -> bool:
 	var at := _player.global_position
-	return at.y > LOWEST and Vector2(at.x - NEST.x, at.z - NEST.z).length() < ARENA and not _player.wounds.fallen and Mountain.on_land(at)
+	return at.y > LOWEST and Vector2(at.x - NEST.x, at.z - NEST.z).length() < ARENA and not _player.wounds.fallen and Mountain.on_land(at) and not IceCave.holds(at)
 
 
 func _is_lost() -> bool:

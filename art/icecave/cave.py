@@ -405,7 +405,9 @@ def pierce(F):
         for t in np.flatnonzero(near):
             w = [sample(F, LOW, STEP, *q) for q in (*V[T[t]], M[t])]
             hole[t] = (w[3] < .30 or min(w) < -.35) and V[T[t]][:, 1].max() > np.interp(M[t][0], [-216.5, -212, -209.5], [76.6, 77.4, 77.0]) - .02
-        T[hole] = T[hole][:, :1]                 # 넓이가 없는 세모로 만든다
+            door = min(((V[T[t]][:, 2] + 117.8) / 1.75) ** 2 + ((V[T[t]][:, 1] - 78.3) / 2.0) ** 2)
+            hole[t] |= door < 1 and M[t][0] < -209.2 and V[T[t]][:, 1].max() > 77.3          # 문을 지나는 자리로 튀어나온 땅
+        T[hole] = V[:, 1].argmin()             # 넓이가 없는 세모로 만들어 가장 낮은 땅에 붙인다 (제자리에 두면 그 점에 발이 걸린다)
         o = j["bufferViews"][i["bufferView"]].get("byteOffset", 0) + i.get("byteOffset", 0)
         data[o:o + T.nbytes] = T.tobytes()
         cut += hole.sum()

@@ -1,11 +1,11 @@
 class_name Place
 extends RefCounted
-## 어떤 자리가 어디인지 알려 준다: 골목(street), 빵집(bakery), 여관의 주점(hall), 2층 복도(loft), 내 방(room), 내 손으로 지은 집(cabin), 옛 유적의 지하(ruin)와 더 깊은 곳(deep), 아랫마을의 집(home_n1~3), 모험가 길드(guild), 성 아래 큰 도시(city)와 그 가게들(shop_tv, ap, cd), 산의 산막(hut), 숲속 고목의 집(hollow).
+## 어떤 자리가 어디인지 알려 준다: 골목(street), 빵집(bakery), 여관의 주점(hall), 2층 복도(loft), 내 방(room), 내 손으로 지은 집(cabin), 옛 유적의 지하(ruin)와 더 깊은 곳(deep), 아랫마을의 집(home_n1~3), 모험가 길드(guild), 성 아래 큰 도시(city)와 그 가게들(shop_tv, ap, cd), 산의 산막(hut), 숲속 고목의 집(hollow), 산속의 얼음 동굴(icecave).
 
 ## 여관이 놓인 자리. art/alley/inn.py의 place()와 같다
 const INN := Transform3D(Basis(Vector3(0.973579, 0, -0.228351), Vector3(0, 1, 0), Vector3(0.228351, 0, 0.973579)), Vector3(-3.64407, -1.20, -28.3))
 const UPSTAIRS := 2.4            ## 여관에서 이보다 높으면 2층이다
-const NAMES := {"bakery": "빵집 안", "hall": "여관 주점", "loft": "여관 2층", "room": "여관의 내 방", "cabin": "내 집", "guild": "모험가 길드", "ruin": "옛 유적의 지하", "deep": "유적의 깊은 곳", "hut": "목동의 산막", "hollow": "고목 속의 집"}
+const NAMES := {"bakery": "빵집 안", "hall": "여관 주점", "loft": "여관 2층", "room": "여관의 내 방", "cabin": "내 집", "guild": "모험가 길드", "ruin": "옛 유적의 지하", "deep": "유적의 깊은 곳", "hut": "목동의 산막", "hollow": "고목 속의 집", "icecave": "얼음 동굴"}
 
 
 static func of(at: Vector3) -> String:
@@ -14,6 +14,8 @@ static func of(at: Vector3) -> String:
 	if City.holds(at):
 		var shop := CityRooms.of(at)
 		return "shop_" + shop if shop else "city"
+	if IceCave.holds(at):
+		return "icecave"
 	if Mountain.on_land(at):
 		return "hut" if MountainHut.holds(at) else "street"
 	if at.z < Forest.GATE:

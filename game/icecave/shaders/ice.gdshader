@@ -2,6 +2,34 @@ shader_type spatial;
 render_mode ambient_light_disabled, fog_disabled;
 #include "ice.gdshaderinc"
 
+// 언 호수의 얼음 밑과 위에서 벌어지는 일
+uniform vec4 under[10];                // 얼음 밑을 지나는 몸의 마디: x, z, 진하기
+uniform vec4 burst = vec4(0.0);        // 갈라지는 자리: x, z, 반지름, 세기
+uniform vec4 holes[3];                 // 뚫린 구멍: x, z, 반지름
+
+// 얼음 밑의 긴 그림자
+float beneath(vec2 p) {
+	float dark = 0.0;
+	for (int i = 0; i < 9; i++) {
+		vec2 a = under[i].xy;
+		vec2 b = under[i + 1].xy - a;
+		vec2 q = p - a;
+		float d = length(q - b * clamp(dot(q, b) / max(dot(b, b), 0.0001), 0.0, 1.0));
+		dark = max(dark, smoothstep(1.15, 0.30, d) * under[i + 1].z);
+	}
+	return dark;
+}
+
+// 한 점에서 뻗어 나가는 금
+float rays(vec2 q, float reach) {
+	float d = length(q);
+	float a = atan(q.y, q.x) + (value_noise(q * 1.3 + 40.0) - 0.5) * 0.9;
+	float k = abs(fract(a * 2.2282) - 0.5) * 2.0;      // 열네 갈래
+	float line = smoothstep(0.10 + 0.10 / (d + 0.3), 0.0, 1.0 - k);
+	float ring = smoothstep(0.10, 0.0, abs(fract(d * 0.9 + value_noise(q * 2.1) * 0.5) - 0.5)) * 0.5;
+	return max(line, ring) * smoothstep(reach, reach * 0.55, d);
+}
+
 void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -76,9 +104,23 @@ void fragment() {
 	vec3 snow_look = vec3(0.70, 0.78, 0.86) * (0.72 + 0.36 * grain);
 	vec3 c = mix(ice, vec3(0.62, 0.78, 0.88), rime);
 	c = mix(c, snow_look, white);
+	float torn = 0.0;
 	if (pond > 0.0) {                  // 깊은 물이 언 자리: 검푸르고 금만 희다
 		vec3 dark = vec3(0.006, 0.040, 0.078) + vec3(0.30, 0.56, 0.66) * (pow(seen.r, 3.5) * 0.55 + seen.g * seen.g * 0.22);
 		c = mix(c, mix(dark, snow_look, white), pond);
+		vec2 deep = at.xz - wv.xz / max(wv.y, 0.30) * 0.7;
+		c *= 1.0 - 0.90 * beneath(deep) * pond;
+		for (int i = 0; i < 3; i++) {
+			if (holes[i].z > 0.0) {
+				vec2 q = at.xz - holes[i].xy;
+				float d = length(q) + (value_noise(q * 1.7 + float(i) * 9.0) - 0.5) * 0.7;
+				float gone = smoothstep(0.06, -0.06, d - holes[i].z);
+				torn = max(torn, gone);
+				c = mix(c, vec3(0.55, 0.74, 0.84), smoothstep(0.55, 0.0, abs(d - holes[i].z - 0.1)) * 0.75);
+				c = mix(c, vec3(0.45, 0.68, 0.78), rays(q, holes[i].z * 2.6) * 0.6);
+				c = mix(c, vec3(0.0015, 0.008, 0.014), gone);
+			}
+		}
 	}
 
 	// 겉에 비치는 빛: 위쪽의 갈라진 틈은 밝고 아래는 어둡다
@@ -97,7 +139,11 @@ void fragment() {
 	ROUGHNESS = rough;
 	SPECULAR = 0.5;
 	vec3 inner = (through_ice(beyond) * (0.45 + 0.75 * body) + seep * ice * 0.75) * (1.0 - 0.72 * white) * (1.0 - 0.8 * dirt);
-	EMISSION = c * light * mix(0.35, 1.0, ao) + mirror * fres * (1.0 - rough) * mix(0.5, 1.0, ao) + inner;
+	EMISSION = c * light * mix(0.35, 1.0, ao) + (mirror * fres * (1.0 - rough) * mix(0.5, 1.0, ao) + inner) * (1.0 - 0.9 * torn);
+	if (pond > 0.0 && burst.w > 0.0) {
+		vec2 q = at.xz - burst.xy;
+		EMISSION += (vec3(0.16, 0.62, 0.85) * rays(q, burst.z * (0.4 + 0.8 * burst.w)) + vec3(0.03, 0.16, 0.24) * smoothstep(burst.z, 0.0, length(q))) * burst.w * pond;
+	}
 	// 눈 알갱이가 빛 마법에 반짝인다
 	float spark = step(0.985, hash12(floor(at.xz * 210.0) + floor(at.y * 210.0))) * white * smoothstep(5.0, 1.0, away);
 	EMISSION += spark * (seep * 1.6 + light * 0.8);

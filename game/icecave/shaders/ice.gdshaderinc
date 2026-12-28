@@ -7,7 +7,6 @@ uniform sampler2D ice_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D ice_detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float outside = 0.0;           // 어귀의 바깥 얼음
 uniform float lake = 0.0;              // 언 호수가 있는 방
-uniform float shiver = 0.0;            // 얼음 밑에서 무엇이 지나가는 떨림
 
 const float LAKE_Y = 47.0;
 

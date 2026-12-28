@@ -11,6 +11,7 @@ const COOL := 0.55               ## 이 아래면 쌀쌀하다
 const COLD := 0.28               ## 이 아래면 덜덜 떨린다
 const NUMB := 0.04               ## 이 아래면 몸이 상한다
 const SAFE := 0.38               ## 추위만으로는 이보다 더 다치지 않는다
+const CAVE := 0.65               ## 얼음 동굴은 한여름에도 이만큼 춥다
 const WORDS := [[0.80, "몸이 따뜻하다"], [COOL, "몸에 찬 기운이 돈다"], [COLD, "쌀쌀해서 손이 곱는다"], [NUMB, "추워서 온몸이 떨린다"], [-1.0, "꽁꽁 얼어붙었다"]]
 
 var warm := 1.0
@@ -68,6 +69,8 @@ func _process(delta: float) -> void:
 
 ## 그 자리의 추위. 실내나 지하면 0
 func chill_at(at: Vector3) -> float:
+	if IceCave.holds(at):
+		return CAVE
 	if Season.cold() <= 0.0 or Place.is_indoors(at):
 		return 0.0
 	return minf(Season.cold() * (1.25 if Mountain.on_land(at) else 1.0), 1.2)
@@ -91,7 +94,12 @@ func _tell() -> void:
 		_say("이가 딱딱 부딪친다. 불을 쬐거나 안으로 들어가야겠다.")
 	elif warm < COOL and _told < 1:
 		_told = 1
-		_say("바람이 뼛속까지 스민다." + ("" if Gear.worn.cloak else " 이 차림으로는 겨울을 나기 힘들겠다. 천을 파는 리네트에게 가 보자."))
+		_say("얼음이 온기를 빨아들인다. 여기 오래 있으면 몸이 언다." if IceCave.holds(get_parent().global_position) else "바람이 뼛속까지 스민다." + ("" if Gear.worn.cloak else " 이 차림으로는 겨울을 나기 힘들겠다. 천을 파는 리네트에게 가 보자."))
+
+
+## 차가운 숨을 맞으면 온기를 빼앗긴다
+func bite(much: float) -> void:
+	warm = maxf(warm - much * (1.0 - Gear.worth("cloak", "warm", 0.0) * 0.6), 0.0)
 
 
 ## 뜨거운 것을 먹고 마시면 속이 데워진다
