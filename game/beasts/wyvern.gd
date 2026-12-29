@@ -48,6 +48,8 @@ var _swing := ""
 var _struck := false
 var _gone := 0.0                 # 내리꽂으며 날아온 거리
 var _grounded := 0.0             # 땅에서 싸운 시간
+var _owed := 0.0
+var _distant := false
 var _strain := 0.0               # 쌓인 충격
 var _passes := 0                 # 내려앉기 전에 내리꽂은 횟수
 var _scorch := 0.0
@@ -159,11 +161,16 @@ func wind_at() -> Vector3:
 
 
 func _process(delta: float) -> void:
-	delta = minf(delta, 0.05)
+	_owed += minf(delta, 0.05)
+	if _distant and Engine.get_process_frames() % 2 == 0:      # 멀리서 맴도는 동안에는 두 장에 한 번 움직인다
+		return
+	delta = _owed
+	_owed = 0.0
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
 		return
 	var away := _player.global_position.distance_to(global_position)
+	_distant = away > 110.0 and not is_hunting()
 	visible = away < SEEN and not Place.of(_player.global_position) in ["ruin", "deep", "icecave"] and (_player.global_position.z > -190.0 or Mountain.on_land(_player.global_position))
 	if state == "dead" and Day.count - slain >= RETURN and away > 120.0:
 		slain = -1

@@ -1,5 +1,6 @@
 extends Node
 ## 기기가 버거워하면 화질을 한 단계씩 낮추고, 여유가 있으면 다시 올린다.
+## 느린 까닭이 그림이 아니라 계산이면 화질을 낮춰도 빨라지지 않으므로, 화면은 그대로 두고 먼 사람의 움직임부터 아낀다.
 ## 잠깐 덜컥인 것과 정말 버거운 것을 구분하고, 올렸다가 버거우면 다음 시도를 더 오래 미룬다.
 
 const TARGET_FPS := 60.0
@@ -12,6 +13,8 @@ const STRIKES := 2               ## 이만큼 연달아 버거워야 낮춘다
 const PATIENCE := 15.0           ## 이만큼 계속 여유로우면 올려 본다
 const MAX_PATIENCE := 240.0
 const ROOM := 13.0               ## 한 단계 올려도 그래픽 칩이 한 장을 이 시간(ms) 안에 그릴 것 같으면 기다리지 않는다
+const FRUGAL := 2                ## 계산을 아끼는 단계의 끝
+const WORKLOAD := 0.72           ## 계산이 한 장의 이만큼을 넘게 차지하면 느린 까닭은 계산이다
 
 ## 뒤로 갈수록 가볍다. scale: 그리는 해상도, grass: 풀이 보이는 거리 배율, shadow와 far: 그림자 해상도와 거리,
 ## near: 가까운 곳의 그림자를 따로 그리는가, detail: 이 픽셀만큼 어긋나도 되면 모형을 간단히 한다
@@ -30,6 +33,12 @@ signal changed(level: int)
 var active := not OS.has_feature("editor")   ## 개발 화면에서는 재지 않는다
 var level := 1
 var gpu_ms := 0.0                ## 그래픽 칩이 한 장을 그리는 데 쓴 시간. 기기가 알려 주지 않으면 0
+var work_ms := 0.0               ## 게임의 계산과 그리기 준비에 쓴 시간
+var frugal := 0                  ## 계산을 아끼는 단계. 0이면 아끼지 않는다
+var _work_sum := 0.0
+var _work_count := 0
+var _from := 0
+var _drawn := 0
 var _rest := SETTLE_TIME
 var _frames := PackedFloat32Array()
 var _span := 0.0
@@ -49,6 +58,22 @@ func _ready() -> void:
 	if device and device.has_feature(RenderingDevice.SUPPORTS_METALFX_SPATIAL):   # Apple 기기는 낮은 해상도를 또렷하게 키워 준다
 		view.scaling_3d_mode = Viewport.SCALING_3D_MODE_METALFX_SPATIAL
 	_apply()
+	get_tree().process_frame.connect(func() -> void: _from = Time.get_ticks_usec())
+	RenderingServer.frame_pre_draw.connect(func() -> void: _drawn = Time.get_ticks_usec())
+	RenderingServer.frame_post_draw.connect(_count_work)
+
+
+## 한 장의 계산이 시작된 때부터 그릴 준비를 하기 전까지와, 그릴 준비에 든 시간을 더한다. 화면을 기다린 시간은 들지 않는다
+func _count_work() -> void:
+	if _from == 0:
+		return
+	var view := get_viewport().get_viewport_rid()
+	_work_sum += (_drawn - _from) / 1000.0 + RenderingServer.viewport_get_measured_render_time_cpu(view) + RenderingServer.get_frame_setup_time_cpu()
+	_work_count += 1
+	if _work_count >= 20:
+		work_ms = _work_sum / _work_count
+		_work_sum = 0.0
+		_work_count = 0
 
 
 func _notification(what: int) -> void:
@@ -77,6 +102,11 @@ func _process(delta: float) -> void:
 		_calm = 0.0
 		_strikes += 1
 		var very := fps < TARGET_FPS * VERY_SLOW
+		if frugal < FRUGAL and is_work_heavy(fps):
+			if _strikes >= STRIKES or very:
+				frugal += 1
+				_start_over(1.5)
+			return
 		if (_strikes >= STRIKES or very) and level < LEVELS.size() - 1:
 			if _since_raise < 30.0:   # 올리자마자 버거워졌으니 다음에는 더 오래 지켜본다
 				_patience = minf(_patience * 2.0, MAX_PATIENCE)
@@ -85,9 +115,17 @@ func _process(delta: float) -> void:
 		return
 	_strikes = 0
 	_calm += WINDOW
+	if frugal > 0 and _calm >= PATIENCE and work_ms > 0.0 and work_ms < 1000.0 / TARGET_FPS * 0.55:
+		frugal -= 1
+		_calm = 0.0
 	if level > 0 and _calm >= (WINDOW * 2.0 if _has_room() else _patience):
 		_since_raise = 0.0
 		_set_level(level - 1)
+
+
+## 느린 까닭이 계산인가. 그래픽 칩의 시간을 알려 주는 기기에서는 둘을 견준다
+func is_work_heavy(fps: float) -> bool:
+	return work_ms > 1000.0 / fps * WORKLOAD and work_ms > gpu_ms
 
 
 func _steady_fps() -> float:

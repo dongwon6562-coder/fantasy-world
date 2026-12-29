@@ -2,7 +2,8 @@ extends CanvasLayer
 ## 테스트 버전에서 무엇이 무거운지 iPhone에서 직접 잰다. 왼쪽 위 숫자를 누르면 30초쯤 걸려 표를 보여 준다. 출시 전에 지운다.
 ## 같은 자리에서 한 가지씩 빼고 그려 보고, 줄어든 시간을 적는다.
 
-const VIEWS := {"골목": [Vector3(0, 1.6, -6), Vector3(0, 1.6, -20)], "여관 앞": [Vector3(-0.9, 0.45, -26.6), Vector3(-4, 1.6, -33)], "광장": [Vector3(0, 1.4, 8.8), Vector3(1.5, 1.4, 22)]}
+## 앞의 하나는 지금 보는 곳. 마을 밖에서는 그것만 잰다
+const VIEWS := {"지금 보는 곳": [], "골목": [Vector3(0, 1.6, -6), Vector3(0, 1.6, -20)], "여관 앞": [Vector3(-0.9, 0.45, -26.6), Vector3(-4, 1.6, -33)], "광장": [Vector3(0, 1.4, 8.8), Vector3(1.5, 1.4, 22)]}
 const LEVEL := 2                 ## 견줄 수 있게 늘 같은 화질로 잰다
 var settle := 0.5
 var span := 0.8
@@ -59,6 +60,7 @@ func run() -> void:
 	var leaves := (scene.get_node("Nature").find_children("*", "MeshInstance3D", true, false) + scene.get_node("Square/Nature").find_children("*", "MeshInstance3D", true, false)).filter(func(node: MeshInstance3D) -> bool:
 		return node.material_override is ShaderMaterial and node.material_override.shader.resource_path.ends_with("foliage.gdshader"))
 	var people := get_tree().get_nodes_in_group("talkers").map(func(talk: Node) -> Node: return talk.owner).filter(func(person: Node3D) -> bool: return person.visible)
+	people.append_array(get_tree().get_nodes_in_group("crowd"))
 	var tests := [
 		["전체", func(_on: bool) -> void: pass],
 		["잎과 풀", func(on: bool) -> void:
@@ -72,9 +74,15 @@ func run() -> void:
 		["화면 크기 절반", func(on: bool) -> void: view.scaling_3d_scale = Quality.LEVELS[LEVEL].scale * (1.0 if on else 0.7071)],
 	]
 	var device := "%s  Q%d  %s  %dx%d" % [OS.get_model_name(), LEVEL, "MetalFX" if view.scaling_3d_mode == Viewport.SCALING_3D_MODE_METALFX_SPATIAL else "일반 확대", view.size.x, view.size.y]
+	var in_village: bool = Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(5, 0)) < 45.0
 	for place: String in VIEWS:
-		camera.global_position = VIEWS[place][0]
-		camera.look_at(VIEWS[place][1])
+		if VIEWS[place].is_empty():
+			camera.global_transform = usual.global_transform
+		elif in_village:
+			camera.global_position = VIEWS[place][0]
+			camera.look_at(VIEWS[place][1])
+		else:
+			continue
 		var base := Vector3.ZERO
 		var line := place + "\n"
 		for test: Array in tests:
@@ -89,7 +97,7 @@ func run() -> void:
 				line += "\n  %s 빼면  GPU %+.1f  한 장 %+.1f" % [test[0], found.x - base.x, found.y - base.y]
 		var column := Label.new()
 		column.text = line
-		column.add_theme_font_size_override("font_size", 15)
+		column.add_theme_font_size_override("font_size", 13)
 		column.visible = false
 		_table.add_child(column)
 	camera.queue_free()
@@ -113,6 +121,6 @@ func _measure(view: Viewport) -> Vector3:
 	var from := Time.get_ticks_usec()
 	while Time.get_ticks_usec() - from < span * 1e6 or count < 2:
 		await get_tree().process_frame
-		sum += Vector3(RenderingServer.viewport_get_measured_render_time_gpu(view.get_viewport_rid()), 0, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+		sum += Vector3(RenderingServer.viewport_get_measured_render_time_gpu(view.get_viewport_rid()), 0, Quality.work_ms)
 		count += 1
 	return Vector3(sum.x / count, (Time.get_ticks_usec() - from) / 1000.0 / count, sum.z / count)

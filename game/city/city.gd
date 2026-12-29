@@ -35,6 +35,7 @@ var life: CityLife
 var law := CityLaw.new()
 var rooms: CityRooms             # 들어갈 수 있는 집들
 var _wanted := false
+var _building := false
 var _been := false
 var _far: Array[MeshInstance3D] = []
 
@@ -101,7 +102,7 @@ func _process(_delta: float) -> void:
 		town.process_mode = PROCESS_MODE_DISABLED if deep else PROCESS_MODE_INHERIT
 	if deep:
 		return
-	if town == null and z < FETCH_Z and not Mountain.on_land(camera.global_position):
+	if town == null and not _building and z < FETCH_Z and not Mountain.on_land(camera.global_position):
 		_fetch(z < EDGE_Z + 12.0)
 	elif town != null and z > LEAVE_Z:
 		_drop()
@@ -125,50 +126,82 @@ func _fetch(now: bool) -> void:
 	var parts := []
 	for part: String in PARTS:
 		parts.append(ResourceLoader.load_threaded_get(FOLDER + part))
-	_build(parts)
+	_build(parts, now)
 
 
-func _build(parts: Array) -> void:
-	town = Node3D.new()
-	town.name = "Town"
+## 다가가는 동안에는 한 장에 한 가지씩 세우고 다 세운 다음에 보여 준다. now면 한꺼번에 세운다
+func _build(parts: Array, now: bool) -> void:
+	_building = true
+	var made := Node3D.new()
+	made.name = "Town"
+	made.visible = false
+	made.process_mode = PROCESS_MODE_DISABLED
+	add_child(made)
 	for i in 2:
 		var model: Node3D = parts[i].instantiate()
 		model.name = ["Static", "Nature"][i]
-		town.add_child(model)
-	add_child(town)
-	get_parent().dress_place(town, "city", TEXTURES)
+		made.add_child(model)
+		if not now:
+			await get_tree().process_frame
+	get_parent().dress_place(made, "city", TEXTURES)
+	if not now:
+		await get_tree().process_frame
 	var walls: Node = parts[2].instantiate()
 	var shape: ConcavePolygonShape3D = walls.find_children("*", "MeshInstance3D", true, false)[0].mesh.create_trimesh_shape()
 	shape.backface_collision = true
 	walls.free()
+	if not now:
+		await get_tree().process_frame
 	var collider := CollisionShape3D.new()
 	collider.shape = shape
 	var body := StaticBody3D.new()
 	body.add_child(collider)
-	town.add_child(body)
-	for node in _far:
-		node.visible = false
-	crowd = Crowd.new()
-	crowd.name = "Crowd"
-	town.add_child(crowd)
-	crowd.fill(PEOPLE)
-	crowd.caught.connect(law.seize)
-	life = CityLife.new()
-	life.crowd = crowd
-	life.law = law
-	town.add_child(life)
+	made.add_child(body)
+	if not now:
+		await get_tree().process_frame
+	var people := Crowd.new()
+	people.name = "Crowd"
+	made.add_child(people)
+	if not now:
+		await get_tree().process_frame
+	if now:
+		people.fill(PEOPLE)
+	else:
+		await people.fill(PEOPLE, false)
+	people.caught.connect(law.seize)
+	if not now:
+		await get_tree().process_frame
+	var living := CityLife.new()
+	living.crowd = people
+	living.law = law
+	made.add_child(living)
 	var air := CityAir.new()
 	air.name = "Air"
-	air.crowd = crowd
-	town.add_child(air)
+	air.crowd = people
+	made.add_child(air)
+	if not now:
+		await get_tree().process_frame
 	var sight := Sight.new()          # 집에 가려 보이지 않는 조각은 그리지 않는다
 	sight.file = "res://city/sight.json"
-	sight.ground = crowd.ways.ground
-	town.add_child(sight)
-	rooms = CityRooms.new()
-	town.add_child(rooms)
+	sight.ground = people.ways.ground
+	made.add_child(sight)
+	if not now:
+		await get_tree().process_frame
+	var homes := CityRooms.new()
+	made.add_child(homes)
 	var first := PARTS.find("inside/models/rooms.glb")
-	rooms.setup(parts.slice(first, first + 2), parts.slice(first + 2, first + 6))
+	homes.setup(parts.slice(first, first + 2), parts.slice(first + 2, first + 6))
+	if not now:
+		await get_tree().process_frame
+	for node in _far:
+		node.visible = false
+	town = made
+	crowd = people
+	life = living
+	rooms = homes
+	town.visible = true
+	town.process_mode = PROCESS_MODE_INHERIT
+	_building = false
 	arrived.emit()
 
 

@@ -104,6 +104,7 @@ func take_off() -> void:
 	for part in _hilt:
 		part.visible = true
 	_body._rest_pose = _rest
+	_body.always_seen = false
 	_body.slack = 1.0
 	_body.bare = 0.0
 	_body.walk.low = 0.0
@@ -304,6 +305,7 @@ func _kept(side: String, hold: Dictionary) -> Dictionary:
 func _process(delta: float) -> void:
 	if _body == null or not is_visible_in_tree():
 		return
+	_body.always_seen = drawn
 	var before := _out
 	_out = move_toward(_out, float(drawn and not idle_hands), delta / DRAW_TIME)
 	if kind == "sword" and before < 0.5 and _out >= 0.5:

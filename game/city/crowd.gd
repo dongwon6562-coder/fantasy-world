@@ -152,6 +152,7 @@ static func blend(base: Variant, how: Vector3) -> Vector3:
 func _ready() -> void:
 	_dice.randomize()
 	add_to_group("quality")
+	add_to_group("crowd")
 	set_quality(Quality.LEVELS[Quality.level])
 	for i in LOOKS.size() * 3:
 		_lists.append([])
@@ -237,7 +238,8 @@ func _paint(book: Resource, dyes: PackedVector3Array, hairs: PackedVector3Array,
 
 
 ## 거리에 사람을 채운다. 이미 저마다 무엇을 하는 중이다
-func fill(count: int) -> void:
+## now가 아니면 한 장에 서른 명씩 세운다
+func fill(count: int, now := true) -> void:
 	_goal = count
 	set_busy(Day.PARTS[Day.part][0], Weather.rain)
 	_want = count
@@ -277,6 +279,8 @@ func fill(count: int) -> void:
 		_keep_post(one)
 		_settle(one)
 	while walkers.size() < count:
+		if not now and walkers.size() % 30 == 0:
+			await get_tree().process_frame
 		var one := _new(townsfolk[_dice.randi() % townsfolk.size()])
 		one.lane = _dice.randf_range(0.05, 0.95)
 		one.at = _somewhere()

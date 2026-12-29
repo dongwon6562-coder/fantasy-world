@@ -100,9 +100,10 @@ func _process(delta: float) -> void:
 	var walk := _body.walk
 	walk.obstacles.clear()
 	walk.player_at = player.global_position
-	for node: Node3D in [player] + get_tree().get_nodes_in_group("errands").map(func(other: Node) -> Node: return other.owner):
-		if node != owner and node.visible and node.global_position.distance_to(owner.global_position) < NEAR:
-			walk.obstacles.append(node.global_position)
+	if _going or walk.pace > 0.0 or guest is Companion:     # 걷지 않는 사람은 비켜 갈 것이 없다
+		for node: Node3D in [player] + get_tree().get_nodes_in_group("errands").map(func(other: Node) -> Node: return other.owner):
+			if node != owner and node.visible and node.global_position.distance_to(owner.global_position) < NEAR:
+				walk.obstacles.append(node.global_position)
 	if guest is Companion:           # 플레이어를 따라다니는 동안에는 걸으면서도 말한다
 		walk.obstacles.clear()
 		guest.run(delta)

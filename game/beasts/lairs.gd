@@ -21,8 +21,8 @@ const SITES := {
 var _kept := {}                  # 자리: {left 남은 수, out 물리친 것의 차례, day 마지막으로 줄어든 날, since 이 의뢰로 채웠다(맡은 날)}
 var _bands := {}                 # 지금 꺼내 놓은 무리
 var _look := 0.0
-var _files: PackedStringArray = []
-var _loading := ""
+var _ahead := {}                 # 자리마다 뒤에서 읽고 있는 파일
+var _coming: Array[Callable] = []     # 멀리서 다가갈 때는 한 장에 한 명씩 세운다
 var _minding := false           # 싸우는 중이라 저장을 멈췄다
 
 
@@ -32,6 +32,7 @@ class Band:
 	const MOST := 2
 	var site := ""
 	var total := 1
+	var coming := 0                  ## 아직 세우지 않은 수
 	var swinging: Array = []
 	var leaderless := false          ## 두목을 잃었다
 	var shot_wait := 0.0             ## 다음 화살까지. 활잡이끼리 번갈아 쏜다
@@ -77,7 +78,7 @@ class Band:
 				one.notice(false)
 
 	func is_broken() -> bool:
-		return total > 1 and living().size() <= ceili(total / 3.0)
+		return total > 1 and coming < 1 and living().size() <= ceili(total / 3.0)
 
 	func is_hunting() -> bool:
 		return living().any(func(one: Brute) -> bool: return one.is_hunting())
@@ -140,6 +141,8 @@ func band_at(site: String) -> Band:
 
 
 func _process(delta: float) -> void:
+	if _coming:
+		_coming.pop_front().call()
 	_look -= delta
 	if _look > 0.0:
 		return
@@ -154,7 +157,9 @@ func _process(delta: float) -> void:
 			danger = danger or _bands[site].is_hunting()
 			if away > LEAVE and not _bands[site].is_hunting():
 				_put_away(site)
-		elif away < COME and Forest.is_outside(player.global_position) and not Deep.holds(player.global_position) and is_there(site) and (site != "den" or is_instance_valid(Den.here) and Den.here.is_built()) and _is_loaded(SITES[site].get("models", [SITES[site].who[0][0]])):
+		elif away > LEAVE and _ahead.has(site) and _ahead[site].is_ready():
+			_ahead.erase(site)
+		elif away < COME and Forest.is_outside(player.global_position) and not Deep.holds(player.global_position) and is_there(site) and (site != "den" or is_instance_valid(Den.here) and Den.here.is_built()) and _is_loaded(site):
 			_bring(site)
 	_mind(danger)
 
@@ -170,19 +175,13 @@ func _mind(danger: bool) -> void:
 
 
 ## 쓸 파일을 뒤에서 미리 읽는다
-func _is_loaded(models: Array) -> bool:
-	var who := " ".join(models)
-	if _loading != who:
-		_loading = who
-		_files = []
-		for one: String in models:
-			_files.append_array(PersonLook.needs(one))
-		for file in _files:
-			ResourceLoader.load_threaded_request(file)
-	for file in _files:
-		if ResourceLoader.load_threaded_get_status(file) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			return false
-	return true
+func _is_loaded(site: String) -> bool:
+	if not _ahead.has(site):
+		var files := PackedStringArray(Arms.MODELS)
+		for one: String in SITES[site].get("models", [SITES[site].who[0][0]]):
+			files.append_array(PersonLook.needs(one))
+		_ahead[site] = Ahead.new(files)
+	return _ahead[site].is_ready()
 
 
 func _bring(site: String) -> void:
@@ -197,18 +196,37 @@ func _bring(site: String) -> void:
 	for i in all.size():
 		if i in out:
 			continue
-		var one: Array = all[i]
-		var at: Vector3 = SITES[site].at + Vector3(one[3].x, 0, one[3].y)
-		at.y = _ground(at)
-		var brute: Brute = Bandit.new(one[0]) if one[0] in Bandit.PEOPLE else Brute.new(one[0])
-		brute.band = band
-		band.add_child(brute)
-		brute.gone.connect(_on_gone.bind(site, one[0], i))
-		brute.setup(one[1], one[2], at, one[4])
-		if one.size() > 5 and brute is Bandit:
-			brute.perched = one[5]
-	_files = []
-	_loading = ""
+		band.coming += 1
+		_coming.append(_place.bind(band, i))
+	if _nearest(site) < 30.0:         # 불러오기로 곁에 나타났을 때는 기다리지 않는다
+		_bring_all()
+	_coming.append(func() -> void: _ahead.erase(site))
+
+
+func _place(band: Variant, i: int) -> void:
+	if not is_instance_valid(band) or band.is_queued_for_deletion():
+		return
+	var one: Array = SITES[band.site].who[i]
+	var at: Vector3 = SITES[band.site].at + Vector3(one[3].x, 0, one[3].y)
+	at.y = _ground(at)
+	var brute: Brute = Bandit.new(one[0]) if one[0] in Bandit.PEOPLE else Brute.new(one[0])
+	brute.band = band
+	band.add_child(brute)
+	band.coming -= 1
+	brute.gone.connect(_on_gone.bind(band.site, one[0], i))
+	brute.setup(one[1], one[2], at, one[4])
+	if one.size() > 5 and brute is Bandit:
+		brute.perched = one[5]
+
+
+func _bring_all() -> void:
+	while _coming:
+		_coming.pop_front().call()
+
+
+func _nearest(site: String) -> float:
+	var player: Node3D = get_tree().get_first_node_in_group("player")
+	return player.global_position.distance_to(SITES[site].at) if player else 0.0
 
 
 func _put_away(site: String) -> void:
