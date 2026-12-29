@@ -24,6 +24,7 @@ const ALWAYS := ["land", "soil", "castle"]     ## 멀리까지 이어지는 것�
 const LEAST := 5                 # 이보다 적은 점으로만 보이면 안 보이는 것으로 친다. 한 점은 0.2도쯤이다
 
 var _city := false
+var _hill := false
 var _slope := false              # 언덕의 위쪽. 멀어서 작게 보이는 것은 뺀다
 var _town: Node3D
 var _nodes: Array[MeshInstance3D] = []
@@ -38,6 +39,7 @@ var _black: ShaderMaterial
 func _initialize() -> void:
 	var words := OS.get_cmdline_user_args()
 	_city = words[-1] == "city"
+	_hill = words[0] == "hill"
 	_slope = words[-1] == "slope"
 	if words[0] == "join" and words[-1] in ["hill", "slope"]:
 		_join_hill(words[1])
@@ -98,7 +100,7 @@ func _measure_hill(mine: int, all: int, folder: String) -> void:
 	var wilds: Script = load("res://wilds/wilds.gd")
 	var eyes: Array[Vector3] = []
 	for x: float in ([140.0, 152.0, 164.0, 176.0] if _slope else [90.0, 100.0, 114.0, 132.0, 152.0, 174.0]):
-		for z: float in [-44.0, -8.0, 22.0, 41.0, 62.0, 100.0]:
+		for z: float in ([-44.0, 0.0, 41.0, 90.0] if _slope else [-44.0, -8.0, 22.0, 41.0, 62.0, 100.0]):
 			eyes.append(Vector3(x, wilds.height(x, z) + 1.9, z))
 	_gather()
 	_prepare()
@@ -118,9 +120,8 @@ func _join_hill(folder: String) -> void:
 	for file in DirAccess.get_files_at(folder):
 		if file.begins_with("part"):
 			var part: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + "/" + file))
-			assert(part.names == kept.names)
 			for i: float in part.cells.get("hill", part.cells.get("slope", [])):
-				shown[int(i)] = true
+				shown[kept.names.find(part.names[int(i)])] = true
 	for i in kept.names.size():
 		if kept.names[i].get_file().get_slice("__", 0) in ALWAYS:
 			shown[i] = true
@@ -207,14 +208,16 @@ func _gather() -> void:
 ## 조각만 남기고 따로 그릴 곳을 마련한다
 func _prepare() -> void:
 	var world := World3D.new()
-	_view.size = SIZE
+	_view.size = SIZE * 2 if _hill else SIZE
 	_view.own_world_3d = true
 	_view.world_3d = world
 	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_view.use_debanding = false
+	_view.use_hdr_2d = true          # 칠한 빛깔이 바뀌지 않고 그대로 나온다
+	_view.msaa_3d = Viewport.MSAA_DISABLED
 	root.add_child(_view)
 	var shader := Shader.new()
-	shader.code = "shader_type spatial; render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled; uniform vec3 paint; void fragment() { ALBEDO = mix(paint / 12.92, pow((paint + 0.055) / 1.055, vec3(2.4)), step(0.04045, paint)); }"
+	shader.code = "shader_type spatial; render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled; uniform vec3 paint; void fragment() { ALBEDO = paint; }"
 	for i in _nodes.size():
 		var made := ShaderMaterial.new()
 		made.shader = shader
@@ -293,7 +296,13 @@ func _shoot(seen: Dictionary) -> int:
 	for word: int in dots:
 		var step := 255.0 / (LEVELS - 1)
 		var n := roundi((word & 255) / step) + roundi((word >> 8 & 255) / step) * LEVELS + roundi((word >> 16) / step) * LEVELS * LEVELS
-		if dots[word] >= (12 if _slope else 2 if OS.get_cmdline_user_args()[0] == "hill" else LEAST) and n > 0 and n <= _nodes.size():
+		var off := 0.0           # 두 조각의 가장자리에서 섞인 빛깔은 세지 않는다
+		for k in 3:
+			var level := (word >> 8 * k & 255) / step
+			off = maxf(off, absf(level - roundf(level)))
+		if off > 0.05:
+			continue
+		if dots[word] >= (16 if _slope else 5 if _hill else LEAST) and n > 0 and n <= _nodes.size():
 			seen[n - 1] = true
 	return seen.size() - before
 
