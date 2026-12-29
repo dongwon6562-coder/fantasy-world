@@ -5,6 +5,7 @@ render_mode cull_disabled, ambient_light_disabled, specular_disabled;
 
 uniform float reach = 60.0;          // 여기서부터는 땅의 빛깔만 남는다
 uniform float from = 0.0;            // 이보다 가까운 포기는 더 자세한 것이 그린다
+uniform float last = 1.0;            // 가장 먼 둘레면 1. 그 끝에서는 서서히 낮아진다
 uniform vec3 walker = vec3(0.0, -999.0, 0.0);      // 플레이어의 발. 밟힌 풀은 눕는다
 uniform float fern = 0.0;            // 숲 바닥의 고사리면 1
 
@@ -26,7 +27,8 @@ void vertex() {
 	float patchy = value_noise(root.xz * 0.13 + 11.0) * 0.6 + value_noise(root.xz * 0.47) * 0.4;
 	float size = grows * mix(0.62, 1.25, smoothstep(0.2, 0.8, patchy)) * mix(0.75, 1.2, seed);
 	float away = distance(root.xz, CAMERA_POSITION_WORLD.xz);
-	size *= smoothstep(reach, reach * 0.72, away) * step(from, away);
+	float edge = away * (0.88 + 0.24 * hash12(root.zx * 3.1));          // 둘레가 바뀌는 곳이 줄로 보이지 않게 포기마다 어긋난다
+	size *= mix(step(edge, reach), smoothstep(reach, reach * 0.72, away), last) * step(from, edge);
 	size *= step(0.10, size);
 	size *= 1.0 - 0.45 * snow;
 	float turn = seed * 6.283;

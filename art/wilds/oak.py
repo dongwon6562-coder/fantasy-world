@@ -231,7 +231,7 @@ def far():
         d = np.load(f"{OUT}/{name}.npz")
         V, C, N = d["l0"].reshape(-1, 4, 3), d["l4"].reshape(-1, 4, 4), d["l3"].reshape(-1, 4, 3)
         uv = d["l2"].reshape(-1, 4, 2)
-        size = max(np.abs(V[..., [0, 2]]).max() * 2, V[..., 1].max()) * 1.02
+        size = max(np.abs(V[..., [0, 2]]).max() * 2, V[..., 1].max()) * 1.06
         for turn in range(2):
             see, deep = (0, 2) if turn == 0 else (2, 0)
             sgn = 1 if turn == 0 else -1
@@ -274,7 +274,8 @@ def far():
             h = size / 2
             v.append(np.array([-s * h, s * h, s * h + [0, size, 0], -s * h + [0, size, 0]]))
             x0, y0 = k / 4, turn / 2
-            u.append([[x0, y0 + .5], [x0 + .25, y0 + .5], [x0 + .25, y0], [x0, y0]])
+            g = .0045                    # 옆 그림이 번져 들어오지 않게 가장자리를 조금 들인다
+            u.append([[x0 + g, y0 + .5], [x0 + .25 - g, y0 + .5], [x0 + .25 - g, y0 + g], [x0 + g, y0 + g]])
             t.append([[b, b + 1, b + 2], [b, b + 2, b + 3]])
             n.append(norm(np.array([-s * .8 + [0, .15, 0], s * .8 + [0, .15, 0], s * .6 + [0, .9, 0], -s * .6 + [0, .9, 0]])))
             c.append(np.tile([1, 0, .5, 1], (4, 1)))
