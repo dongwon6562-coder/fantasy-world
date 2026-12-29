@@ -241,7 +241,8 @@ func live(delta: float, eye: Vector3) -> void:
 			plan.call(Vector3.INF)
 	_owed += delta
 	var far := eye.distance_to(global_position)
-	if far > FAR and Engine.get_process_frames() % (2 if far < 26.0 else 4) != get_index() % (2 if far < 26.0 else 4):
+	var rare := 1 if far < 3.0 else 4 if not Seen.is_seen(global_position + Vector3(0, 0.7, 0), 2.0, self) else 1 if far <= FAR else 2 if far < 26.0 else 4
+	if Engine.get_process_frames() % rare != get_index() % rare:
 		return
 	_move_body(_owed)
 	_owed = 0.0

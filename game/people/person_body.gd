@@ -12,6 +12,17 @@ const TURN_LIMIT := 72.0
 const GRIP := Vector3(0.301, 0.361, 0.883)       ## 쉬고 있는 손에서 새끼손가락에서 집게손가락 쪽
 const FINGERS := Vector3(0.10, -0.78, 0.62)
 const PALM := Vector3(-0.024, -0.058, 0.046)     ## 손목에서 손바닥까지
+const NEARBY := 2.2              ## 이 안에 있는 사람은 보지 않아도 매 장 움직인다
+const COARSE := 5.0              ## 이보다 멀면 손가락은 쥔 정도가 바뀔 때만 움직인다
+const HALF: Array[float] = [8.0, 6.0, 4.5]       ## 계산이 버거울수록(Quality.frugal) 가까이에서부터 아낀다. 이보다 멀리 가만히 선 사람은 두 장에 한 번 움직인다
+const HANDS := {
+	"left": {index = 0, out = 1.0, thumb = ["left_hand_thumb_1", "left_hand_thumb_2", "left_hand_thumb_3"], fingers = [
+		["left_hand_index_1", "left_hand_index_2", "left_hand_index_3"], ["left_hand_middle_1", "left_hand_middle_2", "left_hand_middle_3"],
+		["left_hand_ring_1", "left_hand_ring_2", "left_hand_ring_3"], ["left_hand_pinky_1", "left_hand_pinky_2", "left_hand_pinky_3"]]},
+	"right": {index = 1, out = -1.0, thumb = ["right_hand_thumb_1", "right_hand_thumb_2", "right_hand_thumb_3"], fingers = [
+		["right_hand_index_1", "right_hand_index_2", "right_hand_index_3"], ["right_hand_middle_1", "right_hand_middle_2", "right_hand_middle_3"],
+		["right_hand_ring_1", "right_hand_ring_2", "right_hand_ring_3"], ["right_hand_pinky_1", "right_hand_pinky_2", "right_hand_pinky_3"]]},
+}
 const FALL_TIME := 1.15          ## 쓰러지는 데 걸리는 시간
 const RISE_TIME := 3.2
 
@@ -31,6 +42,8 @@ var feel := ""
 var asleep := false
 ## 움직임을 건너뛰는 장 수. 멀리 있으면 늘어난다
 var lag := 0
+## 화면 밖에 있어도 한 장도 건너뛰지 않는다. 싸우는 사람이 그렇다
+var always_seen := false
 ## 걸어 다니는 사람이면 다리와 치마를 맡는다
 var walk: PersonWalk
 
@@ -107,7 +120,10 @@ var _talking := false
 var _smile := 0.0
 var _values := {}
 var _owed := 0.0                    # 건너뛰는 동안 밀린 시간
-var _skipped := 0
+var _skipped := randi() % 4       # 저마다 다른 장에 움직여 한 장에 몰리지 않는다
+var _coarse := false
+var _gripped := Vector2.INF      # 마지막으로 손가락을 굽혔을 때 두 손이 쥔 정도
+var _rest_fingers: Array[String] = []
 
 
 ## walks가 참이면 owner를 옮기며 걸어 다닐 수 있다
@@ -117,6 +133,9 @@ func setup(model: Node3D, voice: AudioStreamPlayer3D, who := "baker", walks := f
 	_face_pitch = person.face.y
 	_eyes = person.eyes
 	_rest_pose = person.rest
+	for bone: String in _rest_pose:
+		if "_hand_" in bone:
+			_rest_fingers.append(bone)
 	_moves = person.gestures
 	habits = person.get("habits", [])
 	waist = person.get("waist", [])
@@ -323,7 +342,7 @@ func _process(delta: float) -> void:
 		return
 	_owed += delta
 	_skipped += 1
-	var rest := 5 if asleep else lag
+	var rest := 5 if asleep else maxi(lag, _unwatched())
 	if _skipped <= rest:   # 멀리 있는 사람은 몇 장에 한 번만 움직인다
 		_finish_voice()
 		return
@@ -649,25 +668,63 @@ func _shift_weight() -> void:
 	add("right_arm", Vector3(_drift(0.55, 7.0) * 1.3, 0, _drift(0.45, 8.0) * 0.8))
 	add("left_elbow", Vector3(_drift(0.5, 9.0) * 2.0, 0, 0))
 	add("right_elbow", Vector3(_drift(0.47, 10.0) * 2.0, 0, 0))
-	for hand: String in ["left", "right"]:
-		var kept: Dictionary = grasp.get(hand, _hands.get(hand, {}))
-		if kept.get("fist", 1.0) * kept.get("much", 1.0) > 0.4 and not kept.is_empty() and _thumbs.has(hand):
+	_curl_fingers()
+
+
+## 손가락을 굽힌다. 몇 걸음 떨어진 사람은 쥔 정도가 바뀔 때만 다시 굽힌다
+func _curl_fingers() -> void:
+	var held := {}
+	var grip := Vector2.ZERO
+	for hand: String in HANDS:
+		held[hand] = grasp.get(hand, _hands.get(hand, {}))
+		grip[HANDS[hand].index] = 0.0 if held[hand].is_empty() else held[hand].get("fist", 1.0) * held[hand].get("much", 1.0) + 0.001
+	if _coarse and _gesture.is_empty() and _lying <= 0.0 and absf(grip.x - _gripped.x) + absf(grip.y - _gripped.y) < 0.02:
+		for bone in _rest_fingers:
+			_turns.erase(bone)
+		return
+	_gripped = grip
+	for hand: String in HANDS:
+		var kept: Dictionary = held[hand]
+		var tight: float = kept.get("fist", 1.0) * kept.get("much", 1.0)
+		if tight > 0.4 and not kept.is_empty() and _thumbs.has(hand):
 			for i in 3:         # 엄지는 자루를 넘어 손가락 위에 얹힌다
-				add("%s_hand_thumb_%d" % [hand, i + 1], _thumbs[hand] * [0.45, 0.33, 0.22][i] * kept.get("fist", 1.0) * kept.get("much", 1.0))
-		var q := 1.0 if hand == "left" else -1.0
+				add(HANDS[hand].thumb[i], _thumbs[hand] * [0.45, 0.33, 0.22][i] * tight)
+		var q: float = HANDS[hand].out
 		var finger_offset := 0.0
-		for finger in ["index", "middle", "ring", "pinky"]:
+		for bones: Array in HANDS[hand].fingers:
 			finger_offset += 0.35
 			var curl := 13.0 + finger_offset * 5.0 + _drift(0.5, finger_offset + q) * 4.0
-			var held: Dictionary = grasp.get(hand, _hands.get(hand, {}))
-			if not held.is_empty():     # 손가락이 자루를 감싼다
-				var fist: float = -q * held.get("fist", 1.0) * held.get("much", 1.0)
-				var across := Vector3(0.30 * q, 0.36, 0.88)
-				add("%s_hand_%s_1" % [hand, finger], across * 52.0 * fist)
-				add("%s_hand_%s_2" % [hand, finger], across * 72.0 * fist)
-				add("%s_hand_%s_3" % [hand, finger], across * 48.0 * fist)
-			add("%s_hand_%s_1" % [hand, finger], Vector3(0, 0, -q * curl * 0.6))
-			add("%s_hand_%s_2" % [hand, finger], Vector3(0, 0, -q * curl))
+			var first := Vector3(0, 0, -q * curl * 0.6)
+			var second := Vector3(0, 0, -q * curl)
+			if not kept.is_empty():     # 손가락이 자루를 감싼다
+				var across := Vector3(0.30 * q, 0.36, 0.88) * -q * tight
+				first += across * 52.0
+				second += across * 72.0
+				add(bones[2], across * 48.0)
+			add(bones[0], first)
+			add(bones[1], second)
+
+
+## 보고 있지 않은 사람은 드문드문 움직인다. 화면에 들어오면 그 장부터 바로 움직인다. 돌려주는 것은 건너뛸 장 수
+func _unwatched() -> int:
+	_coarse = false
+	if always_seen:
+		return 0
+	if skeleton.get_viewport() != skeleton.get_tree().root:
+		return 0
+	var at := skeleton.global_position + Vector3(0, 0.9, 0)
+	var seen := Seen.is_seen(at, 1.6, skeleton)
+	var away := at.distance_to(Seen.eye)
+	if away < NEARBY:
+		return 0
+	_coarse = away > COARSE
+	var walks := walk != null and walk.pace > 0.05
+	if not seen:
+		return 1 if walks or _talking else 3
+	var thrift: int = Quality.frugal
+	if thrift > 0 and away > (22.0 if thrift == 1 else 13.0):      # 걸음은 두 장에 한 번이어도 멀리서는 티가 나지 않는다
+		return thrift
+	return int(away > HALF[thrift] and not walks and not _talking and grasp.is_empty() and _gesture.is_empty() and song_at < 0.0)
 
 
 func _play_gesture(delta: float) -> void:

@@ -126,6 +126,7 @@ func setup(kind: String, holds: String, look: float) -> void:
 	_dye = look
 	super(kind, holds, look)
 	body._rest_pose = body._rest_pose.duplicate()
+	body.always_seen = true
 	if who == "archer":
 		_held.visible = false
 		bow = Fighter.new()

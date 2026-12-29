@@ -5,6 +5,7 @@ extends CanvasLayer
 const CALM := 2.2                ## 싸움이 끝나고 이만큼 조용해야 뜬다
 
 var _panel: ColorRect
+var _look := 0.0
 var _quiet := 0.0
 var _later := {}                 # 미룬 것
 var _busy := false               # 대화 선택지가 떠 있다
@@ -29,6 +30,11 @@ func _process(delta: float) -> void:
 		if _in_danger():         # 고르는 중에 습격을 받으면 접어 둔다
 			_close()
 		return
+	_look += delta
+	if _look < 0.25:
+		return
+	delta = _look
+	_look = 0.0
 	var next := _next()
 	if next.is_empty() or _busy or _in_danger() or get_parent().is_working() or get_parent().wounds.fallen:
 		_quiet = 0.0

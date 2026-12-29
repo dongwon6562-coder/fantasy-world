@@ -36,6 +36,7 @@ var _hush := 0.0
 
 func _ready() -> void:
 	add_to_group("city")
+	_player = get_tree().get_first_node_in_group("player")
 	add_child(_ui)
 	_ui.choice_pressed.connect(_choose)
 	_ui.skip_pressed.connect(_skip)

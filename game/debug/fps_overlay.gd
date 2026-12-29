@@ -26,4 +26,4 @@ func _process(delta: float) -> void:
 	# 처음 5초는 불러오는 중이라 최저값에서 뺀다.
 	if _elapsed > 5.0:
 		_lowest = minf(_lowest, fps)
-	_label.text = "FPS %d  min %s  Q%d%s  GPU %s" % [fps, "-" if _lowest == INF else str(int(_lowest)), Quality.level, "m" if get_viewport().scaling_3d_mode == Viewport.SCALING_3D_MODE_METALFX_SPATIAL else "", "%.1f" % Quality.gpu_ms if Quality.gpu_ms > 0.0 else "-"]
+	_label.text = "FPS %d  min %s  Q%d%s%s  GPU %s  CPU %.1f" % [fps, "-" if _lowest == INF else str(int(_lowest)), Quality.level, "-%d" % Quality.frugal if Quality.frugal else "", "m" if get_viewport().scaling_3d_mode == Viewport.SCALING_3D_MODE_METALFX_SPATIAL else "", "%.1f" % Quality.gpu_ms if Quality.gpu_ms > 0.0 else "-", Quality.work_ms]

@@ -36,10 +36,17 @@ const METALS := {"steel": Color(0.45, 0.457, 0.475), "dark": Color(0.17, 0.175, 
 const CLUB_WOOD := Color(0.50, 0.40, 0.31)
 
 static var _materials := {}
+static var _packs := {}           # 한 번 꺼낸 물건. 다시 만들 때 큰 모형 파일을 또 읽지 않는다
 
 
 ## 물건 하나를 만든다. name은 club, cleaver, log, sword, shield, 허수아비의 post와 dummy
 static func make(name: String) -> Node3D:
+	if not _packs.has(name):
+		_packs[name] = _take_out(name)
+	return _packs[name].instantiate()
+
+
+static func _take_out(name: String) -> PackedScene:
 	var all: Node
 	for file in MODELS:
 		all = load(file).instantiate()
@@ -50,10 +57,13 @@ static func make(name: String) -> Node3D:
 	thing.owner = null
 	all.remove_child(thing)
 	for part: MeshInstance3D in thing.find_children("*", "MeshInstance3D", true, false):
-		part.owner = null
+		part.owner = thing
 		part.material_override = _material(name, String(part.name).split("__")[1])
 	all.free()
-	return thing
+	var pack := PackedScene.new()
+	pack.pack(thing)
+	thing.free()
+	return pack
 
 
 ## 쥔 자리에서 뒤끝(x)과 앞끝(y)까지, m

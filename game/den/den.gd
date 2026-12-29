@@ -39,7 +39,7 @@ var _note := -1                  # 보내 준 사람이 쪽지를 두고 갈 날
 var _ui: CanvasLayer = load("res://ui/talk_ui.gd").new()
 var _look := 0.0
 var _time := 0.0
-var _asked := false
+var _ahead: Ahead
 var _noise := FastNoiseLite.new()
 
 
@@ -129,16 +129,14 @@ func _process(delta: float) -> void:
 		var away := Vector2(player.global_position.x - plan.middle[0], player.global_position.z - plan.middle[2]).length()
 		var near := away < COME and Forest.is_outside(player.global_position)
 		if near and _here == null:
-			if not _asked:                # 모형은 뒤에서 읽고, 다 읽히면 짓는다
-				_asked = true
-				ResourceLoader.load_threaded_request(MODEL)
-				ResourceLoader.load_threaded_request(CAMP)
-			elif ResourceLoader.load_threaded_get_status(MODEL) != ResourceLoader.THREAD_LOAD_IN_PROGRESS and ResourceLoader.load_threaded_get_status(CAMP) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			if _ahead == null:                # 모형은 뒤에서 읽고, 다 읽히면 짓는다
+				_ahead = Ahead.new(_needs())
+			elif _ahead.is_ready():
 				_build()
+				_ahead = null
 		elif away > COME + 12.0 and _here != null or _here != null and not Forest.is_outside(player.global_position):
 			_here.queue_free()
 			_here = null
-			_asked = false
 		if _here != null:
 			var lit := is_held()
 			_fire.visible = lit
@@ -146,6 +144,14 @@ func _process(delta: float) -> void:
 			_light.visible = lit
 	if _here != null and _light.visible:
 		_light.light_energy = lerpf(3.0, 0.9, Day.light) * (1.0 + _noise.get_noise_1d(_time * 7.0) * 0.24 + _noise.get_noise_1d(_time * 1.3 + 90.0) * 0.16)
+
+
+func _needs() -> PackedStringArray:
+	var files := PackedStringArray([MODEL, CAMP, Arms.MODELS[2]])
+	for looks: Dictionary in [LOOKS, GoblinCamp.LOOKS]:
+		for stuff: String in looks:
+			files.append_array([looks[stuff][0] + ".webp", looks[stuff][0] + "_n.webp"])
+	return files
 
 
 func _build() -> void:
