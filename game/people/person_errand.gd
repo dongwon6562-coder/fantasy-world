@@ -256,7 +256,7 @@ func _on_step(at: Vector3) -> void:
 	var floor_kind := "res://alley/sounds/step_stone_%d.ogg" % randi_range(1, 6)
 	if Forest.is_outside(at) and not Place.is_indoors(at) and not City.holds(at):
 		floor_kind = "res://forest/sounds/step_earth_%d.ogg" % randi_range(1, 4)
-	elif Place.is_indoors(at) and not Ruin.holds(at) and not Deep.holds(at):
+	elif Place.is_indoors(at) and not Ruin.holds(at) and not Deep.holds(at) and not IceCave.holds(at):
 		floor_kind = "res://bakery/sounds/step_wood_%d.ogg" % randi_range(1, 4)
 	_steps.stream = load(floor_kind)
 	_steps.pitch_scale = randf_range(0.92, 1.05)

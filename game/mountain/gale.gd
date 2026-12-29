@@ -47,7 +47,7 @@ func _ready() -> void:
 
 ## 그 높이에서 바람을 맞는 정도
 static func exposure(at: Vector3) -> float:
-	return smoothstep(LOW, HIGH, at.y) if Mountain.holds(at) and Place.of(at) != "hut" else 0.0
+	return smoothstep(LOW, HIGH, at.y) if Mountain.holds(at) and Place.of(at) not in ["hut", "icecave"] else 0.0
 
 
 ## 바람 마법으로 바람을 가른다. 불던 바람도 잦아든다
@@ -135,7 +135,7 @@ func _blow_player(open: float) -> void:
 
 
 func _play_air(open: float) -> void:
-	var loud := smoothstep(4.0, 60.0, _player.global_position.y) * (0.45 + 0.55 * maxf(open, 0.2)) if Mountain.holds(_player.global_position) else 0.0
+	var loud := smoothstep(4.0, 60.0, _player.global_position.y) * (0.45 + 0.55 * maxf(open, 0.2)) if Mountain.holds(_player.global_position) and not IceCave.holds(_player.global_position) else 0.0
 	if loud < 0.01:
 		_air.stop()
 		return

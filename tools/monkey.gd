@@ -50,7 +50,7 @@ func _initialize():
 			var ev=["feast","raid","flood"].pick_random(); what+=" 사건 "+ev; root.get_node("Happenings").call_up(ev)
 		if rich and randf()<.02:
 			var cp=sc.get_node_or_null("Company"); if cp and cp.who=="": cp.join(["konrad","luka","isolde"].pick_random(),true); what+=" 동료"
-		if rich and randf()<.03: pl.global_position=[Vector3(-12,12,-212),Vector3(-160,60,-66),Vector3(0,-19.8,-138),Vector3(23,3,-119),Vector3(-15,12,-190)].pick_random(); what+=" 먼 곳"
+		if rich and randf()<.03: pl.global_position=[Vector3(-12,12,-212),Vector3(-160,60,-66),Vector3(0,-19.8,-138),Vector3(23,3,-119),Vector3(-15,12,-190),Vector3(-222,76,-117.5),Vector3(-245,63,-91),Vector3(-268,48,-55),Vector3(-206,78,-116)].pick_random(); what+=" 먼 곳"
 		if what: print("> ",what," [",Time.get_ticks_msec()/100,"]")
 		if n%3==0: over(ov,what)
 		for i in randi_range(4,24): await process_frame

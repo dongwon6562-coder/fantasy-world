@@ -371,6 +371,12 @@ func _catch_up(sure: bool) -> bool:
 	return sure
 
 
+## 좁은 틈을 함께 빠져나왔을 때처럼 바로 곁에 선다
+func rejoin() -> void:
+	if not waiting:
+		_catch_up(true)
+
+
 func _appear(point: Vector3) -> void:
 	body.walk.stand_at(point + Vector3(0, 0.25, 0), atan2(_player.global_position.x - point.x, _player.global_position.z - point.z))
 	if _aloft and not _player.riding.is_on():

@@ -24,6 +24,8 @@ const ALL := {
 	"warden": {kind = "hunt", who = "berta", beast = "warden", many = 1, days = 9, pay = 60, fame = 14, rank = 2, title = "돌문 아래", text = "유적의 돌문 뒤로 계단이 더 있다더구나. 거기 선 갑옷은 비어 있는데도 걷는단다. 가려거든 기둥 많은 데서 싸우고, 가슴을 보거라."},
 	"troll": {kind = "hunt", who = "konrad", beast = "troll", many = 1, days = 6, pay = 45, fame = 10, rank = 3, title = "산길을 막은 것", text = "수레를 버리고 나만 살아 왔소. 키가 집 처마만 했소. 돈은 있는 대로 드리리다."},
 	"wyvern": {kind = "hunt", who = "valter", beast = "wyvern", many = 1, days = 9, pay = 90, fame = 18, rank = 2, title = "산꼭대기의 그림자", text = "산막에 염소를 올려 보내던 때가 있었네. 비룡이 온 뒤로는 염소도 사람도 안 올라가. 날 때는 칼이 안 닿으니, 내려올 때를 기다리게."},
+	"gaunt": {kind = "hunt", who = "lothar", beast = "gaunt", many = 3, days = 6, pay = 36, fame = 8, rank = 2, title = "얼음 속의 울음", text = "산길 벼랑 곁의 얼음 굴에서 밤마다 찢어지는 소리가 난다. 눈은 없는데 귀가 밝다더군. 발소리를 죽이고, 하나씩 떼어 놓을 것."},
+	"creeper": {kind = "hunt", who = "konrad", beast = "creeper", many = 1, days = 9, pay = 110, fame = 20, rank = 2, title = "호수 밑의 그림자", text = "얼음 굴 끝에 언 호수가 있소. 같이 들어간 셋 중에 나만 나왔소. 얼음 밑에 사는 것이오. 불을 넉넉히 챙기고, 발밑이 빛나거든 뛰시오."},
 }
 const RANKS := [["나무패", 0], ["구리패", 6], ["쇠패", 20], ["은패", 45]]       ## 이름, 그때까지 쌓인 이름값
 const EDGES := [1.0, 1.15, 1.35, 1.6]     ## 등급마다 칼이 베는 힘. 길드가 칼을 갈아 준다
@@ -99,6 +101,8 @@ func board() -> Array:
 func _can_be(name: String) -> bool:
 	if name == "wyvern":
 		return is_instance_valid(Wyvern.here) and Wyvern.here.slain < 0
+	if name == "creeper":
+		return not is_instance_valid(IceCave.here) or IceCave.here.life.beaten < 0
 	if ALL[name].kind == "bring" and Gather.YIELD.has(ALL[name].item):        # 제철이 아닌 것은 구해 오라고 하지 않는다
 		return Gather.YIELD[ALL[name].item][Season.now()] >= 0.5 and Gather.YIELD[ALL[name].item][Season.on(Day.count + ALL[name].days)] >= 0.5
 	return name != "warden" or Magic.stone and is_instance_valid(Deep.here) and not Deep.here.fallen

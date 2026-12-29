@@ -134,7 +134,7 @@ func topics_for(talk: PersonTalk, usual: Array) -> Array:
 		if may_camp():
 			out.append(TOPICS.camp)
 	out.append(TOPICS.how)
-	if not Ruin.holds(friend.at()) and not Deep.holds(friend.at()):
+	if not Ruin.holds(friend.at()) and not Deep.holds(friend.at()) and not IceCave.holds(friend.at()):
 		out.append(TOPICS.part)
 	return out + [usual[-1]]
 
@@ -389,6 +389,8 @@ func _area_now() -> String:
 		return "deep"
 	if Ruin.holds(at):
 		return "ruin"
+	if IceCave.holds(at):
+		return "icecave"
 	if City.holds(at):
 		return "city" if City.inside(at) else ""
 	if Mountain.on_land(at):

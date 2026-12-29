@@ -44,7 +44,7 @@ func _physics_process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group("player")
 		return
 	var at := _player.global_position
-	if at.x > -46.5 or not Mountain.on_land(at) or _player.wounds.fallen:
+	if at.x > -46.5 or not Mountain.on_land(at) or IceCave.holds(at) or _player.wounds.fallen:
 		_player.bound = Vector3.ZERO
 		_player.floor_max_angle = deg_to_rad(45.0)
 		_dive = 0.0
