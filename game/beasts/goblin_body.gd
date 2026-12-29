@@ -3,6 +3,10 @@ extends Node3D
 ## 고블린과 트롤의 몸. 사람의 몸놀림(PersonBody)을 빌려 쓰고, 손에 쥔 것을 휘두르고 맞고 비틀거리는 움직임을 더한다.
 ## 부모가 자리의 임자다. 부모를 옮기면 발이 따라 디딘다.
 
+## 돌을 던지는 왼팔: [어깨, 팔꿈치]
+const LIFTED := [Vector3(-168, 0, 14), Vector3(-72, 0, 0)]
+const FLUNG := [Vector3(-98, 0, 0), Vector3(-6, 0, 0)]
+
 signal struck                      ## 휘두른 것이 닿을 순간
 
 ## 종류마다: 휘두르기 [시각, 오른손의 자리, 무기가 뻗는 쪽](모형의 좌표. x 왼손 쪽, z 앞), 닿는 시각, 허리가 돌아가는 양,
@@ -14,8 +18,12 @@ const KINDS := {
 				[0.76, Vector3(-0.06, 0.62, 0.46), Vector3(0.10, -0.30, 0.95)], [0.92, Vector3(0.02, 0.42, 0.40), Vector3(0.22, -0.72, 0.66)], [1.35, Vector3(-0.22, 0.74, 0.20), Vector3(-0.10, 0.90, 0.42)]],
 			"sweep": [[0.0, Vector3(-0.22, 0.74, 0.20), Vector3(-0.10, 0.90, 0.42)], [0.40, Vector3(-0.42, 0.86, 0.02), Vector3(-0.72, 0.30, -0.62)], [0.54, Vector3(-0.44, 0.86, -0.02), Vector3(-0.70, 0.22, -0.68)],
 				[0.68, Vector3(-0.10, 0.74, 0.48), Vector3(0.05, 0.02, 1.0)], [0.80, Vector3(0.18, 0.68, 0.32), Vector3(0.86, -0.05, 0.50)], [1.25, Vector3(-0.22, 0.74, 0.20), Vector3(-0.10, 0.90, 0.42)]],
+			"back": [[0.0, Vector3(0.10, 0.74, 0.32), Vector3(0.70, 0.30, 0.60)], [0.20, Vector3(0.20, 0.84, 0.18), Vector3(0.88, 0.34, -0.10)], [0.30, Vector3(0.21, 0.85, 0.16), Vector3(0.88, 0.34, -0.20)],
+				[0.43, Vector3(-0.06, 0.74, 0.46), Vector3(0.02, 0.00, 1.0)], [0.56, Vector3(-0.40, 0.72, 0.28), Vector3(-0.86, -0.05, 0.50)], [1.05, Vector3(-0.22, 0.74, 0.20), Vector3(-0.10, 0.90, 0.42)]],
+			"throw": [[0.0, Vector3(-0.22, 0.74, 0.20), Vector3(-0.10, 0.90, 0.42)], [0.50, Vector3(-0.23, 0.70, 0.24), Vector3(-0.14, 0.75, 0.64)], [0.76, Vector3(-0.23, 0.70, 0.24), Vector3(-0.14, 0.75, 0.64)],
+				[0.90, Vector3(-0.30, 0.66, 0.08), Vector3(-0.28, 0.45, 0.82)], [1.10, Vector3(-0.30, 0.66, 0.08), Vector3(-0.28, 0.45, 0.82)], [1.50, Vector3(-0.22, 0.74, 0.20), Vector3(-0.10, 0.90, 0.42)]],
 		},
-		hits = {"chop": 0.75, "sweep": 0.67}, twist = {"chop": Vector3(18, 16, 0), "sweep": Vector3(6, 34, 0)},
+		hits = {"chop": 0.75, "sweep": 0.67, "back": 0.42, "throw": 0.86}, twist = {"chop": Vector3(18, 16, 0), "sweep": Vector3(6, 34, 0), "back": Vector3(5, -32, 0), "throw": Vector3(24, -20, 0)},
 		relaxed = [Vector3(-0.21, 0.52, 0.10), Vector3(-0.12, -0.30, 0.95)], ready = [Vector3(-0.22, 0.74, 0.20), Vector3(-0.10, 0.90, 0.42)],
 		quick = 1.7, low = 0.055, mouth = 1.0, unit = 4.0, far = 45.0,
 	},
@@ -25,8 +33,10 @@ const KINDS := {
 				[1.52, Vector3(-0.22, 1.05, 1.18), Vector3(0.10, -0.42, 0.90)], [1.90, Vector3(-0.20, 0.98, 1.15), Vector3(0.10, -0.46, 0.88)], [2.90, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)]],
 			"sweep": [[0.0, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)], [0.80, Vector3(-1.02, 1.35, 0.10), Vector3(-0.88, 0.06, -0.47)], [1.02, Vector3(-1.04, 1.32, 0.02), Vector3(-0.84, 0.02, -0.54)],
 				[1.30, Vector3(-0.32, 1.10, 1.12), Vector3(0.02, -0.16, 0.99)], [1.50, Vector3(0.26, 1.12, 0.86), Vector3(0.86, -0.12, 0.50)], [2.50, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)]],
+			"pound": [[0.0, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)], [1.05, Vector3(-0.34, 2.36, 0.26), Vector3(0.02, 0.98, -0.10)], [1.66, Vector3(-0.32, 2.44, 0.22), Vector3(0.02, 0.98, -0.16)],
+				[1.94, Vector3(-0.20, 0.92, 0.96), Vector3(0.05, -0.86, 0.50)], [2.45, Vector3(-0.20, 0.88, 0.94), Vector3(0.05, -0.88, 0.46)], [3.40, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)]],
 		},
-		hits = {"chop": 1.50, "sweep": 1.28}, twist = {"chop": Vector3(20, 10, 0), "sweep": Vector3(6, 32, 0)},
+		hits = {"chop": 1.50, "sweep": 1.28, "pound": 1.92}, twist = {"chop": Vector3(20, 10, 0), "sweep": Vector3(6, 32, 0), "pound": Vector3(30, 0, 0)},
 		relaxed = [Vector3(-0.72, 0.98, 0.42), Vector3(-0.20, -0.42, 0.88)], ready = [Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)],
 		quick = 0.75, low = 0.05, mouth = 2.2, unit = 9.0, far = 90.0,
 	},
@@ -54,8 +64,10 @@ const KINDS := {
 				[1.16, Vector3(-0.22, 1.05, 1.18), Vector3(0.10, -0.42, 0.90)], [1.50, Vector3(-0.20, 0.98, 1.15), Vector3(0.10, -0.46, 0.88)], [2.20, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)]],
 			"sweep": [[0.0, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)], [0.60, Vector3(-1.02, 1.35, 0.10), Vector3(-0.88, 0.06, -0.47)], [0.80, Vector3(-1.04, 1.32, 0.02), Vector3(-0.84, 0.02, -0.54)],
 				[1.00, Vector3(-0.32, 1.10, 1.12), Vector3(0.02, -0.16, 0.99)], [1.16, Vector3(0.26, 1.12, 0.86), Vector3(0.86, -0.12, 0.50)], [1.90, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)]],
+			"stab": [[0.0, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)], [0.52, Vector3(-0.80, 1.34, 0.02), Vector3(0.12, 0.02, 0.99)], [0.80, Vector3(-0.82, 1.35, -0.08), Vector3(0.14, 0.02, 0.99)],
+				[0.98, Vector3(-0.22, 1.24, 1.22), Vector3(0.04, -0.10, 0.99)], [1.32, Vector3(-0.22, 1.20, 1.18), Vector3(0.04, -0.14, 0.99)], [2.00, Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)]],
 		},
-		hits = {"chop": 1.14, "sweep": 0.98}, twist = {"chop": Vector3(20, 10, 0), "sweep": Vector3(6, 32, 0)},
+		hits = {"chop": 1.14, "sweep": 0.98, "stab": 0.96}, twist = {"chop": Vector3(20, 10, 0), "sweep": Vector3(6, 32, 0), "stab": Vector3(12, 26, 0)},
 		relaxed = [Vector3(-0.66, 0.92, 0.46), Vector3(0.10, -0.62, 0.78)], ready = [Vector3(-0.72, 1.28, 0.52), Vector3(-0.22, 0.78, 0.58)],
 		quick = 1.0, low = 0.04, mouth = 2.0, unit = 5.0, far = 50.0,
 	},
@@ -74,12 +86,19 @@ var guard := 0.0
 ## 비틀거림 0~1. 스스로 잦아든다
 var shaken := 0.0
 var shaken_from := Vector3.BACK    ## 맞은 쪽(모형의 좌표)
+var charge := 0.0                  ## 고개를 숙이고 어깨를 내민 정도
+var kneel := 0.0                   ## 1이면 무릎을 꿇는다
+var _knelt := 0.0
+var _flinch := 0.0                 # 방금 맞아 꺾인 정도. 빠르게 잦아든다
+var _blow := Vector3.ZERO          # 무기가 민 쪽(모형의 좌표). 길이는 세기
+var _where := "body"
 var _kind: Dictionary
 var _held: Node3D
 var _voice := AudioStreamPlayer3D.new()
 var _swing := ""
 var _time := 0.0
 var _hit := false
+var _stone: MeshInstance3D         # 던지려고 든 돌
 var _grip: Variant                 # 손에서 본 무기의 자리. 쓰러져 있을 때만 쓴다
 
 
@@ -175,7 +194,21 @@ func _process(delta: float) -> void:
 		body.grasp.right = {at = spot[0], along = (spot[1] as Vector3).normalized(), much = 1.0 - 0.7 * shaken, held_at = body.grasp.get("right", {}).get("held_at", spot[0]), held_along = body.grasp.get("right", {}).get("held_along", spot[1])}
 		var ahead: Vector3 = body.grasp.right.held_along
 		_held.transform = Transform3D(Basis.looking_at(-ahead, Vector3.UP if absf(ahead.normalized().y) < 0.95 else Vector3.BACK), body.grasp.right.held_at)
+	if (_swing == "throw" and not _hit) != (_stone != null):
+		if _stone == null:
+			_stone = MeshInstance3D.new()
+			_stone.mesh = ThrownStone.cobble()
+			_stone.material_override = ThrownStone.skin()
+			_stone.layers |= 2
+			add_child(_stone)
+		else:
+			_stone.queue_free()
+			_stone = null
+	if _stone != null:
+		_stone.global_position = palm()
 	shaken = move_toward(shaken, 0.0, delta / 0.55)
+	_flinch = move_toward(_flinch, 0.0, delta / 0.42)
+	_knelt = lerpf(_knelt, kneel, 1.0 - exp(-(11.0 if kneel > _knelt else 4.0) * delta))
 	body.bare = move_toward(body.bare, clampf(guard * 0.55 + float(_swing != "") * 0.45, 0.0, 1.0), delta * 5.0)
 
 
@@ -195,8 +228,22 @@ func lean() -> void:
 	rest.spine_2 = turn * 0.35 + Vector3(-12.0 * shaken_from.z, 0, 10.0 * shaken_from.x) * push
 	rest.spine_3 = turn * 0.25
 	rest.neck = -turn * Vector3(0.35, 0.45, 0) + Vector3(-16.0 * shaken_from.z, 0, 0) * push
+	var whip := _flinch * _flinch * (3.0 - 2.0 * _flinch) * _blow      # 무기가 민 쪽으로 몸이 휘고, 고개가 늦게 따라간다
+	var sharp := 1.0 if _where != "legs" else 0.35
+	rest.spine_1 += Vector3(9.0 * whip.z, 10.0 * whip.x, -9.0 * whip.x) * sharp
+	rest.spine_2 += Vector3(9.0 * whip.z, 13.0 * whip.x, -8.0 * whip.x) * sharp
+	rest.spine_3 += Vector3(5.0 * whip.z, 11.0 * whip.x, -5.0 * whip.x) * sharp
+	rest.neck += Vector3(8.0 * whip.z, 8.0 * whip.x, -6.0 * whip.x) if _where != "head" else Vector3(26.0 * whip.z, 34.0 * whip.x, -20.0 * whip.x)
+	body.walk.low += (0.10 * _flinch * _blow.length() if _where == "legs" else 0.0) * _kind.mouth * 0.6 + 0.30 * _knelt * _kind.mouth * 0.5
+	rest.spine_1 += Vector3(16.0 * _knelt + 26.0 * charge, 14.0 * charge, 0)
+	rest.neck += Vector3(12.0 * _knelt - 16.0 * charge, -10.0 * charge, 0)
 	rest.left_arm = Vector3(2.0 - 26.0 * guard, 0, 1.0 + 16.0 * guard + 24.0 * push)
 	rest.left_elbow = Vector3(-52.0 * guard, 0, 0)
+	if _swing == "throw":            # 왼손으로 돌을 치켜들었다가 던진다
+		var up := smoothstep(0.05, 0.50, _time) * (1.0 - smoothstep(0.76, 0.88, _time))
+		var out := smoothstep(0.76, 0.88, _time) * (1.0 - smoothstep(1.05, 1.45, _time))
+		rest.left_arm = rest.left_arm * (1.0 - maxf(up, out)) + LIFTED[0] * up + FLUNG[0] * out
+		rest.left_elbow = rest.left_elbow * (1.0 - maxf(up, out)) + LIFTED[1] * up + FLUNG[1] * out
 
 
 func swing(kind: String) -> void:
@@ -219,6 +266,24 @@ func stagger(from: Vector3, much := 1.0) -> void:
 	_swing = ""
 	shaken = much
 	shaken_from = (global_basis.inverse() * (from - global_position) * Vector3(1, 0, 1)).normalized()
+
+
+## 어디를 어느 쪽으로 맞았는가. push는 세상 좌표
+func take_blow(where: String, push: Vector3) -> void:
+	_where = where
+	_blow = (global_basis.orthonormalized().inverse() * push / (1.0 if who == "goblin" else 1.6)).limit_length(1.25)
+	_flinch = 1.0
+
+
+## 방금 밀린 쪽(세상 좌표). 밀리지 않았으면 0
+func blow_way() -> Vector3:
+	return global_basis.orthonormalized() * _blow * _flinch
+
+
+## 돌을 쥐는 왼손의 자리(세상 좌표)
+func palm() -> Vector3:
+	var hand := body.skeleton.global_transform * body.skeleton.get_bone_global_pose(body.skeleton.find_bone("left_hand"))
+	return hand * Vector3(0, 0.07, 0)
 
 
 func _along(path: Array) -> Array:

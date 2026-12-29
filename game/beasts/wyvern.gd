@@ -144,6 +144,16 @@ func is_open() -> bool:
 	return state in ["stun", "daze"]
 
 
+## 거의 다 이겼을 때 땅에서 비틀거리면 마무리할 수 있다
+func doomed() -> bool:
+	return is_open() and not is_flying() and hp > 0.0 and hp <= TOUGH * 0.10
+
+
+func slain_by(from: Vector3) -> void:
+	if state != "dead":
+		_take(hp + 1.0, from, 0.0)
+
+
 func wind_at() -> Vector3:
 	return chest() if state != "dead" and visible else Vector3.INF
 
