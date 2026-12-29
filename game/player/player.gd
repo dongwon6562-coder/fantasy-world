@@ -59,6 +59,7 @@ var _punch := 0.0                 # 부딪힌 순간 시야가 조여드는 정�
 var _wide := 50.0                 # 평소의 시야
 var _still := 0.0                 # 멈춘 것 같은 순간이 남은 시간
 var wind := Vector3.ZERO         ## 산바람에 떠밀리는 빠르기
+var perch: Node3D                ## 올라타고 매달린 큰 짐승. eye()가 눈의 자리를 알려 준다
 var bound := Vector3.ZERO        ## 이쪽으로는 더 갈 수 없다
 var low := false                 ## 몸을 숙여 살금살금 걷는다
 var drag := 1.0                  ## 물속을 걸을 때 느려지는 정도
@@ -473,7 +474,7 @@ func _physics_process(delta: float) -> void:
 	if riding.is_on():
 		riding.drive(delta, _stick_value + _keyboard())
 		return
-	if _seated:
+	if _seated or perch != null:
 		return
 	var input := _stick_value + _keyboard() if not wounds.fallen else Vector2.ZERO
 	var strength := clampf(input.length(), 0.0, 1.0)
@@ -497,6 +498,8 @@ func _physics_process(delta: float) -> void:
 
 ## 틈으로 빠져 땅 밑으로 끝없이 떨어지면, 마지막으로 딛고 선 자리로 돌려놓는다
 func _keep_above() -> void:
+	if perch != null:
+		return
 	if global_position.y < ABYSS:
 		velocity = Vector3.ZERO
 		global_position = _firm if _firm.is_finite() else START
@@ -546,6 +549,8 @@ func _process(delta: float) -> void:
 		riding.show_horse(delta)
 		if riding.is_on():
 			_camera.global_position = riding.eye() - Vector3(0, _stamp * 0.10, 0)
+	if perch != null:
+		_camera.global_position = perch.eye()
 	_jolt = _jolt.lerp(Vector3.ZERO, 1.0 - exp(-5.0 * delta))
 	_breath += delta
 	_quake = lerpf(_quake, 0.0, 1.0 - exp(-4.5 * delta))

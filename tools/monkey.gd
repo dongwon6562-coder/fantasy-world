@@ -56,6 +56,15 @@ func _initialize():
 			var cp=sc.get_node_or_null("Company"); if cp and cp.who=="": cp.join(["konrad","luka","isolde"].pick_random(),true); what+=" 동료"
 		if rich and randf()<.03: pl.global_position=[Vector3(-12,12,-212),Vector3(-160,60,-66),Vector3(0,-19.8,-138),Vector3(23,3,-119),Vector3(-15,12,-190),Vector3(-222,76,-117.5),Vector3(-245,63,-91),Vector3(-268,48,-55),Vector3(-206,78,-116)].pick_random(); what+=" 먼 곳"
 		if rich and randf()<.03: var g2=["sword","spear","lance","great","tomb","dirk","sliver"].pick_random(); root.get_node("Gear").wear(g2); what+=" 무기 "+g2
+		if rich and randf()<(.35 if OS.has_environment("TUSK") else .05):           # 이끼엄니: 의뢰를 맡고, 깨우고, 주저앉히고, 등에 올린다
+			var tk=sc.find_child("Tusker",true,false); var rq=root.get_node("Requests")
+			if tk.state=="away": rq.taken["tusker"]={since=day.count,got=0,ready=false}; rq.changed.emit()
+			if tk.state!="away" and pl.perch==null and not pl.riding.is_on():
+				pl.global_position=tk.global_position+Vector3([-4.0,4.0].pick_random(),1.0,2.0); what+=" 이끼엄니 "+tk.state
+				for i in 12: await process_frame
+				if is_instance_valid(tk) and tk._body!=null and tk.state!="dead" and tk.state!="ridden":
+					if not tk.is_hunting(): tk._rouse()
+					elif randf()<.6: tk._kneel_down(); tk._time=1.0; pl.blade.draw(); tk._mount()
 		if what: print("> ",what," [",Time.get_ticks_msec()/100,"]")
 		if n%3==0: over(ov,what)
 		for i in randi_range(4,24): await process_frame

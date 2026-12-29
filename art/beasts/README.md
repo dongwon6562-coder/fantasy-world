@@ -58,3 +58,15 @@
 - `gaunt_body.py` 서리귀의 몸과 뼈대. 게임 쪽 `gaunt_body.gd`(몸짓), `gaunt.gd`(듣고, 울고, 뛰어들고, 문다)
 - `creeper_parts.py` 서리지네의 머리, 마디, 다리. 몸은 머리가 지나간 길을 마디가 따라가며 그때그때 놓인다. 게임 쪽 `creeper_body.gd`, `creeper.gd`
 - 소리는 `../icecave/sounds.py`
+
+## 이끼엄니 (0.1.48)
+
+어깨 높이 4.1m의 멧돼지. 어깨를 1로 놓고 빚어 게임에서 4.1배로 키운다. 뼈 이름은 늑대와 같다.
+
+1. `/root/gv/bin/python tusker_body.py <작업 폴더>` 몸을 식으로 빚는다(skimage)
+2. `/root/bv/bin/python tusker_build.py <작업 폴더> game/beasts/models/tusker.glb` 털(멀리, 가까이), 갈기, 이끼, 바위, 고사리, 엄니와 부러진 밑동, 등에 박힌 창
+3. `tusker_sounds.py` 울음, 콧소리, 발, 내리찍기, 들이받기. 목청은 `../mountain/sounds.py`의 도구를 빌려 쓴다
+
+게임 쪽: `tusker_body.gd` 몸짓, `tusker.gd` 자고, 겨누고, 달려들고, 주저앉고, 사람을 등에 태우는 행동, `tusker_trail.gd` 흔적과 다닐 만한 길, 넘어지는 나무.
+큰 창은 UV.x에 10을 더해 표시해 두었고, 밀어 넣으면 셰이더의 `sink`만큼 내려간다. 등에 탄 동안에는 `player.perch`가 이끼엄니이고, 눈의 자리는 `eye()`가 정한다.
+엄니 대검의 모형은 `../guild/weapons.py`에 있다.

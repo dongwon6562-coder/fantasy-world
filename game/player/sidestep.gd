@@ -117,4 +117,4 @@ func _process(delta: float) -> void:
 	if _look > 0.0:
 		return
 	_look = 0.25
-	_button.visible = not _choosing and not _player.riding.is_on() and (_player.blade.out or get_tree().get_nodes_in_group("beasts").any(func(beast: Node3D) -> bool: return beast.is_hunting() and beast.global_position.distance_to(_player.global_position) < 22.0))
+	_button.visible = not _choosing and not _player.riding.is_on() and _player.perch == null and (_player.blade.out or get_tree().get_nodes_in_group("beasts").any(func(beast: Node3D) -> bool: return beast.is_hunting() and beast.global_position.distance_to(_player.global_position) < 22.0))

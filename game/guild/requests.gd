@@ -27,6 +27,7 @@ const ALL := {
 	"gaunt": {kind = "hunt", who = "lothar", beast = "gaunt", many = 3, days = 6, pay = 36, fame = 8, rank = 2, title = "얼음 속의 울음", text = "산길 벼랑 곁의 얼음 굴에서 밤마다 찢어지는 소리가 난다. 눈은 없는데 귀가 밝다더군. 발소리를 죽이고, 하나씩 떼어 놓을 것."},
 	"seek_silk": {kind = "seek", who = "linet", days = 6, pay = 20, fame = 5, rank = 1, title = "빼앗긴 푸른 비단", text = "도시에서 오던 비단 한 필을 산길에서 빼앗겼어요. 서쪽 숲에 통나무 울타리가 있대요. 싸우지 않아도 돼요. 뒤쪽 말뚝이 부러진 데로 몰래 들어가면 어떨까요?"},
 	"bandit_den": {kind = "hunt", who = "lothar", beast = "bandit", many = 8, days = 8, pay = 80, fame = 16, rank = 2, title = "서쪽 숲의 산적", text = "산길에서 수레 셋이 털렸다. 여덟 명이고, 두목은 군인이던 자다. 망루의 궁수를 조심할 것. 손을 드는 자는 베지 않아도 된다."},
+	"tusker": {kind = "hunt", who = "jan", beast = "tusker", many = 1, days = 10, pay = 120, fame = 20, rank = 2, title = "걸어 다니는 언덕", text = "숲에서 내 허벅지만 한 나무가 뿌리째 누웠소. 도끼 자국이 없소. 등에 이끼가 앉은 멧돼지인데, 처음에는 언덕인 줄 알았소. 할아버지가 말하던 이끼엄니가 분명하오. 발자국을 따라가되, 다리를 먼저 노리시오."},
 	"creeper": {kind = "hunt", who = "konrad", beast = "creeper", many = 1, days = 9, pay = 110, fame = 20, rank = 2, title = "호수 밑의 그림자", text = "얼음 굴 끝에 언 호수가 있소. 같이 들어간 셋 중에 나만 나왔소. 얼음 밑에 사는 것이오. 불을 넉넉히 챙기고, 발밑이 빛나거든 뛰시오."},
 }
 const RANKS := [["나무패", 0], ["구리패", 6], ["쇠패", 20], ["은패", 45]]       ## 이름, 그때까지 쌓인 이름값
@@ -103,6 +104,8 @@ func board() -> Array:
 func _can_be(name: String) -> bool:
 	if name == "wyvern":
 		return is_instance_valid(Wyvern.here) and Wyvern.here.slain < 0
+	if name == "tusker":
+		return is_instance_valid(Tusker.here) and Tusker.here.is_back()
 	if name == "creeper":
 		return not is_instance_valid(IceCave.here) or IceCave.here.life.beaten < 0
 	if ALL[name].kind == "bring" and Gather.YIELD.has(ALL[name].item):        # 제철이 아닌 것은 구해 오라고 하지 않는다

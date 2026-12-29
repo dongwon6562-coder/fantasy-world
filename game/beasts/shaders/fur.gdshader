@@ -5,6 +5,7 @@ render_mode cull_disabled, ambient_light_disabled, depth_draw_always, alpha_to_c
 
 uniform sampler2D strand_tex : filter_linear_mipmap_anisotropic;
 uniform float ambient = 1.0;
+uniform float coarse = 0.0;      // 큰 짐승의 넓은 띠에 굵은 센털의 결을 더 새긴다
 
 varying vec3 strand_dir;
 
@@ -19,6 +20,11 @@ void fragment() {
 	ALPHA = a;
 	float out_ = 1.0 - UV.y;                                   // 뿌리 0, 털끝 1
 	vec3 c = COLOR.rgb * mix(0.70, 1.30, mix(t.r, 0.5, thin * 0.85));
+	if (coarse > 0.0) {
+		float hair = value_noise(vec2(UV.x * 190.0, UV.y * 3.0 + COLOR.r * 90.0));
+		float lock = value_noise(vec2(UV.x * 52.0 + 7.0, UV.y * 1.5 + COLOR.g * 70.0));
+		c *= mix(1.0, (0.35 + 1.05 * hair) * (0.55 + 0.9 * lock), coarse * (1.0 - thin * 0.85));
+	}
 	c *= mix(mix(0.50, 1.10, smoothstep(0.0, 0.55, out_)), 0.92, thin * 0.6);           // 뿌리 쪽은 그늘지고 속털이 어둡다
 	c = mix(c, c * 1.35 + vec3(0.02, 0.016, 0.012), smoothstep(0.35, 0.60, out_) * (1.0 - smoothstep(0.60, 0.85, out_)) * COLOR.a);   // 검은 끝 바로 밑의 밝은 띠
 	c = mix(c, vec3(0.022, 0.018, 0.016), smoothstep(0.55, 0.95, out_ + (t.r - 0.5) * 0.35) * COLOR.a * 0.9);

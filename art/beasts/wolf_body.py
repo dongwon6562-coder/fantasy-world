@@ -5,7 +5,6 @@ python wolf_body.py <작업 폴더>
 """
 import sys
 import numpy as np
-from skimage.measure import marching_cubes
 
 B = sys.argv[1]
 DOG = sys.argv[-1] == "dog"        # 마을 개: 같은 뼈대에 주둥이가 짧고 이마가 솟았다
@@ -130,6 +129,7 @@ def slope(fn, v, h=.0008):   # 덩어리 식에서 바로 구한 법선
 
 
 def mesh(fn, lo, hi, step):
+    from skimage.measure import marching_cubes
     ax = [np.arange(a, b, step) for a, b in zip(lo, hi)]; out = np.zeros([len(a) for a in ax], np.float32)
     for i in range(0, len(ax[0]), 16):
         out[i:i + 16] = fn(np.stack(np.meshgrid(ax[0][i:i + 16], ax[1], ax[2], indexing="ij"), -1))

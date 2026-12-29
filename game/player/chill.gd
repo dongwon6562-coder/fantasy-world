@@ -9,7 +9,7 @@ const STRONG_TIME := 1.5
 const STRONG := 0.85             ## 몸이 이보다 크면 센 상대다
 const REST := [4.0, 9.0]         ## 한 번 언 뒤 다시 얼 때까지: 약한 것, 센 것
 const SHATTER := 1.9             ## 얼어붙은 상대를 칠 때 더해지는 세기
-const LAZY := ["dead", "down", "gone", "sleep", "still"]
+const LAZY := ["dead", "down", "gone", "sleep", "still", "ridden"]
 
 var _beast: Node3D
 var _cold := 0.0

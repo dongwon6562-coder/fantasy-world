@@ -8,7 +8,7 @@ const GUST := 3.4                ## 잎이 다시 날릴 때까지
 const FLIGHT := 3.0              ## 한 잎이 날아가는 시간
 const FAR := 11.0                ## 잎이 앞서가는 거리
 const LOOK := 7.0                ## 나침반은 길의 이만큼 앞을 가리킨다
-const CLOSE := {"place": 3.0, "who": 2.4, "beast": 3.4, "grow": 2.2, "site": 15.0, "herd": 4.0}
+const CLOSE := {"place": 3.0, "who": 2.4, "beast": 3.4, "grow": 2.2, "site": 15.0, "trail": 3.6, "herd": 4.0}
 
 var goal := ""                   ## Landmarks.find에 넘길 목적지. 비어 있으면 쉰다
 var task := ""                   ## 이 약속을 따라가는 중이면 그 이름
@@ -113,6 +113,7 @@ func _arrived() -> String:
 	match goal.get_slice(" ", 0):
 		"who": return "%s 여기 있다." % PersonHarm.with(Landmarks.title(goal), "이", "가")
 		"grow": return "이 근처에 %s 있다." % PersonHarm.with(Landmarks.title(goal), "이", "가")
+		"trail": return "흔적이 있다. 바닥과 나무를 살펴보자."
 		"site": return "이 근처다. 조심하자."
 	return "%s에 다 왔다." % Landmarks.title(goal)
 

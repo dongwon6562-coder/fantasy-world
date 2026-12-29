@@ -3,7 +3,7 @@ extends RefCounted
 ## 수첩에 적을 것을 세상에서 모은다: 맡은 약속, 해 볼 만한 일, 배운 것.
 ## 한 가지는 {key, title, from, text, goal(길 안내의 목적지), ready(받으러 가거나 갚으러 갈 수 있다)}이다.
 
-const HUNTS := {"wolf": "place gate", "goblin_few": "site meadow", "goblin_camp": "site camp", "rockback": "place ruin", "troll": "site road", "warden": "place ruin", "wyvern": "place nest", "gaunt": "place icecave", "creeper": "place icecave", "bandit_den": "place den"}
+const HUNTS := {"wolf": "place gate", "goblin_few": "site meadow", "goblin_camp": "site camp", "rockback": "place ruin", "troll": "site road", "warden": "place ruin", "wyvern": "place nest", "gaunt": "place icecave", "creeper": "place icecave", "tusker": "trail tusker", "bandit_den": "place den"}
 const SEEKS := {"seek_ring": "place bridge", "seek_axe": "place pool", "seek_silk": "place den"}
 const IDEAS := 3                 ## 해 볼 만한 일은 이만큼만 적는다
 const FONDEST := 4
@@ -29,6 +29,7 @@ const LESSONS := {
 	"mountain": ["바람 부는 산", "큰 바람 앞에는 휘파람 같은 소리가 난다. 멈춰 서거나 바위 뒤에 붙으면 밀리지 않는다. 비룡은 덮치기 전에 운다. 그때 옆으로 비키거나 방패로 막자.", "마을 서쪽에 바람 부는 산이 있다. 꼭대기에는 무언가 큰 것이 돌고 있다.", "place foot"],
 	"icecave": ["얼음 동굴", "서리귀는 눈이 없다. 몸을 숙이고 천천히 걸으면 듣지 못한다. 고드름이 깨지는 소리에는 귀가 먹어 비틀거린다. 여름에도 몸이 어니 겉옷을 챙기자.", "산길의 벼랑턱 곁에 얼음이 흘러내린 굴이 있다고 한다.", "place icecave"],
 	"creeper": ["서리지네", "등껍질은 칼을 튕긴다. 불로 달군 자리와, 일어섰을 때의 배를 노린다. 달려들 때 기둥 앞에 섰다가 비키면 제 머리를 박는다. 발밑이 푸르게 빛나면 곧 솟구친다.", "얼음 동굴 끝에 언 호수가 있다. 얼음 밑으로 무언가 지나다닌다.", "place icecave"],
+	"tusker": ["이끼엄니", "몸통의 털가죽은 칼이 잘 들지 않는다. 다리를 거듭 치면 주저앉는다. 그때 등에 올라 오래전에 박힌 창을 밀어 넣는다. 몸을 털면 막기를 눌러 붙잡는다. 달려들 때 굵은 나무 앞에 섰다가 비키면 제 머리를 박는다. 엄니는 부러진다.", "숲의 나무가 뿌리째 넘어져 있다는 이야기를 얀이 하고 다닌다.", "who jan"],
 	"bandit": ["산적과 싸우기", "방패는 가벼운 베기를 막아 낸다. 힘껏 베면 벌어지고, 등 뒤와 불은 막지 못한다. 창잡이에게는 바짝 붙는다. 활잡이는 나무 뒤에 숨어 다가간다. 다친 산적은 무기를 버리고 빌기도 한다. 살려 줄지는 내가 정한다.", "숲 서쪽에 통나무 울타리를 두른 산적 소굴이 있다고 한다. 두목은 덩치가 아주 크다는 소문이다.", "place den"],
 	"hollow": ["숲의 마법사", "이르마에게 얼음과 치유를 배웠다. 얼음은 물을 얼려 길을 내고, 얼어붙은 몬스터는 세게 치면 깨진다. 치유는 배가 고파지지만 다친 사람과 시든 풀을 살린다.", "숲 동쪽 깊은 데에 안개가 걷히지 않는 곳이 있다고 한다.", "place hollow"],
 	"company": ["길동무", "함께 가자고 하면 숲과 산, 유적까지 따라나선다. 말을 걸어 기다리게 하거나 불을 피우고 쉴 수 있다. 크게 다치면 물러나니 쉬게 해 주자. 쓰러지면 얼른 묶어 주어야 한다.", "정이 든 사람에게 같이 가자고 해 보자. 콘라트, 루카, 이졸데는 싸울 줄 아는 것 같다.", "who konrad"],
