@@ -271,21 +271,28 @@ def cart():
     scanned("cart", "wooden_crate_01", 900, (.95, .02, -.95), .8, 1.0, "wooden_crate_01", .8, .25)
 
 
-tent(1.42, 1.02, 1.75, 1.85, 21)
-fire(), loot(), scare(), stump(), cart()
-wheel("wheel", (0, .06, 0), .10, 0, broken=3)
-m = glb.Model()
-names = sorted({s for _, s in H.S})
-m.j["materials"] = [{"name": n} for n in names]
-for (piece, surface), parts in H.S.items():
-    o, V = 0, [[] for _ in range(5)]
-    for p in parts:
-        for box, a, k in zip(V, p, (0, 1, 0, 0, 0)):
-            box.append(a + o if k else a)
-        o += len(p[0])
-    v, t, uv, n, c = (np.concatenate(a) for a in V)
-    n = n / (np.linalg.norm(n, axis=1)[:, None] + 1e-9)
-    m.add(f"{piece}__{surface}", v, t, uv, n, c)
-    m.j["meshes"][-1]["primitives"][0]["material"] = names.index(surface)
-    print(f"{piece}__{surface}", len(t), v.min(0).round(2), v.max(0).round(2))
-m.save(os.path.join(HERE, "../../game/guild/models/camp.glb"))
+def save(path, skip=()):
+    m = glb.Model()
+    names = sorted({s for p, s in H.S if p not in skip})
+    m.j["materials"] = [{"name": n} for n in names]
+    for (piece, surface), parts in H.S.items():
+        if piece in skip:
+            continue
+        o, V = 0, [[] for _ in range(5)]
+        for p in parts:
+            for box, a, k in zip(V, p, (0, 1, 0, 0, 0)):
+                box.append(a + o if k else a)
+            o += len(p[0])
+        v, t, uv, n, c = (np.concatenate(a) for a in V)
+        n = n / (np.linalg.norm(n, axis=1)[:, None] + 1e-9)
+        m.add(f"{piece}__{surface}", v, t, uv, n, c)
+        m.j["meshes"][-1]["primitives"][0]["material"] = names.index(surface)
+        print(f"{piece}__{surface}", len(t), v.min(0).round(2), v.max(0).round(2))
+    m.save(os.path.join(HERE, "../../game", path))
+
+
+if __name__ == "__main__":
+    tent(1.42, 1.02, 1.75, 1.85, 21)
+    fire(), loot(), scare(), stump(), cart()
+    wheel("wheel", (0, .06, 0), .10, 0, broken=3)
+    save("guild/models/camp.glb")

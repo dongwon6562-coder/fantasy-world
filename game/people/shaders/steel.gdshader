@@ -10,6 +10,7 @@ uniform vec3 stain = vec3(0.16, 0.10, 0.065);  // 녹과 그을음
 uniform float stain_amount = 0.5;
 uniform float tiling = 4.0;
 uniform float depth = 1.0;
+uniform float dull = 0.0;                      // 닦지 않아 흐려진 정도
 uniform float gaps = 0.0;                      // 1이면 고리 사이가 비어 어둡다
 
 uniform float over = 0.0;       // 멀리서 보는 사람 쪽으로 당기는 거리(PersonLook.OVER)
@@ -42,7 +43,7 @@ void fragment() {
 	float solid = mix(1.0, smoothstep(0.10, 0.55, look.r), gaps);
 	vec3 c = mix(tint * look.r, stain, rust) * mix(0.25, 1.0, solid);
 	ALBEDO = c;
-	ROUGHNESS = clamp(look.g + rust * 0.4, 0.2, 1.0);
+	ROUGHNESS = clamp(look.g + rust * 0.4 + dull, 0.2, 1.0);
 	LIGHT_VERTEX += geo_normal * 0.008;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz;
 	vec3 r = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, n), 0.0)).xyz;

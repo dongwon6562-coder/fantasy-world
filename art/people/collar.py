@@ -29,7 +29,7 @@ def pieces(v, f):
 def neck_band(v, f, rings):
     """목을 두른 단: 가운데에 있고 고리 수로 나누어떨어지는 가장 높은 조각"""
     found = [i for i in pieces(v, f) if len(i) > 200 and len(i) % rings == 0 and abs(v[i, 0].mean()) < .02 and np.ptp(v[i, 1]) < .16]
-    return max(found, key=lambda i: v[i, 1].mean())
+    return max(found, key=lambda i: v[i, 1].mean(), default=None)
 
 
 def wave(k, size, coarse):
@@ -60,7 +60,9 @@ def fix(name, rings, tall, lean, rough, laced):
     if not os.path.exists(path): return
     z = dict(np.load(path))
     if "collar" in z: return print(name, "이미 고침")
-    v, f, uv = z["v"].astype(float), z["f"], z["uv"]; at = neck_band(v, f, rings); k = len(at) // rings; R = v[at].reshape(rings, k, 3).copy()
+    v, f, uv = z["v"].astype(float), z["f"], z["uv"]; at = neck_band(v, f, rings)
+    if at is None: return print(name, "깃이 갑옷에 가려 없음")
+    k = len(at) // rings; R = v[at].reshape(rings, k, 3).copy()
     base = R[0].copy(); rise = R - base; even = soft(base, k * .035); mid = even.mean(0); out = even - mid; out[:, 1] = 0; out = norm(out)
     hold = np.clip((np.arange(rings) + 1) / 3, 0, 1)[:, None, None]
     high = np.clip(rise[..., 1:2], 0, None); top = high.max()
@@ -87,6 +89,21 @@ def fix(name, rings, tall, lean, rough, laced):
 
 ARMOUR = os.path.exists(f"{B}/part_steel__cuirass.npz")
 fix("cloth__shirt", 9, .62, .22, .0022, not ARMOUR)
+def hide_under_plate():
+    """가슴받이 밑의 셔츠는 보이지 않으니 덜어 낸다. 팔을 앞으로 모으면 쇠를 뚫고 나왔다"""
+    path = f"{B}/part_cloth__shirt.npz"; z = dict(np.load(path)); v, f = z["v"].astype(float), z["f"]; gone = np.zeros(len(v), bool)
+    for name, near, over, low, top in (("steel__cuirass", .065, .022, .03, .03), ("steel__mail", .040, .016, .035, .025)):
+        if not os.path.exists(f"{B}/part_{name}.npz"): continue
+        p = np.load(f"{B}/part_{name}.npz")["v"].astype(float); d, j = cKDTree(p).query(v); mid = np.array([0, p[:, 2].mean()]); r = lambda q: np.linalg.norm(q[:, [0, 2]] - mid, axis=1)
+        gone |= (d < near) & (r(v) < r(p[j]) + over) & (v[:, 1] > p[:, 1].min() + low) & (v[:, 1] < p[:, 1].max() - top)
+    mail = f"{B}/part_steel__mail.npz"
+    if os.path.exists(mail):                 # 사슬 밑에는 소매와 목깃만 남긴다
+        p = np.load(mail)["v"]; gone |= (np.abs(v[:, 0]) < np.abs(p[:, 0]).max() * .77) & (v[:, 1] > p[:, 1].min() - .12) & (v[:, 1] < p[:, 1].max() - .07)
+    keep = ~gone[f].any(1) if os.path.exists(mail) else ~gone[f].all(1); z.update(f=f[keep], uv=z["uv"][keep]); np.savez(path, **z); print("가슴받이 밑에서 덜어 낸 면", int((~keep).sum()), "/", len(f))
+
+
+if ARMOUR and os.environ.get("KEEP_SHIRT") is None:
+    hide_under_plate()
 fix("cloth__chemise", 6, 1.05, .10, .0016, False)
 fix("cloth__gown", 5, 1., .10, .0008, False)
 
@@ -105,7 +122,7 @@ def settle_veil():
     if not os.path.exists(path): return
     z = dict(np.load(path)); veil, f = z["v"].astype(float), z["f"]; crown = veil[:, 1].max(); middle = np.array([0, crown - .14, veil[:, 2].mean() * .5])
     under = []
-    for name in ("cloth__gown", "cloth__chemise"):
+    for name in [n for n in ("cloth__gown", "cloth__chemise", "cloth__shirt", "cloth__tunic") if os.path.exists(f"{B}/part_{n}.npz")]:
         g = np.load(f"{B}/part_{name}.npz"); gv = g["v"].astype(float); under.append((gv, out_normals(gv, g["f"], np.array([0, crown - .55, gv[:, 2].mean()])), cKDTree(gv)))
     d = np.load(f"{B}/body.npz"); head = d["v_smile"].astype(float)[d["g_head"] > .5]; head = head[head[:, 1] > crown - .16]; ball = cKDTree(head); hub = np.array([0, crown - .10, head[:, 2].mean()])
     e = np.concatenate([f[:, [i, (i + 1) % f.shape[1]]] for i in range(f.shape[1])]); e = np.unique(np.sort(e[e[:, 0] != e[:, 1]], 1), axis=0)

@@ -216,7 +216,8 @@ func _hold_bow(delta: float) -> void:
 		return
 	_time += delta
 	var rest := _bow.transform * nock
-	var far := _bow.transform * Vector3(0, 0, -PULL)
+	var pull := clampf(_bow.position.distance_to(CHIN * _size), 0.34, PULL)      # 팔이 짧으면 그만큼 덜 당긴다
+	var far := _bow.transform * Vector3(0, 0, -pull)
 	var hand: Vector3
 	var much := 1.0
 	if _time < SHOT[0]:

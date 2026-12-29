@@ -5,7 +5,7 @@
                                     ... shirt|trousers|vest|apron|shoes   (여관 주인: 조끼가 있으면 허리 앞치마를 두른다)
                                     ... hat   (주민: 챙이 있는 모자. HAT=straw면 밀짚모자, felt면 둥글게 눌러쓴 옛날 펠트 모자)
                                     ... shirt|trousers|cuirass|mail|shoes|helm   (경비병: 가슴받이, 사슬 어깨 덮개, 챙 달린 투구)
-                                    ... shirt|tunic|sash|hood|shawl|pouch|satchel   (도시 사람: 허벅지를 덮는 웃옷 자락, 허리띠, 어깨 덮개가 달린 두건, 숄, 주머니, 가방)
+                                    ... shirt|tunic|sash|hood|shawl|pouch|satchel|mask   (도시 사람과 산적: 허벅지를 덮는 웃옷 자락, 허리띠, 어깨 덮개가 달린 두건, 숄, 주머니, 가방)
 수건의 길이는 VEIL(옆), VEIL_HEM(목 아래)으로 바꾼다.
 Blender 좌표: (x, -z, y)
 """
@@ -647,10 +647,10 @@ elif WHAT == "skirt":
     q = np.array([0, yc, bz]) + E * (rr + .002)[:, None]; save("leather__belt", [ribbon(q, E, .030, .003)])
 
 elif WHAT == "veil":   # 머리에 얹어 어깨로 늘어뜨린 아마포 수건
-    gv, gf = drape("cloth__gown"); H = v[(d["g_head"] > .5)]; ztop = H[:, 2].max(); face = H[H[:, 2] > ztop - .16]; yf = face[:, 1].min(); xw = np.abs(H[(H[:, 2] > ztop - .11) & (H[:, 2] < ztop - .06)][:, 0]).max()
+    H = v[(d["g_head"] > .5)]; ztop = H[:, 2].max(); face = H[H[:, 2] > ztop - .16]; yf = face[:, 1].min(); xw = np.abs(H[(H[:, 2] > ztop - .11) & (H[:, 2] < ztop - .06)][:, 0]).max()
     nu, nv = 92, 88; R = xw + .012; topz = ztop + .008; side = float(os.environ.get("VEIL", .225)); L = np.pi * R + 2 * side; s = np.linspace(-L / 2, L / 2, nu); a = np.clip(s, -np.pi * R / 2, np.pi * R / 2) / R; down = np.maximum(np.abs(s) - np.pi * R / 2, 0)
     X, Z = R * np.sin(a), topz - R + R * np.cos(a) - down; w = np.linspace(0, .62, nv); P = np.zeros((nv, nu, 3)); lean = np.clip((topz - Z) / .16, 0, 1.6)
-    P[..., 0] = X * (1 + .10 * np.clip(down / .3, 0, 1)); P[..., 1] = yf + .046 + lean * .052 + w[:, None]; P[..., 2] = Z - .02 * np.clip(w / .1, 0, 1)[:, None] * 0
+    P[..., 0] = X * (1 + .10 * np.clip(down / .3, 0, 1)); P[..., 1] = yf + float(os.environ.get("VEIL_FRONT", .046)) + lean * .052 + w[:, None]; P[..., 2] = Z - .02 * np.clip(w / .1, 0, 1)[:, None] * 0
     P[..., 2] += np.clip(1 - w[:, None] / .05, 0, 1) * -.012 * np.cos(a); idx = np.arange(nu * nv).reshape(nv, nu); FF = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 4)
     UV = np.stack(np.meshgrid(s, w), -1).reshape(-1, 2)[FF]; o = obj("veil", P.reshape(-1, 3), FF); ul = o.data.uv_layers.new(name="uv"); ul.data.foreach_set("uv", UV.ravel())
     pin = np.zeros((nv, nu)); pin[:2, np.abs(a) < 1.35] = 1; pin[2:8, np.abs(a) < .8] = .4
@@ -773,6 +773,29 @@ elif WHAT in ("hood", "shawl"):   # 어깨를 덮는 천. 두건은 목 뒤로 �
     save(f"cloth__{WHAT}", out)
     for nm in ("cloth__shirt", "cloth__gown", "cloth__vest", "cloth__chemise"):      # 덮인 옷은 밑으로 밀어 넣는다
         if os.path.exists(f"{B}/part_{nm}.npz"): tuck(nm, A, .007, .03, lambda q: q - Vector((0, nk[1], min(q.z, nk[2] - .15))))
+
+elif WHAT == "mask":   # 코 위로 끌어올려 뒤통수에서 묶은 복면. 앞자락은 턱 밑으로 세모나게 늘어진다
+    from scipy.ndimage import gaussian_filter
+    H = v[d["g_head"] > .5]; nose = H[np.argmin(H[:, 1])]; yc = nose[1] + .105; nx, nz = 128, 40; g = np.linspace(0, 2 * np.pi, nx, endpoint=False); D = np.stack([np.sin(g), -np.cos(g), 0 * g], -1)
+    f_ = (1 + np.cos(g)) / 2; hi = nose[2] + .017 * f_ ** 3 - .012 * (1 - f_); lo = hi - .046 - .105 * f_ ** 2.2; t = np.linspace(0, 1, nz)[:, None]; Z = hi + (lo - hi) * t
+    tt = BVHTree.FromPolygons([Vector(a) for a in v], [tuple(map(int, f)) for f in body_faces]); R = np.zeros((nz, nx))
+    for i in range(nz):
+        for j in range(nx):
+            h = tt.ray_cast(Vector((0, yc, Z[i, j])) + Vector(D[j]) * .3, -Vector(D[j]), .3); R[i, j] = .3 - h[3] if h[0] is not None else 0
+    ear = np.abs(np.abs(np.angle(np.exp(1j * g))) - np.pi / 2) < .62       # 귀는 천에 눌린다
+    R[:, ear] = np.minimum(R[:, ear], .092)
+    for i in range(1, nz): R[i] = np.maximum(R[i], R[i - 1] - (.0010 + .0026 * t[i, 0]) * f_ - .004 * (1 - f_))
+    R = np.maximum(gaussian_filter(R, (1.5, 2.2), mode=("nearest", "wrap")), R - .0015) + .0046 + .0050 * f_ ** .7      # 찡그리거나 소리칠 때 입이 뚫고 나오지 않게 앞을 띄운다
+    side = np.sin(g); R += t * f_ * (.0045 * np.sin(g * 11 + 2 * t) + .0030 * np.sin(g * 19 + 1)) + .0022 * np.sin(t * 26 + 5 * np.abs(side)) * np.abs(side) ** .5 * (1 - .4 * t)      # 묶은 쪽으로 당겨진 주름
+    P = np.stack([R * D[:, 0], yc + R * D[:, 1], Z], -1); idx = np.arange(nz * nx).reshape(nz, nx); nxt = np.roll(idx, -1, 1); Q = np.stack([idx[:-1], idx[1:], nxt[1:], nxt[:-1]], -1).reshape(-1, 4).tolist()
+    al, dn = np.linspace(0, .58, nx + 1), np.linspace(0, .16, nz); uv_ = lambda y: [[(y[i + a_], al[j + b_]) for a_, b_ in ((0, 0), (1, 0), (1, 1), (0, 1))] for i in range(len(y) - 1) for j in range(nx)]
+    n = D; hem = lambda ring, up: (np.concatenate([ring, ring - n * .0035, ring - n * .0035 + [0, 0, up]]), [[k_ * nx + j, (k_ + 1) * nx + j, (k_ + 1) * nx + (j + 1) % nx, k_ * nx + (j + 1) % nx] for k_ in range(2) for j in range(nx)], uv_([0, .004, .02]))
+    low, top_ = hem(P[-1], .016), hem(P[0], -.012); out = [(P.reshape(-1, 3), Q, uv_(dn)), low, (top_[0], [f[::-1] for f in top_[1]], top_[2])]
+    c0 = P[nz // 2, nx // 2] + [0, .008, 0]; th, ph = np.linspace(0, np.pi, 8), np.linspace(0, 2 * np.pi, 14, endpoint=False)      # 매듭과 두 끝
+    K = c0 + np.stack([.017 * np.outer(np.sin(th), np.cos(ph)), .012 * np.outer(np.sin(th), np.sin(ph)), .014 * np.outer(np.cos(th), np.ones(14))], -1); out.append((K.reshape(-1, 3), [[j * 14 + i, j * 14 + (i + 1) % 14, (j + 1) * 14 + (i + 1) % 14, (j + 1) * 14 + i] for j in range(7) for i in range(14)], [[((i + di) * .005, (j + dj) * .005) for dj, di in ((0, 0), (0, 1), (1, 1), (1, 0))] for j in range(7) for i in range(14)]))
+    for sg, long in ((1, .085), (-1, .065)):
+        s = np.linspace(0, 1, 9); out.append(ribbon(np.stack([c0[0] + sg * (.006 + .030 * s), c0[1] + .010 + .010 * np.sin(s * 3), c0[2] - long * s], -1), np.tile([sg * .3, 1., 0], (9, 1)), .014 + .022 * np.sin(s * np.pi * .55), .0025))
+    save("cloth__mask", out)
 
 elif WHAT == "pouch":   # 허리띠에 매단 가죽 주머니
     V, F = worn(OVER + ["leather__belt"], True); t = tree(V, F); yc = jn["hips"][1] + .01; g = float(os.environ.get("POUCH", .75)); x = np.array([np.sin(g), -np.cos(g), 0]); side = np.array([np.cos(g), np.sin(g), 0]); bz = jn["hips"][2] + .06

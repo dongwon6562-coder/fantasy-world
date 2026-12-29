@@ -94,7 +94,7 @@ for side in ("left", "right"):
         compact(f"{nm}__{side}", q, np.stack([(p @ X) / R, (p @ Y) / R], -1) * .5 + .5)
 SKIP = sys.argv[4].split(",") if len(sys.argv) > 4 else None
 KEEP = {"cloth__shirt": 9000, "cloth__trousers": 6000, "cloth__vest": 7000, "cloth__apron": 6000, "cloth__gown": 9000, "cloth__skirt": 9000, "cloth__waistapron": 3600, "cloth__veil": 5500, "leather__shoes": 3600, "cloth__chemise": 1600, "cloth__cap": 5000, "steel__cuirass": 6500, "steel__mail": 4500, "steel__helm": 7000,
-        "cloth__tunic": 3600, "cloth__hood": 5600, "cloth__shawl": 4200, "leather__pouch": 700, "cloth__satchel": 1000, "leather__satchelstrap": 500}   # 주민 옷의 삼각형 수
+        "cloth__tunic": 3600, "cloth__hood": 5600, "cloth__shawl": 4200, "cloth__mask": 3000, "leather__pouch": 700, "cloth__satchel": 1000, "leather__satchelstrap": 500}   # 주민 옷의 삼각형 수
 
 
 def lighten(name, z):
@@ -260,7 +260,7 @@ def follow(q, k, t=(tree, skin_ids)):   # 가까운 살갗을 따라 움직이�
 def weights(name, src, f):
     if src.ndim == 1:
         return W[src]
-    if name in ("cloth__cap", "cloth__hat", "leather__hatband", "steel__helm"):
+    if name in ("cloth__cap", "cloth__hat", "leather__hatband", "steel__helm", "cloth__mask"):
         return np.eye(len(JN))[np.full(len(src), JN.index("head"))]
     if name.startswith(("wicker", "cloth__liner")):
         return np.eye(len(JN))[np.full(len(src), JN.index("left_elbow"))]

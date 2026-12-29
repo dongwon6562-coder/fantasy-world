@@ -105,9 +105,9 @@ var _grip: Variant                 # 손에서 본 무기의 자리. 쓰러져 �
 ## 몸을 입는다. look은 0~1의 수로 살갗의 빛깔을 조금씩 다르게 한다
 func setup(kind: String, holds: String, look: float) -> void:
 	who = kind
-	_kind = _grown(KINDS[who])
+	_kind = _grown(_book()[who])
 	weapon = holds
-	var shape: String = _kind.get("shape", who)      # 몸을 빌려 온 짐승
+	var shape := _shape_of(look)
 	var model: Node3D = load("res://people/models/%s.glb" % shape).instantiate()
 	model.name = "Model"
 	add_child(model)
@@ -143,6 +143,16 @@ func setup(kind: String, holds: String, look: float) -> void:
 		mesh.layers |= 2
 		mesh.visibility_range_end = 45.0
 	_held.name = "Held"
+
+
+## 종류마다의 몸놀림을 적은 표
+func _book() -> Dictionary:
+	return KINDS
+
+
+## 입을 모형의 이름. 몸을 빌려 온 짐승은 표에 적혀 있다
+func _shape_of(_look: float) -> String:
+	return _kind.get("shape", who)
 
 
 ## 빌린 몸을 키우거나 줄이는 만큼 손의 자리도 옮긴다
@@ -271,7 +281,7 @@ func stagger(from: Vector3, much := 1.0) -> void:
 ## 어디를 어느 쪽으로 맞았는가. push는 세상 좌표
 func take_blow(where: String, push: Vector3) -> void:
 	_where = where
-	_blow = (global_basis.orthonormalized().inverse() * push / (1.0 if who == "goblin" else 1.6)).limit_length(1.25)
+	_blow = (global_basis.orthonormalized().inverse() * push / _kind.get("stout", 1.0 if who == "goblin" else 1.6)).limit_length(1.25)
 	_flinch = 1.0
 
 
