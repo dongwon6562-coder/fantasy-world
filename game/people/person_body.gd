@@ -423,9 +423,10 @@ func _reach(side: String, hold: Dictionary, free: float) -> void:
 			turn = Basis(Quaternion(fingers.normalized(), forearm.normalized())).slerp(turn, 0.5)
 		var way := at - turn * middle - shoulder
 		var far := clampf(way.length(), absf(upper - lower) + 0.02, (upper + lower) * 0.998)
+		hold.held_at = at - way.normalized() * maxf(way.length() - far, 0.0) * much      # 팔이 모자라면 쥔 것도 닿는 데까지만 간다
 		way = way.normalized()
 		var near := (upper * upper + far * far - lower * lower) / (2.0 * far)
-		var pole := Vector3(0.45 * out, -1.0, -0.35)
+		var pole := Vector3(hold.get("wide", 0.45) * out, -1.0, -0.35)       # 팔꿈치가 벌어지는 쪽
 		pole = (pole - way * pole.dot(way)).normalized()
 		_aim(arm, elbow, shoulder + way * near + pole * sqrt(maxf(upper * upper - near * near, 0.0)))
 		_aim(elbow, hand, shoulder + way * far)

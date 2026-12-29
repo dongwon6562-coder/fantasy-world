@@ -1,0 +1,66 @@
+{
+	"spot_0": {
+		"shape": "aaaaaeeeeeaaaaooooeeeeeeeeeiiiieeeeoooooooooooooooo",
+		"open": "049976421400958989896159889627578876530015654200000"
+	},
+	"join_0": {
+		"shape": "eeeeeooooeeeeeeeeooooeeeeeeeeooooaaaaaaaaa",
+		"open": "079980069879744289738979988778998876410000"
+	},
+	"swing_0": {
+		"shape": "iiiiiiaaaaaaaaaaaaaaa",
+		"open": "137977778899886000000"
+	},
+	"swing_1": {
+		"shape": "oooooooeeeeeooooooaaaaaaaaaaa",
+		"open": "05999447994353788800655200000"
+	},
+	"swing_2": {
+		"shape": "iiiiiiieeeeeeeeeee",
+		"open": "069995776543100000"
+	},
+	"block_0": {
+		"shape": "aaaaaiiieeeeeeaaaaaaaaa",
+		"open": "07799984510030653100000"
+	},
+	"pain_0": {
+		"shape": "iiiiiiiiiiiiiiiiiii",
+		"open": "0998643322111100000"
+	},
+	"pain_1": {
+		"shape": "iiiiiiaaaaaiiiiiiiiiiiiiiiii",
+		"open": "0999459876663722677653210000"
+	},
+	"rage_0": {
+		"shape": "ooooooooaaaaiiiiiiiiiiiiiiiiiiieeeeoooooooeeeeiiiiiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiiiiiiiiieeeeaaaaaaaaaaa",
+		"open": "0569931269875321100000000000796699405145825768961359761454310000000000000006799359987775698777766532100011"
+	},
+	"fall_0": {
+		"shape": "iiiiiiiieeeeeeeeeeeeeeeaaaaaaiiiiiieeeeeeeeeee",
+		"open": "0998764322222220005899877637888886999963300000"
+	},
+	"lose_0": {
+		"shape": "eeeeeeeeeooooooooooooeeeeeeeeooooooooo",
+		"open": "09680009874100675440098642000356500000"
+	},
+	"idle_0": {
+		"shape": "oooooooiiiiaaaaaooooiiiiiiaaaaooooooeeeeeeooooiiiiiiiiiiiiiieeeeoooooiiiiaaaaaaaaaa",
+		"open": "02336943880967976787899951898798310300982376554321000000005787992458788766542100000"
+	},
+	"idle_1": {
+		"shape": "aaaaaaiiiiooooeeeeiiiieeeeaaaaaiiiiiiieeeeaaaaaaaaaaaaaaaaaaa",
+		"open": "0399878980333979889989898688526400159578807525666654544210000"
+	},
+	"plead_0": {
+		"shape": "eeeeeeeeeeeeaaaaaeeeeeeaaaaaiiiiiieeeeeeeeeeeeeee",
+		"open": "0568761000177555699996399989726995444446764400000"
+	},
+	"plead_1": {
+		"shape": "eeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaiiiiiieeeeeoooooooooooooooooeeeeeeaaaaaaoooooooooooo",
+		"open": "000999988999009624500877776543211058899888870077600000000000002389999871676555544322100000"
+	},
+	"thanks_0": {
+		"shape": "iiiiiiooooooeeeeeeeeeeaaaaaiiiiiiiiiaaaaiiiiioooooooooooooooeeeeeaaaaaaaaaaa",
+		"open": "0999655351006985648614599777659999999977467770878000008875105764144432110000"
+	}
+}

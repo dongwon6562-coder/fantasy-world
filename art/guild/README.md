@@ -51,3 +51,11 @@
 - `game/guild/forge.gd` 하겐의 대장간에서 달구고 두드리는 장면. 아랫마을(`lower.gd`)이 만든다. 달구는 빛은 `shaders/blank.gdshader`
 - `game/guild/gear_page.gd` 만들기와 갈아입기 화면. 온몸의 갑옷은 `suit.gd`가 다른 주민의 옷을 빌려 재질만 바꾼다
 - `game/people/hagen_talk.gd` 만들기, 고치기, 전리품 팔기의 말
+
+## 산적 소굴 (0.1.46)
+
+- `den.py` 울타리, 문, 망루, 두목의 차양, 짐 → `game/den/models/den.glb`와 `game/den/plan.json`(부딪히는 상자와 사람이 설 자리). `den.py clear`는 숲의 배치(`game/forest/plan.json`)에서 소굴 자리의 나무를 옮긴다. 천막은 고블린의 것(`camp.glb`)을 다시 쓴다
+- `game/den/den.gd` 소굴. 궤짝, 자루, 불빛, 살려 준 산적이 남기는 쪽지
+- `game/beasts/bandit.gd` 네 가지 산적의 싸움(방패로 받기, 활 쏘며 물러서기, 두목의 고함, 항복). 숫자는 `brute.gd`의 `KINDS`, 자세와 휘두르는 차례는 `bandit_body.gd`의 `BANDITS`, 화살은 `loosed_arrow.gd`
+- 몇이 어디에 서는지는 `lairs.gd`의 "den". 곁의 9m 안에 있는 사람만 먼저 달려오고 두목이 고함치면 모두 온다. 활잡이 둘은 번갈아 쏜다
+- 모습은 `art/people/resident.py`로 만든 bandit1~4. 말은 `game/den/talk/`이고 `voice.py`로 만든다

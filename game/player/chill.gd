@@ -27,7 +27,7 @@ static func touch(beast: Node3D, much: float) -> bool:
 	if beast.has_method("is_frostborn"):      # 얼음에서 난 것은 얼지 않는다
 		beast.is_frostborn()
 		return false
-	if String(beast.get("state")) in LAZY or beast.has_method("is_flying") and beast.is_flying():
+	if str(beast.get("state")) in LAZY or beast.has_method("is_flying") and beast.is_flying():
 		return false
 	var mine: Chill = beast.get_node_or_null("Chill")
 	if mine == null:

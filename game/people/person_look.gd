@@ -20,6 +20,7 @@ const CLOTHES := {
 	"cloth__rag": ["linen", {tint = Color(0.36, 0.32, 0.25), stain = Color(0.24, 0.18, 0.12), stain_amount = 0.5, through = 0.10}],
 	"cloth__waistapron": ["linen", {tint = Color(0.52, 0.45, 0.34), stain = Color(0.30, 0.22, 0.14), stain_amount = 0.45, through = 0.05}],
 	"cloth__veil": ["linen", {tint = Color(0.62, 0.56, 0.46), stain = Color(0.47, 0.39, 0.29), stain_amount = 0.22, through = 0.09}],
+	"cloth__mask": ["wool", {tint = Color(0.16, 0.035, 0.028), stain = Color(0.05, 0.03, 0.025), stain_amount = 0.5, sheen = 0.3}],
 	"cloth__liner": ["linen", {tint = Color(0.50, 0.42, 0.31), stain = Color(0.33, 0.25, 0.16), stain_amount = 0.4, through = 0.08}],
 	"cloth__tunic": ["linen", {tint = Color(0.60, 0.52, 0.40), stain = Color(0.40, 0.31, 0.20), stain_amount = 0.35, through = 0.05}],
 	"cloth__hood": ["wool", {tint = Color(0.105, 0.085, 0.060), stain = Color(0.09, 0.075, 0.055), stain_amount = 0.5, sheen = 0.45}],
@@ -99,7 +100,7 @@ const PEOPLE := {
 }
 
 ## 다른 옷에 붙어 있어 그림자가 따로 보이지 않는 것
-const FLAT := ["hair__brow", "cloth__chemise", "cloth__liner", "leather__belt", "leather__straps", "leather__buttons", "leather__chinstrap", "steel__buckle", "leather__pouch", "cloth__hood", "cloth__shawl", "cloth__satchel", "leather__satchelstrap"]
+const FLAT := ["hair__brow", "cloth__chemise", "cloth__liner", "leather__belt", "leather__straps", "leather__buttons", "leather__chinstrap", "steel__buckle", "leather__pouch", "cloth__hood", "cloth__mask", "cloth__shawl", "cloth__satchel", "leather__satchelstrap"]
 
 ## 이보다 멀면 가벼운 몸으로 그린다. 깜빡임과 입 모양이 보이지 않는 거리다
 const LIGHT_FROM := 5.0
@@ -108,7 +109,7 @@ const FAR_FROM := 14.0
 
 ## 겹쳐 입은 차례. 멀리서는 모형이 간단해져 안쪽 옷이 뚫고 나오므로, 겉옷일수록 보는 사람 쪽으로 조금 당겨 그린다(미터)
 const OVER := {"skin_arms": 0.034, "cloth__chemise": 0.004, "cloth__trousers": 0.006, "cloth__shirt": 0.010, "cloth__skirt": 0.014, "cloth__gown": 0.016, "cloth__tunic": 0.016, "cloth__vest": 0.020, "steel__cuirass": 0.020, "cloth__apron": 0.028, "cloth__waistapron": 0.028,
-	"cloth__veil": 0.038, "steel__mail": 0.028, "leather__belt": 0.030, "leather__straps": 0.034, "steel__buckle": 0.036, "leather__pouch": 0.034, "cloth__hood": 0.034, "cloth__shawl": 0.034, "leather__satchelstrap": 0.040, "cloth__satchel": 0.036, "cloth__hat": 0.020, "leather__hatband": 0.026, "steel__helm": 0.020}
+	"cloth__veil": 0.038, "cloth__mask": 0.030, "steel__mail": 0.028, "leather__belt": 0.030, "leather__straps": 0.034, "steel__buckle": 0.036, "leather__pouch": 0.034, "cloth__hood": 0.034, "cloth__shawl": 0.034, "leather__satchelstrap": 0.040, "cloth__satchel": 0.036, "cloth__hat": 0.020, "leather__hatband": 0.026, "steel__helm": 0.020}
 ## 앉으면 접힌 허리에서 치마가 앞치마를 뚫는다. 그래서 이 옷들은 가까이에서도 이만큼은 당겨 그린다
 const CLOSE := {"cloth__waistapron": 0.75, "leather__belt": 0.8, "steel__buckle": 0.8}
 

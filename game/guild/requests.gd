@@ -25,6 +25,8 @@ const ALL := {
 	"troll": {kind = "hunt", who = "konrad", beast = "troll", many = 1, days = 6, pay = 45, fame = 10, rank = 3, title = "산길을 막은 것", text = "수레를 버리고 나만 살아 왔소. 키가 집 처마만 했소. 돈은 있는 대로 드리리다."},
 	"wyvern": {kind = "hunt", who = "valter", beast = "wyvern", many = 1, days = 9, pay = 90, fame = 18, rank = 2, title = "산꼭대기의 그림자", text = "산막에 염소를 올려 보내던 때가 있었네. 비룡이 온 뒤로는 염소도 사람도 안 올라가. 날 때는 칼이 안 닿으니, 내려올 때를 기다리게."},
 	"gaunt": {kind = "hunt", who = "lothar", beast = "gaunt", many = 3, days = 6, pay = 36, fame = 8, rank = 2, title = "얼음 속의 울음", text = "산길 벼랑 곁의 얼음 굴에서 밤마다 찢어지는 소리가 난다. 눈은 없는데 귀가 밝다더군. 발소리를 죽이고, 하나씩 떼어 놓을 것."},
+	"seek_silk": {kind = "seek", who = "linet", days = 6, pay = 20, fame = 5, rank = 1, title = "빼앗긴 푸른 비단", text = "도시에서 오던 비단 한 필을 산길에서 빼앗겼어요. 서쪽 숲에 통나무 울타리가 있대요. 싸우지 않아도 돼요. 뒤쪽 말뚝이 부러진 데로 몰래 들어가면 어떨까요?"},
+	"bandit_den": {kind = "hunt", who = "lothar", beast = "bandit", many = 8, days = 8, pay = 80, fame = 16, rank = 2, title = "서쪽 숲의 산적", text = "산길에서 수레 셋이 털렸다. 여덟 명이고, 두목은 군인이던 자다. 망루의 궁수를 조심할 것. 손을 드는 자는 베지 않아도 된다."},
 	"creeper": {kind = "hunt", who = "konrad", beast = "creeper", many = 1, days = 9, pay = 110, fame = 20, rank = 2, title = "호수 밑의 그림자", text = "얼음 굴 끝에 언 호수가 있소. 같이 들어간 셋 중에 나만 나왔소. 얼음 밑에 사는 것이오. 불을 넉넉히 챙기고, 발밑이 빛나거든 뛰시오."},
 }
 const RANKS := [["나무패", 0], ["구리패", 6], ["쇠패", 20], ["은패", 45]]       ## 이름, 그때까지 쌓인 이름값
