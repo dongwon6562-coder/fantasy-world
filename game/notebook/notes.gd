@@ -3,7 +3,7 @@ extends RefCounted
 ## 수첩에 적을 것을 세상에서 모은다: 맡은 약속, 해 볼 만한 일, 배운 것.
 ## 한 가지는 {key, title, from, text, goal(길 안내의 목적지), ready(받으러 가거나 갚으러 갈 수 있다)}이다.
 
-const HUNTS := {"wolf": "place gate", "goblin_few": "site meadow", "goblin_camp": "site camp", "rockback": "place ruin", "troll": "site road", "warden": "place ruin", "wyvern": "place nest", "gaunt": "place icecave", "creeper": "place icecave", "tusker": "trail tusker", "bandit_den": "place den"}
+const HUNTS := {"wolf": "place gate", "goblin_few": "site meadow", "goblin_camp": "site camp", "rockback": "place ruin", "troll": "site road", "warden": "place ruin", "wyvern": "place nest", "gaunt": "place icecave", "creeper": "place icecave", "tusker": "trail tusker", "bandit_den": "place den", "wild_farm": "place burnt", "wild_watch": "place watch", "wild_battle": "place battle", "wild_grove": "place grove", "wild_cave": "place wildcave"}
 const SEEKS := {"seek_ring": "place bridge", "seek_axe": "place pool", "seek_silk": "place den"}
 const IDEAS := 3                 ## 해 볼 만한 일은 이만큼만 적는다
 const FONDEST := 4
@@ -34,6 +34,8 @@ const LESSONS := {
 	"hollow": ["숲의 마법사", "이르마에게 얼음과 치유를 배웠다. 얼음은 물을 얼려 길을 내고, 얼어붙은 몬스터는 세게 치면 깨진다. 치유는 배가 고파지지만 다친 사람과 시든 풀을 살린다.", "숲 동쪽 깊은 데에 안개가 걷히지 않는 곳이 있다고 한다.", "place hollow"],
 	"company": ["길동무", "함께 가자고 하면 숲과 산, 유적까지 따라나선다. 말을 걸어 기다리게 하거나 불을 피우고 쉴 수 있다. 크게 다치면 물러나니 쉬게 해 주자. 쓰러지면 얼른 묶어 주어야 한다.", "정이 든 사람에게 같이 가자고 해 보자. 콘라트, 루카, 이졸데는 싸울 줄 아는 것 같다.", "who konrad"],
 	"camp": ["모닥불", "불가에 앉으면 상처가 빨리 아물고, 길동무가 불을 지키는 동안 아침까지 잘 수 있다. 비가 오면 불을 피울 수 없다. 이야기는 쉴 때마다 조금씩 더 들려준다.", "길동무와 숲이나 산에 나가면 불을 피우고 쉬었다 갈 수 있다.", "who konrad"],
+	"wilds": ["동쪽 벌판", "큰길을 따라가면 돌다리와 무너진 망루가 나온다. 북쪽은 깊은 숲이다. 여기 사는 것들은 마을 숲의 것보다 훨씬 세니, 좋은 갑옷과 숨이 찰 때 물러설 자리를 먼저 챙기자. 옛 싸움터에는 밤에만 나타나는 것이 있다.", "아랫마을 배추밭 옆으로 난 길이 동쪽 고개를 넘는다. 너머에는 아주 넓은 벌판이 있다고 한다.", "place pass"],
+	"relic": ["유물", "지니고만 있어도 힘이 붙는 오래된 물건. 가방의 장비 보기에서 하나를 골라 지닌다. 반지, 목걸이, 인장, 돌, 모두 넷이 있다고 한다.", "동쪽 벌판과 깊은 숲의 오래된 자리에는 보물 궤짝이 숨어 있다고 한다. 그 앞은 센 것들이 지킨다.", "place watch"],
 	"build": ["집 짓기", "주춧돌, 마루, 기둥, 벽, 지붕, 침대 차례로 짓는다. 통나무는 숲에서 벤다.", "숲 어귀에 볕 좋은 빈터가 있다. 경비병 로타르가 맡아 둔 땅이다.", "place plot"],
 }
 
@@ -185,12 +187,16 @@ func ideas() -> Array:
 			_add(out, "learn_citydoor", "도시의 주점에 들르기", LESSONS.citydoor[2], "place cityinn")
 		elif not learned.has("mountain"):
 			_add(out, "learn_mountain", "산에 올라 보기", LESSONS.mountain[2], "place foot")
+		elif not learned.has("wilds"):
+			_add(out, "learn_wilds", "동쪽 고개 넘어 보기", LESSONS.wilds[2], LESSONS.wilds[3])
 		elif not learned.has("icecave"):
 			_add(out, "learn_icecave", "얼음 동굴 찾아가기", LESSONS.icecave[2], LESSONS.icecave[3])
 		elif not learned.has("creeper"):
 			_add(out, "learn_creeper", "언 호수의 그림자", LESSONS.creeper[2], LESSONS.creeper[3])
 		elif not learned.has("bandit"):
 			_add(out, "learn_bandit", "서쪽 숲의 울타리", LESSONS.bandit[2], LESSONS.bandit[3])
+		elif not learned.has("relic") and Requests.rank() >= 2:
+			_add(out, "learn_relic", "벌판의 보물 찾기", LESSONS.relic[2], LESSONS.relic[3])
 		elif not City.here.law.is_barred() and (Bag.count("trout") > 1 or Bag.count("chanterelle") > 2):
 			_add(out, "sell_city", "큰 시장에서 팔기", "숲에서 얻은 것이 모였다. 큰 도시에서는 값을 더 쳐준다고 한다.", "place market")
 		if "jan" in Ties.heard or "valter" in Ties.heard:

@@ -28,6 +28,11 @@ const ALL := {
 	"seek_silk": {kind = "seek", who = "linet", days = 6, pay = 20, fame = 5, rank = 1, title = "빼앗긴 푸른 비단", text = "도시에서 오던 비단 한 필을 산길에서 빼앗겼어요. 서쪽 숲에 통나무 울타리가 있대요. 싸우지 않아도 돼요. 뒤쪽 말뚝이 부러진 데로 몰래 들어가면 어떨까요?"},
 	"bandit_den": {kind = "hunt", who = "lothar", beast = "bandit", many = 8, days = 8, pay = 80, fame = 16, rank = 2, title = "서쪽 숲의 산적", text = "산길에서 수레 셋이 털렸다. 여덟 명이고, 두목은 군인이던 자다. 망루의 궁수를 조심할 것. 손을 드는 자는 베지 않아도 된다."},
 	"tusker": {kind = "hunt", who = "jan", beast = "tusker", many = 1, days = 10, pay = 120, fame = 20, rank = 2, title = "걸어 다니는 언덕", text = "숲에서 내 허벅지만 한 나무가 뿌리째 누웠소. 도끼 자국이 없소. 등에 이끼가 앉은 멧돼지인데, 처음에는 언덕인 줄 알았소. 할아버지가 말하던 이끼엄니가 분명하오. 발자국을 따라가되, 다리를 먼저 노리시오."},
+	"wild_farm": {kind = "hunt", who = "valter", beast = "wild_farm", many = 6, days = 8, pay = 64, fame = 12, rank = 2, title = "불탄 농가의 연기", text = "동쪽 고개 너머에 사촌네 농가가 있었소. 다들 도망쳐 나왔는데, 거기서 다시 연기가 오른다오. 고블린 다섯에 돌트롤까지 한 놈. 숲의 것들보다 잘 먹고 큰 놈들이오."},
+	"wild_watch": {kind = "hunt", who = "lothar", beast = "wild_watch", many = 5, days = 8, pay = 76, fame = 14, rank = 2, title = "망루에 켜진 불", text = "벌판 끝의 무너진 망루에 밤마다 불이 켜진다. 군대를 버리고 달아난 자들이다. 산적보다 손이 맵다. 활잡이부터 잡을 것."},
+	"wild_battle": {kind = "hunt", who = "fritz", beast = "wild_battle", many = 4, days = 8, pay = 84, fame = 16, rank = 2, title = "잠들지 못한 이들", text = "벌판의 옛 싸움터에 밤이면 갑옷이 걸어 다닌다네. 내 할아버지의 형님도 거기서 돌아오지 못했어. 이제 그만 쉬게 해 주게. 낮에 가면 녹슨 칼뿐일세."},
+	"wild_grove": {kind = "hunt", who = "berta", beast = "wild_grove", many = 2, days = 9, pay = 96, fame = 18, rank = 3, title = "깊은 숲의 두 그림자", text = "동쪽의 깊은 숲에 천 년 묵은 나무가 있단다. 약이 되는 이끼가 거기만 나는데, 돌트롤 둘이 나무를 차지했구나. 하나씩 떼어 놓지 못하면 가지 말거라."},
+	"wild_cave": {kind = "hunt", who = "gerda", beast = "wild_cave", many = 1, days = 12, pay = 170, fame = 26, rank = 3, title = "굴의 주인", text = "깊은 숲 끝의 바위굴. 길드가 세 번 사람을 보냈고, 두 번은 아무도 돌아오지 않았습니다. 돌트롤인데 보통 놈의 세 배는 버팁니다. 내리찍은 다음에만 다가가세요. 은패가 아니면 이 종이를 떼지 마십시오."},
 	"creeper": {kind = "hunt", who = "konrad", beast = "creeper", many = 1, days = 9, pay = 110, fame = 20, rank = 2, title = "호수 밑의 그림자", text = "얼음 굴 끝에 언 호수가 있소. 같이 들어간 셋 중에 나만 나왔소. 얼음 밑에 사는 것이오. 불을 넉넉히 챙기고, 발밑이 빛나거든 뛰시오."},
 }
 const RANKS := [["나무패", 0], ["구리패", 6], ["쇠패", 20], ["은패", 45]]       ## 이름, 그때까지 쌓인 이름값
@@ -170,6 +175,8 @@ func left(name: String) -> int:
 
 ## 짐승을 물리쳤을 때, 물건을 찾거나 전했을 때 부른다
 func count_deed(kind: String, what: String) -> void:
+	if kind == "hunt" and not what.begins_with("wild_"):       # 벌판의 무리는 자리의 이름으로도 한 번 더 센다
+		Gear.feast()
 	for name: String in taken:
 		var one: Dictionary = ALL[name]
 		if one.kind != kind or taken[name].ready or what != {"hunt": one.get("beast", ""), "parcel": one.get("to", ""), "seek": name}.get(kind, ""):

@@ -9,7 +9,7 @@ const CHUNK := 40
 const STEPS := [1, 2, 4, 8]              ## 거리마다 성기게 그리는 정도(m)
 const UPTO := [48.0, 110.0, 230.0, 3000.0]
 const WEST := 86.5                       ## 아랫마을의 밭이 끝나는 곳
-const SPOTS := [["무너진 망루", WildThings.TOWER, 22.0], ["선돌 언덕", WildThings.STONES, 20.0], ["불탄 농가", WildThings.FARM, 22.0], ["옛 싸움터", WildThings.BATTLE, 26.0], ["이끼 낀 제단", WildThings.GLADE, 16.0], ["바위굴", WildThings.CAVE, 20.0], ["강 위의 돌다리", Vector2(407, 11), 14.0]]
+const SPOTS := [["무너진 망루", WildThings.TOWER, 22.0], ["선돌 언덕", WildThings.STONES, 20.0], ["불탄 농가", WildThings.FARM, 22.0], ["옛 싸움터", WildThings.BATTLE, 26.0], ["천 년 나무", WildThings.GLADE, 16.0], ["바위굴", WildThings.CAVE, 20.0], ["강 위의 돌다리", Vector2(407, 11), 14.0]]
 const RIM := 14.0                        ## 가장자리에서 이만큼 안쪽까지만 다닐 수 있다
 
 static var here: Wilds
@@ -22,6 +22,7 @@ var maps := {}                   ## 땅과 풀이 함께 읽는 그림
 static var shade: Image          ## 낙엽이 덮인 정도(R). 깊은 숲이 어디인지 여기서 읽는다
 
 var _told := 0.0
+var _crossed := false
 var _player: Node3D
 
 
@@ -44,6 +45,7 @@ func _ready() -> void:
 	add_child(WildGrass.new())
 	add_child(WildTrees.new())
 	add_child(WildThings.new())
+	add_child(WildHoard.new())
 
 
 ## 이 땅에 들어섰는가. 마을 쪽 비탈도 들어간다
@@ -216,6 +218,9 @@ func _physics_process(delta: float) -> void:
 	var at := _player.global_position
 	if at.x < WEST + 4.0:
 		return
+	if not _crossed and at.x > 168.0:
+		_crossed = true
+		get_tree().call_group("notebook", "learn", "wilds")
 	var out := Vector3.ZERO
 	if at.x > AREA.end.x - RIM:
 		out.x = 1.0

@@ -16,6 +16,16 @@ const SITES := {
 	"den": {at = Vector3(-36.0, 0, -74.0), quest = "bandit_den", again = 14, models = ["bandit1", "bandit2", "bandit3", "bandit4"], who = [
 		["chief", "great", 0.50, Vector2(-3.6, 0.1), 1.57], ["bandit", "sword", 0.20, Vector2(6.0, -3.4), 1.9], ["bandit", "sword", 0.63, Vector2(2.6, 2.0), 3.9], ["pike", "spear", 0.35, Vector2(-0.9, 3.0), 2.4],
 		["pike", "spear", 0.81, Vector2(-2.6, -4.4), 0.5], ["archer", "bow", 0.40, Vector2(6.311, 1.753), 1.84, true], ["archer", "bow", 0.71, Vector2(0.6, -2.4), 0.2], ["bandit", "sword", 0.92, Vector2(-5.2, 4.0), 2.1]]},
+	# 동쪽 벌판과 깊은 숲. hard는 여느 것보다 센 정도. 다친 사람이 길을 잃고 들어서지 않게 큰길에서는 떨어져 있다
+	"wild_farm": {at = Vector3(222, 0, 112), quest = "wild_farm", again = 7, hard = 1.6, models = ["goblin", "troll"], who = [
+		["troll", "log", 0.72, Vector2(-1.0, -7.0), 2.9], ["goblin", "cleaver", 0.62, Vector2(4.6, -7.4), 2.6], ["goblin", "club", 0.04, Vector2(6.8, -2.8), 1.9], ["goblin", "cleaver", 0.86, Vector2(-7.5, -3.0), -2.0],
+		["goblin", "club", 0.33, Vector2(-7.2, 4.4), -1.2], ["goblin", "cleaver", 0.48, Vector2(1.8, 8.0), 0.2]]},
+	"wild_watch": {at = Vector3(520, 0, 62), quest = "wild_watch", again = 9, hard = 1.7, models = ["bandit1", "bandit2", "bandit3"], who = [
+		["bandit", "sword", 0.24, Vector2(-7.0, -6.8), -2.4], ["bandit", "sword", 0.67, Vector2(-3.0, -10.5), -2.9], ["pike", "spear", 0.38, Vector2(-9.6, -2.0), -1.8], ["pike", "spear", 0.84, Vector2(-1.2, -7.2), -2.5], ["archer", "bow", 0.42, Vector2(4.8, -7.0), -2.8]]},
+	"wild_grove": {at = Vector3(298, 0, -124), quest = "wild_grove", again = 12, hard = 2.1, who = [["troll", "log", 0.15, Vector2(5.5, 4.0), 0.6], ["troll", "log", 0.93, Vector2(-6.5, -1.5), -1.4]]},
+	"wild_battle": {models = ["troll"], at = Vector3(330, 0, 112), quest = "wild_battle", again = 6, hard = 2.0, night = true, who = [
+		["husk", "blade", 0.20, Vector2(-1.5, 3.4), 2.8], ["husk", "blade", 0.45, Vector2(6.8, -1.6), 1.2], ["husk", "blade", 0.70, Vector2(-7.4, -4.4), -2.0], ["husk", "blade", 0.90, Vector2(2.4, 9.5), 0.3]]},
+	"wild_cave": {at = Vector3(481.5, 0, -161), quest = "wild_cave", again = 30, hard = 7.0, who = [["troll", "log", 0.02, Vector2(0, 0), -1.35]]},
 }
 
 var _kept := {}                  # 자리: {left 남은 수, out 물리친 것의 차례, day 마지막으로 줄어든 날, since 이 의뢰로 채웠다(맡은 날)}
@@ -129,6 +139,8 @@ func _refill() -> void:
 func is_there(site: String) -> bool:
 	if not Requests.joined or _state(site).left < 1:
 		return false
+	if SITES[site].get("night", false) and Day.night < 0.6:
+		return false
 	match site:
 		"meadow": return Requests.taken.has("goblin_few") or Day.night > 0.6     # 밤에는 밭 쪽으로 내려온다
 		"road": return Requests.taken.has("troll")
@@ -155,7 +167,7 @@ func _process(delta: float) -> void:
 		var away := Vector2(player.global_position.x - SITES[site].at.x, player.global_position.z - SITES[site].at.z).length()
 		if _bands.has(site):
 			danger = danger or _bands[site].is_hunting()
-			if away > LEAVE and not _bands[site].is_hunting():
+			if (away > LEAVE or SITES[site].get("night", false) and Day.night < 0.35) and not _bands[site].is_hunting():       # 밤에만 걷는 것은 동이 트면 사라진다
 				_put_away(site)
 		elif away > LEAVE and _ahead.has(site) and _ahead[site].is_ready():
 			_ahead.erase(site)
@@ -209,12 +221,16 @@ func _place(band: Variant, i: int) -> void:
 	var one: Array = SITES[band.site].who[i]
 	var at: Vector3 = SITES[band.site].at + Vector3(one[3].x, 0, one[3].y)
 	at.y = _ground(at)
-	var brute: Brute = Bandit.new(one[0]) if one[0] in Bandit.PEOPLE else Brute.new(one[0])
+	var brute: Brute = Bandit.new(one[0]) if one[0] in Bandit.PEOPLE else Sentinel.new() if one[0] == "husk" else Brute.new(one[0])
+	if SITES[band.site].has("hard"):
+		brute.harden(SITES[band.site].hard)
 	brute.band = band
 	band.add_child(brute)
 	band.coming -= 1
 	brute.gone.connect(_on_gone.bind(band.site, one[0], i))
 	brute.setup(one[1], one[2], at, one[4])
+	if brute is Sentinel:             # 받침이 없는 갑옷은 처음부터 깨어서 거닌다
+		brute.state = "idle"
 	if one.size() > 5 and brute is Bandit:
 		brute.perched = one[5]
 
@@ -226,7 +242,7 @@ func _bring_all() -> void:
 
 func _nearest(site: String) -> float:
 	var player: Node3D = get_tree().get_first_node_in_group("player")
-	return player.global_position.distance_to(SITES[site].at) if player else 0.0
+	return Vector2(player.global_position.x - SITES[site].at.x, player.global_position.z - SITES[site].at.z).length() if player else 0.0
 
 
 func _put_away(site: String) -> void:
@@ -239,10 +255,14 @@ func _on_gone(_slain: bool, site: String, kind: String, which: int) -> void:
 	_kept[site].out.append(which)
 	_kept[site].left -= 1
 	_kept[site].day = Day.count
-	Requests.count_deed("hunt", "bandit" if kind in Bandit.PEOPLE else kind)
+	Requests.count_deed("hunt", "bandit" if kind in Bandit.PEOPLE and not site.begins_with("wild_") else kind)
+	if site.begins_with("wild_"):
+		Requests.count_deed("hunt", site)
 
 
 func _ground(at: Vector3) -> float:
+	if Wilds.holds(at):
+		return Wilds.height(at.x, at.z)
 	var query := PhysicsRayQueryParameters3D.create(Vector3(at.x, 6, at.z), Vector3(at.x, -14, at.z))
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	return hit.position.y if hit else -4.0

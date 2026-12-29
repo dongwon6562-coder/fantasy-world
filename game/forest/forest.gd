@@ -71,8 +71,12 @@ func _ready() -> void:
 	_add_obstacles()
 	_open_gate()
 	_lay_bridge()
-	for part: Node3D in [Gather.new(), Fishing.new(), ForestSounds.new(), House.new(), Lairs.new(), GoblinCamp.new(), Den.new(), Hollow.new(), Herd.new(), Tusker.new()]:
+	for part: Node3D in [Gather.new(), Fishing.new(), ForestSounds.new(), House.new(), GoblinCamp.new(), Den.new(), Hollow.new(), Herd.new(), Tusker.new()]:
 		add_child(part)
+	var apart := Node.new()           # 몬스터는 동쪽 벌판에도 산다. 숲을 가리는 동안에도 보이게 떼어 둔다(outside.gd)
+	apart.name = "Apart"
+	apart.add_child(Lairs.new())
+	add_child(apart)
 	set_quality(Quality.LEVELS[Quality.level])
 
 

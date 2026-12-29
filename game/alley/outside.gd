@@ -64,6 +64,7 @@ func _show_parts() -> void:
 	town.get_node("Nature").visible = outside and not away
 	town.get_node("BreadStand").visible = outside and not away
 	town.get_node("Forest").visible = outside and _where not in ["deep", "wild"]
+	town.get_node("Forest/Apart/Lairs").visible = outside and _where != "deep"
 	town.get_node("Wilds").visible = outside and _where != "deep"
 	if _where == "high":                  # 사람과 짐승은 너무 멀어 보이지 않는다
 		away = true

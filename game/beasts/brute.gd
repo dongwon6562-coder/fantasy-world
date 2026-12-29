@@ -102,6 +102,16 @@ func _init(what := "goblin") -> void:
 	name = kind.capitalize()
 
 
+## 여느 것보다 센 놈으로 만든다. 장면에 넣기 전에 부른다
+func harden(much: float) -> void:
+	_k = _k.duplicate(true)
+	_k.hp *= much
+	_k.poise *= minf(lerpf(1.0, much, 0.5), 2.4)
+	for swing: String in _k.hurt:
+		_k.hurt[swing] *= minf(lerpf(1.0, much, 0.35), 1.5)
+	hp = _k.hp
+
+
 func _make_body() -> GoblinBody:
 	return GoblinBody.new()
 

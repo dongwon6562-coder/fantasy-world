@@ -1,0 +1,86 @@
+"""벌판과 깊은 숲의 보물 상자에서 나오는 유물 넷. 장비를 보는 화면에서만 보인다(진짜 크기의 여덟 배쯤으로 만들었다).
+
+/root/bv/bin/python art/guild/relics.py [출력.glb]   -> game/guild/models/relics.glb
+ring 파수꾼의 반지, plume 바람 깃털 목걸이, seal 이름 없는 왕의 인장, core 산의 심장
+"""
+import os
+import sys
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from shapes import bump, ease, export, fbm, norm, plate, put, rivet, spin, stick, tube, turned, wrap
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../game/guild/models/relics.glb")
+rng = np.random.default_rng(77)
+TAU = 2 * np.pi
+
+
+def loop(r, n=72, z=0.):
+    b = np.linspace(0, TAU, n + 1)
+    return np.c_[np.cos(b) * r, np.sin(b) * r, np.full(n + 1, z)], b
+
+
+# ── 파수꾼의 반지: 닳은 쇠 고리에 망루 모양의 도장 면, 금빛 줄 둘 ──────────────────────────
+p, b = loop(.105); top = np.exp(-((np.angle(np.exp(1j * (b - np.pi / 2)))) / .62) ** 2)
+put("ring", "steel", tube(p * (1 + .06 * top)[:, None], .0165 + .010 * top, 16, .62 + 0 * .1, (0, 0, 1), (5, 5)), rust=.10, worn=.8, sharp=60)
+for s in (-1, 1):
+    q, _ = loop(.1085, z=s * .0072); put("ring", "brass", tube(q, .0036, 8, 1., (0, 0, 1)), worn=.7, sharp=70)
+put("ring", "steel", turned([(.0002, .012), (.040, .012), (.046, .007), (.046, -.004), (.036, -.016), (.0002, -.018)], 8, (0, .137, 0), (0, 1, 0)), rust=.06, worn=.9, sharp=30)
+put("ring", "azure", turned([(.0002, .006), (.0335, .006), (.0335, 0), (.0002, 0)], 32, (0, .1445, 0), (0, 1, 0)), worn=.5, sharp=30)
+for x, h in ((-.016, .012), (0, .012), (.016, .012)): put("ring", "brass", turned([(.0002, .004), (.0058, .004), (.0066, 0), (.0002, 0)], 4, (x, .150, -.013), (0, 1, 0)), worn=.8, sharp=30)       # 총안
+put("ring", "brass", turned([(.0002, .004), (.0165, .004), (.0175, 0), (.0002, 0)], 4, (0, .150, .009), (0, 1, 0)), worn=.8, sharp=30)
+for i in range(10):
+    a = i * TAU / 10; rivet("ring", (np.cos(a) * .040, .148, np.sin(a) * .040), (0, 1, 0), .0034, "brass", worn=.7)
+
+# ── 바람 깃털 목걸이: 꼰 끈에 매단 깃 셋과 쇠구슬 ────────────────────────────────────
+bb = np.linspace(0, TAU, 73); line = np.c_[np.cos(bb) * .098 * (1 - .30 * bump(bb, 1.5 * np.pi, .7)), .060 + np.sin(bb) * .118, .008 * np.sin(bb * 3)]
+for k in (0, 1):
+    put("plume", "leather", tube(np.stack([np.interp(np.linspace(0, 72, 500), np.arange(73), line[:, i]) for i in range(3)], -1) + .0024 * np.stack([0 * np.linspace(0, 1, 500), np.cos(np.linspace(0, TAU * 34, 500) + k * np.pi), np.sin(np.linspace(0, TAU * 34, 500) + k * np.pi)], -1), .0030, 6), sharp=80)
+
+
+def feather(at, way, long, wide, bend, stuff="feather"):
+    q = np.linspace(0, 1, 26); way = norm(np.asarray(way, float)); side = np.array([way[1], -way[0], 0.])
+    mid = np.asarray(at) + way * (q * long)[:, None] + side * (bend * long * q ** 2)[:, None]
+    put("plume", "bone", tube(mid, .0026 * (1 - .8 * q), 6), worn=.4, sharp=80)
+    for s in (-1, 1):
+        half = wide * np.sin(np.pi * np.clip(q * .93 + .07, 0, 1) ** .62) ** .8 * (1 if s > 0 else .72) * (1 - .16 * (np.sin(q * 47 + s) > .86))
+        rows = np.stack([mid + side * (s * half * u)[:, None] + way * (half * u * .55)[:, None] + np.array([0, 0, 1.]) * (.004 * u ** 2) for u in np.linspace(0, 1, 6)], 1)
+        k, n = rows.shape[:2]; i, j = np.meshgrid(np.arange(k - 1), np.arange(n - 1), indexing="ij"); f = np.stack([i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j], -1).reshape(-1, 4)
+        U = np.stack(np.meshgrid(q * long * 9, np.linspace(0, .4, n), indexing="ij"), -1).reshape(-1, 2)
+        front = (rows.reshape(-1, 3) + [0, 0, .0008], f if s < 0 else f[:, ::-1], U[f if s < 0 else f[:, ::-1]]); back = (rows.reshape(-1, 3) - [0, 0, .0008], f[:, ::-1] if s < 0 else f, U[f[:, ::-1] if s < 0 else f])
+        put("plume", stuff, front, sheet=True, sharp=80), put("plume", stuff, back, sheet=True, sharp=80)
+
+
+feather((0, -.078, .004), (0, -1, 0), .185, .027, .04)
+feather((-.020, -.070, 0), (-.30, -1, 0), .145, .022, -.10, "horn")
+feather((.020, -.070, 0), (.30, -1, 0), .145, .022, .10, "horn")
+for x, y in ((-.021, -.066), (0, -.072), (.021, -.066)):
+    put("plume", "brass", turned([(.0045, -.011), (.0085, -.008), (.0098, 0), (.0085, .008), (.0045, .011)], 16, (x, y, .002), (x * 8, -1, 0)), worn=.7, sharp=60)
+    put("plume", "leather", tube([[x, y + .008, .002], [x * .6, y + .020, .003], [x * .2, -.050, .002]], .0024, 6), sharp=80)
+put("plume", "azure", turned([(.0002, .010), (.0078, .0065), (.0105, 0), (.0078, -.0065), (.0002, -.010)], 7, (0, -.047, .009), (0, 0, 1)), worn=.5, sharp=20)
+
+# ── 이름 없는 왕의 인장: 두꺼운 금빛 원판에 푸른 돌, 뒤에 손잡이, 삭은 붉은 끈 ──────────────────
+put("seal", "brass", turned([(.0002, .016), (.076, .016), (.080, .021), (.092, .021), (.097, .015), (.097, -.008), (.088, -.016), (.030, -.022), (.026, -.040), (.034, -.056), (.030, -.074), (.0002, -.080)], 56, (0, 0, 0), (0, 0, 1)), rust=.12, worn=.75, sharp=36)
+for i in range(24):
+    a = i * TAU / 24; rivet("seal", (np.cos(a) * .0862, np.sin(a) * .0862, .020), (0, 0, 1), .0046, "brass", worn=.8)
+put("seal", "azure", turned([(.0002, .012), (.013, .010), (.0185, .004), (.0195, -.002), (.0002, -.002)], 9, (0, .006, .020), (0, 0, 1)), worn=.4, sharp=18)
+for i in range(7):       # 왕관의 일곱 갈래
+    a = np.pi / 2 + (i - 3) * .36; d = np.array([np.cos(a), np.sin(a), 0]); q = np.linspace(0, 1, 9)[:, None]
+    put("seal", "brass", tube(np.array([0, .006, .0175]) + d * (.026 + q * (.030 + .010 * (i == 3))), (.0062 * (1 - q[:, 0]) + .0012), 8, .6, (0, 0, 1)), worn=.85, sharp=60)
+q = np.linspace(-1, 1, 15); put("seal", "dark", tube(np.c_[q * .046, -.030 - .012 * (1 - q ** 2), np.full(15, .0175)], .0040, 8, .6, (0, 0, 1)), worn=.4, sharp=60)
+for i, (a, b0) in enumerate(((-1.75, .20), (-1.38, .24))):
+    q = np.linspace(0, 1, 16); d = np.array([np.cos(a), np.sin(a), 0]); put("seal", "red", tube(d * (.080 + q * b0 * .55)[:, None] + np.c_[.010 * np.sin(q * 5 + i), 0 * q, -.012 + .010 * np.sin(q * 4 + i * 2)], .0125 * (1 - .12 * q), 8, .16, (0, 0, 1), (3, 5)), sharp=60)
+
+# ── 산의 심장: 틈마다 빛이 새는 검은 돌을 가죽끈으로 묶었다 ─────────────────────────────
+g = np.linspace(0, np.pi, 40); a = np.linspace(0, TAU, 65)[:-1]
+P = np.stack([np.sin(g)[:, None] * np.cos(a), np.repeat(np.cos(g)[:, None], 64, 1), np.sin(g)[:, None] * np.sin(a)], -1).reshape(-1, 3); P[:, 1] *= 1.0
+w = P * [1.05, 1.0, .80] * (1 + .10 * P[:, 1:2]); r = .098 * (1 + .16 * fbm(P + 3, 1.3) + .05 * fbm(P, 4.)); crack = np.abs(fbm(P * 1.0 + 9, 1.55, 2)); r *= 1 - .13 * np.exp(-(crack / .035) ** 2)
+i, j = np.meshgrid(np.arange(39), np.arange(64), indexing="ij"); f = np.stack([i * 64 + j, i * 64 + (j + 1) % 64, (i + 1) * 64 + (j + 1) % 64, (i + 1) * 64 + j], -1).reshape(-1, 4)
+U = np.stack([np.stack([j, j + 1, j + 1, j], -1) / 64 * 2.4, np.stack([i, i, i + 1, i + 1], -1) / 39 * 1.2], -1).reshape(-1, 4, 2); keep = f
+put("core", "stone", (w * r[:, None], keep, U), worn=.2, sharp=38)
+put("core", "rune", (w * (r.mean() * .945 * (1 + .16 * fbm(P + 3, 1.3)))[:, None], keep, U), sharp=80)
+for n, off in ((np.array([.25, 1, .1]), .0), (np.array([1., .15, .25]), .0)):
+    n = norm(n); u = norm(np.cross(n, [0, 0, 1.])); v = np.cross(n, u); b = np.linspace(0, TAU, 90); d = np.cos(b)[:, None] * u + np.sin(b)[:, None] * v
+    rr = .098 * (1 + .16 * fbm(d + 3, 1.3)) * 1.075; put("core", "leather", tube(d * [1.05, 1.0, .80] * (1 + .10 * d[:, 1:2]) * rr[:, None], .0062, 8, .5, (0, 0, 1)), sharp=80)
+put("core", "brass", turned([(.010, -.006), (.0165, -.004), (.0165, .004), (.010, .006)], 18, (.020, .118, 0), (0, 0, 1)), worn=.7, sharp=50)
+export(sys.argv[1] if len(sys.argv) > 1 else OUT)

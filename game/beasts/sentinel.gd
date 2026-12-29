@@ -29,7 +29,7 @@ func made_of() -> String:
 
 
 func _is_hunting_ground(at: Vector3) -> bool:
-	return Deep.holds(at)
+	return Deep.holds(at) or Wilds.holds(at)
 
 
 func _process(delta: float) -> void:

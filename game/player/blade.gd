@@ -378,7 +378,7 @@ func strike() -> void:
 	if not out or way != _way:
 		_busy = false
 		return
-	breath = maxf(breath - TIRE * power * Gear.worth("sword", "tire"), 0.0)
+	breath = maxf(breath - TIRE * power * Gear.worth("sword", "tire") * Gear.worth("relic", "tire"), 0.0)
 	_play(_swing_sound(power), -3.0)
 	var turn: Vector2 = cut.turn if not charged else Vector2(0, -0.03)
 	owner.jolt(Vector3(turn.y, 0.024 if round else turn.x, 0), Vector3.ZERO)
@@ -484,7 +484,7 @@ func _land(power: float, heavy: bool, wide: float, through: bool, shove: float) 
 	var fells := 0
 	var felt := 0.0                  # 손에 전해지는 만큼
 	get_tree().call_group("animals", "dread", from + way * 0.9)
-	power *= Requests.edge() * Gear.worth("sword", "power") * _craft() * (FURY * (2.0 / FURY if Skill.has("shadow") and _way.art == "knife" else 1.0) if _fury > 0.0 else 1.0)
+	power *= Requests.edge() * Gear.worth("sword", "power") * Gear.worth("relic", "might") * _craft() * (FURY * (2.0 / FURY if Skill.has("shadow") and _way.art == "knife" else 1.0) if _fury > 0.0 else 1.0)
 	if Skill.on_path("warrior", 2):
 		power *= 1.0 + PRESS * mini(_streak, 5)
 	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
@@ -919,7 +919,7 @@ func take(amount: float, from: Vector3, foe: Node = null) -> float:
 		Chill.touch(foe, numb)
 	if foe != null:
 		Skill.practise("shield", 0.6, foe)
-	var weight: float = amount * 1.5 / (Gear.worth("shield", "stop") if shielded else _way.stop) / Skill.power("shield") * (0.5 if Skill.has("steady") else 1.0)
+	var weight: float = amount * 1.5 / (Gear.worth("shield", "stop") if shielded else _way.stop) / Skill.power("shield") * (0.5 if Skill.has("steady") else 1.0) * (1.0 - Gear.worth("relic", "brace", 0.0))
 	var left: float = maxf(weight - breath, 0.0)      # 숨이 모자라면 방패가 밀려 그만큼 맞는다
 	breath = maxf(breath - weight, 0.0)
 	owner.jolt(Vector3(0.05, 0, 0), owner.global_position - from)
@@ -942,7 +942,7 @@ func is_swinging_great() -> bool:
 
 ## 막는 동안에는 천천히 걷는다
 func pace() -> float:
-	var quick: float = Gear.worth("armor", "pace") * (1.12 if out and Skill.has("light") else 1.0) * (_way.pace if out else 1.0) * (1.10 if out and Skill.on_path("hunter", 3) else 1.0)
+	var quick: float = Gear.worth("armor", "pace") * Gear.worth("relic", "pace") * (1.12 if out and Skill.has("light") else 1.0) * (_way.pace if out else 1.0) * (1.10 if out and Skill.on_path("hunter", 3) else 1.0)
 	if guarding:
 		return Gear.worth("armor", "pace") * (0.62 if not Skill.has("steady") else 0.92)
 	return quick * (0.6 if _charge >= 0.0 else 1.0)
@@ -961,7 +961,7 @@ func _process(delta: float) -> void:
 	_ablaze = maxf(_ablaze - delta * float(out), 0.0)
 	_frosty = maxf(_frosty - delta * float(out), 0.0)
 	if _charge < 0.0 and owner.perch == null:      # 매달린 동안에는 올라탄 짐승이 숨을 다룬다. 힘을 모으는 동안에는 숨을 고르지 못한다
-		breath = minf(breath + delta * REST * (0.45 if guarding else 1.0), 1.0)
+		breath = minf(breath + delta * REST * Gear.worth("relic", "wind") * (0.45 if guarding else 1.0), 1.0)
 	_glow.fire = move_toward(_glow.fire, float(_ablaze > 0.0) * smoothstep(0.0, 1.5, _ablaze), delta * 3.0)
 	_glow.ice = move_toward(_glow.ice, float(_frosty > 0.0) * smoothstep(0.0, 1.5, _frosty), delta * 3.0)
 	_glow.wind = move_toward(_glow.wind, float(_gusts > 0), delta * 3.0)

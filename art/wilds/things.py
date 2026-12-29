@@ -158,7 +158,7 @@ def tower():
     for q in (from_ + .2, from_ + 1.15, upto - .15):
         put("tower", "timber", beam(ring(q, R1 + .2, Y - .17), ring(q, .8, Y - .17), .24, .24, int(q * 9), size=.9), tone=.7)
         put("tower", "timber", beam(ring(q, R1 + .1, Y - 1.5), ring(q, 2.0, Y - .25), .16, .16, int(q * 7), size=.9), tone=.6)
-    q = np.linspace(from_ - .2, upto + .05, 24)
+    q = np.linspace(end - .01, upto + .05, 24)
     v = np.vstack([np.stack([np.cos(q) * r, q * 0 + Y + .03, np.sin(q) * r], -1) for r in (R1 + .1, .9)]); k = np.arange(23)
     put("tower", "solid", (v, np.concatenate([np.stack([k, k + 1, k + 25], -1), np.stack([k, k + 25, k + 24], -1)]), v[:, :2], v * 0 + [0, 1, 0], np.ones(len(v))))
     for i in range(36):                    # 벽
