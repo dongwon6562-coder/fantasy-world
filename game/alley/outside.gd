@@ -46,7 +46,7 @@ func _process(_delta: float) -> void:
 	if absf(_hush - (Weather.snow * 0.6 + Weather.snowfall * 0.4)) > 0.021:
 		_set_sound()
 	var eye := camera.global_position
-	var where := "wild" if eye.x > RIDGE else "high" if eye.x < Mountain.WEST and eye.y > HIGH else "deep" if eye.z < GATE_SEEN else "city" if eye.z < CITY_FROM else "far" if eye.z < SQUARE_GONE else "lower" if eye.x > Homes.EDGE and eye.z > 0.0 else "near"
+	var where := "wild" if eye.x > RIDGE else "high" if eye.x < Mountain.WEST and eye.y > HIGH else "deep" if eye.z < GATE_SEEN and not Wilds.holds(eye) else "far" if Wilds.holds(eye) and eye.z < SQUARE_GONE else "city" if eye.z < CITY_FROM else "far" if eye.z < SQUARE_GONE else "lower" if eye.x > Homes.EDGE and eye.z > 0.0 else "near"
 	var through := Homes.sees_through(eye) if where == "lower" or where == "near" and eye.z > SquareRoute.GATE_Z else false
 	if where != _where or through != _through:
 		_where = where

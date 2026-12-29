@@ -36,7 +36,7 @@ func _process(delta: float) -> void:
 ## 광장이 보이지 않는가
 func _is_square_unseen() -> bool:
 	var at := _player.global_position
-	return Place.is_indoors(at) or not SquareRoute.has(at) and at.z < 2.0 or Homes.has(at) and at.x > 24.0
+	return Place.is_indoors(at) or Wilds.holds(at) or not SquareRoute.has(at) and at.z < 2.0 or Homes.has(at) and at.x > 24.0
 
 
 # ---------------------------------------------------------------- 축제

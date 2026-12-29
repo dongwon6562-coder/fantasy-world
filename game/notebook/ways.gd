@@ -9,7 +9,10 @@ const CROSS := 3.2                            ## 숲길의 끝과 처음을 이�
 const NORTH := Vector3(-25.8, 0, -133.5)     ## 숲의 북쪽 끝에서 도시로 나서는 곳
 const TO_CITY: Array[Vector3] = [Vector3(-24, 0, -138), Vector3(-16, 0, -146), Vector3(-11.4, 0, -152), Vector3(-10.8, 0, -165)]
 
+const LANE: Array[Vector3] = [Vector3(56.4, 0, 25.8), Vector3(61.6, 0, 28.0), Vector3(63.1, 0, 31.5), Vector3(63.2, 0, 36.6), Vector3(64.2, 0, 38.4), Vector3(66.6, 0, 40.4), Vector3(74, 0, 41.4), Vector3(82, 0, 41), Vector3(88, 0, 41)]      ## 아랫마을의 밭 사이로 벌판까지
+
 static var _forest: AStar3D
+static var _wild: AStar3D
 static var _city: CityWays
 
 
@@ -22,7 +25,7 @@ static func between(from: Vector3, to: Vector3) -> Array[Vector3]:
 	var goal := Vector3(to.x, 0, to.z)
 	while here != there:
 		var next := signi(there - here)
-		var gate := MOUTH if maxi(here, here + next) == 2 else GATE if maxi(here, here + next) == 1 else NORTH
+		var gate := LANE[-1] if maxi(here, here + next) == 3 else MOUTH if maxi(here, here + next) == 2 else GATE if maxi(here, here + next) == 1 else NORTH
 		points.append_array(_walk(here, at, gate))
 		at = gate
 		here += next
@@ -30,8 +33,10 @@ static func between(from: Vector3, to: Vector3) -> Array[Vector3]:
 	return points
 
 
-## -1 큰 도시, 0 숲, 1 골목, 2 광장과 아랫마을
+## -1 큰 도시, 0 숲, 1 골목, 2 광장과 아랫마을, 3 동쪽 벌판
 static func _region(at: Vector3) -> int:
+	if Wilds.holds(at):
+		return 3
 	if at.x < Mountain.WEST and at.z > NORTH.z:         # 산길은 숲길에 이어져 있다
 		return 0
 	return -1 if at.z < NORTH.z else 0 if at.z < Forest.GATE else 2 if SquareRoute.knows(at) or at.z > SquareRoute.GATE_Z else 1
@@ -41,8 +46,53 @@ static func _walk(region: int, from: Vector3, to: Vector3) -> Array[Vector3]:
 	match region:
 		-1: return _through_city(from, to)
 		1: return PersonRoute.along(from, to)
-		2: return SquareRoute.along(from, to)
+		2: return _through_fields(from, to)
+		3: return _through_wilds(from, to)
 	return _through_forest(from, to)
+
+
+## 밭 사이로 난 길은 동쪽 벌판에 오갈 때만 쓴다
+static func _through_fields(from: Vector3, to: Vector3) -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	if to.x > 62.0 and to == LANE[-1]:
+		if from.x < LANE[0].x + 3.0:
+			points.append_array(SquareRoute.along(from, LANE[0]))
+		points.append_array(LANE.filter(func(at: Vector3) -> bool: return at.x > from.x + 0.5 and at.x > LANE[0].x))
+		return points
+	if from == LANE[-1]:
+		var back := LANE.duplicate()
+		back.reverse()
+		points.append_array(back)
+		points.append_array(SquareRoute.along(LANE[0], to))
+		return points
+	return SquareRoute.along(from, to)
+
+
+## 큰길과 거기서 갈라진 오솔길
+static func _through_wilds(from: Vector3, to: Vector3) -> Array[Vector3]:
+	if _wild == null:
+		_wild = AStar3D.new()
+		var ways: Dictionary = Wilds.here.plan.ways
+		var id := 0
+		for name: String in ["road", "woods", "stones", "farm", "lake", "field", "back"]:
+			var line: Array = ways[name]
+			for i in range(0, line.size(), 3):
+				var at := Vector3(line[i], 0, line[i + 2])
+				var beside := _wild.get_closest_point(at) if id and (i == 0 or i == line.size() - 3) else -1      # 오솔길의 두 끝은 다른 길에 닿아 있다
+				_wild.add_point(id, at)
+				if i > 0:
+					_wild.connect_points(id - 1, id)
+				if beside >= 0 and beside != id - 1 and _wild.get_point_position(beside).distance_to(at) < 6.0:
+					_wild.connect_points(beside, id)
+				id += 1
+	var points: Array[Vector3] = []
+	var a := _wild.get_closest_point(from)
+	var b := _wild.get_closest_point(to)
+	if from.distance_to(to) > from.distance_to(_wild.get_point_position(a)) + 2.0:
+		for at: Vector3 in _wild.get_point_path(a, b):
+			points.append(at)
+	points.append(to)
+	return points
 
 
 ## 돌다리까지는 정해 둔 길로, 성문 안에서는 도시의 길로 간다

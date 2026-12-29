@@ -44,7 +44,18 @@ func _physics_process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group("player")
 		return
 	var at := _player.global_position
-	if Wilds.holds(at):               # 동쪽 벌판의 끝은 벌판이 막는다
+	if Wilds.holds(at):               # 동쪽 벌판의 끝은 벌판이 막는다. 망루에서 떨어지면 다친다
+		_player.floor_max_angle = deg_to_rad(50.0)
+		spot = Vector3.INF
+		if _player.is_on_floor():
+			var fell: float = _dive * _dive / (2.0 * _player.GRAVITY)
+			_dive = 0.0
+			if fell > SAFE and not _player.wounds.fallen and not _player.riding.is_on():
+				_player.quake(0.09)
+				_player.wounds.tumble((fell - SAFE * 0.6) / (DEADLY - SAFE * 0.6))
+		else:
+			_dive = maxf(-_player.velocity.y, 0.0)
+		_from = at.y
 		return
 	if at.x > -46.5 or not Mountain.on_land(at) or IceCave.holds(at) or _player.wounds.fallen:
 		_player.bound = Vector3.ZERO

@@ -222,6 +222,8 @@ func _draw_way() -> void:
 static func _height(at: Vector3) -> float:
 	if City.holds(at):
 		return lerpf(-5.0, -1.0, smoothstep(-150.0, -205.0, at.z)) + 3.7 * smoothstep(-238.0, -244.5, at.z)
+	if Wilds.holds(at):
+		return Wilds.height(at.x, at.z)
 	if Mountain.on_land(at):
 		return Mountain.near_path(at).y
 	return -smoothstep(-22.0, -46.0, at.z) * 2.6 - smoothstep(-60.0, -96.0, at.z) * 1.4 + smoothstep(-100.0, -112.0, at.z) * 0.4

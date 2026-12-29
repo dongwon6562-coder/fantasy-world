@@ -100,7 +100,7 @@ func _process(delta: float) -> void:
 ## 큰 도시에 다가가면 도시의 지붕을, 돌아오면 마을의 지붕을 쓴다
 func _look_up() -> void:
 	var camera := get_viewport().get_camera_3d()
-	var now := "roofs_city" if City.is_built() and camera != null and camera.global_position.z < City.EDGE_Z else "roofs"
+	var now := "roofs_city" if City.is_built() and camera != null and City.holds(camera.global_position) else "roofs"
 	if now != _under:
 		_under = now
 		RenderingServer.global_shader_parameter_set("roofs", load(HERE + "textures/%s.png" % now))

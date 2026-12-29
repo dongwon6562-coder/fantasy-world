@@ -64,10 +64,17 @@ def main():
         p = curve(line)
         y = nd.map_coordinates(H, [p[:, 1] - Z0, p[:, 0] - X0], order=1, mode="nearest")
         y = nd.gaussian_filter1d(y, 16 if name == "road" else 10, mode="nearest")
-        for _ in range(60):          # 가파른 데를 나눈다
+        ford = np.zeros(len(p), bool)
+        if name != "road":            # 오솔길은 냇물을 얕은 여울로 건넌다
+            at = np.clip(np.rint(p - [X0, Z0]).astype(int), 0, SIZE)
+            wade = level[at[:, 1], at[:, 0]] - .32
+            ford = ~np.isnan(wade) & (nd.map_coordinates(H, [p[:, 1] - Z0, p[:, 0] - X0], order=1, mode="nearest") < wade + .57) & (np.hypot(p[:, 0] - LAKE[0], p[:, 1] - LAKE[1]) > LAKE[2] + 8)
+            y[ford] = wade[ford]
+        for _ in range(400 if ford.any() else 60):          # 가파른 데를 나눈다
             s = np.diff(y)
             over = np.sign(s) * np.maximum(np.abs(s) - (.085 if name == "road" else .13), 0)
             y[:-1] += over * .5; y[1:] -= over * .5
+            y[ford] = wade[ford] if ford.any() else y[ford]
         if name == "road":            # 다리는 물보다 높이 지난다
             m = np.hypot(p[:, 0] - 407, p[:, 1] - 11)
             y = np.where(m < 26, y + (5.6 - y) * smooth(26, 8, m), y)
@@ -76,11 +83,11 @@ def main():
         dd, yy = dd.reshape(x.shape), y[i].reshape(x.shape)
         w = smooth(half + 5.5, half + .3, dd)
         wet = ~np.isnan(level) & (H < level + .25)
-        w = np.where(wet, 0, w)
+        w = np.where(wet & ~ford[i].reshape(x.shape), 0, w)
         H = H * (1 - w) + (yy - .06 * smooth(half, half * .4, dd)) * w
         near = np.minimum(near, dd - half + .9)
         ways[name] = np.column_stack([p[:, 0], y, p[:, 1]])
-    H = H * smooth(91, 94, x) + (village(x, z) - .45) * (1 - smooth(91, 94, x))
+    H = H * smooth(85.5, 89.2, x) + (village(x, z) - .45) * (1 - smooth(85.5, 89.2, x))          # 아랫마을의 땅은 89.5에서 끝난다
     for at, r in ((TOWER, 9), (STONES, 11), (FARM, 13), (GLADE, 7), (LAIR, 10)):          # 터를 고른다
         d = np.hypot(x - at[0], z - at[1])
         here = H[d < r * .8].mean()

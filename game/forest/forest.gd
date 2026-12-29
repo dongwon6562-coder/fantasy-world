@@ -77,7 +77,7 @@ func _ready() -> void:
 
 
 static func is_outside(at: Vector3) -> bool:
-	return at.z < GATE or at.x < Mountain.WEST
+	return at.z < GATE or at.x < Mountain.WEST or Wilds.holds(at)
 
 
 func set_quality(now: Dictionary) -> void:

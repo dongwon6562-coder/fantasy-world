@@ -9,6 +9,7 @@ const CHUNK := 40
 const STEPS := [1, 2, 4, 8]              ## 거리마다 성기게 그리는 정도(m)
 const UPTO := [48.0, 110.0, 230.0, 3000.0]
 const WEST := 86.5                       ## 아랫마을의 밭이 끝나는 곳
+const SPOTS := [["무너진 망루", WildThings.TOWER, 22.0], ["선돌 언덕", WildThings.STONES, 20.0], ["불탄 농가", WildThings.FARM, 22.0], ["옛 싸움터", WildThings.BATTLE, 26.0], ["이끼 낀 제단", WildThings.GLADE, 16.0], ["바위굴", WildThings.CAVE, 20.0], ["강 위의 돌다리", Vector2(407, 11), 14.0]]
 const RIM := 14.0                        ## 가장자리에서 이만큼 안쪽까지만 다닐 수 있다
 
 static var here: Wilds
@@ -17,6 +18,8 @@ static var heights: Image
 var plan: Dictionary = load(FOLDER + "plan.json").data
 var ground: ShaderMaterial
 var maps := {}                   ## 땅과 풀이 함께 읽는 그림
+
+static var shade: Image          ## 낙엽이 덮인 정도(R). 깊은 숲이 어디인지 여기서 읽는다
 
 var _told := 0.0
 var _player: Node3D
@@ -32,6 +35,10 @@ func _ready() -> void:
 	maps = {"height_tex": ImageTexture.create_from_image(heights)}
 	for part: String in ["relief", "cover", "sunny"]:
 		maps[part + "_tex"] = load(FOLDER + "textures/%s.png" % part)
+	shade = (maps.cover_tex as Texture2D).get_image()
+	if shade.is_compressed():
+		shade.decompress()
+	shade.resize(260, 260)
 	_lay_ground()
 	_lay_water()
 	add_child(WildGrass.new())
@@ -55,6 +62,31 @@ static func height(x: float, z: float) -> float:
 ## 땅 위의 자리
 static func on(x: float, z: float, up := 0.0) -> Vector3:
 	return Vector3(x, height(x, z) + up, z)
+
+
+static func depth(at: Vector3) -> float:
+	return maxf(water_at(at) - at.y, 0.0)
+
+
+## 큰 나무가 하늘을 가린 숲속인가. 땅의 그림을 만든 art/wilds/plan.py의 woods와 같은 경계를 쓴다
+static func in_woods(at: Vector3) -> bool:
+	var c := clampi(int((at.x - AREA.position.x) / AREA.size.x * shade.get_width()), 0, shade.get_width() - 1)
+	var r := clampi(int((at.z - AREA.position.y) / AREA.size.y * shade.get_height()), 0, shade.get_height() - 1)
+	return shade.get_pixel(c, r).r > 0.45
+
+
+## 밟고 있는 바닥. 땅보다 높으면 돌을 쌓은 것 위다
+static func floor_at(at: Vector3) -> String:
+	return "stone" if at.y > height(at.x, at.z) + 0.22 else "earth"
+
+
+## 어디쯤인지 읽는 이름
+static func name_at(at: Vector3) -> String:
+	var flat := Vector2(at.x, at.z)
+	for one: Array in SPOTS:
+		if flat.distance_to(one[1]) < one[2]:
+			return one[0]
+	return "동쪽 고개" if at.x < 178.0 and at.z > 0.0 and at.z < 70.0 else "깊은 숲" if in_woods(at) else "호숫가" if flat.distance_to(Vector2(here.plan.lake[0], here.plan.lake[1])) < here.plan.lake[2] + 22.0 else "동쪽 벌판"
 
 
 func dress(material: ShaderMaterial) -> void:
@@ -193,6 +225,14 @@ func _physics_process(delta: float) -> void:
 		out.z = 1.0
 	if at.x < 100.0 and (at.z < 0.0 or at.z > 70.0):
 		out.x = -1.0
+	var deep := depth(at)
+	if deep > 1.0:                     # 헤엄은 못 친다. 더 깊은 쪽으로는 가지 않는다
+		out += Vector3(height(at.x - 1.0, at.z) - height(at.x + 1.0, at.z), 0, height(at.x, at.z - 1.0) - height(at.x, at.z + 1.0)).normalized()
+		if _told < 0.0:
+			_told = 20.0
+			get_tree().call_group("notice", "tell", "물이 가슴까지 찬다. 더 들어가면 휩쓸린다.")
+		_player.bound = out.normalized()
+		return
 	_player.bound = out.normalized()
 	if out and _told < 0.0:
 		_told = 20.0

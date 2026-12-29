@@ -111,7 +111,10 @@ func recall(kept: Dictionary) -> void:
 	if kept.get("bread", {}):
 		hold_bread(Food.revive(kept.bread), func() -> void: get_tree().call_group("baker", "hear_taste"))
 	var at := Vector3(kept.get("x", 0.0), kept.get("y", 0.0), kept.get("z", 0.0))
-	if at.y < (-21.0 if Deep.holds(at) else -12.0 if Forest.is_outside(at) else -4.0) or at.y > (150.0 if Mountain.on_land(at) else 4.0):   # 이상한 곳에 있었다면 처음 자리에서 시작한다
+	if Wilds.holds(at):
+		if absf(at.y - Wilds.height(at.x, at.z) - 9.0) > 12.0:
+			return
+	elif at.y < (-21.0 if Deep.holds(at) else -12.0 if Forest.is_outside(at) else -4.0) or at.y > (150.0 if Mountain.on_land(at) else 4.0):   # 이상한 곳에 있었다면 처음 자리에서 시작한다
 		return
 	global_position = at + Vector3(0, 0.05, 0)
 	_yaw = kept.get("yaw", _yaw)
@@ -131,6 +134,8 @@ func _step_sounds(path: String, count: int) -> AudioStreamRandomizer:
 ## 밟는 바닥이 바뀌었다: "stone", "wood", "earth"
 ## 눈이 쌓인 데서는 발이 푹푹 빠진다
 func _wade() -> float:
+	if Wilds.holds(global_position):         # 물속에서는 깊을수록 느리다
+		return (1.0 - 0.10 * smoothstep(0.4, 1.0, Weather.snow)) * lerpf(1.0, 0.45, smoothstep(0.1, 1.0, Wilds.depth(global_position)))
 	return 1.0 - 0.10 * smoothstep(0.4, 1.0, Weather.snow) if Forest.is_outside(global_position) and not Place.is_indoors(global_position) else 1.0
 
 
@@ -525,7 +530,7 @@ func _process(delta: float) -> void:
 	if riding.is_on():
 		speed = 0.0
 	elif floori(_walked / STRIDE) != stride_before and is_on_floor():
-		var ground := "" if not Forest.is_outside(global_position) else "wood" if House.standing() and House.mine.has_floor(global_position) else "wood" if MountainThings.on_bridge(global_position) else "stone" if Ruin.has_floor(global_position) else "earth"
+		var ground := "" if not Forest.is_outside(global_position) else Wilds.floor_at(global_position) if Wilds.holds(global_position) else "wood" if House.standing() and House.mine.has_floor(global_position) else "wood" if MountainThings.on_bridge(global_position) else "stone" if Ruin.has_floor(global_position) else "earth"
 		if ground in ["", "earth"] and Weather.snow > 0.25 and not Place.is_indoors(global_position):
 			ground = "snow"
 		if IceCave.holds(global_position):
@@ -534,7 +539,10 @@ func _process(delta: float) -> void:
 			_ground = ground
 			walk_on(ground if ground else "stone")
 		_steps.play()
-		if Weather.wet > 0.35 and not Place.is_indoors(global_position):
+		if Wilds.holds(global_position) and Wilds.depth(global_position) > 0.08:
+			_puddles.volume_db = -5.0
+			_puddles.play()
+		elif Weather.wet > 0.35 and not Place.is_indoors(global_position):
 			_puddles.volume_db = linear_to_db(Weather.wet) - 13.0
 			_puddles.play()
 	_stamp = maxf(_stamp - delta * 3.0, 0.0)

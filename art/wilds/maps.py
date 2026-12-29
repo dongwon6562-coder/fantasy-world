@@ -182,7 +182,7 @@ def water(H, d, x, z):
     s = np.linspace(-1, 1, 7)[None]
     a, b = p[:, 0:1] - ahead[:, 1:2] * s * half, p[:, 1:2] + ahead[:, 0:1] * s * half
     hh = nd.map_coordinates(H, [(b - Z0).clip(0), (a - X0).clip(0)], order=1, mode="nearest")
-    y = np.where(a < 91.5, village(a, b), np.maximum(village(a, b), hh)) + .035
+    y = np.where(a < 89.5, village(a, b), np.maximum(village(a, b), hh)) + .035
     fade = (1 - np.abs(s) ** 3) * smooth(0, .06, t)[:, None] * smooth(1, .93, t)[:, None]
     idx = np.arange(a.size).reshape(a.shape)
     tri = np.concatenate([np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:]], -1).reshape(-1, 3), np.stack([idx[:-1, :-1], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 3)])
