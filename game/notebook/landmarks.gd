@@ -102,6 +102,8 @@ static func find(goal: String, from: Node3D) -> Vector3:
 		"herd":                 # 발자국이 있는 데까지만 데려다준다. 그다음은 눈으로 따라간다
 			var print_at := Herd.here.tracks.nearest(from.global_position) if Herd.here != null else Vector3.INF
 			return print_at if print_at.is_finite() else Herd.SPOTS[6]
+		"trail":                # 살펴볼 흔적에서 흔적으로 이끈다. 다 보았으면 진흙탕까지
+			return Tusker.here.lead() if is_instance_valid(Tusker.here) else NOWHERE
 		"site":
 			return Lairs.SITES[name].at
 	return NOWHERE
@@ -123,5 +125,6 @@ static func title(goal: String) -> String:
 		"beast": return Animals.NAMES.get(name, "")
 		"grow": return Bag.name_of(name)
 		"herd": return "사슴 발자국"
+		"trail": return "이끼엄니의 흔적"
 		"site": return {"meadow": "숲속 풀밭", "camp": "숲속의 천막", "road": "산길"}.get(name, "")
 	return ""

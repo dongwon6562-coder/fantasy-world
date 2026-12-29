@@ -222,7 +222,7 @@ func _build_buttons() -> void:
 ## 대화 선택지가 떠 있는 동안에는 단추를 감춘다
 func make_room(choosing: bool) -> void:
 	var has: bool = Requests.armed and not choosing
-	_draw_button.visible = has
+	_draw_button.visible = has and owner.perch == null
 	_cut_button.visible = has and out
 	_guard_button.visible = has and out and not owner.riding.is_on()      # 말 위에서는 왼손이 고삐를 쥔다
 	if choosing and out:
@@ -331,6 +331,9 @@ func _haste() -> float:
 
 ## 벤다. 베는 동안 누르면 이어서 벤다. 치켜든 채로 누르고 있으면 힘을 모은다
 func strike() -> void:
+	if owner.perch != null:
+		owner.perch.drive()
+		return
 	if not out or guarding or _lent:
 		return
 	if _busy:
@@ -568,7 +571,7 @@ func _is_beset() -> bool:
 
 ## 비틀거리며 얼마 버티지 못할 상대 가운데 눈앞에 있는 것. 없으면 null
 func _find_prone() -> Node3D:
-	if not out or guarding or _lent or finishing or owner.riding.is_on():
+	if not out or guarding or _lent or finishing or owner.riding.is_on() or owner.perch != null:
 		return null
 	var camera: Node3D = get_parent()
 	var best: Node3D = null
@@ -586,8 +589,26 @@ func _find_prone() -> Node3D:
 
 func _show_prone() -> void:
 	var ready_ := _prone != null and is_instance_valid(_prone)
-	_cut_button.text = "마무리" if ready_ else _way.act
+	_cut_button.text = "마무리" if ready_ else "밀어 넣기" if owner.perch != null else _way.act
 	_cut_button.add_theme_color_override("font_color", UiStyle.GOLD if ready_ else UiStyle.INK)
+
+
+## 올라탄 짐승의 등에 무기를 곧게 내리꽂는다. 끝까지 들어간 순간에 돌아온다
+func plunge() -> void:
+	_busy = true
+	_play(_swing_sound(2.5), 0.0)
+	await _move(_way.gathered, 0.16, Tween.EASE_OUT)
+	await _move(_way.finish[1], 0.09, Tween.EASE_IN)
+	_play("slay", -1.0)
+	_settle_blade()
+
+
+func _settle_blade() -> void:
+	await _move(_way.finish[2], 0.10, Tween.EASE_OUT)
+	await get_tree().create_timer(0.12).timeout
+	if out:
+		await _move(_way.hold, 0.28, Tween.EASE_IN_OUT, "both")
+	_busy = false
 
 
 ## 뛰어들어 끝낸다. 세상이 느려지고, 무기를 끝까지 밀어 넣는다
@@ -939,7 +960,7 @@ func _process(delta: float) -> void:
 	_fury = maxf(_fury - delta, 0.0)
 	_ablaze = maxf(_ablaze - delta * float(out), 0.0)
 	_frosty = maxf(_frosty - delta * float(out), 0.0)
-	if _charge < 0.0:                # 힘을 모으는 동안에는 숨을 고르지 못한다
+	if _charge < 0.0 and owner.perch == null:      # 매달린 동안에는 올라탄 짐승이 숨을 다룬다. 힘을 모으는 동안에는 숨을 고르지 못한다
 		breath = minf(breath + delta * REST * (0.45 if guarding else 1.0), 1.0)
 	_glow.fire = move_toward(_glow.fire, float(_ablaze > 0.0) * smoothstep(0.0, 1.5, _ablaze), delta * 3.0)
 	_glow.ice = move_toward(_glow.ice, float(_frosty > 0.0) * smoothstep(0.0, 1.5, _frosty), delta * 3.0)

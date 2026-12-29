@@ -2,7 +2,7 @@
 
 /root/bv/bin/python art/guild/weapons.py [출력.glb]   -> game/guild/models/weapons.glb
 자리와 정점 색은 gear.py와 같다. 오른손이 쥐는 자리가 원점이고 앞(+z)으로 뻗으며, 외날의 날은 아래(-y)를 본다.
-spear 물푸레 창, lance 비룡 발톱 창, great 양손검, tomb 푸른 쇠 대검, dirk 짝단검, sliver 서리 발톱(짝). 단검은 하나만 만들고 두 손에 쥔다.
+spear 물푸레 창, lance 비룡 발톱 창, great 양손검, tomb 푸른 쇠 대검, ivory 엄니 대검, dirk 짝단검, sliver 서리 발톱(짝). 단검은 하나만 만들고 두 손에 쥔다.
 """
 import os
 import sys
@@ -84,6 +84,21 @@ block = np.array([(-.112, .0150), (-.104, .0190), (-.060, .0150), (-.030, .0190)
 for s in (-1, 1): put("tomb", "brass", turned([(.0140, 0), (.0175, .003), (.0175, .010), (.0120, .014), (.0003, .016)], 4, (0, s * .110, .060), (0, s, 0)), worn=.6, sharp=20)
 put("tomb", "back", wrap(-.310, .044, .0170, 20, .82)); [ring("tomb", "brass", h, .0162, .012, .0032, worn=.6) for h in (-.130, .040, -.312)]
 put("tomb", "dark", turned([(.0150, .004), (.0230, -.006), (.0290, -.026), (.0290, -.042), (.0200, -.058), (.0004, -.060)], 6, (0, 0, -.316)), rust=.05, worn=.75, sharp=20); put("tomb", "rune", turned([(.0100, 0), (.0070, -.0050), (.0003, -.0070)], 6, (0, 0, -.375)), sharp=10)
+
+# ── 엄니 대검: 이끼엄니의 엄니를 통째로 세우고 안쪽 배에 쇠날을 물렸다. 뿌리에는 털가죽을 감았다 ─────────────
+z = np.r_[np.linspace(.070, 1.090, 60), np.linspace(1.100, 1.240, 20)]; t = (z - .070) / 1.17; arc = -.030 * np.sin(np.pi * t * .9) + .105 * t ** 2.2; w = .092 * (1 - .30 * t) + .010 * bump(t, .10, .10); tip = ease(t, .60, 1.) ** 1.25; up = arc + .044; low = up - w * (1 - tip * .985)
+v, f, uv = plate(np.c_[z, up, low, .0195 - .0125 * t], lambda t: np.sqrt(np.clip(1 - (2 * t - 1.).clip(-1, 1) ** 2 * .985, .02, 1)), 23); v[:, 0] += np.sign(v[:, 0]) * .0010 * fbm(v * [0, 1, .25], 46); part = (np.interp(v[:, 2], z, up) - v[:, 1]) / w.max(); v[:, 0] *= 1 - .22 * np.exp(-((part - .30) / .06) ** 2) * (1 - ease((v[:, 2] - .07) / 1.17, .55, .8)); v[:, 1] += .0035 * np.sin(v[:, 2] * 9 + 1) ; put("ivory", "tusk", (v, f, uv), worn=.35, sharp=75)
+k = z > .20; v, f, uv = plate(np.c_[z[k], (low + .026 * (1 - tip))[k], (low - .010 * (1 - tip))[k], (.0095 - .0050 * t)[k]], lambda t: 1 - .96 * t, 11); v[:, 1] += .0012 * fbm(v * [0, 0, 1], 70); put("ivory", "steel", (v, f, uv), worn=.95, sharp=28)
+for h in (.27, .47, .67, .86):      # 쇠날을 문 테
+    a, b = np.interp(h, z, up), np.interp(h, z, low); c = (a + b) / 2; q = np.linspace(0, 2 * np.pi, 25); r = (a - b) / 2 + .006; x = np.interp(h, z, .0195 - .0125 * t) + .0025
+    put("ivory", "dark", tube(np.c_[x * np.cos(q), c + r * np.sin(q), np.full(25, h)], .0042, 7, .8, (0, 0, 1)), rust=.08, worn=.6, sharp=40); [rivet("ivory", (s * (x + .002), c - r * .45, h), (s, 0, 0), .0045, "brass", worn=.6) for s in (-1, 1)]
+put("ivory", "dark", turned([(.0200, 0), (.0330, .010), (.0360, .030), (.0330, .058), (.0300, .070)], 20, (0, .006, .030)), rust=.08, worn=.65, sharp=35)
+for i in range(190):      # 뿌리에 감은 털가죽
+    b = i * 2.399; d = np.array([np.cos(b) * .75, np.sin(b) * 1.15, 0]); h = .080 + .070 * rng.random(); long = rng.uniform(.030, .085); q = np.linspace(0, 1, 6)
+    put("ivory", "leather", tube(d * .034 + np.outer(q, d * .012) + np.c_[0 * q, -.012 * q ** 2 + .006, h - q * long], .0013 * (1 - .75 * q), 4, .6), sharp=70)
+for s in (-1, 1): put("ivory", "horn", fang((0, s * .026, .045), (0, s, .12), .118, .0150, (0, -s * .05, .75), 12, 16), worn=.5, sharp=80); put("ivory", "brass", turned([(.0150, -.004), (.0168, -.001), (.0164, .006), (.0140, .009)], 14, (0, s * .036, .046), (0, s, .12)), worn=.6)
+put("ivory", "back", wrap(-.330, .028, .0176, 21, .84)); [ring("ivory", "brass", h, .0170, .012, .0032, worn=.6) for h in (-.140, -.332)]
+put("ivory", "horn", fang((0, 0, -.336), (0, 0, -1), .080, .0220, (0, -.45, 0), 12, 15), worn=.55, sharp=80)
 
 # ── 짝단검: 등이 곧고 끝이 좁아지는 짧은 외날. 늑대 송곳니를 자루 끝에 ──────────────────────────────
 z = np.r_[np.linspace(.046, .270, 30), np.linspace(.276, .352, 14)]; t = (z - .046) / .306; back = .0135 - .010 * ease(t, .60, 1.) ; edge = back - (.0300 - .004 * t) * (1 - ease(t, .58, 1.) ** 1.5 * .97)

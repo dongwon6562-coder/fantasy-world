@@ -7,7 +7,7 @@ const DROP := 9.0
 
 var _speed := Vector3.ZERO
 var _hurt := 0.0
-var _by: Brute
+var _by: Node3D
 var _player: Node3D
 var _time := 0.0
 var _landed := false
@@ -57,7 +57,7 @@ static func cobble() -> Mesh:
 	return made
 
 
-func fly(from: Vector3, goal: Vector3, much: float, by: Brute, player: Node3D) -> void:
+func fly(from: Vector3, goal: Vector3, much: float, by: Node3D, player: Node3D) -> void:
 	global_position = from
 	_hurt = much
 	_by = by
@@ -83,7 +83,7 @@ func _physics_process(delta: float) -> void:
 	var body := Geometry3D.get_closest_point_to_segment(_player.global_position + Vector3(0, 1.0, 0), from, to)
 	var off := body - _player.global_position
 	if Vector2(off.x, off.z).length() < 0.34 and off.y > 0.0 and off.y < 1.8 and not wall:
-		_player.wounds.hurt(_hurt, from, "goblin", null)
+		_player.wounds.hurt(_hurt, from, "tusker" if _by is Tusker else "goblin", null)
 		_say("stone_land", 2.0)
 		_speed = -_speed * 0.12
 		global_position = body - (to - from).normalized() * 0.3
