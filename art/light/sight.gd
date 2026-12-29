@@ -125,6 +125,19 @@ func _join_hill(folder: String) -> void:
 	for i in kept.names.size():
 		if kept.names[i].get_file().get_slice("__", 0) in ALWAYS:
 			shown[i] = true
+	if OS.get_cmdline_user_args()[-1] == "slope":          # 집과 담, 나무는 작게 보여도 남긴다. hill을 먼저 합친다
+		var below := Marshalls.base64_to_raw(kept.cells.hill)
+		for i in kept.names.size():
+			var word: PackedStringArray = kept.names[i].get_file().split("__")
+			if below[i >> 3] >> (i & 7) & 1 and word[0] not in ["glass", "iron", "grasscard"] and word[1].get_slice("_", 0) not in ["props", "plants", "stalls", "street", "cart", "meadow"]:
+				shown[i] = true
+	var trees := {}                  # 줄기가 보이는 나무는 잎까지 그린다
+	for i: int in shown:
+		if "bark_" in kept.names[i]:
+			trees[kept.names[i].get_base_dir() + kept.names[i].get_file().split("__")[1].get_slice("_", 0)] = true
+	for i in kept.names.size():
+		if trees.has(kept.names[i].get_base_dir() + kept.names[i].get_file().split("__")[1].get_slice("_", 0)):
+			shown[i] = true
 	for i: int in shown:
 		bits[i / 8] |= 1 << i % 8
 	kept.cells[OS.get_cmdline_user_args()[-1]] = Marshalls.raw_to_base64(bits)
