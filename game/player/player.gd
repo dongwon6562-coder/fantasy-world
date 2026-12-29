@@ -393,7 +393,7 @@ func is_striding() -> bool:
 ## 짐승의 귀에 닿는 발소리. 가만히 있으면 0, 끝까지 뛰면 1
 func noise() -> float:
 	var speed := Vector2(velocity.x - wind.x, velocity.z - wind.z).length()
-	return smoothstep(0.1, RUN_SPEED, speed) * (0.55 if low else 1.0) * (1.0 - Gear.worth("shoes", "hush", 0.0))
+	return smoothstep(0.1, RUN_SPEED, speed) * (0.55 if low else 1.0) * (1.0 - Gear.worth("shoes", "hush", 0.0)) * (0.65 if Skill.on_path("hunter", 1) else 1.0)
 
 
 func is_holding() -> bool:

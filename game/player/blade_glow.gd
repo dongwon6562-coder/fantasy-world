@@ -3,7 +3,6 @@ extends Node3D
 ## 칼에 붙는 것들: 휘두른 자리에 남는 빛줄기, 칼날을 감싸는 불길, 칼에 실은 바람, 날에 앉은 서리. 칼과 함께 카메라에 붙어 있다.
 
 const ARM_LAYER := 4
-const HILT := 0.16               ## 손에서 날이 시작되는 곳까지
 const LAST := 0.13               ## 빛줄기가 남아 있는 시간
 const BETWEEN := 5               ## 한 장 사이를 이만큼 나누어 잇는다
 const TONGUES := 9
@@ -14,6 +13,7 @@ const ICE_COLOR := Color(0.55, 0.80, 1.0)
 var fire := 0.0                  ## 불이 붙은 정도 0~1
 var wind := 0.0                  ## 바람이 실린 정도 0~1
 var ice := 0.0                   ## 서리가 앉은 정도 0~1
+var hilt := 0.16                 ## 손에서 날이 시작되는 곳까지
 var tip := 0.80                  ## 손에서 칼끝까지. 든 칼에 따라 다르다
 
 var _sword: Node3D
@@ -91,7 +91,7 @@ func _ready() -> void:
 ## 칼이 before에서 now로 옮겨 갔다. 휘두르는 동안에만 부른다
 func sweep(path: Array[Transform3D]) -> void:
 	for at in path:
-		_marks.push_front([at * Vector3(0, 0, -HILT), at * Vector3(0, 0, -tip), 0.0])
+		_marks.push_front([at * Vector3(0, 0, -hilt), at * Vector3(0, 0, -tip), 0.0])
 
 
 func _process(delta: float) -> void:
@@ -107,14 +107,14 @@ func _process(delta: float) -> void:
 		tongue.visible = burning
 		if burning:
 			var t := (i + 0.5) / TONGUES
-			tongue.position = _sword.transform * Vector3(0, 0, -lerpf(HILT + 0.03, tip, t))
+			tongue.position = _sword.transform * Vector3(0, 0, -lerpf(hilt + 0.03, tip, t))
 			tongue.scale = Vector3(0.11, 0.15 + 0.05 * sin(_time * 9.0 + i * 2.1), 0.10) * lerpf(0.75, 1.1, sin(t * PI)) * smoothstep(0.0, 0.4, fire)
 	_sheath.visible = (burning or wind > 0.01 or ice > 0.01) and _sword.visible
 	if _sheath.visible:              # 늘 눈을 보고 선다
-		var middle := _sword.transform * Vector3(0, 0, -(HILT + tip) * 0.5)
+		var middle := _sword.transform * Vector3(0, 0, -(hilt + tip) * 0.5)
 		var up := -_sword.transform.basis.z.normalized()
 		var side := up.cross(-middle).normalized()
-		_sheath.transform = Transform3D(Basis(side * (0.13 if burning else 0.16), up * (tip - HILT + 0.06), side.cross(up)), middle)
+		_sheath.transform = Transform3D(Basis(side * (0.13 if burning else 0.16), up * (tip - hilt + 0.06), side.cross(up)), middle)
 		_flow.set_shader_parameter("fire", fire)
 		_flow.set_shader_parameter("wind", wind)
 		_flow.set_shader_parameter("ice", ice)
@@ -127,8 +127,8 @@ func _process(delta: float) -> void:
 	_lamp.light_energy = 1.7 * glow * flicker
 	_hand_lamp.light_energy = lerpf(0.34, 0.10, Day.light) * glow * flicker
 	_sparks.emitting = burning
-	_sparks.emission_box_extents = Vector3(0.01, 0.01, (tip - HILT) * 0.5)
-	_sparks.transform = _sword.transform * Transform3D(Basis(), Vector3(0, 0, -(HILT + tip) * 0.5))
+	_sparks.emission_box_extents = Vector3(0.01, 0.01, (tip - hilt) * 0.5)
+	_sparks.transform = _sword.transform * Transform3D(Basis(), Vector3(0, 0, -(hilt + tip) * 0.5))
 
 
 func _draw_trail() -> void:

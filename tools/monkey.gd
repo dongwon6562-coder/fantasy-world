@@ -16,7 +16,11 @@ func _initialize():
 			var w=t.get("who"); 
 			for g in t.get_groups(): root.get_node("Bonds").points[String(g)]=40.0
 		for i in 3: G.gain({"hide":4,"fang":4,"pelt":4,"horn":3} if false else {"pelt":4,"antler":2,"scrap":5,"leather":5,"fang":3,"blue":2})
-		G.receive("ash",1); G.wear("ash"); G.arrows=20; G.receive("sword",1); G.wear("sword")
+		G.receive("ash",1); G.wear("ash"); G.arrows=20; G.receive("sword",1)
+		for w in ["spear","lance","great","tomb","dirk","sliver","rime"]: G.receive(w,randi()%3)
+		G.wear(["sword","spear","lance","great","tomb","dirk","sliver"].pick_random())
+		var K=root.get_node("Skill")
+		for a2 in K.skill: K.skill[a2]=[0.0,10.0,30.0,60.0,100.0].pick_random()
 		var H=root.get_node("Hearts"); H.befriend_all(); H.since=0
 		for w in H.ARCS: if randf()<.5: H.arcs[w]={step=randi()%6,day=-1}
 		if randf()<.6:
@@ -51,6 +55,7 @@ func _initialize():
 		if rich and randf()<.02:
 			var cp=sc.get_node_or_null("Company"); if cp and cp.who=="": cp.join(["konrad","luka","isolde"].pick_random(),true); what+=" 동료"
 		if rich and randf()<.03: pl.global_position=[Vector3(-12,12,-212),Vector3(-160,60,-66),Vector3(0,-19.8,-138),Vector3(23,3,-119),Vector3(-15,12,-190),Vector3(-222,76,-117.5),Vector3(-245,63,-91),Vector3(-268,48,-55),Vector3(-206,78,-116)].pick_random(); what+=" 먼 곳"
+		if rich and randf()<.03: var g2=["sword","spear","lance","great","tomb","dirk","sliver"].pick_random(); root.get_node("Gear").wear(g2); what+=" 무기 "+g2
 		if what: print("> ",what," [",Time.get_ticks_msec()/100,"]")
 		if n%3==0: over(ov,what)
 		for i in randi_range(4,24): await process_frame

@@ -8,7 +8,7 @@ signal chosen(what: String)
 const FROM := {"scrap": "고블린과 그 천막", "leather": "고블린과 그 천막", "fang": "칼로 쫓아낸 늑대", "scale": "옛 유적의 바위등", "hide": "돌트롤", "charm": "고블린", "blue": "유적의 깊은 곳", "drake": "산꼭대기의 비룡", "talon": "산꼭대기의 비룡", "pelt": "숲의 사슴", "antler": "숲의 수사슴", "claw": "얼음 동굴의 서리귀", "rime": "언 호수의 서리지네", "hook": "언 호수의 서리지네"}
 ## 자리마다 견주는 것: [이름, 값의 이름, 없을 때의 값, 가장 작은 값, 가장 큰 값, 작을수록 좋은가]
 const MEASURES := {
-	"sword": [["베는 힘", "power", 1.0, 0.5, 2.1, false], ["빠르기", "quick", 1.0, 0.5, 1.4, false], ["닿는 거리", "reach", 0.0, -0.2, 0.24, false], ["숨 아끼기", "tire", 1.0, 0.5, 1.6, true]],
+	"sword": [["한 번의 힘", "power", 1.0, 0.3, 3.0, false], ["빠르기", "quick", 1.0, 0.35, 1.9, false], ["닿는 거리", "reach", 0.0, -0.6, 1.25, false], ["숨 아끼기", "tire", 1.0, 0.5, 1.6, true]],
 	"shield": [["받아 내는 힘", "stop", 1.0, 0.3, 2.3, false]],
 	"armor": [["덜 다치기", "ward", 0.0, 0.0, 0.48, false], ["몸 가볍기", "pace", 1.0, 0.86, 1.0, false]],
 	"bow": [["꿰뚫는 힘", "power", 1.0, 0.4, 1.6, false], ["화살 빠르기", "fast", 1.0, 0.5, 1.3, false], ["당기기 쉽기", "ease", 1.0, 0.5, 1.1, false]],
@@ -27,6 +27,7 @@ var _panel: Panel
 var _title: Label
 var _coins: Label
 var _tabs := {}
+var _scroll := ScrollContainer.new()      # 무기가 많아 밀어 올려 본다
 var _list: VBoxContainer
 var _name: Label
 var _text: Label
@@ -74,6 +75,7 @@ func _ready() -> void:
 		tab.pressed.connect(func() -> void:
 			_slot = slot
 			_picked = ""
+			_scroll.scroll_vertical = 0
 			_refresh())
 		top.add_child(tab)
 		_tabs[slot] = tab
@@ -90,10 +92,16 @@ func _ready() -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 12)
 	box.add_child(body)
+	_scroll.custom_minimum_size.x = 158
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_scroll.scroll_deadzone = 8
+	body.add_child(_scroll)
 	_list = VBoxContainer.new()
-	_list.custom_minimum_size.x = 158
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.mouse_filter = Control.MOUSE_FILTER_PASS
 	_list.add_theme_constant_override("separation", 5)
-	body.add_child(_list)
+	_scroll.add_child(_list)
 	_build_stage()
 	body.add_child(_view)
 	var sheet := VBoxContainer.new()
@@ -203,6 +211,7 @@ func _refresh() -> void:
 	for item: String in items:
 		var row := UiStyle.button(Gear.KINDS[item].name, HORIZONTAL_ALIGNMENT_LEFT)
 		row.custom_minimum_size.y = 44
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
 		if item == _picked:
 			row.add_theme_stylebox_override("normal", UiStyle.panel(1.0))
 			row.add_theme_color_override("font_color", UiStyle.GOLD)
@@ -210,7 +219,15 @@ func _refresh() -> void:
 			_picked = item
 			_refresh())
 		_list.add_child(row)
+		if item == _picked:
+			_bring.call_deferred(row)
 	_show()
+
+
+## 고른 줄이 보이게 밀어 올린다. 그사이 목록을 새로 썼으면 그만둔다
+func _bring(row: Control) -> void:
+	if is_instance_valid(row) and _scroll.is_ancestor_of(row):
+		_scroll.ensure_control_visible(row)
 
 
 func _show() -> void:
@@ -230,6 +247,8 @@ func _show() -> void:
 	_put_on_stage(_picked)
 	for measure: Array in MEASURES[_slot]:
 		_facts.add_child(_bar(measure))
+	if _slot == "sword":
+		_fact(Handling.HANDS[Handling.of(_picked).hand], Color(UiStyle.INK, 0.8))
 	if _mode == "make":
 		var gap := Control.new()
 		gap.custom_minimum_size.y = 3
@@ -252,6 +271,7 @@ func _show() -> void:
 func _fact(words: String, color: Color) -> void:
 	var row := UiStyle.label(UiStyle.REGULAR, 14, color)
 	row.text = words
+	row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_facts.add_child(row)
 
 
@@ -260,8 +280,8 @@ func _bar(measure: Array) -> Control:
 	var part := func(value: float) -> float:
 		var much := clampf(inverse_lerp(measure[3], measure[4], value), 0.03, 1.0)
 		return 1.03 - much if measure[5] else much
-	var full: float = part.call(Gear.worth_of(_picked, measure[1], measure[2]))
-	var now: float = part.call(Gear.worth(_slot, measure[1], measure[2]))
+	var full: float = part.call(Handling.measure(_picked, measure[1]) if _slot == "sword" else Gear.worth_of(_picked, measure[1], measure[2]))
+	var now: float = part.call(Handling.measure(Gear.worn.sword, measure[1]) if _slot == "sword" else Gear.worth(_slot, measure[1], measure[2]))
 	var row := HBoxContainer.new()
 	var words := UiStyle.label(UiStyle.REGULAR, 14, UiStyle.INK)
 	words.text = measure[0]
@@ -285,21 +305,37 @@ func _clear() -> void:
 		thing.queue_free()
 
 
-func _put_on_stage(what: String) -> void:
-	var thing: Node3D = Suit.make(what) if _slot == "armor" else Stave.make(what) if _slot == "bow" else Cape.display(what) if _slot == "cloak" else Arms.make(what)
-	for part: MeshInstance3D in thing.find_children("*", "MeshInstance3D", true, false):      # 어두운 방이라 하늘빛을 줄인다
+## 어두운 방이라 하늘빛을 줄인다
+func _shade(thing: Node3D) -> void:
+	for part: MeshInstance3D in thing.find_children("*", "MeshInstance3D", true, false):
 		if part.material_override is not ShaderMaterial:
 			continue
 		part.material_override = part.material_override.duplicate()
 		part.material_override.set_shader_parameter("shade", 0.75 if _slot == "bow" else 0.30)
+
+
+func _put_on_stage(what: String) -> void:
+	var thing: Node3D = Suit.make(what) if _slot == "armor" else Stave.make(what) if _slot == "bow" else Cape.display(what) if _slot == "cloak" else Arms.make(what)
+	_shade(thing)
 	_hold.add_child(thing)
 	_hold.rotation = Vector3(0, -0.5, 0)
 	match _slot:
 		"sword":                 # 칼끝을 위로 세운다
 			thing.rotation.x = -PI / 2.0
-			thing.position = Vector3(0, -0.40, 0)
+			var span := Arms.span(what)
+			thing.position = Vector3(0, -(span.x + span.y) * 0.5, 0)
 			_hold.rotation = Vector3(0, 1.2, -0.42)
-			_camera.position = Vector3(0, 0, 2.2)
+			_camera.position = Vector3(0, 0, maxf((span.y - span.x) * 2.0, 1.25))
+			if Handling.of(what).hand == "second":      # 짝이 되는 하나를 곁에 엇갈려 둔다
+				var pair := Arms.make(what)
+				_shade(pair)
+				pair.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), thing.position)
+				var other := Node3D.new()
+				other.add_child(pair)
+				other.position = Vector3(0.05, 0, 0)
+				other.rotation.x = 0.55
+				thing.rotation.x -= 0.55
+				_hold.add_child(other)
 		"shield":
 			_camera.position = Vector3(0, 0, 1.75)
 		"armor":

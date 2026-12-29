@@ -720,11 +720,39 @@ func _lesson_page(key: String) -> void:
 	_add_guide_button(lesson[3])
 
 
+## 전사, 마법사, 사냥꾼의 길에서 걸어온 걸음과, 지금 고를 수 있는 걸음
+func _paths(box: Control) -> void:
+	var name := Skill.title()
+	var waiting := Skill.path_waiting()
+	if name:
+		_write(box, "나는 %s." % PersonHarm.with(name, "이다", "다"), 24)
+	for way: String in Skill.PATHS:
+		for step: Array in Skill.PATHS[way][2].slice(0, Skill.path[way]):
+			_write(box, "%s의 길, %s: %s" % [Skill.PATHS[way][0], step[0], step[1]], 20)
+	if waiting:
+		_write(box, "갈림길에 섰다. 한 걸음 나아가자", 20, NoteStyle.RED)
+		for way: String in Skill.PATHS:
+			if Skill.path[way] >= 3:
+				continue
+			var step: Array = Skill.PATHS[way][2][Skill.path[way]]
+			var row := NoteStyle.button("%s의 길, %s" % [Skill.PATHS[way][0], step[0]])
+			row.pressed.connect(func() -> void:
+				Skill.walk(way)
+				_show())
+			box.add_child(row)
+			_write(box, step[1], 19, NoteStyle.FADED)
+	elif Skill.to_next_path() > 0:
+		_write(box, "솜씨와 마법이 모두 합쳐 %s 단계 더 늘면 %s." % [["", "한", "두", "세", "네"][mini(Skill.to_next_path(), 4)], "다음 갈림길이다" if name else "전사, 마법사, 사냥꾼의 갈림길이 나온다"], 20, NoteStyle.FADED)
+
+
 ## 칼, 방패, 몸놀림이 는 정도와 고른 기술. 아직 고르지 않은 것은 여기서도 고른다
 func _fight_page(box: Control) -> void:
 	_heading(box, "싸움 솜씨")
 	_write(box, "싸울수록 는다. 같은 상대에게서는 배울 것이 금세 줄고, 센 상대에게서 더 배운다.", 21)
+	_paths(box)
 	for art: String in Skill.NAMES:
+		if art in ["spear", "great", "knife"] and Skill.skill[art] <= 0.0 and Handling.of(Gear.worn.sword).art != art:
+			continue             # 아직 쥐어 본 적 없는 무기는 적지 않는다
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 2)
 		box.add_child(line)
@@ -745,4 +773,5 @@ func _fight_page(box: Control) -> void:
 						_show())
 					box.add_child(row)
 					_write(box, one[2], 19, NoteStyle.FADED)
-	_write(box, "칼을 든 채 불이나 바람을 길게 누르면 칼에 실린다. 빛을 켜 둔 채 때맞춰 쳐 내면 빛이 터진다.", 20, NoteStyle.FADED)
+	_write(box, "하겐에게 부탁하면 창, 대검, 단검도 벼려 준다. 무기마다 손놀림과 배우는 기술이 다르다.", 20, NoteStyle.FADED)
+	_write(box, "무기를 든 채 불이나 바람을 길게 누르면 무기에 실린다. 빛을 켜 둔 채 때맞춰 쳐 내면 빛이 터진다.", 20, NoteStyle.FADED)

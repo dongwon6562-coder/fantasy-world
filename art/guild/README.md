@@ -38,6 +38,9 @@
 ## 장비와 전리품 (0.1.26)
 
 - `shapes.py` 칼날과 방패를 짓는 함수. `gear.py`가 이것으로 장검, 송곳니 칼, 돌비늘 칼, 푸른 쇠 칼, 비룡 송곳니 칼, 서리 칼, 강철 방패, 트롤 가죽 방패, 비룡 비늘 방패, 서리 껍질 방패와 대장간의 집게, 큰 망치, 풀무 손잡이를 지어 `game/guild/models/gear.glb`로 쓴다
+- `weapons.py` 새 무기: 창 둘(spear, lance), 양손검 둘(great, tomb), 짝단검 둘(dirk, sliver) → `game/guild/models/weapons.glb`. 쥐는 자리가 원점이다
+- `game/player/handling.gd` 무기마다 다른 손놀림(자세, 베는 차례, 닿는 거리, 막는 힘). 새 갈래의 무기는 `WAYS`에 더하고 `Gear.KINDS`에서 `way`로 고른다. 두 손 무기의 왼손과 팔꿈치는 `blade.gd`의 `_hold_shaft`와 `_bend`가 자루에 맞춰 돌린다
+- `game/system/skill.gd` 무기마다의 솜씨와 기술, 전사와 마법사와 사냥꾼의 갈림길(`PATHS`). 고르는 화면은 `game/player/skill_choice.gd`
 - `arm_gear.py <손 모형 폴더>` 일인칭 팔에 입히는 가죽과 사슬 소매 → `game/people/models/arm_gear.glb`. 팔의 자세마다 하나씩이라, 새 팔 자세를 만들면 다시 돌리고 `Gear.keep_dressed(팔, 자세)`를 부른다
 - `forge_sounds.py` 풀무, 담금질, 쇠가 지글거리는 소리
 - `game/system/gear.gd` 재료, 장비의 숫자, 입은 것, 무뎌짐, 값(자동 로드 `Gear`). 새 장비는 `KINDS`에 한 줄 더하고 `gear.glb`에 같은 이름의 모형을 넣는다. 재료는 `Gear.gain({이름: 개수})`로 준다

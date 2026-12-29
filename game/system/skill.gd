@@ -1,14 +1,18 @@
 extends Node
-## 플레이어의 싸움 솜씨가 자란 정도: 칼, 방패, 몸놀림, 활. 싸움과 사냥에서 쓸수록 늘고, 한 단계 오르면 기술 둘 가운데 하나를 고른다.
+## 플레이어의 싸움 솜씨가 자란 정도: 칼, 창, 대검, 단검, 방패, 몸놀림, 활. 싸움과 사냥에서 쓸수록 늘고, 한 단계 오르면 기술 둘 가운데 하나를 고른다.
 ## 같은 상대에게 되풀이하면 배우는 것이 줄고, 센 상대에게서는 더 배운다. 허공을 베는 것으로는 늘지 않는다.
+## 솜씨와 마법이 함께 쌓이면 전사, 마법사, 사냥꾼 가운데 한 길로 한 걸음 나아간다. 한 길을 깊이 가도 되고 섞어도 된다.
 
 signal grown(art: String)
 
-const NAMES := {"blade": "칼", "shield": "방패", "step": "몸놀림", "bow": "활"}
+const NAMES := {"blade": "칼", "spear": "창", "great": "대검", "knife": "단검", "shield": "방패", "step": "몸놀림", "bow": "활"}
 const STEPS := [12.0, 40.0, 95.0]     ## 이만큼 쌓일 때마다 한 단계 는다. 마지막 단계에는 고를 기술이 없고 더 세진다
 const WORDS := ["서툴다", "손에 익었다", "능숙하다", "몸의 일부 같다"]
 const GROWN := {
 	"blade": ["칼이 손에 익었다.", "칼끝이 생각보다 먼저 움직인다.", "칼이 팔처럼 느껴진다."],
+	"spear": ["창끝이 가고 싶은 데로 간다.", "상대가 다가올 자리가 먼저 보인다.", "창이 내 팔보다 길 뿐이다."],
+	"great": ["무게를 이기지 않고 따라가게 되었다.", "휘두른 힘이 다음 칼로 이어진다.", "이 쇳덩이가 가볍다."],
+	"knife": ["두 손이 따로 논다.", "숨을 한 번 쉬는 동안 세 번 벤다.", "칼날이 손톱 같다."],
 	"shield": ["방패의 무게가 익숙해졌다.", "어디로 올지 보인다.", "방패 뒤에서는 무섭지 않다."],
 	"step": ["발이 가벼워졌다.", "상대의 어깨만 보아도 언제 비킬지 안다.", "몸이 바람처럼 움직인다."],
 	"bow": ["시위를 놓는 손끝이 부드러워졌다.", "바람과 거리가 눈에 들어온다.", "화살이 눈길을 따라간다."],
@@ -18,6 +22,15 @@ const CHOICES := {
 	"blade": [
 		[["round", "크게 돌려 베기", "이어 베기의 세 번째가 앞쪽의 모두를 휩쓴다. 여럿에게 둘러싸였을 때 좋다."], ["lunge", "파고들어 베기", "힘껏 베기가 멀리까지 뛰어들며 닿는다. 물러서는 상대를 놓치지 않는다."]],
 		[["second_wind", "숨을 잇는 칼", "벨 때마다 숨이 조금 돌아온다. 오래 이어 벨 수 있다."], ["finish", "빈틈 가르기", "비틀거리는 상대를 훨씬 깊이 벤다."]]],
+	"spear": [
+		[["brace", "버티고 겨누기", "막고 있을 때 덤벼든 상대는 창끝에 먼저 찔린다."], ["skewer", "꿰어 밀기", "힘껏 찌르면 맞은 상대가 뒤로 밀려난다. 다시 멀리서 찌를 수 있다."]],
+		[["whirl", "휘돌리기", "세 번째 후리기가 등 뒤까지 둘레의 모두를 친다."], ["drill", "잇달아 찌르기", "맞힐 때마다 다음 찌르기가 빨라진다. 빗나가면 처음으로 돌아간다."]]],
+	"great": [
+		[["quake", "땅 울리기", "힘껏 내려치면 땅이 울려 둘레의 상대가 비틀거린다."], ["unmoved", "밀리지 않는 몸", "칼을 휘두르는 동안에는 맞아도 절반만 다친다."]],
+		[["momentum", "기세 잇기", "둘 이상을 한꺼번에 베면 숨이 크게 돌아온다."], ["press", "몰아붙이기", "같은 상대를 잇달아 벨수록 더 깊이 벤다."]]],
+	"knife": [
+		[["bleed", "피 흘리기", "벤 자리에서 피가 흘러 잠시 뒤까지 더 다친다."], ["shadow", "그림자 걸음", "비킨 다음 바로 베면 두 배로 깊다."]],
+		[["flurry", "숨 쉴 틈 없이", "이어 벨수록 손이 빨라진다."], ["vital", "급소 찾기", "뒤나 옆을 찌르거나 비틀거리는 상대를 찌르면 훨씬 깊다."]]],
 	"shield": [
 		[["riposte", "막고 바로 되치기", "때맞춰 쳐 낸 다음의 한 칼이 빠르고 두 배로 세다."], ["bash", "방패로 밀치기", "막으면서 베기를 누르면 방패로 받아 비틀거리게 한다."]],
 		[["steady", "굳센 팔", "막을 때 숨이 절반만 들고, 방패를 든 채로도 잘 걷는다."], ["keen", "눈썰미", "쳐 낼 수 있는 때가 훨씬 넉넉해진다."]]],
@@ -28,11 +41,20 @@ const CHOICES := {
 		[["hold", "숨 고르기", "시위를 당긴 채 훨씬 오래 버티고, 겨눈 곳이 거의 흔들리지 않는다."], ["swift", "빠른 시위", "화살을 먹이고 당기는 손이 훨씬 빨라진다."]],
 		[["pierce", "꿰뚫는 화살", "끝까지 당긴 화살이 훨씬 깊이 박힌다."], ["quiet", "숲을 걷는 법", "숲의 짐승이 기척을 늦게 알아챈다."]]],
 }
-const PER_LEVEL := {"blade": 0.12, "shield": 0.15, "step": 0.10, "bow": 0.10}
+## 갈라지는 길: [이름, 한마디, 걸음마다 얻는 것 [이름, 설명]]
+const PATHS := {
+	"warrior": ["전사", "무기와 몸으로 맞선다.", [["굳은 몸", "맞아도 덜 다친다."], ["밀어붙이기", "잇달아 맞힐수록 힘이 붙는다. 잠시 쉬면 식는다."], ["쓰러뜨린 기세", "상대를 쓰러뜨리면 상처가 조금 낫고 숨이 가득 찬다."]]],
+	"mage": ["마법사", "마법을 무기처럼 다룬다.", [["고른 숨", "모든 마법이 세지고 다시 부리기까지 덜 쉰다."], ["깊이 배는 마법", "무기에 실은 불과 바람과 얼음이 두 배로 오래 간다."], ["마르지 않는 샘", "모든 마법이 한층 더 세진다."]]],
+	"hunter": ["사냥꾼", "들키지 않고, 약한 곳을 노린다.", [["숨죽인 걸음", "발소리가 줄고, 나를 모르는 상대를 치면 훨씬 깊다."], ["약한 곳", "뒤나 옆, 비틀거리는 상대를 치면 더 깊다. 화살도 그렇다."], ["쫓는 발", "싸울 때 걸음이 빨라지고 비킬 때 숨이 덜 든다."]]],
+}
+const PATH_AT := [2, 4, 7, 10, 13]    ## 솜씨와 마법의 단계를 모두 더해 이만큼이 될 때마다 한 걸음
+const TITLES := {"warrior": ["싸우는 사람", "전사", "이름난 전사"], "mage": ["마법을 쓰는 사람", "마법사", "이름난 마법사"], "hunter": ["뒤를 밟는 사람", "사냥꾼", "이름난 사냥꾼"]}
+const PER_LEVEL := {"blade": 0.12, "spear": 0.12, "great": 0.12, "knife": 0.12, "shield": 0.15, "step": 0.10, "bow": 0.10}
 const STALE := 0.45              ## 같은 상대에게 한 번 쓸 때마다 배우는 것이 이만큼씩 준다
 
-var skill := {"blade": 0.0, "shield": 0.0, "step": 0.0, "bow": 0.0}
+var skill := {"blade": 0.0, "spear": 0.0, "great": 0.0, "knife": 0.0, "shield": 0.0, "step": 0.0, "bow": 0.0}
 var chosen := {}                 ## 고른 기술: "blade0" -> "round"
+var path := {"warrior": 0, "mage": 0, "hunter": 0}      ## 길마다 나아간 걸음
 
 var _met := {}                   # 이번에 싸운 상대마다 무엇을 몇 번 썼는가
 
@@ -42,7 +64,7 @@ func _ready() -> void:
 
 
 func remember() -> Dictionary:
-	return {skill = skill.duplicate(), chosen = chosen.duplicate()}
+	return {skill = skill.duplicate(), chosen = chosen.duplicate(), path = path.duplicate()}
 
 
 func recall(kept: Dictionary) -> void:
@@ -51,6 +73,8 @@ func recall(kept: Dictionary) -> void:
 	chosen = {}
 	for slot: String in kept.get("chosen", {}):
 		chosen[slot] = String(kept.chosen[slot])
+	for way: String in path:
+		path[way] = clampi(int(kept.get("path", {}).get(way, 0)), 0, 3)
 	_met = {}
 
 
@@ -108,3 +132,51 @@ func picked(art: String, step: int) -> Array:
 		if one[0] == chosen.get(art + str(step), ""):
 			return one
 	return []
+
+
+# ---------------------------------------------------------------- 갈라지는 길
+
+## 솜씨와 마법의 단계를 모두 더한 것
+func depth() -> int:
+	var sum := 0
+	for art: String in skill:
+		sum += level(art)
+	for kind: String in Magic.used:
+		sum += Magic.level(kind)
+	return sum
+
+
+## 지금 나아갈 수 있는 걸음이 남았는가
+func path_waiting() -> bool:
+	return PATH_AT.filter(func(at: int) -> bool: return depth() >= at).size() > walked()
+
+
+## 모든 길에서 걸어온 걸음
+func walked() -> int:
+	return path.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
+
+
+## 다음 걸음까지 남은 단계. 더 없으면 0
+func to_next_path() -> int:
+	for at: int in PATH_AT:
+		if depth() < at:
+			return at - depth()
+	return 0
+
+
+func on_path(way: String, step: int) -> bool:
+	return path[way] >= step
+
+
+func walk(way: String) -> void:
+	if path_waiting() and path[way] < 3:
+		path[way] += 1
+
+
+## 가장 멀리 온 길의 이름. 아직이면 빈 글
+func title() -> String:
+	var best := ""
+	for way: String in path:
+		if path[way] > 0 and (best == "" or path[way] > path[best]):
+			best = way
+	return TITLES[best][path[best] - 1] if best else ""

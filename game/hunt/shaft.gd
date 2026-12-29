@@ -85,7 +85,7 @@ func _pierce(from: Vector3, to: Vector3) -> bool:
 		var near := Geometry3D.get_closest_point_to_segment(chest, from, to)
 		if near.distance_to(chest) > beast.girth() * 1.05:
 			continue
-		var soft: bool = beast.cut(_from, _power * BITE * Settings.might() * Chill.crack(beast), _power > 1.1)
+		var soft: bool = beast.cut(_from, _power * BITE * Settings.might() * Chill.crack(beast) * Blade.hunted(beast, _from), _power > 1.1)
 		_hit(near, not soft)
 		if soft:
 			Skill.practise("bow", 1.0 + clampf(away / 25.0, 0.0, 1.0), beast)

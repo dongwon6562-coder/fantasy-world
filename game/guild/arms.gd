@@ -4,7 +4,7 @@ extends RefCounted
 ## 동료의 활과 도끼는 art/company/gear.py가 만든다.
 ## 손에 쥐는 자리가 원점이고 앞(+z)으로 뻗는다.
 
-const MODELS: Array[String] = ["res://guild/models/arms.glb", "res://guild/models/gear.glb", "res://company/models/gear.glb"]
+const MODELS: Array[String] = ["res://guild/models/arms.glb", "res://guild/models/gear.glb", "res://guild/models/weapons.glb", "res://company/models/gear.glb"]
 const SHADER := "res://guild/shaders/arms.gdshader"
 const TEXTURES := "res://alley/textures/"
 ## 재질: [쇠가 아닌 정도, 그림, 물들이는 색, 그림의 촘촘함, 골의 깊이]
@@ -54,6 +54,17 @@ static func make(name: String) -> Node3D:
 		part.material_override = _material(name, String(part.name).split("__")[1])
 	all.free()
 	return thing
+
+
+## 쥔 자리에서 뒤끝(x)과 앞끝(y)까지, m
+static func span(name: String) -> Vector2:
+	var thing := make(name)
+	var ends := Vector2(9, -9)
+	for part: MeshInstance3D in thing.find_children("*", "MeshInstance3D", true, false):
+		var box := part.transform * part.get_aabb()
+		ends = Vector2(minf(ends.x, box.position.z), maxf(ends.y, box.end.z))
+	thing.free()
+	return ends
 
 
 static func _material(name: String, stuff: String) -> ShaderMaterial:

@@ -52,7 +52,7 @@ func go() -> void:
 	if _player.wounds.fallen or _player.riding.is_on() or _player.is_working() or _player._seated or _player.held_load() != null or not _player.is_on_floor():
 		return
 	var blade: Blade = _player.blade
-	var cost := BREATH * (0.6 if Skill.has("light") else 1.0) / Skill.power("step")
+	var cost := BREATH * (0.6 if Skill.has("light") else 1.0) * (0.7 if Skill.on_path("hunter", 3) else 1.0) / Skill.power("step")
 	if blade.breath < cost * 0.6:        # 숨이 턱에 찼다
 		return
 	blade.breath = maxf(blade.breath - cost, 0.0)
@@ -100,7 +100,7 @@ func _graze(foe: Node) -> void:
 	Input.vibrate_handheld(50)
 	if foe != null:
 		Skill.practise("step", 2.0, foe)
-	if Skill.has("graze"):
+	if Skill.has("graze") or Skill.has("shadow") and _player.blade._way.art == "knife":
 		_player.blade.enrage()
 
 

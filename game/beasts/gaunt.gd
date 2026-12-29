@@ -181,7 +181,7 @@ func _hear_player(delta: float) -> void:
 		var loud := lerpf(2.6, 7.5, smoothstep(0.9, 1.7, speed)) if speed < 1.9 else lerpf(7.5, 15.0, smoothstep(1.9, 3.2, speed))
 		if _player.low:
 			loud = 1.35
-		hear(_player.global_position, loud * (1.0 - 0.6 * Gear.worth("shoes", "hush", 0.0)))
+		hear(_player.global_position, loud * (1.0 - 0.6 * Gear.worth("shoes", "hush", 0.0)) * (0.8 if Skill.on_path("hunter", 1) else 1.0))
 	if _player.blade.is_striking():
 		hear(_player.global_position, 7.0)
 	var close := _player_gap().length()

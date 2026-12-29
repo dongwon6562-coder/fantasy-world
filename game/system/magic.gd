@@ -55,7 +55,7 @@ func level(kind: String) -> int:
 
 ## 처음에는 1. 자랄수록 커진다
 func power(kind: String) -> float:
-	return 1.0 + PER_LEVEL * level(kind) + FROM_STONE * float(stone) + FROM_HEART * float(heart)
+	return 1.0 + PER_LEVEL * level(kind) + FROM_STONE * float(stone) + FROM_HEART * float(heart) + (0.20 if Skill.on_path("mage", 1) else 0.0) + (0.30 if Skill.on_path("mage", 3) else 0.0)
 
 
 ## 할 줄 아는 마법인가
