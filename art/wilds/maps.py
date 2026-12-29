@@ -26,6 +26,7 @@ def all():
     fx, fz = grid(.5)
     up = lambda a, o=1: nd.map_coordinates(a, [(fz - Z0), (fx - X0)], order=o, mode="nearest")
     F = up(H, 3)
+    F = np.where(fx < 91, village(fx, fz), F)          # 아랫마을의 땅 밑으로 숨는 턱은 그늘과 비탈에 넣지 않는다
     N = np.stack([-np.gradient(F, .5, axis=1), np.ones_like(F), -np.gradient(F, .5, axis=0)], -1)
     N /= np.linalg.norm(N, axis=-1, keepdims=True)
     sky, first, last = M.sky_and_sun(F, fx, fz)
@@ -85,7 +86,7 @@ def sow(H, d, x, z):
     off = lambda x, z: trail.query(np.stack([x, z], -1))[0]
     dry = lambda x, z: at(H, x, z) > at(lev, x, z) + .7
     spots = [(TOWER, 13), (STONES, 14), (FARM, 17), (GLADE, 9), (LAIR, 9), (BATTLE, 16), ((407, 11), 11)]
-    free = lambda x, z: np.logical_and.reduce([np.hypot(x - p[0], z - p[1]) > r for p, r in spots])
+    free = lambda x, z: np.logical_and.reduce([x > 105] + [np.hypot(x - p[0], z - p[1]) > r for p, r in spots])
     taken = [np.zeros((1, 2)) - 999]
 
     def spread(n, want, gap, clear, away=3.0):
@@ -175,14 +176,14 @@ def water(H, d, x, z):
                 m.add(f"{part}__{r}_{c}", v, t, w, np.tile([0, 1., 0], (len(v), 1)), np.stack([deep, calm[a, b], deep * 0, deep * 0 + 1], -1))
                 n += len(t)
     # 아랫마을의 밭 사이로 난 길: 땅에 얹는 얇은 띠. 정점 색 R은 가장자리에서 옅어지는 정도
-    p = curve(LANE, .6)
+    p = curve(LANE, .3)
     ahead = np.gradient(p, axis=0); ahead /= np.linalg.norm(ahead, axis=1, keepdims=True)
     t = np.linspace(0, 1, len(p))
     half = (.62 + 1.55 * smooth(.35, .9, t))[:, None]
     s = np.linspace(-1, 1, 7)[None]
     a, b = p[:, 0:1] - ahead[:, 1:2] * s * half, p[:, 1:2] + ahead[:, 0:1] * s * half
     hh = nd.map_coordinates(H, [(b - Z0).clip(0), (a - X0).clip(0)], order=1, mode="nearest")
-    y = np.where(a < 89.5, village(a, b), np.maximum(village(a, b), hh)) + .035
+    y = np.maximum(np.where(a < 92.05, soil(a, b), -9), hh) + .03 + .02 * smooth(83, 85, a) * smooth(95, 90, a)
     fade = (1 - np.abs(s) ** 3) * smooth(0, .06, t)[:, None] * smooth(1, .93, t)[:, None]
     idx = np.arange(a.size).reshape(a.shape)
     tri = np.concatenate([np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:]], -1).reshape(-1, 3), np.stack([idx[:-1, :-1], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 3)])
@@ -192,6 +193,28 @@ def water(H, d, x, z):
     m.add("lane__0", v, tri, v[:, [0, 2]], np.tile([0, 1., 0], (len(v), 1)), np.stack([fade, fade * 0, fade * 0, fade * 0 + 1], -1).reshape(-1, 4))
     m.save(f"{GAME}/models/water.glb")
     print("물", n)
+
+
+def soil(x, z):
+    """아랫마을에 깔린 땅(lower/models/static.glb의 soil)의 높이를 삼각형에서 바로 읽는다"""
+    j, data = glb.split(os.path.join(HERE, "../../game/lower/models/static.glb"))
+    t = []
+    for node in j["nodes"]:
+        if node.get("name", "").startswith("soil") and "mesh" in node:
+            for p in j["meshes"][node["mesh"]]["primitives"]:
+                t.append(glb.accessor(j, data, p["attributes"]["POSITION"])[glb.accessor(j, data, p["indices"]).reshape(-1, 3)])
+    t = np.concatenate(t).astype(float)
+    a, b, c = (q[t[..., 0].max(1) > x.min() - 1] for q in (t[:, 0], t[:, 1], t[:, 2]))
+    det = (b[:, 2] - c[:, 2]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 2] - c[:, 2])
+    det[abs(det) < 1e-9] = 1e-9
+    out = np.full(x.shape, -9.)
+    for i in np.ndindex(x.shape):
+        u = ((b[:, 2] - c[:, 2]) * (x[i] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (z[i] - c[:, 2])) / det
+        v = ((c[:, 2] - a[:, 2]) * (x[i] - c[:, 0]) + (a[:, 0] - c[:, 0]) * (z[i] - c[:, 2])) / det
+        k = (u > -1e-5) & (v > -1e-5) & (u + v < 1 + 1e-5)
+        if k.any():
+            out[i] = (u * a[:, 1] + v * b[:, 1] + (1 - u - v) * c[:, 1])[k].max()
+    return out
 
 
 def cut():
@@ -207,7 +230,7 @@ def cut():
             a = j["accessors"][p["indices"]]
             t = glb.accessor(j, data, p["indices"]).reshape(-1, 3).copy()
             c = q[t]
-            inside = (c[..., 0] > X0 + 9) & (c[..., 0] < X0 + SIZE - 5) & (c[..., 2] > Z0 + 5) & (c[..., 2] < Z0 + SIZE - 5)
+            inside = ((c[..., 0] > X0 + 9) | (c[..., 0] > 80) & (c[..., 2] > -17) & (c[..., 2] < 67)) & (c[..., 0] < X0 + SIZE - 5) & (c[..., 2] > Z0 + 5) & (c[..., 2] < Z0 + SIZE - 5)
             gone = inside.all(1) if name.startswith("land") else inside.any(1)
             t[gone] = 0
             view = j["bufferViews"][a["bufferView"]]

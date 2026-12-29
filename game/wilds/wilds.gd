@@ -72,9 +72,13 @@ static func depth(at: Vector3) -> float:
 
 ## 큰 나무가 하늘을 가린 숲속인가. 땅의 그림을 만든 art/wilds/plan.py의 woods와 같은 경계를 쓴다
 static func in_woods(at: Vector3) -> bool:
+	return shade_at(at) > 0.45
+
+
+static func shade_at(at: Vector3) -> float:
 	var c := clampi(int((at.x - AREA.position.x) / AREA.size.x * shade.get_width()), 0, shade.get_width() - 1)
 	var r := clampi(int((at.z - AREA.position.y) / AREA.size.y * shade.get_height()), 0, shade.get_height() - 1)
-	return shade.get_pixel(c, r).r > 0.45
+	return shade.get_pixel(c, r).r
 
 
 ## 밟고 있는 바닥. 땅보다 높으면 돌을 쌓은 것 위다
@@ -207,6 +211,17 @@ static func water_at(at: Vector3) -> float:
 			if Vector2(at.x - line[i], at.z - line[i + 2]).length_squared() < 16.0:
 				return line[i + 1] if height(at.x, at.z) < line[i + 1] else -INF
 	return -INF
+
+
+## 물소리가 들리는 정도. 호수는 물가에서만 찰랑인다
+static func murmur(at: Vector3) -> float:
+	var least := 1e6
+	for line: Array in [here.plan.river, here.plan.outlet]:
+		for i in range(0, line.size(), 9):
+			least = minf(least, Vector2(at.x - line[i], at.z - line[i + 2]).length_squared())
+	var lake: Array = here.plan.lake
+	var shore := absf(Vector2(at.x - lake[0], at.z - lake[1]).length() - lake[2])
+	return maxf(1.0 - smoothstep(3.0, 34.0, sqrt(least)), 0.35 * (1.0 - smoothstep(4.0, 22.0, shore)))
 
 
 ## 세상의 끝에서 멈추게 한다

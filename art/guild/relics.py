@@ -67,7 +67,8 @@ put("seal", "azure", turned([(.0002, .012), (.013, .010), (.0185, .004), (.0195,
 for i in range(7):       # 왕관의 일곱 갈래
     a = np.pi / 2 + (i - 3) * .36; d = np.array([np.cos(a), np.sin(a), 0]); q = np.linspace(0, 1, 9)[:, None]
     put("seal", "brass", tube(np.array([0, .006, .0175]) + d * (.026 + q * (.030 + .010 * (i == 3))), (.0062 * (1 - q[:, 0]) + .0012), 8, .6, (0, 0, 1)), worn=.85, sharp=60)
-q = np.linspace(-1, 1, 15); put("seal", "dark", tube(np.c_[q * .046, -.030 - .012 * (1 - q ** 2), np.full(15, .0175)], .0040, 8, .6, (0, 0, 1)), worn=.4, sharp=60)
+for x0, y0, x1, y1 in ((-.050, -.020, .044, -.034), (-.040, -.040, .050, -.022), (-.034, -.026, .036, -.046), (-.052, -.032, .012, -.048)):      # 이름을 긁어 지운 칼자국
+    q = np.linspace(0, 1, 15); put("seal", "dark", tube(np.c_[x0 + (x1 - x0) * q, y0 + (y1 - y0) * q + .002 * np.sin(q * 9 + x0 * 90), np.full(15, .0158)], .0024 * np.sin(q * np.pi) ** .5 + .0003, 6, .5, (0, 0, 1)), worn=.3, sharp=60)
 for i, (a, b0) in enumerate(((-1.75, .20), (-1.38, .24))):
     q = np.linspace(0, 1, 16); d = np.array([np.cos(a), np.sin(a), 0]); put("seal", "red", tube(d * (.080 + q * b0 * .55)[:, None] + np.c_[.010 * np.sin(q * 5 + i), 0 * q, -.012 + .010 * np.sin(q * 4 + i * 2)], .0125 * (1 - .12 * q), 8, .16, (0, 0, 1), (3, 5)), sharp=60)
 

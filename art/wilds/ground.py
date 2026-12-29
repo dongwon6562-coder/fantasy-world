@@ -87,6 +87,8 @@ def main():
         H = H * (1 - w) + (yy - .06 * smooth(half, half * .4, dd)) * w
         near = np.minimum(near, dd - half + .9)
         ways[name] = np.column_stack([p[:, 0], y, p[:, 1]])
+    w = smooth(104, 92.4, x)       # 아랫마을의 땅이 끝나는 92에서 턱이 지지 않게 한다
+    H = H * (1 - w) + np.maximum(H, village(x, z) + .03) * w
     H = H * smooth(85.5, 89.2, x) + (village(x, z) - .45) * (1 - smooth(85.5, 89.2, x))          # 아랫마을의 땅은 89.5에서 끝난다
     for at, r in ((TOWER, 9), (STONES, 11), (FARM, 13), (GLADE, 7), (LAIR, 10)):          # 터를 고른다
         d = np.hypot(x - at[0], z - at[1])

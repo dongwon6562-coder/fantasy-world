@@ -354,7 +354,7 @@ func _put_on_stage(what: String) -> void:
 			_camera.position = Vector3(0, 0, 2.3)
 		"relic":
 			_hold.rotation = Vector3(0.12, 0.5, 0)
-			_camera.position = Vector3(0, 0.0, {"plume": 0.92, "seal": 0.66}.get(what, 0.62))
+			_camera.position = Vector3(0, 0.0, {"plume": 0.96, "seal": 0.86, "core": 0.84}.get(what, 0.8))
 		"shoes":
 			_hold.rotation = Vector3(0.42, 0.7, 0)
 			_camera.position = Vector3(0, 0.02, 0.92)

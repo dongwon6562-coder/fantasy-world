@@ -3,6 +3,7 @@ extends SceneTree
 ## 걸어 다닐 수 있는 자리를 칸으로 나누고, 칸마다 몇 군데에 서서 네 쪽을 그려 본다. 조각마다 다른 빛깔로 칠해 어떤 조각이 보이는지 안다.
 ## 잎과 풀, 유리는 뒤를 가리지 않는 것으로 치고, 보인 것을 하나씩 걷어 내며 그 뒤까지 본다.
 ## 맨 끝에 city를 붙이면 큰 도시를 재서 game/city/sight.json에 적는다.
+## bake 대신 hill <몇 번째> <모두 몇> <임시 폴더>는 동쪽 언덕(마을과 고개 사이)에서 내려다보이는 것을 한꺼번에 재서 sight.json의 "hill" 칸에 더한다. 맨 끝에 slope를 붙이면 고개 가까이(x 140부터)를 재서 "slope" 칸에 더한다. 합칠 때는 join <임시 폴더> hill(또는 slope).
 ##
 ## godot --path game -s ../art/light/sight.gd -- bake <몇 번째> <모두 몇> <임시 폴더>   그래픽이 있어야 한다. 여럿이 나누어 돌릴 수 있다
 ## godot --headless --path game -s ../art/light/sight.gd -- join <임시 폴더>            나눈 것을 합쳐 적는다
@@ -23,6 +24,7 @@ const ALWAYS := ["land", "soil", "castle"]     ## 멀리까지 이어지는 것�
 const LEAST := 5                 # 이보다 적은 점으로만 보이면 안 보이는 것으로 친다. 한 점은 0.2도쯤이다
 
 var _city := false
+var _slope := false              # 언덕의 위쪽. 멀어서 작게 보이는 것은 뺀다
 var _town: Node3D
 var _nodes: Array[MeshInstance3D] = []
 var _names: PackedStringArray = []
@@ -36,6 +38,11 @@ var _black: ShaderMaterial
 func _initialize() -> void:
 	var words := OS.get_cmdline_user_args()
 	_city = words[-1] == "city"
+	_slope = words[-1] == "slope"
+	if words[0] == "join" and words[-1] in ["hill", "slope"]:
+		_join_hill(words[1])
+		quit()
+		return
 	if words[0] == "join":
 		_join(words[1])
 		quit()
@@ -55,6 +62,10 @@ func _initialize() -> void:
 		_town.get_node("City").crowd.set_process(false)
 		for i in 4:
 			await physics_frame
+	if words[0] == "hill":
+		await _measure_hill(int(words[1]), int(words[2]), words[3])
+		quit()
+		return
 	var spots := _walkable()
 	_gather()
 	_prepare()
@@ -80,6 +91,46 @@ func _initialize() -> void:
 			print("칸 ", found.size(), " / ", cells.size() / all, "  ", (Time.get_ticks_msec() - started) / 1000, "초")
 	_keep(words[3], mine, found)
 	quit()
+
+
+## 언덕은 넓어서 칸을 나누지 않고, 어디서든 보이는 것을 모두 모은다
+func _measure_hill(mine: int, all: int, folder: String) -> void:
+	var wilds: Script = load("res://wilds/wilds.gd")
+	var eyes: Array[Vector3] = []
+	for x: float in ([140.0, 152.0, 164.0, 176.0] if _slope else [90.0, 100.0, 114.0, 132.0, 152.0, 174.0]):
+		for z: float in [-44.0, -8.0, 22.0, 41.0, 62.0, 100.0]:
+			eyes.append(Vector3(x, wilds.height(x, z) + 1.9, z))
+	_gather()
+	_prepare()
+	var seen := {}
+	for i in eyes.size():
+		if i % all == mine:
+			await _look_around(eyes[i], seen, 3)
+			print(i, " ", seen.size())
+	_keep(folder, mine, {("slope" if _slope else "hill"): seen.keys()})
+
+
+func _join_hill(folder: String) -> void:
+	var kept: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OUT))
+	var bits := PackedByteArray()
+	bits.resize(ceili(kept.names.size() / 8.0))
+	var shown := {}
+	for file in DirAccess.get_files_at(folder):
+		if file.begins_with("part"):
+			var part: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + "/" + file))
+			assert(part.names == kept.names)
+			for i: float in part.cells.get("hill", part.cells.get("slope", [])):
+				shown[int(i)] = true
+	for i in kept.names.size():
+		if kept.names[i].get_file().get_slice("__", 0) in ALWAYS:
+			shown[i] = true
+	for i: int in shown:
+		bits[i / 8] |= 1 << i % 8
+	kept.cells[OS.get_cmdline_user_args()[-1]] = Marshalls.raw_to_base64(bits)
+	var text := FileAccess.open(OUT, FileAccess.WRITE)
+	text.store_string(JSON.stringify(kept))
+	text.close()
+	print("언덕에서 보이는 조각 ", shown.size(), " / ", kept.names.size())
 
 
 ## 도중에 꺼져도 이어서 잴 수 있게 열 칸마다 적어 둔다
@@ -197,8 +248,8 @@ func _prepare() -> void:
 	await process_frame
 
 
-func _look_around(eye: Vector3, seen: Dictionary) -> void:
-	for side in 4:
+func _look_around(eye: Vector3, seen: Dictionary, sides := 4) -> void:
+	for side in sides:
 		_camera.global_transform = Transform3D(Basis(Vector3.UP, PI / 2.0 * side) * Basis(Vector3.RIGHT, 0.12), eye)
 		_camera.force_update_transform()      # 한 장 안에서 옮겨도 바로 따라오게 한다
 		for i in _nodes.size():
@@ -242,7 +293,7 @@ func _shoot(seen: Dictionary) -> int:
 	for word: int in dots:
 		var step := 255.0 / (LEVELS - 1)
 		var n := roundi((word & 255) / step) + roundi((word >> 8 & 255) / step) * LEVELS + roundi((word >> 16) / step) * LEVELS * LEVELS
-		if dots[word] >= LEAST and n > 0 and n <= _nodes.size():
+		if dots[word] >= (12 if _slope else 2 if OS.get_cmdline_user_args()[0] == "hill" else LEAST) and n > 0 and n <= _nodes.size():
 			seen[n - 1] = true
 	return seen.size() - before
 

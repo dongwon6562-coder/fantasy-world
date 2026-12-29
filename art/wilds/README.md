@@ -1,0 +1,23 @@
+# 동쪽 벌판과 깊은 숲 만들기
+
+마을 동쪽 고개 너머의 520m 사방 땅. 배치는 모두 `plan.py`에 있고 다른 스크립트가 여기를 읽는다. 중간 파일은 `/root/build/wilds`(`OUT_DIR`로 바꾼다)에 둔다.
+
+1. `ground.py` 땅의 높이, 길, 강과 호수 → `ground.npz`
+2. `maps.py all` 게임이 읽는 높이, 바닥의 그림(relief, cover, sunny), 물, 나무와 바위를 심을 자리(`plan.json`)
+3. `godot --headless --path game -s ../art/wilds/pack.gd` 높이를 `height.res`로 묶는다
+4. `oak.py` 참나무 넷과 멀리서 대신 보이는 그림, `things.py` 망루, 돌다리, 선돌, 농가, 싸움터, 바위굴(/root/bv의 bpy가 있는 파이썬)
+5. 땅의 모양이 바뀌면 `art/notebook/chart_wilds.py`로 수첩의 지도도 다시 그린다
+
+한 번만 하면 되는 것(여러 번 해도 된다): `maps.py cut`은 새 땅에 덮이는 옛 들판과 먼 나무를 골목의 모형에서 걷어 내고, `clear_lane.py go`는 아랫마을에서 나가는 길 위의 풀을 걷어 낸다.
+
+이어지는 곳
+- 아랫마을의 땅은 x 92에서 끝난다. 새 땅은 x 87쯤에서 그 위로 올라오고, 길(lane)은 두 땅의 높은 쪽에 얹는다
+- 고개(x 178)를 넘으면 마을을 그리지 않는다(`game/alley/outside.gd`의 `RIDGE`). 고개와 마을 사이의 비탈에서는 어디서든 보이는 조각만 그린다(`art/light/sight.gd`의 hill)
+
+게임 쪽(`game/wilds/`)
+- `wilds.gd` 땅, 물, 높이와 깊이를 묻는 함수(`holds`, `height`, `on`, `depth`, `shade_at`, `murmur`), 세상의 끝
+- `wild_grass.gd` 발밑을 따라다니는 풀. 멀수록 성긴 고리 넷
+- `wild_trees.gd` 나무와 바위, `wild_things.gd` 지은 것과 부딪히는 면
+- `wild_hoard.gd` 보물 궤짝 다섯. 곁의 몬스터가 덤비는 동안에는 열리지 않는다
+- 몬스터 다섯 무리는 `game/beasts/lairs.gd`의 `wild_*`. `hard`가 세지는 정도다. 숲을 가리는 동안에도 살아 있도록 `Forest/Apart` 밑에 따로 둔다
+- 유물은 `game/system/gear.gd`의 `relic` 칸, 의뢰는 `game/guild/requests.gd`의 `wild_*`
