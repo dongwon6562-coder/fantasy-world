@@ -8,11 +8,11 @@ signal gone(slain: bool)         ## 쓰러졌거나 달아나 버렸다
 ## sight 보는 거리, near 등 뒤에서도 알아채는 거리, run 쫓는 빠르기, reach 닿는 거리, hurt 휘두르기마다 다치는 만큼,
 ## pause 다시 덤빌 때까지, poise 이만큼 베여야 비틀거림, daze 비틀거리는 시간, girth 몸의 반지름, tall 가슴 높이, push 바람에 밀리는 정도
 const KINDS := {
-	"goblin": {hp = 4.6, sight = 14.0, near = 3.6, walk = 0.8, run = 3.1, reach = 1.42, hurt = {"chop": 0.15, "sweep": 0.11}, pause = [0.7, 1.9], poise = 0.0, daze = 0.55, parried = 1.6,
+	"goblin": {hp = 4.6, sight = 14.0, near = 3.6, walk = 0.8, run = 3.1, reach = 1.42, hurt = {"chop": 0.15, "sweep": 0.11, "back": 0.10, "throw": 0.07}, pause = [0.7, 1.9], poise = 0.0, daze = 0.55, parried = 1.6,
 		girth = 0.34, tall = 0.80, height = 1.25, push = 5.5, burn = 1.6, ring = 2.7},
-	"troll": {hp = 30.0, sight = 18.0, near = 5.0, walk = 0.7, run = 2.0, reach = 2.55, hurt = {"chop": 0.46, "sweep": 0.36}, pause = [0.8, 1.8], poise = 4.6, daze = 1.7, parried = 1.9,
+	"troll": {hp = 30.0, sight = 18.0, near = 5.0, walk = 0.7, run = 2.0, reach = 2.55, hurt = {"chop": 0.46, "sweep": 0.36, "pound": 0.40, "ram": 0.42}, pause = [0.8, 1.8], poise = 4.6, daze = 1.7, parried = 1.9,
 		girth = 0.72, tall = 1.45, height = 2.4, push = 1.2, burn = 1.9, ring = 3.4},
-	"husk": {hp = 9.0, sight = 12.0, near = 6.0, walk = 0.8, run = 1.9, reach = 1.95, hurt = {"chop": 0.26, "sweep": 0.20}, pause = [0.9, 2.0], poise = 2.6, daze = 1.1, parried = 1.7,
+	"husk": {hp = 9.0, sight = 12.0, near = 6.0, walk = 0.8, run = 1.9, reach = 1.95, hurt = {"chop": 0.26, "sweep": 0.20, "stab": 0.24}, pause = [0.9, 2.0], poise = 2.6, daze = 1.1, parried = 1.7,
 		girth = 0.44, tall = 1.22, height = 1.8, push = 2.6, burn = 1.2, ring = 3.0},
 	"warden": {hp = 72.0, sight = 26.0, near = 26.0, walk = 0.8, run = 2.3, reach = 3.2, hurt = {"chop": 0.52, "sweep": 0.36, "back": 0.32, "stab": 0.40}, pause = [0.7, 1.5], poise = 9.0, daze = 2.2, parried = 0.9,
 		girth = 0.80, tall = 1.86, height = 2.9, push = 0.5, burn = 1.5, ring = 4.0},
@@ -32,9 +32,19 @@ const FELLED := 2.3              ## 이만큼 세게 맞으면 고블린은 나�
 const DOWN_TIME := 1.5
 const LEAP := [2.3, 3.7]         ## 고블린이 이 사이의 거리에서는 가끔 뛰어들며 내려친다
 const LEAP_EVERY := 5.0
+const DOOMED := {"goblin": 0.60, "troll": 0.26, "husk": 0.40, "warden": 0.10}      ## 비틀거릴 때 이만큼도 남지 않았으면 마무리할 수 있다
+## 맞은 곳: [깊이, 버티는 힘을 깎는 만큼]
+const PARTS := {"head": [1.25, 1.35], "body": [1.0, 1.0], "legs": [0.85, 1.0]}
+const LIMP := 4.5                ## 다리를 맞고 절뚝거리는 시간
+const KNEE := 4.2                ## 다리를 이만큼 맞으면 돌트롤이 무릎을 꿇는다
+const RAM := [4.6, 9.5]          ## 돌트롤이 이 사이의 거리에서는 가끔 어깨로 들이받으러 달려온다
+const RAM_FAST := 6.4
+const RAM_FAR := 1.9             ## 달려가는 가장 긴 시간
+const POUND := 3.5               ## 땅을 내리찍은 울림이 닿는 거리
+const THROW := [3.0, 11.0]       ## 차례를 기다리는 고블린이 돌을 던지는 거리
 const AGAIN := 0.4               ## 돌트롤이 내려친 다음 곧바로 한 번 더 휩쓸 가능성
 
-## idle 제자리, alarm 알아채고 소리 지름, chase 쫓음, swing 휘두름, recover 숨 고름, daze 비틀거림, down 나가떨어짐, flee 달아남, back 돌아감, dead
+## idle 제자리, alarm 알아채고 소리 지름, chase 쫓음, swing 휘두름, ram 들이받으러 달려옴, recover 숨 고름, daze 비틀거림, down 나가떨어짐, flee 달아남, back 돌아감, dead
 var state := "idle"
 var band: Node                   ## 무리. may_attack(brute), alarm(brute), is_broken()에 답한다
 var kind := "goblin"
@@ -64,6 +74,12 @@ var _was_striking := false
 var _leaping := false            # 뛰어들며 내려치는 중
 var _leap_wait := 2.0
 var _chained := false            # 이어서 휘두르는 중
+var _part := "body"              # 이번에 맞은 곳. 한 번 맞을 때마다 잊는다
+var _limp := 0.0                 # 절뚝거리는 남은 시간
+var _knee := 0.0                 # 다리에 쌓인 상처
+var _ram_wait := 5.0
+var _ram_hit := false
+var _throw_wait := randf_range(2.0, 6.0)
 var _spot: Spot
 var _searched := false
 var _prey: Companion             # 플레이어 대신 노리는 동료. 없으면 플레이어를 노린다
@@ -129,7 +145,7 @@ func _ready() -> void:
 
 
 func is_hunting() -> bool:
-	return state in ["alarm", "chase", "swing", "recover", "daze", "down"]
+	return state in ["alarm", "chase", "swing", "ram", "recover", "daze", "down"]
 
 
 func is_out() -> bool:
@@ -146,14 +162,49 @@ func might() -> float:
 	return {"goblin": 1.0, "husk": 1.6, "troll": 2.6}.get(kind, 3.4)
 
 
+## 무엇으로 되어 있는가. 칼이 닿을 때의 소리와 불꽃이 갈린다
+func made_of() -> String:
+	return "flesh"
+
+
 ## 얼마나 곧 맞을 참인가 0~1
 func threat() -> float:
+	if state == "ram":
+		return clampf(1.25 - (_gap().length() - _k.girth) / 3.5, 0.0, 1.0) if _prey == null else 0.0
+	if state == "swing" and _swing == "throw":
+		return body.windup() * 0.5
 	return body.windup() if state == "swing" and _prey == null and _gap().length() < _k.reach + (2.4 if _leaping else 0.7) else 0.0
 
 
 ## 비틀거리거나 나가떨어져 막지 못한다
 func is_open() -> bool:
 	return state in ["daze", "down"]
+
+
+## 비틀거리고 있고, 얼마 버티지 못한다
+func doomed() -> bool:
+	return is_open() and hp > 0.0 and hp <= _k.hp * DOOMED[kind]
+
+
+## 마무리 일격을 맞을 때까지 꼼짝 못 한다
+func pinned(time: float) -> void:
+	if state == "daze":
+		_dazed = maxf(_dazed, _time + time)
+	elif state == "down":
+		_time = minf(_time, 0.0)
+
+
+func slain_by(from: Vector3) -> void:
+	if state != "dead":
+		_take(hp + 1.0, from, 0.0)
+
+
+## 눈길이 몸의 어디를 지나는지, 무기가 어느 쪽으로 미는지. cut 바로 앞에 부른다
+func aimed(from: Vector3, way: Vector3, push: Vector3) -> void:
+	var out := maxf(_flat(global_position - from).length() - _k.girth, 0.3)
+	var high: float = (from.y + way.y / maxf(_flat(way).length(), 0.2) * out - global_position.y) / _k.height
+	_part = "body" if state == "down" else "head" if high > 0.80 and high < 1.12 else "legs" if high < 0.38 else "body"
+	body.take_blow(_part, push)
 
 
 func smoulder() -> void:
@@ -195,6 +246,8 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	_strain = maxf(_strain - delta * 0.6, 0.0)
+	_limp = maxf(_limp - delta, 0.0)
+	_knee = maxf(_knee - delta * 0.12, 0.0)
 	var away := _player_gap().length()
 	_choose_prey(delta)
 	body.body.lag = 0 if away < 16.0 else 1 if away < 32.0 else 3
@@ -203,6 +256,7 @@ func _process(delta: float) -> void:
 		"alarm": _alarm()
 		"chase": _chase(delta)
 		"swing": _swinging(delta)
+		"ram": _ramming(delta)
 		"recover": _recover(delta)
 		"daze": _daze()
 		"down": _lie()
@@ -217,8 +271,10 @@ func _process(delta: float) -> void:
 
 
 func _begin(next: String) -> void:
-	if state == "swing" and next != "swing":
+	if state in ["swing", "ram"] and next != state:
 		band.leave_attack(self)
+	if state == "ram" and next != "ram":
+		body.charge = 0.0
 	state = next
 	_time = 0.0
 
@@ -360,6 +416,11 @@ func _chase(delta: float) -> void:
 			_leaping = true
 			return
 	var turn := band.may_attack(self) as bool
+	_ram_wait -= delta
+	if kind == "troll" and turn and _ram_wait < 0.0 and _limp <= 0.0 and away > RAM[0] and away < RAM[1] and absf(_off(way)) < 0.35 and _can_see() and not _is_shut(global_position + Vector3(0, 0.9, 0), way.normalized(), away - 0.8):
+		_ram_wait = randf_range(8.0, 14.0)
+		_begin_ram()
+		return
 	if not turn and away < _k.ring + 1.2:
 		_circle(delta, way, away)
 	elif turn and away < _k.reach * 0.96:
@@ -376,6 +437,12 @@ func _circle(delta: float, way: Vector3, away: float) -> void:
 	_walk().face(_mark())
 	if fmod(_time, 2.6) < delta and randf() < 0.45:
 		_side = -_side
+	_throw_wait -= delta
+	if kind == "goblin" and _prey == null and _throw_wait < 0.0 and away > THROW[0] and away < THROW[1] and absf(_off(way)) < 0.4:
+		_throw_wait = randf_range(4.5, 9.0)
+		if _can_see():
+			_attack("throw")
+			return
 	var out := way.normalized()
 	_glide(out.cross(Vector3.UP) * _side * 0.75 + out * clampf(away - _k.ring, -1.0, 1.0) * 1.2, delta)
 
@@ -394,21 +461,83 @@ func _dodge_blade(way: Vector3, away: float) -> void:
 
 
 func _attack(how := "") -> void:
-	band.join_attack(self)
+	if how != "throw":               # 멀리서 던지는 것은 둘까지만 덤비는 차례에 들지 않는다
+		band.join_attack(self)
 	_walk().stop()
 	_leaping = false
-	_swing = how if how else "chop" if randf() < 0.55 else "sweep"
+	_swing = how if how else _pick_swing()
 	_begin("swing")
 	body.swing(_swing)
 	_say("bark", 2.0)
 
 
+func _pick_swing() -> String:
+	var luck := randf()
+	if kind == "troll" and luck < (0.45 if _gap().length() < 1.9 else 0.14):
+		return "pound"               # 바짝 붙은 것은 땅을 울려 떼어 낸다
+	if kind == "husk" and luck < 0.32:
+		return "stab"
+	return "chop" if randf() < 0.55 else "sweep"
+
+
+## 고개를 숙이고 어깨로 들이받으러 온다. 달리는 동안에는 거의 돌지 못하니 옆으로 비키면 지나쳐 간다
+func _begin_ram() -> void:
+	band.join_attack(self)
+	_walk().stop()
+	_ram_hit = false
+	_begin("ram")
+	_say("shout", 4.0)
+
+
+func _ramming(delta: float) -> void:
+	const BRACE := 0.75          # 발을 구르며 겨누는 동안
+	body.charge = move_toward(body.charge, 1.0, delta * 2.6)
+	if _time < BRACE:
+		_walk().face(_mark())
+		return
+	if _feet.stream == null or not _ram_hit and _time - delta < BRACE:
+		_feet.stream = load("res://guild/sounds/dash.ogg")
+		_feet.play()
+	var way := _ahead()
+	_walk().face(global_position + way.rotated(Vector3.UP, clampf(_off(_gap()), -0.35, 0.35) * delta * 1.2))
+	_glide(way * RAM_FAST, delta)
+	_player.quake(0.010 * clampf(1.4 - _player_gap().length() / 8.0, 0.0, 1.0))
+	if not _ram_hit and _gap().length() < _k.girth + 0.95 and absf(_off(_gap())) < 1.0 and absf(_mark().y - global_position.y) < 1.4:
+		_ram_hit = true
+		if _prey != null:
+			_prey.struck_by_beast(self, _k.hurt.ram)
+		else:
+			_player.wounds.hurt(_k.hurt.ram, chest(), kind, self)
+		if state != "ram":           # 방패로 받아 쳐 냈다
+			return
+		_wait = 0.9
+		_begin("recover")
+	elif _is_shut(global_position + Vector3(0, 0.9, 0), way, 1.1):      # 나무나 바위에 제 머리를 박았다
+		_player.quake(0.05)
+		_feet.stream = load("res://guild/sounds/slam.ogg")
+		_feet.play()
+		hp = maxf(hp - 2.0, 0.5)
+		_say("hurt", 5.0)
+		_reel(global_position + way, 2.6)
+	elif _time > BRACE + RAM_FAR:
+		_wait = 1.3                  # 지나쳐 가서 숨을 고른다
+		_begin("recover")
+
+
+func _throw() -> void:
+	var stone := ThrownStone.new()
+	get_parent().add_child(stone)
+	stone.fly(body.palm(), _mark_eye() - Vector3(0, 0.35, 0), _k.hurt.throw, self, _player)
+	body.speak("goblin_laugh", -2.0)
+
+
 func _swinging(delta: float) -> void:
 	var wound := body.windup()
+	var planted := _swing in ["throw", "pound"]      # 선 자리에서 한다
 	if wound > 0.0 and wound < 0.8:       # 내려치기 바로 전에는 더 따라 돌지 못한다. 옆으로 비키면 빗나간다
 		_walk().face(_mark())
 		var away := _gap().length()
-		if wound > 0.45 and away > _k.reach * 0.75:
+		if wound > 0.45 and away > _k.reach * 0.75 and not planted:
 			_glide(_ahead() * (7.5 if _leaping else 1.8), delta)
 	elif wound > 0.0:
 		_walk().face(global_position + _ahead())
@@ -420,6 +549,11 @@ func _swinging(delta: float) -> void:
 			_begin("chase")
 			_attack("sweep")
 			return
+		if kind == "goblin" and _swing == "sweep" and not _chained and _gap().length() < _k.reach + 0.5 and randf() < 0.5:      # 되돌려 한 번 더 친다
+			_chained = true
+			_begin("chase")
+			_attack("back")
+			return
 		_chained = false
 		_wait = randf_range(_k.pause[0], _k.pause[1])
 		_side = 1.0 if randf() < 0.5 else -1.0
@@ -429,9 +563,15 @@ func _swinging(delta: float) -> void:
 func _on_struck() -> void:
 	if state != "swing":
 		return
+	if _swing == "throw":
+		_throw()
+		return
 	_feet.global_position = global_position + _ahead() * _k.reach
 	var way := _gap()
-	var wide := 0.55 if _swing == "chop" else 1.05
+	if _swing == "pound":
+		_pound(way)
+		return
+	var wide := 0.55 if _swing in ["chop", "stab"] else 1.05
 	if kind == "troll":
 		_player.quake(0.030 * clampf(1.6 - _player_gap().length() / 8.0, 0.0, 1.0))
 		if _swing == "chop":
@@ -447,6 +587,22 @@ func _on_struck() -> void:
 			body.speak("goblin_laugh", 3.0)
 
 
+## 땅이 울려 둘레가 모두 흔들린다. 등 뒤도 안전하지 않다
+func _pound(way: Vector3) -> void:
+	_feet.global_position = global_position
+	_feet.stream = load("res://guild/sounds/stomp.ogg")
+	_feet.play()
+	_player.quake(0.07 * clampf(1.5 - _player_gap().length() / 7.0, 0.0, 1.0))
+	_kick_dust()
+	if way.length() > POUND or absf(_mark().y - global_position.y) > 1.2:
+		return
+	var much: float = _k.hurt.pound * lerpf(1.0, 0.45, way.length() / POUND)
+	if _prey != null:
+		_prey.struck_by_beast(self, much)
+	else:
+		_player.wounds.hurt(much, chest(), kind, self)
+
+
 ## 휘두른 다음 한 걸음 물러나 숨을 고른다. 이때가 빈틈이다
 func _recover(delta: float) -> void:
 	var way := _gap()
@@ -459,6 +615,7 @@ func _recover(delta: float) -> void:
 
 func _daze() -> void:
 	if _time > _dazed:
+		body.kneel = 0.0
 		if kind == "goblin" and band.is_broken() and randf() < 0.6:
 			_run_away()
 		else:
@@ -548,7 +705,7 @@ func _run_to(goal: Vector3, speed: float, delta: float) -> void:
 		way = ahead * 4.0
 	else:
 		_around = 0.0
-	_walk().speed = speed
+	_walk().speed = speed * (0.55 if _limp > 0.0 else 1.0)
 	_walk().go([global_position + way] as Array[Vector3])
 
 
@@ -617,11 +774,34 @@ func cut(from: Vector3, power: float, heavy: bool) -> bool:
 		power *= 2.0
 	elif state == "daze" and _dazed > 1.0 or state == "down":
 		power *= 1.4
-	var fell := heavy and kind == "goblin" and power >= FELLED and state != "down"
-	_take(power, from, power * (1.5 if heavy else 1.0))
+	var part := _part
+	_part = "body"
+	power *= PARTS[part][0]
+	if part == "legs" and kind != "goblin":
+		_knee += power * (1.4 if heavy else 1.0)
+	if part == "legs":
+		_limp = LIMP
+	var fell := heavy and kind == "goblin" and power >= FELLED * (0.7 if part == "legs" else 1.0) and state != "down"
+	_take(power, from, power * (1.5 if heavy else 1.0) * PARTS[part][1])
 	if fell and state != "dead":
 		_topple(from)
+	elif state != "dead" and _knee > KNEE:
+		_drop_to_knee(from)
+	elif part == "head" and state == "daze":
+		_dazed += 0.25               # 머리를 맞으면 더 오래 비틀거린다
 	return kind == "goblin" or state in ["daze", "dead"] or heavy
+
+
+## 다리가 버티지 못해 무릎을 꿇는다
+func _drop_to_knee(from: Vector3) -> void:
+	_knee = 0.0
+	_strain = 0.0
+	_reel(from, 2.4)
+	body.kneel = 1.0
+	_say("hurt", 5.0)
+	_feet.global_position = global_position
+	_feet.stream = load("res://guild/sounds/topple.ogg")
+	_feet.play()
 
 
 ## 불에 데었다
@@ -678,13 +858,16 @@ func _reel(from: Vector3, time: float) -> void:
 	_dazed = time
 	_walk().stop()
 	_begin("daze")
+	body.kneel = 0.0
 	body.stagger(from, 1.0 if kind == "goblin" or time > 1.0 else 0.6)
-	_walk().slide = _flat(global_position - from).normalized() * (2.6 if kind == "goblin" else 0.9)
+	var away := _flat(global_position - from).normalized()
+	_walk().slide = (away + body.blow_way() * 0.8).limit_length(1.6) * (2.6 if kind == "goblin" else 0.9)
 
 
 func _die(from: Vector3) -> void:
 	_begin("dead")
 	body.guard = 0.0
+	body.kneel = 0.0
 	body.lean()
 	body.drop()
 	body.speak(kind + "_die", 5.0)
@@ -760,6 +943,34 @@ func _puff_smoke() -> void:
 		_smoke.position.y = _k.tall
 		add_child(_smoke)
 	_smoke.restart()
+
+
+## 내리찍은 자리에서 흙먼지가 둥글게 퍼진다
+func _kick_dust() -> void:
+	var dust := CPUParticles3D.new()
+	dust.one_shot = true
+	dust.amount = 26
+	dust.lifetime = 1.1
+	dust.explosiveness = 1.0
+	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	dust.emission_ring_axis = Vector3.UP
+	dust.emission_ring_radius = 1.5
+	dust.emission_ring_inner_radius = 0.7
+	dust.emission_ring_height = 0.1
+	dust.direction = Vector3.UP
+	dust.spread = 35.0
+	dust.radial_accel_min = 5.0
+	dust.radial_accel_max = 9.0
+	dust.gravity = Vector3(0, -0.6, 0)
+	dust.initial_velocity_min = 0.4
+	dust.initial_velocity_max = 1.1
+	dust.color = Color(0.42, 0.36, 0.28)
+	dust.color_ramp = Speck.fade([[0.0, 0.0], [0.1, 0.42], [1.0, 0.0]])
+	dust.mesh = Speck.mesh(0.55)
+	add_child(dust)
+	dust.position.y = 0.15
+	dust.restart()
+	dust.finished.connect(dust.queue_free)
 
 
 func _ahead() -> Vector3:

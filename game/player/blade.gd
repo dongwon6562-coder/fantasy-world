@@ -34,6 +34,7 @@ const BACKSTAB := 1.7            ## 단검으로 뒤나 옆을 찌를 때
 const PRESS := 0.06              ## 밀어붙이기: 잇달아 맞힐 때마다 붙는 힘
 const COOLS := 3.0               ## 붙은 힘이 식는 시간
 const QUAKE := 3.4               ## 땅 울리기가 닿는 거리
+const FINISH_REACH := 1.1        ## 마무리 일격은 이만큼 더 멀리서도 뛰어들어 닿는다
 const SHIELD_REST := [Vector3(-0.35, -0.38, -0.56), Vector3(-14, 34, 10)]
 const SHIELD_UP := [Vector3(-0.15, -0.17, -0.55), Vector3(4, 8, 3)]
 const SHIELD_AWAY := [Vector3(-0.45, -0.85, -0.40), Vector3(-30, 50, 20)]
@@ -42,6 +43,8 @@ var out := false                 ## 뽑아 들었다
 var guarding := false
 var struck_hard := false         ## 힘껏 베어 본 적이 있다
 var breath := 1.0                ## 남은 숨 0~1
+var finishing := false           ## 마무리 일격을 하는 중. 그동안은 다치지 않는다
+var finished := 0                ## 마무리한 횟수
 
 var _way: Dictionary = Handling.WAYS.sword      # 든 무기의 손놀림
 var _sword := Node3D.new()
@@ -71,6 +74,10 @@ var _cut_button: Button
 var _guard_button: Button
 var _sound := AudioStreamPlayer.new()
 var _hit_sound := AudioStreamPlayer3D.new()
+var _weight_sound := AudioStreamPlayer3D.new()      # 맞은 몸이 울리는 낮은 소리
+var _bounced := false            # 단단한 것에 튕겼다
+var _prone: Node3D               # 지금 마무리할 수 있는 상대
+var _seek := 0.0
 var _sparks := CPUParticles3D.new()
 var _drops := CPUParticles3D.new()
 var _glow := BladeGlow.new()
@@ -116,10 +123,11 @@ func _ready() -> void:
 	Gear.changed.connect(_take_up)
 	_build_slash()
 	add_child(_sound)
-	_hit_sound.top_level = true
-	_hit_sound.unit_size = 6.0
-	_hit_sound.max_distance = 50.0
-	add_child(_hit_sound)
+	for sound: AudioStreamPlayer3D in [_hit_sound, _weight_sound]:
+		sound.top_level = true
+		sound.unit_size = 6.0
+		sound.max_distance = 50.0
+		add_child(sound)
 	_build_sparks()
 	_build_buttons()
 	make_room(false)
@@ -328,6 +336,10 @@ func strike() -> void:
 	if _busy:
 		_next = true
 		return
+	_prone = _find_prone()
+	if _prone != null:
+		_finish(_prone)
+		return
 	_busy = true
 	var way := _way
 	_combo = 0 if _since > 0.75 else (_combo + 1) % way.cuts.size()
@@ -364,7 +376,7 @@ func strike() -> void:
 		_busy = false
 		return
 	breath = maxf(breath - TIRE * power * Gear.worth("sword", "tire"), 0.0)
-	_play("swing_heavy" if power > 2.0 else "swing_%d" % (_combo % 3 + 1), -3.0)
+	_play(_swing_sound(power), -3.0)
 	var turn: Vector2 = cut.turn if not charged else Vector2(0, -0.03)
 	owner.jolt(Vector3(turn.y, 0.024 if round else turn.x, 0), Vector3.ZERO)
 	await _move(path[1], cut.fall * weary, Tween.EASE_IN, hand)
@@ -377,7 +389,11 @@ func strike() -> void:
 		_streak = 0
 	if charged and way.art == "great":
 		_slam(full)
-	await _move(path[2], cut.fall * (1.7 if round else 1.25), Tween.EASE_OUT, hand)
+	if _bounced:                 # 튕긴 무기가 온 길로 되밀린다
+		_bounced = false
+		await _move(_blend(path[1], path[0], 0.45), cut.fall * 1.1, Tween.EASE_OUT, hand)
+	else:
+		await _move(path[2], cut.fall * (1.7 if round else 1.25), Tween.EASE_OUT, hand)
 	_fury = 0.0
 	_since = 0.0
 	if _next and out:
@@ -461,6 +477,8 @@ func _land(power: float, heavy: bool, wide: float, through: bool, shove: float) 
 	var way := -camera.global_basis.z
 	var sweeps := wide < 1.0
 	var hits := 0
+	var yielded := false             # 하나라도 살을 베었다
+	var fells := 0
 	var felt := 0.0                  # 손에 전해지는 만큼
 	get_tree().call_group("animals", "dread", from + way * 0.9)
 	power *= Requests.edge() * Gear.worth("sword", "power") * _craft() * (FURY * (2.0 / FURY if Skill.has("shadow") and _way.art == "knife" else 1.0) if _fury > 0.0 else 1.0)
@@ -478,8 +496,13 @@ func _land(power: float, heavy: bool, wide: float, through: bool, shove: float) 
 		var at: Vector3 = chest - gap.normalized() * beast.girth() * 0.55
 		at.y = lerpf(at.y, from.y - 0.15, 0.35)
 		hits += 1
+		var was_out: bool = beast.has_method("is_out") and beast.is_out()
+		if beast.has_method("aimed"):    # 어디를 어느 쪽으로 치는지 먼저 알린다
+			beast.aimed(from, way, _push_way(power))
 		var soft := _bite(beast, from, power, heavy)
-		_mark(at, soft and not beast.has_method("is_hollow"), power)
+		yielded = yielded or soft
+		fells += int(not was_out and beast.has_method("is_out") and beast.is_out())
+		_mark(at, soft, power, _stuff(beast))
 		felt = maxf(felt, (0.5 if soft else 0.8) * (1.7 if power > 2.4 else 1.0))
 		if shove > 0.0 or through and heavy and Skill.has("skewer") and _way.art == "spear":
 			if beast.has_method("shoved"):
@@ -499,13 +522,127 @@ func _land(power: float, heavy: bool, wide: float, through: bool, shove: float) 
 		hit = _knock(from, way)
 		felt = 0.3
 	if hit:
-		Input.vibrate_handheld(45 if felt < 0.7 else 90)
-		owner.stop_short(0.035 + 0.055 * felt)
+		var heft: float = _way.heft
+		Input.vibrate_handheld(int((45 if felt < 0.7 else 90) * lerpf(1.0, heft, 0.6)))
+		owner.stop_short((0.035 + 0.055 * felt) * heft)
+		_bounced = hits > 0 and not yielded and not heavy
+		if heft > 1.5:
+			owner.quake(0.008 + 0.012 * felt)
+		if fells > 0:                    # 쓰러뜨린 순간이 잠깐 늘어진다. 마지막 상대면 더 길게
+			owner.slow(0.40, 0.16 if _is_beset() else 0.38)
 		var side := signf(_way.cuts[_combo].turn.x)
-		owner.jolt(Vector3(-0.030, 0.022 * side, 0.012 * side) * felt, Vector3.ZERO)
-		owner.punch(felt)
+		owner.jolt(Vector3(-0.030, 0.022 * side, 0.012 * side) * felt * heft, Vector3.ZERO)
+		owner.punch(felt * lerpf(1.0, heft, 0.5))
 		cut_through.emit()
 	return hit
+
+
+## 상대가 무엇으로 되어 있는가: flesh 살, iron 쇠, stone 돌, shell 껍질
+func _stuff(beast: Node3D) -> String:
+	return beast.made_of() if beast.has_method("made_of") else "flesh"
+
+
+func _swing_sound(power: float) -> String:
+	match _way.sound:
+		"blade": return "swing_heavy" if power > 2.0 else "swing_%d" % (_combo % 3 + 1)
+		"knife": return "swing_knife_%d" % (_combo % 3 + 1)
+	return "swing_%s_%d" % [_way.sound, _combo % 2 + 1]
+
+
+## 무기가 지나가며 상대를 미는 쪽(세상 좌표). 길이는 미는 힘
+func _push_way(power: float) -> Vector3:
+	var camera: Node3D = get_parent()
+	var turn: Vector2 = _way.cuts[_combo].turn
+	var way := -camera.global_basis.z * Vector3(1, 0, 1)
+	if absf(turn.x) > 0.001:
+		way = way * 0.45 - camera.global_basis.x * signf(turn.x)
+	return way.normalized() * clampf(power * _way.heft * 0.5, 0.35, 2.2)
+
+
+## 아직 노리는 것이 곁에 남아 있는가
+func _is_beset() -> bool:
+	return get_tree().get_nodes_in_group("beasts").any(func(one: Node3D) -> bool: return one.visible and one.is_hunting() and one.global_position.distance_to(owner.global_position) < 14.0)
+
+
+# ---------------------------------------------------------------- 마무리 일격
+
+## 비틀거리며 얼마 버티지 못할 상대 가운데 눈앞에 있는 것. 없으면 null
+func _find_prone() -> Node3D:
+	if not out or guarding or _lent or finishing or owner.riding.is_on():
+		return null
+	var camera: Node3D = get_parent()
+	var best: Node3D = null
+	var most := 0.80
+	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
+		if not beast.visible or not beast.has_method("doomed") or not beast.doomed():
+			continue
+		var gap: Vector3 = beast.chest() - camera.global_position
+		var much := (gap * Vector3(1, 0, 1)).normalized().dot((-camera.global_basis.z * Vector3(1, 0, 1)).normalized())
+		if much > most and gap.length() - beast.girth() * 0.6 < _reach() + FINISH_REACH and not _is_walled(camera.global_position, beast.chest(), beast):
+			most = much
+			best = beast
+	return best
+
+
+func _show_prone() -> void:
+	var ready_ := _prone != null and is_instance_valid(_prone)
+	_cut_button.text = "마무리" if ready_ else _way.act
+	_cut_button.add_theme_color_override("font_color", UiStyle.GOLD if ready_ else UiStyle.INK)
+
+
+## 뛰어들어 끝낸다. 세상이 느려지고, 무기를 끝까지 밀어 넣는다
+func _finish(beast: Node3D) -> void:
+	var way := _way
+	_busy = true
+	finishing = true
+	_next = false
+	_combo = way.cuts.size() - 1
+	if beast.has_method("pinned"):
+		beast.pinned(1.6)
+	owner.slow(0.45, 0.30)
+	owner.look_to(beast.chest(), 0.16)
+	await _move(way.gathered, 0.15, Tween.EASE_OUT)
+	if is_instance_valid(beast) and beast.is_inside_tree() and out and way == _way:
+		var gap: Vector3 = (beast.chest() - owner.global_position) * Vector3(1, 0, 1)
+		owner.lunge(clampf((gap.length() - beast.girth() - 0.75) * 6.5, 0.8, 7.5))
+		owner.look_to(beast.chest(), 0.10)
+		_play("slay", 1.0)
+		await _move(way.finish[1], 0.15, Tween.EASE_IN)
+		if is_instance_valid(beast) and beast.is_inside_tree():
+			_drive_home(beast)
+		await _move(way.finish[2], 0.10, Tween.EASE_OUT)
+		await get_tree().create_timer(0.16).timeout
+	_since = 0.0
+	if out:
+		await _move(_way.hold, 0.32, Tween.EASE_IN_OUT, "both")
+	finishing = false
+	_prone = null
+	_busy = false
+	if _next and out:
+		_next = false
+		strike()
+
+
+func _drive_home(beast: Node3D) -> void:
+	var from: Vector3 = get_parent().global_position
+	finished += 1
+	if beast.has_method("aimed"):
+		beast.aimed(from, -get_parent().global_basis.z, _push_way(3.0))
+	beast.slain_by(from)
+	Skill.practise(_way.art, 2.0, beast)
+	Gear.rub("sword", 0.01)
+	_on_felled()
+	breath = minf(breath + 0.35, 1.0)
+	_streak += 1
+	_warm = COOLS
+	_mark(beast.chest() - (beast.chest() - from).normalized() * beast.girth() * 0.5, true, 4.0, _stuff(beast))
+	owner.stop_short(0.13)
+	owner.slow(0.30, 0.42 if _is_beset() else 0.75)
+	owner.punch(1.3)
+	owner.quake(0.022)
+	owner.jolt(Vector3(-0.05, 0, 0), Vector3.ZERO)
+	Input.vibrate_handheld(160)
+	cut_through.emit()
 
 
 ## 상대를 벤다. 살을 베었으면 참
@@ -637,7 +774,7 @@ func _send_gust(power: float) -> void:
 			continue
 		get_tree().create_timer(gap.length() / 19.0).timeout.connect(func() -> void:
 			if is_instance_valid(beast):
-				_mark(beast.chest(), beast.cut(from, power * 0.8 * Magic.power("wind"), false) and not beast.has_method("is_hollow"))
+				_mark(beast.chest(), beast.cut(from, power * 0.8 * Magic.power("wind"), false), power * 0.8, _stuff(beast))
 				if beast.has_method("blow"):
 					beast.blow(from, 0.45))
 
@@ -705,13 +842,20 @@ func _knock(from: Vector3, way: Vector3) -> bool:
 	return not hit.is_empty()
 
 
-func _mark(at: Vector3, soft: bool, power := 1.0) -> void:
+func _mark(at: Vector3, soft: bool, power := 1.0, stuff := "flesh") -> void:
+	var hard := stuff != "flesh" or not soft
 	_hit_sound.global_position = at
-	_hit_sound.stream = load("res://guild/sounds/" + ("cut_heavy.ogg" if soft and power > 2.4 else "%s_%d.ogg" % (["cut", randi_range(1, 3)] if soft else ["clang", randi_range(1, 2)])))
-	_hit_sound.pitch_scale = randf_range(0.94, 1.06)
-	_hit_sound.volume_db = 2.0 if soft else -3.0
+	_hit_sound.stream = load("res://guild/sounds/%s.ogg" % ("%s_%s" % [stuff if stuff != "flesh" else "stone", _way.dull] if hard else "flesh_%s_%d" % [_way.sound, randi_range(1, 2 if _way.sound in ["spear", "great"] else 3)]))
+	_hit_sound.pitch_scale = randf_range(0.93, 1.07)
+	_hit_sound.volume_db = 2.0 if soft else -2.0
 	_hit_sound.play()
-	var bits := _drops if soft else _sparks
+	if soft and (power > 1.5 or hard):       # 깊이 든 것은 몸이 울린다
+		_weight_sound.global_position = at
+		_weight_sound.stream = load("res://guild/sounds/body_%d.ogg" % randi_range(1, 2))
+		_weight_sound.pitch_scale = clampf(1.25 - 0.09 * power, 0.75, 1.15)
+		_weight_sound.volume_db = clampf(-6.0 + 2.0 * power, -6.0, 3.0)
+		_weight_sound.play()
+	var bits := _sparks if hard else _drops
 	bits.global_position = at
 	bits.restart()
 
@@ -801,6 +945,11 @@ func _process(delta: float) -> void:
 	_glow.ice = move_toward(_glow.ice, float(_frosty > 0.0) * smoothstep(0.0, 1.5, _frosty), delta * 3.0)
 	_glow.wind = move_toward(_glow.wind, float(_gusts > 0), delta * 3.0)
 	_show_breath()
+	_seek -= delta
+	if _seek < 0.0 and not finishing:
+		_seek = 0.08
+		_prone = _find_prone()
+		_show_prone()
 	if not _sword.visible:
 		return
 	if out and (owner.is_holding() or owner.is_working()):

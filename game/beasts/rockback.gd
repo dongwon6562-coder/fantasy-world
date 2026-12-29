@@ -381,6 +381,10 @@ func burn(from: Vector3, _fire := true) -> void:
 		_fall_still()
 
 
+func made_of() -> String:
+	return "stone" if state != "tip" else "flesh"
+
+
 ## 돌판은 칼을 튕겨 낸다. 뒤집혀 배가 드러났을 때만 베인다
 func cut(from: Vector3, power: float, _heavy: bool) -> bool:
 	if state == "stone":

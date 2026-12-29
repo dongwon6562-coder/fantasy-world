@@ -134,6 +134,19 @@ func is_open() -> bool:
 	return state == "daze"
 
 
+func made_of() -> String:
+	return "shell" if state not in ["rear", "breath", "rage", "daze"] else "flesh"
+
+
+func doomed() -> bool:
+	return is_open() and hp > 0.0 and hp <= TOUGH * 0.10
+
+
+func slain_by(from: Vector3) -> void:
+	if state != "dead":
+		_take(hp + 1.0, from)
+
+
 func is_frostborn() -> void:
 	_tell("ice", "서리가 닿자 껍질이 도리어 반들거린다. 얼음에서 난 것이라 얼지 않는다.")
 

@@ -103,7 +103,7 @@
 
 ## 모험가 길드
 
-길드의 안팎, 게시판과 종이, 칼과 방패, 고블린과 돌트롤, 천막과 부서진 수레는 `art/guild`와 `art/people`의 스크립트로 직접 만들었다. 칼과 몬스터의 소리도 `art/guild/sounds.py`와 `art/guild/fight_sounds.py`로 계산해 만들었다. 허수아비도 직접 만들었다. 새 칼과 방패, 창과 양손검과 짝단검(`weapons.py`), 팔에 입은 가죽과 사슬, 대장간의 연장과 풀무 소리, 담금질 소리도 `art/guild`의 `gear.py`, `arm_gear.py`, `forge_sounds.py`로 직접 만들었다. 가구, 양초, 궤짝, 통, 냄비, 바구니, 상자, 그루터기는 Poly Haven의 모형(CC0)이고 위에 적은 것과 같다.
+길드의 안팎, 게시판과 종이, 칼과 방패, 고블린과 돌트롤, 천막과 부서진 수레는 `art/guild`와 `art/people`의 스크립트로 직접 만들었다. 칼과 몬스터의 소리도 `art/guild`의 `sounds.py`, `fight_sounds.py`, `impact_sounds.py`로 계산해 만들었다. 허수아비도 직접 만들었다. 새 칼과 방패, 창과 양손검과 짝단검(`weapons.py`), 팔에 입은 가죽과 사슬, 대장간의 연장과 풀무 소리, 담금질 소리도 `art/guild`의 `gear.py`, `arm_gear.py`, `forge_sounds.py`로 직접 만들었다. 가구, 양초, 궤짝, 통, 냄비, 바구니, 상자, 그루터기는 Poly Haven의 모형(CC0)이고 위에 적은 것과 같다.
 
 ## 마을과 숲의 동물
 

@@ -11,6 +11,7 @@ const BASICS := ["look", "walk", "talk", "notebook", "guide"]
 const LESSONS := {
 	"strike": {text = "누르면 베고, 누르고 있다가 놓으면 힘껏 베어요", ring = "cut", stay = 14.0},
 	"guard": {text = "맞기 바로 전에 막으면 상대가 비틀거려요", ring = "guard", stay = 12.0},
+	"finish": {text = "비틀거리는 상대에게 마무리가 뜨면 바로 눌러요", ring = "cut", stay = 6.0},
 	"step": {text = "비키면 그 순간에는 맞지 않아요", ring = "step", stay = 12.0},
 	"fire": {text = "불을 던지면 짐승이 겁을 먹어요", ring = "fire", stay = 12.0},
 	"brace": {text = "바람이 몰아치면 멈춰 서서 버텨요. 바위 뒤는 안전해요", stay = 9.0},
@@ -184,6 +185,7 @@ func _is_time(name: String) -> bool:
 		"sleep": return known.has("walk") and not Memory.risky and Day.part == 2 and Day.count == 0
 		"draw": return Requests.armed and not blade.out and not Memory.risky and _is_near_dummy()
 		"strike": return blade.out
+		"finish": return blade.out and is_instance_valid(blade._prone)
 		"bow": return Gear.owned.has("ash") and not _player.bow.out and not blade.out and not Memory.risky and _at.z < Forest.GATE
 		"pull": return _player.bow.out and Gear.arrows > 0
 		"low": return _player.bow.out and known.has("pull") and Herd.here.deer.any(func(one: Deer) -> bool: return not one.dead and one.at.distance_to(_at) < 45.0)
@@ -218,6 +220,7 @@ func _is_done(name: String) -> bool:
 		"pull": return _player.bow.shots > 0
 		"low": return _player.low
 		"strike": return blade.struck_hard
+		"finish": return blade.finished > 0
 		"guard": return blade.guarding
 		"step": return _player.sidestep.is_going()
 		"fire": return Magic.used.get("fire", 0) > 0

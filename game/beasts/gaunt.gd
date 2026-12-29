@@ -112,6 +112,19 @@ func is_open() -> bool:
 	return state == "daze"
 
 
+func doomed() -> bool:
+	return is_open() and hp > 0.0 and hp <= TOUGH * 0.45
+
+
+func pinned(time: float) -> void:
+	_until = maxf(_until, _time + time)
+
+
+func slain_by(from: Vector3) -> void:
+	if state != "dead":
+		_take(hp + 1.0, from, 0.0)
+
+
 func wind_at() -> Vector3:
 	return chest() if state != "dead" else Vector3.INF
 

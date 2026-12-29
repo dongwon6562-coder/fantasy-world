@@ -200,6 +200,15 @@ func face(point: Vector3) -> void:
 	_follow = 4.0
 
 
+## 짧은 동안 그곳으로 고개를 돌린다
+func look_to(point: Vector3, time: float) -> void:
+	var way := point - _camera.global_position
+	var yaw := _yaw + angle_difference(_yaw, atan2(-way.x, -way.z))
+	var turn := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	turn.tween_property(self, "_yaw", yaw, time)
+	turn.tween_property(self, "_pitch", clampf(atan2(way.y, Vector2(way.x, way.z).length()), -0.95, 0.7), time)
+
+
 ## 물리거나 부딪혀 고개가 꺾이고 몸이 밀린다
 func jolt(turn: Vector3, push: Vector3) -> void:
 	_jolt = turn

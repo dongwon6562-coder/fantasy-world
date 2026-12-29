@@ -24,6 +24,10 @@ func is_hollow() -> bool:
 	return true
 
 
+func made_of() -> String:
+	return "iron"
+
+
 func _is_hunting_ground(at: Vector3) -> bool:
 	return Deep.holds(at)
 

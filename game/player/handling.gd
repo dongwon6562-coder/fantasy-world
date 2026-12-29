@@ -5,7 +5,8 @@ extends Object
 ##
 ## word 단추에 적을 이름, act 치는 단추의 말, art 느는 솜씨, hand 왼손이 하는 일(shield 방패, second 짝이 되는 무기, two 같은 자루),
 ## grip 두 손으로 쥘 때 왼손의 자리, reach 칼보다 더 닿는 거리, narrow 바라보는 쪽에서 벗어나도 맞는 정도(1에 가까울수록 좁다),
-## stop 무기로 막아 내는 힘(방패를 들면 방패의 것), pace 뽑아 든 동안의 걸음, charge 힘을 다 모으는 시간, heavy 힘껏 치기의 세기, leap 힘껏 칠 때 내딛는 빠르기
+## stop 무기로 막아 내는 힘(방패를 들면 방패의 것), pace 뽑아 든 동안의 걸음, charge 힘을 다 모으는 시간, heavy 힘껏 치기의 세기, leap 힘껏 칠 때 내딛는 빠르기,
+## sound 소리의 이름, dull 단단한 것을 쳤을 때의 소리, heft 맞는 순간 손에 전해지는 무게
 
 const AWAY := [Vector3(0.30, -0.70, -0.30), Vector3(-0.10, 0.10, -1.0), Vector3(0, -1, 0)]
 
@@ -18,7 +19,7 @@ const FROM_ABOVE := [[Vector3(0.18, 0.07, -0.38), Vector3(0.10, 0.80, 0.58), Vec
 
 const WAYS := {
 	"sword": {
-		word = "칼", act = "베기", art = "blade", hand = "shield", reach = 0.0, narrow = 0.62, stop = 1.0, pace = 1.0, charge = 0.75, heavy = [1.7, 3.1], leap = [1.6, 2.6],
+		word = "칼", sound = "blade", dull = "mid", heft = 1.0, act = "베기", art = "blade", hand = "shield", reach = 0.0, narrow = 0.62, stop = 1.0, pace = 1.0, charge = 0.75, heavy = [1.7, 3.1], leap = [1.6, 2.6],
 		hold = [Vector3(0.25, -0.25, -0.52), Vector3(-0.30, 0.62, -0.72), Vector3(-0.35, -0.75, -0.55)],
 		guard = [Vector3(0.31, -0.27, -0.44), Vector3(0.10, 0.80, -0.58), Vector3(-0.35, -0.60, -0.70)],
 		gathered = [Vector3(0.26, 0.10, -0.30), Vector3(0.30, 0.62, 0.72), Vector3(0, 0.60, -0.80)],
@@ -31,7 +32,7 @@ const WAYS := {
 	},
 	## 멀리서 찌른다. 좁지만 앞뒤로 겹쳐 선 것을 꿴다. 세 번째는 자루로 후려 둘레를 밀어낸다
 	"spear": {
-		word = "창", act = "찌르기", art = "spear", hand = "two", grip = 0.47, reach = 1.10, narrow = 0.90, stop = 0.72, pace = 0.98, charge = 0.70, heavy = [1.8, 3.2], leap = [3.4, 5.6],
+		word = "창", sound = "spear", dull = "light", heft = 0.95, act = "찌르기", art = "spear", hand = "two", grip = 0.47, reach = 1.10, narrow = 0.90, stop = 0.72, pace = 0.98, charge = 0.70, heavy = [1.8, 3.2], leap = [3.4, 5.6],
 		hold = [Vector3(0.21, -0.30, -0.24), Vector3(-0.13, 0.15, -1.0), Vector3(0, -1, 0)],
 		guard = [Vector3(0.34, -0.33, -0.44), Vector3(-0.86, 0.46, -0.20), Vector3(0, -0.4, -1)],
 		gathered = [Vector3(0.25, -0.26, 0.04), Vector3(-0.12, 0.05, -1.0), Vector3(0, -1, 0)],
@@ -44,7 +45,7 @@ const WAYS := {
 	},
 	## 느리고 무겁다. 휘두를 때마다 앞에 선 모두를 벤다
 	"great": {
-		word = "대검", act = "베기", art = "great", hand = "two", grip = -0.195, reach = 0.42, narrow = 0.62, stop = 0.95, pace = 0.90, charge = 1.05, heavy = [2.6, 4.8], leap = [1.4, 2.4],
+		word = "대검", sound = "great", dull = "great", heft = 1.75, act = "베기", art = "great", hand = "two", grip = -0.195, reach = 0.42, narrow = 0.62, stop = 0.95, pace = 0.90, charge = 1.05, heavy = [2.6, 4.8], leap = [1.4, 2.4],
 		hold = [Vector3(0.15, -0.165, -0.56), Vector3(-0.16, 0.80, -0.56), Vector3(-0.25, -0.65, -0.70)],
 		guard = [Vector3(0.30, -0.20, -0.48), Vector3(-0.84, 0.46, -0.16), Vector3(-0.2, -0.3, -0.95)],
 		gathered = [Vector3(0.14, 0.12, -0.26), Vector3(0.14, 0.50, 0.86), Vector3(0, 0.72, -0.70)],
@@ -57,7 +58,7 @@ const WAYS := {
 	},
 	## 두 손에 하나씩. 짧지만 빠르고, 뒤나 옆을 찌르면 깊다
 	"knife": {
-		word = "단검", act = "베기", art = "knife", hand = "second", reach = -0.35, narrow = 0.55, stop = 0.5, pace = 1.08, charge = 0.45, heavy = [1.4, 2.7], leap = [4.6, 6.4],
+		word = "단검", sound = "knife", dull = "light", heft = 0.6, act = "베기", art = "knife", hand = "second", reach = -0.35, narrow = 0.55, stop = 0.5, pace = 1.08, charge = 0.45, heavy = [1.4, 2.7], leap = [4.6, 6.4],
 		hold = [Vector3(0.23, -0.21, -0.46), Vector3(-0.38, 0.50, -0.78), Vector3(-0.35, -0.75, -0.55)],
 		guard = [Vector3(0.11, -0.17, -0.46), Vector3(-0.62, 0.72, -0.32), Vector3(-0.5, -0.5, -0.7)],
 		gathered = [Vector3(0.30, -0.12, -0.22), Vector3(-0.10, 0.16, -1.0), Vector3(0, -1, 0)],
