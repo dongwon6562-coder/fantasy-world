@@ -44,6 +44,8 @@ func _physics_process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group("player")
 		return
 	var at := _player.global_position
+	if Wilds.holds(at):               # 동쪽 벌판의 끝은 벌판이 막는다
+		return
 	if at.x > -46.5 or not Mountain.on_land(at) or IceCave.holds(at) or _player.wounds.fallen:
 		_player.bound = Vector3.ZERO
 		_player.floor_max_angle = deg_to_rad(45.0)

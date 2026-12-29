@@ -231,6 +231,7 @@ def far():
     h = h + 190 * R.smooth(3250, 3600, away)          # 산 위에서도 땅끝이 지평선보다 낮아 보이지 않게
     # 이미 땅이 있는 데서는 그 밑으로 내려간다
     inside = np.maximum(np.minimum.reduce([x + 252, 252 - x, z + 340, 132 - z]), np.minimum.reduce([x - R.X0 - 6, R.X1 - x, z - R.Z0 - 6, R.Z1 - 6 - z]))
+    inside = np.maximum(inside, np.minimum.reduce([x - 90, 604 - x, z + 250, 270 - z]))          # 동쪽 벌판(art/wilds)
     h = h - 9 * R.smooth(-1, 14, inside)
     v = np.stack([x, h, z], -1)
     dr, da = np.gradient(v, axis=0), np.roll(v, -1, 1) - np.roll(v, 1, 1)

@@ -10,7 +10,7 @@ const GLOW := 1.25               ## 불을 켠 창의 밝기
 const FORGE := Vector3(40.12, 0.40, 18.21)       ## 화로의 숯불(art/lower의 plan.json)
 
 ## 아랫마을 들판의 끝: [가운데, 크기]
-const LIMITS := [[Vector3(55, 6, -11.0), Vector3(76, 24, 1)], [Vector3(86.5, 6, 25.0), Vector3(1, 24, 74)], [Vector3(52, 6, 59.5), Vector3(76, 24, 1)]]
+const LIMITS := [[Vector3(55, 6, -11.0), Vector3(76, 24, 1)], [Vector3(86.5, 6, 11.5), Vector3(1, 24, 46)], [Vector3(86.5, 6, 53.5), Vector3(1, 24, 13)], [Vector3(52, 6, 59.5), Vector3(76, 24, 1)]]
 
 var doors := {}                  # 집: 문
 var _rooms := {}                 # 집: 그 안의 것들

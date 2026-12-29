@@ -277,20 +277,26 @@ def sign():
             put("sign", "plank", beam(q + [0, s * .055, 0], q + d * .17, .10, .034, 7 + s, up=(0, 0, 1.)), tone=.85)
 
 
-pile("cairn", 1.75, .62, 3)
-hut(), bridge(), nest(), egg(), bones(), pole(), sign()
-m = glb.Model()
-names = sorted({s for _, s in H.S})
-m.j["materials"] = [{"name": n} for n in names]
-for (piece, surface), parts in H.S.items():
-    o, V = 0, [[] for _ in range(5)]
-    for p in parts:
-        for box, a, k in zip(V, p, (0, 1, 0, 0, 0)):
-            box.append(a + o if k else a)
-        o += len(p[0])
-    v, t, uv, n, c = (np.concatenate(a) for a in V)
-    n = n / (np.linalg.norm(n, axis=1)[:, None] + 1e-9)
-    m.add(f"{piece}__{surface}", v, t, uv, n, c)
-    m.j["meshes"][-1]["primitives"][0]["material"] = names.index(surface)
-    print(f"{piece}__{surface}", len(t), v.min(0).round(2), v.max(0).round(2))
-m.save(os.path.join(HERE, "../../game/mountain/models/things.glb"))
+def save(path):
+    """모아 둔 부품을 조각과 재질마다 하나로 묶어 내보낸다"""
+    m = glb.Model()
+    names = sorted({s for _, s in H.S})
+    m.j["materials"] = [{"name": n} for n in names]
+    for (piece, surface), parts in H.S.items():
+        o, V = 0, [[] for _ in range(5)]
+        for p in parts:
+            for box, a, k in zip(V, p, (0, 1, 0, 0, 0)):
+                box.append(a + o if k else a)
+            o += len(p[0])
+        v, t, uv, n, c = (np.concatenate(a) for a in V)
+        n = n / (np.linalg.norm(n, axis=1)[:, None] + 1e-9)
+        m.add(f"{piece}__{surface}", v, t, uv, n, c)
+        m.j["meshes"][-1]["primitives"][0]["material"] = names.index(surface)
+        print(f"{piece}__{surface}", len(t), v.min(0).round(2), v.max(0).round(2))
+    m.save(path)
+
+
+if __name__ == "__main__":
+    pile("cairn", 1.75, .62, 3)
+    hut(), bridge(), nest(), egg(), bones(), pole(), sign()
+    save(os.path.join(HERE, "../../game/mountain/models/things.glb"))
