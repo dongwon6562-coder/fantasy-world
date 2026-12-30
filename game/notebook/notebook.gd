@@ -8,7 +8,7 @@ const SIZE := Vector2(641, 380)
 const LEFT := Rect2(36, 27, 268, 326)            ## 왼쪽 쪽에서 글을 쓰는 자리
 const RIGHT := Rect2(337, 27, 268, 326)
 const SPREAD := Rect2(24, 21, 593, 338)          ## 지도를 그리는 자리
-const TABS := [["today", "오늘", Color(0.72, 0.24, 0.17)], ["map", "지도", Color(0.27, 0.42, 0.50)], ["world", "세상", Color(0.24, 0.46, 0.44)], ["people", "사람들", Color(0.46, 0.50, 0.24)], ["beasts", "동물", Color(0.74, 0.52, 0.22)], ["known", "배운 것", Color(0.47, 0.31, 0.45)]]
+const TABS := [["today", "오늘", Color(0.72, 0.24, 0.17)], ["map", "지도", Color(0.27, 0.42, 0.50)], ["world", "세상", Color(0.24, 0.46, 0.44)], ["people", "사람들", Color(0.46, 0.50, 0.24)], ["steps", "발자취", Color(0.62, 0.36, 0.20)], ["beasts", "동물", Color(0.74, 0.52, 0.22)], ["known", "배운 것", Color(0.47, 0.31, 0.45)]]
 const PARTS := {"dusk": "저녁", "nightfall": "해 질 무렵", "night": "밤", "dawn": "새벽", "morning": "아침", "day": "낮"}
 
 var notes: Notes
@@ -28,6 +28,7 @@ var _guide: Guide
 var _opened := false             # 한 번이라도 펼쳤다
 var _seen := []                  # 이미 본 약속
 var _news := false
+var _steps := 0                  # 이미 본 발자취의 수
 var _look := 0.0
 var _flip: TextureRect
 var _rustle := AudioStreamPlayer.new()
@@ -43,6 +44,11 @@ func _ready() -> void:
 	Lore.heard.connect(func(entry: String) -> void:
 		_picked["world"] = entry
 		_mark_news())
+	Deeds.changed.connect(func() -> void:
+		if Deeds.list.size() > _steps:
+			_mark_news()
+		_steps = Deeds.list.size())
+	_steps = Deeds.list.size()
 	Memory.keep(self, "notebook")
 
 
@@ -181,8 +187,8 @@ func _add_tab(key: String, text: String, color: Color, row: int) -> void:
 	tab.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	tab.self_modulate = color * 1.25
 	tab.self_modulate.a = 1.0
-	tab.size = Vector2(72, 47)
-	tab.position = Vector2(SIZE.x - 20, 18 + row * 49 + (6 if key == "" else 0))
+	tab.size = Vector2(72, 43)
+	tab.position = Vector2(SIZE.x - 20, 14 + row * 44 + (4 if key == "" else 0))
 	tab.focus_mode = Control.FOCUS_NONE
 	tab.pressed.connect(func() -> void:
 		if key == "":
@@ -193,7 +199,7 @@ func _add_tab(key: String, text: String, color: Color, row: int) -> void:
 	words.text = text
 	words.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
 	words.position = Vector2(20, 0)
-	words.size = Vector2(50, 45)
+	words.size = Vector2(50, 41)
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	tab.add_child(words)
@@ -663,6 +669,92 @@ func _beast_page(who: String, animals: Animals) -> void:
 		elif who == "deer":
 			_write(box, "뛰면 달아난다. 먹이를 내려놓고 물러서서 기다리자.", 22, NoteStyle.FADED)
 	_add_guide_button("beast " + who, "", "찾아가기")
+
+
+# ---------------------------------------------------------------- 발자취
+
+## 내가 해 온 일과 사람들이 나를 부르는 말. 오른쪽에는 종탑의 깃발과 그 뒤로 달라진 것을 적는다
+func _page_steps() -> void:
+	var box := _column(LEFT)
+	_heading(box, "발자취")
+	var name := Deeds.title()
+	_write(box, "사람들은 나를 '%s'%s 부른다." % [name[0], PersonHarm.with(name[0], "이라고", "라고").trim_prefix(name[0])], 23, NoteStyle.RED if Deeds.standing().x < -0.9 else NoteStyle.INK)
+	_write(box, name[1], 20, NoteStyle.FADED)
+	if Deeds.list.is_empty():
+		_write(box, "아직 적을 만한 일이 없다. 내가 한 일은 소문이 되어 하루하루 퍼진다.", 21, NoteStyle.FADED)
+	var last := -1
+	for i in range(Deeds.list.size() - 1, -1, -1):
+		var one: Dictionary = Deeds.list[i]
+		if one.day != last:
+			last = one.day
+			_write(box, "%d일째" % (one.day + 1), 20, NoteStyle.RED)
+		_write(box, Deeds.words(one), 21, NoteStyle.INK if Deeds.KINDS[one.what][1] >= 0.0 else NoteStyle.FADED)
+	_flag_page()
+
+
+func _flag_page() -> void:
+	var box := _open_right()
+	if Flags.stage == "":
+		_heading(box, "갈림길")
+		_write(box, "아직 고를 일이 없었다. 언젠가 마을이 나에게도 물을 것이다.", 22, NoteStyle.FADED)
+		return
+	if Flags.stage != "done":
+		_heading(box, "종탑의 깃발")
+		var stones := Flags.tally()
+		_write(box, "%s 저녁에 정한다. 내가 들은 생각은 이렇다." % ("오늘" if Flags.on <= Day.count else "내일" if Flags.on == Day.count + 1 else "%d일 뒤" % (Flags.on - Day.count)), 21)
+		for side: String in Flags.SIDES:
+			var who: Array = stones[side].filter(func(one: String) -> bool: return one in Flags.asked)
+			_write(box, StoneCount.TITLES[side], 21, StoneCount.COLOURS[side].darkened(0.25))
+			_write(box, ", ".join(who.map(func(one: String) -> String: return PersonHarm.name_of(one).get_slice(" ", 0))) if not who.is_empty() else "아직 없다", 21, NoteStyle.INK if not who.is_empty() else NoteStyle.FADED)
+		_write(box, "아직 못 들은 사람이 %d명." % Flags.minds.keys().filter(func(one: String) -> bool: return one not in Flags.asked and Village.is_alive(one)).size(), 20, NoteStyle.FADED)
+		return
+	_heading(box, Flags.NAMES[Flags.side])
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 12)
+	box.add_child(top)
+	var flag := Control.new()
+	flag.custom_minimum_size = Vector2(62, 118)
+	flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flag.draw.connect(_draw_flag.bind(flag))
+	top.add_child(flag)
+	var side_box := VBoxContainer.new()
+	side_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	side_box.add_theme_constant_override("separation", 1)
+	top.add_child(side_box)
+	_write(side_box, "%d일째에 걸렸다." % (Flags.hung + 1), 20, NoteStyle.FADED)
+	for side: String in Flags.SIDES:
+		_write(side_box, "%s %d개" % [StoneCount.TITLES[side], Flags.count.get(side, 0)], 21, StoneCount.COLOURS[side].darkened(0.25))
+	_write(side_box, "나는 %s." % ("%s을 놓았다" % StoneCount.TITLES[Flags.mine] if Flags.mine in Flags.SIDES else "돌을 놓지 않았다" if Flags.mine == "none" else "그 자리에 없었다"), 21)
+	_write(box, "그 뒤로 달라진 것", 21, NoteStyle.RED)
+	for line: String in Flags.effects():
+		_write(box, line, 21)
+
+
+## 색연필로 그린 깃발
+func _draw_flag(paper: Control) -> void:
+	var dye: Color = StoneCount.COLOURS[Flags.side]
+	var shape := PackedVector2Array([Vector2(8, 8), Vector2(56, 7), Vector2(57, 110), Vector2(33, 92), Vector2(9, 111)])
+	paper.draw_colored_polygon(shape, Color(dye, 0.62))
+	for i in 17:                 # 비스듬히 칠한 자국
+		var y := 12.0 + i * 5.4
+		paper.draw_line(Vector2(10, y + 7), Vector2(55, y - 3), Color(dye.darkened(0.2), 0.35), 1.6, true)
+	paper.draw_polyline(shape + PackedVector2Array([shape[0]]), NoteStyle.INK, 1.4, true)
+	paper.draw_line(Vector2(2, 7), Vector2(62, 6), NoteStyle.INK, 2.6, true)
+	var pen := Color(1.0, 0.93, 0.74)
+	match Flags.side:
+		"blue":
+			paper.draw_polyline(PackedVector2Array([Vector2(20, 40), Vector2(18, 26), Vector2(26, 33), Vector2(32, 23), Vector2(39, 33), Vector2(47, 26), Vector2(45, 40), Vector2(20, 40)]), pen, 2.0, true)
+			for s: float in [-1.0, 0.0, 1.0]:
+				paper.draw_line(Vector2(32.5, 80), Vector2(32.5 + s * 13.0, 50), pen, 2.0, true)
+		"red":
+			for s: float in [-1.0, 0.0, 1.0]:
+				paper.draw_line(Vector2(32.5 - s * 9.0, 72), Vector2(32.5 + s * 12.0, 24), pen, 2.0, true)
+			paper.draw_polyline(PackedVector2Array([Vector2(14, 84), Vector2(32.5, 72), Vector2(51, 84)]), pen, 2.6, true)
+		"green":
+			paper.draw_polyline(PackedVector2Array([Vector2(18, 58), Vector2(23, 52), Vector2(25, 34), Vector2(32.5, 27), Vector2(40, 34), Vector2(42, 52), Vector2(47, 58), Vector2(18, 58)]), pen, 2.0, true)
+			paper.draw_circle(Vector2(32.5, 63), 3.0, pen)
+			for s: float in [-1.0, 1.0]:
+				paper.draw_line(Vector2(32.5 + s * 3.0, 84), Vector2(32.5 + s * 16.0, 66), pen, 2.0, true)
 
 
 # ---------------------------------------------------------------- 배운 것

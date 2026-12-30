@@ -182,6 +182,8 @@ func left(name: String) -> int:
 
 ## 짐승을 물리쳤을 때, 물건을 찾거나 전했을 때 부른다
 func count_deed(kind: String, what: String) -> void:
+	if kind == "hunt":
+		Deeds.hunted(what)
 	if kind == "hunt" and not what.begins_with("wild_"):       # 벌판의 무리는 자리의 이름으로도 한 번 더 센다
 		Gear.feast()
 	for name: String in taken:
@@ -221,7 +223,14 @@ func report(name: String) -> bool:
 			Bag.take(one.item)
 	done[name] = int(done.get(name, 0)) + 1
 	fame += one.fame
-	Purse.gain(one.pay)
+	Purse.gain(one.pay + Flags.bounty())
+	var all := 0
+	for each: String in done:
+		all += done[each]
+	if all >= 10:
+		Deeds.add("work10")
+	if all >= 25:
+		Deeds.add("work25")
 	Bonds.add(one.who, "work")
 	_owed[one.who] = true
 	changed.emit()

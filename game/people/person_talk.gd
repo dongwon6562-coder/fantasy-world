@@ -140,6 +140,13 @@ func setup(body: PersonBody, ui: CanvasLayer, folder: String, who: String) -> vo
 		more = load(Lore.LINES % who + who + "_mouth.json").data
 		for key: String in more:
 			_mouths["lo_" + key] = more[key]
+	if ResourceLoader.exists(Deeds.LINES % who + who + "_mouth.json"):
+		more = load(Deeds.LINES % who + who + ".json").data
+		for topic: String in more:
+			_lines["de_" + topic] = more[topic]
+		more = load(Deeds.LINES % who + who + "_mouth.json").data
+		for key: String in more:
+			_mouths["de_" + key] = more[key]
 	harm = PersonHarm.new()
 	owner.add_child.call_deferred(harm)
 	harm.ready.connect(func() -> void: harm.setup(who, _body, self), CONNECT_ONE_SHOT)
@@ -227,7 +234,7 @@ func _process(delta: float) -> void:
 		if _distance < EARSHOT or _in_talk:
 			_floor = self
 	elif partner == null and _is_floor_free() and not _is_fleeing() and not _is_absorbed():
-		if near < HELLO_DISTANCE and (_reckon() or _remark() or _tell_event()):
+		if near < HELLO_DISTANCE and (_reckon() or _remark() or _tell_event() or _tell_rumor()):
 			_greeted = true
 			_met = true
 		elif near < HELLO_DISTANCE and not _greeted:
@@ -613,8 +620,8 @@ func _next_line() -> void:
 
 
 func _utter(key: String, text: String, shown: bool) -> void:
-	var folder := Lore.LINES % _who if key.begins_with("lo_") else Hearts.LINES % _who if key.begins_with("he_") else SEASON % _who if key.begins_with("se_") else COMPANY % _who if key.begins_with("co_") else EVENTS % _who if key.begins_with("ev_") else HARM % _who if key.begins_with("harm_") else GUILD % _who if key.begins_with("guild_") else _folder
-	var mood: Array = moods[key] if folder == _folder else Lore.mood(key) if key.begins_with("lo_") else Hearts.mood(key) if key.begins_with("he_") else SEASON_MOODS.get(key.get_slice("_", 1), ["explain", 0.6]) if key.begins_with("se_") else ["nod", 0.6] if key.begins_with("guild_") else _event_mood(key) if key.begins_with("ev_") else Company.mood(key) if key.begins_with("co_") else HARM_MOODS[key.trim_prefix("harm_").get_slice("_", 0)]
+	var folder := Deeds.LINES % _who if key.begins_with("de_") else Lore.LINES % _who if key.begins_with("lo_") else Hearts.LINES % _who if key.begins_with("he_") else SEASON % _who if key.begins_with("se_") else COMPANY % _who if key.begins_with("co_") else EVENTS % _who if key.begins_with("ev_") else HARM % _who if key.begins_with("harm_") else GUILD % _who if key.begins_with("guild_") else _folder
+	var mood: Array = moods[key] if folder == _folder else Deeds.mood(key) if key.begins_with("de_") else Lore.mood(key) if key.begins_with("lo_") else Hearts.mood(key) if key.begins_with("he_") else SEASON_MOODS.get(key.get_slice("_", 1), ["explain", 0.6]) if key.begins_with("se_") else ["nod", 0.6] if key.begins_with("guild_") else _event_mood(key) if key.begins_with("ev_") else Company.mood(key) if key.begins_with("co_") else HARM_MOODS[key.trim_prefix("harm_").get_slice("_", 0)]
 	_body.cheer = mood[1]
 	_body.feel = PersonFeel.of(key, mood)
 	if mood[0] and (mood[0] != "explain" or _body.waist.is_empty()):
@@ -625,7 +632,7 @@ func _utter(key: String, text: String, shown: bool) -> void:
 		if other != self:
 			other._body.listen(_body.feel)
 	get_tree().call_group("tavern", "heard", self, _body.feel)
-	_body.talk(load(folder + key.trim_prefix("harm_").trim_prefix("guild_").trim_prefix("ev_").trim_prefix("co_").trim_prefix("se_").trim_prefix("he_").trim_prefix("lo_") + ".ogg"), _mouths[key])
+	_body.talk(load(folder + key.trim_prefix("harm_").trim_prefix("guild_").trim_prefix("ev_").trim_prefix("co_").trim_prefix("se_").trim_prefix("he_").trim_prefix("lo_").trim_prefix("de_") + ".ogg"), _mouths[key])
 	if shown:
 		_ui.show_line(title, text, _in_talk)
 
@@ -640,6 +647,17 @@ func _tell_event() -> bool:
 	if not _met:
 		return false
 	var word := Happenings.word_for(_who, func(name: String) -> bool: return _lines.has(name) and _mouths.has(name + "_0"))
+	if word == "":
+		return false
+	_say(word)
+	return true
+
+
+## 내가 한 일이나 종탑의 깃발을 두고 할 말이 있으면 먼저 꺼낸다
+func _tell_rumor() -> bool:
+	if not _met or _greeted or is_companion():
+		return false
+	var word := Deeds.word_for(_who, func(name: String) -> bool: return _lines.has(name) and _mouths.has(name + "_0"))
 	if word == "":
 		return false
 	_say(word)
@@ -753,7 +771,7 @@ func _offer_topics() -> void:
 
 ## 선물과 속이야기는 누구에게나 할 수 있다. 자리가 모자라면 늘 묻는 말을 뺀다
 func _with_heart(topics: Array) -> Array:
-	topics = Hearts.topics(self) + topics
+	topics = Flags.topics(self) + Hearts.topics(self) + topics
 	var more := []
 	if _lines.has("guild_parcel") and Requests.has_parcel_for(_who):
 		more.append(PARCEL)
@@ -835,6 +853,8 @@ func _choose(index: int) -> void:
 		_ when topic.begins_with("lo_"):
 			Lore.hear(_who, topic.trim_prefix("lo_"))
 			_say(topic, _offer_topics)
+		_ when topic.begins_with("de_"):
+			Flags.answer(self, topic)
 		_ when topic.begins_with("he_"):
 			Hearts.answer(self, topic)
 		"story":

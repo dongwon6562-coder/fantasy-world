@@ -340,6 +340,7 @@ func _tell_after(talk: PersonTalk) -> void:
 		talk._say("he_a2", talk._offer_topics, 1)
 		return
 	arcs[who] = {step = 5, day = Day.count}
+	Deeds.add("heart", who)
 	Bonds.shift(who, HELPED)
 	talk._say("he_a3", talk._offer_topics)
 

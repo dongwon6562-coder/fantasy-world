@@ -234,6 +234,10 @@ func gesture(kind: String) -> void:
 			polish.start()
 			return
 		polish.wipe_counter(_moves[kind][-1][0])
+	if not _moves.has(kind):               # 이 사람이 할 줄 모르는 몸짓
+		if not _moves.has("nod"):
+			return
+		kind = "nod"
 	_gesture = kind
 	_gesture_time = 0.0
 

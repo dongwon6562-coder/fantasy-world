@@ -3,7 +3,6 @@ extends PersonTalk
 ## 빵집 주인의 말. 빵을 건네고, 없어진 빵을 따지고, 거짓말을 기억한다.
 
 const TOPICS := [["town", "여긴 어떤 마을이에요?"], ["shop", "가게 안을 봐도 돼요?"], ["life", "빵집은 오래 하셨어요?"], ["bye", "이만 가 볼게요."]]
-const PRICE := 1                 ## 빵 하나의 값
 const CREDIT := 3                ## 외상으로 줄 수 있는 빵
 const WORK := 4                  ## 하루에 맡기는 빵. 잘 구운 것마다 한 닢, 모두 잘 구우면 한 닢 더
 const MOST := 5                  ## 한 번에 보여 주는 선택지
@@ -47,7 +46,7 @@ func promises() -> Array:
 		out.append({key = "bake", title = "빵 %s 개 굽기" % Purse.words(WORK), from = "빵집 주인 오토", goal = "who baker" if baked else "place bakery", ready = baked,
 			text = "다 구웠다. 오토에게 보여 주고 품삯을 받자." if baked else "화덕에 반죽을 넣고, 노릇해지면 꺼낸다. 오래 두면 탄다."})
 	if _tab > 0:
-		out.append({key = "tab", title = "빵 외상값", from = "빵집 주인 오토", goal = "who baker", ready = Purse.has(_tab * PRICE), text = "외상으로 가져온 빵이 %s 개다." % Purse.words(_tab)})
+		out.append({key = "tab", title = "빵 외상값", from = "빵집 주인 오토", goal = "who baker", ready = Purse.has(_tab * Flags.bread()), text = "외상으로 가져온 빵이 %s 개다." % Purse.words(_tab)})
 	return out
 
 
@@ -158,9 +157,9 @@ func _topics() -> Array:
 		options.append(CONFESS)
 	if _keeper().is_waiting_for_bread() and not _player.is_holding():
 		options.append(["inn_bread", "여관 심부름으로 왔어요."])
-	if _tab > 0 and Purse.has(_tab * PRICE):
-		options.append(["tab_paid", "외상값 갚을게요. (동전 %s 닢)" % Purse.words(_tab * PRICE)])
-	options.append(["bread", "빵 냄새가 좋네요." if _breads == 0 else "빵 하나 주세요. (동전 한 닢)"])
+	if _tab > 0 and Purse.has(_tab * Flags.bread()):
+		options.append(["tab_paid", "외상값 갚을게요. (동전 %s 닢)" % Purse.words(_tab * Flags.bread())])
+	options.append(["bread", "빵 냄새가 좋네요." if _breads == 0 else "빵 하나 주세요. (동전 %s 닢)" % Purse.words(Flags.bread())])
 	if _job:
 		options.push_front(["job_done", "빵 다 구웠어요."] if _oven().baked_loaves() >= WORK else ["job_wait", "몇 개나 구우면 되죠?"])
 	elif _worked != Day.count and not _grudge and not Day.is_late():
@@ -188,10 +187,12 @@ func _answer(topic: String) -> void:
 		"sorry", "confess":
 			_grudge = false
 			_settled = true
+			Deeds.add("owned")
 			_say(topic, _offer_topics)
 		"deny":
 			_grudge = true
 			_settled = false
+			Deeds.add("lied")
 			_say("deny", _end_talk)
 		"bye":
 			_say("goodnight" if Day.is_late() else "bye", _end_talk)
@@ -206,7 +207,7 @@ func _answer(topic: String) -> void:
 		"job_done":
 			_pay_wages()
 		"tab_paid":
-			if Purse.pay(_tab * PRICE):
+			if Purse.pay(_tab * Flags.bread()):
 				_tab = 0
 			_say("tab_paid", _offer_topics)
 		_:
@@ -233,7 +234,7 @@ func _sell_bread() -> void:
 	elif _breads == 0:
 		_breads = 1
 		_hand_over("bread")
-	elif Purse.pay(PRICE):
+	elif Purse.pay(Flags.bread()):
 		_hand_over("sold")
 	elif _tab < CREDIT:
 		_tab += 1

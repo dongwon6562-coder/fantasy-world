@@ -91,6 +91,7 @@ func hear(who: String, topic: String) -> void:
 			_note("stone")
 		"spite":
 			quarrel = "hot"
+			Deeds.add("spite")
 			Bonds.shift("valter" if who == "jan" else "jan", -1.0)
 		"truth":
 			if who not in told:
@@ -106,6 +107,7 @@ func _note(what: String) -> void:
 
 func _make_peace() -> void:
 	quarrel = "peace"
+	Deeds.add("peace")
 	for who: String in ["jan", "valter"]:
 		Bonds.shift(who, 3.0)
 		for one: String in family(who):

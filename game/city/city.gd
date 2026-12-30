@@ -116,6 +116,8 @@ func _process(_delta: float) -> void:
 		get_tree().call_group("notebook", "learn", "city")
 	if law.is_barred() and z < GATE_Z + 1.5 and town != null:
 		law.turn_back()
+	elif z < GATE_Z - 3.0 and town != null:
+		Flags.pass_gate()
 
 
 ## 조금씩 불러온다. 곧바로 도시에 서야 하면(이어서 하기) 다 될 때까지 기다린다
