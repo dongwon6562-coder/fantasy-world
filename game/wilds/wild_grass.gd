@@ -17,6 +17,7 @@ static var cells: Image         ## 4m마다 밭이 들었는가: 0 없음, 100 �
 var _sown := false
 var _rings := []                 # [{nodes, look, many, count}]
 var _grow := 1.0
+var _pressed := false            # 갈대등이 풀을 눕혀 두었는가
 var _player: Node3D
 
 
@@ -140,6 +141,10 @@ func _process(_delta: float) -> void:
 	elif _player.global_position.x > Wilds.WEST:
 		for ring: Dictionary in _rings:
 			ring.look.set_shader_parameter("walker", _player.global_position)
+	if is_instance_valid(Toad.here) and (Toad.here.is_near() or _pressed):
+		_pressed = Toad.here.is_near()
+		for ring: Dictionary in _rings:
+			ring.look.set_shader_parameter("flat_", Toad.here.trampled())
 	var eye := camera.global_position
 	for i in _rings.size():
 		var ring: Dictionary = _rings[i]

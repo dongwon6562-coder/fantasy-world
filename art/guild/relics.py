@@ -1,7 +1,7 @@
 """벌판과 깊은 숲의 보물 상자에서 나오는 유물 넷. 장비를 보는 화면에서만 보인다(진짜 크기의 여덟 배쯤으로 만들었다).
 
 /root/bv/bin/python art/guild/relics.py [출력.glb]   -> game/guild/models/relics.glb
-ring 파수꾼의 반지, plume 바람 깃털 목걸이, seal 이름 없는 왕의 인장, core 산의 심장
+bell 늪지기의 방울(갈대등의 배 속), ring 파수꾼의 반지, plume 바람 깃털 목걸이, seal 이름 없는 왕의 인장, core 산의 심장
 """
 import os
 import sys
@@ -84,4 +84,16 @@ for n, off in ((np.array([.25, 1, .1]), .0), (np.array([1., .15, .25]), .0)):
     n = norm(n); u = norm(np.cross(n, [0, 0, 1.])); v = np.cross(n, u); b = np.linspace(0, TAU, 90); d = np.cos(b)[:, None] * u + np.sin(b)[:, None] * v
     rr = .098 * (1 + .16 * fbm(d + 3, 1.3)) * 1.075; put("core", "leather", tube(d * [1.05, 1.0, .80] * (1 + .10 * d[:, 1:2]) * rr[:, None], .0062, 8, .5, (0, 0, 1)), sharp=80)
 put("core", "brass", turned([(.010, -.006), (.0165, -.004), (.0165, .004), (.010, .006)], 18, (.020, .118, 0), (0, 0, 1)), worn=.7, sharp=50)
+
+# ── 늪지기의 방울: 삭은 놋쇠 방울에 물풀이 감기고, 꼬인 가죽끈에 매달렸다 ─────────────────────────
+put("bell", "brass", turned([(.0002, .070), (.018, .069), (.040, .058), (.052, .034), (.057, .000), (.064, -.030), (.080, -.056), (.083, -.064), (.079, -.066), (.060, -.036), (.050, .000), (.044, .030), (.0002, .052)], 60, (0, -.010, 0), (0, 1, 0)), rust=.34, worn=.45, sharp=40)
+for y, rr in ((.030, .0535), (-.030, .0660), (-.052, .0800)):
+    q, _ = loop(rr); put("bell", "brass", tube(np.c_[q[:, 0], np.full(len(q), y - .010), q[:, 1]], .0026, 8), rust=.15, worn=.8, sharp=70)
+q = np.linspace(0, 1, 12)[:, None]; put("bell", "steel", tube(np.array([.004, .030, 0]) + q * [.010, -.108, .006], .0042, 8), rust=.4, sharp=70)
+put("bell", "steel", turned([(.0002, .015), (.012, .010), (.0155, 0), (.012, -.011), (.0002, -.015)], 20, (.0145, -.086, .006), (0, 1, 0)), rust=.4, worn=.5, sharp=50)
+q, _ = loop(.017); put("bell", "brass", tube(q + [0, .072, 0], .0045, 10), rust=.2, worn=.7, sharp=70)
+for k in (0, 1):
+    t = np.linspace(0, 1, 160); put("bell", "leather", tube(np.c_[.030 * np.sin(t * TAU) + .0034 * np.cos(t * 90 + k * np.pi), .088 + .085 * np.sin(t * np.pi) ** .8, .0034 * np.sin(t * 90 + k * np.pi)], .0042, 6), sharp=80)
+for i in range(5):                                                   # 감긴 물풀
+    t = np.linspace(0, 1, 60); a = i * 1.3 + t * 5.5; y = .045 - t * (.085 + .012 * i); rr = np.interp(-y, [-.05, -.02, .02, .045, .07], [.045, .056, .063, .078, .086]); put("bell", "dark", tube(np.c_[np.cos(a) * rr, y - .010, np.sin(a) * rr], .0022 * (1 - .5 * t), 6, .5), sharp=80)
 export(sys.argv[1] if len(sys.argv) > 1 else OUT)

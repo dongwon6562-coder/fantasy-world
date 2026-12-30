@@ -59,6 +59,7 @@ var _punch := 0.0                 # 부딪힌 순간 시야가 조여드는 정�
 var _wide := 50.0                 # 평소의 시야
 var _still := 0.0                 # 멈춘 것 같은 순간이 남은 시간
 var wind := Vector3.ZERO         ## 산바람에 떠밀리는 빠르기
+var tow := Vector3.ZERO          ## 무엇에 감겨 끌려가는 빠르기
 var perch: Node3D                ## 올라타고 매달린 큰 짐승. eye()가 눈의 자리를 알려 준다
 var bound := Vector3.ZERO        ## 이쪽으로는 더 갈 수 없다
 var low := false                 ## 몸을 숙여 살금살금 걷는다
@@ -135,7 +136,7 @@ func _step_sounds(path: String, count: int) -> AudioStreamRandomizer:
 ## 눈이 쌓인 데서는 발이 푹푹 빠진다
 func _wade() -> float:
 	if Wilds.holds(global_position):         # 물속에서는 깊을수록 느리다
-		return (1.0 - 0.10 * smoothstep(0.4, 1.0, Weather.snow)) * lerpf(1.0, 0.45, smoothstep(0.1, 1.0, Wilds.depth(global_position)))
+		return (1.0 - 0.10 * smoothstep(0.4, 1.0, Weather.snow)) * lerpf(1.0, 0.45, smoothstep(0.1, 1.0, Wilds.depth(global_position)) * (1.0 - Gear.worth("relic", "wade", 0.0)))
 	return 1.0 - 0.10 * smoothstep(0.4, 1.0, Weather.snow) if Forest.is_outside(global_position) and not Place.is_indoors(global_position) else 1.0
 
 
@@ -488,7 +489,7 @@ func _physics_process(delta: float) -> void:
 	if held_load() != null:
 		speed = minf(speed, held_load().top_speed())
 	var direction := Basis(Vector3.UP, _yaw) * Vector3(input.x, 0, input.y).normalized()
-	var target := direction * speed + wind
+	var target := direction * speed * (0.4 if tow else 1.0) + wind + tow
 	velocity.x = lerpf(velocity.x, target.x, 1.0 - exp(-ACCELERATION * delta))
 	velocity.z = lerpf(velocity.z, target.z, 1.0 - exp(-ACCELERATION * delta))
 	if _rush.length() > 0.8:             # 몸을 던지는 동안에는 걸음이 끼어들지 않는다

@@ -3,7 +3,7 @@ extends RefCounted
 ## 수첩에 적을 것을 세상에서 모은다: 맡은 약속, 해 볼 만한 일, 배운 것.
 ## 한 가지는 {key, title, from, text, goal(길 안내의 목적지), ready(받으러 가거나 갚으러 갈 수 있다)}이다.
 
-const HUNTS := {"wolf": "place gate", "goblin_few": "site meadow", "goblin_camp": "site camp", "rockback": "place ruin", "troll": "site road", "warden": "place ruin", "wyvern": "place nest", "gaunt": "place icecave", "creeper": "place icecave", "tusker": "trail tusker", "bandit_den": "place den", "wild_farm": "place burnt", "wild_watch": "place watch", "wild_battle": "place battle", "wild_grove": "place grove", "wild_cave": "place wildcave", "wild_orchard": "place orchard", "wild_road": "place aurenbridge", "wild_abbey": "place abbey", "wild_quarry": "place quarry"}
+const HUNTS := {"wolf": "place gate", "goblin_few": "site meadow", "goblin_camp": "site camp", "rockback": "place ruin", "troll": "site road", "warden": "place ruin", "wyvern": "place nest", "gaunt": "place icecave", "creeper": "place icecave", "tusker": "trail tusker", "bandit_den": "place den", "wild_farm": "place burnt", "wild_watch": "place watch", "wild_battle": "place battle", "wild_grove": "place grove", "wild_cave": "place wildcave", "wild_orchard": "place orchard", "wild_road": "place aurenbridge", "wild_abbey": "place abbey", "wild_quarry": "place quarry", "toad": "place marsh"}
 const SEEKS := {"seek_ring": "place bridge", "seek_axe": "place pool", "seek_silk": "place den"}
 const IDEAS := 3                 ## 해 볼 만한 일은 이만큼만 적는다
 const FONDEST := 4
@@ -30,12 +30,13 @@ const LESSONS := {
 	"icecave": ["얼음 동굴", "서리귀는 눈이 없다. 몸을 숙이고 천천히 걸으면 듣지 못한다. 고드름이 깨지는 소리에는 귀가 먹어 비틀거린다. 여름에도 몸이 어니 겉옷을 챙기자.", "산길의 벼랑턱 곁에 얼음이 흘러내린 굴이 있다고 한다.", "place icecave"],
 	"creeper": ["서리지네", "등껍질은 칼을 튕긴다. 불로 달군 자리와, 일어섰을 때의 배를 노린다. 달려들 때 기둥 앞에 섰다가 비키면 제 머리를 박는다. 발밑이 푸르게 빛나면 곧 솟구친다.", "얼음 동굴 끝에 언 호수가 있다. 얼음 밑으로 무언가 지나다닌다.", "place icecave"],
 	"tusker": ["이끼엄니", "몸통의 털가죽은 칼이 잘 들지 않는다. 다리를 거듭 치면 주저앉는다. 그때 등에 올라 오래전에 박힌 창을 밀어 넣는다. 몸을 털면 막기를 눌러 붙잡는다. 달려들 때 굵은 나무 앞에 섰다가 비키면 제 머리를 박는다. 엄니는 부러진다.", "숲의 나무가 뿌리째 넘어져 있다는 이야기를 얀이 하고 다닌다.", "who jan"],
+	"toad": ["갈대등", "웅덩이에 가라앉아 갈대섬인 척한다. 거품이 이는 섬을 먼저 치면 놀라 비틀거린다. 뛰어 내려찍으면 비켜서서 진흙에 박힌 사이에 친다. 혀에 감기면 혀를 벤다. 목이 부풀면 목을 찌르거나 불을 붙인다. 피를 흘리면 다른 웅덩이로 달아난다.", "강 건너 안개 늪에서는 갈대섬이 움직인다고 한다.", "place marsh"],
 	"bandit": ["산적과 싸우기", "방패는 가벼운 베기를 막아 낸다. 힘껏 베면 벌어지고, 등 뒤와 불은 막지 못한다. 창잡이에게는 바짝 붙는다. 활잡이는 나무 뒤에 숨어 다가간다. 다친 산적은 무기를 버리고 빌기도 한다. 살려 줄지는 내가 정한다.", "숲 서쪽에 통나무 울타리를 두른 산적 소굴이 있다고 한다. 두목은 덩치가 아주 크다는 소문이다.", "place den"],
 	"hollow": ["숲의 마법사", "이르마에게 얼음과 치유를 배웠다. 얼음은 물을 얼려 길을 내고, 얼어붙은 몬스터는 세게 치면 깨진다. 치유는 배가 고파지지만 다친 사람과 시든 풀을 살린다.", "숲 동쪽 깊은 데에 안개가 걷히지 않는 곳이 있다고 한다.", "place hollow"],
 	"company": ["길동무", "함께 가자고 하면 숲과 산, 유적까지 따라나선다. 말을 걸어 기다리게 하거나 불을 피우고 쉴 수 있다. 크게 다치면 물러나니 쉬게 해 주자. 쓰러지면 얼른 묶어 주어야 한다.", "정이 든 사람에게 같이 가자고 해 보자. 콘라트, 루카, 이졸데는 싸울 줄 아는 것 같다.", "who konrad"],
 	"camp": ["모닥불", "불가에 앉으면 상처가 빨리 아물고, 길동무가 불을 지키는 동안 아침까지 잘 수 있다. 비가 오면 불을 피울 수 없다. 이야기는 쉴 때마다 조금씩 더 들려준다.", "길동무와 숲이나 산에 나가면 불을 피우고 쉬었다 갈 수 있다.", "who konrad"],
 	"wilds": ["동쪽 벌판", "큰길을 따라가면 돌다리와 무너진 망루가 나온다. 북쪽은 깊은 숲이다. 여기 사는 것들은 마을 숲의 것보다 훨씬 세니, 좋은 갑옷과 숨이 찰 때 물러설 자리를 먼저 챙기자. 옛 싸움터에는 밤에만 나타나는 것이 있다.", "아랫마을 배추밭 옆으로 난 길이 동쪽 고개를 넘는다. 너머에는 아주 넓은 벌판이 있다고 한다.", "place pass"],
-	"relic": ["유물", "지니고만 있어도 힘이 붙는 오래된 물건. 가방의 장비 보기에서 하나를 골라 지닌다. 반지, 목걸이, 인장, 돌, 모두 넷이 있다고 한다.", "동쪽 벌판과 깊은 숲의 오래된 자리에는 보물 궤짝이 숨어 있다고 한다. 그 앞은 센 것들이 지킨다.", "place watch"],
+	"relic": ["유물", "지니고만 있어도 힘이 붙는 오래된 물건. 가방의 장비 보기에서 하나를 골라 지닌다. 반지, 목걸이, 인장, 돌, 벌판에 넷이 있고, 하나는 늪의 무언가가 삼켰다고 한다.", "동쪽 벌판과 깊은 숲의 오래된 자리에는 보물 궤짝이 숨어 있다고 한다. 그 앞은 센 것들이 지킨다.", "place watch"],
 	"build": ["집 짓기", "주춧돌, 마루, 기둥, 벽, 지붕, 침대 차례로 짓는다. 통나무는 숲에서 벤다.", "숲 어귀에 볕 좋은 빈터가 있다. 경비병 로타르가 맡아 둔 땅이다.", "place plot"],
 }
 

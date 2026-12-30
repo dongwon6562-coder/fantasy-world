@@ -6,6 +6,8 @@ extends RefCounted
 const PARTS := {
 	"leather": ["fritz", {"cloth__shirt": "cloth__padded", "cloth__vest": "leather__bracer", "leather__buttons": "steel__buckle"}],
 	"mail": ["city20", {"cloth__shirt": "steel__mail"}],
+	"bristle": ["fritz", {"cloth__shirt": "cloth__padded", "cloth__vest": "cloth__bristle", "leather__buttons": "steel__buckle"}],
+	"mire": ["fritz", {"cloth__shirt": "cloth__padded", "cloth__vest": "leather__mire", "leather__buttons": "steel__buckle"}],
 }
 
 

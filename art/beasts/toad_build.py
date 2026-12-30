@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.argv[1:] = [B]
 from kit import C, Kit, mix, noise, norm, shade, step                              # noqa: E402
-from toad_body import EYE, EYE_R, HEAD_END, J, LIP, LOOK, P, SCARS, TAIL                   # noqa: E402
+from toad_body import EYE, EYE_R, HEAD_END, J, LIP, LOOK, P, SCARS, TAIL, trunk                   # noqa: E402
 
 d = np.load(f"{B}/toad_mesh.npz")
 K = Kit(J, {"head": HEAD_END, "tail_4": (0, *TAIL[5])},
@@ -22,6 +22,12 @@ bv, bf, bn, bm, hv, hf, hn, hm = [d[k] for k in ("body/v", "body/f", "body/n", "
 A, N, M = np.concatenate([bv, hv]), np.concatenate([bn, hn]), np.concatenate([bm, hm])
 O = shade(A, N)
 W = K.weights(A, None, lambda q: np.zeros(len(q), bool), lambda q, s: np.zeros(len(q)), jaw, 0, lambda q: step(.36, .50, q[:, 2]) * step(.24, .36, q[:, 1]))
+# 접힌 뒷다리에 닿아 있는 배는 다리를 따라가지 않는다. 뛸 때 살가죽이 늘어나 걸리지 않게 몸통의 뼈로 돌린다
+near = step(.075, .015, trunk(A))
+for k, n in enumerate(K.names):
+    if n.split("_")[0] in ("shin", "hock", "foot", "htoe", "thigh"):
+        lost = W[:, k] * near * (.55 if n.startswith("thigh") else 1); W[:, k] -= lost
+        back = np.clip((A[:, 2] + .52) / .42, 0, 1); W[:, K.id["root"]] += lost * (1 - back); W[:, K.id["spine_2"]] += lost * back
 W = np.concatenate([K.spread(bv, bf, W[:len(bv)], 12), W[len(bv):]])
 TREE = cKDTree(A)
 
@@ -141,12 +147,12 @@ for _ in range(15):
         tube("weed", line, np.linspace(.0065, .0025, len(line)), C(.040, .062, .014), W[TREE.query(line[len(line) // 2])[1]], 5, .7)
 
 # ---------- 혀: 게임에서 늘어나므로 따로 둔다. z로 1만큼 뻗은 모양 ----------
-m, n = 26, 15
-t = np.linspace(0, 1, m); k = np.linspace(0, 2 * np.pi, n)
-wide = np.interp(t, [0, .10, .80, .90, .97, 1], [.060, .046, .036, .075, .070, .012]); thick = np.interp(t, [0, .80, .92, 1], [.030, .022, .042, .008])
+m, n = 34, 19
+t = np.r_[np.linspace(0, .92, 12), 1 - .08 * np.cos(np.linspace(0, np.pi / 2, 23)[1:])]; k = np.linspace(0, 2 * np.pi, n)
+tip = np.sqrt(np.clip(1 - (np.clip(t - .965, 0, 1) / .0352) ** 2, .0004, 1)); wide = np.interp(t, [0, .10, .80, .92, .965, 1], [.060, .046, .034, .036, .066, .066]) * tip; thick = np.interp(t, [0, .80, .92, .965, 1], [.030, .022, .024, .040, .040]) * tip
 v = np.stack([np.cos(k)[None] * wide[:, None], np.sin(k)[None] * thick[:, None], np.repeat(t[:, None], n, 1)], -1).reshape(-1, 3)
-nn = norm(np.stack([np.cos(k)[None] / wide[:, None], np.sin(k)[None] / thick[:, None], np.zeros((m, n))], -1).reshape(-1, 3))
-K.solid("tongue", v, grid(m, n), nn, np.c_[np.repeat(mix(np.tile(C(.120, .028, .026), (m, 1)), C(.190, .058, .050), step(.75, .95, t)), n, 0), np.full(m * n, .8)], K.one(m * n, "root"), np.stack([np.tile(k / 6.28, m), np.repeat(t * 3, n)], -1))
+nn = norm(np.stack([np.cos(k)[None] / wide[:, None], np.sin(k)[None] / thick[:, None], np.repeat(-np.gradient(np.log(tip), t)[:, None], n, 1)], -1).reshape(-1, 3))
+K.solid("tongue", v, grid(m, n), nn, np.c_[np.repeat(mix(np.tile(C(.085, .017, .016), (m, 1)), C(.110, .024, .022), step(.75, .95, t)), n, 0), np.full(m * n, .8)], K.one(m * n, "root"), np.stack([np.tile(k / 6.28, m), np.repeat(t * 3, n)], -1))
 # ---------- 이빨: 안으로 굽은 가는 송곳니가 두 줄. 아래의 것은 턱을 따라 움직인다 ----------
 HEAD, JAW = np.eye(len(K.names))[K.id["head"]], np.eye(len(K.names))[K.id["jaw"]]
 rim = lambda a, k: C(np.sin(a) * .355 * k, 0, .545 + np.cos(a) * .400 * k)
@@ -192,4 +198,7 @@ for _ in range(16):                                    # 등의 진흙에 묻힌
 K.eye(EYE, EYE_R, LOOK)
 os.makedirs(f"{B}/toad", exist_ok=True)
 K.save(f"{B}/toad/parts.npz")
+z = dict(np.load(f"{B}/toad/parts.npz"))               # 몸이 휘어도 돌기가 미끄러지지 않게, 살갗에는 빚은 자리를 UV와 UV2에 넣는다
+z["skin/u"], z["skin/u2"] = z["skin/v"][:, :2], np.c_[z["skin/v"][:, 2], np.zeros(len(z["skin/v"]))]
+np.savez(f"{B}/toad/parts.npz", **z)
 subprocess.run([sys.executable, os.path.join(HERE, "wolf_build.py"), f"{B}/toad", OUT], check=True, stdout=subprocess.DEVNULL)

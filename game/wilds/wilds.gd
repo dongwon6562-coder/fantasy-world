@@ -58,6 +58,7 @@ func _ready() -> void:
 	add_child(WildPlaces.new())
 	add_child(WildHoard.new())
 	add_child(WildGather.new())
+	add_child(Toad.new())
 
 
 ## 이 땅에 들어섰는가. 마을 쪽 비탈도 들어간다

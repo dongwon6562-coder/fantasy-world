@@ -36,6 +36,7 @@ const ALL := {
 	"wild_orchard": {kind = "hunt", who = "valter", beast = "wild_orchard", many = 5, days = 8, pay = 58, fame = 11, rank = 1, title = "과수원의 도둑", text = "성문을 나가 왕의 길로 한참 가면 밀밭 마을이 있소. 그 북쪽 과수원에 고블린 다섯이 눌러앉았다오. 사과만 먹으면 말을 안 하겠는데, 가지까지 꺾어 불을 땐다는구려."},
 	"wild_road": {kind = "hunt", who = "lothar", beast = "wild_road", many = 6, days = 9, pay = 105, fame = 18, rank = 2, title = "다리 건너의 통행세", text = "아우렌 다리를 건너면 북쪽 풀밭에 여섯 놈이 숨어 있다. 지나는 수레마다 통행세를 걷는다더군. 왕의 이름을 대면서. 활잡이가 둘이니 트인 데서 서 있지 말 것."},
 	"wild_abbey": {kind = "hunt", who = "berta", beast = "wild_abbey", many = 5, days = 9, pay = 118, fame = 20, rank = 3, title = "수도원의 밤 기도", text = "강 건너 허물어진 수도원에서 밤마다 발소리가 난단다. 수도원을 지키던 이들의 갑옷이야. 지킬 사람이 없는데도 자리를 못 떠나는구나. 밤에만 걷고, 좁은 문에서는 하나씩 온단다."},
+	"toad": {kind = "hunt", who = "gerda", beast = "toad", many = 1, days = 12, pay = 170, fame = 28, rank = 3, title = "움직이는 갈대섬", text = "안개 늪에 간 갈대꾼 셋이 돌아오지 않았습니다. 살아 온 하나는 갈대섬이 눈을 떴다고만 합니다. 물이 깊은 웅덩이 곁을 조심하세요. 혀에 감기면 끌려가기 전에 베어야 합니다."},
 	"wild_quarry": {kind = "hunt", who = "gerda", beast = "wild_quarry", many = 3, days = 10, pay = 150, fame = 24, rank = 3, title = "채석장의 새 주인", text = "성벽의 돌을 떠내던 채석장입니다. 돌트롤 셋이 들어앉은 뒤로 석공이 하나도 안 갑니다. 셋을 한꺼번에 깨우면 길드도 도울 수 없습니다. 멀리서 하나씩 불러내세요."},
 	"creeper": {kind = "hunt", who = "konrad", beast = "creeper", many = 1, days = 9, pay = 110, fame = 20, rank = 2, title = "호수 밑의 그림자", text = "얼음 굴 끝에 언 호수가 있소. 같이 들어간 셋 중에 나만 나왔소. 얼음 밑에 사는 것이오. 불을 넉넉히 챙기고, 발밑이 빛나거든 뛰시오."},
 }
@@ -113,6 +114,8 @@ func board() -> Array:
 func _can_be(name: String) -> bool:
 	if name == "wyvern":
 		return is_instance_valid(Wyvern.here) and Wyvern.here.slain < 0
+	if name == "toad":
+		return is_instance_valid(Toad.here) and Toad.here.is_back()
 	if name == "tusker":
 		return is_instance_valid(Tusker.here) and Tusker.here.is_back()
 	if name == "creeper":

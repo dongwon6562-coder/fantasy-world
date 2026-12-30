@@ -21,6 +21,8 @@ for name in dict.fromkeys(k.split("/")[0] for k in d.files if "/" in k):
     f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
     me = bpy.data.meshes.new(name); me.vertices.add(len(v)); me.vertices.foreach_set("co", bl(v).astype(np.float32).ravel()); me.loops.add(f.size); me.loops.foreach_set("vertex_index", f.ravel().astype(np.int32)); me.polygons.add(len(f)); me.polygons.foreach_set("loop_start", np.arange(0, f.size, 3, dtype=np.int32)); me.update(calc_edges=True)
     me.polygons.foreach_set("use_smooth", [True] * len(f)); me.uv_layers.new(name="uv").data.foreach_set("uv", np.c_[uv[:, 0], 1 - uv[:, 1]][f.ravel()].astype(np.float32).ravel())
+    if f"{name}/u2" in d.files:           # 빚은 자리의 좌표를 함께 넣는 것(갈대등)
+        me.uv_layers.new(name="uv2").data.foreach_set("uv", (d[f"{name}/u2"] * [1, -1] + [0, 1])[f.ravel()].astype(np.float32).ravel())
     me.color_attributes.new("Color", "FLOAT_COLOR", "POINT").data.foreach_set("color", c.astype(np.float32).ravel()); me.normals_split_custom_set_from_vertices(bl(n).tolist())
     me.materials.append(bpy.data.materials.new(name)); ob = bpy.data.objects.new(name, me); sc.collection.objects.link(ob); ob.parent = arm; ob.modifiers.new("Rig", "ARMATURE").object = arm
     top = np.argsort(-w, 1)[:, :4]; tw = np.take_along_axis(w, top, 1); tw[tw < .01] = 0; tw = (tw / tw.sum(1, keepdims=True) * 64).round() / 64
