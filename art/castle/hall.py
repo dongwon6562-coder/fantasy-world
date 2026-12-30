@@ -28,9 +28,12 @@ L, HW, H, RIDGE = 26.0, 5.8, 7.6, 12.2      # 방의 길이, 반폭, 벽의 높�
 BAY = L / 5
 THICK = .72
 WALL, ROCK, TIMBER, PLANK, IRON = "ashlar", "rock", "timber", "plank", "iron"
+GILT = "gilt"      # 왕좌의 금칠
 GOLD = (2.6, 1.85, .78, 1)
+GILDED = (1., .97, .92, 1)
 OAK = lambda v=1.0: shade((.80 * v, .70 * v, .60 * v))
 BLUE, RED = (.17, .26, .60), (.62, .13, .10)
+VELVET, WINE = (.060, .095, .30), (.27, .035, .030)      # 왕좌와 공작의 의자에 씌운 천
 STEP = (20.3, 20.75, 21.2)                   # 단의 앞 모서리
 DAIS = .54
 STUDY = (6.52, 11.4, 16.4, 22.0, 3.15)       # 서재: 서, 동, 남, 북, 천장
@@ -229,11 +232,11 @@ def cushion(b, c, w, d, t, col, seed):
     b.grid("wool", P, np.stack([x, y], -1) / .7, np.stack([x, y], -1), (*col, 1), **KW)
 
 
-def throne(b, x, y, z, s=1.0, cloth=BLUE, face=-1, gold=True, tall=2.75, seat=.44):
+def throne(b, x, y, z, s=1.0, cloth=VELVET, face=-1, gold=True, tall=2.75, seat=.44, w=1.02, arm=.36):
     """등이 높은 의자. face -1이면 남쪽(-y)을 본다."""
     i0 = len(b.parts)
     st = lambda **k: {**dict(tile=.9, wob=.002, chamfer=.012, group="room", color=shade((1.0, .80, .60))), **k}
-    w, d, arm = 1.02, .72, seat + .36
+    d, arm = .72, seat + arm
     for sx in (-1, 1):
         b.beam(TIMBER, [sx * w / 2, d / 2, 0], [sx * w / 2, d / 2, tall - .45], .11, .11, [0, 1, 0], seed=3, **st())
         b.beam(TIMBER, [sx * w / 2, -d / 2, 0], [sx * w / 2, -d / 2, arm - .02], .11, .11, [0, 1, 0], seed=4, **st())
@@ -241,7 +244,7 @@ def throne(b, x, y, z, s=1.0, cloth=BLUE, face=-1, gold=True, tall=2.75, seat=.4
         b.panel(PLANK, [sx * w / 2 + .03, -d / 2, .1] if sx > 0 else [sx * w / 2 - .03, d / 2, .1], [0, sx, 0], Z, d, arm - .12, 1., .3, color=shade((1.1, .85, .62)), **KW)
         b.panel(PLANK, [sx * w / 2 - .03, d / 2, .1] if sx > 0 else [sx * w / 2 + .03, -d / 2, .1], [0, -sx, 0], Z, d, arm - .12, 1., .3, color=shade((1.1, .85, .62)), **KW)
         for q, h in (((sx * w / 2, d / 2), tall - .45), ((sx * w / 2, -d / 2 - .02), arm + .04)):
-            lathe(b, IRON if gold else TIMBER, [*q, h], [(.05, 0), (.065, .02), (.035, .05), (.075, .11), (.055, .17), (.012, .22), (.001, .24)], n=12, tile=.4, color=GOLD if gold else shade(1.), group="room")
+            lathe(b, GILT if gold else TIMBER, [*q, h], [(.042, 0), (.046, .012), (.024, .026), (.021, .036), (.036, .052), (.046, .074), (.042, .096), (.022, .116), (.010, .124), (.013, .134), (.001, .146)], n=18, tile=.4, color=GILDED if gold else shade(1.), group="room")
     b.beam(PLANK, [0, -d / 2, seat - .04], [0, d / 2, seat - .04], w, .07, Z, seed=6, **st())
     b.panel(PLANK, [-w / 2, -d / 2 - .02, .06], [1, 0, 0], Z, w, seat - .08, 1., .3, color=shade((1.1, .85, .62)), **KW)
     b.beam(TIMBER, [-w / 2, -d / 2 - .02, .08], [w / 2, -d / 2 - .02, .08], .10, .14, Z, seed=7, **st())
@@ -256,17 +259,38 @@ def throne(b, x, y, z, s=1.0, cloth=BLUE, face=-1, gold=True, tall=2.75, seat=.4
     b.sweep(TIMBER, line[2:-2], .09, .12, [0, 1, 0], seed=8, **st())
     if gold:
         line = np.c_[q[:, 0] * .86, np.full(len(q), d / 2 - .055), .55 + (q[:, 1] - .55) * .94]
-        b.sweep(IRON, line[2:-2], .022, .022, [0, 1, 0], tile=.4, chamfer=.006, wob=0, color=GOLD, **KW)
-        lathe(b, IRON, [0, d / 2, q[:, 1].max() + .02], [(.05, 0), (.08, .03), (.04, .07), (.10, .15), (.07, .22), (.015, .31), (.001, .34)], n=14, tile=.4, color=GOLD, group="room")
+        b.sweep(GILT, line[2:-2], .030, .030, [0, 1, 0], tile=.4, chamfer=.010, wob=0, color=GILDED, **KW)
+        lathe(b, GILT, [0, d / 2, q[:, 1].max() + .02], [(.05, 0), (.08, .03), (.04, .07), (.10, .15), (.07, .22), (.015, .31), (.001, .34)], n=14, tile=.4, color=GILDED, group="room")
         for k in range(3):                        # 등판에 새긴 이삭
             for e in (-1, 1):
                 for j in range(6):
                     p = np.array([(k - 1) * .13 * (1 + j * .22) + e * .02, d / 2 - .05, 1.62 + j * .085 - abs(k - 1) * .08])
-                    b.rock(IRON, p, [.030, .018, .065], [[np.cos(.5 * e), 0, -np.sin(.5 * e)], [0, 1, 0], [np.sin(.5 * e), 0, np.cos(.5 * e)]], 4, 0, .4, j, GOLD, "room", .3)
+                    lathe(b, GILT, p, [(.001, 0), (.013, .014), (.019, .036), (.015, .060), (.001, .092)], [np.sin(.42 * e), -.12, np.cos(.42 * e)], 8, .3, GILDED, "room")
+            foot = np.array([(k - 1) * .10, d / 2 - .045, 1.46 - abs(k - 1) * .05])       # 이삭의 줄기
+            b.beam(GILT, foot, [(k - 1) * .13 * 2.1, d / 2 - .045, 1.62 + 5 * .085 - abs(k - 1) * .08 + .10], .010, .010, [0, 1, 0], tile=.3, chamfer=.003, wob=0, color=GILDED, **KW)
+            lathe(b, GILT, [(k - 1) * .13 * 2.1, d / 2 - .05, 1.62 + 5 * .085 - abs(k - 1) * .08 + .06], [(.001, 0), (.014, .02), (.018, .045), (.001, .10)], n=8, tile=.3, color=GILDED, group="room")
     cushion(b, [0, -.02, seat], w - .14, d - .08, .10, cloth, 4)
-    u, v = np.meshgrid(np.linspace(-1, 1, 9), np.linspace(0, 1, 11))
-    P = np.stack([u * (w / 2 - .12), d / 2 - .04 - .06 * (1 - u ** 4) * (1 - (2 * v - 1) ** 6), seat + .10 + v * .78], -1)
-    b.grid("wool", P, np.stack([u * .4, v * .78], -1) / .7, np.stack([u * .4, v * .78], -1), (*cloth, 1), **KW)
+    # 등받이: 마름모로 누벼 단추를 박은 천에 금테를 둘렀다
+    u, v = np.meshgrid(np.linspace(-1, 1, 41), np.linspace(0, 1, 57))
+    half, high = w / 2 - .13, .98
+    X = u * half
+    top = .82 + .18 * np.sqrt(np.clip(1 - u ** 2, 0, 1)) ** .8                      # 위는 둥글다
+    Y = v * high * top
+    puff = np.abs(np.sin(np.pi * (X / .17 + Y / .20))) * np.abs(np.sin(np.pi * (X / .17 - Y / .20)))
+    rim = np.clip(np.minimum((1 - np.abs(u)) * half, np.minimum(Y, high * top - Y)) / .035, 0, 1) ** .5
+    P = np.stack([X, d / 2 - .04 - rim * (.030 + .034 * puff ** .5), seat + .10 + Y], -1)
+    b.grid("wool", P, np.stack([X, Y], -1) / .7, np.stack([X, Y], -1), (*cloth, 1), **KW)
+    if gold:
+        e = np.linspace(-1, 1, 25)
+        line = np.concatenate([[[-half, 0], [-half, .4]], np.c_[e * half, high * (.82 + .18 * np.sqrt(np.clip(1 - e ** 2, 0, 1)) ** .8)], [[half, .4], [half, 0]]])
+        b.sweep(GILT, np.c_[line[:, 0], np.full(len(line), d / 2 - .052), seat + .10 + line[:, 1]], .026, .022, [0, 1, 0], tile=.4, chamfer=.008, wob=0, color=GILDED, **KW)
+        for i in range(-3, 4):
+            for j in range(0, 11):
+                x_, y_ = i * .085, j * .10
+                if (i + j) % 2 == 0 and abs(x_) < half - .04 and .05 < y_ < high * (.82 + .18 * np.sqrt(max(0, 1 - (x_ / half) ** 2)) ** .8) - .05:
+                    lathe(b, GILT, [x_, d / 2 - .068, seat + .10 + y_], [(.012, 0), (.010, .006), (.001, .009)], [0, -1, 0], 7, .3, GILDED, "room")
+    for sx in (-1, 1):                              # 팔걸이에 댄 천
+        cushion(b, [sx * w / 2, -.05, arm + .035], .105, d - .16, .030, cloth, 9)
     for p in b.parts[i0:]:
         c, sn = np.cos(face), np.sin(face)
         p["v"] = p["v"] * s @ np.array([[c, -sn, 0], [sn, c, 0], [0, 0, 1]]).T + [x, y, z]
@@ -444,12 +468,12 @@ def hall(b, put):
     walls(b)
     roof(b)
     runner(b, 0, 1.3, 23.6, 2.1, 0, (.22, .32, .66), (1.05, .82, .42), 3, True)
-    throne(b, 0, 24.55, DAIS, 1.12, face=0)
+    throne(b, 0, 24.55, DAIS, 1.12, face=0, w=.86, arm=.25)
     st = dict(tile=.8, wob=.002, chamfer=.010, color=shade((.95, .74, .54)), **KW)       # 발이 바닥에 닿지 않아 놓은 걸상
     b.beam(PLANK, [-.33, 23.90, DAIS + .115], [.33, 23.90, DAIS + .115], .36, .035, Z, seed=2, **st)
     for sx in (-1, 1):
         b.beam(TIMBER, [sx * .25, 23.75, DAIS + .05], [sx * .25, 24.05, DAIS + .05], .06, .10, Z, seed=3, **st)
-    throne(b, 3.05, 22.75, DAIS, 1.0, RED, face=-.55, tall=2.35, seat=.40)                          # 공작의 의자
+    throne(b, 3.05, 22.75, DAIS, 1.0, WINE, face=-.55, tall=2.35, seat=.40, w=.90, arm=.27)                          # 공작의 의자
     table(b, 4.55, 22.25, .60, .95, .74, 60, DAIS)
     for i in range(6):
         paper(b, 4.55 + .02 * np.sin(i * 3), 22.10 + .012 * i, .745 + DAIS + .004 * i, .1 * np.sin(i * 5), seed=i)
@@ -679,7 +703,7 @@ def geometry():
                    length=L, half=HW, height=H, dais=DAIS, steps=STEP, study=STUDY, door=DOOR, bay=BAY), open(GAME + "/hall.json", "w"), ensure_ascii=False, indent="\t")
 
 
-ALBEDO = {**B.HOME_ALBEDO, "ashlar": (.36, .33, .29), "wax": (.70, .60, .42), "rock": (.34, .31, .27), "gallinera_chair": (.2, .13, .08)}
+ALBEDO = {**B.HOME_ALBEDO, "ashlar": (.36, .33, .29), "wax": (.70, .60, .42), "rock": (.34, .31, .27), "gilt": (.55, .38, .16), "gallinera_chair": (.2, .13, .08)}
 
 
 if __name__ == "__main__":

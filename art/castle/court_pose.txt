@@ -1,0 +1,32 @@
+# 네 사람이 자리마다 앉고 선 자세를 재어 /tmp/pose_<이름>_<자리>.json에 적는다. court_dress.py가 읽는다.
+# 게임을 띄운 뒤 그 안에서 돌리는 토막이다. S는 SceneTree(S.sc 지금 장면, S.pl 주인공, S.when 시각 정하기).
+S.when("day",0.35)
+var C = S.sc.get_node("Castle")
+C.set_process(false)
+C._build(); C._set_within(true)
+S.pl.global_position = C.spot(0.8,22.0,0.54)
+await S.create_timer(1.5).timeout
+var E = load("res://people/court_errand.gd")
+var jobs = {"julian": ["throne", "desk"], "hartmann": ["red", "fire"], "siegrid": ["step"]}
+for w in jobs:
+	var who = S.get_first_node_in_group(w).owner
+	who.get_node("Errand").set_process(false)
+	for place in jobs[w]:
+		who.get_node("Errand").place = place
+		who.get_node("Errand").put(E.PLACES[place])
+		for i in 14: await S.process_frame
+		var body = who.get_node("Body")
+		var sk: Skeleton3D = body.skeleton
+		var skin: Skin = sk.get_node("whole").skin if sk.has_node("whole") else null
+		for m in sk.get_children():
+			if skin == null and m is MeshInstance3D: skin = m.skin
+		var out = {}
+		for b in skin.get_bind_count():
+			var name = String(skin.get_bind_name(b))
+			var bone = sk.find_bone(name) if name != "" else skin.get_bind_bone(b)
+			var t: Transform3D = sk.get_bone_global_pose(bone) * skin.get_bind_pose(b)
+			out[sk.get_bone_name(bone)] = [t.basis.x.x, t.basis.y.x, t.basis.z.x, t.origin.x, t.basis.x.y, t.basis.y.y, t.basis.z.y, t.origin.y, t.basis.x.z, t.basis.y.z, t.basis.z.z, t.origin.z]
+		var f = FileAccess.open("/tmp/pose_%s_%s.json" % [w, place], FileAccess.WRITE)
+		f.store_string(JSON.stringify({bones = out, floor = sk.global_position.y}))
+		f.close()
+		print(w, " ", place, " ", sk.global_transform.origin)

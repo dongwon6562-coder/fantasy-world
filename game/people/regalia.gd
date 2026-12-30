@@ -7,6 +7,8 @@ const WORN := {
 	"julian": [["crown", "head", Vector3(0.004, 1.632, 0.030), Vector3(-9, 0, 5)]],
 	"hartmann": [["chain", "spine_3", Vector3.ZERO, Vector3.ZERO]],
 	"ottilie": [["keys", "hips", Vector3(-0.155, 0.905, 0.075), Vector3(0, -62, 0)]],
+	"siegrid": [["badge", "spine_3", Vector3.ZERO, Vector3.ZERO], ["gorget", "spine_3", Vector3.ZERO, Vector3.ZERO], ["plates_left_up", "left_arm", Vector3.ZERO, Vector3.ZERO], ["plates_right_up", "right_arm", Vector3.ZERO, Vector3.ZERO],
+		["plates_left_low", "left_elbow", Vector3.ZERO, Vector3.ZERO], ["plates_right_low", "right_elbow", Vector3.ZERO, Vector3.ZERO]],
 }
 
 

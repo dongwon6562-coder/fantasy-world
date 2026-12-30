@@ -1115,7 +1115,14 @@ func _stand(pose: Array) -> Transform3D:
 
 
 func _blend(from: Array, to: Array, part: float) -> Array:
-	return [from[0].lerp(to[0], part), from[1].normalized().slerp(to[1].normalized(), part), from[2].normalized().slerp(to[2].normalized(), part)]
+	return [from[0].lerp(to[0], part), _turn(from[1], to[1], part), _turn(from[2], to[2], part)]
+
+
+## 두 방향이 거의 같으면 slerp가 돌릴 축을 못 찾아 잘못을 알린다. 그때는 곧게 잇는다
+func _turn(from: Vector3, to: Vector3, part: float) -> Vector3:
+	var a := from.normalized()
+	var b := to.normalized()
+	return a.lerp(b, part).normalized() if a.dot(b) > 0.9999 else a.slerp(b, part)
 
 
 ## hand는 움직일 손: right, left, both. 왼손은 오른손을 거울에 비춘 듯 움직인다

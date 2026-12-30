@@ -1,13 +1,13 @@
 class_name CourtErrand
 extends PersonErrand
 ## 성에 사는 네 사람의 자리. 성 안을 불러온 동안에만 있고, 때와 나라의 주인에 따라 앉고 서는 곳이 달라진다.
-## 자리는 성의 그림(art/castle)으로 적는다: at 서는 곳, look 보는 곳, seat 앉는 자리, sit 앉는 판의 높이, step 발을 얹는 걸상의 높이, z 바닥의 높이.
+## 자리는 성의 그림(art/castle)으로 적는다: at 서는 곳, look 보는 곳, seat 앉는 자리, sit 앉는 판의 높이, step 발을 얹는 걸상의 높이, arm 손을 얹는 팔걸이[옆, 높이, 앞], z 바닥의 높이.
 
 const PEOPLE := ["julian", "hartmann", "ottilie", "siegrid"]
 const DAIS := 0.54
 const PLACES := {
-	"throne": {at = [0.0, 23.55], look = [0.0, 10.0], seat = [0.0, 24.36], sit = 0.55, step = 0.135, z = DAIS, do = ["loosen", "nod"]},
-	"red": {at = [2.55, 21.95], look = [0.2, 14.0], seat = [2.95, 22.60], sit = 0.455, z = DAIS, do = ["loosen", "nod", "explain"]},
+	"throne": {at = [0.0, 23.55], look = [0.0, 10.0], seat = [0.0, 24.36], sit = 0.55, step = 0.135, arm = [0.465, 0.862, 0.10], z = DAIS, do = ["loosen", "nod"]},
+	"red": {at = [2.55, 21.95], look = [0.2, 14.0], seat = [2.95, 22.60], sit = 0.455, arm = [0.435, 0.772, 0.10], z = DAIS, do = ["loosen", "nod", "explain"]},
 	"desk": {at = [9.05, 20.35], look = [9.0, 22.4], do = ["nod", "loosen"]},
 	"window": {at = [7.45, 21.05], look = [8.9, 22.4], do = ["loosen", "nod"]},
 	"fire": {at = [4.05, 14.3], look = [5.6, 13.0], do = ["loosen", "nod"]},
@@ -40,6 +40,7 @@ func setup(body: PersonBody, talk: PersonTalk) -> void:
 	_model = owner.get_node("Model")
 	_usual = 1.0
 	_worn = Regalia.dress(body, owner.who)
+	CourtDress.hang(body, owner.who)
 	_show(false)
 
 

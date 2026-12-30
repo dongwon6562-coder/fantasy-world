@@ -164,8 +164,9 @@ static func needs(who: String) -> PackedStringArray:
 		files.append(TEXTURES + me.prefix + "arms_" + map + ".webp")
 	files.append_array([TEXTURES + me.get("eye", me.prefix + "eye") + ".webp", TEXTURES + "hair.webp", TEXTURES + "pore_normal.webp"])
 	for part: String in me.get("clothes", {}):
+		var weave: String = "wool" if me.clothes[part][0] == "brocade" else me.clothes[part][0]
 		for end: String in [".webp", "_normal.webp"]:
-			var file: String = TEXTURES + me.clothes[part][0] + end
+			var file: String = TEXTURES + weave + end
 			if file not in files:       # 같은 천으로 지은 옷이 여러 벌일 수 있다
 				files.append(file)
 	return files
@@ -191,6 +192,22 @@ static func dress(root: Node, who := "baker") -> void:
 		node.lod_bias = 2.0   # 사람은 배경보다 늦게 간단해진다
 		if key in ["cornea", "eye", "lash", "mouth"] or node.name in FLAT or (me.prefix == "neighbor_" and node.name == "hair__head"):
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## 왕과 귀족의 천. mode: 0 짜 넣은 무늬, 1 금실로 수놓은 띠, 2 흩뿌린 무늬
+static func robe(mode: int, values: Dictionary, over_ := 0.0, close := 0.0) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = load("res://castle/shaders/robe.gdshader")
+	material.set_shader_parameter("weave_tex", load(TEXTURES + "wool.webp"))
+	material.set_shader_parameter("weave_normal", load(TEXTURES + "wool_normal.webp"))
+	material.set_shader_parameter("gilt_tex", load("res://castle/textures/gilt.webp"))
+	material.set_shader_parameter("mode", mode)
+	material.set_shader_parameter("over", over_)
+	material.set_shader_parameter("close", close)
+	for name: String in values:
+		var value: Variant = values[name]
+		material.set_shader_parameter(name, Vector3(value.r, value.g, value.b) if value is Color else value)
+	return material
 
 
 ## 사람의 것이 아닌 작은 물건에 입힐 재질 하나
@@ -300,6 +317,8 @@ static func _make_material(key: String, person: Dictionary, cloth: Array) -> Sha
 	if not cloth.is_empty():
 		var weave: String = cloth[0]
 		var values: Dictionary = cloth[1]
+		if weave == "brocade":                  # 성 사람들의 무늬 비단
+			return robe(0, values, over(key), CLOSE.get(key, 0.0))
 		material.shader = load(SHADERS + ("steel" if weave in ["steel", "mail"] else "cloth") + ".gdshader")
 		var is_wood := weave == "plank"         # 나무는 골목의 널빤지 그림을 나눠 쓴다
 		material.set_shader_parameter("weave_tex", load("res://alley/textures/plank.webp" if is_wood else TEXTURES + weave + ".webp"))

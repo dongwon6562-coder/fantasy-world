@@ -25,6 +25,7 @@ const LOOKS := {
 	"rock": ["res://alley/textures/rock", {tint = Color(0.70, 0.64, 0.57), saturation = 0.7, shine = 1.2}],
 	"wax": ["res://alley/textures/plaster", {clean = 0.9, clean_color = Color(0.86, 0.84, 0.80), tint = Color(1.12, 1.08, 1.0), normal_depth = 0.25, roughness_scale = 0.55, shine = 1.4}],
 	"wool": ["res://inn/textures/linen", {tint = Color(0.80, 0.78, 0.76), saturation = 0.2, normal_depth = 0.7}],
+	"gilt": ["res://alley/textures/rock", {tint = Color(1.55, 0.98, 0.32), metal = 0.9, roughness_scale = 0.42, saturation = 0.0, normal_depth = 0.25, shine = 1.6}],
 	"iron": ["res://alley/textures/timber", {tint = Color(0.50, 0.47, 0.43), metal = 0.75, roughness_scale = 0.55, saturation = 0.1, normal_depth = 0.5}],
 }
 
@@ -38,6 +39,7 @@ signal left
 
 var hall: Node3D                 ## 불러온 성 안. 없으면 null
 var _asked := false
+var _closet := []                # 네 사람이 걸칠 것. 방을 짓고 나서 입으므로 들고 있는다
 var _materials := {}
 var _fire: HearthFire
 var _glow := OmniLight3D.new()
@@ -106,8 +108,17 @@ func _exit_tree() -> void:
 		here = null
 		within = false
 		aloft = false
-	for part: String in PARTS if _asked else []:
-		ResourceLoader.load_threaded_get(FOLDER + part)
+	for file: String in _files() if _asked else PackedStringArray():
+		ResourceLoader.load_threaded_get(file)
+
+
+## 방과, 거기 사는 사람들이 걸치는 것
+func _files() -> PackedStringArray:
+	var all := CourtDress.files()
+	var parts := PackedStringArray()
+	for part: String in PARTS:
+		parts.append(FOLDER + part)
+	return parts + all
 
 
 func _gate_label() -> String:
@@ -134,8 +145,8 @@ func _process(delta: float) -> void:
 		_dress_gate()
 	elif not _asked and hall == null and City.is_built() and _player.global_position.distance_to(YARD) < FETCH:
 		_asked = true
-		for part: String in PARTS:
-			ResourceLoader.load_threaded_request(FOLDER + part)
+		for file: String in _files():
+			ResourceLoader.load_threaded_request(file)
 
 
 # ---------------------------------------------------------------- 드나들기
@@ -304,9 +315,10 @@ func _hush_hands() -> void:
 
 func _build() -> void:
 	var parts := []
-	for part: String in PARTS:
-		parts.append(ResourceLoader.load_threaded_get(FOLDER + part) if _asked else load(FOLDER + part))
+	for file: String in _files():
+		parts.append(ResourceLoader.load_threaded_get(file) if _asked else load(file))
 	_asked = false
+	_closet = parts.slice(PARTS.size())
 	hall = Node3D.new()
 	hall.name = "Hall"
 	hall.position = ORIGIN
@@ -347,6 +359,7 @@ func _drop() -> void:
 	hall.remove_child(_glow)
 	hall.queue_free()
 	hall = null
+	_closet = []
 	_materials.clear()
 	_cloths.clear()
 

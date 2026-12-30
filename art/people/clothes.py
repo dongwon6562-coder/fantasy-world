@@ -25,6 +25,8 @@ v, r, J = conv(d["v_" + FACE].astype(float)), conv(d["rest"].astype(float)), con
 quads, uv, tile = d["quads"], d["uv"].astype(float), d["tile"]
 jn = {str(n): J[i] for i, n in enumerate(d["joints"])}
 skin = tile == 1001
+LONG = os.environ.get("SLEEVES") == "long"    # 셔츠의 소매를 손목까지
+FLUTE = float(os.environ.get("FLUTE", 0))     # 가슴받이에 세운 부챗살 골의 깊이(미터). 적으면 허리도 잘록해진다
 NECK = float(os.environ.get("NECK", .076))   # 목둘레의 높이(목 관절 기준)
 norm = lambda a: a / np.linalg.norm(a)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -253,7 +255,7 @@ if WHAT == "shirt":
             (Vector((0, 0, waist + .028)), Vector((0, 0, -1)), lambda p: abs(p.x) < .30)]
     for s in ("left", "right"):
         e, h = jn[s + "_elbow"], jn[s + "_hand"]; ax = norm(h - e); sg = 1 if s == "left" else -1
-        cuts.append((Vector(e + ax * .075), Vector(ax), lambda p, sg=sg: p.x * sg > .24))
+        cuts.append((Vector(h - ax * .022) if LONG else Vector(e + ax * .075), Vector(ax), lambda p, sg=sg: p.x * sg > .24))
     arm = lambda P: np.clip((np.abs(P[:, 0]) - .17) / .08, 0, 1)
     o = pattern("shirt", quads[keep], cuts, lambda P: .010 + .010 * arm(P) + .006 * np.clip((nk[2] - .12 - P[:, 2]) / .15, 0, 1) - .012 * np.clip((waist + .03 - P[:, 2]) / .04, 0, 1))
     a = co(o); pin = np.zeros(len(a)); loops = split_loops(o); print("loops", [(len(l), c.round(2).tolist()) for l, c in loops], len(a))
@@ -268,6 +270,8 @@ if WHAT == "shirt":
             continue
         if abs(c0[0]) < .1:   # 목: 낮은 깃
             out.append(band(o, l, [(-.001, .004), (.002, -.002), (.0035, -.014), (.005, -.029), (.0045, -.0325), (.002, -.033), (.000, -.029), (-.002, -.010), (-.003, .004)], lean=-.95))
+        elif LONG:            # 손목까지 오는 소매 끝
+            out.append(band(o, l, [(-.002, .006), (.000, -.001), (.0025, -.002), (.003, .004), (.0028, .020), (.001, .023)]))
         else:                 # 소매: 두 번 접어 올림
             out.append(band(o, l, [(-.003, .006), (-.001, -.002), (.003, -.005), (.0075, -.003), (.0095, .006), (.010, .022), (.0095, .038), (.007, .044), (.0035, .042), (.002, .030)]))
     save("cloth__shirt", out)
@@ -467,6 +471,9 @@ elif WHAT == "cuirass":   # 망치로 두드려 편 가슴받이와 등판. 허�
     rad = rad + .013 + .016 * front[None] ** 2 * np.clip(np.sin(np.pi * np.clip(up * 1.05, 0, 1)), 0, 1) ** .8   # 가운데가 불룩해 칼끝이 미끄러진다
     rad += .005 * np.exp(-(th / .07) ** 2)[None] * np.clip(up * 6, 0, 1) * np.clip((1 - up) * 6, 0, 1)      # 가슴 한가운데의 능선
     low = np.clip((wz - zs) / (wz - hem), 0, 1)[:, None]; rad += .026 * low ** 1.2 + .004 * (np.floor(low * 2.999) % 2) * (low > 0)      # 허리 아래로 벌어지는 두 단
+    if FLUTE:
+        k = np.clip((zs - wz) / (top - wz), 0, 1)[:, None]; rad += .013 * np.sin(np.pi * np.clip(k * .9 + .08, 0, 1)) - .022 * np.exp(-((zs[:, None] - wz - .015) / .070) ** 2) + .020 * np.clip((wz - zs) / (wz - hem), 0, 1)[:, None]
+        fan = th / (.42 + .58 * k[:, 0][:, None]); rad += FLUTE * (np.abs(np.sin(fan * 4.6)) ** .6 - .7) * np.clip(1.25 - np.abs(fan) / .95, 0, 1) * np.clip(k * 5, 0, 1) * np.clip((.80 - k) * 7, 0, 1)
     P = np.stack([rad * np.sin(th), yc - rad * np.cos(th), np.repeat(zs[:, None], nt, 1)], -1); idx = np.arange(nz * nt).reshape(nz, nt); nx_ = np.roll(idx, -1, 1)
     FF = np.stack([idx[:-1], idx[1:], nx_[1:], nx_[:-1]], -1).reshape(-1, 4); arc = np.linspace(0, .95, nt + 1); UV = np.stack([np.stack([np.broadcast_to(arc[:-1], (nz - 1, nt)), np.repeat(zs[:-1, None], nt, 1)], -1), np.stack([np.broadcast_to(arc[:-1], (nz - 1, nt)), np.repeat(zs[1:, None], nt, 1)], -1),
         np.stack([np.broadcast_to(arc[1:], (nz - 1, nt)), np.repeat(zs[1:, None], nt, 1)], -1), np.stack([np.broadcast_to(arc[1:], (nz - 1, nt)), np.repeat(zs[:-1, None], nt, 1)], -1)], 2).reshape(-1, 4, 2)
@@ -609,7 +616,7 @@ elif WHAT == "skirt":
     for i in range(1, nz): rad[i] = np.maximum(rad[i], rad[i - 1] - .0004)
     rad = gaussian_filter(rad, (1.5, 4), mode=("nearest", "wrap")) + .011; k = np.linspace(0, 1, nz)[:, None]
     rg = np.random.default_rng(5); ph = np.cumsum(rg.uniform(.6, 1.4, nx)); ph = ph / ph[-1] * 2 * np.pi
-    rad += k * .135 + np.minimum(k * 5, 1) * .0045 * np.sin(ph * 30)[None] + k * .022 * np.sin(ph * 15 + .6)[None]
+    rad += k * float(os.environ.get("BELL", .135)) + np.minimum(k * 5, 1) * .0045 * np.sin(ph * 30)[None] + k * .022 * np.sin(ph * 15 + .6)[None]
     P = np.stack([rad * D[:, 0], yc + rad * D[:, 1], np.broadcast_to(zs[:, None], rad.shape)], -1); idx = np.arange(nz * nx).reshape(nz, nx); nxt = np.roll(idx, -1, 1)
     FF = np.stack([idx[:-1], idx[1:], nxt[1:], nxt[:-1]], -1).reshape(-1, 4); arc = np.linspace(0, 2.3, nx + 1); dn = np.linspace(0, wz - hem, nz) * 1.02
     UV = np.stack([np.stack([arc[:-1][None].repeat(nz - 1, 0), dn[:-1, None].repeat(nx, 1)], -1), np.stack([arc[:-1][None].repeat(nz - 1, 0), dn[1:, None].repeat(nx, 1)], -1),
