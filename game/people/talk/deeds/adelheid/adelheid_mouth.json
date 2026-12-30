@@ -1,0 +1,38 @@
+{
+	"sacks_duke_0": {
+		"shape": "ooooooeeeeeiiiiaaaaaeeeeoooooaaaaaaaaaaaaaaaaaooooeeeeeeeeeaaaaaaoooooiiiiaaaaaaooooiiiiieeeeeooooiiiiiiiiieeeeiiiiieeeeeeeeeeeeiiiiiooooooooo",
+		"open": "0344395999999996358543335877605543100000000000345589964997700584258873336856524665577767777755444400310002409998889954278810358247666555310000"
+	},
+	"sacks_king_0": {
+		"shape": "oooooooiiiiiiiiiooooeeeeeoooooooooooooooooooooooiiiiiiiiiiiiiaaaaoooooiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiaaaaaaaaaaaaeeeeeoooooooooooooooooooooooooooooeeeeeeeeeeeeeeooooooooo",
+		"open": "010099988987766643332477766555431000000000000199678998872498655446559885399799989908999975133258788634987889711067516677655555410000000000019973007809873333256665554310000"
+	},
+	"sacks_village_0": {
+		"shape": "eeeeeeaaaaaaaaaoooooeeeeeeeeooooaaaaaaaaaaaaaaaaaaaaaaooooiiiiiiiiiiiiiiieeeeooooaaaaaiiiiiiiiiaaaaeeeeoooooeeeeeeeeeeeeeeeeeeeeaaaaeeeeeiiiiaaaaaeeeeoooooooooo",
+		"open": "0999639964437990993135841004466665310000000000005886876666655442000000000389995695456999764899809887885556443466531000079847931108909899894435333236665544200000"
+	},
+	"orchard_0": {
+		"shape": "ooooooiiiieeeeeaaaaoooooeeeeiiiiiiiooooeeeeooooooooooooooooooooooeeeeooooooooiiiieeeeeiiiieeeeeeeeee",
+		"open": "0789888875368737888799969983998227707766555555431000110990008312399980000076788898878875566553100000"
+	},
+	"ru_king_0": {
+		"shape": "eeeeeeiiiioooooiiiiiiiiiiiiioooooaaaaiiiiiiiiiaaaaoooooooooooeeeeeeeeeeeeeeeeeeiiiiiiiiiaaaaaaaaaaaaaooooeeeeeeeeeooooaaaaaaaaaaaaaaaooooooiiiiieeeeeeeeeeeeeeeeeeeeeeoooooooooooooo",
+		"open": "089986999998877899887354664447798427773337589985766115666665400000000000000037999667356347613063102288743223566555554300000000000098885104299999836987777598735651001366655543100000"
+	},
+	"ru_duke_0": {
+		"shape": "iiiiiieeeeeeeeeeeiiiiiiiiiaaaaoooooeeeeeeeeeaaaaoooooooooeeeeeeeeeeeeeeeeeeeaaaaaaaooooooeeeeaaaaaaaaaaaaaaaaaaaa",
+		"open": "07853577510300899964789999973339993789967633078877787666605555431001325898744750006662166446666654236765544100000"
+	},
+	"ru_towns_0": {
+		"shape": "iiiiiiaaaaeeeeeooooiiiiiaaaaiiiiiaaaaaiiiiiooooiiiiiiiiieeeeoooooooooooooooooooooooiiiioooooiiiiiiiiiiiiooooaaaaaaaaaaaaaaaaaaaaooooooooo",
+		"open": "03399999953688988888733806999997888872257755742777610017666666550000000000000000798543999987447687301150734777776556641035555566777400000"
+	},
+	"brave_0": {
+		"shape": "iiiiiieeeeeeeeaaaaaaaaaaaaaaaeeeeeeeeoooooooooooooooooooiiiieeeeeeeooooaaaaaiiiiiiiiiiiiiieeeeeeeeeeeeeeeeooooooooo",
+		"open": "0599999889963437408610598999907436666666543100000000007868763226754459888179008657644288999870677777665555655410000"
+	},
+	"dark_0": {
+		"shape": "aaaaaaiiiiooooooooooiiiiiiiiieeeeeeeeeeeoooooiiiiiiiiiiiiiiiiiiaaaaaiiiieeeeeeeeeiiiiiooooiiiiieeeeoooooooooooooo",
+		"open": "05789975468874210999999774226377532224666655442000000000000089900877775885436889888533586766990862477766655200000"
+	}
+}

@@ -2,11 +2,13 @@ extends Node
 ## 사람들 사이. 누가 가족이고 친구인지 적어 두고, 플레이어가 한 일이 그 사이로 번지게 한다.
 ## 목수 얀과 농부 발터의 다툼도 여기서 기억한다. 편을 들 수도, 이간질할 수도, 까닭을 찾아 풀어 줄 수도 있다.
 
-const FAMILIES := [["hagen", "ida", "niko", "mina"], ["valter", "elsa", "kaspar", "till"], ["fritz", "hilda"], ["jan", "klara", "lotti"], ["greta", "bea"], ["sophie", "luka"]]
+const FAMILIES := [["hagen", "ida", "niko", "mina"], ["valter", "elsa", "kaspar", "till"], ["fritz", "hilda"], ["jan", "klara", "lotti"], ["greta", "bea"], ["sophie", "luka"], ["lorenz", "anni"]]
 const FRIENDS := [
 	["linet", "sophie"], ["kaspar", "linet"], ["ida", "greta"], ["klara", "greta"], ["neighbor", "greta"], ["baker", "hagen"], ["baker", "neighbor"], ["gunter", "fritz"], ["helga", "elsa"], ["helga", "finn"],
 	["berta", "hilda"], ["berta", "fritz"], ["innkeeper", "bea"], ["innkeeper", "finn"], ["lothar", "konrad"], ["lothar", "gerda"], ["gerda", "hagen"], ["lothar", "luka"], ["konrad", "luka"], ["samir", "isolde"], ["samir", "konrad"],
 	["niko", "till"], ["mina", "till"], ["mina", "lotti"], ["niko", "finn"], ["isolde", "bea"], ["klara", "linet"], ["valter", "hagen"],
+	["adelheid", "gustav"], ["adelheid", "clemens"], ["lorenz", "gustav"], ["lorenz", "luise"], ["anni", "viola"], ["anni", "gustav"], ["luise", "adelheid"], ["joachim", "gustav"], ["viola", "emil"],
+	["dorothea", "vinzenz"], ["dorothea", "clemens"], ["marco", "dorothea"], ["vinzenz", "emil"], ["katharina", "emil"],
 ]
 const GOSSIP := "greta"          ## 이 사람이 알면 소문이 빨리 돈다
 ## 소식마다 가족과 친구의 마음이 달라지는 만큼

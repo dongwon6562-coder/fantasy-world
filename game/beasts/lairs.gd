@@ -150,6 +150,7 @@ func is_there(site: String) -> bool:
 	if SITES[site].get("night", false) and Day.night < 0.6:
 		return false
 	match site:
+		"wild_orchard": return Settlers.orchard < 0
 		"meadow": return Requests.taken.has("goblin_few") or Day.night > 0.6     # 밤에는 밭 쪽으로 내려온다
 		"road": return Requests.taken.has("troll")
 		"den": return Requests.rank() >= 1 or Requests.taken.has("bandit_den")
@@ -263,6 +264,8 @@ func _on_gone(_slain: bool, site: String, kind: String, which: int) -> void:
 	_kept[site].out.append(which)
 	_kept[site].left -= 1
 	_kept[site].day = Day.count
+	if site == "wild_orchard" and _kept[site].left < 1:       # 되찾은 과수원에는 주인이 돌아온다
+		Settlers.free_orchard()
 	Requests.count_deed("hunt", "bandit" if kind in Bandit.PEOPLE and not site.begins_with("wild_") else kind)
 	if site.begins_with("wild_"):
 		Requests.count_deed("hunt", site)

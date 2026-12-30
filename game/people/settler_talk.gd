@@ -1,0 +1,298 @@
+class_name SettlerTalk
+extends ResidentTalk
+## 넓은 땅에 사는 이름 있는 사람의 말과 일. 도로테아는 맥주와 저녁과 방을, 마르코는 벨마레의 물건을 팔고, 하인리히는 송어를 산다.
+## 빈첸츠와 구스타프는 짐수레에 태워 주고, 에밀은 편지를 맡긴다. 밀 백 자루의 갈림길(Settlers)도 여기서 고른다.
+
+const ALE := 2
+const ROOM := 3
+const STEW := ["carrot", "onion", "turnip", "thyme"]
+const GOODS := ["redrug", "blanket_red", "silverstand", "bluetea"]      ## 마르코가 파는 것
+const CATCH := {"trout": 3.0}
+const BUYS := {"charm": 4.0, "fang": 3.0, "scale": 6.0}                  ## 마르코가 사 가는 진기한 것
+const APPLE := 1
+const LETTER := 6
+## 짐수레가 가는 곳: [이름, 자리, 보는 곳, 값]
+const RIDES := {
+	"kornau": ["밀밭 마을", Vector2(846, -299), Vector2(872, -300), 3], "inn": ["길가 여관", Vector2(1474, -209), Vector2(1482, -221), 3],
+	"gate": ["동쪽 관문", Vector2(2041, -283), Vector2(2068, -284), 3], "city": ["아우렌부르크 성문 앞", Vector2(96, -152), Vector2(60, -152), 5],
+}
+const NOT_TODAY := ["keep", "다음에 할게요."]
+
+var _slept := -1                 # 도로테아의 객실에서 자고 일어난 날
+var _gave := -1                  # 루이제가 사과를 준 날
+
+
+func remember() -> Dictionary:
+	var kept := super()
+	kept.merge({slept = _slept, gave = _gave})
+	return kept
+
+
+func recall(kept: Dictionary) -> void:
+	super(kept)
+	_slept = int(kept.get("slept", -1))
+	_gave = int(kept.get("gave", -1))
+
+
+## 이 고장의 사람은 숲 너머 마을에서 우는 늑대를 모른다
+func hear_howl() -> void:
+	pass
+
+
+func _wants_prompt() -> bool:
+	return super() and (RoadInn.here == null or not RoadInn.here.is_moving())
+
+
+func _greeting() -> String:
+	if _who == "dorothea" and _slept == Day.count:
+		_slept = -1
+		return "room_up"
+	return super()
+
+
+static func meal() -> int:
+	return {"duke": 4, "village": 2}.get(Settlers.end, 3)
+
+
+## 짐수레를 태워 주는 사람이 갈 수 있는 곳
+func _roads() -> Array:
+	return ["kornau", "gate", "city"] if _who == "vinzenz" else ["inn", "city"]
+
+
+func _topics() -> Array:
+	var now := []
+	match _who:
+		"dorothea" when RoadInn.within:
+			now.append(["ale", "맥주 한 잔 주세요. (동전 %s 닢)" % Purse.words(ALE)])
+			now.append(["meal", "따뜻한 저녁 한 그릇 주세요. (동전 %s 닢)" % Purse.words(meal())])
+			now.append(["room", "하룻밤 묵을 방 있어요? (동전 %s 닢)" % Purse.words(ROOM)])
+		"marco":
+			now.append(["shop", "벨마레 물건을 보여 주세요."])
+			if BUYS.keys().any(func(item: String) -> bool: return Gear.count(item) > 0):
+				now.append(["trophies", "몬스터에게서 얻은 것도 사요?"])
+		"heinrich":
+			now.append(["fish", "송어를 팔게요."])
+		"vinzenz":
+			now.append(["cart", "짐수레를 얻어 탈 수 있어요?"])
+		"gustav":
+			now.append(["cart", "짐수레를 얻어 탈 수 있어요?"])
+		"luise" when Settlers.orchard >= 0:
+			now.append(["apple", "사과를 살게요. (두 알에 동전 %s 닢)" % Purse.words(APPLE)])
+		"emil":
+			if Settlers.letter == "" and Bonds.of(_who) >= 1.0:
+				now.append(["letter", "편지를 쓰고 있어요?"])
+			elif Settlers.letter == "reply":
+				now.append(["letter_back", "비올라가 답장을 줬어요."])
+		"viola" when Settlers.letter == "carry":
+			now.append(["letter_got", "관문의 에밀이 보낸 편지예요."])
+		"anni" when Settlers.found_all() and not Bonds.has_ever("anni", "work"):
+			now.append(["scares_all", "허수아비 이름을 다 찾았어!"])
+		"adelheid" when Settlers.can_ask():
+			now.append(["sacks", "창고의 밀이 밤마다 어디로 가요?"])
+		"adelheid" when Settlers.stage == "open" and Settlers.can_call_king():
+			now.append(["sacks_king", "왕의 이름으로 밀을 봉해 두면 어때요?"])
+		"lorenz" when Settlers.stage == "open":
+			now.append(["sacks_tell", "촌장이 밀을 공작에게 넘기려고 해요."])
+	var usual := topics
+	if Settlers.stage != "":         # 이미 알아챘으면 다시 묻지 않는다
+		usual = topics.filter(func(topic: Array) -> bool: return topic[0] not in ["granary", "nightcart"])
+	if _who == "luise" and Settlers.orchard >= 0:
+		usual = [["back", "과수원은 이제 괜찮아요?"], topics[-1]]
+	elif _who == "lorenz" and Settlers.is_so("not_chief"):
+		usual = [["chief", "촌장이 되셨다면서요?"]] + usual
+	elif _who == "adelheid" and Settlers.is_so("not_chief"):
+		usual = [["key_down", "요즘 어떠세요?"]] + usual
+	elif _who == "anni" and Settlers.is_so("not_chief"):
+		usual = [["oldchief", "아델하이트 할머니는 잘 지내?"]] + usual
+	return now + usual
+
+
+func _answer(topic: String) -> void:
+	match topic:
+		"ale":
+			if _player.is_holding():
+				_full_hands()
+			elif Purse.pay(ALE):
+				_player.hold_bread(Ale.new())
+				_trade("ale")
+			else:
+				_say("broke", _offer_topics)
+		"meal":
+			if _player.is_holding():
+				_full_hands()
+			elif _player.hunger.full > 0.94:
+				_say("full", _offer_topics)
+			elif Purse.pay(meal()):
+				_player.hold_bread(Soup.new(STEW))
+				_trade("meal")
+			else:
+				_say("broke", _offer_topics)
+		"room":
+			if Day.PARTS[Day.part][0] in ["morning", "day"]:
+				_say("room_early", _offer_topics)
+			elif Purse.pay(ROOM):
+				Bonds.add(_who, "trade")
+				_say("room", _go_to_bed)
+			else:
+				_say("broke", _offer_topics)
+		"shop":
+			_say("shop", _show_goods)
+		"trophies":
+			_say("trophies", _show_trophies)
+		"fish":
+			_offer_sale(CATCH, "fish_none")
+		"cart":
+			_say("cart", _show_roads)
+		"apple":
+			if _gave != Day.count and Bonds.is_friend(_who):      # 정이 들면 하루에 한 번은 거저 준다
+				_gave = Day.count
+				Bag.put("apple", 2)
+				_say("apple_gift", _offer_topics)
+			elif Purse.pay(APPLE):
+				Bag.put("apple", 2)
+				_trade("apple")
+			else:
+				_say("broke", _offer_topics)
+		"letter":
+			Settlers.letter = "carry"
+			Settlers.changed.emit()
+			_say("letter", _offer_topics)
+			_tell("에밀의 편지를 받았다. 북쪽 언덕의 양치기 비올라에게 전하자.")
+		"letter_got":
+			Settlers.letter = "reply"
+			Settlers.changed.emit()
+			Bonds.add(_who, "work")
+			_say("letter_got", _offer_topics)
+			_tell("비올라의 답장을 받았다. 동쪽 관문의 에밀에게 가져다주자.")
+		"letter_back":
+			Settlers.letter = "done"
+			Settlers.changed.emit()
+			Deeds.add("letter")
+			Bonds.add(_who, "work")
+			Purse.gain(LETTER)
+			_say("letter_back", _offer_topics)
+		"scares_all":
+			Bonds.add(_who, "work")
+			Bag.put("berry", 4)
+			_say("scares_all", _offer_topics)
+			_tell("아니가 산딸기 한 줌을 쥐여 주었다.")
+		"granary", "nightcart":
+			_say(topic, func() -> void:
+				if _who in ["joachim", "gustav"]:      # 촌장은 시치미를 떼고, 로렌츠는 모른다
+					Settlers.notice("sacks" if topic == "granary" else "night")
+				_offer_topics())
+		"sacks":
+			_say("sacks", func() -> void:
+				Settlers.confess()
+				_offer(_ways()))
+		"sacks_quiet":
+			_say("sacks_quiet", _offer_topics)
+		"sacks_king":
+			_say("sacks_king", func() -> void:
+				Settlers.settle("king")
+				Purse.gain(Settlers.REWARD)
+				_tell("아델하이트가 왕에게 편지를 썼다. 며칠 뒤 왕의 전령이 마흔 닢과 봉인을 들고 왔다고 한다.")
+				_end_talk())
+		"sacks_tell":
+			_say("sacks_tell", func() -> void:
+				Settlers.settle("village")
+				_tell("그날 저녁 우물가에 온 마을이 모였다. 아델하이트는 열쇠를 내려놓았고, 로렌츠가 새 촌장이 되었다.")
+				_end_talk())
+		_ when topic.begins_with("sell_"):
+			_sell(topic.trim_prefix("sell_"), CATCH.trout, "fish")
+		_ when topic.begins_with("buy_"):
+			_buy(topic.trim_prefix("buy_"))
+		_ when topic.begins_with("trophy_"):
+			_take_trophy(topic.trim_prefix("trophy_"))
+		_ when topic.begins_with("road_"):
+			_ride(topic.trim_prefix("road_"))
+		_:
+			super(topic)
+
+
+## 촌장에게 할 수 있는 말
+func _ways() -> Array:
+	var ways := [["sacks_quiet", "아무에게도 말하지 않을게요."]]
+	if Settlers.can_call_king():
+		ways.append(["sacks_king", "왕의 이름으로 밀을 봉해 두면 어때요?"])
+	return ways + [["keep", "생각해 볼게요."]]
+
+
+func _full_hands() -> void:
+	_tell("손에 든 것부터 내려놓아야겠다.")
+	_offer_topics()
+
+
+func _trade(words: String) -> void:
+	Bonds.add(_who, "trade")
+	_say(words, _offer_topics)
+
+
+func _tell(words: String) -> void:
+	get_tree().call_group("notice", "tell", words)
+
+
+func _go_to_bed() -> void:
+	_end_talk()
+	RoadInn.here.sleep(func() -> void:
+		_slept = Day.count
+		_greeted = false)
+
+
+# ---------------------------------------------------------------- 마르코의 장사
+func _show_goods() -> void:
+	var house: Home = get_tree().get_first_node_in_group("home")
+	var options := []
+	for what: String in GOODS:
+		if house.count(what) < Decor.KINDS[what].most:
+			options.append(["buy_" + what, "%s 사기 (동전 %s 닢)" % [Decor.name_of(what), Purse.words(Decor.KINDS[what].price)]])
+	_offer(options + [NOT_TODAY])
+
+
+func _buy(what: String) -> void:
+	if not Purse.pay(Decor.KINDS[what].price):
+		_say("broke", _offer_topics)
+		return
+	(get_tree().get_first_node_in_group("home") as Home).receive(what)
+	_tell("%s 짐수레에 실어 보냈다. 아벤탈 여관의 내 방으로 온다." % Decor.with_object(what))
+	Bonds.add(_who, "trade")
+	_say("sold", _show_goods)
+
+
+func _show_trophies() -> void:
+	var options := []
+	for item: String in BUYS:
+		if Gear.count(item) > 0:
+			options.append(["trophy_" + item, "%s %d (동전 %s 닢)" % [Gear.STUFF[item][0], Gear.count(item), Purse.words(floori(Gear.count(item) * BUYS[item]))]])
+	_offer(options + [["keep", "아니에요."]])
+
+
+func _take_trophy(item: String) -> void:
+	var many := Gear.count(item)
+	if Gear.take(item, many):
+		Purse.gain(floori(many * BUYS[item]))
+	_trade("sold")
+
+
+# ---------------------------------------------------------------- 짐수레
+func _show_roads() -> void:
+	var options := []
+	for road: String in _roads():
+		options.append(["road_" + road, "%s까지 (동전 %s 닢)" % [RIDES[road][0], Purse.words(RIDES[road][3])]])
+	_offer(options + [NOT_TODAY])
+
+
+## 짐칸에 앉아 흔들리며 간다. 길에서 한참이 지난다
+func _ride(road: String) -> void:
+	var one: Array = RIDES[road]
+	if not Purse.pay(one[3]):
+		_say("broke", _offer_topics)
+		return
+	Bonds.add(_who, "trade")
+	_say("cart_go", func() -> void:
+		_end_talk()
+		Village.black_out("짐칸에서 흔들리며 들판을 지났다. %s에 닿았다." % one[0], func() -> void:
+			Day.pass_time(90.0)
+			var health: float = _player.wounds.health
+			_player.release(Wilds.on(one[1].x, one[1].y, 0.3), Wilds.on(one[2].x, one[2].y, 1.5))
+			_player.wounds.health = health))

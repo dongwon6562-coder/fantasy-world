@@ -7,8 +7,9 @@ const MARKS: Texture2D = preload("res://notebook/marks.webp")
 const CELL := 200.0
 const ACROSS := 8
 const MARK := 96.0
-const ORDER := ["ambros", "baker", "bea", "berta", "cat", "doe", "dog", "egon", "elsa", "finn", "fritz", "gerda", "greta", "gunter", "hagen", "helga", "hen", "hilda", "horse", "ida",
-	"innkeeper", "irma", "isolde", "jan", "kaspar", "klara", "konrad", "linet", "lothar", "lotti", "luka", "mila", "mina", "neighbor", "niko", "oskar", "rosa", "samir", "sophie", "stag", "till", "valter"]
+const ORDER := ["adelheid", "ambros", "anni", "baker", "bea", "berta", "cat", "clemens", "doe", "dog", "dorothea", "egon", "elsa", "emil", "finn", "fritz", "gerda", "greta", "gunter",
+	"gustav", "hagen", "heinrich", "helga", "hen", "hilda", "horse", "ida", "innkeeper", "irma", "isolde", "jan", "joachim", "kaspar", "katharina", "klara", "konrad", "linet", "lorenz",
+	"lothar", "lotti", "luise", "luka", "marco", "mila", "mina", "neighbor", "niko", "oskar", "rosa", "samir", "sophie", "stag", "till", "valter", "vinzenz", "viola"]
 const KINDS := ["leaf", "bare", "box", "ticked", "pin", "me", "star", "line"]
 const BEASTS := {"deer": "stag", "fowl": "hen"}
 

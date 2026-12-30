@@ -696,6 +696,8 @@ func _flag_page() -> void:
 	var box := _open_right()
 	if Throne.stage != "":
 		_throne_note(box)
+	if Settlers.stage != "" or not Settlers.clues.is_empty():
+		_wheat_note(box)
 	if Flags.stage == "":
 		_heading(box, "갈림길")
 		_write(box, "아직 고를 일이 없었다. 언젠가 마을이 나에게도 물을 것이다.", 22, NoteStyle.FADED)
@@ -741,6 +743,22 @@ func _throne_note(box: VBoxContainer) -> void:
 	_write(box, Throne.RULES[Throne.rule] + ".", 22, NoteStyle.RED)
 	for line: String in Throne.effects():
 		_write(box, line, 21)
+
+
+func _wheat_note(box: VBoxContainer) -> void:
+	_heading(box, "밀 백 자루")
+	if Settlers.stage == "done":
+		_write(box, Settlers.ENDS[Settlers.end] + ".", 22, NoteStyle.RED)
+		for line: String in Settlers.effects():
+			_write(box, line, 21)
+		return
+	if "sacks" in Settlers.clues:
+		_write(box, "풍차의 창고에 자루가 모자란다.", 21)
+	if "night" in Settlers.clues:
+		_write(box, "밤에 수레가 나간다. 어디로 가는지는 말하지 않는다.", 21)
+	if Settlers.stage == "open":
+		var left := Settlers.on - Day.count
+		_write(box, "%s 수레가 온다. 그 전에 정해야 한다." % ("오늘" if left <= 0 else "내일" if left == 1 else "%d일 뒤에" % left), 21, NoteStyle.RED)
 
 
 ## 색연필로 그린 깃발

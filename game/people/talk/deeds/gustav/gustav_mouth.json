@@ -1,0 +1,18 @@
+{
+	"sacks_duke_0": {
+		"shape": "aaaaaaiiiiiaaaaaooooooeeeeiiiiiiiiiioooooaaaaiiiiiiiiiiiiiiiiiiiiiaaaaaooooiiiiiaaaaeeeeeeeeeeeeeeeeeeeeeeeeiiiiaaaaaooooooooooaaaaaiiiioooooiiiiiiiiiioooooooooo",
+		"open": "00088536789051232276977665565531000036889999899972122661004909845787447538965654443055444443210000000000000408628999989862888667888347999995357776654144432210000"
+	},
+	"sacks_king_0": {
+		"shape": "ooooooiiiioooooiiiiiooooeeeeooooooooiiiiiooooaaaaaaaaaaaeeeeiiiioooooooooooooooooooooooeeeeeiiiieeeeaaaaaooooiiiiaaaaaaaaaaaa",
+		"open": "06999999990312787899887478760210003688754789803289952455336504433221000000000000006610177898734608887766676599987200253210000"
+	},
+	"sacks_village_0": {
+		"shape": "oooooooeeeeiiiiaaaaaiiiiaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeeeeeaaaaiiiiaaaaaiiiieeeeeeeeeeeeeeeaaaaaiiiiiiiiiiiiiiiiiiiiiiiiooooaaaaiiiiiieeeeeeeeeeeeee",
+		"open": "020089995369986324867997487666655544443210000000000000022299536997999877436000098210803134762233210000000000000128820056666047731256642222443210000"
+	},
+	"orchard_0": {
+		"shape": "aaaaaaaaaaaaiiiiiiiiieeeeeoooooooaaaaaaaaaaaaaeeeeoooooooooiiiiieeeeeaaaaaiiiiiiiiiiiiiiiiiiiieeeeeeeeeeeeeeeeeiiiiiiiioooooooooiiiiiiooooeeeeaaaaaiiiiaaaaaaaaaa",
+		"open": "02222695699869949984332796997114799729998779972887335433333357788876225541343210000000000002299961138921217810059990434788880877654224787997780065544433332100000"
+	}
+}

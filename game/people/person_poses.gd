@@ -274,6 +274,17 @@ const PEOPLE := {
 				[3.2, {"spine_1": Vector3(7, 0, 0), "spine_2": Vector3(10, 0, 0), "spine_3": Vector3(6, 0, 0), "neck": Vector3(6, 0, 0), "head": Vector3(8, 0, 0)}],
 				[4.2, {}],
 			],
+			# 낫을 오른쪽에서 왼쪽으로 돌려 밀을 벤다
+			"scythe": [
+				[0.0, {}],
+				[0.62, {"spine_1": Vector3(5, -9, 0), "spine_2": Vector3(6, -11, 0), "spine_3": Vector3(5, -11, 0), "neck": Vector3(4, 12, 0), "head": Vector3(6, 10, 0)}],
+				[1.05, {"spine_1": Vector3(6, 7, 0), "spine_2": Vector3(8, 10, 0), "spine_3": Vector3(6, 10, 0), "neck": Vector3(4, -8, 0), "head": Vector3(6, -6, 0)}],
+				[1.35, {"spine_1": Vector3(5, 6, 0), "spine_2": Vector3(7, 9, 0), "spine_3": Vector3(5, 9, 0), "neck": Vector3(4, -7, 0), "head": Vector3(6, -5, 0)}],
+				[2.2, {"spine_1": Vector3(5, -9, 0), "spine_2": Vector3(6, -11, 0), "spine_3": Vector3(5, -11, 0), "neck": Vector3(4, 12, 0), "head": Vector3(6, 10, 0)}],
+				[2.65, {"spine_1": Vector3(6, 7, 0), "spine_2": Vector3(8, 10, 0), "spine_3": Vector3(6, 10, 0), "neck": Vector3(4, -8, 0), "head": Vector3(6, -6, 0)}],
+				[2.95, {"spine_1": Vector3(5, 6, 0), "spine_2": Vector3(7, 9, 0), "spine_3": Vector3(5, 9, 0), "neck": Vector3(4, -7, 0), "head": Vector3(6, -5, 0)}],
+				[3.7, {}],
+			],
 			# 뻐근한 허리를 편다
 			"loosen": [
 				[0.0, {}],

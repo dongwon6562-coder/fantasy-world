@@ -94,6 +94,17 @@ func is_late() -> bool:
 	return night > 0.5
 
 
+## 그만큼의 초가 한꺼번에 지난다. 먼 길을 갈 때 쓴다
+func pass_time(seconds: float) -> void:
+	_passed += seconds
+	while _passed >= PARTS[part][1]:
+		_passed -= PARTS[part][1]
+		part = (part + 1) % PARTS.size()
+		if part == 4:
+			count += 1
+	_wait = 0.0
+
+
 ## 하루의 어느 때로 건너뛴다. 뒤로 가면 다음 날이 된다
 func skip_to(name: String, passed := 0.0) -> void:
 	while PARTS[part][0] != name:

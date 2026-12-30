@@ -16,6 +16,8 @@ const FOND := {
 	"fritz": ["trout", "berry"], "hilda": ["thyme", "berry"], "jan": ["trout", "chanterelle"], "klara": ["berry", "thyme"], "lotti": ["berry", "apple"], "greta": ["chanterelle", "berry"], "bea": ["berry", "bolete"],
 	"sophie": ["berry", "thyme"], "luka": ["venison", "trout", "bread"], "samir": ["thyme", "berry"], "isolde": ["berry", "chanterelle"], "konrad": ["venison", "trout", "bread"], "irma": ["thyme", "bread"],
 	"rosa": ["venison", "trout", "bolete"], "ambros": ["flyagaric", "root"], "mila": ["berry", "apple"], "egon": ["bread", "trout"], "oskar": ["apple", "bread"],
+	"adelheid": ["thyme", "bread"], "lorenz": ["bread", "berry"], "anni": ["berry", "apple"], "gustav": ["bolete", "trout"], "luise": ["thyme", "berry"], "joachim": ["trout", "venison"], "viola": ["bread", "berry"],
+	"dorothea": ["chanterelle", "thyme"], "vinzenz": ["apple", "carrot"], "marco": ["trout", "chanterelle"], "clemens": ["root", "bread"], "heinrich": ["bread", "onion"], "katharina": ["venison", "apple"], "emil": ["berry", "bread"],
 }
 
 var points := {}                 ## 이름: 쌓인 정

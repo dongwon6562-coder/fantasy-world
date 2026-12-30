@@ -1,0 +1,38 @@
+{
+	"sacks_duke_0": {
+		"shape": "iiiiiiaaaaaiiiiooooaaaaeeeeooooiiiieeeeeeeeeeeeeeeeaaaaooooooooooooaaaaaaaaaaaaaaiiiiiiiieeeeooooiiiooooooooiiiiaaaooooooooooooooaaaaiiioooooaaaaaoooooooooooo",
+		"open": "00075079420399789842225887788885458996289999232888961407100277888766410000000016786972367865566677679733073566790877776541000117776587370004857651454444300000"
+	},
+	"sacks_village_0": {
+		"shape": "iiiiiaaaaaaaaiiiieeeeeeeeiiiiiiiiaaaeeeeooooooooeeeeoooooooooooooooeeeeeeeeeaaaaeeeeeeeeiiiiiiiiiaaaaaaaaiiiieeeeeeeeooooooooo",
+		"open": "000980986066988889984887709899523984883462111554543431000000000038978941496567908972226664138854777660876984408777777776100000"
+	},
+	"sacks_king_0": {
+		"shape": "ooooooiiiieeeeeeeeiiiiieeeeiiiieeeeaaaaaooooooooaaaaeeeeoooooooooiiiieeeeaaaaaoooooaaaaooooeeeeeeeeeooooeeeeiiiieeeeeeeeee",
+		"open": "06999678883389777987777994663863268577697211178888777755300003368079089933821388498336849963578688776655537788886545100000"
+	},
+	"ru_king_0": {
+		"shape": "aaaaaaaiiiiooooiiiiooooeeeeeeeeeeeeeaaaaeeeeeeeooooooooiiiioooooooooaaaaiiiiaaaaiiiiiiiieeeeeeeee",
+		"open": "0237729999997678877994258776986005555555544100267755665533798887877503665787665555545666444200000"
+	},
+	"ru_duke_0": {
+		"shape": "oooooooaaaaiiiiiieeeeaaaaaiiiiaaaaaaaaaaiiiiiaaaaaeeeeooooaaaaaaaaaaaaaaaiiiiiiiiieeeeeooooeeeeiiiiiiiiiaaaaaiiiieeeeeeeee",
+		"open": "02677867995998138078737978887703577649002267976555566666555530000004888788876683766665445899999978676655666546777766200000"
+	},
+	"ru_towns_0": {
+		"shape": "aaaaaaiiiiiiiiiiiiiaaaaiiiiiiiiieeeeooooiiiiiiiiiieeeeeeeeeooooiiiioooooooooooeeeeeooooooooaaaaiiiiaaaaaaaaaooooaaaaooooooooo",
+		"open": "00088788937949999224368432958777658667777654100022898809985997766656776200000079938866756887322585887776785356665234555400000"
+	},
+	"brave_0": {
+		"shape": "iiiiieeeeaaaaiiiieeeeaaaaiiiiiiiiaaaaeeeeeeeeoooooooooooeeeeeeeeeeaaaaooooiiiiaaaaeeeeiiiiaaaaaaaaaiiiiaaaaooooooooeeeeoooooooo",
+		"open": "0386999848930775899623567734787698566052577889972000000069759510770560277777607634753795445267325648679623600000877886445300000"
+	},
+	"dark_0": {
+		"shape": "aaaaaiiiiiiiiaaaaiiiiiiiiiiiiieeeeeeeeeeooooaaaaiiiiooooooeeeeeeeeoooooooooooo",
+		"open": "035667536999999998499799525697311177677623338677877706851168408777777765410000"
+	},
+	"warm_0": {
+		"shape": "ooooooiiiioooooooooiiiiiooooeeeeeooooaaaaiiiiiiiiieeeeaaaaiiiiieeeeeaaaaiiiiiooooeeeeooooooooo",
+		"open": "0339988776299700777777426699579390668577666499887732355753566576516607888655666666545555300000"
+	}
+}
