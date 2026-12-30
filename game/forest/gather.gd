@@ -19,6 +19,7 @@ const FIRST := {
 	"flyagaric": "붉은 갓에 흰 점. 예쁘지만 먹으면 안 될 것 같다.", "berry": "잘 익은 산딸기다. 손끝이 빨갛게 물들었다.", "thyme": "개울가에서 향초를 찾았다.",
 }
 
+var forest: Forest               ## 모형을 빌려 오는 곳
 var _spots := {}                 # "종류 번호": [자리, 돌림, 크기, 트인 정도]
 var _shown := {}                 # 지금 꺼내 놓은 것
 var _picked := {}                # 딴 날
@@ -29,15 +30,30 @@ var _busy := false
 
 
 func _ready() -> void:
-	var grow: Dictionary = get_parent().plan.grow
-	for kind: String in grow:
-		var rows: Array = get_parent().rows(grow[kind])
-		for i in rows.size():
-			_spots["%s %d" % [kind, i]] = rows[i]
+	_sow()
 	Weather.rain_began.connect(func() -> void: _rained = Day.count)
 	add_to_group("gather")
 	add_to_group("healable")
-	Memory.keep(self, "gather")
+	Memory.keep(self, _key())
+
+
+## 무엇이 어디에 나는가
+func _sow() -> void:
+	forest = get_parent()
+	var grow: Dictionary = forest.plan.grow
+	for kind: String in grow:
+		var rows: Array = forest.rows(grow[kind])
+		for i in rows.size():
+			_spots["%s %d" % [kind, i]] = rows[i]
+
+
+func _key() -> String:
+	return "gather"
+
+
+## 살펴볼 것도 없이 먼 곳인가
+func _is_far(here: Vector3) -> bool:
+	return here.z > Forest.GATE - 10.0
 
 
 func remember() -> Dictionary:
@@ -96,7 +112,7 @@ func _process(delta: float) -> void:
 	if player == null:
 		return
 	var here := player.global_position
-	if here.z > Forest.GATE - 10.0 and _shown.is_empty():
+	if _is_far(here) and _shown.is_empty():
 		return
 	for key: String in _spots:
 		var away: float = here.distance_to(_spots[key][0].origin)
@@ -118,8 +134,8 @@ func _put_out(key: String) -> void:
 	var chance := RandomNumberGenerator.new()
 	chance.seed = hash(key)
 	if kind == "berry":
-		root.add_child(get_parent().piece("bramble__0", row[1]))
-		root.add_child(get_parent().piece("fruit__0", row[1]))
+		root.add_child(forest.piece("bramble__0", row[1]))
+		root.add_child(forest.piece("fruit__0", row[1]))
 	else:
 		var count := 1 if kind in ["flyagaric", "thyme"] else chance.randi_range(2, 3)
 		for i in count:
