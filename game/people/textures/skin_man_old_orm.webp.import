@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcs3q3qyermik"
-path.s3tc="res://.godot/imported/skin_man_old_orm.webp-c424d944184dd44e84d24abe31978fbf.s3tc.ctex"
-path.etc2="res://.godot/imported/skin_man_old_orm.webp-c424d944184dd44e84d24abe31978fbf.etc2.ctex"
+path.bptc="res://.godot/imported/skin_man_old_orm.webp-c424d944184dd44e84d24abe31978fbf.bptc.ctex"
+path.astc="res://.godot/imported/skin_man_old_orm.webp-c424d944184dd44e84d24abe31978fbf.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,13 +13,13 @@ metadata={
 [deps]
 
 source_file="res://people/textures/skin_man_old_orm.webp"
-dest_files=["res://.godot/imported/skin_man_old_orm.webp-c424d944184dd44e84d24abe31978fbf.s3tc.ctex", "res://.godot/imported/skin_man_old_orm.webp-c424d944184dd44e84d24abe31978fbf.etc2.ctex"]
+dest_files=["res://.godot/imported/skin_man_old_orm.webp-c424d944184dd44e84d24abe31978fbf.bptc.ctex", "res://.godot/imported/skin_man_old_orm.webp-c424d944184dd44e84d24abe31978fbf.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
-compress/high_quality_mode=0
+compress/high_quality=true
+compress/high_quality_mode=2
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -10,6 +10,11 @@ mkdir -p build/ios
 Godot --headless --path game --import
 Godot --headless --path game --export-release iOS ../build/ios/FantasyWorld.xcodeproj
 
+# 게임 데이터를 내용은 그대로 두고 더 촘촘히 담는다(5분쯤). 실패하면 원래의 것을 그대로 쓴다.
+PCK="$(find "$PWD/build/ios" -name '*.pck' | head -1)"
+test -n "$PCK"
+Godot --headless --path tools/tighten -s tighten.gd -- "$PCK" || { echo "::warning::촘촘히 담지 못해 원래의 데이터를 씁니다"; rm -f "$PCK.new"; }
+
 # 홈 화면에 보이는 앱 이름. Godot의 config/name을 바꾸지 않고 여기서만 바꾼다.
 APP_NAME="아르벨론"
 

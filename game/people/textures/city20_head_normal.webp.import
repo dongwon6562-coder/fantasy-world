@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/city20_head_normal.webp-ba78ab32ebd0c19bfe728
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=3
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

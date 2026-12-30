@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://co0hserci7i35"
-path.s3tc="res://.godot/imported/canopy.webp-333792bfaccca306001703dcf98beab5.s3tc.ctex"
-path.etc2="res://.godot/imported/canopy.webp-333792bfaccca306001703dcf98beab5.etc2.ctex"
+path.bptc="res://.godot/imported/canopy.webp-333792bfaccca306001703dcf98beab5.bptc.ctex"
+path.astc="res://.godot/imported/canopy.webp-333792bfaccca306001703dcf98beab5.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,13 +13,13 @@ metadata={
 [deps]
 
 source_file="res://wilds/textures/canopy.webp"
-dest_files=["res://.godot/imported/canopy.webp-333792bfaccca306001703dcf98beab5.s3tc.ctex", "res://.godot/imported/canopy.webp-333792bfaccca306001703dcf98beab5.etc2.ctex"]
+dest_files=["res://.godot/imported/canopy.webp-333792bfaccca306001703dcf98beab5.bptc.ctex", "res://.godot/imported/canopy.webp-333792bfaccca306001703dcf98beab5.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
-compress/high_quality_mode=0
+compress/high_quality=true
+compress/high_quality_mode=1
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

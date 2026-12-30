@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/carrot_n.webp-956ceca43fe1b8f2118967f78a8c2d9
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=3
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

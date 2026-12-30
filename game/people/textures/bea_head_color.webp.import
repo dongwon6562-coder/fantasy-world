@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/bea_head_color.webp-4ec4ace5d27b1eca73f9cb0e2
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=3
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

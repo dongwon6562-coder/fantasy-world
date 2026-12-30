@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/city19_head_color.webp-6e2792fa6a748d44604cf1
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=3
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

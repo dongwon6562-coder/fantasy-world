@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0o1i6fcnglw4"
-path.s3tc="res://.godot/imported/WoodenTable_01.webp-b24c53cb7e591803a0a7e259af73e8ad.s3tc.ctex"
-path.etc2="res://.godot/imported/WoodenTable_01.webp-b24c53cb7e591803a0a7e259af73e8ad.etc2.ctex"
+path.bptc="res://.godot/imported/WoodenTable_01.webp-b24c53cb7e591803a0a7e259af73e8ad.bptc.ctex"
+path.astc="res://.godot/imported/WoodenTable_01.webp-b24c53cb7e591803a0a7e259af73e8ad.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,13 +13,13 @@ metadata={
 [deps]
 
 source_file="res://inn/textures/WoodenTable_01.webp"
-dest_files=["res://.godot/imported/WoodenTable_01.webp-b24c53cb7e591803a0a7e259af73e8ad.s3tc.ctex", "res://.godot/imported/WoodenTable_01.webp-b24c53cb7e591803a0a7e259af73e8ad.etc2.ctex"]
+dest_files=["res://.godot/imported/WoodenTable_01.webp-b24c53cb7e591803a0a7e259af73e8ad.bptc.ctex", "res://.godot/imported/WoodenTable_01.webp-b24c53cb7e591803a0a7e259af73e8ad.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
-compress/high_quality_mode=0
+compress/high_quality=true
+compress/high_quality_mode=3
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dbkegii0hfvdo"
-path.s3tc="res://.godot/imported/ice_n.webp-dbb373795e3ff7bc91b84c871ca80194.s3tc.ctex"
-path.etc2="res://.godot/imported/ice_n.webp-dbb373795e3ff7bc91b84c871ca80194.etc2.ctex"
+path.bptc="res://.godot/imported/ice_n.webp-dbb373795e3ff7bc91b84c871ca80194.bptc.ctex"
+path.astc="res://.godot/imported/ice_n.webp-dbb373795e3ff7bc91b84c871ca80194.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,13 +13,13 @@ metadata={
 [deps]
 
 source_file="res://icecave/textures/ice_n.webp"
-dest_files=["res://.godot/imported/ice_n.webp-dbb373795e3ff7bc91b84c871ca80194.s3tc.ctex", "res://.godot/imported/ice_n.webp-dbb373795e3ff7bc91b84c871ca80194.etc2.ctex"]
+dest_files=["res://.godot/imported/ice_n.webp-dbb373795e3ff7bc91b84c871ca80194.bptc.ctex", "res://.godot/imported/ice_n.webp-dbb373795e3ff7bc91b84c871ca80194.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
-compress/high_quality_mode=0
+compress/high_quality=true
+compress/high_quality_mode=1
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

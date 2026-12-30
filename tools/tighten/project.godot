@@ -1,0 +1,10 @@
+; 게임 데이터 묶음을 더 촘촘히 담는 도구. 게임과 상관없는 작은 프로젝트다(압축의 세기를 따로 두려고 나눴다).
+config_version=5
+
+[application]
+
+config/name="Tighten"
+
+[compression]
+
+formats/zstd/compression_level=19

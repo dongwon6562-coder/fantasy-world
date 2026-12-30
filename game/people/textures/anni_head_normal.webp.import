@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/anni_head_normal.webp-7c194353cdc7982d66f507c
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=3
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

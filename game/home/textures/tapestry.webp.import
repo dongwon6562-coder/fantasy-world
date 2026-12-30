@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://clm07kgcnyepg"
-path.s3tc="res://.godot/imported/tapestry.webp-7a6d85d2ae18c76b775af5d33b9015d6.s3tc.ctex"
-path.etc2="res://.godot/imported/tapestry.webp-7a6d85d2ae18c76b775af5d33b9015d6.etc2.ctex"
+path.bptc="res://.godot/imported/tapestry.webp-7a6d85d2ae18c76b775af5d33b9015d6.bptc.ctex"
+path.astc="res://.godot/imported/tapestry.webp-7a6d85d2ae18c76b775af5d33b9015d6.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,13 +13,13 @@ metadata={
 [deps]
 
 source_file="res://home/textures/tapestry.webp"
-dest_files=["res://.godot/imported/tapestry.webp-7a6d85d2ae18c76b775af5d33b9015d6.s3tc.ctex", "res://.godot/imported/tapestry.webp-7a6d85d2ae18c76b775af5d33b9015d6.etc2.ctex"]
+dest_files=["res://.godot/imported/tapestry.webp-7a6d85d2ae18c76b775af5d33b9015d6.bptc.ctex", "res://.godot/imported/tapestry.webp-7a6d85d2ae18c76b775af5d33b9015d6.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
-compress/high_quality_mode=0
+compress/high_quality=true
+compress/high_quality_mode=2
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
