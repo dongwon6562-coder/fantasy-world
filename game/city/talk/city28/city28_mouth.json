@@ -50,5 +50,9 @@
 	"pain_0": {
 		"shape": "aaaaaaaaaaaaiiiiiiiiiiiiieeeeeeoooooiiiiiiiiiiiiiiiieeeeeoooooooooo",
 		"open": "0678899877665420000101139726996006799499964776655998888887775410000"
+	},
+	"pass_3": {
+		"shape": "aaaaaaiiiiiaaaaaaaaaaaaaaiiiiiiiiiiiiiiiieeeeeiiiiieeeeeeeeeeeeeeeeeiiiiiiiiioooooooooiiiiiieeeeeaaaaoooooaaaaaaaaaaeeeeoooooaaaaaaaaaaaaaaaaaaaaaaaaooooaaaaaoooooaaaaaaaooooooooooooooeeeeeeeeeeeeeeeeeeeeee",
+		"open": "15778737677675788989336789999983136677887788626554444320000000010259510148972577877998999562478990887777766689667889984765544443320000000000000577788522300899009998772135773375143111169510487887365444200000"
 	}
 }

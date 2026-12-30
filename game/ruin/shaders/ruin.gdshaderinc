@@ -22,11 +22,26 @@ const vec4 CRACK = vec4(-38.0, -37.0, -113.0, -112.0);   // 홀의 천장이 무
 const float WELL_TOP = -4.6;
 const float CRACK_TOP = -5.75;
 
+#ifdef RELIEF
+uniform sampler2D relief_tex : filter_linear_mipmap_anisotropic;       // 세 폭의 돋을새김: 법선 XY, 높이, 가림
+uniform float scene = 0.0;             // 위에서 몇째 폭인가
+const float DEEP = 0.105;              // 가장 도드라진 높이. art/lore/relief.py와 같게
+
+vec2 on_relief(vec2 uv) {
+	return vec2(uv.x, (clamp(uv.y, 0.002, 0.998) + scene) / 3.0);
+}
+#endif
+
 varying vec3 world_pos;
 varying float well;                    // 계단 구덩이 안인 정도
 varying float hall;                    // 무너진 틈의 빛이 드는 홀인가
 
 void vertex() {
+#ifdef RELIEF
+	float rim = step(UV.x, 0.0001) + step(0.9999, UV.x) + step(UV.y, 0.0001) + step(0.9999, UV.y);
+	VERTEX += NORMAL * (rim > 0.5 ? -0.16 : (textureLod(relief_tex, on_relief(UV), 1.0).b * 1.37 - 0.12) * DEEP);
+	COLOR = vec4(rim > 0.5 ? 0.0 : 1.0, 0.92, 0.12, 1.0);        // 벽에 박힌 옆면은 어둡다
+#endif
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	well = step(-127.35, world_pos.z) * step(-34.0, world_pos.x) * step(world_pos.x, -30.0) * step(world_pos.z, -120.5);
 	hall = step(-119.2, world_pos.z) * step(world_pos.y, -5.3) * step(world_pos.x, -26.1);      // 동쪽 문 뒤로는 빛이 들지 않는다
@@ -70,6 +85,18 @@ void fragment() {
 		halo = c.a;
 		a *= 1.0 - 0.80 * groove;
 	}
+#ifdef RELIEF
+	vec4 c = texture(relief_tex, on_relief(UV));
+	vec2 wide = UV * vec2(2.7, 1.8) / 1.7;
+	a = texture(albedo_tex, wide).rgb;
+	vec3 plain = textureLod(albedo_tex, wide, 9.0).rgb;
+	a = mix(mix(vec3(dot(plain, vec3(0.33))), plain, 0.55) * 1.12, a, 0.50) * tint * mix(0.42, 1.06, smoothstep(0.08, 0.62, c.b));      // 오목한 데에는 때가 앉았다
+	d = texture(detail_tex, wide);
+	vec2 bump = c.xy * 2.0 - 1.0;
+	nm = vec3((d.xy * 2.0 - 1.0) * 0.40 + 1.25 * bump / sqrt(max(1.0 - dot(bump, bump), 0.05)), 0.0);
+	d.a = mix(1.0, d.a, 0.5) * c.a;
+	d.b = max(d.b, 0.8);                    // 마른 돌
+#endif
 	vec3 n = normalize(TANGENT * nm.x + BINORMAL * nm.y + NORMAL);
 	NORMAL = n;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz;
@@ -84,6 +111,9 @@ void fragment() {
 	float green = lit * COLOR.b * smoothstep(0.50, 0.82, patchy * 0.80 + max(wn.y, 0.0) * 0.24 + (1.0 - d.a) * 0.30);
 	a = mix(a, dot(a, vec3(0.33)) * vec3(0.42, 0.52, 0.17) + vec3(0.002, 0.004, 0.0), green);
 	float seep = under * (1.0 - well) * smoothstep(0.50, 0.72, value_noise(vec2(side.x * 0.8, side.y * 0.22) + 7.0) * 0.8 + patchy * 0.25) * (1.0 - gloss);
+#ifdef RELIEF
+	seep = 0.0;
+#endif
 	float damp = max(wet * (1.0 - under * (1.0 - well)) * smoothstep(-0.2, 0.6, wn.y + 0.15), seep * 0.85);
 	a *= mix(1.0, 0.55, damp);
 	rough = mix(rough, 0.24, damp * (1.0 - 0.6 * green));

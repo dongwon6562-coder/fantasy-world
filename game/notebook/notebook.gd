@@ -8,7 +8,7 @@ const SIZE := Vector2(641, 380)
 const LEFT := Rect2(36, 27, 268, 326)            ## 왼쪽 쪽에서 글을 쓰는 자리
 const RIGHT := Rect2(337, 27, 268, 326)
 const SPREAD := Rect2(24, 21, 593, 338)          ## 지도를 그리는 자리
-const TABS := [["today", "오늘", Color(0.72, 0.24, 0.17)], ["map", "지도", Color(0.27, 0.42, 0.50)], ["people", "사람들", Color(0.46, 0.50, 0.24)], ["beasts", "동물", Color(0.74, 0.52, 0.22)], ["known", "배운 것", Color(0.47, 0.31, 0.45)]]
+const TABS := [["today", "오늘", Color(0.72, 0.24, 0.17)], ["map", "지도", Color(0.27, 0.42, 0.50)], ["world", "세상", Color(0.24, 0.46, 0.44)], ["people", "사람들", Color(0.46, 0.50, 0.24)], ["beasts", "동물", Color(0.74, 0.52, 0.22)], ["known", "배운 것", Color(0.47, 0.31, 0.45)]]
 const PARTS := {"dusk": "저녁", "nightfall": "해 질 무렵", "night": "밤", "dawn": "새벽", "morning": "아침", "day": "낮"}
 
 var notes: Notes
@@ -40,6 +40,9 @@ func _ready() -> void:
 	notes = Notes.new(get_tree())
 	_build()
 	Requests.changed.connect(_check_news)
+	Lore.heard.connect(func(entry: String) -> void:
+		_picked["world"] = entry
+		_mark_news())
 	Memory.keep(self, "notebook")
 
 
@@ -178,8 +181,8 @@ func _add_tab(key: String, text: String, color: Color, row: int) -> void:
 	tab.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	tab.self_modulate = color * 1.25
 	tab.self_modulate.a = 1.0
-	tab.size = Vector2(72, 52)
-	tab.position = Vector2(SIZE.x - 20, 22 + row * 56 + (10 if key == "" else 0))
+	tab.size = Vector2(72, 47)
+	tab.position = Vector2(SIZE.x - 20, 18 + row * 49 + (6 if key == "" else 0))
 	tab.focus_mode = Control.FOCUS_NONE
 	tab.pressed.connect(func() -> void:
 		if key == "":
@@ -190,7 +193,7 @@ func _add_tab(key: String, text: String, color: Color, row: int) -> void:
 	words.text = text
 	words.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
 	words.position = Vector2(20, 0)
-	words.size = Vector2(50, 50)
+	words.size = Vector2(50, 45)
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	tab.add_child(words)
@@ -514,6 +517,14 @@ func _free_corner(chart: Chart, wide: Vector2, at: Vector3) -> Vector2:
 		if not box.has_point(chart.on_page(chart.me)) and not box.has_point(chart.on_page(at)):
 			return corner
 	return corners[0]
+
+
+func _page_world() -> void:
+	var map := WorldMap.new()
+	map.position = SPREAD.position
+	map.size = SPREAD.size
+	map.picked = _picked.get("world", "")
+	_sheet.add_child(map)
 
 
 # ---------------------------------------------------------------- 사람들과 동물

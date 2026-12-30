@@ -101,6 +101,7 @@ func _ready() -> void:
 	_follow_time()
 	add_to_group("quality")
 	set_quality(Quality.LEVELS[Quality.level])
+	Title.raise(self)
 
 
 func _take_light(place: String, folder: String) -> void:
