@@ -19,7 +19,7 @@ varying flat float time;
 
 void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	at.y = texelFetch(height_tex, ivec2(clamp(floor(at.xz - AREA.xy + 0.5), vec2(0.0), vec2(AREA.z))), 0).r - UV.y * UV.x;
+	at.y = texelFetch(height_tex, ivec2(clamp(floor(at.xz - AREA.xy + 0.5), vec2(0.0), AREA.zw)), 0).r - UV.y * UV.x;
 	VERTEX.y = at.y - MODEL_MATRIX[3].y;
 	NORMAL = vec3(0.0, 1.0, 0.0);
 	time = sun_time();
@@ -39,9 +39,14 @@ void fragment() {
 
 	float bare = smoothstep(0.38, 0.66, cover.g + (fine - 0.5) * 0.35 + (mid - 0.5) * 0.25);
 	float wetland = smoothstep(0.30, 0.66, cover.b + (fine - 0.5) * 0.45) * (1.0 - bare);
-	float path = smoothstep(0.30, 0.72, form.a + (fine - 0.5) * 0.55 + (mid - 0.5) * 0.2) * (1.0 - wetland);
+	float path = smoothstep(0.30, 0.72, texture(path_tex, path_uv(at.xz)).r + (fine - 0.5) * 0.55 + (mid - 0.5) * 0.2) * (1.0 - wetland);
+	vec3 crop = crop_at(at.xz);
+	float field = smoothstep(0.25, 0.75, crop.x + (fine - 0.5) * 0.5) * step(0.5, crop.y) * (1.0 - step(4.5, crop.y)) * (1.0 - path);
 	float litter = smoothstep(0.30, 0.66, cover.r + (fine - 0.5) * 0.45 + (mid - 0.5) * 0.25) * (1.0 - bare) * (1.0 - path) * (1.0 - wetland);
-	float turf = max(0.0, 1.0 - bare * (1.0 - path) - wetland - path - litter);
+	bare *= 1.0 - field;
+	wetland *= 1.0 - field;
+	litter *= 1.0 - field;
+	float turf = max(0.0, 1.0 - bare * (1.0 - path) - wetland - path - litter - field);
 	bare *= 1.0 - path;
 
 	vec3 a = vec3(0.0);
@@ -100,6 +105,13 @@ void fragment() {
 		vec3 c = texture(pebble_tex, at.xz * 0.55).rgb;
 		vec4 d = texture(pebble_detail, at.xz * 0.55);
 		c = mix(c, vec3(dot(c, vec3(0.33))), 0.35) * vec3(0.66, 0.60, 0.50);
+		float bog = marsh_at(at.xz);
+		if (bog > 0.0) {          // 늪의 바닥은 자갈이 아니라 검은 진흙과 이끼다
+			vec3 mud = texture(litter_tex, at.xz * 0.27).rgb;
+			mud = mix(mud, texture(litter_tex, at.xz.yx * 0.071 + 0.4).rgb, 0.5);
+			mud = vec3(dot(mud, vec3(0.33))) * mix(vec3(0.40, 0.33, 0.23), vec3(0.34, 0.42, 0.14), smoothstep(0.45, 0.7, mid * 0.6 + fine * 0.4) * (1.0 - smoothstep(0.7, 0.95, cover.b)));
+			c = mix(c, mud, bog);
+		}
 		c *= mix(1.0, 0.52, smoothstep(0.72, 0.95, cover.b));                 // 물가와 물 밑은 젖어 있다
 		a += c * wetland;
 		vec2 dn = d.xy * 2.0 - 1.0;
@@ -108,13 +120,38 @@ void fragment() {
 		hole += d.a * wetland;
 	}
 	if (path > 0.003) {
-		vec3 c = texture(gravel_tex, at.xz * 0.48).rgb * vec3(0.95, 0.84, 0.68);
+		vec3 c = texture(gravel_tex, at.xz * 0.48).rgb * vec3(0.60, 0.535, 0.44);
 		vec4 d = texture(gravel_detail, at.xz * 0.48);
 		a += c * (0.72 + 0.5 * mid) * path;
 		vec2 dn = d.xy * 2.0 - 1.0;
 		bump += vec3(dn.x, 0.0, -dn.y) * path;
 		rough += mix(0.7, 1.0, d.b) * path;
 		hole += d.a * path;
+	}
+	if (field > 0.003) {          // 밭: 흙 위에 이랑이 지고, 멀어지면 심은 것의 빛깔이 된다
+		vec3 c = texture(litter_tex, at.xz * 0.33).rgb;
+		vec4 d = texture(gravel_detail, at.xz * 0.9);
+		vec3 soil = mix(c, vec3(dot(c, vec3(0.33))), 0.4) * vec3(0.62, 0.45, 0.30) * (0.75 + 0.5 * mid);
+		float wide = crop.y < 1.5 ? 0.0 : crop.y < 2.5 ? 7.2 : crop.y < 3.5 ? 5.6 : 6.28;
+		float row = sin(across(at.xz, crop.z) * wide);
+		float still = smoothstep(70.0, 22.0, away) * (crop.y < 1.5 ? 0.0 : 1.0);
+		vec3 along = vec3(-sin(crop.z), 0.0, cos(crop.z));
+		vec3 k = soil;
+		if (crop.y < 1.5) {
+			k = mix(soil * vec3(0.75, 0.62, 0.45), wheat(at.xz) * 1.05, smoothstep(26.0, 74.0, away) * (1.0 - season.w * 0.8));
+		} else if (crop.y < 2.5) {
+			vec3 straw = vec3(0.262, 0.192, 0.088) * (0.7 + 0.6 * d.b);
+			k = mix(soil, straw, mix(0.62, 0.30 + 0.55 * smoothstep(-0.2, 0.7, row), still));
+		} else if (crop.y < 3.5) {
+			k = soil * mix(0.72, 0.62 + 0.42 * row, still) * vec3(0.95, 0.88, 0.82);
+		} else {
+			vec3 green = vec3(0.085, 0.135, 0.030) * (0.75 + 0.6 * fine) * (1.0 - season.w * 0.7);
+			k = mix(soil, green, mix(0.55, smoothstep(-0.1, 0.55, row), still));
+		}
+		a += k * field;
+		bump += (vec3(d.x * 2.0 - 1.0, 0.0, 1.0 - d.y * 2.0) * mix(0.9, 0.3, fade) - along * cos(across(at.xz, crop.z) * wide) * still * (crop.y > 2.5 && crop.y < 3.5 ? 0.75 : 0.28) * step(1.5, crop.y)) * field;
+		rough += field;
+		hole += mix(1.0, d.a, still) * field;
 	}
 	float white = 0.0;
 	if (snow > 0.01) {

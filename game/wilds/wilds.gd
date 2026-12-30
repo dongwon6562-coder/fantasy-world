@@ -1,12 +1,17 @@
 class_name Wilds
 extends Node3D
-## 마을 동쪽 언덕 너머의 벌판과 깊은 숲. 높이(height.res), 바닥의 그림, 심을 자리(plan.json)는 art/wilds가 만든다.
+## 마을 동쪽 언덕 너머 아우렌펠트의 땅: 벌판과 깊은 숲, 밀밭, 강 건너의 황무지, 카르둔 산 밑의 관문까지. 높이(height.res), 바닥의 그림, 심을 자리(plants.res), 길과 물(plan.json)은 art/wilds가 만든다.
 ## 땅은 평평한 격자 하나를 조각마다 놓고 셰이더가 높이만큼 들어 올린다. 부딪히는 면도 같은 높이를 읽는다.
 
 const FOLDER := "res://wilds/"
-const AREA := Rect2(84, -250, 520, 520)
+const AREA := Rect2(64, -770, 2080, 1040)
 const WEST := 86.5                       ## 아랫마을의 밭이 끝나는 곳
-const SPOTS := [["무너진 망루", WildThings.TOWER, 22.0], ["선돌 언덕", WildThings.STONES, 20.0], ["불탄 농가", WildThings.FARM, 22.0], ["옛 싸움터", WildThings.BATTLE, 26.0], ["천 년 나무", WildThings.GLADE, 16.0], ["바위굴", WildThings.CAVE, 20.0], ["강 위의 돌다리", Vector2(407, 11), 14.0]]
+const CITY_SIDE := Rect2(71, -156, 16, 20)      ## 왕의 길이 큰 도시의 땅에서 넘어오는 곳
+const BLOCK := 104                       ## 부딪히는 면 한 장의 폭
+const FIRM := 170.0                      ## 이 안의 땅에 부딪히는 면을 깐다
+const SPOTS := [["무너진 망루", WildThings.TOWER, 22.0], ["선돌 언덕", WildThings.STONES, 20.0], ["불탄 농가", WildThings.FARM, 22.0], ["옛 싸움터", WildThings.BATTLE, 26.0], ["천 년 나무", WildThings.GLADE, 16.0], ["바위굴", WildThings.CAVE, 20.0], ["강 위의 돌다리", Vector2(407, 11), 14.0]] + WildPlaces.SPOTS
+## 넓은 고장의 이름. 위에 적은 자리에 들지 않을 때 쓴다
+const REGIONS := [["왕의 길 고갯목", Rect2(64, -300, 200, 170)], ["북쪽 언덕", Rect2(64, -770, 546, 420)], ["아우렌 강가", Rect2(1186, -770, 110, 1040)], ["황금 들", Rect2(604, -560, 582, 830)], ["북쪽 숲", Rect2(604, -770, 582, 210)], ["카르둔 산기슭", Rect2(1880, -770, 264, 1040)], ["강 건너 황무지", Rect2(1296, -770, 584, 1040)]]
 const RIM := 14.0                        ## 가장자리에서 이만큼 안쪽까지만 다닐 수 있다
 
 static var here: Wilds
@@ -14,11 +19,14 @@ static var heights: Image
 
 var plan: Dictionary = load(FOLDER + "plan.json").data
 var ground: ShaderMaterial
+var plants := {}                 ## 종류마다의 숫자(WildTrees)
 var maps := {}                   ## 땅과 풀이 함께 읽는 그림
 
 static var shade: Image          ## 낙엽이 덮인 정도(R). 깊은 숲이 어디인지 여기서 읽는다
 
 var _told := 0.0
+var _firm := {}                  # 깔아 둔 부딪히는 면
+var _trod := Vector2.INF
 var _crossed := false
 var _player: Node3D
 
@@ -31,23 +39,28 @@ func _ready() -> void:
 	name = "Wilds"
 	heights = load(FOLDER + "height.res")
 	maps = {"height_tex": ImageTexture.create_from_image(heights)}
-	for part: String in ["relief", "cover", "sunny"]:
+	for part: String in ["relief", "cover", "sunny", "path", "crop"]:
 		maps[part + "_tex"] = load(FOLDER + "textures/%s.png" % part)
 	shade = (maps.cover_tex as Texture2D).get_image()
 	if shade.is_compressed():
 		shade.decompress()
-	shade.resize(260, 260)
+	shade.resize(520, 260)
+	var bed: Resource = load(FOLDER + "plants.res")
+	for kind: String in bed.get_meta_list():
+		plants[kind] = bed.get_meta(kind)
 	_lay_ground()
 	_lay_water()
 	add_child(WildGrass.new())
+	add_child(WildGrass.new(true))
 	add_child(WildTrees.new())
 	add_child(WildThings.new())
+	add_child(WildPlaces.new())
 	add_child(WildHoard.new())
 
 
 ## 이 땅에 들어섰는가. 마을 쪽 비탈도 들어간다
 static func holds(at: Vector3) -> bool:
-	return at.x > WEST and at.x < AREA.end.x and at.z > AREA.position.y and at.z < AREA.end.y
+	return (at.x > WEST or at.x > CITY_SIDE.position.x and at.z < CITY_SIDE.end.y and at.z > CITY_SIDE.position.y) and at.x < AREA.end.x and at.z > AREA.position.y and at.z < AREA.end.y
 
 
 static func height(x: float, z: float) -> float:
@@ -89,6 +102,9 @@ static func name_at(at: Vector3) -> String:
 	for one: Array in SPOTS:
 		if flat.distance_to(one[1]) < one[2]:
 			return one[0]
+	for one: Array in REGIONS:
+		if (one[1] as Rect2).has_point(flat):
+			return one[0]
 	return "동쪽 고개" if at.x < 178.0 and at.z > 0.0 and at.z < 70.0 else "깊은 숲" if in_woods(at) else "호숫가" if flat.distance_to(Vector2(here.plan.lake[0], here.plan.lake[1])) < here.plan.lake[2] + 22.0 else "동쪽 벌판"
 
 
@@ -106,25 +122,43 @@ func _lay_ground() -> void:
 		ground.set_shader_parameter(part + "_tex", load(sources[part] + ".webp"))
 		ground.set_shader_parameter(part + "_detail", load(sources[part] + "_n.webp"))
 	add_child(LandTiles.new(AREA, heights, ground))
-	var shape := HeightMapShape3D.new()
-	shape.map_width = heights.get_width()
-	shape.map_depth = heights.get_height()
-	shape.map_data = heights.get_data().to_float32_array()
-	var floor_ := CollisionShape3D.new()
-	floor_.shape = shape
-	var body := StaticBody3D.new()
-	body.position = Vector3(AREA.get_center().x, 0, AREA.get_center().y)
-	body.add_child(floor_)
-	add_child(body)
+
+
+## 둘레의 땅에만 부딪히는 면을 깐다. 멀어진 것은 한참 더 가야 걷는다
+func firm(at: Vector3, reach := FIRM) -> void:
+	var flat := Vector2(at.x, at.z)
+	if flat.distance_to(_trod) < 12.0 and reach == FIRM:
+		return
+	_trod = flat
+	for r in int(AREA.size.y) / BLOCK:
+		for c in int(AREA.size.x) / BLOCK:
+			var key := Vector2i(c, r)
+			var box := Rect2(AREA.position + Vector2(key) * BLOCK, Vector2(BLOCK, BLOCK))
+			var away := flat.distance_to(flat.clamp(box.position, box.end))
+			if away < reach and not _firm.has(key):
+				var shape := HeightMapShape3D.new()
+				shape.map_width = BLOCK + 1
+				shape.map_depth = BLOCK + 1
+				shape.map_data = heights.get_region(Rect2i(key * BLOCK, Vector2i(BLOCK + 1, BLOCK + 1))).get_data().to_float32_array()
+				var floor_ := CollisionShape3D.new()
+				floor_.shape = shape
+				var body := StaticBody3D.new()
+				body.position = Vector3(box.get_center().x, 0, box.get_center().y)
+				body.add_child(floor_)
+				add_child(body)
+				_firm[key] = body
+			elif away > FIRM * 2.0 and _firm.has(key):
+				_firm[key].queue_free()
+				_firm.erase(key)
 
 
 func _lay_water() -> void:
 	var model: Node = load(FOLDER + "models/water.glb").instantiate()
 	add_child(model)
 	var looks := {}
-	for kind: String in ["river", "lake", "lane"]:
+	for kind: String in ["river", "lake", "lane", "marsh"]:
 		var look := ShaderMaterial.new()
-		look.shader = load({"river": "res://forest/shaders/water.gdshader", "lake": FOLDER + "shaders/lake.gdshader", "lane": FOLDER + "shaders/lane.gdshader"}[kind])
+		look.shader = load({"river": "res://forest/shaders/water.gdshader", "lake": FOLDER + "shaders/lake.gdshader", "marsh": FOLDER + "shaders/lake.gdshader", "lane": FOLDER + "shaders/lane.gdshader"}[kind])
 		if kind == "river":
 			look.set_shader_parameter("open", 0.9)
 		elif kind == "lane":
@@ -142,19 +176,49 @@ static func water_at(at: Vector3) -> float:
 	var lake: Array = here.plan.lake
 	if Vector2(at.x - lake[0], at.z - lake[1]).length() < lake[2] + 14.0:
 		return lake[3] if height(at.x, at.z) < lake[3] else -INF
-	for line: Array in [here.plan.river, here.plan.outlet]:
-		for i in range(0, line.size(), 3):
-			if Vector2(at.x - line[i], at.z - line[i + 2]).length_squared() < 16.0:
-				return line[i + 1] if height(at.x, at.z) < line[i + 1] else -INF
+	var marsh: Array = here.plan.marsh
+	if Vector2(at.x - marsh[0], at.z - marsh[1]).length() < marsh[2] + 40.0:
+		return marsh[3] if height(at.x, at.z) < marsh[3] else -INF
+	for name: String in here.plan.waters:
+		var half: float = here.plan.waters[name][0]
+		var line: Array = here.plan.waters[name][1]
+		var i := _beside(name, line, at)
+		if Vector2(at.x - line[i], at.z - line[i + 2]).length() < half + 1.0:
+			return line[i + 1] if height(at.x, at.z) < line[i + 1] else -INF
 	return -INF
+
+
+static var _last := {}           # 물길마다 마지막으로 찾은 자리. 곁에서부터 다시 찾는다
+
+
+## 물길에서 가장 가까운 자리의 번호
+static func _beside(name: String, line: Array, at: Vector3) -> int:
+	var best := 0
+	var least := INF
+	var before: Array = _last.get(name, [Vector2.INF, 0])
+	var flat := Vector2(at.x, at.z)
+	var from := 0
+	var upto := line.size()
+	if flat.distance_to(before[0]) < 4.0:
+		from = maxi(before[1] - 24, 0)
+		upto = mini(before[1] + 27, line.size())
+	for i in range(from, upto, 3):
+		var away := Vector2(flat.x - line[i], flat.y - line[i + 2]).length_squared()
+		if away < least:
+			least = away
+			best = i
+	_last[name] = [flat, best]
+	return best
 
 
 ## 물소리가 들리는 정도. 호수는 물가에서만 찰랑인다
 static func murmur(at: Vector3) -> float:
 	var least := 1e6
-	for line: Array in [here.plan.river, here.plan.outlet]:
+	for name: String in here.plan.waters:
+		var line: Array = here.plan.waters[name][1]
+		var wide: float = maxf(here.plan.waters[name][0] - 4.0, 0.0)
 		for i in range(0, line.size(), 9):
-			least = minf(least, Vector2(at.x - line[i], at.z - line[i + 2]).length_squared())
+			least = minf(least, pow(maxf(Vector2(at.x - line[i], at.z - line[i + 2]).length() - wide, 0.0), 2.0))
 	var lake: Array = here.plan.lake
 	var shore := absf(Vector2(at.x - lake[0], at.z - lake[1]).length() - lake[2])
 	return maxf(1.0 - smoothstep(3.0, 34.0, sqrt(least)), 0.35 * (1.0 - smoothstep(4.0, 22.0, shore)))
@@ -167,8 +231,11 @@ func _physics_process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group("player")
 		return
 	var at := _player.global_position
-	if at.x < WEST + 4.0:
+	if not holds(at) and at.x < WEST + 4.0:
+		if at.x > 40.0:
+			firm(at)
 		return
+	firm(at)
 	if not _crossed and at.x > 168.0:
 		_crossed = true
 		get_tree().call_group("notebook", "learn", "wilds")
@@ -179,7 +246,7 @@ func _physics_process(delta: float) -> void:
 		out.z = -1.0
 	elif at.z > AREA.end.y - RIM:
 		out.z = 1.0
-	if at.x < 100.0 and (at.z < 0.0 or at.z > 70.0):
+	if at.x < 100.0 and (at.z < 0.0 or at.z > 70.0) and not (at.z < CITY_SIDE.end.y - 4.0 and at.z > CITY_SIDE.position.y + 2.0):
 		out.x = -1.0
 	var deep := depth(at)
 	if deep > 1.0:                     # 헤엄은 못 친다. 더 깊은 쪽으로는 가지 않는다

@@ -2,17 +2,50 @@
 #include "res://forest/shaders/forest.gdshaderinc"
 
 uniform sampler2D height_tex : filter_nearest, repeat_disable;           // 1m마다의 높이
-uniform sampler2D relief_tex : filter_linear_mipmap, repeat_disable;     // 법선 XZ, 하늘이 트인 정도, 길
+uniform sampler2D relief_tex : filter_linear_mipmap, repeat_disable;     // 법선 XZ, 하늘이 트인 정도
+uniform sampler2D path_tex : filter_linear_mipmap, repeat_disable;       // 길(0.5m)
+uniform sampler2D crop_tex : filter_linear, repeat_disable;              // 밭: 밭둑에서 안쪽으로 들어온 정도, 무엇을 심었나(여덟로 나눈 값), 이랑의 방향
 uniform sampler2D cover_tex : filter_linear_mipmap, repeat_disable;      // 낙엽, 맨바위, 젖은 바닥, 나무 사이로 트인 정도
 uniform sampler2D sunny_tex : filter_linear, repeat_disable;             // 볕이 드는 때의 처음과 끝
-const vec3 AREA = vec3(84.0, -250.0, 520.0);                             // art/wilds/plan.py의 네모와 같다
+const vec4 AREA = vec4(64.0, -770.0, 2080.0, 1040.0);                    // art/wilds/region.py의 네모와 같다
+
+const vec3 MARSH = vec3(1720.0, 176.0, 128.0);                         // 안개 늪의 가운데와 둘레
+
+// 늪에 든 정도
+float marsh_at(vec2 xz) {
+	return smoothstep(MARSH.z, MARSH.z * 0.72, distance(xz, MARSH.xy));
+}
 
 vec2 area_uv(vec2 xz) {
-	return ((xz - AREA.xy) * 2.0 + 0.5) / (AREA.z * 2.0 + 1.0);
+	return (xz - AREA.xy + 0.5) / (AREA.zw + 1.0);
+}
+
+vec2 path_uv(vec2 xz) {
+	return ((xz - AREA.xy) * 2.0 + 0.5) / (AREA.zw * 2.0 + 1.0);
+}
+
+// 밭에 심은 것: x 들어온 정도, y 종류(1 밀, 2 그루터기, 3 갈아 놓은 밭, 4 푸성귀, 5 풀밭), z 이랑의 방향
+vec3 crop_at(vec2 xz) {
+	vec3 c = textureLod(crop_tex, area_uv(xz), 0.0).rgb;
+	vec2 own = texelFetch(crop_tex, ivec2(clamp(floor(xz - AREA.xy + 0.5), vec2(0.0), AREA.zw)), 0).gb;
+	return vec3(c.r, floor(own.x * 8.0 + 0.5), own.y * 3.14159);
+}
+
+// 이랑을 가로지르는 자리(m)
+float across(vec2 xz, float turn) {
+	return xz.y * cos(turn) - xz.x * sin(turn) + 0.10 * sin(dot(xz, vec2(cos(turn), sin(turn))) * 0.35);
+}
+
+// 여문 밀의 빛깔. 봄에는 푸르다
+vec3 wheat(vec2 at) {
+	float broad = value_noise(at * 0.03 + 9.0);
+	float mid = value_noise(at * 0.17);
+	vec3 a = mix(vec3(0.188, 0.136, 0.046), vec3(0.262, 0.198, 0.080), broad * 0.6 + mid * 0.4);
+	return mix(a, vec3(0.115, 0.165, 0.035) * (0.8 + 0.4 * mid), season.z * 0.92);
 }
 
 float height_at(vec2 xz) {
-	vec2 p = clamp(xz - AREA.xy, vec2(0.0), vec2(AREA.z - 0.001));
+	vec2 p = clamp(xz - AREA.xy, vec2(0.0), AREA.zw - 0.001);
 	ivec2 i = ivec2(floor(p));
 	vec2 f = p - vec2(i);
 	float a = texelFetch(height_tex, i, 0).r, b = texelFetch(height_tex, i + ivec2(1, 0), 0).r;

@@ -16,6 +16,8 @@ const KINDS := {
 	"block": [[["block__0"], ["block__1"], ["block__2"]], [11.0, 34.0]],
 	"boulder": [[["boulder__0"], ["boulder__1"], []], [14.0, 70.0]],
 	"log": [[["log__0"], []], [60.0]], "stump": [[["stump__0"], []], [50.0]], "sapling": [[["sapling__0"], []], [55.0]], "fern": [[["fern__0"], []], [30.0]],
+	"stook": [[["stook_straw__0"], ["stook_straw__1"], ["stook_straw__2"], []], [13.0, 42.0, 150.0]], "rick": [[["rick_straw__0", "rick_pole__0"], ["rick_straw__1"], ["rick_straw__2"]], [20.0, 60.0]],
+	"rail": [[["rail_wood__0"], ["rail_wood__1"], []], [16.0, 120.0]], "hedge": [[["hedge_leaf__0"], ["hedge_leaf__1"], ["hedge_leaf__2"]], [16.0, 52.0]],
 }
 const POSTS := {"elder_a": 0.92, "elder_b": 0.80, "oak_a": 0.60, "oak_b": 0.52, "fir_a": 0.30, "fir_b": 0.30}
 
@@ -28,6 +30,7 @@ const MOST := 700               ## 한꺼번에 그리는 그루 수의 끝
 
 var _meshes := {}
 var _looks := {}
+const BOXES := {"rail": Vector3(3.2, 1.6, 0.25), "hedge": Vector3(3.2, 2.0, 1.0), "rick": Vector3(2.8, 4.0, 2.8), "stook": Vector3(0.9, 1.6, 0.9)}      ## 상자 하나로 막는 것
 var plants: Dictionary           ## 종류마다의 숫자: 자리 x y z, 돌림, 크기, 하늘이 트인 정도
 var area := Wilds.AREA
 
@@ -45,13 +48,13 @@ var _reach := 1.0
 
 func _ready() -> void:
 	add_to_group("quality")
-	for file: String in ["res://wilds/models/trees.glb", "res://wilds/models/far_trees.glb", "res://forest/models/plants.glb", "res://mountain/models/plants.glb"]:
+	for file: String in ["res://wilds/models/trees.glb", "res://wilds/models/far_trees.glb", "res://forest/models/plants.glb", "res://mountain/models/plants.glb", "res://wilds/models/fields.glb"]:
 		var models: Node = load(file).instantiate()
 		for node: MeshInstance3D in models.find_children("*", "MeshInstance3D", true, false):
 			_meshes[String(node.name)] = node.mesh
 		models.free()
 	if plants.is_empty():
-		plants = Wilds.here.plan.plants
+		plants = Wilds.here.plants
 	for kind: String in KINDS:
 		_plant(kind)
 	set_quality(Quality.LEVELS[Quality.level])
@@ -68,6 +71,10 @@ func _look(piece: String) -> ShaderMaterial:
 		return _looks[key]
 	var look := ShaderMaterial.new()
 	var folder := Wilds.FOLDER + "textures/"
+	if key.ends_with("_straw"):
+		return HouseModel.material("wild_straw", "res://lower/textures/straw", {tint = Color(0.62, 0.50, 0.29), saturation = 0.8})
+	if key in ["rail_wood", "rick_pole"]:
+		return HouseModel.material("wild_driftwood", "res://alley/textures/timber", {tint = Color(1.45, 1.25, 1.02), saturation = 0.25})
 	if key.ends_with("_wood"):
 		look.shader = load("res://forest/shaders/solid.gdshader")
 		look.set_shader_parameter("albedo_tex", load(folder + "oak.webp"))
@@ -106,7 +113,7 @@ func _many(piece: String, count: int) -> MultiMeshInstance3D:
 
 ## 칸마다 무엇이 자라는지만 적어 두고, 가까이에서 한 그루씩 그릴 것을 마련한다
 func _plant(kind: String) -> void:
-	var numbers: Array = plants[kind]
+	var numbers: PackedFloat32Array = plants.get(kind, PackedFloat32Array())
 	for i in range(0, numbers.size(), 6):
 		var cell: Dictionary = _index.get_or_add(Vector2i(floori(numbers[i] / CELL), floori(numbers[i + 2] / CELL)), {})
 		if not cell.has(kind):
@@ -122,7 +129,7 @@ func _plant(kind: String) -> void:
 			var node := _many(piece, MOST)
 			node.multimesh.visible_instance_count = 0
 			node.custom_aabb = AABB(Vector3(area.position.x - 20.0, -20, area.position.y - 20.0), Vector3(area.size.x + 40.0, 110, area.size.y + 40.0))
-			if level < 2 and (piece.contains("wood") or piece.contains("trunk") or piece.contains("leaf") or kind in ["block", "boulder"]):
+			if level < 2 and (piece.contains("wood") or piece.contains("trunk") or piece.contains("leaf") or piece.contains("rail") or kind in ["block", "boulder", "rick", "stook"]):
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			nodes.append(node)
 		near.append(nodes)
@@ -137,11 +144,11 @@ static func _middle(key: Vector2i) -> Vector2:
 func _raise(key: Vector2i) -> void:
 	var cell := {"far": [], "near": false, "body": null}
 	for kind: String in _index[key]:
-		var numbers: Array = plants[kind]
+		var numbers: PackedFloat32Array = plants[kind]
 		var rows := []
 		for i: int in _index[key][kind]:
 			var turned := Basis(Vector3.UP, numbers[i + 3]).scaled(Vector3.ONE * float(numbers[i + 4]))
-			rows.append([Transform3D(turned, Vector3(numbers[i], numbers[i + 1], numbers[i + 2])), Color(numbers[i + 5], fmod(i * 0.1031 + float(numbers[i + 3]), 1.0), 0, 0)])
+			rows.append([Transform3D(turned, Vector3(numbers[i], numbers[i + 1], numbers[i + 2])), Color(numbers[i + 5], fmod(i * 0.1031 + numbers[i + 3], 1.0), 0, 0)])
 		cell[kind] = rows
 		var last: Array = KINDS[kind][0][-1]
 		if last and kind == "block":     # 작은 돌은 멀리서 점으로만 보이므로 일찍 뺀다
@@ -186,6 +193,10 @@ func _harden(cell: Dictionary) -> void:
 				post.radius = POSTS[kind] * size
 				post.height = 5.0
 				_block(body, post, Transform3D(Basis(), at.origin + Vector3(0, 2.0, 0)))
+			elif BOXES.has(kind):
+				var box := BoxShape3D.new()
+				box.size = BOXES[kind] * size
+				_block(body, box, Transform3D(at.basis.orthonormalized(), at.origin + Vector3(0, box.size.y * 0.35, 0)))
 			elif _hulls.has(kind) and size > 0.45:
 				var scaled := ConvexPolygonShape3D.new()
 				var points: PackedVector3Array = _hulls[kind].duplicate()

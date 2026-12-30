@@ -209,30 +209,41 @@ def whole_way(way, R):
     return np.vstack([head, over_bridge(way, R)[len(head):]])
 
 
-def far():
-    """옛 들판 너머 지평선까지의 땅. 산 위에서 내려다볼 때 세상이 끊겨 보이지 않게 한다"""
+def far_height(x, z):
+    """아무것도 만들지 않은 먼 땅의 높이. 동쪽 땅(art/wilds)의 가장자리도 여기에 이어진다"""
     import relief as R
     from geo import fbm
     from nature import land_height
+    h = land_height(x, -z)
+    away = np.hypot(x + 60, z + 60)
+    roll = R.smooth(300, 800, away)
+    h = h + roll * (22 * fbm(x * .0045, z * .0045, 261, 3) - 10)
+    # 먼 산줄기: 서쪽과 북쪽은 높고, 남동쪽은 낮은 언덕. 동쪽 땅의 끝 너머로는 카르둔의 산이 선다
+    west = .5 - .5 * np.cos(np.arctan2(-(z + 60), x + 60) - np.radians(-35))
+    range_ = np.maximum(R.smooth(1000, 2100, away) * (.22 + .78 * west), R.smooth(2020, 2500, x) * .85)
+    # 동쪽 땅 둘레의 산은 물러선다
+    gap = np.hypot(np.maximum(np.maximum(64 - x, x - 2144), 0), np.maximum(np.maximum(-770 - z, z - 270), 0))
+    range_ = range_ * np.where(x > 0, R.smooth(0, 520, gap), 1)
+    ridge = (1 - np.abs(fbm(x * .0016 + 7, z * .0016, 262, 5)) * 2.3)
+    h = h + range_ * (90 + 330 * np.clip(ridge, 0, 1) ** 1.6) * R.smooth(3600, 2900, away)
+    return h + 190 * R.smooth(3250, 3600, away)          # 산 위에서도 땅끝이 지평선보다 낮아 보이지 않게
+
+
+def far():
+    """옛 들판 너머 지평선까지의 땅. 산 위에서 내려다볼 때 세상이 끊겨 보이지 않게 한다"""
+    import relief as R
     mid = np.array([-70., -90.])
     rings, n = np.concatenate([np.geomspace(150, 900, 30), np.geomspace(980, 3600, 24)]), 168
     a = np.arange(n) * 2 * np.pi / n
     r, a = np.meshgrid(rings, a, indexing="ij")
     x, z = mid[0] + r * np.cos(a) * 1.0, mid[1] + r * np.sin(a)
-    h = land_height(x, -z)
-    away = np.hypot(x + 60, z + 60)
-    roll = R.smooth(300, 800, away)
-    h = h + roll * (22 * fbm(x * .0045, z * .0045, 261, 3) - 10)
-    # 먼 산줄기: 서쪽과 북쪽은 높고, 남동쪽은 낮은 언덕
-    west = .5 - .5 * np.cos(np.arctan2(-(z + 60), x + 60) - np.radians(-35))
-    range_ = R.smooth(1000, 2100, away) * (.22 + .78 * west)
-    ridge = (1 - np.abs(fbm(x * .0016 + 7, z * .0016, 262, 5)) * 2.3)
-    h = h + range_ * (90 + 330 * np.clip(ridge, 0, 1) ** 1.6) * R.smooth(3600, 2900, away)
-    h = h + 190 * R.smooth(3250, 3600, away)          # 산 위에서도 땅끝이 지평선보다 낮아 보이지 않게
+    h = far_height(x, z)
     # 이미 땅이 있는 데서는 그 밑으로 내려간다
     inside = np.maximum(np.minimum.reduce([x + 252, 252 - x, z + 340, 132 - z]), np.minimum.reduce([x - R.X0 - 6, R.X1 - x, z - R.Z0 - 6, R.Z1 - 6 - z]))
-    inside = np.maximum(inside, np.minimum.reduce([x - 90, 604 - x, z + 250, 270 - z]))          # 동쪽 벌판(art/wilds)
+    inside = np.maximum(inside, np.minimum.reduce([x - 90, 2144 - x, z + 770, 270 - z]))          # 동쪽 벌판(art/wilds)
     h = h - 9 * R.smooth(-1, 14, inside)
+    around = np.minimum.reduce([x - 300, 2844 - x, z + 1470, 970 - z])          # 동쪽 벌판의 둘레에는 아래에서 촘촘한 띠를 따로 덮는다
+    h = h - 26 * R.smooth(20, 140, around)
     v = np.stack([x, h, z], -1)
     dr, da = np.gradient(v, axis=0), np.roll(v, -1, 1) - np.roll(v, 1, 1)
     N = np.cross(da, dr)
@@ -246,7 +257,24 @@ def far():
     gone = (inside.ravel()[t] > 30).all(1)
     m = glb.Model()
     m.add("far", v.reshape(-1, 3), t[~gone], v[..., [0, 2]].reshape(-1, 2), N.reshape(-1, 3))
+    out = np.array([13., 32, 60, 100, 160, 240, 340, 460, 580, 699])
+    xs = np.concatenate([np.arange(301, 2130, 24.), [2130, 2144], 2144 + out])
+    zs = np.concatenate([-770 - out[::-1], [-770, -756], np.arange(-730, 250, 26.), [256, 270], 270 + out])
+    X, Z = np.meshgrid(xs, zs)
+    Y = far_height(X, Z)
+    e = 4.
+    N2 = np.stack([(far_height(X - e, Z) - far_height(X + e, Z)) / (2 * e), np.ones(X.shape), (far_height(X, Z - e) - far_height(X, Z + e)) / (2 * e)], -1)
+    N2 /= np.linalg.norm(N2, axis=-1, keepdims=True)
+    within = np.minimum.reduce([2144 - X, Z + 770, 270 - Z])
+    Y = Y - 9 * R.smooth(.5, 13, within)
+    rim_ = (X < 302) | (X > 2840) | (Z < -1466) | (Z > 966)
+    Y = np.where(rim_, Y - 45, Y)
+    k = np.arange(X.size).reshape(X.shape)
+    q = np.concatenate([np.stack([k[:-1, :-1], k[1:, 1:], k[:-1, 1:]], -1).reshape(-1, 3), np.stack([k[:-1, :-1], k[1:, :-1], k[1:, 1:]], -1).reshape(-1, 3)])
+    q = q[~(within.ravel()[q] > 10).all(1)]
+    m.add("near", np.stack([X, Y, Z], -1).reshape(-1, 3), q, np.stack([X, Z], -1).reshape(-1, 2), N2.reshape(-1, 3))
     m.save(f"{GAME}/models/far.glb")
+    print("띠", len(q))
     print("far", (~gone).sum(), h.max().round())
 
 

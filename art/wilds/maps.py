@@ -175,6 +175,12 @@ def water(H, d, x, z):
                 t = inv.reshape(-1, 3)[:, ::-1]
                 m.add(f"{part}__{r}_{c}", v, t, w, np.tile([0, 1., 0], (len(v), 1)), np.stack([deep, calm[a, b], deep * 0, deep * 0 + 1], -1))
                 n += len(t)
+    lane(m, H)
+    m.save(f"{GAME}/models/water.glb")
+    print("물", n)
+
+
+def lane(m, H):
     # 아랫마을의 밭 사이로 난 길: 땅에 얹는 얇은 띠. 정점 색 R은 가장자리에서 옅어지는 정도
     p = curve(LANE, .3)
     ahead = np.gradient(p, axis=0); ahead /= np.linalg.norm(ahead, axis=1, keepdims=True)
@@ -191,8 +197,6 @@ def water(H, d, x, z):
     if np.cross(v[tri[0, 1]] - v[tri[0, 0]], v[tri[0, 2]] - v[tri[0, 0]])[1] < 0:
         tri = tri[:, ::-1]
     m.add("lane__0", v, tri, v[:, [0, 2]], np.tile([0, 1., 0], (len(v), 1)), np.stack([fade, fade * 0, fade * 0, fade * 0 + 1], -1).reshape(-1, 4))
-    m.save(f"{GAME}/models/water.glb")
-    print("물", n)
 
 
 def soil(x, z):
@@ -219,6 +223,7 @@ def soil(x, z):
 
 def cut():
     """새 땅에 덮이는 옛 들판과 먼 나무를 골목의 모형에서 걷어 낸다. 여러 번 해도 된다"""
+    from region import BD, BW, BX, BZ
     path = os.path.join(HERE, "../../game/alley/models/nature.glb")
     j, data = glb.split(path)
     for node in j["nodes"]:
@@ -230,7 +235,7 @@ def cut():
             a = j["accessors"][p["indices"]]
             t = glb.accessor(j, data, p["indices"]).reshape(-1, 3).copy()
             c = q[t]
-            inside = ((c[..., 0] > X0 + 9) | (c[..., 0] > 80) & (c[..., 2] > -17) & (c[..., 2] < 67)) & (c[..., 0] < X0 + SIZE - 5) & (c[..., 2] > Z0 + 5) & (c[..., 2] < Z0 + SIZE - 5)
+            inside = ((c[..., 0] > X0 + 9) | (c[..., 0] > 76) & (c[..., 2] < -133) | (c[..., 0] > 80) & (c[..., 2] > -17) & (c[..., 2] < 67)) & (c[..., 0] < BX + BW - 5) & (c[..., 2] > BZ + 5) & (c[..., 2] < BZ + BD - 5)
             gone = inside.all(1) if name.startswith("land") else inside.any(1)
             t[gone] = 0
             view = j["bufferViews"][a["bufferView"]]
