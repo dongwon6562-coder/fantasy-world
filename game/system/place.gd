@@ -59,7 +59,7 @@ static func is_together(a: Vector3, b: Vector3) -> bool:
 static func describe(at: Vector3) -> String:
 	var name := of(at)
 	if name == "city":
-		return "도시 앞 돌다리" if not City.inside(at) else "성 앞마당" if at.z < -243.0 else "큰 도시의 시장" if at.z < -205.0 else "큰 도시의 거리"
+		return "아우렌부르크 앞 돌다리" if not City.inside(at) else "성 앞마당" if at.z < -243.0 else "아우렌부르크의 시장" if at.z < -205.0 else "아우렌부르크의 거리"
 	if name == "street" and Wilds.holds(at):
 		return Wilds.name_at(at)
 	if name == "street" and Mountain.on_land(at):
@@ -74,4 +74,4 @@ static func describe(at: Vector3) -> String:
 		return Homes.NAMES[name.right(2)]
 	if name == "street" and Homes.has(at):
 		return "아랫마을"
-	return NAMES[name] if NAMES.has(name) else "숲" if at.z < Forest.EDGE else "마을 밖 들판" if at.z < Forest.GATE else "아치 너머" if at.z < -25.0 else "마을 광장" if at.z > 8.0 else "골목"
+	return NAMES[name] if NAMES.has(name) else "숲" if at.z < Forest.EDGE else "아벤탈 밖 들판" if at.z < Forest.GATE else "아치 너머" if at.z < -25.0 else "아벤탈 광장" if at.z > 8.0 else "골목"

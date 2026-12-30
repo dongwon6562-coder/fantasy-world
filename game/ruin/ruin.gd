@@ -1,7 +1,7 @@
 class_name Ruin
 extends Node3D
 ## 숲 너머의 옛 유적. 무너진 마당에서 계단을 내려가면 빛이 들지 않는 지하가 있다. 모형은 art/ruin이 만들고 자리는 세상 좌표 그대로다.
-## 누가 왜 지었는지는 아무도 모른다. 아직 정하지 않은 이야기이므로 글에서도 단정하지 않는다.
+## 사람과 몬스터가 함께 살던 옛 나라의 도시. 마을에는 기억하는 사람이 없고, 홀의 벽화만 그것을 말해 준다.
 
 const MODEL := "res://ruin/models/ruin.glb"
 const PICTURES := "res://ruin/textures/"
@@ -78,6 +78,7 @@ func _ready() -> void:
 	_add_shades()
 	_add_shaft()
 	add_child(RuinFinds.new(self))
+	add_child(RuinMurals.new(self))
 	add_child(Rockback.new())
 	add_child(Deep.new(self))
 	_air.stream = load("res://ruin/sounds/cave.ogg")

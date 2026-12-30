@@ -24,7 +24,7 @@ const LESSONS := {
 	"ride": ["말 타기", "막대를 끝까지 밀면 빠르게 걷고, 박차를 넣으면 달린다. 달리다가 낮은 울타리를 만나면 뛰어넘는다. 멀리 두고 왔으면 휘파람을 불자. 기둥에 매어 두면 밤에도 돌아가지 않는다.", "농가 풀밭에 하누스라는 말이 있다. 친해지거나 발터에게 물어보면 태워 줄지도 모른다.", "beast horse"],
 	"tavern": ["주점의 밤", "저녁이면 여관에 사람들이 모인다. 맥주 한 잔을 사서 긴 탁자에 앉으면 건배할 수 있다.", "저녁이면 여관에서 노랫소리가 난다.", "place inn"],
 	"room": ["방 꾸미기", "리네트와 군터에게 산 것을 내 방에 놓는다. 가구도 옮길 수 있다.", "방이 조금 허전하다. 천 가게와 그릇 가게를 둘러보자.", "place cloth"],
-	"city": ["큰 도시", "숲 북쪽 끝에서 돌다리를 건너면 성문이다. 송어와 버섯은 여기서 더 비싸게 팔린다. 칼은 칼집에 넣어 두자.", "숲 너머로 성의 탑이 보인다. 그 아래에 큰 도시가 있다고 한다.", "place citygate"],
+	"city": ["아우렌부르크", "숲 북쪽 끝에서 돌다리를 건너면 성문이다. 송어와 버섯은 여기서 더 비싸게 팔린다. 칼은 칼집에 넣어 두자.", "숲 너머로 성의 탑이 보인다. 그 아래에 큰 도시가 있다고 한다.", "place citygate"],
 	"citydoor": ["도시의 가게들", "주점에서는 저녁을 먹고 하룻밤 묵을 수 있다. 다친 데는 약방에서 고치고, 초 가게의 상자를 날라 주면 심부름값을 받는다. 저마다 사는 사람의 하루가 있어, 밤이면 다들 주점에 모인다.", "시장 옆에 불을 켠 주점이 있다. 도시 사람들은 저녁이면 거기 모인다고 한다.", "place cityinn"],
 	"mountain": ["바람 부는 산", "큰 바람 앞에는 휘파람 같은 소리가 난다. 멈춰 서거나 바위 뒤에 붙으면 밀리지 않는다. 비룡은 덮치기 전에 운다. 그때 옆으로 비키거나 방패로 막자.", "마을 서쪽에 바람 부는 산이 있다. 꼭대기에는 무언가 큰 것이 돌고 있다.", "place foot"],
 	"icecave": ["얼음 동굴", "서리귀는 눈이 없다. 몸을 숙이고 천천히 걸으면 듣지 못한다. 고드름이 깨지는 소리에는 귀가 먹어 비틀거린다. 여름에도 몸이 어니 겉옷을 챙기자.", "산길의 벼랑턱 곁에 얼음이 흘러내린 굴이 있다고 한다.", "place icecave"],
@@ -182,7 +182,7 @@ func ideas() -> Array:
 		elif learned.has("gather") and Village.is_alive("isolde"):
 			_add(out, "learn_hunt", "활 배우기", LESSONS.hunt[2], LESSONS.hunt[3])
 		if not learned.has("city") and not City.here.law.is_barred():
-			_add(out, "learn_city", "큰 도시에 가 보기", LESSONS.city[2], "place citygate")
+			_add(out, "learn_city", "아우렌부르크에 가 보기", LESSONS.city[2], "place citygate")
 		elif not learned.has("citydoor") and not City.here.law.is_barred():
 			_add(out, "learn_citydoor", "도시의 주점에 들르기", LESSONS.citydoor[2], "place cityinn")
 		elif not learned.has("mountain"):
@@ -198,7 +198,7 @@ func ideas() -> Array:
 		elif not learned.has("relic") and Requests.rank() >= 2:
 			_add(out, "learn_relic", "벌판의 보물 찾기", LESSONS.relic[2], LESSONS.relic[3])
 		elif not City.here.law.is_barred() and (Bag.count("trout") > 1 or Bag.count("chanterelle") > 2):
-			_add(out, "sell_city", "큰 시장에서 팔기", "숲에서 얻은 것이 모였다. 큰 도시에서는 값을 더 쳐준다고 한다.", "place market")
+			_add(out, "sell_city", "큰 시장에서 팔기", "숲에서 얻은 것이 모였다. 아우렌부르크에서는 값을 더 쳐준다고 한다.", "place market")
 		if "jan" in Ties.heard or "valter" in Ties.heard:
 			if Ties.quarrel != "peace":
 				_add(out, "fence", "얀과 발터의 다툼", "경계 때문에 둘이 말도 안 한다. 오래 산 사람에게 옛날 일을 물어보자.", "who jan" if "stone" in Ties.heard else "who fritz")

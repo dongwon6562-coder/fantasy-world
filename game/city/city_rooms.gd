@@ -5,7 +5,7 @@ extends Node3D
 ## 집 도면의 자리는 문이 있는 벽에서 안으로 -x, 벽을 따라 y다.
 
 const HERE := "res://city/inside/"
-const NAMES := {"tv": "큰 도시의 주점", "ap": "큰 도시의 약방", "cd": "큰 도시의 초 가게"}
+const NAMES := {"tv": "아우렌부르크의 주점", "ap": "아우렌부르크의 약방", "cd": "아우렌부르크의 초 가게"}
 const SIGNS := {"tv": "주점", "ap": "약방", "cd": "초 가게"}
 const BOARD := Vector3(0.80, 0.56, 0.036)        ## 문 옆에 내건 간판
 const HANG := {"tv": 1.0, "ap": -1.0, "cd": -1.0}  ## 간판을 문의 어느 쪽에 다는가

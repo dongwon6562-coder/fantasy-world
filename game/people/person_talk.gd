@@ -133,6 +133,13 @@ func setup(body: PersonBody, ui: CanvasLayer, folder: String, who: String) -> vo
 		more = load(COMPANY % who + who + "_mouth.json").data
 		for key: String in more:
 			_mouths["co_" + key] = more[key]
+	if ResourceLoader.exists(Lore.LINES % who + who + "_mouth.json"):
+		more = load(Lore.LINES % who + who + ".json").data
+		for topic: String in more:
+			_lines["lo_" + topic] = more[topic]
+		more = load(Lore.LINES % who + who + "_mouth.json").data
+		for key: String in more:
+			_mouths["lo_" + key] = more[key]
 	harm = PersonHarm.new()
 	owner.add_child.call_deferred(harm)
 	harm.ready.connect(func() -> void: harm.setup(who, _body, self), CONNECT_ONE_SHOT)
@@ -606,8 +613,8 @@ func _next_line() -> void:
 
 
 func _utter(key: String, text: String, shown: bool) -> void:
-	var folder := Hearts.LINES % _who if key.begins_with("he_") else SEASON % _who if key.begins_with("se_") else COMPANY % _who if key.begins_with("co_") else EVENTS % _who if key.begins_with("ev_") else HARM % _who if key.begins_with("harm_") else GUILD % _who if key.begins_with("guild_") else _folder
-	var mood: Array = moods[key] if folder == _folder else Hearts.mood(key) if key.begins_with("he_") else SEASON_MOODS.get(key.get_slice("_", 1), ["explain", 0.6]) if key.begins_with("se_") else ["nod", 0.6] if key.begins_with("guild_") else _event_mood(key) if key.begins_with("ev_") else Company.mood(key) if key.begins_with("co_") else HARM_MOODS[key.trim_prefix("harm_").get_slice("_", 0)]
+	var folder := Lore.LINES % _who if key.begins_with("lo_") else Hearts.LINES % _who if key.begins_with("he_") else SEASON % _who if key.begins_with("se_") else COMPANY % _who if key.begins_with("co_") else EVENTS % _who if key.begins_with("ev_") else HARM % _who if key.begins_with("harm_") else GUILD % _who if key.begins_with("guild_") else _folder
+	var mood: Array = moods[key] if folder == _folder else Lore.mood(key) if key.begins_with("lo_") else Hearts.mood(key) if key.begins_with("he_") else SEASON_MOODS.get(key.get_slice("_", 1), ["explain", 0.6]) if key.begins_with("se_") else ["nod", 0.6] if key.begins_with("guild_") else _event_mood(key) if key.begins_with("ev_") else Company.mood(key) if key.begins_with("co_") else HARM_MOODS[key.trim_prefix("harm_").get_slice("_", 0)]
 	_body.cheer = mood[1]
 	_body.feel = PersonFeel.of(key, mood)
 	if mood[0] and (mood[0] != "explain" or _body.waist.is_empty()):
@@ -618,7 +625,7 @@ func _utter(key: String, text: String, shown: bool) -> void:
 		if other != self:
 			other._body.listen(_body.feel)
 	get_tree().call_group("tavern", "heard", self, _body.feel)
-	_body.talk(load(folder + key.trim_prefix("harm_").trim_prefix("guild_").trim_prefix("ev_").trim_prefix("co_").trim_prefix("se_").trim_prefix("he_") + ".ogg"), _mouths[key])
+	_body.talk(load(folder + key.trim_prefix("harm_").trim_prefix("guild_").trim_prefix("ev_").trim_prefix("co_").trim_prefix("se_").trim_prefix("he_").trim_prefix("lo_") + ".ogg"), _mouths[key])
 	if shown:
 		_ui.show_line(title, text, _in_talk)
 
@@ -756,6 +763,8 @@ func _with_heart(topics: Array) -> Array:
 		more.append(STORY)
 	if not Bag.is_empty() and not Bonds.has_done(_who, "gift"):
 		more.append(GIFT)
+	if more.size() < 3 and Lore.topic_for(_who, _lines):     # 늘 묻는 말이 둘은 남게 한다
+		more.push_front(Lore.topic_for(_who, _lines))
 	return topics.slice(0, mini(topics.size() - 1, CROWD - 1 - more.size())) + more + [topics[-1]]
 
 
@@ -823,6 +832,9 @@ func _choose(index: int) -> void:
 			_offer_gifts()
 		"keep":
 			_offer_topics()
+		_ when topic.begins_with("lo_"):
+			Lore.hear(_who, topic.trim_prefix("lo_"))
+			_say(topic, _offer_topics)
 		_ when topic.begins_with("he_"):
 			Hearts.answer(self, topic)
 		"story":
