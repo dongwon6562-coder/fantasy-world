@@ -33,6 +33,11 @@ const ALL := {
 	"wild_battle": {kind = "hunt", who = "fritz", beast = "wild_battle", many = 4, days = 8, pay = 84, fame = 16, rank = 2, title = "잠들지 못한 이들", text = "황제가 오기 전, 일곱 나라가 해마다 싸우던 벌판일세. 밤이면 갑옷이 걸어 다닌다네. 내 할아버지의 형님도 거기서 돌아오지 못했어. 이제 그만 쉬게 해 주게. 낮에 가면 녹슨 칼뿐일세."},
 	"wild_grove": {kind = "hunt", who = "berta", beast = "wild_grove", many = 2, days = 9, pay = 96, fame = 18, rank = 3, title = "깊은 숲의 두 그림자", text = "동쪽의 깊은 숲에 천 년 묵은 나무가 있단다. 약이 되는 이끼가 거기만 나는데, 돌트롤 둘이 나무를 차지했구나. 하나씩 떼어 놓지 못하면 가지 말거라."},
 	"wild_cave": {kind = "hunt", who = "gerda", beast = "wild_cave", many = 1, days = 12, pay = 170, fame = 26, rank = 3, title = "굴의 주인", text = "깊은 숲 끝의 바위굴. 길드가 세 번 사람을 보냈고, 두 번은 아무도 돌아오지 않았습니다. 돌트롤인데 보통 놈의 세 배는 버팁니다. 내리찍은 다음에만 다가가세요. 은패가 아니면 이 종이를 떼지 마십시오."},
+	"wild_orchard": {kind = "hunt", who = "valter", beast = "wild_orchard", many = 5, days = 8, pay = 58, fame = 11, rank = 1, title = "과수원의 도둑", text = "성문을 나가 왕의 길로 한참 가면 밀밭 마을이 있소. 그 북쪽 과수원에 고블린 다섯이 눌러앉았다오. 사과만 먹으면 말을 안 하겠는데, 가지까지 꺾어 불을 땐다는구려."},
+	"wild_road": {kind = "hunt", who = "lothar", beast = "wild_road", many = 6, days = 9, pay = 105, fame = 18, rank = 2, title = "다리 건너의 통행세", text = "아우렌 다리를 건너면 북쪽 풀밭에 여섯 놈이 숨어 있다. 지나는 수레마다 통행세를 걷는다더군. 왕의 이름을 대면서. 활잡이가 둘이니 트인 데서 서 있지 말 것."},
+	"wild_abbey": {kind = "hunt", who = "berta", beast = "wild_abbey", many = 5, days = 9, pay = 118, fame = 20, rank = 3, title = "수도원의 밤 기도", text = "강 건너 허물어진 수도원에서 밤마다 발소리가 난단다. 수도원을 지키던 이들의 갑옷이야. 지킬 사람이 없는데도 자리를 못 떠나는구나. 밤에만 걷고, 좁은 문에서는 하나씩 온단다."},
+	"toad": {kind = "hunt", who = "gerda", beast = "toad", many = 1, days = 12, pay = 170, fame = 28, rank = 3, title = "움직이는 갈대섬", text = "안개 늪에 간 갈대꾼 셋이 돌아오지 않았습니다. 살아 온 하나는 갈대섬이 눈을 떴다고만 합니다. 물이 깊은 웅덩이 곁을 조심하세요. 혀에 감기면 끌려가기 전에 베어야 합니다."},
+	"wild_quarry": {kind = "hunt", who = "gerda", beast = "wild_quarry", many = 3, days = 10, pay = 150, fame = 24, rank = 3, title = "채석장의 새 주인", text = "성벽의 돌을 떠내던 채석장입니다. 돌트롤 셋이 들어앉은 뒤로 석공이 하나도 안 갑니다. 셋을 한꺼번에 깨우면 길드도 도울 수 없습니다. 멀리서 하나씩 불러내세요."},
 	"creeper": {kind = "hunt", who = "konrad", beast = "creeper", many = 1, days = 9, pay = 110, fame = 20, rank = 2, title = "호수 밑의 그림자", text = "얼음 굴 끝에 언 호수가 있소. 같이 들어간 셋 중에 나만 나왔소. 얼음 밑에 사는 것이오. 불을 넉넉히 챙기고, 발밑이 빛나거든 뛰시오."},
 }
 const RANKS := [["나무패", 0], ["구리패", 6], ["쇠패", 20], ["은패", 45]]       ## 이름, 그때까지 쌓인 이름값
@@ -109,6 +114,8 @@ func board() -> Array:
 func _can_be(name: String) -> bool:
 	if name == "wyvern":
 		return is_instance_valid(Wyvern.here) and Wyvern.here.slain < 0
+	if name == "toad":
+		return is_instance_valid(Toad.here) and Toad.here.is_back()
 	if name == "tusker":
 		return is_instance_valid(Tusker.here) and Tusker.here.is_back()
 	if name == "creeper":

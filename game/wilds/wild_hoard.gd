@@ -1,6 +1,6 @@
 class_name WildHoard
 extends Node3D
-## 벌판과 깊은 숲에 숨은 보물 궤짝 다섯. 한 번 열면 끝이고, 넷에는 유물이 하나씩 들어 있다. 지키는 것들은 lairs.gd가 세운다.
+## 벌판과 깊은 숲에 숨은 보물 궤짝들. 한 번 열면 끝이고, 옛 벌판의 넷에는 유물이 하나씩 들어 있다. 지키는 것들은 lairs.gd가 세운다.
 
 const CHEST := "res://home/models/home.glb"
 ## 궤짝: 든 것, 열었을 때의 말, 지키는 무리의 자리
@@ -10,6 +10,12 @@ const HOARD := {
 	"battle": {relic = "seal", coins = 60, stuff = {"blue": 4}, site = "wild_battle", text = "깃발 아래에 묻혀 있던 궤짝이다. 이름을 긁어 낸 인장이 나왔다."},
 	"cave": {relic = "core", coins = 120, stuff = {"hide": 3, "blue": 5}, site = "wild_cave", text = "굴의 주인이 모아 둔 것들이다. 맨 밑에서 검은 돌이 천천히 뛰고 있다."},
 	"farm": {coins = 40, stuff = {"leather": 6, "scrap": 8, "charm": 2}, site = "wild_farm", text = "고블린이 농가에서 긁어모은 것이다. 아이의 나무 말도 하나 들어 있다."},
+	"orchard": {coins = 35, stuff = {"leather": 4, "scrap": 6, "charm": 2}, site = "wild_orchard", text = "사과 상자 밑에 궤짝이 있다. 고블린이 마을에서 하나씩 훔쳐 모은 것이다."},
+	"road": {coins = 95, stuff = {"scrap": 10, "leather": 5, "blue": 3}, site = "wild_road", text = "통행세를 모아 둔 궤짝이다. 이름과 액수를 적은 종이가 들어 있다. 왕의 도장은 가짜다."},
+	"abbey": {coins = 80, stuff = {"blue": 6, "scrap": 6}, site = "wild_abbey", text = "제단 뒤에 숨겨 둔 궤짝이다. 맨 위의 쪽지에 \"돌아오면 다시 종을 치자\"고 적혀 있다."},
+	"quarry": {coins = 110, stuff = {"hide": 4, "scale": 4, "blue": 4}, site = "wild_quarry", text = "석공들이 두고 간 품삯이다. 망치 자국이 난 뚜껑을 트롤은 끝내 열지 못했다."},
+	"fisher": {coins = 24, stuff = {"fang": 2, "leather": 3}, site = "", text = "그물 더미 밑에 작은 궤짝이 있다. 안에 \"큰 물고기를 잡으면 배를 새로 산다\"고 적혀 있다."},
+	"shepherd": {coins = 18, stuff = {"pelt": 4, "leather": 2}, site = "", text = "양털 사이에 묻어 둔 궤짝이다. 양치기는 겨울을 날 돈을 남겨 두고 떠났다."},
 }
 
 static var here: WildHoard
@@ -34,6 +40,12 @@ func _ready() -> void:
 	_lay("battle", _ground(WildThings.BATTLE + Vector2(-2.2, 0.6), 2.2), mesh)
 	_lay("cave", Transform3D(cave, Wilds.on(WildThings.CAVE.x, WildThings.CAVE.y, 0.0) + cave * Vector3(0.3, 0, -0.9)), mesh)
 	_lay("farm", _ground(WildThings.FARM + Vector2(5.4, -4.6), 1.3), mesh)
+	_lay("orchard", _ground(Vector2(950.0, -509.0), 0.5), mesh)
+	_lay("road", _ground(Vector2(1340.6, -170.4), 2.3), mesh)
+	_lay("abbey", _ground(Vector2(1616.2, 81.6), -PI / 2 - 0.25), mesh)
+	_lay("quarry", _ground(Vector2(1498.8, -561.8), -1.3), mesh)
+	_lay("fisher", _ground(Vector2(1080.5, 180.5), -0.8), mesh)
+	_lay("shepherd", _ground(Vector2(649.0, -566.0), 1.0), mesh)
 
 
 func _ground(at: Vector2, way: float) -> Transform3D:

@@ -25,6 +25,14 @@ const SITES := {
 	"wild_grove": {at = Vector3(298, 0, -124), quest = "wild_grove", again = 12, hard = 2.1, who = [["troll", "log", 0.15, Vector2(5.5, 4.0), 0.6], ["troll", "log", 0.93, Vector2(-6.5, -1.5), -1.4]]},
 	"wild_battle": {models = ["troll"], at = Vector3(330, 0, 112), quest = "wild_battle", again = 6, hard = 2.0, night = true, who = [
 		["husk", "blade", 0.20, Vector2(-1.5, 3.4), 2.8], ["husk", "blade", 0.45, Vector2(6.8, -1.6), 1.2], ["husk", "blade", 0.70, Vector2(-7.4, -4.4), -2.0], ["husk", "blade", 0.90, Vector2(2.4, 9.5), 0.3]]},
+	# 아우렌 강 둘레의 넓은 땅. 과수원의 도둑이 가장 약하고 채석장이 가장 세다
+	"wild_orchard": {at = Vector3(948, 0, -505), quest = "wild_orchard", again = 6, hard = 1.4, models = ["goblin"], who = [
+		["goblin", "cleaver", 0.31, Vector2(-1.5, 2.2), 0.4], ["goblin", "club", 0.58, Vector2(3.4, 0.6), -1.1], ["goblin", "club", 0.12, Vector2(-5.2, -2.4), 1.7], ["goblin", "cleaver", 0.77, Vector2(1.2, -5.8), 2.8], ["goblin", "club", 0.93, Vector2(6.8, 5.4), -0.6]]},
+	"wild_road": {at = Vector3(1345, 0, -175), quest = "wild_road", again = 9, hard = 1.8, models = ["bandit1", "bandit2", "bandit3", "bandit4"], who = [
+		["bandit", "sword", 0.29, Vector2(-3.4, 2.6), 2.4], ["bandit", "sword", 0.56, Vector2(3.8, 3.0), -2.6], ["pike", "spear", 0.33, Vector2(0.4, -3.8), 0.3], ["pike", "spear", 0.79, Vector2(-6.4, -3.2), 1.2], ["archer", "bow", 0.45, Vector2(6.6, -3.4), -0.8], ["archer", "bow", 0.73, Vector2(-1.0, 7.0), 3.0]]},
+	"wild_abbey": {at = Vector3(1606, 0, 78), quest = "wild_abbey", again = 8, hard = 2.0, night = true, models = ["troll"], who = [
+		["husk", "blade", 0.15, Vector2(-1.8, -2.0), 0.2], ["husk", "blade", 0.40, Vector2(2.4, 1.6), -2.7], ["husk", "blade", 0.65, Vector2(-2.6, 5.4), 1.4], ["husk", "blade", 0.85, Vector2(2.0, -6.2), 0.0], ["husk", "blade", 0.97, Vector2(0.4, 8.6), 3.1]]},
+	"wild_quarry": {at = Vector3(1500, 0, -560), quest = "wild_quarry", again = 14, hard = 2.8, who = [["troll", "log", 0.36, Vector2(-5.6, 4.6), 1.1], ["troll", "log", 0.64, Vector2(3.8, 1.6), -1.6], ["troll", "log", 0.85, Vector2(-0.6, 9.4), 2.7]]},
 	"wild_cave": {at = Vector3(481.5, 0, -161), quest = "wild_cave", again = 30, hard = 7.0, who = [["troll", "log", 0.02, Vector2(0, 0), -1.35]]},
 }
 

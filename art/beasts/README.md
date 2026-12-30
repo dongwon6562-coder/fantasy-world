@@ -70,3 +70,16 @@
 게임 쪽: `tusker_body.gd` 몸짓, `tusker.gd` 자고, 겨누고, 달려들고, 주저앉고, 사람을 등에 태우는 행동, `tusker_trail.gd` 흔적과 다닐 만한 길, 넘어지는 나무.
 큰 창은 UV.x에 10을 더해 표시해 두었고, 밀어 넣으면 셰이더의 `sink`만큼 내려간다. 등에 탄 동안에는 `player.perch`가 이끼엄니이고, 눈의 자리는 `eye()`가 정한다.
 엄니 대검의 모형은 `../guild/weapons.py`에 있다.
+
+## 갈대등 (0.1.54)
+
+안개 늪의 거대한 두꺼비. 앉은 키를 1쯤으로 빚어 게임에서 2.5배로 키운다. 뼈 이름은 늑대와 같다.
+
+1. `/root/gv/bin/python toad_body.py <작업 폴더>` 몸을 식으로 빚고 사마귀를 돋운다
+2. `/root/bv/bin/python toad_build.py <작업 폴더> game/beasts/models/toad.glb` 살갗, 갈대와 부들, 개구리밥, 혀, 눈. 혀는 z로 1만큼 뻗은 모양이라 게임에서 늘여 쓴다(스킨을 떼고 노드의 자리와 크기로)
+
+3. `/root/gv/bin/python toad_sounds.py` 소리 열일곱
+
+셰이더: `toad.gdshader`(젖은 살갗, `line` 아래는 물에 젖음, `puff`는 목주머니), `toad_reed.gdshader`. 살갗의 UV와 UV2.x에는 빚은 자리의 좌표가 들어 있어 몸이 휘어도 돌기가 미끄러지지 않는다.
+
+게임 쪽: `toad_body.gd` 몸짓, `toad.gd` 행동(숨기, 덮치기, 내려찍기, 물기, 혀, 울음, 달아나 숨기). 앉은 자리의 갈대는 `wilds/shaders/grass.gdshader`의 `flat_`이 눕힌다. 웅덩이를 바꾸려면 `POOLS`의 자리에 물이 0.4m 넘게 있어야 한다.

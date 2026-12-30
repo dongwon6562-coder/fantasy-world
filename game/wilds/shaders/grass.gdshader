@@ -7,6 +7,7 @@ uniform float reach = 60.0;          // 여기서부터는 땅의 빛깔만 남�
 uniform float from = 0.0;            // 이보다 가까운 포기는 더 자세한 것이 그린다
 uniform float last = 1.0;            // 가장 먼 둘레면 1. 그 끝에서는 서서히 낮아진다
 uniform vec3 walker = vec3(0.0, -999.0, 0.0);      // 플레이어의 발. 밟힌 풀은 눕는다
+uniform vec4 flat_[6];                // 큰 짐승이 깔고 앉은 자리: x, z, 반지름, 눕힌 정도
 uniform float crop = 0.0;            // 밭에 심은 것이면 1
 uniform float fern = 0.0;            // 숲 바닥의 고사리면 1
 
@@ -59,9 +60,18 @@ void vertex() {
 	v.xz += vec2(0.92, 0.38) * bend * (0.10 + 0.42 * gust) + vec2(sin(t * 3.1 + seed * 40.0 + COLOR.g * 5.0), cos(t * 2.7 + seed * 31.0)) * 0.035 * bend;
 	v.y -= bend * gust * 0.16;
 	vec2 off = root.xz - walker.xz;
-	float press = smoothstep(0.75, 0.15, length(off)) * step(abs(root.y + height_at(root.xz) - walker.y), 1.5);
+	float brush = mix(0.75, 1.35, smoothstep(1.2, 1.8, size));        // 키 큰 갈대는 헤치고 다닌 만큼 더 넓게 갈라진다
+	float press = smoothstep(brush, 0.15, length(off)) * step(abs(root.y + height_at(root.xz) - walker.y), 1.5);
+	for (int i = 0; i < 6; i++) {
+		vec2 gap = root.xz - flat_[i].xy;
+		float down = smoothstep(flat_[i].z, flat_[i].z * 0.72, length(gap) + seed * 0.7) * flat_[i].w;
+		if (down > press) {
+			press = down;
+			off = gap;
+		}
+	}
 	v.xz += normalize(off + 0.001) * press * COLOR.r * 0.38;
-	v.y *= 1.0 - 0.62 * press;
+	v.y *= 1.0 - mix(0.62, 0.86, smoothstep(1.2, 1.8, size)) * press;
 	vec3 ground = vec3(form.x * 2.0 - 1.0, 0.0, form.y * 2.0 - 1.0);
 	ground.y = sqrt(max(0.05, 1.0 - dot(ground.xz, ground.xz)));
 	float slope = -clamp(dot(ground.xz, v.xz) / ground.y, -0.8, 0.8);          // 비탈을 따라 포기의 밑동을 맞춘다

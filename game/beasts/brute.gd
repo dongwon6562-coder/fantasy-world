@@ -793,6 +793,8 @@ func _keep_clear(delta: float) -> void:
 		if out.length() > 0.01 and out.length() < _k.girth:
 			push += out.normalized() * (_k.girth - out.length())
 	global_position += push.limit_length(0.25)
+	if Wilds.heights != null and Wilds.holds(global_position):       # 비탈에서 밀려 땅속으로 들어가지 않는다
+		global_position.y = maxf(global_position.y, Wilds.height(global_position.x, global_position.z) - 0.05)
 
 
 ## 소리를 들었다. 자리를 지키던 중이면 그쪽을 살피러 간다
