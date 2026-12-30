@@ -17,6 +17,7 @@ var fierce := false              ## 사나워졌다
 
 var _lamp := OmniLight3D.new()   # 가슴의 돌이 몸과 바닥을 비춘다
 var _stab_wait := 2.0
+var _fall_wait := 5.0             # 천장의 돌을 떨어뜨릴 때까지
 var _stuck := 0.0                # 칼이 박혀 있는 남은 시간
 
 
@@ -55,10 +56,17 @@ func _process(delta: float) -> void:
 		body.guard = 1.0
 		if _time > ROAR:
 			_begin("chase")
+	elif state == "call":            # 칼을 쳐들고 울어 천장을 흔든다
+		_walk().face(_mark())
+		body.guard = 1.0
+		(body as WardenBody).awake = _glow * 3.0
+		_player.quake(0.014)
+		if _time > 1.5:
+			_begin("chase")
 
 
 func is_hunting() -> bool:
-	return state == "roar" or super()
+	return state in ["roar", "call"] or super()
 
 
 func _attack(how := "") -> void:
@@ -69,12 +77,38 @@ func _attack(how := "") -> void:
 
 func _chase(delta: float) -> void:
 	_stab_wait -= delta
+	_fall_wait -= delta * float(fierce)
+	if _fall_wait < 0.0 and Deep.holds(_player.global_position):
+		_fall_wait = randf_range(13.0, 18.0)
+		_shake_ceiling()
+		return
 	var way := _gap()
 	if _stab_wait < 0.0 and way.length() > STAB[0] and way.length() < STAB[1] and absf(_off(way)) < 0.25 and _can_see():
 		_stab_wait = randf_range(4.0, 7.0) * (0.7 if fierce else 1.0)
 		_attack("stab")
 		return
 	super(delta)
+
+
+## 천장의 돌이 떨어진다. 셋은 가던 쪽을 앞질러 노리고, 나머지는 둘레에 흩어진다
+func _shake_ceiling() -> void:
+	_walk().stop()
+	_begin("call")
+	body.speak("warden_roar", 4.0)
+	get_tree().call_group("notice", "tell", "천장이 운다. 어두워지는 자리에서 벗어나자!")
+	for i in 8:
+		var wait := 0.35 + i * 0.32
+		get_tree().create_timer(wait).timeout.connect(func() -> void:
+			if state == "dead" or not fierce or not is_inside_tree():
+				return
+			var at: Vector3 = _player.global_position + _player.velocity * Vector3(1, 0, 1) * 0.6
+			if i % 3 != 0:                  # 셋만 똑바로 노린다
+				at = _player.global_position + Vector3(randf_range(-4.5, 4.5), 0, randf_range(-4.5, 4.5))
+			at.y = global_position.y
+			var query := PhysicsRayQueryParameters3D.create(_player.global_position + Vector3(0, 1, 0), at + Vector3(0, 1, 0), 1)
+			query.exclude = [_player.get_rid(), _solid.get_rid()]
+			if get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+				StoneFall.drop(get_parent(), at, 0.18, "warden", null, _player))
 
 
 func _swinging(delta: float) -> void:

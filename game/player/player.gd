@@ -51,6 +51,11 @@ var _jolt := Vector3.ZERO         # 부딪혀 꺾인 고개(위아래, 좌우, �
 var _quake := 0.0                 # 땅이 울리는 정도
 var _fall := 0.0                  # 쓰러진 정도
 var _firm := Vector3.INF          # 마지막으로 단단히 딛고 선 자리
+var _drive := Vector3.ZERO        # 기술로 달려 나가는 빠르기
+var _drive_left := 0.0
+var _halt := false
+var _ghosts: Array[Node] = []    # 달려 나가는 동안 뚫고 지나가는 몸
+var _hop := 0.0
 var _rush := Vector3.ZERO         # 몸을 던져 옮겨 가는 빠르기
 var _dip := Vector2.ZERO          # 몸을 던질 때 기우는 고개(기울기, 낮춤)
 var _swing := 0.0                 # 춤추며 좌우로 기우는 고개
@@ -257,6 +262,30 @@ func throw_self(way: Vector3, fast: float) -> void:
 	_rush = way * fast
 	var side := Basis(Vector3.UP, _yaw).inverse() * way
 	_dip = Vector2(-0.085 * side.x, 0.17)
+
+
+## 그쪽으로 time 동안 고른 빠르기로 미끄러지듯 달린다. 기술이 쓴다. 상대의 몸을 뚫고 지나간다
+func drive(way: Vector3, fast: float, time: float, halt := false) -> void:
+	_halt = halt                         # 참이면 미끄러지지 않고 그 자리에 딱 선다
+	_drive = way * Vector3(1, 0, 1) * fast
+	_drive_left = time
+	_rush = Vector3.ZERO
+	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
+		if beast.visible and beast.global_position.distance_to(global_position) < fast * time + 6.0:
+			for body: Node in beast.find_children("*", "PhysicsBody3D", true, false):
+				if not _ghosts.has(body):
+					add_collision_exception_with(body)
+					_ghosts.append(body)
+
+
+func is_driven() -> bool:
+	return _drive_left > 0.0
+
+
+## 땅을 박차고 뛰어오른다
+func hop(up: float) -> void:
+	if is_on_floor():
+		_hop = up
 
 
 ## 칼을 휘두를 때 앞의 상대 쪽으로 시선을 조금 당겨 준다
@@ -500,7 +529,22 @@ func _physics_process(delta: float) -> void:
 		velocity.x = _rush.x + target.x * 0.25
 		velocity.z = _rush.z + target.z * 0.25
 	_rush = _rush.lerp(Vector3.ZERO, 1.0 - exp(-7.5 * delta))
-	velocity.y = 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
+	if _drive_left > 0.0:
+		var part := minf(_drive_left / delta, 1.0)      # 마지막 한 장은 남은 만큼만 간다
+		velocity.x = _drive.x * part
+		velocity.z = _drive.z * part
+		_drive_left -= delta
+	elif _halt:
+		_halt = false
+		velocity.x = target.x
+		velocity.z = target.z
+	elif _ghosts:
+		for body: Node in _ghosts:
+			if is_instance_valid(body):
+				remove_collision_exception_with(body)
+		_ghosts.clear()
+	velocity.y = _hop if _hop > 0.0 else 0.0 if is_on_floor() else velocity.y - GRAVITY * delta
+	_hop = 0.0
 	if bound:
 		velocity -= bound * maxf(velocity.dot(bound), 0.0)
 	move_and_slide()

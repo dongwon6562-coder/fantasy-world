@@ -15,6 +15,9 @@ const FAIR := 4                  ## 이만큼 높은 상대까지는 차이가 �
 const STEEP := 1.03              ## 그 위로 한 레벨 높을 때마다 덜 베이고 더 아픈 만큼
 const ASLEEP := ["still", "stone", "sleep", "lurk", "warn", "gone", "away", "dead"]      ## 숨어 있거나 잠든 것은 알려 주지 않는다
 
+const BIG := 20                  ## 이 레벨부터 큰 적이다
+const SHARE := 0.13
+
 
 static func kind_of(beast: Object) -> String:
 	if beast is Brute:
@@ -48,13 +51,22 @@ static func taken(beast: Object, by := "") -> float:
 	return _gap(foe if foe > 0 else LEVELS.get(by, 0), mine(maxi(Skill.level(_arm()), Skill.level("shield"))))
 
 
+## 큰 적이 한 번에 잃는 몫. 비슷한 레벨끼리는 기술이 아무리 깊이 들어도 여덟 번은 넘게 주고받는다. 내가 훨씬 높으면 한두 번에도 쓰러진다
+static func bear(beast: Object, amount: float, whole: float) -> float:
+	var foe := level(beast)
+	if foe < BIG:
+		return amount
+	return minf(amount, whole * SHARE * pow(1.06, maxi(mine(Skill.level(_arm())) - foe, 0)))
+
+
 static func _arm() -> String:
 	return Handling.of(Gear.worn.sword).art
 
 
 ## 불이 태우는 세기
 static func burn(beast: Object) -> float:
-	return Magic.power("fire") * dealt(beast, Magic.level("fire"))
+	Arts.fill(Skill.gift("cast"))
+	return Magic.power("fire") * (1.0 + Skill.gift("fire")) * dealt(beast, Magic.level("fire"))
 
 
 ## 머리 위에 이름을 적을 만한가

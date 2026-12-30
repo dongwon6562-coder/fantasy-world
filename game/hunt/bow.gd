@@ -244,7 +244,7 @@ func _loose() -> void:
 	var goal := camera.global_position + way * LEVEL
 	var time := tip.distance_to(goal) / fast
 	var speed := (goal - tip) / time + Vector3(0, Shaft.DROP * time * 0.5, 0)
-	var strength: float = power * Gear.worth("bow", "power") * Skill.power("bow") * (1.3 if Skill.has("pierce") and pull >= 1.0 else 1.0)
+	var strength: float = power * Gear.worth("bow", "power") * Skill.power("bow") * (1.0 + Skill.gift("bow")) * (1.3 if Skill.has("pierce") and pull >= 1.0 else 1.0)
 	Gear.arrows -= 1
 	Gear.rub("bow", 0.004)
 	Gear.changed.emit()

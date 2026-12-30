@@ -118,7 +118,7 @@ func cast() -> void:
 	_lamp.visible = false
 	if bare and not hand.is_holding():
 		hand.lower()
-	await get_tree().create_timer(REST / Magic.ease_of("heal") * (0.5 if Magic.can("heal", 4) else 1.0)).timeout
+	await get_tree().create_timer(REST * (1.0 - Skill.gift("rest")) / Magic.ease_of("heal") * (0.5 if Magic.can("heal", 4) else 1.0)).timeout
 	_button.modulate.a = 1.0
 	_busy = false
 

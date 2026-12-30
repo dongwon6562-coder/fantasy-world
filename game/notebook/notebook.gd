@@ -893,29 +893,50 @@ func _level_bar(box: Control, much: float) -> void:
 	box.add_child(back)
 
 
-## 전사, 마법사, 사냥꾼의 길에서 걸어온 걸음과, 지금 고를 수 있는 걸음
+## 별자리: 밝힌 별과 남은 별, 펼치는 단추
 func _paths(box: Control) -> void:
 	var name := Skill.title()
-	var waiting := Skill.path_waiting()
 	if name:
 		_write(box, "나는 %s." % PersonHarm.with(name, "이다", "다"), 24)
-	for way: String in Skill.PATHS:
-		for step: Array in Skill.PATHS[way][2].slice(0, Skill.path[way]):
-			_write(box, "%s의 길, %s: %s" % [Skill.PATHS[way][0], step[0], step[1]], 20)
-	if waiting:
-		_write(box, "갈림길에 섰다. 한 걸음 나아가자", 20, NoteStyle.RED)
-		for way: String in Skill.PATHS:
-			if Skill.path[way] >= 3:
-				continue
-			var step: Array = Skill.PATHS[way][2][Skill.path[way]]
-			var row := NoteStyle.button("%s의 길, %s" % [Skill.PATHS[way][0], step[0]])
-			row.pressed.connect(func() -> void:
-				Skill.walk(way)
-				_show())
-			box.add_child(row)
-			_write(box, step[1], 19, NoteStyle.FADED)
-	elif Skill.next_path() > 0:
-		_write(box, "내 레벨 %d에 %s." % [Skill.next_path(), "다음 갈림길이 나온다" if name else "전사, 마법사, 사냥꾼의 갈림길이 나온다"], 20, NoteStyle.FADED)
+	var spare := Skill.spare()
+	_write(box, "별자리: 밝힌 별 %d" % Skill.stars.size() + (", 밝힐 수 있는 별 %d" % spare if spare > 0 else ""), 21, NoteStyle.RED if spare > 0 else NoteStyle.INK)
+	var row := NoteStyle.button("별자리 펼치기")
+	row.pressed.connect(func() -> void: StarMap.open(self).closed.connect(_show))
+	box.add_child(row)
+
+
+## 지금 든 무기의 단추 둘에 얹을 기술을 고른다
+func _arts(box: Control) -> void:
+	var weapon: String = Handling.of(Gear.worn.sword).art
+	var known := Arts.known(weapon)
+	_write(box, "기술 (%s)" % Skill.NAMES[weapon], 23)
+	if known.is_empty():
+		_write(box, "%s Lv.%d에 첫 기술을 배운다. 싸우며 기세를 모아 쓴다." % [Skill.NAMES[weapon], Arts.AT[0]], 20, NoteStyle.FADED)
+		return
+	_write(box, "맞히고, 쳐 내고, 아슬아슬하게 비키면 기세가 찬다. 두 단추에 얹을 기술을 고르자.", 20)
+	var now := Arts.slotted(weapon)
+	for id: String in known:
+		var at := now.find(id)
+		_write(box, "%s  (기세 %d)%s" % [Arts.ALL[id][2], Arts.cost(id), "   %s 단추" % ["첫째", "둘째"][at] if at >= 0 else ""], 22, NoteStyle.RED if at >= 0 else NoteStyle.INK)
+		_write(box, Arts.ALL[id][3], 19, NoteStyle.FADED)
+		if known.size() > 1:
+			var line := HBoxContainer.new()
+			line.add_theme_constant_override("separation", 8)
+			box.add_child(line)
+			for slot in 2:
+				if slot == at:
+					continue
+				var row := NoteStyle.button("%s 단추에" % ["첫째", "둘째"][slot])
+				row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				row.pressed.connect(func() -> void:
+					Arts.put(weapon, slot, id)
+					get_tree().call_group("blade", "make_room", false)
+					_show())
+				line.add_child(row)
+	for id: String in Arts.of_kind(weapon):
+		if id not in known:
+			_write(box, "%s Lv.%d에 배운다: %s" % [Skill.NAMES[weapon], Arts.level_of(id), Arts.ALL[id][2]], 19, NoteStyle.FADED)
+			break
 
 
 ## 칼, 방패, 몸놀림이 는 정도와 고른 기술. 아직 고르지 않은 것은 여기서도 고른다
@@ -923,6 +944,7 @@ func _fight_page(box: Control) -> void:
 	_heading(box, "싸움 솜씨")
 	_write(box, "싸울수록 는다. 같은 상대에게서는 배울 것이 금세 줄고, 센 상대에게서 더 배운다.", 21)
 	_paths(box)
+	_arts(box)
 	for art: String in Skill.NAMES:
 		if art in ["spear", "great", "knife"] and Skill.skill[art] <= 0.0 and Handling.of(Gear.worn.sword).art != art:
 			continue             # 아직 쥐어 본 적 없는 무기는 적지 않는다

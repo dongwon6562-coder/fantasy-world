@@ -792,7 +792,7 @@ func _add_smoke() -> void:
 	_smoke.scale_amount_max = 1.5
 	_smoke.color = Color(0.22, 0.19, 0.18)
 	_smoke.color_ramp = Speck.fade([[0.0, 0.0], [0.15, 0.4], [1.0, 0.0]])
-	_smoke.mesh = Speck.mesh(0.3)
+	_smoke.mesh = Speck.puff(0.3)
 	add_child(_smoke)
 
 

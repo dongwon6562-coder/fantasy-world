@@ -18,6 +18,7 @@ const PER_LEVEL := 0.16          ## 레벨 10마다 빨라지는 만큼
 const FROM_STONE := 0.25
 const FROM_HEART := 0.20
 
+var _cast := -99.0               # 마지막으로 마법을 쓴 때(초)
 var used := {"light": 0, "fire": 0, "wind": 0, "ice": 0, "heal": 0}
 var knows_wind := false
 var knows_ice := false           ## 이르마에게 배웠다
@@ -44,7 +45,13 @@ func recall(kept: Dictionary) -> void:
 	heart = kept.get("heart", false)
 
 
+## 마법을 막 썼는가. 얇은 막이 이동안 몸을 감싼다
+func is_fresh() -> bool:
+	return Time.get_ticks_msec() * 0.001 - _cast < 5.0
+
+
 func practise(kind: String) -> void:
+	_cast = Time.get_ticks_msec() * 0.001
 	var before := level(kind)
 	used[kind] += 1
 	gained.emit(kind)
@@ -78,7 +85,7 @@ func size(kind: String) -> float:
 
 ## 돌과 갈림길이 보태는 힘
 func _gifts() -> float:
-	return FROM_STONE * float(stone) + FROM_HEART * float(heart) + (0.20 if Skill.on_path("mage", 1) else 0.0) + (0.30 if Skill.on_path("mage", 3) else 0.0)
+	return FROM_STONE * float(stone) + FROM_HEART * float(heart) + (0.20 if Skill.on_path("mage", 1) else 0.0) + (0.30 if Skill.on_path("mage", 3) else 0.0) + Skill.gift("magic")
 
 
 ## 세기. 처음에는 1, 레벨 70에서는 10. 돌과 갈림길의 힘이 곱해진다

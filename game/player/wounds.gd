@@ -26,6 +26,9 @@ const BLOWS := {
 
 static var _woke := ""           # 쓰러졌다가 돌아온 참이면 무엇에게 당했는가
 
+const UNBENT := 300.0             ## 한 번 버틴 다음 다시 버틸 수 있을 때까지
+
+var _unbent := -1.0
 var health := 1.0
 var fallen := false
 var queasy := 0.0                ## 독버섯에 취한 정도
@@ -94,7 +97,8 @@ func limp() -> float:
 
 ## foe는 때린 이. 방패로 막으면 덜 다치고, 때맞춰 쳐 내면 foe가 비틀거린다
 func hurt(amount: float, from: Vector3, by := "wolf", foe: Node = null) -> void:
-	if fallen or get_parent().blade.finishing or get_parent().sidestep.evades(foe):
+	var blade: Blade = get_parent().blade
+	if fallen or blade.finishing or blade.arts.parries(from, foe) or get_parent().sidestep.evades(foe):
 		return
 	amount = get_parent().blade.take(amount, from, foe)
 	if amount < 0.01:
@@ -104,7 +108,13 @@ func hurt(amount: float, from: Vector3, by := "wolf", foe: Node = null) -> void:
 		amount *= Settings.harm()
 	amount *= 1.0 - Gear.worth("armor", "ward", 0.0)
 	amount *= (0.85 if Skill.on_path("warrior", 1) else 1.0) * (0.5 if Skill.has("unmoved") and get_parent().blade.is_swinging_great() else 1.0)
-	amount *= Foe.taken(foe, by) / Skill.body()
+	amount *= Foe.taken(foe, by) / Skill.body() * blade.arts.armor() * (1.0 - Skill.gift("veil") * float(Magic.is_fresh()))
+	blade.stung()
+	if amount >= health and by != "guard" and Skill.gift("unbent") > 0.0 and Time.get_ticks_msec() * 0.001 > _unbent:
+		_unbent = Time.get_ticks_msec() * 0.001 + UNBENT
+		amount = maxf(health - 0.12, 0.0)
+		health = maxf(health, 0.12)
+		get_tree().call_group("notice", "tell", "무릎이 꺾였지만 버텼다.")
 	var first := health > 0.95
 	health = maxf(health - amount, 0.0)
 	_pain = 1.0
@@ -167,6 +177,8 @@ func heal(amount: float) -> void:
 func _process(delta: float) -> void:
 	_pain = move_toward(_pain, 0.0, delta * 0.8)
 	queasy = move_toward(queasy, 0.0, delta / 75.0)
+	if health < 1.0 and Skill.gift("mend") > 0.0:
+		heal(delta * 0.004)
 	if health < 1.0 and not fallen and not get_tree().get_nodes_in_group("beasts").any(func(beast: Node) -> bool: return beast.is_hunting()):
 		heal(delta * Day.hurry / HEAL_TIME * get_parent().hunger.mending())
 	if health > 0.97 and not _eased:

@@ -4,21 +4,21 @@ extends Node3D
 ## 내리꽂을 때 방패로 쳐 내거나 바람 마법을 맞히면 바닥에 처박혀 한동안 일어나지 못한다.
 
 const NEST := Vector3(-215.5, 113.0, -59.5)
-const TOUGH := 78.0
+const TOUGH := 98.0
 const WINGS := [0.62, 0.30]      ## 몸이 이만큼 남을 때마다 다시 날아오른다
 const ARENA := 46.0              ## 둥지에서 이 안에 있는 사람을 쫓는다
 const LOWEST := 97.0             ## 이보다 낮은 데 있는 사람은 못 본 체한다
 const FLAT := 9.5                ## 둥지에서 이 안은 내려앉을 만큼 평평하다
 const ROUND := 30.0              ## 봉우리를 도는 반지름
 const HIGH := 158.0
-const HURT := {"dive": 0.36, "bite": 0.30, "tail": 0.24, "gust": 0.05}
+const HURT := {"dive": 0.36, "bite": 0.30, "tail": 0.24, "gust": 0.05, "slash": 0.20}
 const DIVE := 17.5               ## 내리꽂는 빠르기(m/s)
 const AIM := 1.15                ## 내리꽂기 전에 울며 몸을 접는 시간
 const STUN := 4.2
 const RETURN := 6                ## 죽은 뒤 이만큼 지나면 다른 비룡이 둥지를 차지한다(일)
 const SEEN := 430.0
 ## 땅에서 하는 공격: [다 걸리는 시간, 맞는 때, 닿는 거리]
-const SWINGS := {"bite": [1.25, 0.62, 3.3], "tail": [1.35, 0.66, 4.3], "gust": [2.6, 0.75, 8.5]}
+const SWINGS := {"bite": [1.25, 0.62, 3.3], "tail": [1.35, 0.66, 4.3], "gust": [2.6, 0.75, 8.5], "slash": [2.9, 0.75, 14.0]}
 
 ## roost 둥지에서 잠, circle 봉우리를 돎, warn 울부짖음, wheel 둘레를 돌며 엿봄, aim 겨눔, dive 내리꽂음, climb 다시 오름,
 ## land 내려앉음, stalk 걸어서 다가옴, swing 땅에서 덤빔, daze 휘청임, stun 처박힘, rise 날아오름, dead 죽음
@@ -153,6 +153,7 @@ func doomed() -> bool:
 
 func slain_by(from: Vector3) -> void:
 	if state != "dead":
+		hp = minf(hp, 0.01)          # 한 번에 잃는 몫에 걸리지 않게 한다
 		_take(hp + 1.0, from, 0.0)
 
 
@@ -503,6 +504,8 @@ func _stalk(delta: float) -> void:
 			_start_swing("tail")
 		elif away < 3.1 and beside < 0.55:
 			_start_swing("bite" if randf() < 0.72 else "tail")
+		elif away > 4.2 and away < 12.5 and beside < 0.5 and (_risen > 0 or hp < TOUGH * 0.8) and randf() < 2.6 * delta:
+			_start_swing("slash")
 		elif away > 3.6 and away < 7.5 and beside < 0.5 and randf() < 0.010:
 			_start_swing("gust")
 
@@ -512,7 +515,7 @@ func _start_swing(what: String) -> void:
 	_struck = false
 	_speed = 0.0
 	_side = 1.0 if _off(_player.global_position) > 0.0 else -1.0
-	_say("wyvern_growl_%d" % randi_range(1, 2) if what != "gust" else "wyvern_roar", 4.0)
+	_say("wyvern_growl_%d" % randi_range(1, 2) if not what in ["gust", "slash"] else "wyvern_roar", 4.0)
 	_begin("swing")
 
 
@@ -545,6 +548,20 @@ func _swinging(delta: float) -> void:
 				Gale.here.shove(Vector3(gap.x, 0, gap.z).normalized() * 3.3)
 				_puff(0.4)
 				_try_hit(delta, hit, true, "gust")
+		"slash":                     # 몸을 세우고 날개를 휘둘러 바람의 칼날을 날린다. 칼날마다 다시 겨눈다
+			_body.rear = move_toward(_body.rear, 1.0 if _time < all[0] - 0.7 else 0.0, delta * 2.6)
+			_body.flap = move_toward(_body.flap, 1.0 if _time > 0.3 and _time < all[0] - 0.6 else 0.0, delta * 4.0)
+			_body.gape = move_toward(_body.gape, 0.8 if _time < 2.2 else 0.0, delta * 3.0)
+			_face(_player.global_position, 1.8 * delta)
+			_tell("slash", "날개를 치켜든다. 바람의 칼날이 온다. 옆으로 비키자!")
+			for i in (3 if _risen > 0 else 2):
+				var when := hit + 0.62 * i
+				if _time >= when and _time - delta < when:
+					var from := to_global(Vector3(0, 1.1, 2.0))
+					var goal: Vector3 = _player.global_position + Vector3(0, 0.95, 0) + _player.velocity * Vector3(0.25, 0, 0.25)
+					Crescent.fly(get_parent(), from, goal - from, HURT.slash, "wyvern", self, _player, 1.9)
+					_play(_wings, "wyvern_flap_1", 6.0)
+					_puff(0.5)
 	if _time > all[0]:
 		for part: String in ["bite", "sweep"]:
 			_body.set(part, 0.0)
@@ -705,7 +722,7 @@ func _reel(time: float) -> void:
 
 
 func _take(amount: float, _from_: Vector3, shock: float) -> void:
-	hp -= amount
+	hp -= Foe.bear(self, amount, TOUGH)
 	if hp <= 0.0:
 		_die()
 		return
@@ -876,5 +893,5 @@ func _add_dust() -> void:
 	_dust.scale_amount_max = 2.2
 	_dust.color = Color(0.36, 0.33, 0.29)
 	_dust.color_ramp = Speck.fade([[0.0, 0.0], [0.1, 0.42], [1.0, 0.0]])
-	_dust.mesh = Speck.mesh(0.5)
+	_dust.mesh = Speck.puff(0.5)
 	add_child(_dust)

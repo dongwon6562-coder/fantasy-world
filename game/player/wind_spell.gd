@@ -66,7 +66,7 @@ func cast() -> void:
 	await get_tree().create_timer(0.45).timeout
 	if bare and not hand.is_holding():
 		hand.lower()
-	await get_tree().create_timer(maxf(REST / Magic.ease_of("wind") * (0.5 if Magic.can("wind", 4) else 1.0) - 0.3, 0.05)).timeout
+	await get_tree().create_timer(maxf(REST * (1.0 - Skill.gift("rest")) / Magic.ease_of("wind") * (0.5 if Magic.can("wind", 4) else 1.0) - 0.3, 0.05)).timeout
 	_button.modulate.a = 1.0
 	_busy = false
 

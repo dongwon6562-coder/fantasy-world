@@ -67,7 +67,7 @@ static func keep_clear(made: Button, row: int, player: Node) -> void:
 static func taken(player: Node) -> float:
 	if player == null:
 		return 0.0
-	return 374.0 if player.bow.is_ready() else 272.0 if player.blade.out else 0.0
+	return 374.0 if player.bow.is_ready() else 286.0 if player.blade.out else 0.0
 
 
 ## 화면 오른쪽 아래 모서리에서 잰 단추 자리

@@ -3,7 +3,7 @@ extends Node3D
 ## 이끼엄니. 숲 서쪽의 진흙탕에 사는 집채만 한 늙은 멧돼지. 의뢰를 맡으면 숲에 흔적이 남고, 흔적을 따라가면 자고 있는 것을 만난다.
 ## 몸통의 털가죽은 두꺼워 잘 베이지 않는다. 다리를 거듭 치면 주저앉고, 그때 등에 올라 오래전에 박힌 창을 밀어 넣을 수 있다. 엄니는 부러진다.
 
-const TOUGH := 266.0
+const TOUGH := 300.0
 const LEGS := 17.0               ## 다리를 이만큼 치면 주저앉는다. 주저앉을 때마다 버티는 힘이 는다
 const TUSK := 11.0
 const HURT := {"charge": 0.35, "toss": 0.27, "stomp": 0.20, "kick": 0.24, "dirt": 0.10}
@@ -57,6 +57,7 @@ var _way_to := Vector3.INF
 var _rethink := 0.0
 var _met := -1
 var _angry := false
+var _pounds := 0                 # 더 구를 횟수
 var _again := 0                  # 이어서 돌진할 횟수
 var _minding := false
 var _hinted := {}
@@ -259,6 +260,7 @@ func doomed() -> bool:
 
 func slain_by(from: Vector3) -> void:
 	if state != "dead":
+		hp = minf(hp, 0.01)          # 한 번에 잃는 몫에 걸리지 않게 한다
 		_take(hp + 1.0, from)
 
 
@@ -569,6 +571,7 @@ func _ram_into(met: Dictionary) -> void:
 
 func _attack(what: String) -> void:
 	_swing = what
+	_pounds = 2 if what == "stomp" and _angry and _pounds <= 0 else _pounds
 	_side = 1.0 if _off(_player.global_position) > 0.0 else -1.0
 	if what in ["stomp", "toss"]:
 		_say("tusker_grunt_2" if what == "toss" else "tusker_charge", 4.0)
@@ -625,7 +628,19 @@ func _swinging(delta: float) -> void:
 				return
 			if _swing != "stomp":
 				_player.throw_self((_gap() * Vector3(1, 0, 1)).normalized(), 7.5)
+	if _swing == "stomp" and _pounds > 0 and _time > hit + 0.22:      # 성이 나면 한 걸음씩 다가오며 세 번을 잇달아 구른다
+		_pounds -= 1
+		_struck = false
+		_body.rear = 0.0
+		_tell("pounds", "연달아 땅을 구른다. 세 번째까지 물러나야 한다!")
+		_begin("swing")
+		_time = 0.45                 # 다음 것은 더 빨리 든다
+		return
+	if _swing == "stomp" and _pounds < 2 and _angry and _time < hit * 0.8 and trail.is_free(global_position + _ahead() * 4.2):
+		_face(_player.global_position, 0.9 * delta)
+		_advance(1.5 * delta)
 	if _time > all[0]:
+		_pounds = 0
 		_until = randf_range(0.35, 0.8) if _angry else randf_range(0.7, 1.4)
 		_begin("stalk")
 
@@ -647,7 +662,7 @@ func _fling() -> void:
 
 
 func _hit_player(what: String, from: Vector3) -> void:
-	_player.wounds.hurt(HURT[what] * (0.72 if what == "toss" and broken.l and broken.r else 0.86 if what in ["toss", "charge"] and (broken.l or broken.r) else 1.0), from + Vector3(0, 1.2, 0), "tusker", self)
+	_player.wounds.hurt(HURT[what] * (0.72 if what == "toss" and broken.l and broken.r else 0.86 if what in ["toss", "charge"] and (broken.l or broken.r) else 0.7 if what == "stomp" and _angry else 1.0), from + Vector3(0, 1.2, 0), "tusker", self)
 	_shake(0.05)
 
 
@@ -945,7 +960,7 @@ func notice() -> void:
 
 
 func _take(amount: float, _from_: Vector3) -> void:
-	hp -= amount
+	hp -= Foe.bear(self, amount, TOUGH)
 	if hp <= 0.0:
 		_die()
 		return
@@ -1152,5 +1167,5 @@ func _add_dust() -> void:
 	_dust.scale_amount_max = 2.2
 	_dust.color = Color(0.27, 0.225, 0.17)
 	_dust.color_ramp = Speck.fade([[0.0, 0.0], [0.1, 0.42], [1.0, 0.0]])
-	_dust.mesh = Speck.mesh(0.5)
+	_dust.mesh = Speck.puff(0.5)
 	add_child(_dust)
