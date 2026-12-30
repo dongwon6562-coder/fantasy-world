@@ -10,6 +10,9 @@ mkdir -p build/ios
 Godot --headless --path game --import
 Godot --headless --path game --export-release iOS ../build/ios/FantasyWorld.xcodeproj
 
+# 홈 화면에 보이는 앱 이름. Godot의 config/name을 바꾸지 않고 여기서만 바꾼다.
+APP_NAME="아르벨론"
+
 xcodebuild archive \
   -project build/ios/FantasyWorld.xcodeproj \
   -scheme FantasyWorld \
@@ -19,9 +22,12 @@ xcodebuild archive \
   -quiet \
   CODE_SIGNING_ALLOWED=NO \
   OTHER_LDFLAGS='$(inherited) -weak_framework MetalFX' \
+  INFOPLIST_KEY_CFBundleDisplayName="$APP_NAME" \
   CURRENT_PROJECT_VERSION="${BUILD_NUMBER:-1}"
 
 test -f build/FantasyWorld.xcarchive/Products/Applications/FantasyWorld.app/FantasyWorld.pck
+
+echo "홈 화면의 앱 이름: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' build/FantasyWorld.xcarchive/Products/Applications/FantasyWorld.app/Info.plist || true)"
 
 echo "앱 크기(KB):"
 du -sk build/FantasyWorld.xcarchive/Products/Applications/FantasyWorld.app build/FantasyWorld.xcarchive/Products/Applications/FantasyWorld.app/FantasyWorld.pck
