@@ -53,6 +53,7 @@ var _fall := 0.0                  # 쓰러진 정도
 var _firm := Vector3.INF          # 마지막으로 단단히 딛고 선 자리
 var _drive := Vector3.ZERO        # 기술로 달려 나가는 빠르기
 var _drive_left := 0.0
+var _halt := false
 var _ghosts: Array[Node] = []    # 달려 나가는 동안 뚫고 지나가는 몸
 var _hop := 0.0
 var _rush := Vector3.ZERO         # 몸을 던져 옮겨 가는 빠르기
@@ -264,7 +265,8 @@ func throw_self(way: Vector3, fast: float) -> void:
 
 
 ## 그쪽으로 time 동안 고른 빠르기로 미끄러지듯 달린다. 기술이 쓴다. 상대의 몸을 뚫고 지나간다
-func drive(way: Vector3, fast: float, time: float) -> void:
+func drive(way: Vector3, fast: float, time: float, halt := false) -> void:
+	_halt = halt                         # 참이면 미끄러지지 않고 그 자리에 딱 선다
 	_drive = way * Vector3(1, 0, 1) * fast
 	_drive_left = time
 	_rush = Vector3.ZERO
@@ -532,6 +534,10 @@ func _physics_process(delta: float) -> void:
 		velocity.x = _drive.x * part
 		velocity.z = _drive.z * part
 		_drive_left -= delta
+	elif _halt:
+		_halt = false
+		velocity.x = target.x
+		velocity.z = target.z
 	elif _ghosts:
 		for body: Node in _ghosts:
 			if is_instance_valid(body):

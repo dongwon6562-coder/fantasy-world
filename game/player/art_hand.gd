@@ -519,12 +519,15 @@ func _behind() -> void:
 			break
 		var step: Vector3 = (goal - _player.global_position) * Vector3(1, 0, 1)
 		var time := clampf(step.length() / 32.0, 0.05, 0.22)
-		_player.drive(step.normalized(), step.length() / time, time)
+		_player.drive(step.normalized(), step.length() / time, time, true)
 		_player.look_to(foe.chest(), time)
 		while _player.is_driven():
 			await get_tree().physics_frame
 	if not _ok() or not is_instance_valid(foe):
 		return
+	var miss: Vector3 = (foe.global_position - _player.global_position) * Vector3(1, 0, 1)
+	if miss.length() > girth + 0.4:            # 그 사이에 물러섰으면 한 걸음 더 따라붙는다
+		_player.drive(miss.normalized(), (miss.length() - girth) / 0.08, 0.08, true)
 	_player.look_to(foe.chest(), 0.06)
 	await _blade._move(Handling.WAYS.knife.cuts[3].path[0], 0.07, Tween.EASE_OUT)
 	_blade._play("swing_knife_1", 0.0)
