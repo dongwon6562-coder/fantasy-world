@@ -12,6 +12,7 @@ var raid: Raid
 var foe: Raider
 var might := 1.0
 
+var _spear: Polearm              # 깃발을 정한 뒤로 창을 들고 나서는 사람
 var _ache := 0.0                 # 이 싸움에서 맞은 만큼
 var _swing := 1.0
 var _plan := 0.0
@@ -24,6 +25,15 @@ func call_in(one: PersonErrand, at_once: bool) -> void:
 		torch.setup(body)
 		tool = torch
 		body.add_child(torch)
+	elif Flags.fighters().has(who):
+		for held in body.get_children():
+			if held is Polearm and not held.is_queued_for_deletion():
+				_spear = held
+		if _spear == null:
+			_spear = Polearm.new()
+			_spear.setup(body)
+			tool = _spear
+			body.add_child(_spear)
 
 
 func arrive(at_once := false) -> void:
@@ -44,7 +54,7 @@ func fight(delta: float) -> void:
 	var away := Vector2(them.x - me.global_position.x, them.z - me.global_position.z).length()
 	errand._going = false
 	here = true
-	if away < REACH:
+	if away < REACH + _longer():
 		body.walk.stop()
 		errand._look_at = them
 		body.walk.face(them)
@@ -58,11 +68,19 @@ func fight(delta: float) -> void:
 	errand._look_at = them
 
 
+## 창을 들면 그만큼 멀리 닿는다
+func _longer() -> float:
+	return 0.45 if is_instance_valid(_spear) else 0.0
+
+
 func _strike() -> void:
 	var aim := foe
-	body.gesture("strike" if body._moves.has("strike") else "hoe" if body._moves.has("hoe") else "hammer")
+	if is_instance_valid(_spear):
+		_spear.thrust()
+	else:
+		body.gesture("strike" if body._moves.has("strike") else "hoe" if body._moves.has("hoe") else "hammer")
 	await body.get_tree().create_timer(0.36).timeout
-	if is_instance_valid(aim) and errand.guest == self and body.owner.global_position.distance_to(aim.global_position) < REACH + 0.5 and not aim.is_out():
+	if is_instance_valid(aim) and errand.guest == self and body.owner.global_position.distance_to(aim.global_position) < REACH + _longer() + 0.5 and not aim.is_out():
 		aim.last_by = who
 		aim.cut(body.owner.global_position, might, false)
 

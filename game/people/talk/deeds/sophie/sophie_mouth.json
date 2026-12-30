@@ -1,0 +1,38 @@
+{
+	"flag_0": {
+		"shape": "oooooooiiiiooooiiiooooooooooooooooiiiooooiiiieeeeeeeeeeeeiiiiaaaaaaiiiieeeooooooooooooiiiiiiioooiiiiaaaaaeeeeoooaaaaaaaaiiiiiiioooaaaaaaaaaaaaoooooooeeeeeeeeeeooooooooooooooiiiieeeeeaaaaeeeooooooooo",
+		"open": "122069873168633667763110010100101469809989951072006911479637099777654358870320100022659965567036998886118986779977663140686442636704321011099981019724563212444432110111110014649921267778876544210000"
+	},
+	"yes_0": {
+		"shape": "iiiiiiiiiiiioooeeeeeeeaaaiiiiiiiieeeoooooooiiiiiiiiiiiiiiiiiieeeeeeeeoooooaaaiiiiiiiiiiiiaaaaaaaaa",
+		"open": "01267899111679963981497325105876808837951476421000000100000179971146765312445335776444001453110000"
+	},
+	"no_0": {
+		"shape": "eeeeeeeeeeeeiiiiiiiiiieeeeeeeeeeooooooiiiiaaaeeeooooooooo",
+		"open": "009722884099539077523588421146666641010689996555442100000"
+	},
+	"red_0": {
+		"shape": "oooooooooooooooooooiiiiiiiiiiiiiiiiiiiaaaaaeeeeiiiieeeeooooooooooooooooooaaaooooaaaaaaaaaoooooooaaaaeeeeooooiiiiiiiiiiiiieeeeooooooooooooooooooaaaaoooooeeeeeeeeooooiiiieeeeiiiiaaaaaaaaiiiiiieeeeiiiioooooooooooo",
+		"open": "015899009920047612306777677665655421267521799660866554555310000001000002687800240098728995011789982999347876516746565222168766654210000000000128778003259989989994375999898555652367575055412109986670077655310000"
+	},
+	"blue_0": {
+		"shape": "eeeeeeeeiiiiiiaaaaaaaaaaaaaaaaiiieeeeeeeeeeeeeaaaaaaaaaeeeeeeeeeeooooaaaaaaaaaaaaaaaaaaaeeeaaaaaaaoooiiiieeeeeeooooeeeiiiiooooooooo",
+		"open": "12799511841179097112395498798399644421100111118769612500324932116765400000000000007878708777875012057733783011575590965445553100000"
+	},
+	"green_0": {
+		"shape": "ooooooooooiiiiooooiiiiiaaaaeeeeoooooooooooooooooooooooooooooeeeeeeiiiiaaaaooooooooiiiieeeeoooooeeeooooooooooooooooooaaaaiiiiiieeeeaaaaaaaaaaoooooeeeeoooooooo",
+		"open": "0000989837678806997885129967899999877765411000000100001457530402498676799279550677988906555229987554311000001101101983775125656797042139974454219976654310000"
+	},
+	"brave_0": {
+		"shape": "aaaaaaaiiiioooooeeeeaaaaiiiiiiiiaaaaaaaaaaaooooiiiiioooooooooaaaaaaaaeeeeeeeooooooooooooooooooooooooooiiiiiiooooeeeeeeeeaaaaaaaaeeeeaaaaiiiieeeeeeeee",
+		"open": "02687953767996329889987421011499054465101998723995360488316955998977852113666666531000100000011168066667632165999339878906865448767633333377553210000"
+	},
+	"warm_0": {
+		"shape": "oooooiiiiaaaaaaiiiieeeeooooeeeeeeaaaaiiiiiiiaaaaiiieeeeiiiiiiieeeeooooooooooooooooaaaaiiiiiiiiiiiiiiaaaaaaaaeeeeoooooooo",
+		"open": "069934997095110478999876226998411228569822255743477798377465358785431000000000000200789932747711887608991299998876200000"
+	},
+	"dark_0": {
+		"shape": "oooooooeeeeeeeoooiiieeeeooooooooooooaaaiiiiiiaaaiiiooooiiiiioooooooooooooooooiiiiiiieeeeeeeoooiiiiiiiiiiiiiiiiieeeeeeeeeiiioooooiiiiiieeeeooooooooooiiiieeeooooooooo",
+		"open": "01158770999988063988737905310000101035095129977767765443126863100000000010123599974658610155443100000000000114896466123259999625677648953572010350787656554543210000"
+	}
+}

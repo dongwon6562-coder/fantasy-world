@@ -1,0 +1,216 @@
+extends Node
+## 내가 한 일과 그 소문. 큰 짐승을 잡고, 다툼을 풀고, 약속을 저버린 일이 하루하루 마을에 퍼지고, 큰일은 도시까지 간다.
+## 사람들은 아는 만큼만 나를 달리 대한다. 수첩의 "발자취" 쪽이 이것을 읽는다.
+
+signal changed
+
+## 일: [수첩에 적는 말, 좋은 마음(+)과 나쁜 마음(-), 용맹, 도시까지 가는가]
+const KINDS := {
+	"troll": ["돌트롤을 쓰러뜨렸다.", 0.5, 1.0, false], "rockback": ["유적의 바위등을 쓰러뜨렸다.", 0.5, 1.5, false], "warden": ["땅속의 돌지기를 멈춰 세웠다.", 0.5, 2.0, true],
+	"wyvern": ["바람 부는 산의 비룡을 잡았다.", 1.0, 3.0, true], "creeper": ["얼음 호수의 서리지네를 잡았다.", 0.5, 2.5, true], "tusker": ["이끼엄니를 쓰러뜨렸다.", 1.0, 3.0, true],
+	"toad": ["안개 늪의 갈대등을 잡았다.", 1.0, 3.0, true], "den": ["산적 소굴을 무너뜨렸다.", 1.5, 2.0, true],
+	"raid": ["고블린의 밤, 종이 울리자 광장으로 달려갔다.", 1.5, 1.0, false], "raid_away": ["고블린의 밤, 종소리를 듣고도 가지 않았다.", -1.0, 0.0, false],
+	"flood": ["큰비가 온 날 물가에서 짐을 날랐다.", 1.5, 0.0, false], "flood_away": ["큰비에 농가가 잠기는 동안 다른 데 있었다.", -0.5, 0.0, false],
+	"work10": ["길드의 의뢰를 열 번 해냈다.", 1.0, 0.5, false], "work25": ["길드의 의뢰를 스물다섯 번 해냈다.", 1.5, 1.0, true],
+	"peace": ["얀과 발터의 오랜 다툼을 풀어 주었다.", 2.0, 0.0, false], "spite": ["얀과 발터 사이를 더 갈라놓았다.", -1.5, 0.0, false],
+	"heart": ["%s의 고민을 끝까지 거들었다.", 1.5, 0.0, false], "saved": ["%s의 목숨을 구했다.", 2.0, 0.5, false],
+	"lied": ["빵을 훔치고 오토에게 거짓말을 했다.", -1.5, 0.0, false], "owned": ["빵을 훔쳤다고 오토에게 털어놓았다.", 0.5, 0.0, false],
+	"hurt": ["%s 다치게 했다.", -2.5, 0.0, false], "kill": ["%s 죽였다.", -8.0, 0.0, false],
+	"stone_blue": ["종탑 앞에서 푸른 돌을 놓았다. 어린 왕의 돌이다.", 0.0, 0.5, false], "stone_red": ["종탑 앞에서 붉은 돌을 놓았다. 공작의 돌이다.", 0.0, 0.5, false],
+	"stone_green": ["종탑 앞에서 초록 돌을 놓았다. 우리 마을의 돌이다.", 0.0, 0.5, false], "stone_none": ["종탑에 깃발을 정하던 저녁, 나는 돌을 놓지 않았다.", 0.0, 0.0, false],
+	"wheat_kept": ["발터가 숨긴 밀을 아무에게도 말하지 않았다.", 2.0, 0.0, false], "wheat_told": ["발터가 숨긴 밀을 공작의 병사에게 일러바쳤다.", -4.0, 0.0, false],
+	"flag_sold": ["마흔 닢을 받고 밤에 푸른 깃발을 내렸다.", -5.0, 0.0, false], "flag_kept": ["공작의 마흔 닢을 돌려보냈다.", 2.0, 0.5, false],
+	"spears": ["하겐과 함께 마을을 지킬 창을 만들었다.", 1.0, 1.0, false], "pot": ["힐다의 냄비를 숲 어귀에 놓았다. 배고픈 고블린의 몫이다.", 1.5, 0.0, false],
+}
+## 며칠이 지나야 온 마을이 아는 일. 남몰래 한 짓은 더디게 새어 나온다
+const SLOW := {"flag_sold": 3, "wheat_told": 1, "lied": 2, "spite": 2, "wheat_kept": 99, "flag_kept": 1}
+const TO_CITY := 3               ## 큰일이 도시에 닿는 날수
+const TO_WOODS := 3              ## 숲의 이르마가 듣는 날수
+const GREAT := 1.0               ## 이만한 용맹이면 사람들이 먼저 말을 꺼낸다
+const WARM := 3.0
+const DARK := -1.5
+const HUSH := 45.0               ## 누가 내 이야기를 꺼내면 이만큼의 초 동안 다른 사람은 꺼내지 않는다
+const LINES := "res://people/talk/deeds/%s/"
+const MOODS := {
+	"news": ["explain", 0.2], "flag": ["explain", 0.1], "yes": ["nod", 0.6], "no": ["nod", -0.2], "red": ["explain", -0.1], "blue": ["explain", 0.4], "green": ["explain", 0.7],
+	"brave": ["explain", 0.6], "warm": ["greet", 0.9], "dark": ["", -0.5], "bread": ["whisper", 0.6], "hide": ["whisper", -0.3], "hide_keep": ["nod", 0.5], "hide_tell": ["nod", -0.6],
+	"spear": ["explain", -0.1], "spear_done": ["nod", 0.1], "pot": ["explain", 0.4], "pot_done": ["explain", 0.9], "offer": ["whisper", -0.1], "offer_take": ["nod", -0.3], "offer_refuse": ["nod", 0.7],
+	"vote": ["explain", 0.0], "vote_red": ["nod", -0.2], "vote_blue": ["nod", 0.4], "vote_green": ["nod", 0.3],
+}
+
+var list: Array = []             ## 한 일: {what, day, whom}. 오래된 것부터
+var _said := {}                  # "누구 말": 마지막으로 한 날
+var _hush := 0.0
+
+
+func _ready() -> void:
+	Memory.keep(self, "deeds")
+	Happenings.changed.connect(_watch_events)
+
+
+func remember() -> Dictionary:
+	return {list = list.duplicate(true), said = _said.duplicate()}
+
+
+func recall(kept: Dictionary) -> void:
+	list = []
+	for one: Dictionary in kept.get("list", []):
+		if KINDS.has(one.what):
+			list.append({what = one.what, day = int(one.day), whom = one.get("whom", "")})
+	_said = {}
+	for key: String in kept.get("said", {}):
+		_said[key] = int(kept.said[key])
+	changed.emit()
+
+
+func _process(delta: float) -> void:
+	_hush = maxf(_hush - delta, 0.0)
+
+
+# ---------------------------------------------------------------- 적기
+
+## 한 일을 적는다. 같은 일은 처음 한 번만 적고, 사람을 해친 일은 하루에 한 번씩 적는다
+func add(what: String, whom := "") -> void:
+	if has(what, whom) and what not in ["hurt", "kill"] or list.any(func(one: Dictionary) -> bool: return one.what == what and one.whom == whom and one.day == Day.count):
+		return
+	list.append({what = what, day = Day.count, whom = whom})
+	if KINDS[what][1] < -1.0:        # 나쁜 짓을 또 하면 사람들도 그 말을 다시 꺼낸다
+		for key: String in _said.keys():
+			if key.ends_with(" dark"):
+				_said.erase(key)
+	changed.emit()
+
+
+func has(what: String, whom := "") -> bool:
+	return list.any(func(one: Dictionary) -> bool: return one.what == what and (whom == "" or one.whom == whom))
+
+
+## 몬스터를 물리쳤다. 큰 놈만 이야깃거리가 된다
+func hunted(what: String) -> void:
+	if KINDS.has(what) and KINDS[what][2] >= GREAT:
+		add(what)
+
+
+## 끝난 큰 사건에서 내가 무엇을 했는지 돌아본다
+func _watch_events() -> void:
+	if Happenings.past.is_empty():
+		return
+	var last: Dictionary = Happenings.past[-1]
+	if last.get("weighed", false) or Day.count - int(last.day) > 1:
+		return
+	last["weighed"] = true
+	if last.kind == "raid":
+		if last.get("helped", 0) > 0:
+			add("raid")
+		elif last.how == "lost":
+			add("raid_away")
+	elif last.kind == "flood":
+		if last.get("mine", 0) > 0:
+			add("flood")
+		elif last.how == "flooded":
+			add("flood_away")
+
+
+## 수첩에 적는 말
+static func words(one: Dictionary) -> String:
+	var line: String = KINDS[one.what][0]
+	if "%s" not in line:
+		return line
+	var name := PersonHarm.name_of(one.whom)
+	return line % (PersonHarm.with(name, "을", "를") if one.what in ["hurt", "kill"] else name)
+
+
+# ---------------------------------------------------------------- 소문
+
+## 이 사람이 그 일을 아는가
+func knows(who: String, one: Dictionary) -> bool:
+	if one.what in ["hurt", "kill"]:
+		return who in Village.who_knows(one.what, one.whom)
+	if one.whom == who:
+		return true
+	var past: int = Day.count - one.day
+	if CitizenErrand.is_citizen(who):
+		return KINDS[one.what][3] and past >= TO_CITY
+	if who == "irma":
+		return past >= maxi(TO_WOODS, SLOW.get(one.what, 0))
+	var slow: int = SLOW.get(one.what, 1)
+	if who == Ties.GOSSIP or one.whom != "" and Ties.is_near(who, one.whom):
+		slow -= 1
+	return past >= slow
+
+
+## 이 사람이 나를 보는 마음과 내 용맹을 아는 정도: x 좋고 나쁨, y 용맹
+func view(who: String) -> Vector2:
+	var sum := Vector2.ZERO
+	for one: Dictionary in list:
+		if knows(who, one):
+			sum += Vector2(KINDS[one.what][1], KINDS[one.what][2]) * (_fade(one) if KINDS[one.what][1] < 0.0 else 1.0)
+	return sum
+
+
+## 나쁜 소문은 날이 가면 옅어진다. 사람을 죽인 일만은 오래간다
+func _fade(one: Dictionary) -> float:
+	return clampf(1.0 - (Day.count - one.day) / (60.0 if one.what == "kill" else 14.0), 0.1, 1.0)
+
+
+## 온 마을이 나를 보는 마음
+func standing() -> Vector2:
+	var sum := Vector2.ZERO
+	for one: Dictionary in list:
+		sum += Vector2(KINDS[one.what][1], KINDS[one.what][2]) * (_fade(one) if KINDS[one.what][1] < 0.0 else 1.0)
+	return sum
+
+
+## 사람들이 뒤에서 나를 부르는 말: [이름, 까닭]
+func title() -> Array:
+	var now := standing()
+	if list.any(func(one: Dictionary) -> bool: return one.what == "kill" and _fade(one) > 0.4):
+		return ["사람을 해친 손", "내가 지나가면 문이 닫힌다."]
+	if now.x <= -3.0:
+		return ["믿지 못할 사람", "내가 오면 이야기가 끊긴다."]
+	if now.x < -0.9:
+		return ["수상한 떠돌이", "다들 한 걸음 떨어져서 인사한다."]
+	if now.x >= 6.0 and now.y >= 6.0:
+		return ["아벤탈의 방패", "종이 울리면 사람들이 나부터 찾는다."]
+	if now.y >= 5.0:
+		return ["괴물 사냥꾼", "아이들이 내 흉내를 내며 논다."]
+	if now.x >= 6.0:
+		return ["모두의 이웃", "집집마다 내 몫의 접시가 있다."]
+	if now.x >= 2.5:
+		return ["좋은 이웃", "내 이야기를 할 때 사람들이 웃는다."]
+	if now.y >= 1.5:
+		return ["겁 없는 떠돌이", "무모하다는 말과 든든하다는 말을 반씩 듣는다."]
+	return ["낯선 손님", "아직 나를 어떤 사람이라고 말하는 이가 없다."] if list.is_empty() else ["새로 온 이웃", "사람들이 나를 조금씩 알아 가고 있다."]
+
+
+# ---------------------------------------------------------------- 말
+
+static func mood(key: String) -> Array:
+	return MOODS.get(key.trim_prefix("de_").rsplit("_", true, 1)[0], ["explain", 0.2])
+
+
+## 다가왔을 때 먼저 꺼낼 말. 한 사람이 하루에 하나, 여럿이 한꺼번에 떠들지 않는다. has는 그 말을 할 줄 아는지 답한다
+func word_for(who: String, has_line: Callable) -> String:
+	if _hush > 0.0 or _said.get(who + " any", -1) == Day.count:
+		return ""
+	for word: String in Flags.words_for(who) + _rumors(who):
+		if has_line.call("de_" + word) and not _said.has(who + " " + word):
+			_said[who + " " + word] = Day.count
+			_said[who + " any"] = Day.count
+			_hush = HUSH
+			Flags.heard(who, word)
+			return "de_" + word
+	return ""
+
+
+func _rumors(who: String) -> Array:
+	var now := view(who)
+	if now.x <= DARK:
+		return ["dark"]
+	var out := []
+	if list.any(func(one: Dictionary) -> bool: return KINDS[one.what][2] >= GREAT and one.what != "raid" and knows(who, one)):
+		out.append("brave")
+	if now.x >= WARM:
+		out.append("warm")
+	return out
+

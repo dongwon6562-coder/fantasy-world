@@ -29,6 +29,7 @@ var began := false
 var _raiders: Array[Raider] = []
 var _band: Lairs.Band
 var _guests := {}
+var _fight := {}                 # 오늘 밤 맞서는 주민
 var _player: Node3D
 var _bell := AudioStreamPlayer3D.new()
 var _rings := 0
@@ -76,7 +77,8 @@ func begin() -> void:
 	Happenings.start()
 	_band = Gang.new()
 	add_child(_band)
-	_left = COUNTS[Settings.fight]
+	_left = maxi(COUNTS[Settings.fight] + Flags.raiders(), 2)
+	_fight = FIGHT.merged(Flags.fighters())
 	_band.total = _left
 	_rings = 10
 	_next = 3.0
@@ -92,7 +94,7 @@ func begin() -> void:
 func _send_home() -> void:
 	for node in get_tree().get_nodes_in_group("errands"):
 		var errand := node as PersonErrand
-		if errand == null or errand.owner.get("who") in FIGHT.keys() or not errand.owner.visible or not errand.is_set() or errand._talk.harm.is_out() or Place.is_indoors(errand.owner.global_position):
+		if errand == null or errand.owner.get("who") in _fight or not errand.owner.visible or not errand.is_set() or errand._talk.harm.is_out() or Place.is_indoors(errand.owner.global_position):
 			continue
 		errand._talk.stop_short()
 		errand.flee(LONGEST * 0.5)
@@ -164,7 +166,7 @@ func _on_gone(dead: bool, one: Raider) -> void:
 
 ## 싸울 줄 아는 사람들이 나온다
 func _rally() -> void:
-	for who: String in FIGHT:
+	for who: String in _fight:
 		if _guests.has(who) and _guests[who].errand.guest == _guests[who]:
 			continue
 		if _guests.has(who):         # 다쳐서 물러났다
@@ -179,7 +181,7 @@ func _rally() -> void:
 			continue
 		var guest := Defender.new(who, "fight", {at = [0.4 - 1.6 * _guests.size(), 21.6], look = [0.0, 9.0]})
 		guest.raid = self
-		guest.might = FIGHT[who]
+		guest.might = _fight[who]
 		_guests[who] = guest
 		guest.pace = 2.4
 		var goal := Guest.spot(guest.place.at)

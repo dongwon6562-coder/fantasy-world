@@ -8,6 +8,8 @@ var fair: Fairground
 var feast: Feast
 var raid: Raid
 var flood: Flood
+var vote: Vote
+var banners: Banners
 
 var _files := PackedStringArray()     # 뒤에서 읽는 파일
 var _asked := false
@@ -31,6 +33,7 @@ func _process(delta: float) -> void:
 	_keep_feast()
 	_keep_raid()
 	_keep_flood()
+	_keep_vote()
 
 
 ## 광장이 보이지 않는가
@@ -100,12 +103,28 @@ func _keep_flood() -> void:
 		flood = null
 
 
+# ---------------------------------------------------------------- 깃발을 정하는 저녁
+func _keep_vote() -> void:
+	if banners == null and get_node_or_null("../Square") != null:
+		banners = Banners.new()
+		get_node("../Square").add_child(banners)
+	if not is_instance_valid(vote):
+		vote = null
+		if Flags.stage == "open" and Flags.is_vote_evening() and not Happenings.is_on() and Village.wanted() == "":
+			vote = Vote.new()
+			add_child(vote)
+	if vote != null and (not is_instance_valid(vote) or vote.is_queued_for_deletion()):
+		vote = null
+
+
 ## 플레이어가 잠들면 벌어지던 일은 자는 사이에 끝난다
 func _on_slept() -> void:
 	if raid != null and raid.began:
 		raid.pass_by()
 	if flood != null and flood.began:
 		flood.pass_by()
+	if is_instance_valid(vote) and not vote.ended:
+		vote._show(Flags.settle(""), false)
 
 
 ## 쓸 파일을 뒤에서 읽는다. 다 읽었으면 참

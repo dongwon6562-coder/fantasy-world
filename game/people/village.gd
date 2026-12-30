@@ -84,6 +84,8 @@ func add_news(kind: String, whom: String, known: Array) -> void:
 			for who: String in known:
 				_learn(item, who)
 			return
+	if kind in ["hurt", "kill", "saved"]:
+		Deeds.add(kind, whom)
 	var item := {kind = kind, whom = whom, day = Day.count, known = [], told = [], report = REPORT if kind in TERMS else 0.0}
 	news.append(item)
 	for who: String in known:
