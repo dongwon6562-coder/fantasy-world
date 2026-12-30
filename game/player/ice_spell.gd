@@ -52,7 +52,7 @@ func _ready() -> void:
 
 ## 대화 선택지가 떠 있는 동안에는 단추를 감춘다
 func make_room(choosing: bool) -> void:
-	_button.visible = Magic.knows_ice and not choosing
+	_button.visible = Magic.knows_ice and not choosing and not Castle.is_calm()
 
 
 func cast() -> void:

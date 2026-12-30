@@ -97,8 +97,8 @@ func _process(_delta: float) -> void:
 	if camera == null:
 		return
 	var z := camera.global_position.z
-	var deep := Deep.holds(camera.global_position)
-	if town != null and town.visible == deep:       # 땅속에 있는 동안에는 도시도 쉰다
+	var deep := Deep.holds(camera.global_position) or Castle.within
+	if town != null and town.visible == deep:       # 땅속이나 성 안에 있는 동안에는 도시도 쉰다
 		town.visible = not deep
 		town.process_mode = PROCESS_MODE_DISABLED if deep else PROCESS_MODE_INHERIT
 	if deep:

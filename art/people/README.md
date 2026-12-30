@@ -103,3 +103,9 @@
 - `clothes.py`의 `mask`는 코와 입을 가리는 천이다. 머릿수건이 이마에 닿으면 `VEIL_FRONT`로 앞을 띄운다
 - 사슬과 가슴받이 밑의 셔츠는 `collar.py`의 `hide_under_plate`가 덜어 낸다. 남겨 두면 팔을 모을 때 쇠를 뚫고 나온다
 - 팔이 닿지 않는 자리를 쥐라고 하면 `person_body.gd`의 `_reach`가 쥔 것을 손이 닿는 데까지만 옮긴다
+
+## 왕궁의 옷 (0.1.56)
+
+- `hair.py`의 `HEAD == "long"`은 가운데 가르마의 긴 머리다. `clothes.py`의 `SLEEVES=long`(긴 소매), `FLUTE`(가슴받이의 골), `BELL`(치마가 퍼지는 정도)은 환경 변수로 준다
+- 남자가 긴 옷("skirt")을 입고 앉으면 `person_poses.gd`가 천을 무릎 위로 밀어 준다
+- 털 망토와 금띠는 `art/castle/README.md`

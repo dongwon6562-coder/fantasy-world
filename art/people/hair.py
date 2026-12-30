@@ -2,7 +2,7 @@
 
 python hair.py <작업 폴더> <표정> <hair.webp> [baker|neighbor|innkeeper|주민.json]
 여관 주인은 콧수염과 구레나룻을 기르고, 이마가 벗어진 센 머리를 뒤로 빗어 넘긴다. 이웃 여인은 수염 없이, 가운데 가르마를 타서 빗어 넘긴 머리를 심는다. 띠 그림(hair.webp)은 strands.py가 만들고 모두가 함께 쓴다.
-주민은 글에 적은 대로 고른다. 머리: capped(모자 밑) back(벗어진 머리를 뒤로) veiled(수건 밑 가르마) short(짧은 머리) bun(뒤로 틀어 올림) crown(땋아서 머리에 두르고 틀어 올림), 수염: full whiskers stubble none
+주민은 글에 적은 대로 고른다. 머리: capped(모자 밑) back(벗어진 머리를 뒤로) veiled(수건 밑 가르마) short(짧은 머리) bun(뒤로 틀어 올림) crown(땋아서 머리에 두르고 틀어 올림) long(가운데 가르마에서 목까지 물결치는 머리), 수염: full whiskers stubble none
 """
 import json
 import os
@@ -122,7 +122,7 @@ elif BEARD == "whiskers":
     ribbons("hair__beard", p, n, np.stack([sg * (.22 + .70 * mid), -1.0 + .05 * mid, .30 * np.ones(k)], -1) + rng.normal(0, .12, (k, 3)), R(k, .0135, .0025), R(k, .0016, .0003), R(k, .40, .10), .24, .50, grey=.86)
 else:
     stubble = beard; beard, must = beard * 0, must * 0
-LOCKS = {"short": (.010, .62, .0065), "back": (.009, .45, .0030), "bun": (.012, .46, .0050), "veiled": (.010, .38, .0030)}
+LOCKS = {"short": (.010, .62, .0065), "back": (.009, .45, .0030), "bun": (.012, .46, .0050), "veiled": (.010, .38, .0030), "long": (.011, .50, .0050)}
 MAN = HEAD not in ("veiled", "bun")
 # 눈썹. brow: [두께, 숱, 아치(+는 솟고 -는 처진다)]
 THICK, DENSE, ARCH = OWN.get("brow", (1., 1., 0.))
@@ -181,7 +181,7 @@ def combed(layers, length, flow, inside):
 scalp = poly([(548, 660), (590, 655), (625, 540), (690, 420), (770, 330), (1025, 285), (1025, -40), (-40, -40), (-40, 1185), (120, 1175), (250, 1060), (300, 1010), (300, 640), (420, 590), (500, 620)], 7)
 if HEAD == "back":   # 관자놀이가 깊이 벗어졌다
     scalp = poly([(548, 660), (590, 655), (618, 545), (650, 430), (672, 330), (735, 268), (815, 268), (910, 312), (1025, 330), (1025, -40), (-40, -40), (-40, 1185), (120, 1175), (250, 1060), (300, 1010), (300, 640), (420, 590), (500, 620)], 9)
-if HEAD in ("veiled", "bun", "short"):   # 이마의 머리선이 더 낮고 둥글다
+if HEAD in ("veiled", "bun", "short", "long"):   # 이마의 머리선이 더 낮고 둥글다
     scalp = np.maximum(scalp, poly([(560, 760), (600, 720), (632, 610), (700, 505), (800, 435), (1025, 402), (1025, 200), (500, 200), (480, 700)], 5))
     if HEAD == "bun": scalp = np.maximum(scalp, poly([(560, 820), (610, 800), (650, 690), (728, 590), (822, 528), (1025, 500), (1025, 200), (500, 200), (480, 700)], 5))   # 수건이 가리지 않아 이마가 넓어 보인다
 scalp *= 1 - np.clip(cv2.dilate(ear, np.ones((7, 7))), 0, 1)
@@ -196,6 +196,33 @@ def plait(path, pn, fat=1., slim=1.):
         base = np.arange(k)[:, None] * (seg + 1) * 2 + np.arange(seg)[None] * 2; F = np.stack([base, base + 1, base + 3, base + 2], -1).reshape(-1, 4); cc = rng.integers(0, 4, k); u0, u1, yy = cc / 4 + .01, (cc + 1) / 4 - .01, np.linspace(.98, .30, seg + 1)
         UV = np.stack([np.stack([np.stack([a_, np.full(k, yy[b])], -1) for a_, b in ((u0, s), (u1, s), (u1, s + 1), (u0, s + 1))], 1) for s in range(seg)], 1)
         o = out["hair__head"]; o[0].append(V); o[1].append(F + o[5]); o[2].append(UV.reshape(-1, 4, 2)); o[3].append(np.repeat(ns, 2, 1).reshape(-1, 3)); o[4].append(np.repeat(np.c_[np.clip((GREY or 0) + .1 + rng.normal(0, .14, k), 0, 1), rng.random(k)], (seg + 1) * 2, 0)); o[5] += len(V); o[6].append(np.repeat(I(path)[:, 0] - I(pn)[:, 0] * .004, (seg + 1) * 2, 0))
+
+
+def flowing(layers, length, swell):
+    """가르마에서 두피를 따라 내려오다가, 귀 밑부터는 물결치며 목까지 늘어지는 머리. layers는 combed와 같다."""
+    flat = ok & (cv2.dilate(ear, np.ones((5, 5))) < .1); surf, sn = P[flat], norm(NN[flat]); near = cKDTree(surf); all_ = cKDTree(v); seg = 13
+    for density, off, wid, tone in layers:
+        if GREY is not None: tone = GREY + (tone - layers[1][3]) * .5
+        p, n, x, y = scatter(scalp * low, density); m = (p[:, 1] > eyes - .09) & ((p[:, 2] < eyefront - .016) | (p[:, 1] > eyes + .040)); p, n = p[m], n[m]
+        k = len(p); X = (p - hc) @ TURN.T @ np.array([1., 0, 0]) - .006; sg = np.where(X >= 0, 1., -1.)
+        high = np.clip((p[:, 1] - eyes) / .11, 0, 1); L = R(k, length, length * .08) * (.80 + .30 * high); q = p.copy(); t = None; pts, dirs, ns = [p - n * .0006], [], [n]
+        seed = cKDTree(p[::max(1, k // 70)]).query(p)[1]; ph = rng.uniform(0, 6.3, seed.max() + 1)[seed] + rng.normal(0, .25, k); lean = rng.normal(0, .10, (seed.max() + 1, 3))[seed] + rng.normal(0, .05, (k, 3))
+        for i in range(seg):
+            m = ns[-1]; rel = (q - hc) @ TURN.T; up = np.clip((q[:, 1] - eyes - .020) / .055, 0, 1)[:, None]; back_ = np.clip((.030 - rel[:, 2]) / .07, 0, 1)
+            top = np.stack([sg * (1 - .55 * back_), -.35 - .5 * back_, -.42 - .25 * back_], -1) @ TURN; fall = np.stack([sg * .03, -np.ones(k), np.where(rel[:, 2] > .02, -.38, -.02)], -1); f = top * up + fall * (1 - up) + lean
+            f = norm(f if t is None else t * .45 + norm(f) * .75); free = q[:, 1] < eyes + .012
+            f = np.where(free[:, None], f, norm(f - m * (f * m).sum(1, keepdims=True))); t = f; q = q + f * (L / seg)[:, None]
+            j = near.query(q)[1]; m1 = sn[j]; lift = off * min(1, (i + 1) / 3); on = surf[j] + (q - surf[j]) - m1 * ((q - surf[j]) * m1).sum(1, keepdims=True) + m1 * lift
+            s = np.clip((q[:, 1] - eyes - .005) / .03, 0, 1)[:, None]; q = on * s + q * (1 - s)
+            dist, j = all_.query(q); away = vn[j]; deep = ((q - v[j]) * away).sum(1); want = off + swell * np.clip((eyes + .03 - q[:, 1]) / .05, 0, 1) * np.clip((q[:, 1] - eyes + .19) / .10, .35, 1); short_ = np.clip(want - deep, 0, .03) * (dist < .05); q = q + away * short_[:, None]
+            out_ = norm(np.stack([q[:, 0] - hc[0], 0 * sg, q[:, 2] - hc[2] + .02], -1)); down = np.clip((eyes - q[:, 1]) / .10, 0, 1); q = q + out_ * (np.sin(ph + q[:, 1] * 95) * .0045 * down)[:, None]
+            pts.append(q.copy()); dirs.append(norm(pts[-1] - pts[-2])); ns.append(norm(m1 * s + out_ * (1 - s)))
+        dirs.append(dirs[-1]); pts, dirs, ns = np.stack(pts, 1), np.stack(dirs, 1), np.stack(ns, 1); pts = lock(pts, ns, p, *(LOCKS[HEAD])); dirs = norm(np.gradient(pts, axis=1))
+        side = norm(np.cross(dirs, ns)); w = R(k, wid / THIN ** .7, wid * .2)[:, None, None] * np.interp(np.linspace(0, 1, seg + 1), [0, .3, .8, 1], [.75, 1, .85, .30])[None, :, None] / 2
+        V = np.stack([pts - side * w, pts + side * w], 2).reshape(-1, 3); base = np.arange(k)[:, None] * (seg + 1) * 2 + np.arange(seg)[None] * 2; F = np.stack([base, base + 1, base + 3, base + 2], -1).reshape(-1, 4)
+        cc = rng.integers(0, 4, k); u0, u1, yy = cc / 4 + .01, (cc + 1) / 4 - .01, np.linspace(1, .06, seg + 1); UV = np.stack([np.stack([np.stack([a, np.full(k, yy[b])], -1) for a, b in ((u0, s), (u1, s), (u1, s + 1), (u0, s + 1))], 1) for s in range(seg)], 1)
+        o = out.setdefault("hair__head", [[], [], [], [], [], 0, []]); o[0].append(V); o[1].append(F + o[5]); o[2].append(UV.reshape(-1, 4, 2)); o[3].append(np.repeat(ns, 2, 1).reshape(-1, 3))
+        o[4].append(np.repeat(np.c_[np.clip(tone + rng.normal(0, .14, k), 0, 1), rng.random(k)], (seg + 1) * 2, 0)); o[5] += len(V); o[6].append(np.repeat(p, (seg + 1) * 2, 0))
 
 
 if HEAD == "capped":
@@ -215,6 +242,9 @@ elif HEAD == "short":   # 옆 가르마에서 넘긴 짧은 머리. 정수리는
                          -.10 - .25 * np.clip(fore, 0, 1), .45 + .25 * fore], -1); side = np.stack([sg * .1, -np.ones(len(q)), np.where(q[:, 2] > hc[2], .15, -.35)], -1)
         return top * up[:, None] + side * (1 - up[:, None])
     combed(((4.2, .0020, .0110, .2), (3.8, .0050, .0095, .3), (3.2, .0085, .0080, .4), (2.0, .0120, .0065, .5)), .051, swept, lambda p: (p[:, 1] > eyes - .095) & ((p[:, 2] < eyefront - .012) | (p[:, 1] > eyes + .045)))
+elif HEAD == "long":
+    H = v[d["g_head"] > .5]; hc = H.mean(0); eyes, eyefront = v[d["g_left_eye"] > .5][:, 1].mean(), v[d["g_left_eye"] > .5][:, 2].max(); low = np.nan_to_num(P[..., 1]) > eyes - .095
+    flowing(((3.0, .0020, .0120, .10), (2.8, .0050, .0105, .20), (2.2, .0085, .0085, .32), (1.0, .0115, .0060, .42)), .205, .012)
 elif HEAD == "bun":   # 가르마에서 뒤로 모아 틀어 올린다
     H = v[d["g_head"] > .5]; hc = H.mean(0); eyes = v[d["g_left_eye"] > .5][:, 1].mean(); high = eyes + .030; ring = H[np.abs(H[:, 1] - high) < .01]
     knot = np.array([hc[0], high, ring[:, 2].min() - .012]); low = np.nan_to_num(P[..., 1]) > eyes - .115; back = np.array([0, .25, -1.]) @ TURN; back /= np.linalg.norm(back)

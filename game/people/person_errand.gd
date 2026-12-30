@@ -139,7 +139,7 @@ func _sit_down(place: Dictionary, spot: Callable, at_once: bool) -> void:
 		return
 	var at: Vector3 = spot.call(place.seat)
 	var way: Vector3 = spot.call(place.look) - at
-	_body.walk.sit(at, atan2(way.x, way.z), place.sit, at_once, 9.0 if place.has("table") else -2.0)
+	_body.walk.sit(at, atan2(way.x, way.z), place.sit, at_once, 9.0 if place.has("table") else -2.0, place.get("step", 0.0))
 	_body.rest_hands = _resting(place)
 	if place.has("mug"):
 		mug = Mug.new()
@@ -152,7 +152,9 @@ func _resting(place: Dictionary) -> Dictionary:
 	var hands := {}
 	for side: String in ["left", "right"]:
 		var out := 1.0 if side == "left" else -1.0
-		if place.has("table"):
+		if place.has("arm"):             # 팔걸이: [가운데에서 바깥으로, 높이, 앞으로]
+			hands[side] = {at = Vector3(place.arm[0] * out, place.arm[1], place.arm[2]), along = Vector3(-0.90 * out, 0.12, 0.35).normalized(), fist = 0.12, much = 1.0}
+		elif place.has("table"):
 			hands[side] = {at = Vector3((0.15 if side == "left" else 0.19) * out, place.table + 0.032, place.get("reach", 0.40)), along = Vector3(-0.90 * out, 0.12, 0.35).normalized(), fist = 0.14, much = 1.0}
 		else:
 			hands[side] = {at = Vector3(0.105 * out, place.sit + 0.185, 0.27), along = Vector3(-0.90 * out, 0.25, 0.25).normalized(), fist = 0.18, much = 1.0}

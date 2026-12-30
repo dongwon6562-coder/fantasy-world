@@ -694,6 +694,8 @@ func _page_steps() -> void:
 
 func _flag_page() -> void:
 	var box := _open_right()
+	if Throne.stage != "":
+		_throne_note(box)
 	if Flags.stage == "":
 		_heading(box, "갈림길")
 		_write(box, "아직 고를 일이 없었다. 언젠가 마을이 나에게도 물을 것이다.", 22, NoteStyle.FADED)
@@ -727,6 +729,17 @@ func _flag_page() -> void:
 	_write(side_box, "나는 %s." % ("%s을 놓았다" % StoneCount.TITLES[Flags.mine] if Flags.mine in Flags.SIDES else "돌을 놓지 않았다" if Flags.mine == "none" else "그 자리에 없었다"), 21)
 	_write(box, "그 뒤로 달라진 것", 21, NoteStyle.RED)
 	for line: String in Flags.effects():
+		_write(box, line, 21)
+
+
+## 왕좌에 누가 앉는가
+func _throne_note(box: VBoxContainer) -> void:
+	_heading(box, "왕좌")
+	if Throne.stage != "done":
+		_write(box, {"met": "어린 왕을 만났다. 의자가 너무 컸다.", "asked": "왕이 밤에 성문 위의 망루에서 기다린다.", "open": "공작이 문서를 내밀었다. 왕이 도장을 찍으면 스무 살까지 공작이 다스린다."}[Throne.stage], 21)
+		return
+	_write(box, Throne.RULES[Throne.rule] + ".", 22, NoteStyle.RED)
+	for line: String in Throne.effects():
 		_write(box, line, 21)
 
 

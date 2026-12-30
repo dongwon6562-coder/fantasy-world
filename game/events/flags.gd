@@ -222,14 +222,16 @@ func is_red() -> bool:
 
 ## 빵 하나의 값
 func bread() -> int:
+	if Throne.bread() > 0:           # 나라의 주인이 정해지면 그쪽을 따른다
+		return Throne.bread()
 	return 2 if is_red() and follow != "kept" else 1
 
 
 ## 고블린의 밤에 오는 수가 달라지는 만큼
 func raiders() -> int:
 	if stage != "done":
-		return 0
-	return {"red": -3 if follow == "told" else -2, "blue": 1, "green": -3 if follow == "pot" else 0}[side]
+		return Throne.raiders()
+	return Throne.raiders() + {"red": -3 if follow == "told" else -2, "blue": 1, "green": -3 if follow == "pot" else 0}[side]
 
 
 ## 고블린의 밤에 더 나서는 사람들: 이름과 내리치는 힘
@@ -239,6 +241,14 @@ func fighters() -> Dictionary:
 
 ## 큰 도시의 성문을 지날 때 부른다. 하루에 한 번 통행세를 낸다
 func pass_gate() -> void:
+	if Throne.toll() == 0:
+		return
+	if Throne.toll() > 0:
+		if gone.has(Day.count):
+			return
+		gone = [Day.count]
+		_tell("공작의 이름으로 통행세 두 닢을 걷는다. 이제 누구나 낸다." if Purse.pay(Throne.toll()) else "통행세가 없다고 하자, 공작의 병사가 혀를 차며 비켜선다.")
+		return
 	if stage != "done" or side != "blue" or follow == "refused" or gone.has(Day.count):
 		return
 	gone = [Day.count]
@@ -247,7 +257,7 @@ func pass_gate() -> void:
 
 ## 푸른 깃발이 걸린 뒤로는 어린 왕이 의뢰의 값을 조금 보탠다
 func bounty() -> int:
-	return 1 if stage == "done" and side == "blue" else 0
+	return Throne.bounty() + (1 if stage == "done" and side == "blue" else 0)
 
 
 ## 붉은 깃발 아래서 카스파는 밭 대신 종탑 밑에 선다
@@ -288,6 +298,8 @@ func _is_due() -> bool:
 ## 대화에서 고를 말. talk은 말하는 사람
 func topics(talk: PersonTalk) -> Array:
 	var who := talk._who
+	if Throne.topics(talk):
+		return Throne.topics(talk)
 	if stage in ["open", "vote"] and talk._lines.has("de_flag"):
 		if who not in asked:
 			return [["de_flag", "종탑에 어느 깃발이 걸리면 좋겠어요?"]]
@@ -315,6 +327,8 @@ func answer(talk: PersonTalk, topic: String) -> void:
 	var who := talk._who
 	var again := talk._offer_topics
 	match topic:
+		"de_ru_seal":
+			Throne.answer(talk)
 		"de_flag":
 			_note(who)
 			talk._say("de_flag", _offer_sides.bind(talk) if MINDS.has(who) else again)

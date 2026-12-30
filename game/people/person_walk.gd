@@ -169,10 +169,10 @@ func join_stride(phase: float, fast: float, step: float) -> void:
 	foot.yaw = _yaw
 
 
-## 그 자리에 앉는다. at은 엉덩이가 놓일 곳(세상 좌표), height는 바닥에서 앉는 판까지, lean은 윗몸을 앞으로 숙이는 각도. 다시 걸으면 저절로 일어선다
-func sit(at: Vector3, yaw: float, height: float, at_once := false, lean := -2.0) -> void:
+## 그 자리에 앉는다. at은 엉덩이가 놓일 곳(세상 좌표), height는 바닥에서 앉는 판까지, step은 발을 얹는 걸상의 높이, lean은 윗몸을 앞으로 숙이는 각도. 다시 걸으면 저절로 일어선다
+func sit(at: Vector3, yaw: float, height: float, at_once := false, lean := -2.0, step := 0.0) -> void:
 	var here := _root.global_position
-	_seat = {at = at, yaw = yaw, height = height, lean = lean, from = here, from_yaw = _yaw, floor = _ground(here)}
+	_seat = {at = at, yaw = yaw, height = height, lean = lean, from = here, from_yaw = _yaw, floor = _ground(here), step = step}
 	_path.clear()
 	_velocity = 0.0
 	_facing = NAN
@@ -459,7 +459,7 @@ func _ideal(i: int, offset: Vector3) -> Vector3:
 	if is_seated():
 		var leg := _legs[i]
 		point += Vector3(sin(_yaw), 0, cos(_yaw)) * (leg.thigh - 0.03 + (0.05 if i == 0 else -0.04) * _small) * sat
-		point.y = _seat.floor
+		point.y = _seat.floor + _seat.step * sat
 		return point
 	point.y = _ground(point)
 	return point

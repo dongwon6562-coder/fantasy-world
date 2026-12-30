@@ -316,7 +316,7 @@ static func of(who: String) -> Dictionary:
 		stance = measure.stance,
 		small = {"goblin": 0.70, "troll": 1.35}.get(who, 1.0),
 		basket = false,
-		cloth = PEOPLE.neighbor.cloth if lady else [],
+		cloth = PEOPLE.neighbor.cloth if lady or "skirt" in Resident.spec(who).make.wear else [],
 		rest = AT_EASE if not who in ["goblin", "troll"] else {"left_arm": Vector3(2, 0, 1), "right_arm": Vector3(2, 0, -1)},
 		habits = _habits(who),
 		waist = measure.get("waist", []),
