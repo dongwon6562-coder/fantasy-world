@@ -42,8 +42,8 @@ func _ready() -> void:
 	_lay("farm", _ground(WildThings.FARM + Vector2(5.4, -4.6), 1.3), mesh)
 	_lay("orchard", _ground(Vector2(950.0, -509.0), 0.5), mesh)
 	_lay("road", _ground(Vector2(1340.6, -170.4), 2.3), mesh)
-	_lay("abbey", _ground(Vector2(1606.0, 82.5), PI), mesh)
-	_lay("quarry", _ground(Vector2(1503.0, -563.0), 0.2), mesh)
+	_lay("abbey", _ground(Vector2(1616.2, 81.6), -PI / 2 - 0.25), mesh)
+	_lay("quarry", _ground(Vector2(1498.8, -561.8), -1.3), mesh)
 	_lay("fisher", _ground(Vector2(1080.5, 180.5), -0.8), mesh)
 	_lay("shepherd", _ground(Vector2(649.0, -566.0), 1.0), mesh)
 
