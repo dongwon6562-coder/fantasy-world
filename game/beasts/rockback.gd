@@ -586,7 +586,7 @@ func _add_rubble() -> void:
 	_rubble.scale_amount_max = 1.4
 	_rubble.color = Color(0.20, 0.175, 0.145)
 	_rubble.color_ramp = Speck.fade([[0.0, 0.0], [0.08, 0.40], [1.0, 0.0]])
-	_rubble.mesh = Speck.mesh(0.34)
+	_rubble.mesh = Speck.puff(0.34)
 	add_child(_rubble)
 
 
@@ -607,7 +607,7 @@ func _add_smoke() -> void:
 	_smoke.scale_amount_max = 1.6
 	_smoke.color = Color(0.20, 0.17, 0.15)
 	_smoke.color_ramp = Speck.fade([[0.0, 0.0], [0.15, 0.4], [1.0, 0.0]])
-	_smoke.mesh = Speck.mesh(0.4)
+	_smoke.mesh = Speck.puff(0.4)
 	add_child(_smoke)
 
 

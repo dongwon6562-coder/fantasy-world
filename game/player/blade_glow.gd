@@ -13,6 +13,7 @@ const ICE_COLOR := Color(0.55, 0.80, 1.0)
 var fire := 0.0                  ## 불이 붙은 정도 0~1
 var wind := 0.0                  ## 바람이 실린 정도 0~1
 var ice := 0.0                   ## 서리가 앉은 정도 0~1
+var art := 0.0                   ## 기술을 펼치는 정도 0~1
 var hilt := 0.16                 ## 손에서 날이 시작되는 곳까지
 var tip := 0.80                  ## 손에서 칼끝까지. 든 칼에 따라 다르다
 
@@ -29,6 +30,7 @@ var _lamp := OmniLight3D.new()       # 둘레를 비추는 빛
 var _hand_lamp := OmniLight3D.new()  # 손과 칼을 비추는 빛
 var _sparks := CPUParticles3D.new()
 var _time := 0.0
+var _art := 0.0
 
 
 func setup(sword: Node3D) -> void:
@@ -96,6 +98,7 @@ func sweep(path: Array[Transform3D]) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_art = move_toward(_art, art, delta * 7.0)
 	for mark: Array in _marks:
 		mark[2] += delta
 	while not _marks.is_empty() and _marks[-1][2] > LAST:
@@ -138,10 +141,20 @@ func _draw_trail() -> void:
 		return
 	_paint.set_shader_parameter("fire", fire)
 	_paint.set_shader_parameter("wind", wind)
+	_paint.set_shader_parameter("art", _art)
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for mark: Array in _marks:
-		var old: float = clampf(mark[2] / LAST, 0.0, 1.0)
-		for side in 2:
-			_mesh.surface_set_uv(Vector2(old, side))
-			_mesh.surface_add_vertex(mark[side])
+	# 자국 사이를 둥글게 이어 준다. 빠른 칼은 한 화면 사이에 멀리 가서 그냥 이으면 각이 진다
+	var last := _marks.size() - 1
+	for i in last + 1:
+		var a: Array = _marks[maxi(i - 1, 0)]
+		var b: Array = _marks[i]
+		var c: Array = _marks[mini(i + 1, last)]
+		var d: Array = _marks[mini(i + 2, last)]
+		var steps := clampi(int((b[1] as Vector3).distance_to(c[1]) / 0.10), 1, 8)
+		for k in steps:
+			var t := k / float(steps)
+			var old := clampf(maxf(lerpf(b[2], c[2], t) / LAST, pow((i + t) / float(last), 3.0)), 0.0, 1.0)      # 꼬리 끝은 늘 옅다
+			for side in 2:
+				_mesh.surface_set_uv(Vector2(old, side))
+				_mesh.surface_add_vertex((b[side] as Vector3).cubic_interpolate(c[side], a[side], d[side], t))
 	_mesh.surface_end()

@@ -95,11 +95,14 @@ func _on_risen(kind: String, level: int, book: Node) -> void:
 	_much = 0.0
 	if level % Growth.STRIDE == 0:
 		_tell_new(kind, level, book)
+	var art := Arts.learnt(kind, level) if book != Life else ""
+	if art:
+		_waiting.append(["%s  Lv.%d" % [title(kind, book), level], Arts.ALL[art][2], Arts.ALL[art][3] + " 기세 %d칸을 쓴다." % Arts.cost(art)])
+		get_tree().call_group("blade", "make_room", false)
 	var was := _rank
 	_rank = Skill.rank()
 	if _rank == was + 1:             # 저장을 불러와 훌쩍 달라진 것은 알리지 않는다
-		if _rank in Skill.PATH_AT:
-			_waiting.append(["내 레벨 %d" % _rank, "갈림길", "전사, 마법사, 사냥꾼 가운데 한 길로 한 걸음 나아갈 수 있다."])
+		_waiting.append(["", "내 레벨 %d" % _rank, "별을 하나 밝힐 수 있다."])
 
 
 ## 10레벨에 닿았다. 무엇이 열렸는지 알린다

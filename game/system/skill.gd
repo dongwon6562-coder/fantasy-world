@@ -2,7 +2,7 @@ extends Node
 ## 플레이어의 싸움 솜씨가 자란 정도: 칼, 창, 대검, 단검, 방패, 몸놀림, 활. 싸움과 사냥에서 쓸수록 레벨이 오른다(1~100).
 ## 레벨 10과 20에서는 기술 둘 가운데 하나를 고르고, 30, 40, 50에서는 새 동작이 저절로 열린다.
 ## 같은 상대에게 되풀이하면 배우는 것이 줄고, 센 상대에게서는 더 배운다. 허공을 베는 것으로는 늘지 않는다.
-## 솜씨와 마법이 함께 쌓이면 전사, 마법사, 사냥꾼 가운데 한 길로 한 걸음 나아간다. 한 길을 깊이 가도 되고 섞어도 된다.
+## 내 레벨이 하나 오를 때마다 별자리(stars.gd)의 별을 하나 밝힌다. 전사, 마법사, 사냥꾼 가운데 한 길을 깊이 가도 되고 섞어도 된다.
 
 signal gained(art: String)
 signal risen(art: String, level: int)
@@ -43,13 +43,7 @@ const CHOICES := {
 		[["hold", "숨 고르기", "시위를 당긴 채 훨씬 오래 버티고, 겨눈 곳이 거의 흔들리지 않는다."], ["swift", "빠른 시위", "화살을 먹이고 당기는 손이 훨씬 빨라진다."]],
 		[["pierce", "꿰뚫는 화살", "끝까지 당긴 화살이 훨씬 깊이 박힌다."], ["quiet", "숲을 걷는 법", "숲의 짐승이 기척을 늦게 알아챈다."]]],
 }
-## 갈라지는 길: [이름, 한마디, 걸음마다 얻는 것 [이름, 설명]]
-const PATHS := {
-	"warrior": ["전사", "무기와 몸으로 맞선다.", [["굳은 몸", "맞아도 덜 다친다."], ["밀어붙이기", "잇달아 맞힐수록 힘이 붙는다. 잠시 쉬면 식는다."], ["쓰러뜨린 기세", "상대를 쓰러뜨리면 상처가 조금 낫고 숨이 가득 찬다."]]],
-	"mage": ["마법사", "마법을 무기처럼 다룬다.", [["고른 숨", "모든 마법이 세지고 다시 부리기까지 덜 쉰다."], ["깊이 배는 마법", "무기에 실은 불과 바람과 얼음이 두 배로 오래 간다."], ["마르지 않는 샘", "모든 마법이 한층 더 세진다."]]],
-	"hunter": ["사냥꾼", "들키지 않고, 약한 곳을 노린다.", [["숨죽인 걸음", "발소리가 줄고, 나를 모르는 상대를 치면 훨씬 깊다."], ["약한 곳", "뒤나 옆, 비틀거리는 상대를 치면 더 깊다. 화살도 그렇다."], ["쫓는 발", "싸울 때 걸음이 빨라지고 비킬 때 숨이 덜 든다."]]],
-}
-const PATH_AT := [4, 8, 14, 20, 26]    ## 내 레벨이 이만큼이 될 때마다 한 걸음
+const REDRAW := 7                ## 별을 모두 거둔 다음 다시 거둘 수 있을 때까지(일)
 const BEST := 5                  ## 내 레벨은 가장 잘하는 이만큼의 평균이다
 const TITLES := {"warrior": ["싸우는 사람", "전사", "이름난 전사"], "mage": ["마법을 쓰는 사람", "마법사", "이름난 마법사"], "hunter": ["뒤를 밟는 사람", "사냥꾼", "이름난 사냥꾼"]}
 ## 레벨 10마다 빨라지는 만큼
@@ -59,8 +53,11 @@ const TOUGH := 3.0               ## 내 레벨 100에서 덜 다치고 숨이 �
 
 var skill := {"blade": 0.0, "spear": 0.0, "great": 0.0, "knife": 0.0, "shield": 0.0, "step": 0.0, "bow": 0.0}
 var chosen := {}                 ## 고른 기술: "blade0" -> "round"
-var path := {"warrior": 0, "mage": 0, "hunter": 0}      ## 길마다 나아간 걸음
+var stars := {}                  ## 밝힌 별: 이름표 -> true
+var free := 0                    ## 레벨로 얻지 않고 거저 밝힌 별의 수
+var redrawn := -99               ## 별을 마지막으로 거둔 날
 
+var _gifts := {}                 # 별이 보태는 것을 더해 둔 것
 var _met := {}                   # 이번에 싸운 상대마다 무엇을 몇 번 썼는가
 
 
@@ -69,7 +66,7 @@ func _ready() -> void:
 
 
 func remember() -> Dictionary:
-	return {skill = skill.duplicate(), chosen = chosen.duplicate(), path = path.duplicate()}
+	return {skill = skill.duplicate(), chosen = chosen.duplicate(), stars = stars.keys(), free = free, redrawn = redrawn}
 
 
 func recall(kept: Dictionary) -> void:
@@ -78,9 +75,27 @@ func recall(kept: Dictionary) -> void:
 	chosen = {}
 	for slot: String in kept.get("chosen", {}):
 		chosen[slot] = String(kept.chosen[slot])
-	for way: String in path:
-		path[way] = clampi(int(kept.get("path", {}).get(way, 0)), 0, 3)
+	stars = {}
+	free = int(kept.get("free", 0))
+	redrawn = int(kept.get("redrawn", -99))
+	for id: String in kept.get("stars", []):
+		if Stars.ALL.has(id):
+			stars[id] = true
+	if not kept.has("stars"):
+		_from_paths(kept.get("path", {}))
+	_count()
 	_met = {}
+
+
+## 0.1.57까지의 갈라지는 길을 별로 바꾼다. 걸은 걸음까지 이어지는 별은 거저 밝혀 준다
+func _from_paths(old: Dictionary) -> void:
+	var steps := 0
+	for way: String in old:
+		for nth in range(1, clampi(int(old[way]), 0, 3) + 1):
+			steps += 1
+			for id: String in Stars.route(Stars.step(way, nth)):
+				stars[id] = true
+	free = stars.size() - steps
 
 
 ## 싸움에서 한 번 해냈다. worth는 한 일의 어려움, foe는 상대
@@ -175,34 +190,69 @@ func body() -> float:
 	return pow(TOUGH, (rank() - 1) / 99.0)
 
 
-## 지금 나아갈 수 있는 걸음이 남았는가
-func path_waiting() -> bool:
-	return PATH_AT.filter(func(at: int) -> bool: return rank() >= at).size() > walked()
+## 아직 밝히지 않은 별의 수. 내 레벨이 하나 오를 때마다 하나씩 는다
+func spare() -> int:
+	return clampi(rank() - 1 - (stars.size() - free), 0, Stars.ALL.size() - stars.size())
 
 
-## 모든 길에서 걸어온 걸음
-func walked() -> int:
-	return path.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
+## 지금 밝힐 수 있는 별인가
+func can_light(id: String) -> bool:
+	return not stars.has(id) and spare() > 0 and is_near(id)
 
 
-## 다음 갈림길이 나오는 내 레벨. 더 없으면 0
-func next_path() -> int:
-	return PATH_AT[walked()] if walked() < PATH_AT.size() else 0
+## 이어진 별을 밝혀 두어 손이 닿는가
+func is_near(id: String) -> bool:
+	var need: Array = Stars.ALL[id][2]
+	return need.is_empty() or need.any(func(one: String) -> bool: return stars.has(one))
 
 
+func light(id: String) -> bool:
+	if not can_light(id):
+		return false
+	stars[id] = true
+	_count()
+	return true
+
+
+## 별을 모두 거두어 다시 놓는다. 자주는 못 한다
+func can_redraw() -> bool:
+	return not stars.is_empty() and Day.count - redrawn >= REDRAW
+
+
+func redraw() -> void:
+	if can_redraw():
+		stars = {}
+		free = 0
+		redrawn = Day.count
+		_count()
+
+
+func _count() -> void:
+	_gifts = {}
+	for id: String in stars:
+		for what: String in Stars.ALL[id][5]:
+			_gifts[what] = _gifts.get(what, 0.0) + Stars.ALL[id][5][what]
+
+
+## 별이 보태는 만큼. 없으면 0
+func gift(what: String) -> float:
+	return _gifts.get(what, 0.0)
+
+
+## 그 길의 큰 별을 step째까지 밝혔는가
 func on_path(way: String, step: int) -> bool:
-	return path[way] >= step
+	return stars.has(Stars.step(way, step))
 
 
-func walk(way: String) -> void:
-	if path_waiting() and path[way] < 3:
-		path[way] += 1
+## 그 길에서 밝힌 큰 별의 수
+func steps(way: String) -> int:
+	return range(1, 4).filter(func(nth: int) -> bool: return on_path(way, nth)).size()
 
 
 ## 가장 멀리 온 길의 이름. 아직이면 빈 글
 func title() -> String:
 	var best := ""
-	for way: String in path:
-		if path[way] > 0 and (best == "" or path[way] > path[best]):
+	for way: String in Stars.WAYS:
+		if steps(way) > 0 and (best == "" or steps(way) > steps(best)):
 			best = way
-	return TITLES[best][path[best] - 1] if best else ""
+	return TITLES[best][steps(best) - 1] if best else ""

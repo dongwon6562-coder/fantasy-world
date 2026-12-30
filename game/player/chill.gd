@@ -34,7 +34,8 @@ static func touch(beast: Node3D, much: float) -> bool:
 		mine = Chill.new()
 		mine.name = "Chill"
 		beast.add_child(mine)
-	return mine._take(much)
+	Arts.fill(Skill.gift("cast") * minf(much, 1.0))
+	return mine._take(much * (1.0 + Skill.gift("ice")))
 
 
 static func is_frozen(beast: Node) -> bool:

@@ -89,7 +89,7 @@ func cast() -> void:
 	_handful.visible = false
 	if bare and not hand.is_holding():
 		hand.lower()
-	await get_tree().create_timer(REST / Magic.ease_of("fire") * (0.5 if Magic.can("fire", 4) else 1.0)).timeout
+	await get_tree().create_timer(REST * (1.0 - Skill.gift("rest")) / Magic.ease_of("fire") * (0.5 if Magic.can("fire", 4) else 1.0)).timeout
 	_button.modulate.a = 1.0
 	_busy = false
 
@@ -370,7 +370,7 @@ func _build_ball() -> void:
 	_puff.scale_amount_max = 1.6
 	_puff.color = Color(0.17, 0.14, 0.13)
 	_puff.color_ramp = Speck.fade([[0.0, 0.0], [0.12, 0.42], [1.0, 0.0]])
-	_puff.mesh = Speck.mesh(0.5)
+	_puff.mesh = Speck.puff(0.5)
 	add_child(_puff)
 
 

@@ -28,6 +28,8 @@ var _since := 9.0                # 휘두른 다음 지난 시간
 var _shot_wait := randf_range(0.6, 2.2)
 var _chain := 0
 var _furious := false
+var _sand_wait := 0.0            # 두목이 다시 모래를 뿌릴 때까지
+var _sanding := false
 var _aim := Vector3.INF
 var _hop := []                   # [뛴 자리, 내릴 자리]
 var _hush := 0.0
@@ -187,6 +189,12 @@ func _press(delta: float, way: Vector3, away: float) -> void:
 				_rage()
 				return
 			_leap_wait -= delta
+			_sand_wait -= delta
+			if _furious and _sand_wait < 0.0 and away > 2.4 and away < 5.6 and band.may_attack(self) and absf(_off(way)) < 0.35 and _can_see():
+				_sand_wait = randf_range(9.0, 14.0)
+				_attack("sweep")
+				_sanding = true
+				return
 			if _leap_wait < 0.0 and away > 2.9 and away < 5.4 and band.may_attack(self) and absf(_off(way)) < 0.3 and _can_see():
 				_leap_wait = randf_range(3.0, 6.0) if _furious else randf_range(5.0, 9.0)
 				_attack("leap")
@@ -282,6 +290,59 @@ func _swinging(delta: float) -> void:
 			_aim = _mark_eye() - Vector3(0, 0.32, 0) + Vector3(lead.x, 0, lead.z)
 		_my_body().bow.aim = _aim
 	super(delta)
+
+
+func _attack(how := "") -> void:
+	_sanding = false
+	super(how)
+
+
+## 대검으로 땅을 긁어 모래를 눈에 뿌린다. 옆으로 비키거나 막으면 눈에 들지 않는다
+func _on_struck() -> void:
+	super()
+	if not _sanding or state != "swing":
+		return
+	_sanding = false
+	_leap_wait = 0.4                 # 눈이 안 보이는 사이에 덮친다
+	_feet.stream = load("res://beasts/sounds/tusker_dirt.ogg")
+	_feet.play()
+	_spray_sand()
+	var way := _player_gap()
+	if way.length() > 7.0 or absf(_off(way)) > 0.42 or _player.blade.guarding or _player.sidestep.is_going():
+		return
+	await get_tree().create_timer(way.length() / 16.0).timeout
+	if not _player.sidestep.is_going() and not _player.wounds.fallen:
+		Grit.throw(_player)
+		_player.jolt(Vector3(0.05, 0, 0.03), Vector3.ZERO)
+		Input.vibrate_handheld(60)
+		get_tree().call_group("notice", "tell", "모래가 눈에 들었다. 소리를 듣고 막아야 한다.")
+
+
+func _spray_sand() -> void:
+	var sand := CPUParticles3D.new()
+	sand.one_shot = true
+	sand.explosiveness = 0.92
+	sand.amount = 130
+	sand.lifetime = 0.9
+	sand.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	sand.emission_box_extents = Vector3(0.7, 0.05, 0.1)
+	sand.direction = Vector3(0, 0.33, 1)
+	sand.spread = 16.0
+	sand.gravity = Vector3(0, -7.0, 0)
+	sand.initial_velocity_min = 6.0
+	sand.initial_velocity_max = 13.0
+	sand.damping_min = 3.0
+	sand.damping_max = 7.0
+	sand.scale_amount_min = 0.4
+	sand.scale_amount_max = 2.6
+	sand.color = Color(0.42, 0.34, 0.23)
+	sand.color_ramp = Speck.fade([[0.0, 0.9], [0.5, 0.6], [1.0, 0.0]])
+	sand.mesh = Speck.mesh(0.045)
+	get_parent().add_child(sand)
+	sand.global_position = global_position + _ahead() * 1.4 + Vector3(0, 0.15, 0)
+	sand.global_rotation.y = atan2(_ahead().x, _ahead().z)
+	sand.emitting = true
+	get_tree().create_timer(2.0).timeout.connect(sand.queue_free)
 
 
 func _throw() -> void:

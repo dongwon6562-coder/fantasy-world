@@ -91,6 +91,7 @@ func _pierce(from: Vector3, to: Vector3) -> bool:
 		var soft: bool = beast.cut(_from, _power * BITE * Settings.might() * Chill.crack(beast) * Blade.hunted(beast, _from) * Foe.dealt(beast, Skill.level("bow")), _power > 1.1)
 		_hit(near, not soft)
 		if soft:
+			Arts.fill(0.15)
 			Skill.practise("bow", 1.0 + clampf(away / 25.0, 0.0, 1.0), beast)
 			_owner.punch(0.35)
 			if Skill.can("bow", 4) and _through.is_empty():      # 뚫고 뒤의 것까지 간다

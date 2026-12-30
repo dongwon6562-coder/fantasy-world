@@ -10,11 +10,11 @@ signal gone(slain: bool)         ## 쓰러졌거나 달아나 버렸다
 const KINDS := {
 	"goblin": {hp = 4.6, sight = 14.0, near = 3.6, walk = 0.8, run = 3.1, reach = 1.42, hurt = {"chop": 0.15, "sweep": 0.11, "back": 0.10, "throw": 0.07}, pause = [0.7, 1.9], poise = 0.0, daze = 0.55, parried = 1.6,
 		girth = 0.34, tall = 0.80, height = 1.25, push = 5.5, burn = 1.6, ring = 2.7},
-	"troll": {hp = 30.0, sight = 18.0, near = 5.0, walk = 0.7, run = 2.0, reach = 2.55, hurt = {"chop": 0.46, "sweep": 0.36, "pound": 0.40, "ram": 0.42}, pause = [0.8, 1.8], poise = 4.6, daze = 1.7, parried = 1.9,
+	"troll": {hp = 37.0, sight = 18.0, near = 5.0, walk = 0.7, run = 2.0, reach = 2.55, hurt = {"chop": 0.46, "sweep": 0.36, "pound": 0.40, "ram": 0.42}, pause = [0.8, 1.8], poise = 4.6, daze = 1.7, parried = 1.9,
 		girth = 0.72, tall = 1.45, height = 2.4, push = 1.2, burn = 1.9, ring = 3.4},
 	"husk": {hp = 9.0, sight = 12.0, near = 6.0, walk = 0.8, run = 1.9, reach = 1.95, hurt = {"chop": 0.26, "sweep": 0.20, "stab": 0.24}, pause = [0.9, 2.0], poise = 2.6, daze = 1.1, parried = 1.7,
 		girth = 0.44, tall = 1.22, height = 1.8, push = 2.6, burn = 1.2, ring = 3.0},
-	"warden": {hp = 72.0, sight = 26.0, near = 26.0, walk = 0.8, run = 2.3, reach = 3.2, hurt = {"chop": 0.52, "sweep": 0.36, "back": 0.32, "stab": 0.40}, pause = [0.7, 1.5], poise = 9.0, daze = 2.2, parried = 0.9,
+	"warden": {hp = 90.0, sight = 26.0, near = 26.0, walk = 0.8, run = 2.3, reach = 3.2, hurt = {"chop": 0.52, "sweep": 0.36, "back": 0.32, "stab": 0.40}, pause = [0.7, 1.5], poise = 9.0, daze = 2.2, parried = 0.9,
 		girth = 0.80, tall = 1.86, height = 2.9, push = 0.5, burn = 1.5, ring = 4.0},
 	# 산적 소굴의 사람들(bandit.gd)
 	"bandit": {hp = 7.5, sight = 17.0, near = 5.0, walk = 0.9, run = 3.1, reach = 1.80, hurt = {"chop": 0.16, "sweep": 0.13, "back": 0.12, "bash": 0.05}, pause = [0.8, 1.9], poise = 2.6, daze = 0.9, parried = 1.7,
@@ -23,7 +23,7 @@ const KINDS := {
 		girth = 0.32, tall = 1.25, height = 1.74, push = 3.6, burn = 1.8, ring = 3.7},
 	"archer": {hp = 4.8, sight = 22.0, near = 5.0, walk = 0.9, run = 3.3, reach = 1.40, hurt = {"shot": 0.12}, pause = [0.6, 1.2], poise = 0.0, daze = 0.8, parried = 1.4,
 		girth = 0.32, tall = 1.25, height = 1.72, push = 3.8, burn = 1.8, ring = 9.0},
-	"chief": {hp = 52.0, sight = 20.0, near = 7.0, walk = 0.8, run = 2.8, reach = 2.20, hurt = {"chop": 0.34, "sweep": 0.27, "back": 0.25, "leap": 0.40, "stab": 0.30}, pause = [0.7, 1.5], poise = 7.5, daze = 1.6, parried = 1.5,
+	"chief": {hp = 65.0, sight = 20.0, near = 7.0, walk = 0.8, run = 2.8, reach = 2.20, hurt = {"chop": 0.34, "sweep": 0.27, "back": 0.25, "leap": 0.40, "stab": 0.30}, pause = [0.7, 1.5], poise = 7.5, daze = 1.6, parried = 1.5,
 		girth = 0.40, tall = 1.34, height = 1.86, push = 1.4, burn = 1.7, ring = 3.3},
 }
 ## 때마다 내는 소리. 여럿이면 그 가운데 하나를 고른다
@@ -51,6 +51,7 @@ const RAM_FAST := 6.4
 const RAM_FAR := 1.9             ## 달려가는 가장 긴 시간
 const POUND := 3.5               ## 땅을 내리찍은 울림이 닿는 거리
 const THROW := [3.0, 11.0]       ## 차례를 기다리는 고블린이 돌을 던지는 거리
+const SPLIT := [5.2, 10.5]       ## 돌트롤이 이 사이의 거리에서는 가끔 땅을 내리쳐 돌기둥을 줄지어 보낸다
 const AGAIN := 0.4               ## 돌트롤이 내려친 다음 곧바로 한 번 더 휩쓸 가능성
 
 ## idle 제자리, alarm 알아채고 소리 지름, chase 쫓음, swing 휘두름, ram 들이받으러 달려옴, recover 숨 고름, daze 비틀거림, down 나가떨어짐, flee 달아남, back 돌아감, dead
@@ -87,6 +88,8 @@ var _part := "body"              # 이번에 맞은 곳. 한 번 맞을 때마�
 var _limp := 0.0                 # 절뚝거리는 남은 시간
 var _knee := 0.0                 # 다리에 쌓인 상처
 var _ram_wait := 5.0
+var _split_wait := randf_range(3.0, 7.0)
+var _splitting := false          # 멀리까지 땅을 가르는 중
 var _ram_hit := false
 var _throw_wait := randf_range(2.0, 6.0)
 var hard := 1.0                  ## 여느 것보다 단단한 만큼
@@ -217,6 +220,7 @@ func pinned(time: float) -> void:
 
 func slain_by(from: Vector3) -> void:
 	if state != "dead":
+		hp = minf(hp, 0.01)          # 한 번에 잃는 몫에 걸리지 않게 한다
 		_take(hp + 1.0, from, 0.0)
 
 
@@ -454,6 +458,12 @@ func _press(delta: float, way: Vector3, away: float) -> void:
 		_ram_wait = randf_range(8.0, 14.0)
 		_begin_ram()
 		return
+	_split_wait -= delta
+	if kind == "troll" and turn and _split_wait < 0.0 and away > SPLIT[0] and away < SPLIT[1] and absf(_off(way)) < 0.35 and _can_see() and absf(_mark().y - global_position.y) < 1.5:
+		_split_wait = randf_range(9.0, 15.0)
+		_attack("pound")
+		_splitting = true
+		return
 	if not turn and away < _k.ring + 1.2:
 		_circle(delta, way, away)
 	elif turn and away < _k.reach * 0.96:
@@ -497,6 +507,7 @@ func _attack(how := "") -> void:
 		band.join_attack(self)
 	_walk().stop()
 	_leaping = false
+	_splitting = false
 	_swing = how if how else _pick_swing()
 	_begin("swing")
 	body.swing(_swing)
@@ -633,6 +644,8 @@ func _pound(way: Vector3) -> void:
 	_feet.play()
 	_player.quake(0.07 * clampf(1.5 - _player_gap().length() / 7.0, 0.0, 1.0))
 	_kick_dust()
+	if _splitting:
+		_split_ground()
 	if way.length() > POUND or absf(_mark().y - global_position.y) > 1.2:
 		return
 	var much: float = _k.hurt.pound * lerpf(1.0, 0.45, way.length() / POUND)
@@ -640,6 +653,12 @@ func _pound(way: Vector3) -> void:
 		_prey.struck_by_beast(self, much)
 	else:
 		_player.wounds.hurt(much, chest(), kind, self)
+
+
+## 내리친 자리에서 돌기둥이 사람 쪽으로 줄지어 솟는다. 옆으로 비키면 된다
+func _split_ground() -> void:
+	var line := GroundBurst.line(get_parent(), global_position + _ahead() * 1.2, _ahead(), 10, "stone", 0.95, [_player.get_rid()])
+	line.catches(_player, _k.hurt.pound * 0.8, kind, self)
 
 
 ## 휘두른 다음 한 걸음 물러나 숨을 고른다. 이때가 빈틈이다
@@ -870,7 +889,7 @@ func blow(from: Vector3, power: float) -> void:
 
 
 func _take(amount: float, from: Vector3, shock: float) -> void:
-	hp -= amount
+	hp -= Foe.bear(self, amount, _k.hp)
 	if hp <= 0.0:
 		_die(from)
 		return
@@ -989,7 +1008,7 @@ func _puff_smoke() -> void:
 		_smoke.initial_velocity_max = 0.6
 		_smoke.color = Color(0.22, 0.19, 0.18)
 		_smoke.color_ramp = Speck.fade([[0.0, 0.0], [0.15, 0.4], [1.0, 0.0]])
-		_smoke.mesh = Speck.mesh(0.3)
+		_smoke.mesh = Speck.puff(0.3)
 		_smoke.position.y = _k.tall
 		add_child(_smoke)
 	_smoke.restart()
@@ -1016,7 +1035,7 @@ func _kick_dust() -> void:
 	dust.initial_velocity_max = 1.1
 	dust.color = Color(0.42, 0.36, 0.28)
 	dust.color_ramp = Speck.fade([[0.0, 0.0], [0.1, 0.42], [1.0, 0.0]])
-	dust.mesh = Speck.mesh(0.55)
+	dust.mesh = Speck.puff(0.55)
 	add_child(dust)
 	dust.position.y = 0.15
 	dust.restart()

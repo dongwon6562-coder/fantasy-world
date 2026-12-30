@@ -11,6 +11,7 @@ const BASICS := ["look", "walk", "talk", "notebook", "guide"]
 const LESSONS := {
 	"strike": {text = "누르면 베고, 누르고 있다가 놓으면 힘껏 베어요", ring = "cut", stay = 14.0},
 	"guard": {text = "맞기 바로 전에 막으면 상대가 비틀거려요", ring = "guard", stay = 12.0},
+	"art": {text = "맞히고 막으면 위의 금빛 눈금이 차요. 차면 기술을 써 봐요", ring = "art", stay = 12.0},
 	"finish": {text = "비틀거리는 상대에게 마무리가 뜨면 바로 눌러요", ring = "cut", stay = 6.0},
 	"step": {text = "비키면 그 순간에는 맞지 않아요", ring = "step", stay = 12.0},
 	"fire": {text = "불을 던지면 짐승이 겁을 먹어요", ring = "fire", stay = 12.0},
@@ -185,6 +186,7 @@ func _is_time(name: String) -> bool:
 		"sleep": return known.has("walk") and not Memory.risky and Day.part == 2 and Day.count == 0
 		"draw": return Requests.armed and not blade.out and not Memory.risky and _is_near_dummy()
 		"strike": return blade.out
+		"art": return blade.arts.is_ready() and Memory.risky
 		"finish": return blade.out and is_instance_valid(blade._prone)
 		"bow": return Gear.owned.has("ash") and not _player.bow.out and not blade.out and not Memory.risky and _at.z < Forest.GATE
 		"pull": return _player.bow.out and Gear.arrows > 0
@@ -220,6 +222,7 @@ func _is_done(name: String) -> bool:
 		"pull": return _player.bow.shots > 0
 		"low": return _player.low
 		"strike": return blade.struck_hard
+		"art": return Arts.used > 0
 		"finish": return blade.finished > 0
 		"guard": return blade.guarding
 		"step": return _player.sidestep.is_going()

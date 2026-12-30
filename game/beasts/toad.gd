@@ -5,14 +5,14 @@ extends Node3D
 
 signal slain_now
 
-const TOUGH := 150.0
+const TOUGH := 330.0
 const RETURN := 14                ## 죽은 뒤 다른 것이 자리를 잡기까지의 날
 const CENTER := Vector3(1720, 7.6, 184)
 const WATER := 7.6
 const DEEP := 1.55               ## 숨을 때 몸이 물 밑으로 내려가는 깊이
 const POOLS: Array[Vector3] = [Vector3(1727, 0, 155), Vector3(1784, 0, 176), Vector3(1729, 0, 206), Vector3(1703, 0, 235), Vector3(1754, 0, 153), Vector3(1668, 0, 228)]
 const HOME := 78.0               ## 플레이어가 이만큼 멀어지면 그만둔다
-const HURT := {"pounce": 0.34, "slam": 0.32, "splash": 0.08, "lash": 0.08, "swallow": 0.34, "snap": 0.27, "boom": 0.07}
+const HURT := {"pounce": 0.34, "slam": 0.32, "splash": 0.08, "lash": 0.08, "swallow": 0.34, "snap": 0.27, "boom": 0.07, "mud": 0.13}
 const TONGUE := 11.0             ## 혀가 닿는 거리
 const PULL := 4.3                ## 끌려가는 빠르기(m/s)
 const TIE := 2.0                 ## 혀를 끊을 때까지 벨 횟수
@@ -176,6 +176,7 @@ func doomed() -> bool:
 
 func slain_by(from: Vector3) -> void:
 	if state != "dead":
+		hp = minf(hp, 0.01)          # 한 번에 잃는 몫에 걸리지 않게 한다
 		_take(hp + 1.0, from)
 
 
@@ -651,6 +652,8 @@ func _touch_down() -> void:
 		else:
 			_begin(_next)
 		return
+	if hp < TOUGH * 0.7:
+		_rain_mud()
 	var gap := _gap()
 	var hit := false
 	if gap.length() < 2.9 and _player.global_position.y - global_position.y < 2.2:
@@ -666,6 +669,19 @@ func _touch_down() -> void:
 		_tell("stuck", "빗나간 발이 진흙에 깊이 박혔다. 지금이다!")
 	else:
 		_until = 0.7
+
+
+## 내려앉은 몸이 진흙을 하늘 높이 튀긴다. 덩이가 둘레에 떨어진다
+func _rain_mud() -> void:
+	_tell("mud", "튀어 오른 진흙이 쏟아진다. 어두워지는 자리를 비켜야 한다!")
+	for i in (7 if _fierce() else 5):
+		var at := _player.global_position + Vector3(randf_range(-4.0, 4.0), 0, randf_range(-4.0, 4.0)) * float(i > 0)
+		if _flat(at - global_position).length() < 2.6:
+			continue
+		at.y = _ground(at)
+		if _in_water() and at.y < WATER:
+			at.y = WATER
+		StoneFall.drop(get_parent(), at, HURT.mud, "toad", null, _player, "mud", 1.0, 0.25 + i * 0.16)
 
 
 func _landed(delta: float) -> void:
@@ -964,7 +980,7 @@ func notice() -> void:
 
 
 func _take(amount: float, _from_: Vector3) -> void:
-	hp -= amount
+	hp -= Foe.bear(self, amount, TOUGH)
 	if hp <= 0.0:
 		_die()
 	elif amount > 0.7 and not _voice.playing:

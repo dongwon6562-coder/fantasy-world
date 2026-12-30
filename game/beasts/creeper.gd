@@ -5,11 +5,11 @@ extends Node3D
 
 signal slain
 
-const TOUGH := 101.0
+const TOUGH := 195.0
 const LAKE := 47.0                ## 언 호수의 높이. IceCave.LAKE와 같다
 const STAND := CreeperBody.STAND
 const RADII := Vector2(14.6, 12.8)       ## 호수에서 돌아다니는 넓이
-const HURT := {"burst": 0.36, "charge": 0.32, "slam": 0.36, "legs": 0.05, "breath": 0.035}
+const HURT := {"burst": 0.36, "charge": 0.32, "slam": 0.36, "legs": 0.05, "breath": 0.035, "spikes": 0.20}
 const SHELL := 0.30              ## 껍질을 벨 때 들어가는 만큼
 const BELLY := 1.55
 const RAGE := 0.45               ## 이만큼 남으면 사나워진다
@@ -144,6 +144,7 @@ func doomed() -> bool:
 
 func slain_by(from: Vector3) -> void:
 	if state != "dead":
+		hp = minf(hp, 0.01)          # 한 번에 잃는 몫에 걸리지 않게 한다
 		_take(hp + 1.0, from)
 
 
@@ -499,6 +500,11 @@ func _slam(delta: float) -> void:
 		_shards.restart()
 		_player.quake(0.07 * clampf(1.5 - _gap().length() / 14.0, 0.2, 1.0))
 		var way := _flat(_player.global_position - at)
+		if hp < TOUGH * 0.8:         # 찍힌 자리에서 얼음 가시가 사람 쪽으로 솟아 나간다
+			for turn: float in [-0.42, 0.0, 0.42] if fierce else [0.0]:
+				var line := GroundBurst.line(get_parent(), Vector3(at.x, LAKE + 0.05, at.z), way.normalized().rotated(Vector3.UP, turn), 9, "ice", 1.0, [_player.get_rid()])
+				line.catches(_player, HURT.spikes, "creeper", self)
+			_tell("spikes", "찍은 자리에서 얼음 가시가 솟아 나온다. 옆으로 비키자!")
 		if way.length() < 1.75 or Geometry3D.get_closest_point_to_segment(_player.global_position, _on_ice(at), _on_ice(body.joints[CreeperBody.FRONT].origin)).distance_to(_player.global_position) < 1.25:
 			_strike("slam", at + Vector3(0, 1.0, 0))
 	if _time > 0.95:             # 엎어진 채로 잠깐 멈춘다. 이때가 빈틈이다
@@ -737,7 +743,7 @@ func smoulder() -> void:
 
 
 func _take(amount: float, _from_: Vector3) -> void:
-	hp -= amount
+	hp -= Foe.bear(self, amount, TOUGH)
 	if hp <= 0.0:
 		_die()
 		return

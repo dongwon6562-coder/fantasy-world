@@ -32,7 +32,7 @@
 - `game/player/player.gd`의 `stop_short`, `slow`, `punch`, `lunge`가 손맛을 낸다. 시간의 흐름(`Engine.time_scale`)은 여기서만 바꾼다
 - 레벨의 셈은 `game/system/growth.gd`(레벨 1~100, 세기 `might`, 빠르기 `deftness`). `skill.gd` 싸움, `magic.gd` 마법, `life.gd` 생활이 함께 쓴다. 세계의 자: 10 제 몫을 하는 모험가, 30 이름난 전사, 50 아우렌펠트에서 가장 센 사람, 70~80 세계 최강, 100 사실상 없음
 - 10레벨마다 열리는 것은 각 파일의 `MOVES`에 이름과 설명을 적고, 쓰는 곳에서 `Skill.can(솜씨, 마디)`, `Magic.can`, `Life.has`로 묻는다. 레벨 10과 20의 고르는 기술은 `Skill.CHOICES`와 `Skill.has(열쇠)`. 60 위는 비어 있고 새 왕국과 함께 채운다
-- 내 레벨은 가장 잘하는 다섯 가지의 평균(`Skill.rank`). 갈림길은 `PATH_AT`
+- 내 레벨은 가장 잘하는 다섯 가지의 평균(`Skill.rank`). 하나 오를 때마다 별을 하나 받는다
 - 몬스터의 레벨과 이름은 `game/beasts/foe.gd`. 새 몬스터는 `NAMES`, `LEVELS`, `kind_of`에 더한다. 레벨 차이가 주고받는 아픔에 곱해지고, 머리 위의 글은 `game/ui/foe_marks.gd`가 적는다. 오를 때의 알림은 `game/ui/level_slip.gd`
 - 싸울 상대는 "beasts" 그룹에 들고 `chest()`, `girth()`, `is_hunting()`, `cut()`에 답한다. 있으면 쓰는 것: `might()` 센 정도, `threat()` 곧 때릴 참인 정도, `is_open()` 빈틈, `shoved()`, `dazzled()`, `smoulder()`, `parried()`
 - `fight_sounds.py` 비키는 발, 힘껏 베기, 스쳐 지나간 순간 같은 소리
@@ -42,13 +42,21 @@
 - 몬스터의 새 공격: 고블린의 돌(`game/beasts/thrown_stone.gd`)과 되돌려 치기, 돌트롤의 들이받기(`_ramming`)와 땅 내리찍기(`_pound`), 빈 갑옷의 찌르기
 - 허수아비의 모형은 `arms.py`의 post와 dummy, 움직임은 `game/guild/dummy.gd`
 
+## 기술과 별자리 (0.1.58)
+
+- `game/system/arts.gd` 기세와 기술 스물하나(자동 로드 `Arts`). 무기마다 넷을 레벨 5, 15, 25, 35에, 마법마다 하나를 마법 레벨 15에 배운다. 기세는 `Arts.fill(양)`으로 채운다(맞힘, 쳐 내기, 스치기, 마무리, 화살). 새 기술은 `ALL`에 한 줄, `art_hand.gd`의 같은 이름 함수(`_이름`)로 더한다
+- `game/player/art_hand.gd` 기술의 움직임, 단추 둘과 기세 눈금(`blade.arts`). 몸을 움직이는 것은 `player.drive()`(정한 빠르기로 달리기)와 `hop()`(뛰어오르기)
+- `game/system/stars.gd` 별 서른여섯(전사, 마법사, 사냥꾼 열둘씩). 힘은 `Skill.gift("열쇠")`로 물어서 더한다. 큰 별 셋씩은 예전 갈림길의 세 걸음이고 `Skill.on_path(길, 걸음)`으로 묻는다. 옛 저장은 `Skill._from_paths`가 별로 바꾼다
+- `game/ui/star_map.gd` 별자리 화면(하늘은 `star_sky.gdshader`). `StarMap.open(부모)`
+- `game/effects/` 함께 쓰는 효과: 줄지어 솟는 얼음과 돌(`GroundBurst.line`, 적이 쓸 때는 `.catches`), 불의 고리, 회오리, 떨어지는 돌과 진흙(`StoneFall.drop`, 자리가 먼저 보인다), 바람의 칼날(`Crescent.fly`), 섬광, 눈에 든 모래(`Grit.throw`). 큰 먼지구름은 `Speck.puff`를 쓴다(`Speck.mesh`는 작은 알갱이만. 엔진이 갓 태어난 알갱이를 한순간 검게 그려서 크면 눈에 띈다)
+
 ## 장비와 전리품 (0.1.26)
 
 - `shapes.py` 칼날과 방패를 짓는 함수. `gear.py`가 이것으로 장검, 송곳니 칼, 돌비늘 칼, 푸른 쇠 칼, 비룡 송곳니 칼, 서리 칼, 강철 방패, 트롤 가죽 방패, 비룡 비늘 방패, 서리 껍질 방패와 대장간의 집게, 큰 망치, 풀무 손잡이를 지어 `game/guild/models/gear.glb`로 쓴다
 - `relics.py` 벌판의 유물 넷(장비를 보는 화면에서만 보인다) → `game/guild/models/relics.glb`
 - `weapons.py` 새 무기: 창 둘(spear, lance), 양손검 둘(great, tomb), 짝단검 둘(dirk, sliver) → `game/guild/models/weapons.glb`. 쥐는 자리가 원점이다
 - `game/player/handling.gd` 무기마다 다른 손놀림(자세, 베는 차례, 닿는 거리, 막는 힘). 새 갈래의 무기는 `WAYS`에 더하고 `Gear.KINDS`에서 `way`로 고른다. 두 손 무기의 왼손과 팔꿈치는 `blade.gd`의 `_hold_shaft`와 `_bend`가 자루에 맞춰 돌린다
-- `game/system/skill.gd` 무기마다의 솜씨와 기술, 전사와 마법사와 사냥꾼의 갈림길(`PATHS`). 고르는 화면은 `game/player/skill_choice.gd`
+- `game/system/skill.gd` 무기마다의 솜씨와 기술, 밝힌 별(`stars`). 고르는 화면은 `game/player/skill_choice.gd`
 - `arm_gear.py <손 모형 폴더>` 일인칭 팔에 입히는 가죽과 사슬 소매 → `game/people/models/arm_gear.glb`. 팔의 자세마다 하나씩이라, 새 팔 자세를 만들면 다시 돌리고 `Gear.keep_dressed(팔, 자세)`를 부른다
 - `forge_sounds.py` 풀무, 담금질, 쇠가 지글거리는 소리
 - `game/system/gear.gd` 재료, 장비의 숫자, 입은 것, 무뎌짐, 값(자동 로드 `Gear`). 새 장비는 `KINDS`에 한 줄 더하고 `gear.glb`에 같은 이름의 모형을 넣는다. 재료는 `Gear.gain({이름: 개수})`로 준다

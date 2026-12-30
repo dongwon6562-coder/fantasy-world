@@ -43,6 +43,9 @@ const SHIELD_REST := [Vector3(-0.35, -0.38, -0.56), Vector3(-14, 34, 10)]
 const SHIELD_UP := [Vector3(-0.15, -0.17, -0.55), Vector3(4, 8, 3)]
 const SHIELD_AWAY := [Vector3(-0.45, -0.85, -0.40), Vector3(-30, 50, 20)]
 
+var arts := ArtHand.new()        ## 기술을 내는 손
+var stretch := 0.0               ## 기술을 쓰는 동안 더 닿는 거리
+var haste := 1.0                 ## 기술로 손이 빨라진 만큼
 var out := false                 ## 뽑아 들었다
 var guarding := false
 var struck_hard := false         ## 힘껏 베어 본 적이 있다
@@ -91,6 +94,9 @@ var _ablaze := 0.0               # 칼에 붙은 불이 남은 시간
 var _frosty := 0.0               # 칼에 앉은 서리가 남은 시간
 var _gusts := 0                  # 칼에 실린 바람이 남은 횟수
 var _answer := 0.0               # 되치기를 할 수 있는 시간
+var _flowing := 0.0              # 상대를 쓰러뜨린 다음의 한 번이 세지는 시간
+var _sting := 0.0                # 맞은 다음 더 세게 치는 시간
+var _touched := {}               # 이번 싸움에서 한 번 친 상대
 var _fury := 0.0                 # 스치며 비킨 뒤 한 칼이 세지는 시간
 var _pushing := false            # 방패로 밀치는 중
 var _slash := MeshInstance3D.new()     # 칼끝에서 날아가는 바람
@@ -126,6 +132,7 @@ func _ready() -> void:
 	_take_up()
 	Gear.changed.connect(_take_up)
 	_build_slash()
+	add_child(arts)
 	add_child(_sound)
 	for sound: AudioStreamPlayer3D in [_hit_sound, _weight_sound]:
 		sound.top_level = true
@@ -227,6 +234,7 @@ func _build_buttons() -> void:
 func make_room(choosing: bool) -> void:
 	var has: bool = Requests.armed and not choosing and not Castle.is_calm()
 	_draw_button.visible = has and owner.perch == null
+	arts.make_room(has and out)
 	_cut_button.visible = has and out
 	_guard_button.visible = has and out and not owner.riding.is_on()      # 말 위에서는 왼손이 고삐를 쥔다
 	if choosing and out:
@@ -270,6 +278,7 @@ func sheathe() -> void:
 	_draw_button.text = _way.word
 	_cut_button.visible = false
 	_guard_button.visible = false
+	arts.make_room(false)
 	_play("sheathe")
 	await _move(AWAY, 0.40)
 	if not out:
@@ -345,6 +354,10 @@ func _cut_now() -> Dictionary:
 
 ## 이어 칠수록 손이 빨라지는 만큼
 func _haste() -> float:
+	return haste * (1.0 + Skill.gift("quick")) * (1.35 if _flowing > 0.0 else 1.0) * _string()
+
+
+func _string() -> float:
 	return 1.0 + 0.09 * mini(_streak, 5) if Skill.has("drill") and _way.art == "spear" or Skill.has("flurry") and _way.art == "knife" else 1.0
 
 
@@ -354,6 +367,8 @@ func strike() -> void:
 		owner.perch.drive()
 		return
 	if not out or guarding or _lent:
+		return
+	if arts.is_busy():
 		return
 	if _busy:
 		_next = true
@@ -388,7 +403,7 @@ func strike() -> void:
 	await _move(path[0], cut.rise * weary, Tween.EASE_OUT, hand)
 	if _pressing and out and await _gather():
 		path = [way.gathered, way.finish[1], way.finish[2]]
-		power = lerpf(way.heavy[0], way.heavy[1], _charge)
+		power = lerpf(way.heavy[0], way.heavy[1], _charge) * (1.0 + Skill.gift("heavy"))
 		heavy = true
 		charged = true
 		wide = 1.0
@@ -481,7 +496,7 @@ func _slam(charge: float) -> void:
 
 ## 든 칼의 끝이 닿는 거리
 func _reach() -> float:
-	return REACH + _way.reach + Gear.worth("sword", "reach", 0.0)
+	return REACH + stretch + _way.reach + Gear.worth("sword", "reach", 0.0)
 
 
 ## 벨 만한 상대 가운데 가장 앞에 있는 것. 없으면 null
@@ -500,6 +515,32 @@ func _mark_out() -> Node3D:
 	return best
 
 
+## 솜씨와 장비와 별이 더해진 세기
+func force(power: float) -> float:
+	power *= Requests.edge() * Gear.worth("sword", "power") * Gear.worth("relic", "might") * _craft() * (1.0 + Skill.gift("power"))
+	if _fury > 0.0:
+		power *= 2.0 if Skill.has("shadow") and _way.art == "knife" else FURY
+	if _flowing > 0.0:
+		power *= FURY
+	if _sting > 0.0:
+		power *= 1.0 + Skill.gift("answer")
+	if Skill.gift("night") > 0.0 and is_dark():
+		power *= 1.0 + Skill.gift("night")
+	if Skill.on_path("warrior", 2):
+		power *= 1.0 + PRESS * mini(_streak, 5)
+	return power
+
+
+## 어두운 밤이거나 땅속인가
+func is_dark() -> bool:
+	return Day.night > 0.55 or Deep.holds(owner.global_position) or IceCave.holds(owner.global_position)
+
+
+## 맞았다. 되갚는 손을 익혔으면 잠깐 더 세게 친다
+func stung() -> void:
+	_sting = 4.0
+
+
 ## 무기가 지나간 자리에 있는 것을 벤다. 앞쪽 wide 안의 모두를, heavy나 through면 앞에 겹쳐 선 것까지 벤다. shove면 뒤로 밀어낸다
 func _land(power: float, heavy: bool, wide: float, through: bool, shove: float) -> bool:
 	var camera: Node3D = get_parent()
@@ -510,10 +551,9 @@ func _land(power: float, heavy: bool, wide: float, through: bool, shove: float) 
 	var yielded := false             # 하나라도 살을 베었다
 	var fells := 0
 	var felt := 0.0                  # 손에 전해지는 만큼
+	var raw := power
 	get_tree().call_group("animals", "dread", from + way * 0.9)
-	power *= Requests.edge() * Gear.worth("sword", "power") * Gear.worth("relic", "might") * _craft() * (FURY * (2.0 / FURY if Skill.has("shadow") and _way.art == "knife" else 1.0) if _fury > 0.0 else 1.0)
-	if Skill.on_path("warrior", 2):
-		power *= 1.0 + PRESS * mini(_streak, 5)
+	power = force(power)
 	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
 		if not beast.visible or not beast.has_method("cut"):
 			continue
@@ -542,6 +582,9 @@ func _land(power: float, heavy: bool, wide: float, through: bool, shove: float) 
 	if hits > 0:
 		_streak += 1
 		_warm = COOLS
+		_flowing = 0.0
+		if not arts.is_busy():
+			Arts.fill(0.09 + 0.03 * minf(raw, 4.0) + 0.02 * mini(hits - 1, 3))
 	if hits > 1 and Skill.has("momentum") and _way.art == "great":
 		breath = minf(breath + 0.30, 1.0)
 	var hit := hits > 0
@@ -683,6 +726,7 @@ func _drive_home(beast: Node3D) -> void:
 	breath = minf(breath + 0.35, 1.0)
 	_streak += 1
 	_warm = COOLS
+	Arts.fill(0.5)
 	_mark(beast.chest() - (beast.chest() - from).normalized() * beast.girth() * 0.5, true, 4.0, _stuff(beast))
 	owner.stop_short(0.13)
 	owner.slow(0.30, 0.42 if _is_beset() else 0.75)
@@ -705,6 +749,12 @@ func _bite(beast: Node3D, from: Vector3, power: float, heavy: bool) -> bool:
 	if knife and Skill.has("vital") and (back or open):
 		power *= 1.4
 	power *= hunted(beast, from) * Foe.dealt(beast, Skill.level(_way.art))
+	if not _touched.has(beast.get_instance_id()):
+		_touched[beast.get_instance_id()] = true
+		power *= 1.0 + Skill.gift("first")
+	if Skill.gift("vital") > 0.0 and randf() < Skill.gift("vital"):
+		power *= 2.0
+		_play("slay", -9.0)
 	if beast != _pressed:
 		_pressed = beast
 		_pressed_times = 0
@@ -756,6 +806,8 @@ static func hunted(beast: Node3D, from: Vector3) -> float:
 
 ## 상대를 쓰러뜨렸다
 func _on_felled() -> void:
+	if Skill.gift("flow") > 0.0:
+		_flowing = 4.0
 	if Skill.on_path("warrior", 3):
 		breath = 1.0
 		owner.wounds.health = minf(owner.wounds.health + 0.10, 1.0)
@@ -933,6 +985,7 @@ func take(amount: float, from: Vector3, foe: Node = null) -> float:
 		owner.stop_short(0.09)
 		owner.slow(0.38, 0.30)
 		owner.punch(0.8)
+		Arts.fill(0.5)
 		if foe != null:
 			Skill.practise("shield", 2.0, foe)
 		if Skill.has("riposte"):
@@ -962,7 +1015,7 @@ func take(amount: float, from: Vector3, foe: Node = null) -> float:
 		Chill.touch(foe, numb)
 	if foe != null:
 		Skill.practise("shield", 0.6, foe)
-	var weight: float = amount * 1.5 / (Gear.worth("shield", "stop") if shielded else _way.stop) / Skill.power("shield") * (0.5 if Skill.has("steady") else 1.0) * (1.0 - Gear.worth("relic", "brace", 0.0))
+	var weight: float = amount * 1.5 / (Gear.worth("shield", "stop") if shielded else _way.stop) / Skill.power("shield") * (0.5 if Skill.has("steady") else 1.0) * (1.0 - Skill.gift("guard")) * (1.0 - Gear.worth("relic", "brace", 0.0))
 	var left: float = maxf(weight - breath, 0.0)      # 숨이 모자라면 방패가 밀려 그만큼 맞는다
 	breath = maxf(breath - weight, 0.0)
 	owner.jolt(Vector3(0.05, 0, 0), owner.global_position - from)
@@ -1009,10 +1062,12 @@ func _process(delta: float) -> void:
 	if _warm < 0.0:
 		_streak = 0
 	_fury = maxf(_fury - delta, 0.0)
+	_flowing = maxf(_flowing - delta, 0.0)
+	_sting = maxf(_sting - delta, 0.0)
 	_ablaze = maxf(_ablaze - delta * float(out), 0.0)
 	_frosty = maxf(_frosty - delta * float(out), 0.0)
 	if _charge < 0.0 and owner.perch == null:      # 매달린 동안에는 올라탄 짐승이 숨을 다룬다. 힘을 모으는 동안에는 숨을 고르지 못한다
-		breath = minf(breath + delta * REST * Gear.worth("relic", "wind") * Skill.body() * (0.45 if guarding else 1.0), 1.0)
+		breath = minf(breath + delta * REST * Gear.worth("relic", "wind") * Skill.body() * (1.0 + Skill.gift("breath")) * (0.45 if guarding else 1.0), 1.0)
 	_glow.fire = move_toward(_glow.fire, float(_ablaze > 0.0) * smoothstep(0.0, 1.5, _ablaze), delta * 3.0)
 	_glow.ice = move_toward(_glow.ice, float(_frosty > 0.0) * smoothstep(0.0, 1.5, _frosty), delta * 3.0)
 	_glow.wind = move_toward(_glow.wind, float(_gusts > 0), delta * 3.0)
