@@ -21,3 +21,19 @@
 - `wild_hoard.gd` 보물 궤짝 다섯. 곁의 몬스터가 덤비는 동안에는 열리지 않는다
 - 몬스터 다섯 무리는 `game/beasts/lairs.gd`의 `wild_*`. `hard`가 세지는 정도다. 숲을 가리는 동안에도 살아 있도록 `Forest/Apart` 밑에 따로 둔다
 - 유물은 `game/system/gear.gd`의 `relic` 칸, 의뢰는 `game/guild/requests.gd`의 `wild_*`
+
+# 아우렌펠트의 넓은 땅 (0.1.53)
+
+가로 2,080m, 세로 1,040m. 처음의 벌판(520m 사방)은 그 안에 그대로 있다. 자리와 길은 `region.py` 한 곳에 적는다.
+
+순서 (가상 환경은 numpy, scipy, numba, PIL, cv2가 있는 것과 bpy가 있는 것 둘):
+1. `broad.py` 높이, 강, 길의 턱, 절벽
+2. `broad_maps.py fields`, `sow`, `paint`, `plan` 농지, 심을 것, 땅의 색, 나무와 울타리의 자리
+3. `godot --headless --path game -s ../art/wilds/pack.gd` 게임이 읽는 파일로 묶기
+4. `places.py`(bpy) 집, 풍차, 여관, 수도원, 채석장, 관문, 다리의 모형
+5. `../mountain/mountain.py far` 먼 산. 넓은 땅의 가장자리와 맞물리므로 높이를 바꾸면 다시 만든다
+6. `join.py` 도시 성문 앞에서 새 길까지의 이음새. `game/forest/plan.json`과 `game/city/models/nature.glb`에서 길 위의 풀도 지운다
+7. `../notebook/chart_wilds.py` 수첩의 지도
+
+게임 쪽: `wild_places.gd`(620m 안의 곳만 가까운 것부터 세움), `wild_trees.gd`(185m 밖의 나무는 칸 아홉을 한 덩이로 묶어 그려, 밀밭 마을에서 그리는 횟수가 1,342에서 864로 줄었다. 그림은 같다), `wilds.gd`의 `_lay_join`.
+아직 없는 것: 새 마을과 여관의 사람, 열리는 문, 새 땅의 몬스터와 채집.
