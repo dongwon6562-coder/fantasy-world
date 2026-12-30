@@ -17,6 +17,7 @@ var _orb := Node3D.new()
 var _lamp := OmniLight3D.new()
 var _palm_lamp := OmniLight3D.new()
 var _core := MeshInstance3D.new()
+var _small: Array[MeshInstance3D] = []      # 둘레를 도는 작은 빛
 var _motes := CPUParticles3D.new()
 var _button: Button
 var _power := 0.0
@@ -75,15 +76,20 @@ func _ready() -> void:
 func flash(_foe: Node) -> void:
 	if not lit or _busy:
 		return
-	_burst = 1.0
 	Magic.practise("light")
+	_blind()
+
+
+func _blind() -> void:
+	_burst = 1.0
+	var far := 9.0 if Magic.can("light", 4) else 5.5
 	var camera: Node3D = get_parent()
 	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
 		if not beast.visible or not beast.has_method("dazzled"):
 			continue
 		var gap: Vector3 = beast.chest() - camera.global_position
-		if gap.length() < 5.5 and gap.normalized().dot(-camera.global_basis.z) > 0.2:
-			beast.dazzled(camera.global_position, Magic.power("light"))
+		if gap.length() < far and gap.normalized().dot(-camera.global_basis.z) > 0.2:
+			beast.dazzled(camera.global_position, Magic.ease_of("light"))
 
 
 ## 바람에 앞으로 날려 갔다가 돌아온다
@@ -127,6 +133,8 @@ func _cast() -> void:
 	var grow := create_tween()
 	grow.tween_property(self, "_power", 1.0, 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	await grow.finished
+	if Magic.can("light", 2):
+		_blind()
 	var rise := create_tween()
 	rise.tween_property(self, "_place", FLOAT, 1.1).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
 	if bare:
@@ -154,14 +162,32 @@ func _process(delta: float) -> void:
 	var shimmer := 1.0 + 7.0 * _burst * _burst + sin(_time * 5.1) * 0.03 + sin(_time * 8.7) * 0.02
 	_palm_lamp.light_energy = lerpf(0.05, 0.11, _deep) * _power
 	_palm_lamp.position = _palm_lamp.position.lerp(_orb.to_local(get_parent().to_global(Vector3(-0.16, 0.12, -0.12))) if _deep > 0.5 and _place != PALM else Vector3.ZERO, 1.0 - exp(-8.0 * delta))      # 캄캄한 데서는 빛을 등진 손바닥이 새까맣게 보이지 않게 앞에서 비춘다
-	_lamp.light_energy = lerpf(2.1 * lerpf(0.55, 1.0, Day.night), 3.3, _deep) * _power * shimmer * lerpf(1.0, Magic.power("light"), 0.5)
+	_lamp.light_energy = lerpf(2.1 * lerpf(0.55, 1.0, Day.night), 3.3, _deep) * _power * shimmer * lerpf(1.0, Magic.ease_of("light"), 0.5)
 	_lamp.shadow_enabled = _deep > 0.5 and Quality.level < 3       # 기둥의 그림자가 벽을 따라 움직인다
-	_lamp.omni_range = lerpf(7.5, 13.0, _deep) * lerpf(1.0, Magic.power("light"), 0.6)       # 캄캄한 지하에서는 눈이 익어 더 멀리 보인다
-	_core.scale = Vector3.ONE * maxf(_power, 0.01)
+	_lamp.omni_range = lerpf(7.5, 13.0, _deep) * lerpf(1.0, Magic.ease_of("light"), 0.6) * (1.3 if Magic.can("light", 5) else 1.0)       # 캄캄한 지하에서는 눈이 익어 더 멀리 보인다
+	_core.scale = Vector3.ONE * maxf(_power, 0.01) * Magic.size("light")
+	_circle()
 	_core.material_override.set_shader_parameter("power", _power * shimmer)
 	var at := _orb.global_position
 	now = Vector4(at.x, at.y, at.z, _power * shimmer)
 	RenderingServer.global_shader_parameter_set("orb", now)
+
+
+## 레벨 30부터 작은 빛 둘이 큰 빛의 둘레를 돈다
+func _circle() -> void:
+	if _small.is_empty() and Magic.can("light", 3):
+		for i in 2:
+			var one := MeshInstance3D.new()
+			one.mesh = _core.mesh
+			one.material_override = _core.material_override
+			one.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_orb.add_child(one)
+			_small.append(one)
+	for i in _small.size():
+		var turn := _time * 1.7 + PI * i
+		_small[i].visible = Magic.can("light", 3)
+		_small[i].position = Vector3(cos(turn), 0.45 * sin(turn * 0.8 + i), sin(turn)) * 0.17 * Magic.size("light")
+		_small[i].scale = Vector3.ONE * maxf(_power, 0.01) * 0.42
 
 
 ## 벽 너머로 들어가지 않게 앞으로 당긴다

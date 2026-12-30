@@ -3,7 +3,7 @@ extends Node3D
 ## 이끼엄니. 숲 서쪽의 진흙탕에 사는 집채만 한 늙은 멧돼지. 의뢰를 맡으면 숲에 흔적이 남고, 흔적을 따라가면 자고 있는 것을 만난다.
 ## 몸통의 털가죽은 두꺼워 잘 베이지 않는다. 다리를 거듭 치면 주저앉고, 그때 등에 올라 오래전에 박힌 창을 밀어 넣을 수 있다. 엄니는 부러진다.
 
-const TOUGH := 190.0
+const TOUGH := 266.0
 const LEGS := 17.0               ## 다리를 이만큼 치면 주저앉는다. 주저앉을 때마다 버티는 힘이 는다
 const TUSK := 11.0
 const HURT := {"charge": 0.35, "toss": 0.27, "stomp": 0.20, "kick": 0.24, "dirt": 0.10}
@@ -904,7 +904,7 @@ func burn(from: Vector3, _fire := true) -> void:
 		return
 	_body.scorch = 1.0
 	_tell("burn", "털에 불이 붙자 날뛴다.")
-	_take(2.2 * Magic.power("fire"), from)
+	_take(2.2 * Foe.burn(self), from)
 
 
 func smoulder() -> void:

@@ -16,10 +16,11 @@ var _bits := Node3D.new()
 var _steam: CPUParticles3D
 
 
-func _init(contents_ := ["onion"], done := 1.0, scorch := 0.0) -> void:
+func _init(contents_ := ["onion"], done := 1.0, scorch := 0.0, craft := 0) -> void:
 	contents = contents_.duplicate()
 	origin = "cooked"
-	dish = Recipe.judge(contents, done, scorch)
+	dish = Recipe.judge(contents, done, scorch, craft)
+	dish.craft = craft
 	dish.done = done
 	dish.scorch = scorch
 	var bowl := Kit.piece("bowl")
@@ -107,11 +108,11 @@ func leave_in(eater: Node3D) -> void:
 
 
 func remember() -> Dictionary:
-	return {kind = "soup", contents = contents, done = dish.done, scorch = dish.scorch, eaten = eaten, warmth = warmth}
+	return {kind = "soup", contents = contents, done = dish.done, scorch = dish.scorch, craft = dish.craft, eaten = eaten, warmth = warmth}
 
 
 static func revive(kept: Dictionary) -> Food:
-	var soup := Soup.new(kept.get("contents", ["onion"]), kept.get("done", 1.0), kept.get("scorch", 0.0))
+	var soup := Soup.new(kept.get("contents", ["onion"]), kept.get("done", 1.0), kept.get("scorch", 0.0), int(kept.get("craft", 0)))
 	soup.eaten = clampi(int(kept.get("eaten", 0)), 0, SIPS - 1)
 	soup.warmth = kept.get("warmth", 0.0)
 	return soup

@@ -89,6 +89,7 @@ var _knee := 0.0                 # 다리에 쌓인 상처
 var _ram_wait := 5.0
 var _ram_hit := false
 var _throw_wait := randf_range(2.0, 6.0)
+var hard := 1.0                  ## 여느 것보다 단단한 만큼
 var _spot: Spot
 var _searched := false
 var _prey: Companion             # 플레이어 대신 노리는 동료. 없으면 플레이어를 노린다
@@ -104,6 +105,7 @@ func _init(what := "goblin") -> void:
 
 ## 여느 것보다 센 놈으로 만든다. 장면에 넣기 전에 부른다
 func harden(much: float) -> void:
+	hard = much
 	_k = _k.duplicate(true)
 	_k.hp *= much
 	_k.poise *= minf(lerpf(1.0, much, 0.5), 2.4)
@@ -846,7 +848,7 @@ func burn(from: Vector3, _fire := true) -> void:
 	if state == "dead":
 		return
 	_puff_smoke()
-	_take(_k.burn * Magic.power("fire"), from, 3.0)
+	_take(_k.burn * Foe.burn(self), from, 3.0)
 
 
 func parried() -> void:

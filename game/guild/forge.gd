@@ -273,7 +273,7 @@ func _process(delta: float) -> void:
 				_say("fg_now")
 			_take.disabled = heat < SOFT
 		"strike", "move":
-			heat = maxf(heat - COOL * delta * (1.0 if state == "strike" else 0.4), 0.0)
+			heat = maxf(heat - COOL * lerpf(1.0, 0.85, Life.ease_of("forge")) * (0.75 if Life.has("forge", 1) else 1.0) * delta * (1.0 if state == "strike" else 0.4), 0.0)
 			if state == "strike" and heat < STIFF and not _busy:
 				_reheat()
 	if state in ["heat", "strike", "move"]:
@@ -413,16 +413,18 @@ func _land(place: int) -> void:
 	player.quake(0.003)
 	Input.vibrate_handheld(45 if soft else 80)
 	if thick[place] <= THIN:         # 이미 얇은 곳
-		faults += 0.09
+		faults += 0.09 * _slip()
 		thick[place] = maxf(thick[place] - 0.05, 0.28)
 		_play("res://guild/sounds/clang_%d.ogg" % randi_range(1, 2), at, -2.0)
 		_say("fg_thin")
 	elif heat < STIFF + 0.03:
-		faults += 0.07
+		faults += 0.07 * _slip()
 		_play("res://guild/sounds/clang_%d.ogg" % randi_range(1, 2), at, -2.0)
 	else:
-		thick[place] = maxf(thick[place] - BLOW * (1.0 if soft else 0.55), 0.36)
+		thick[place] = maxf(thick[place] - BLOW * (1.3 if Life.has("forge", 4) else 1.0) * (1.0 if soft else 0.55), 0.36)
 		heat -= 0.006
+		if soft:
+			Life.practise("forge", 0.12)
 		_play("res://people/sounds/anvil_%d.ogg" % randi_range(1, 4), at, 0.0)
 		if soft and _quiet > 5.0:
 			_say("fg_good")
@@ -431,9 +433,14 @@ func _land(place: int) -> void:
 	_burst(at, 26 if soft else 8, 2.4 if soft else 1.4)
 
 
+## 잘못 두드린 것이 흠으로 남는 만큼
+func _slip() -> float:
+	return lerpf(1.0, 0.8, Life.ease_of("forge")) * (0.6 if Life.has("forge", 2) else 1.0)
+
+
 ## 0 쓸 만한, 1 잘 벼린, 2 빼어난
 func fine() -> int:
-	return 2 if faults < 0.10 else 1 if faults < 0.38 else 0
+	return 2 if faults < 0.10 or Life.has("forge", 5) else 1 if faults < 0.38 else 0
 
 
 func _quench() -> void:
@@ -459,6 +466,9 @@ func _reveal() -> void:
 	Gear.receive(what, fine())      # 받아 들기 전에 게임이 꺼져도 남는다
 	Gear.making = ""
 	Bonds.add("hagen", "trade")
+	Life.practise("forge", 2.0 + fine())
+	if Life.has("forge", 3):
+		Gear.put("scrap", 2)
 	get_tree().call_group("notebook", "learn", "forge")
 	for thing: Node3D in [_blank, _light, _tongs, _maul]:
 		thing.visible = false

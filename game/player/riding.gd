@@ -17,6 +17,7 @@ const BACK := -0.75
 const TURNS := [[0.0, 1.9], [2.0, 1.7], [4.0, 1.25], [7.0, 0.95], [11.0, 0.65]]      ## [빠르기, 1초에 도는 각도]
 const EYE := 0.80                ## 앉는 자리에서 눈까지
 const WIND := 9.0                ## 쉬지 않고 내달릴 수 있는 시간(초)
+const LESSON := 45.0             ## 이만큼 갈 때마다 말타기가 는다(m)
 const DROP := 1.5                ## 이보다 깊이 꺼진 곳으로는 내려가지 않는다
 const LOW := 0.34                ## 넘을 수 있는 턱의 높이
 const HIGH := 0.55               ## 산길에서 몸이 앞뒤로 기울 수 있는 만큼
@@ -25,6 +26,7 @@ const SUMMIT := -152.0           ## 산에서는 산막까지만 오른다
 
 var horse: Creature              ## 타고 있는 말. 없으면 null
 var speed := 0.0
+var _ridden := 0.0               # 아직 배움으로 셈하지 않은 길
 var heading := 0.0               ## 말이 향한 쪽(말의 +z)
 var stamina := 1.0
 var spurred := false
@@ -277,12 +279,25 @@ func spur() -> void:
 
 ## 놀라거나 맞았다. 말이 뛰쳐나간다
 func startle() -> void:
-	if horse == null or _busy:
+	if horse == null or _busy or Life.has("ride", 4):
 		return
 	horse.say("neigh_%d" % randi_range(1, 2), 1.0)
 	stamina = maxf(stamina, 0.5)
 	if speed > 0.5:
 		spurred = true
+
+
+## 쉬지 않고 내달릴 수 있는 시간
+func _wind() -> float:
+	return WIND * (1.0 + 0.4 * Life.ease_of("ride") + (0.4 if Life.has("ride", 1) else 0.0)) * (3.0 if Life.has("ride", 5) else 1.0)
+
+
+## 걸은 길이만큼 말타기가 는다. 내달리면 더 는다
+func _learn(delta: float) -> void:
+	_ridden += absf(speed) * delta * (1.5 if speed > CANTER else 1.0)
+	if _ridden > LESSON:
+		_ridden -= LESSON
+		Life.practise("ride", 0.25)
 
 
 func _turn_rate() -> float:
@@ -309,12 +324,13 @@ func drive(delta: float, input: Vector2) -> void:
 	if push > 0.12 and ahead > -0.35 * push:
 		_want = lerpf(WALK * 0.8, TROT, smoothstep(0.12, 0.62, push)) if push < 0.62 else lerpf(TROT, CANTER, smoothstep(0.62, 0.98, push))
 		if spurred:
-			_want = GALLOP
+			_want = GALLOP * (1.14 if Life.has("ride", 3) else 1.0)
 	elif push > 0.12:
 		_want = BACK if speed < 0.15 else 0.0
 	if spurred and (_want <= 0.0 or stamina <= 0.0):
 		spurred = false
-	stamina = clampf(stamina + delta * (-1.0 / WIND if speed > CANTER + 0.6 else 0.10), 0.0, 1.0)
+	stamina = clampf(stamina + delta * (-1.0 / _wind() if speed > CANTER + 0.6 else 0.18 if Life.has("ride", 2) else 0.10), 0.0, 1.0)
+	_learn(delta)
 	_look -= delta
 	if _look <= 0.0:
 		_look = 0.10

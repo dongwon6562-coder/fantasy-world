@@ -4,7 +4,7 @@ extends Node3D
 ## 내리꽂을 때 방패로 쳐 내거나 바람 마법을 맞히면 바닥에 처박혀 한동안 일어나지 못한다.
 
 const NEST := Vector3(-215.5, 113.0, -59.5)
-const TOUGH := 62.0
+const TOUGH := 78.0
 const WINGS := [0.62, 0.30]      ## 몸이 이만큼 남을 때마다 다시 날아오른다
 const ARENA := 46.0              ## 둥지에서 이 안에 있는 사람을 쫓는다
 const LOWEST := 97.0             ## 이보다 낮은 데 있는 사람은 못 본 체한다
@@ -645,7 +645,7 @@ func burn(from: Vector3, _fire := true) -> void:
 	if state == "dead":
 		return
 	_scorch = 1.0
-	_take(1.6 * Magic.power("fire"), from, 2.0)
+	_take(1.6 * Foe.burn(self), from, 2.0)
 
 
 func smoulder() -> void:

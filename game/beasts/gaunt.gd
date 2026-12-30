@@ -553,7 +553,7 @@ func burn(from: Vector3, _fire := true) -> void:
 	if state == "dead":
 		return
 	body.scorch = 1.0
-	_take(2.6 * Magic.power("fire"), from, 3.0)      # 얼음에 사는 것이라 불을 못 견딘다
+	_take(2.6 * Foe.burn(self), from, 3.0)      # 얼음에 사는 것이라 불을 못 견딘다
 
 
 func smoulder() -> void:

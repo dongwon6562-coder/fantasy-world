@@ -1,18 +1,20 @@
 extends Node
-## 플레이어의 마법이 자란 정도. 쓸수록 손에 익고, 유적에서 찾은 푸른 돌을 지니면 모두 세진다.
+## 플레이어의 마법이 자란 정도. 쓸수록 레벨이 오르고(1~100), 10레벨마다 더 크고 새로운 것을 할 수 있다. 유적에서 찾은 푸른 돌을 지니면 모두 세진다.
+
+signal gained(kind: String)
+signal risen(kind: String, level: int)
 
 const NAMES := {"light": "빛", "fire": "불", "wind": "바람", "ice": "얼음", "heal": "치유"}
-const STEPS := [12, 36, 90]      ## 이만큼 쓸 때마다 한 단계 는다
-const WORDS := ["서툴다", "손에 익었다", "능숙하다", "몸의 일부 같다"]
-## 한 단계 늘 때 하는 말
-const GROWN := {
-	"light": ["빛이 더 멀리까지 닿는다.", "빛을 틔우는 데 힘이 들지 않는다.", "눈을 감아도 빛이 느껴진다."],
-	"fire": ["불이 손에 익었다. 더 빨리 모인다.", "불길이 한결 뜨거워졌다.", "불이 내 숨처럼 따라온다."],
-	"wind": ["바람이 더 멀리까지 나간다.", "바람이 묵직해졌다.", "바람이 먼저 내 마음을 안다."],
-	"ice": ["서리가 더 멀리까지 뻗는다.", "얼음이 두껍고 단단해졌다.", "물이 내 숨소리에 멈춘다."],
-	"heal": ["손끝이 따뜻해졌다. 더 깊이 낫는다.", "아픈 데가 만지기 전에 느껴진다.", "낫게 하는 일이 숨 쉬는 일 같다."],
+const MARKS := [0.0, 12.0, 36.0, 90.0, 180.0, 310.0, 550.0, 950.0, 1700.0, 4800.0, 14500.0]     ## 레벨 1, 10, 20 … 100까지 써야 하는 만큼
+## 10레벨마다 열리는 것: [이름, 설명]
+const MOVES := {
+	"light": [["밝은 빛", "빛이 커지고 더 멀리 닿는다."], ["눈부심", "빛을 켜는 순간 앞의 몬스터가 눈부셔 한다."], ["따라오는 빛", "작은 빛 둘이 큰 빛의 둘레를 돈다."], ["먼 눈부심", "눈부심이 훨씬 멀리까지 닿는다."], ["작은 해", "빛이 해처럼 커져 둘레를 환히 밝힌다."]],
+	"fire": [["큰 불", "던지는 불이 커진다."], ["터지는 불", "불이 터지며 곁에 있는 몬스터까지 태운다."], ["꺼지지 않는 불", "불에 맞은 몬스터가 잠시 뒤 한 번 더 탄다."], ["쉬지 않는 손", "다시 불을 모으기까지 절반만 쉰다."], ["불덩이", "커다란 불덩이가 터져 넓은 자리를 통째로 태운다."]],
+	"wind": [["긴 바람", "바람이 더 멀리까지 나간다."], ["넓은 바람", "바람이 더 넓게 퍼진다."], ["밀쳐 내는 바람", "바람을 맞은 몬스터가 비틀거린다."], ["쉬지 않는 바람", "다시 바람을 모으기까지 절반만 쉰다."], ["회오리", "바람이 내 둘레의 모든 쪽으로 터져 나간다."]],
+	"ice": [["긴 서리", "서리가 더 멀리까지 뻗는다."], ["넓은 서리", "서리가 더 넓게 퍼진다."], ["두꺼운 얼음", "얼어붙은 것이 더 오래 풀리지 않는다."], ["쉬지 않는 서리", "다시 서리를 모으기까지 절반만 쉰다."], ["얼어붙는 자리", "내 둘레의 모든 것이 함께 얼어붙는다."]],
+	"heal": [["따뜻한 손", "한 번에 더 깊이 낫는다."], ["가벼운 치유", "치유를 써도 배가 절반만 꺼진다."], ["함께 낫기", "남을 낫게 하면 내 상처도 함께 낫는다."], ["쉬지 않는 치유", "다시 치유하기까지 절반만 쉰다."], ["깊은 치유", "내 상처를 한 번에 모두 낫게 한다."]],
 }
-const PER_LEVEL := 0.16
+const PER_LEVEL := 0.16          ## 레벨 10마다 빨라지는 만큼
 const FROM_STONE := 0.25
 const FROM_HEART := 0.20
 
@@ -45,17 +47,48 @@ func recall(kept: Dictionary) -> void:
 func practise(kind: String) -> void:
 	var before := level(kind)
 	used[kind] += 1
-	if level(kind) > before:
-		get_tree().call_group("notice", "tell", GROWN[kind][before])
+	gained.emit(kind)
+	for now in range(before + 1, level(kind) + 1):
+		risen.emit(kind, now)
 
 
 func level(kind: String) -> int:
-	return STEPS.filter(func(step: int) -> bool: return used[kind] >= step).size()
+	return Growth.level(used[kind], MARKS)
 
 
-## 처음에는 1. 자랄수록 커진다
+## 다음 레벨까지 온 만큼 0~1
+func toward(kind: String) -> float:
+	return Growth.toward(used[kind], MARKS)
+
+
+## 10레벨마다 하나씩 느는 마디 0~10
+func tier(kind: String) -> int:
+	return level(kind) / Growth.STRIDE
+
+
+## 레벨 10(1)부터 50(5)까지 열리는 것을 할 줄 아는가
+func can(kind: String, tier_: int) -> bool:
+	return tier(kind) >= tier_
+
+
+## 눈에 보이는 크기. 레벨이 오를수록 커지고, 50에서는 훌쩍 커진다
+func size(kind: String) -> float:
+	return 1.0 + 0.7 * minf((level(kind) - 1) / 49.0, 1.0) + (0.5 if can(kind, 5) else 0.0)
+
+
+## 돌과 갈림길이 보태는 힘
+func _gifts() -> float:
+	return FROM_STONE * float(stone) + FROM_HEART * float(heart) + (0.20 if Skill.on_path("mage", 1) else 0.0) + (0.30 if Skill.on_path("mage", 3) else 0.0)
+
+
+## 세기. 처음에는 1, 레벨 70에서는 10. 돌과 갈림길의 힘이 곱해진다
 func power(kind: String) -> float:
-	return 1.0 + PER_LEVEL * level(kind) + FROM_STONE * float(stone) + FROM_HEART * float(heart) + (0.20 if Skill.on_path("mage", 1) else 0.0) + (0.30 if Skill.on_path("mage", 3) else 0.0)
+	return Growth.might(level(kind)) * (1.0 + _gifts())
+
+
+## 빠르기와 닿는 거리. 처음에는 1. 자랄수록 조금씩 커진다
+func ease_of(kind: String) -> float:
+	return 1.0 + PER_LEVEL * Growth.deftness(level(kind)) + _gifts()
 
 
 ## 할 줄 아는 마법인가
@@ -66,4 +99,4 @@ func knows(kind: String) -> bool:
 ## 가방에 보여 줄 말
 func words() -> String:
 	var known := NAMES.keys().filter(knows)
-	return "\n".join(known.map(func(kind: String) -> String: return "%s 마법  %s" % [NAMES[kind], WORDS[level(kind)]]))
+	return "\n".join(known.map(func(kind: String) -> String: return "%s 마법  Lv.%d" % [NAMES[kind], level(kind)]))
