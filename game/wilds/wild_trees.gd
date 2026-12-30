@@ -1,6 +1,7 @@
 class_name WildTrees
 extends Node3D
 ## 벌판의 떡갈나무, 깊은 숲의 큰 나무와 전나무, 바위. 가까운 칸은 한 그루씩 자세한 모형으로, 먼 칸은 그림 두 장으로 그린다.
+## 칸은 다가갈 때 만들고 멀어지면 치운다. 땅이 넓어져도 한꺼번에 쥐고 있는 것은 둘레의 칸뿐이다.
 
 const CELL := 52.0
 const OWN := ["elder_a", "elder_b", "oak_a", "oak_b"]
@@ -18,16 +19,28 @@ const KINDS := {
 }
 const POSTS := {"elder_a": 0.92, "elder_b": 0.80, "oak_a": 0.60, "oak_b": 0.52, "fir_a": 0.30, "fir_b": 0.30}
 
+const SMALL := {0.9: 210.0, 1.6: 350.0, 99.0: 0.0}      ## 돌의 크기마다 먼 그림이 보이는 거리(0이면 끝까지)
+const SEEN := 760.0              ## 칸의 가운데가 이보다 멀면 먼 그림도 치운다
+const TOUCH := 74.0              ## 부딪히는 기둥을 세우는 거리
+const LEAVE := 40.0              ## 세운 것은 이만큼 더 멀어져야 치운다
+const STEP_MS := 1.2             ## 한 장에 이 시간까지만 칸을 만든다
 const MOST := 700               ## 한꺼번에 그리는 그루 수의 끝
 
 var _meshes := {}
 var _looks := {}
-var _cells := {}                 # 칸: {kind: [[자리, 값], ...], "far": [먼 그림들], "near": 가까운가}
+var plants: Dictionary           ## 종류마다의 숫자: 자리 x y z, 돌림, 크기, 하늘이 트인 정도
+var area := Wilds.AREA
+
+var _index := {}                 # 칸: {kind: 숫자가 시작되는 자리들}
+var _cells := {}                 # 만들어 둔 칸: {kind: [[자리, 값], ...], "far": [먼 그림들], "near": 가까운가, "body": 부딪히는 것}
+var _hulls := {}                 # 돌과 그루터기의 부딪히는 모양
+var _queue: Array[Vector2i] = [] # 만들 칸. 가까운 것이 뒤에 있다
+var _at := Vector2i(9999, 9999)
+var _felt := Vector2.INF         # 부딪히는 것을 마지막으로 살핀 자리
 var _near := {}                  # kind: [[단계마다의 MultiMeshInstance3D]]
 var _eye := Vector3.INF
 var _way := Vector3.ZERO
 var _reach := 1.0
-var _body := StaticBody3D.new()
 
 
 func _ready() -> void:
@@ -37,7 +50,8 @@ func _ready() -> void:
 		for node: MeshInstance3D in models.find_children("*", "MeshInstance3D", true, false):
 			_meshes[String(node.name)] = node.mesh
 		models.free()
-	add_child(_body)
+	if plants.is_empty():
+		plants = Wilds.here.plan.plants
 	for kind: String in KINDS:
 		_plant(kind)
 	set_quality(Quality.LEVELS[Quality.level])
@@ -90,50 +104,24 @@ func _many(piece: String, count: int) -> MultiMeshInstance3D:
 	return node
 
 
+## 칸마다 무엇이 자라는지만 적어 두고, 가까이에서 한 그루씩 그릴 것을 마련한다
 func _plant(kind: String) -> void:
-	var numbers: Array = Wilds.here.plan.plants[kind]
-	var hull: Shape3D = null
-	if kind in ["block", "boulder", "log", "stump"]:
-		hull = _meshes[KINDS[kind][0][mini(1, KINDS[kind][0].size() - 1)][0] if kind != "log" and kind != "stump" else kind + "__0"].create_convex_shape(true, true)
+	var numbers: Array = plants[kind]
 	for i in range(0, numbers.size(), 6):
-		var size: float = numbers[i + 4]
-		var turned := Basis(Vector3.UP, numbers[i + 3]).scaled(Vector3.ONE * size)
-		var at := Vector3(numbers[i], numbers[i + 1], numbers[i + 2])
-		var row := [Transform3D(turned, at), Color(numbers[i + 5], fmod(i * 0.1031 + float(numbers[i + 3]), 1.0), 0, 0)]
-		var key := Vector2i(floori(at.x / CELL), floori(at.z / CELL))
-		var cell: Dictionary = _cells.get_or_add(key, {"far": [], "near": false})
-		cell.get_or_add(kind, []).append(row)
-		if POSTS.has(kind):
-			var post := CylinderShape3D.new()
-			post.radius = POSTS[kind] * size
-			post.height = 5.0
-			_block(post, Transform3D(Basis(), at + Vector3(0, 2.0, 0)))
-		elif hull and size > 0.45:
-			var scaled := ConvexPolygonShape3D.new()
-			var points: PackedVector3Array = hull.points
-			for k in points.size():
-				points[k] = turned * points[k]
-			scaled.points = points
-			_block(scaled, Transform3D(Basis(), at))
+		var cell: Dictionary = _index.get_or_add(Vector2i(floori(numbers[i] / CELL), floori(numbers[i + 2] / CELL)), {})
+		if not cell.has(kind):
+			cell[kind] = PackedInt32Array()
+		cell[kind].append(i)
+	if kind in ["block", "boulder", "log", "stump"]:
+		_hulls[kind] = (_meshes[KINDS[kind][0][mini(1, KINDS[kind][0].size() - 1)][0] if kind != "log" and kind != "stump" else kind + "__0"].create_convex_shape(true, true) as ConvexPolygonShape3D).points
 	var layers: Array = KINDS[kind][0]
-	var last: Array = layers[-1]
-	if last:
-		for key: Vector2i in _cells:
-			var rows: Array = _cells[key].get(kind, [])
-			if rows.is_empty():
-				continue
-			var node := _many(last[0], rows.size())
-			for i in rows.size():
-				node.multimesh.set_instance_transform(i, rows[i][0])
-				node.multimesh.set_instance_custom_data(i, rows[i][1])
-			_cells[key].far.append(node)
 	var near := []
 	for level in layers.size():
 		var nodes := []
 		for piece: String in layers[level]:
 			var node := _many(piece, MOST)
 			node.multimesh.visible_instance_count = 0
-			node.custom_aabb = AABB(Vector3(Wilds.AREA.position.x - 20.0, -20, Wilds.AREA.position.y - 20.0), Vector3(Wilds.AREA.size.x + 40.0, 110, Wilds.AREA.size.y + 40.0))
+			node.custom_aabb = AABB(Vector3(area.position.x - 20.0, -20, area.position.y - 20.0), Vector3(area.size.x + 40.0, 110, area.size.y + 40.0))
 			if level < 2 and (piece.contains("wood") or piece.contains("trunk") or piece.contains("leaf") or kind in ["block", "boulder"]):
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			nodes.append(node)
@@ -141,11 +129,114 @@ func _plant(kind: String) -> void:
 	_near[kind] = near
 
 
-func _block(shape: Shape3D, at: Transform3D) -> void:
-	var node := CollisionShape3D.new()
-	node.shape = shape
-	node.transform = at
-	_body.add_child(node)
+static func _middle(key: Vector2i) -> Vector2:
+	return (Vector2(key) + Vector2(0.5, 0.5)) * CELL
+
+
+## 칸 하나를 세운다: 나무들의 자리와 먼 그림
+func _raise(key: Vector2i) -> void:
+	var cell := {"far": [], "near": false, "body": null}
+	for kind: String in _index[key]:
+		var numbers: Array = plants[kind]
+		var rows := []
+		for i: int in _index[key][kind]:
+			var turned := Basis(Vector3.UP, numbers[i + 3]).scaled(Vector3.ONE * float(numbers[i + 4]))
+			rows.append([Transform3D(turned, Vector3(numbers[i], numbers[i + 1], numbers[i + 2])), Color(numbers[i + 5], fmod(i * 0.1031 + float(numbers[i + 3]), 1.0), 0, 0)])
+		cell[kind] = rows
+		var last: Array = KINDS[kind][0][-1]
+		if last and kind == "block":     # 작은 돌은 멀리서 점으로만 보이므로 일찍 뺀다
+			var from := 0.0
+			for size: float in SMALL:
+				var some := rows.filter(func(row: Array) -> bool: return row[0].basis.y.y >= from and row[0].basis.y.y < size)
+				if some:
+					cell.far.append(_scene(last[0], some))
+					cell.far[-1].visibility_range_end = SMALL[size]
+				from = size
+		elif last:
+			cell.far.append(_scene(last[0], rows))
+	_cells[key] = cell
+
+
+func _scene(piece: String, rows: Array) -> MultiMeshInstance3D:
+	var node := _many(piece, rows.size())
+	for i in rows.size():
+		node.multimesh.set_instance_transform(i, rows[i][0])
+		node.multimesh.set_instance_custom_data(i, rows[i][1])
+	return node
+
+
+func _clear(key: Vector2i) -> void:
+	var cell: Dictionary = _cells[key]
+	for node: Node in cell.far:
+		node.queue_free()
+	if cell.body:
+		cell.body.queue_free()
+	_cells.erase(key)
+
+
+## 나무와 바위에 부딪히게 한다. 모양마다 노드를 두지 않고 몸 하나에 모두 단다
+func _harden(cell: Dictionary) -> void:
+	var body := StaticBody3D.new()
+	for kind: String in KINDS:
+		for row: Array in cell.get(kind, []):
+			var at: Transform3D = row[0]
+			var size := at.basis.get_scale().x
+			if POSTS.has(kind):
+				var post := CylinderShape3D.new()
+				post.radius = POSTS[kind] * size
+				post.height = 5.0
+				_block(body, post, Transform3D(Basis(), at.origin + Vector3(0, 2.0, 0)))
+			elif _hulls.has(kind) and size > 0.45:
+				var scaled := ConvexPolygonShape3D.new()
+				var points: PackedVector3Array = _hulls[kind].duplicate()
+				for k in points.size():
+					points[k] = at.basis * points[k]
+				scaled.points = points
+				_block(body, scaled, Transform3D(Basis(), at.origin))
+	cell.body = body
+	add_child(body)
+
+
+func _block(body: StaticBody3D, shape: Shape3D, at: Transform3D) -> void:
+	var owner_ := body.create_shape_owner(body)
+	body.shape_owner_set_transform(owner_, at)
+	body.shape_owner_add_shape(owner_, shape)
+
+
+## 둘레의 칸을 만들고 먼 칸을 치운다. 처음이거나 멀리 옮겨 왔으면 가까운 칸은 곧바로 만든다
+func _follow(eye: Vector3) -> void:
+	var flat := Vector2(eye.x, eye.z)
+	var at := Vector2i(floori(eye.x / CELL), floori(eye.z / CELL))
+	if at != _at:
+		_at = at
+		_queue.clear()
+		for key: Vector2i in _index:
+			if not _cells.has(key) and flat.distance_to(_middle(key)) < SEEN:
+				_queue.append(key)
+		_queue.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return flat.distance_squared_to(_middle(a)) > flat.distance_squared_to(_middle(b)))
+		for key: Vector2i in _cells.keys():
+			if flat.distance_to(_middle(key)) > SEEN + CELL:
+				_clear(key)
+	var from := Time.get_ticks_usec()
+	while not _queue.is_empty() and (Time.get_ticks_usec() - from < STEP_MS * 1000.0 or flat.distance_to(_middle(_queue[-1])) < 130.0):
+		if flat.distance_to(_middle(_queue[-1])) < 160.0:
+			_eye = Vector3.INF
+		_raise(_queue.pop_back())
+		_felt = Vector2.INF
+	if flat.distance_to(_felt) < 2.0:
+		return
+	_felt = flat
+	for key: Vector2i in _cells:
+		var cell: Dictionary = _cells[key]
+		var away := flat.distance_to(_middle(key)) - CELL * 0.71
+		if cell.body == null:
+			if away < TOUCH and (away < 20.0 or Time.get_ticks_usec() - from < STEP_MS * 1000.0):
+				_harden(cell)
+			elif away < TOUCH:
+				_felt = Vector2.INF        # 남은 것은 다음 장에
+		elif away > TOUCH + LEAVE:
+			cell.body.queue_free()
+			cell.body = null
 
 
 func _process(_delta: float) -> void:
@@ -153,6 +244,7 @@ func _process(_delta: float) -> void:
 	if camera == null or not is_visible_in_tree():
 		return
 	var eye := camera.global_position
+	_follow(eye)
 	var way := -camera.global_basis.z
 	way = Vector3(way.x, 0, way.z).normalized()
 	if eye.distance_to(_eye) < 0.8 and way.dot(_way) > 0.985:

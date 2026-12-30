@@ -75,7 +75,7 @@ const LAMPS := [[Vector3(2.17, 1.88, 19.6), 5.0], [Vector3(-11.75, 1.7, 16.93), 
 var _materials := {}
 var _shade := StandardMaterial3D.new()
 var _plants := {}                # 풀: 가장 멀리 보이는 거리
-var _lights := {}                # 곳마다 노을, 밤, 낮에 구운 빛
+var _lights := {}                # 곳마다 노을, 밤, 낮에 구운 빛의 파일
 var _people: Array[MeshInstance3D] = []
 var _lamps: Array[OmniLight3D] = []
 var _leaves: Array[MeshInstance3D] = []   # 투명한 가장자리가 있는 잎과 풀
@@ -107,7 +107,7 @@ func _ready() -> void:
 func _take_light(place: String, folder: String) -> void:
 	_lights[place] = {}
 	for time: String in ["lightmap", "nightmap", "daymap"]:
-		_lights[place][time] = load(folder + time + ".res")
+		_lights[place][time] = folder + time + ".res"
 
 
 ## 나중에 불러오는 곳(큰 도시)에 재질을 입힌다
@@ -272,6 +272,7 @@ func _aim(at: Vector2) -> void:
 func _dress(root: Node, place: String) -> void:
 	var shades := _twins(place, "shade") if root.name == "Static" else {}
 	var thins := _twins(place, "thin") if root.name == "Nature" else {}
+	var woods := _twins(place, "wood") if root.name == "Nature" and place != "city" else {}      # 멀리 있는 나무와 나무의 그림자(art/light/wood.gd)
 	for node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var parts := String(node.name).split("__")
 		var key := parts[0]
@@ -301,6 +302,17 @@ func _dress(root: Node, place: String) -> void:
 			shade.lod_bias = SHADE_DETAIL
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			node.add_child(shade)
+		if key == "leafcard" and thins.has(String(node.name)):
+			if group == "far":       # 늘 멀리 있는 나무는 처음부터 솎은 잎만 쓴다
+				node.mesh = thins[String(node.name)]
+			else:                    # 가까운 나무도 그림자는 솎은 잎으로 충분하다
+				_add_shade(node, thins[String(node.name)], node.lod_bias)
+			continue
+		if woods.has(String(node.name)):
+			if group == "far":
+				node.mesh = woods[String(node.name)]
+			elif node.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				_add_shade(node, woods[String(node.name)], node.lod_bias)
 		if thins.has(String(node.name)):   # 멀리서는 잎을 솎아 키운 것으로 바꿔 그린다
 			var thin := MeshInstance3D.new()
 			thin.name = "thin"
@@ -317,9 +329,21 @@ func _dress(root: Node, place: String) -> void:
 			node.add_child(thin)
 
 
+## 그림자만 드리우는 간단한 모형을 단다
+func _add_shade(node: MeshInstance3D, mesh: Mesh, detail: float) -> void:
+	var shade := MeshInstance3D.new()
+	shade.name = "shade"
+	shade.mesh = mesh
+	shade.material_override = node.material_override
+	shade.lod_bias = detail
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_child(shade)
+
+
 ## 같은 이름의 조각을 대신하는 모형. shade는 그림자만 드리우고(art/light/shade.py), thin은 멀리서 그리는 성긴 잎이다(art/light/thin.py)
 func _twins(place: String, kind: String) -> Dictionary:
-	var model: Node = load("res://%s/models/%s.glb" % [place, kind]).instantiate()
+	var model: Node = load("res://%s/models/%s.%s" % [place, kind, "scn" if kind == "wood" else "glb"]).instantiate()
 	var found := {}
 	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		found[String(node.name)] = node.mesh
@@ -379,7 +403,7 @@ func _make_material(key: String, place: String) -> ShaderMaterial:
 		material.set_shader_parameter("detail_tex", _detail(texture))
 	if shader in ["surface", "street"]:
 		for time: String in _lights[place]:
-			material.set_shader_parameter(time, _lights[place][time])
+			material.set_shader_parameter(time, load(_lights[place][time]))
 	if shader == "street":
 		material.set_shader_parameter("mud_tex", load(TEXTURES + "mud.webp"))
 		material.set_shader_parameter("mud_detail", load(TEXTURES + "mud_n.webp"))
@@ -406,7 +430,7 @@ func _soil(place: String) -> ShaderMaterial:
 		material.set_shader_parameter(picture[0] + "_tex", load(picture[1] + ".webp"))
 		material.set_shader_parameter(picture[0] + "_detail", load(picture[1] + "_n.webp"))
 	for time: String in _lights[place]:
-		material.set_shader_parameter(time, _lights[place][time])
+		material.set_shader_parameter(time, load(_lights[place][time]))
 	return material
 
 
