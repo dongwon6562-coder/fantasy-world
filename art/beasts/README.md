@@ -78,4 +78,8 @@
 1. `/root/gv/bin/python toad_body.py <작업 폴더>` 몸을 식으로 빚고 사마귀를 돋운다
 2. `/root/bv/bin/python toad_build.py <작업 폴더> game/beasts/models/toad.glb` 살갗, 갈대와 부들, 개구리밥, 혀, 눈. 혀는 z로 1만큼 뻗은 모양이라 게임에서 늘여 쓴다(스킨을 떼고 노드의 자리와 크기로)
 
-셰이더: `toad.gdshader`(젖은 살갗, `line` 아래는 물에 젖음), `toad_reed.gdshader`.
+3. `/root/gv/bin/python toad_sounds.py` 소리 열일곱
+
+셰이더: `toad.gdshader`(젖은 살갗, `line` 아래는 물에 젖음, `puff`는 목주머니), `toad_reed.gdshader`. 살갗의 UV와 UV2.x에는 빚은 자리의 좌표가 들어 있어 몸이 휘어도 돌기가 미끄러지지 않는다.
+
+게임 쪽: `toad_body.gd` 몸짓, `toad.gd` 행동(숨기, 덮치기, 내려찍기, 물기, 혀, 울음, 달아나 숨기). 앉은 자리의 갈대는 `wilds/shaders/grass.gdshader`의 `flat_`이 눕힌다. 웅덩이를 바꾸려면 `POOLS`의 자리에 물이 0.4m 넘게 있어야 한다.
