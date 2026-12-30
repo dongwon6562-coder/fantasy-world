@@ -10,10 +10,13 @@ const SHEETS := {
 	"ruin": "res://notebook/chart_ruin.webp",
 	"city": "res://notebook/chart_city.webp",              # 위쪽에 이어 붙인 종이. 큰 도시
 	"mountain": "res://notebook/chart_mountain.webp",      # 왼쪽에 이어 붙인 종이. 바람 부는 산. 절반 크기로 그려 두었다
+	"wilds": "res://notebook/chart_wilds.webp",            # 오른쪽에 이어 붙인 종이. 동쪽 벌판과 깊은 숲. 3분의 1 크기로 그려 두었다
 }
 const PICTURE_SIZE := Vector2(2448, 2754)
 const CITY_SIZE := Vector2(2448, 2430)
 const MOUNTAIN_SIZE := Vector2(3600, 5184)
+const WILDS_AT := Vector2(2448, -1980)
+const WILDS_SIZE := Vector2(9576, 6696)
 const RUIN_AT := Vector2(403, 206)
 const X0 := -64.0
 const Z_MID := -48.5             ## 그림에 담은 z의 가운데
@@ -75,9 +78,9 @@ func _process(_delta: float) -> void:
 		set_process(false)
 
 
-## 세 장을 이은 종이 전체. 큰 도시는 마을 지도의 위쪽, 산은 두 장의 왼쪽이라 0보다 작다
+## 이어 붙인 종이 전체. 큰 도시는 마을 지도의 위쪽, 산은 두 장의 왼쪽이라 0보다 작다
 static func _whole() -> Rect2:
-	return Rect2(-MOUNTAIN_SIZE.x, -CITY_SIZE.y, PICTURE_SIZE.x + MOUNTAIN_SIZE.x, MOUNTAIN_SIZE.y)
+	return Rect2(-MOUNTAIN_SIZE.x, -CITY_SIZE.y, PICTURE_SIZE.x + MOUNTAIN_SIZE.x, MOUNTAIN_SIZE.y).merge(Rect2(WILDS_AT, WILDS_SIZE))
 
 
 static func spot(at: Vector3) -> Vector2:
@@ -101,12 +104,12 @@ func _init() -> void:
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_RESIZED, NOTIFICATION_READY]:
 		(material as ShaderMaterial).set_shader_parameter("size", size)
-		_far = maxf(size.y / _whole().size.y, size.x / _whole().size.x)
+		_far = minf(size.y / _whole().size.y, size.x / _whole().size.x) * 1.35
 		_settle()
 
 
 func show_at(at: Vector3, zoom := START) -> void:
-	_scale = zoom
+	_scale = zoom * (0.45 if Wilds.holds(at) else 1.0)      # 벌판은 넓어서 멀리서 본다
 	_middle = spot(at) + Vector2(size.x * 0.22 / _scale, 0)      # 두 쪽 사이의 접힌 곳에 놓이지 않게 한다
 	_settle()
 
@@ -185,6 +188,8 @@ func _draw() -> void:
 		draw_texture_rect(_sheets.city, Rect2(_on_page(Vector2(0, -CITY_SIZE.y)), CITY_SIZE * _scale), false)
 	if _sheets.has("mountain"):
 		draw_texture_rect(_sheets.mountain, Rect2(_on_page(Vector2(-MOUNTAIN_SIZE.x, -CITY_SIZE.y)), MOUNTAIN_SIZE * _scale), false)
+	if _sheets.has("wilds"):
+		draw_texture_rect(_sheets.wilds, Rect2(_on_page(WILDS_AT), WILDS_SIZE * _scale), false)
 	if "ruin" in found and _sheets.has("ruin"):
 		draw_texture_rect(_sheets.ruin, Rect2(_on_page(RUIN_AT), _sheets.ruin.get_size() * _scale), false)
 	_draw_way()
@@ -222,6 +227,8 @@ func _draw_way() -> void:
 static func _height(at: Vector3) -> float:
 	if City.holds(at):
 		return lerpf(-5.0, -1.0, smoothstep(-150.0, -205.0, at.z)) + 3.7 * smoothstep(-238.0, -244.5, at.z)
+	if Wilds.holds(at):
+		return Wilds.height(at.x, at.z)
 	if Mountain.on_land(at):
 		return Mountain.near_path(at).y
 	return -smoothstep(-22.0, -46.0, at.z) * 2.6 - smoothstep(-60.0, -96.0, at.z) * 1.4 + smoothstep(-100.0, -112.0, at.z) * 0.4

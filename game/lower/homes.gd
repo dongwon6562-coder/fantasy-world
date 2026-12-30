@@ -35,7 +35,7 @@ static func spot(p: Array) -> Vector3:
 
 ## 널문 밖, 아랫마을 쪽인가
 static func has(at: Vector3) -> bool:
-	return at.x > 11.6 and at.z > PASS.x - 0.6 and at.z < PASS.y + 0.6 or at.x > EDGE and at.z > 0.0
+	return at.x > 11.6 and at.z > PASS.x - 0.6 and at.z < PASS.y + 0.6 or at.x > EDGE and at.z > 0.0 and at.x < Wilds.WEST
 
 
 ## 광장과 아랫마을은 좁은 길로만 이어져 있다. at에서 그 길 너머가 보이는가

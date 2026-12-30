@@ -136,3 +136,7 @@
 ## 활과 사냥
 
 뿔활, 사슴 가죽 신, 사슴고기, 시위를 당기는 손, 발자국과 핏자국은 `art/company/gear.py`, `art/forest/forage.py`, `art/people/player_arm.py`와 `game/hunt`의 셰이더로 직접 만들었다. 야생 사슴은 위의 "동물"에 적은 사슴 모형을 함께 쓴다. 새로 가져온 모형이나 소리는 없다.
+
+## 동쪽 벌판과 깊은 숲
+
+늙은 참나무의 껍질은 Poly Haven의 jolcham_oak_bark_01(CC0, https://polyhaven.com/a/jolcham_oak_bark_01)이다. 땅과 강과 호수, 참나무와 천 년 나무의 모양, 망루, 돌다리, 선돌, 불탄 농가, 싸움터, 바위굴은 `art/wilds`의 스크립트로 직접 만들었고, 땅의 재질과 바위는 위에 적은 Poly Haven의 것(CC0)이다. 유물 넷은 `art/guild/relics.py`로 직접 만들었다. 벌판의 바람 소리는 산의 것을 함께 쓴다.

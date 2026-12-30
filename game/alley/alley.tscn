@@ -48,6 +48,7 @@
 [ext_resource type="Script" path="res://ruin/ruin.gd" id="ruin"]
 [ext_resource type="Script" path="res://city/city.gd" id="city"]
 [ext_resource type="Script" path="res://mountain/mountain.gd" id="mountain"]
+[ext_resource type="Script" path="res://wilds/wilds.gd" id="wilds"]
 [ext_resource type="Script" path="res://notebook/guide.gd" id="guide"]
 [ext_resource type="Script" path="res://notebook/notebook.gd" id="notebook"]
 
@@ -147,6 +148,9 @@ script = ExtResource("city")
 
 [node name="Mountain" type="Node3D" parent="."]
 script = ExtResource("mountain")
+
+[node name="Wilds" type="Node3D" parent="."]
+script = ExtResource("wilds")
 
 [node name="Life" type="Node3D" parent="."]
 script = ExtResource("8")

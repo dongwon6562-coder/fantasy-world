@@ -14,9 +14,11 @@ static var _walls := {}          # 건물마다 소리를 막는 정도
 
 const CITY_FROM := -150.0        ## 이보다 북쪽이면 마을은 숲에 가려 보이지 않는다
 const HIGH := 20.0               ## 산에서 이보다 오르면 마을이 내려다보인다
+const RIDGE := 178.0             ## 동쪽 고개를 이만큼 넘으면 마을은 산등성이에 가린다
+const SLOPE := 140.0             ## 고개로 오르는 비탈에서 이만큼 멀어지면 사람과 짐승은 너무 작아 그리지 않는다
 const GATE_SEEN := -186.0        ## 큰 도시에서 이보다 깊이 들면 성문 밖 숲도 보이지 않는다
 
-var _where := ""                 # 카메라가 있는 곳: near(골목과 광장), far(마을 밖), lower(아랫마을), high(산 위), city(큰 도시의 문 앞), deep(그 안쪽)
+var _where := ""                 # 카메라가 있는 곳: near(골목과 광장), far(마을 밖), lower(아랫마을), high(산 위), city(큰 도시의 문 앞), deep(그 안쪽), hill(마을 동쪽의 비탈), slope(그 위쪽), wild(그 너머의 벌판)
 var _through := false            # 광장과 아랫마을 사이의 길 너머가 보이는가
 var _hidden_square: Array[Node3D] = []
 var _hush := 0.0                 # 눈이 바깥 소리를 삼키는 정도
@@ -45,7 +47,7 @@ func _process(_delta: float) -> void:
 	if absf(_hush - (Weather.snow * 0.6 + Weather.snowfall * 0.4)) > 0.021:
 		_set_sound()
 	var eye := camera.global_position
-	var where := "high" if eye.x < Mountain.WEST and eye.y > HIGH else "deep" if eye.z < GATE_SEEN else "city" if eye.z < CITY_FROM else "far" if eye.z < SQUARE_GONE else "lower" if eye.x > Homes.EDGE and eye.z > 0.0 else "near"
+	var where := "wild" if eye.x > RIDGE else "slope" if eye.x > SLOPE else "hill" if eye.x > 92.0 else "high" if eye.x < Mountain.WEST and eye.y > HIGH else "deep" if eye.z < GATE_SEEN and not Wilds.holds(eye) else "city" if eye.z < CITY_FROM else "far" if eye.z < SQUARE_GONE else "lower" if eye.x > Homes.EDGE and eye.z > 0.0 else "near"
 	var through := Homes.sees_through(eye) if where == "lower" or where == "near" and eye.z > SquareRoute.GATE_Z else false
 	if where != _where or through != _through:
 		_where = where
@@ -57,19 +59,21 @@ func _process(_delta: float) -> void:
 func _show_parts() -> void:
 	var outside := not is_hidden()
 	var town := get_parent()
-	var away := _where in ["city", "deep"]
+	var away := _where in ["city", "deep", "wild"]
 	town.get_node("Square").visible = outside and _where != "far" and not away
 	town.get_node("Static").visible = outside and _where != "lower" and not away
 	town.get_node("Nature").visible = outside and not away
 	town.get_node("BreadStand").visible = outside and not away
-	town.get_node("Forest").visible = outside and _where != "deep"
-	if _where == "high":                  # 사람과 짐승은 너무 멀어 보이지 않는다
+	town.get_node("Forest").visible = outside and _where not in ["deep", "wild"]
+	town.get_node("Forest/Apart/Lairs").visible = outside and _where != "deep"
+	town.get_node("Wilds").visible = outside and _where != "deep"
+	if _where in ["high", "slope"]:                  # 사람과 짐승은 너무 멀어 보이지 않는다
 		away = true
 	for path: String in ["Life", "Animals"]:
 		if outside:
 			town.get_node(path).visible = not away
 			town.get_node(path).process_mode = Node.PROCESS_MODE_DISABLED if away else Node.PROCESS_MODE_INHERIT
-	(town.get_node("Lower") as Lower).show_outside(outside and (_where in ["lower", "high"] or _through), outside)
+	(town.get_node("Lower") as Lower).show_outside(outside and (_where in ["lower", "high", "slope", "hill"] or _through), outside)
 	var trimmed := _where == "lower" and not _through
 	if trimmed == _hidden_square.is_empty():
 		for i in _hidden_square.size():

@@ -1,0 +1,143 @@
+shader_type spatial;
+render_mode ambient_light_disabled;
+// 동쪽 벌판의 땅. 평평한 격자를 높이 그림만큼 들어 올린다. UV.y가 1인 정점은 조각 사이의 틈을 가리는 치마다.
+#include "wilds.gdshaderinc"
+
+uniform sampler2D turf_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D turf_detail : filter_linear_mipmap, repeat_enable;
+uniform sampler2D litter_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D litter_detail : filter_linear_mipmap, repeat_enable;
+uniform sampler2D cliff_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D cliff_detail : filter_linear_mipmap, repeat_enable;
+uniform sampler2D gravel_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D gravel_detail : filter_linear_mipmap, repeat_enable;
+uniform sampler2D pebble_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D pebble_detail : filter_linear_mipmap, repeat_enable;
+
+varying vec3 at;
+varying flat float time;
+
+void vertex() {
+	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	at.y = texelFetch(height_tex, ivec2(clamp(floor(at.xz - AREA.xy + 0.5), vec2(0.0), vec2(AREA.z))), 0).r - UV.y * UV.x;
+	VERTEX.y = at.y - MODEL_MATRIX[3].y;
+	NORMAL = vec3(0.0, 1.0, 0.0);
+	time = sun_time();
+}
+
+void fragment() {
+	vec2 uv = area_uv(at.xz);
+	vec4 form = texture(relief_tex, uv);
+	vec4 cover = texture(cover_tex, uv);
+	vec3 wn = vec3(form.x * 2.0 - 1.0, 0.0, form.y * 2.0 - 1.0);
+	wn.y = sqrt(max(0.02, 1.0 - dot(wn.xz, wn.xz)));
+	float away = length(VERTEX);
+	float fade = smoothstep(18.0, 90.0, away);
+	float broad = value_noise(at.xz * 0.11);
+	float fine = value_noise(at.xz * 1.1 + at.y * 0.7);
+	float mid = value_noise(at.xz * 0.37 - at.y * 0.21);
+
+	float bare = smoothstep(0.38, 0.66, cover.g + (fine - 0.5) * 0.35 + (mid - 0.5) * 0.25);
+	float wetland = smoothstep(0.30, 0.66, cover.b + (fine - 0.5) * 0.45) * (1.0 - bare);
+	float path = smoothstep(0.30, 0.72, form.a + (fine - 0.5) * 0.55 + (mid - 0.5) * 0.2) * (1.0 - wetland);
+	float litter = smoothstep(0.30, 0.66, cover.r + (fine - 0.5) * 0.45 + (mid - 0.5) * 0.25) * (1.0 - bare) * (1.0 - path) * (1.0 - wetland);
+	float turf = max(0.0, 1.0 - bare * (1.0 - path) - wetland - path - litter);
+	bare *= 1.0 - path;
+
+	vec3 a = vec3(0.0);
+	vec3 bump = vec3(0.0);
+	float rough = 0.0;
+	float hole = 0.0;
+	if (turf > 0.003) {
+		vec3 t = texture(turf_tex, at.xz * 0.42).rgb;
+		vec4 d = texture(turf_detail, at.xz * 0.42);
+		float g = dot(t, vec3(0.33));
+		a += meadow(at.xz) * mix(0.30 + 2.7 * g, 1.0, fade * 0.7) * mix(vec3(0.36, 0.40, 0.33), vec3(1.0), smoothstep(10.0, 56.0, away) * 0.86 + 0.14 * smoothstep(0.35, 0.7, mid)) * turf;      // 풀이 서 있는 가까운 땅은 그늘져 있다
+		vec2 dn = d.xy * 2.0 - 1.0;
+		bump += vec3(dn.x, 0.0, -dn.y) * turf * mix(0.9, 0.25, fade);
+		rough += turf;
+		hole += d.a * turf;
+	}
+	if (litter > 0.003) {
+		vec3 t = texture(litter_tex, at.xz * 0.40).rgb;
+		vec4 d = texture(litter_detail, at.xz * 0.40);
+		float grey = dot(t, vec3(0.33));
+		vec3 c = mix(t, vec3(grey), 0.45) * vec3(0.56, 0.44, 0.31) * (0.65 + 0.6 * broad);
+		float moss = smoothstep(0.46, 0.70, broad * 0.55 + mid * 0.35 + (1.0 - d.a) * 0.3);
+		c = mix(c, grey * vec3(0.24, 0.33, 0.075) * 1.5, moss * 0.9);
+		a += c * litter;
+		vec2 dn = d.xy * 2.0 - 1.0;
+		bump += vec3(dn.x, 0.0, -dn.y) * litter * mix(1.0, 0.4, fade);
+		rough += mix(0.75, 1.0, d.b) * litter;
+		hole += d.a * litter;
+	}
+	if (bare > 0.003) {
+		vec3 w = pow(abs(wn), vec3(5.0));
+		w /= w.x + w.y + w.z;
+		vec2 q = w.x > w.z ? vec2(at.z * sign(wn.x), -at.y) : vec2(-at.x * sign(wn.z), -at.y);
+		vec3 along = w.x > w.z ? vec3(0.0, 0.0, sign(wn.x)) : vec3(-sign(wn.z), 0.0, 0.0);
+		vec3 updir = vec3(0.0, 1.0, 0.0);
+		if (w.y > max(w.x, w.z) * 0.8) {
+			q = at.xz;
+			along = vec3(1.0, 0.0, 0.0);
+			updir = vec3(0.0, 0.0, -1.0);
+		}
+		vec3 c = texture(cliff_tex, q * 0.30).rgb;
+		vec4 d = texture(cliff_detail, q * 0.30);
+		vec3 c2 = texture(cliff_tex, q * 0.043 + 0.37).rgb;
+		c = mix(c, c2, mix(0.35, 0.75, fade));
+		vec2 dn = (d.xy * 2.0 - 1.0) * mix(1.0, 0.35, fade);
+		bump += (along * dn.x + updir * dn.y) * bare;
+		c *= mix(vec3(0.74, 0.73, 0.74), vec3(1.16, 1.10, 1.0), value_noise(vec2(at.y * 0.7 + at.x * 0.09, broad * 2.0)));
+		c = pow(c, vec3(1.35)) * 0.95;
+		float green = smoothstep(0.45, 0.75, fine * 0.5 + mid * 0.5) * smoothstep(0.0, 0.7, wn.y);
+		c = mix(c, vec3(0.16, 0.18, 0.06) * (0.4 + 1.6 * c.g), green * 0.6);
+		a += c * bare;
+		rough += mix(0.7, 1.0, d.b) * bare;
+		hole += d.a * bare;
+	}
+	if (wetland > 0.003) {
+		vec3 c = texture(pebble_tex, at.xz * 0.55).rgb;
+		vec4 d = texture(pebble_detail, at.xz * 0.55);
+		c = mix(c, vec3(dot(c, vec3(0.33))), 0.35) * vec3(0.66, 0.60, 0.50);
+		c *= mix(1.0, 0.52, smoothstep(0.72, 0.95, cover.b));                 // 물가와 물 밑은 젖어 있다
+		a += c * wetland;
+		vec2 dn = d.xy * 2.0 - 1.0;
+		bump += vec3(dn.x, 0.0, -dn.y) * wetland;
+		rough += mix(0.6, 1.0, d.b) * wetland * mix(1.0, 0.6, smoothstep(0.72, 0.95, cover.b));
+		hole += d.a * wetland;
+	}
+	if (path > 0.003) {
+		vec3 c = texture(gravel_tex, at.xz * 0.48).rgb * vec3(0.95, 0.84, 0.68);
+		vec4 d = texture(gravel_detail, at.xz * 0.48);
+		a += c * (0.72 + 0.5 * mid) * path;
+		vec2 dn = d.xy * 2.0 - 1.0;
+		bump += vec3(dn.x, 0.0, -dn.y) * path;
+		rough += mix(0.7, 1.0, d.b) * path;
+		hole += d.a * path;
+	}
+	float white = 0.0;
+	if (snow > 0.01) {
+		white = snow_ground(0.40 * broad + 0.30 * fine + 0.35 * (1.0 - hole) + 0.22 - 0.30 * (1.0 - cover.a), path * 0.55 * fine) * smoothstep(0.96, 0.80, cover.b) * smoothstep(0.35, 0.65, wn.y);
+		a = mix(a, SNOW * snow_relief(at.xz).y, white);
+	}
+	bump *= 1.0 - 0.7 * white;
+	rough = mix(rough, 0.75, white);
+	a *= mix(1.0, 0.62, wet * (1.0 - white));
+	rough = mix(rough, 0.35, wet * 0.6 * (1.0 - white));
+
+	vec3 n = normalize(wn + bump);
+	NORMAL = (VIEW_MATRIX * vec4(n, 0.0)).xyz;
+	float open = cover.a;
+	float sky = form.b * mix(0.55, 1.0, open);
+	float ao = mix(0.35, 1.0, hole);
+	float sun = in_sun(uv, time) * mix(sunbeams(at, open), 1.0, smoothstep(0.75, 0.98, open));
+	ALBEDO = a * (1.0 - SNOW_CALM * white) * sun * mix(0.7, 1.0, ao);
+	ROUGHNESS = rough;
+	SPECULAR = 0.15 * sun;
+	EMISSION = a * under_canopy(n, open) * sky * ao;
+	if (wet > 0.05) {
+		vec3 wv = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
+		EMISSION += sky_reflection(wv, n, rough, wet * sky);
+	}
+}

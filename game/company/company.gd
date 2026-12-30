@@ -393,6 +393,8 @@ func _area_now() -> String:
 		return "icecave"
 	if City.holds(at):
 		return "city" if City.inside(at) else ""
+	if Wilds.holds(at):
+		return "wood" if Wilds.in_woods(at) else "plain"
 	if Mountain.on_land(at):
 		return "peak" if at.y > 78.0 else "mountain"
 	if Hollow.is_built() and Hollow.here.opened and Vector2(at.x - Hollow.here.middle.x, at.z - Hollow.here.middle.z).length() < 9.0:

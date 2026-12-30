@@ -5,6 +5,8 @@ extends Node
 
 const TALLEST := 2.4             ## 땅에서 이보다 높은 눈은 재지 않았다
 
+const HILL := Vector2(88.0, 178.0)       ## 마을과 동쪽 고개 사이의 비탈. 어디서든 보이는 것을 한데 모아 재었다
+
 ## 잰 것을 적은 파일과, 조각의 이름이 시작되는 노드
 var file := "res://alley/sight.json"
 var ground := Callable()     ## 땅의 높이. 비어 있으면 골목의 높이
@@ -51,6 +53,8 @@ func _process(_delta: float) -> void:
 	var at := "%d,%d" % [floori(eye.x / _cell), floori(eye.z / _cell)]
 	if Place.is_indoors(eye) or eye.y > _floor(eye) + TALLEST or not _cells.has(at):
 		at = ""
+	if at == "" and _cells.has("hill") and eye.x > HILL.x and eye.x < HILL.y and not Place.is_indoors(eye):
+		at = "slope" if eye.x > Outside.SLOPE and _cells.has("slope") else "hill"
 	if at != _at:
 		_at = at
 		_show()

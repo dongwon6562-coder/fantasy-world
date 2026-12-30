@@ -550,6 +550,8 @@ func wide() -> float:
 static func floor_at(at: Vector3) -> String:
 	if MountainThings.on_bridge(at) or House.standing() and House.mine.has_floor(at):
 		return "wood"
+	if Wilds.holds(at):
+		return Wilds.floor_at(at)
 	if City.inside(at) or City.holds(at) or Ruin.has_floor(at):
 		return "stone"
 	if Forest.is_outside(at) or at.x > Homes.EDGE:

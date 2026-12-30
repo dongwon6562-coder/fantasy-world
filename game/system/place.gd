@@ -16,6 +16,8 @@ static func of(at: Vector3) -> String:
 		return "shop_" + shop if shop else "city"
 	if IceCave.holds(at):
 		return "icecave"
+	if Wilds.holds(at):
+		return "street"
 	if Mountain.on_land(at):
 		return "hut" if MountainHut.holds(at) else "street"
 	if at.z < Forest.GATE:
@@ -58,6 +60,8 @@ static func describe(at: Vector3) -> String:
 	var name := of(at)
 	if name == "city":
 		return "도시 앞 돌다리" if not City.inside(at) else "성 앞마당" if at.z < -243.0 else "큰 도시의 시장" if at.z < -205.0 else "큰 도시의 거리"
+	if name == "street" and Wilds.holds(at):
+		return Wilds.name_at(at)
 	if name == "street" and Mountain.on_land(at):
 		return Mountain.name_at(at)
 	if name == "street" and at.z < Forest.GATE and Ruin.COURT.has_point(Vector2(at.x, at.z)):
