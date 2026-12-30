@@ -225,7 +225,7 @@ func _build_buttons() -> void:
 
 ## 대화 선택지가 떠 있는 동안에는 단추를 감춘다
 func make_room(choosing: bool) -> void:
-	var has: bool = Requests.armed and not choosing
+	var has: bool = Requests.armed and not choosing and not Castle.is_calm()
 	_draw_button.visible = has and owner.perch == null
 	_cut_button.visible = has and out
 	_guard_button.visible = has and out and not owner.riding.is_on()      # 말 위에서는 왼손이 고삐를 쥔다
@@ -234,7 +234,7 @@ func make_room(choosing: bool) -> void:
 
 
 func draw() -> void:
-	if out or _busy or not Requests.armed or owner.is_holding() or owner.is_working():
+	if out or _busy or not Requests.armed or Castle.is_calm() or owner.is_holding() or owner.is_working():
 		return
 	owner.bow.put_away()
 	out = true

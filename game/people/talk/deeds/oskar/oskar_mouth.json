@@ -18,5 +18,17 @@
 	"dark_0": {
 		"shape": "aaaaaaeeeeiiiiiiiiiiiiiiiieeeeeeeeeooooooooooooooeeeeooooeeeeooooiiiiiiiiioooooooeeeeeeeeaaaaeeeeeeoooooooooo",
 		"open": "0666457878888578809999645698575876777761000000000499903998789974678809888776531000888857744655204554444200000"
+	},
+	"ru_king_0": {
+		"shape": "eeeeeiiiioooaaaaeeeooooeeeeaaaaaaaaaoooeeeeeeeeeeeeeeeeeooooaaaaeeeiiiiiiiiiiieeeoooooooooooooooooeeeoooooeeeeoooooaaaiiiieeeeeeeeooooeeeoooooooooooo",
+		"open": "04538899988589769895489677575105085544555432000000000165898909765999899098586555442000000005990798888799717720697133998787642487780844988987766410000"
+	},
+	"ru_duke_0": {
+		"shape": "oooooeeeeaaaaaoooeeeeooooiiiieeeeeeeooooeeeeeeeeeeeeeeeeiiiiiiiioooiiiiaaaaeeeoooooooooooooiiiioooooooiiiieeeeaaaaiiiioooooeeeeoooaaaaaaeeeeooooooooo",
+		"open": "02443978857871329096999898997897445455554310000020821399798639970665578077668765432100000029973097407778886876532466880852668567555555203554453200000"
+	},
+	"ru_towns_0": {
+		"shape": "iiiiioooooooooaaaaaaaaaaaooooeeeeeeeeooooeeeeeeeeeeeeeoooooooaaaaeeeeooooooooiiiiaaaoooooeeeeaaaaaaaaeeeeeeeoooooooo",
+		"open": "05690618999997599975997800024887887766555531000000004406698578478768887541000358908900462277548777566400258877410000"
 	}
 }

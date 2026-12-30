@@ -50,7 +50,7 @@ func _ready() -> void:
 
 
 func make_room(choosing: bool) -> void:
-	_button.visible = Magic.knows_heal and not choosing
+	_button.visible = Magic.knows_heal and not choosing and not Castle.is_calm()
 
 
 ## 바라보는 데 있는 낫게 할 것. 없으면 내 몸, 그마저 성하면 빈 사전

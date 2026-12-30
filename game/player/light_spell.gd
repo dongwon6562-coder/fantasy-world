@@ -99,7 +99,7 @@ func push() -> void:
 
 ## 대화 선택지가 떠 있는 동안에는 단추를 감춘다
 func make_room(choosing: bool) -> void:
-	_button.visible = not choosing
+	_button.visible = not choosing and not Castle.is_calm()
 
 
 func _toggle() -> void:

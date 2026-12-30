@@ -101,6 +101,8 @@ func _ready() -> void:
 
 func remember() -> Dictionary:
 	var at := _stood if _seated else MountainEdge.keepable(global_position)
+	if Castle.is_calm():              # 성 안에서 저장하면 앞마당에서 이어진다
+		at = Castle.YARD
 	if riding.is_on():               # 말 위에서 저장하면 내려선 자리에서 이어진다
 		var beside := riding._landing()
 		at = beside if beside.is_finite() else at

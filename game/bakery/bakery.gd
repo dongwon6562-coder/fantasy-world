@@ -107,7 +107,7 @@ func _cull_people() -> void:
 	var lower: Lower = get_tree().get_first_node_in_group("lower")
 	var guild: GuildHall = get_tree().get_first_node_in_group("guild")
 	for talk: PersonTalk in get_tree().get_nodes_in_group("talkers"):
-		if talk is CitizenTalk:       # 도시 사람은 도시의 집들이 정한다
+		if talk is CitizenTalk or talk is CourtTalk:       # 도시 사람은 도시의 집들이, 성의 사람은 성이 정한다
 			continue
 		var where := Place.of(talk.owner.global_position)
 		var seen := street_seen and not _inside

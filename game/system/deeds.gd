@@ -20,10 +20,14 @@ const KINDS := {
 	"stone_green": ["종탑 앞에서 초록 돌을 놓았다. 우리 마을의 돌이다.", 0.0, 0.5, false], "stone_none": ["종탑에 깃발을 정하던 저녁, 나는 돌을 놓지 않았다.", 0.0, 0.0, false],
 	"wheat_kept": ["발터가 숨긴 밀을 아무에게도 말하지 않았다.", 2.0, 0.0, false], "wheat_told": ["발터가 숨긴 밀을 공작의 병사에게 일러바쳤다.", -4.0, 0.0, false],
 	"flag_sold": ["마흔 닢을 받고 밤에 푸른 깃발을 내렸다.", -5.0, 0.0, false], "flag_kept": ["공작의 마흔 닢을 돌려보냈다.", 2.0, 0.5, false],
+	"court": ["아우렌부르크의 성에 들어가 어린 왕을 만났다.", 0.5, 0.5, true], "secret_sold": ["예순 닢을 받고 왕이 밤에 걷는 곳을 공작에게 일러 주었다.", -3.0, 0.0, false],
+	"throne_king": ["성의 회의에서 장부를 펼쳤다. 어린 왕이 스스로 다스린다.", 3.0, 1.5, true], "throne_duke": ["성의 회의에서 공작의 편에 섰다. 공작이 다스린다.", 0.0, 1.0, true],
+	"throne_towns": ["마을 도장 셋을 들고 성에 갔다. 이제 긴 상에서 함께 정한다.", 3.0, 1.5, true], "throne_weak": ["성의 회의에서 말했지만 보여 줄 것이 없었다. 공작이 다스린다.", 0.5, 0.5, false],
+	"throne_none": ["나라의 주인이 정해지던 날, 나는 아무 말도 하지 않았다.", 0.0, 0.0, false],
 	"spears": ["하겐과 함께 마을을 지킬 창을 만들었다.", 1.0, 1.0, false], "pot": ["힐다의 냄비를 숲 어귀에 놓았다. 배고픈 고블린의 몫이다.", 1.5, 0.0, false],
 }
 ## 며칠이 지나야 온 마을이 아는 일. 남몰래 한 짓은 더디게 새어 나온다
-const SLOW := {"flag_sold": 3, "wheat_told": 1, "lied": 2, "spite": 2, "wheat_kept": 99, "flag_kept": 1}
+const SLOW := {"flag_sold": 3, "wheat_told": 1, "lied": 2, "spite": 2, "wheat_kept": 99, "flag_kept": 1, "secret_sold": 4}
 const TO_CITY := 3               ## 큰일이 도시에 닿는 날수
 const TO_WOODS := 3              ## 숲의 이르마가 듣는 날수
 const GREAT := 1.0               ## 이만한 용맹이면 사람들이 먼저 말을 꺼낸다
@@ -36,6 +40,7 @@ const MOODS := {
 	"brave": ["explain", 0.6], "warm": ["greet", 0.9], "dark": ["", -0.5], "bread": ["whisper", 0.6], "hide": ["whisper", -0.3], "hide_keep": ["nod", 0.5], "hide_tell": ["nod", -0.6],
 	"spear": ["explain", -0.1], "spear_done": ["nod", 0.1], "pot": ["explain", 0.4], "pot_done": ["explain", 0.9], "offer": ["whisper", -0.1], "offer_take": ["nod", -0.3], "offer_refuse": ["nod", 0.7],
 	"vote": ["explain", 0.0], "vote_red": ["nod", -0.2], "vote_blue": ["nod", 0.4], "vote_green": ["nod", 0.3],
+	"ru_king": ["explain", 0.6], "ru_duke": ["explain", -0.2], "ru_towns": ["explain", 0.7], "ru_seal": ["nod", 0.4], "ru_seal_no": ["nod", -0.6],
 }
 
 var list: Array = []             ## 한 일: {what, day, whom}. 오래된 것부터
@@ -193,7 +198,7 @@ static func mood(key: String) -> Array:
 func word_for(who: String, has_line: Callable) -> String:
 	if _hush > 0.0 or _said.get(who + " any", -1) == Day.count:
 		return ""
-	for word: String in Flags.words_for(who) + _rumors(who):
+	for word: String in Throne.words_for(who) + Flags.words_for(who) + _rumors(who):
 		if has_line.call("de_" + word) and not _said.has(who + " " + word):
 			_said[who + " " + word] = Day.count
 			_said[who + " any"] = Day.count

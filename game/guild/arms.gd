@@ -4,7 +4,7 @@ extends RefCounted
 ## 동료의 활과 도끼는 art/company/gear.py가 만든다.
 ## 손에 쥐는 자리가 원점이고 앞(+z)으로 뻗는다.
 
-const MODELS: Array[String] = ["res://guild/models/arms.glb", "res://guild/models/gear.glb", "res://guild/models/weapons.glb", "res://company/models/gear.glb", "res://guild/models/relics.glb"]
+const MODELS: Array[String] = ["res://guild/models/arms.glb", "res://guild/models/gear.glb", "res://guild/models/weapons.glb", "res://company/models/gear.glb", "res://guild/models/relics.glb", "res://castle/models/regalia.glb"]
 const SHADER := "res://guild/shaders/arms.gdshader"
 const TEXTURES := "res://alley/textures/"
 ## 재질: [쇠가 아닌 정도, 그림, 물들이는 색, 그림의 촘촘함, 골의 깊이]
@@ -31,9 +31,13 @@ const LOOKS := {
 	"dark": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 1.6],
 	"azure": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 0.35],
 	"brass": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 0.4],
+	"gold": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 3.0, 0.22],
+	"garnet": [1.0, "res://people/textures/leather", Color(0.55, 0.03, 0.035), 1.0, 0.05],
+	"pearl": [1.0, "res://people/textures/leather", Color(3.6, 3.2, 2.7), 1.0, 0.05],
+	"velvet": [1.0, "res://bakery/textures/sack", Color(0.42, 0.045, 0.055), 5.0, 0.7],
 }
 ## 쇠붙이의 빛깔. 적지 않은 것은 닳은 쇠
-const METALS := {"steel": Color(0.45, 0.457, 0.475), "dark": Color(0.17, 0.175, 0.19), "brass": Color(0.60, 0.40, 0.16), "azure": Color(0.125, 0.20, 0.325), "frost": Color(0.34, 0.53, 0.62)}
+const METALS := {"steel": Color(0.45, 0.457, 0.475), "dark": Color(0.17, 0.175, 0.19), "brass": Color(0.60, 0.40, 0.16), "azure": Color(0.125, 0.20, 0.325), "gold": Color(0.93, 0.64, 0.22), "frost": Color(0.34, 0.53, 0.62)}
 const CLUB_WOOD := Color(0.50, 0.40, 0.31)
 
 static var _materials := {}
@@ -96,7 +100,7 @@ static func _material(name: String, stuff: String) -> ShaderMaterial:
 		material.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
 		material.set_shader_parameter("tiling", look[3])
 		material.set_shader_parameter("depth", look[4])
-		material.set_shader_parameter("polish", {"steel": 0.95, "azure": 0.95, "frost": 0.95, "brass": 0.7, "chitin": 0.5, "husk": 0.9}.get(stuff, 0.0))
+		material.set_shader_parameter("polish", {"steel": 0.95, "azure": 0.95, "frost": 0.95, "brass": 0.7, "chitin": 0.5, "husk": 0.9, "gold": 0.9, "garnet": 0.95, "pearl": 0.8}.get(stuff, 0.0))
 		material.set_shader_parameter("shade", 0.28 if name in ["tongs", "maul", "pull"] else 1.0)
 		if METALS.has(stuff):
 			material.set_shader_parameter("metal", Vector3(METALS[stuff].r, METALS[stuff].g, METALS[stuff].b))

@@ -147,7 +147,7 @@ func make_room(choosing: bool) -> void:
 	_choosing = choosing
 	if _button == null:
 		return
-	var has: bool = Gear.worn.bow != "" and not choosing and not (owner.riding != null and owner.riding.is_on())
+	var has: bool = Gear.worn.bow != "" and not choosing and not Castle.is_calm() and not (owner.riding != null and owner.riding.is_on())
 	_button.visible = has
 	for made: Control in [_pull_button, _low_button]:
 		made.visible = has and out

@@ -9,13 +9,14 @@ uniform vec3 thread = vec3(0.62, 0.40, 0.10);
 uniform int crest = 0;
 uniform float tall = 3.0;            // 폭에 견준 길이
 uniform float worn = 0.3;            // 바래고 기운 정도
+uniform float still = 0.0;           // 1이면 바람이 없는 방 안에 걸려 있다
 uniform float hoist = 0.0;           // 올라가는 동안 크게 펄럭인다
 
 void vertex() {
 	vec3 at = MODEL_MATRIX[3].xyz;
 	float t = TIME * 1.7 + at.x * 1.3 + at.z;
 	float loose = UV.y * UV.y;
-	float gust = 0.55 + 0.45 * sin(TIME * 0.37 + at.x);
+	float gust = mix(0.55 + 0.45 * sin(TIME * 0.37 + at.x), 0.10, still);
 	float wave = t - UV.y * 5.5 + UV.x * 1.6;
 	VERTEX.z += (abs(sin(wave)) * 0.10 + 0.05 + hoist * 0.22 * (0.6 + 0.4 * sin(t * 2.3 - UV.y * 4.0))) * loose * gust * tall * 0.33;
 	float fold = UV.x * 15.0 + sin(UV.y * 2.2) * 0.9 + sin(t * 0.55) * 0.5;      // 위에서 아래로 잡힌 주름

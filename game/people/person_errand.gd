@@ -139,7 +139,7 @@ func _sit_down(place: Dictionary, spot: Callable, at_once: bool) -> void:
 		return
 	var at: Vector3 = spot.call(place.seat)
 	var way: Vector3 = spot.call(place.look) - at
-	_body.walk.sit(at, atan2(way.x, way.z), place.sit, at_once, 9.0 if place.has("table") else -2.0)
+	_body.walk.sit(at, atan2(way.x, way.z), place.sit, at_once, 9.0 if place.has("table") else -2.0, place.get("step", 0.0))
 	_body.rest_hands = _resting(place)
 	if place.has("mug"):
 		mug = Mug.new()
