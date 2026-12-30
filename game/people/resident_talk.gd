@@ -45,7 +45,7 @@ func _remark() -> bool:
 		_say("light")
 		return true
 	# 처음 보는 사람에게는 인사가 먼저다
-	if _met and _wolf.news() == "won" and _thanked != _wolf.last_night:
+	if _met and _lines.has("wolf_won") and _wolf.news() == "won" and _thanked != _wolf.last_night:
 		_thanked = _wolf.last_night
 		_say("wolf_won")
 		return true

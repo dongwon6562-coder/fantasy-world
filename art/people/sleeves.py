@@ -34,6 +34,7 @@ def fix(p, t, w, names, at):
             continue
         far = dijkstra(graph, directed=False, indices=seed, min_only=True) / size
         far = far[back]; d = (p - b) @ low / size
+        far = np.where(np.isinf(far) & (d > 0) & (r[back] < .12 * size), 0, far)        # 따로 만든 소맷부리는 천이 이어지지 않아도 소매다
         # 천을 따라 가까우면 소매다. 소매는 팔만, 몸통은 팔꿈치 아래를 따르지 않는다
         arm = np.array([n.startswith(side) and any(k in n for k in ("arm", "elbow", "hand", "thumb", "index", "middle", "ring", "pinky")) for n in names])
         fore = arm.copy(); fore[i["arm"]] = False

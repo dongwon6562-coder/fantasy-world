@@ -1,0 +1,30 @@
+{
+	"witness_0": {
+		"shape": "aaaaaaiiiiaaaaaaaaaaaaaaaaaiiiiiaaaaaaaaaa",
+		"open": "027634789800652100000013463489990863100000"
+	},
+	"murder_0": {
+		"shape": "iiiiiieeeeeaaaaaaaaaaaaaaaaaiiiiiaaaaaiiiiieeeeeaaaaaaaaa",
+		"open": "069999887653221000000000079999729889999868877776654310000"
+	},
+	"fear_0": {
+		"shape": "eeeeeeaaaaaaaaaoooooeeeeeooooaaaaaiiiiiiiiiiiiiiiiiiiiiiiiiiiiaaaaeeeeeiiiiiaaaaeeeeeeiiiiiiiiiiieeeeeaaaaaaaaaa",
+		"open": "0359854989999900054368878988888876530000000000000000010001238884444999837733337888135786289588711497777764200000"
+	},
+	"hero_0": {
+		"shape": "aaaaaaaaaaiiiiioooooeeeeeooooooaaaaaeeeeeeeeeeeeaaaaaaaeeeeeeeeeeeeeeeeiiiieeeeeaaaaeeeeeeeee",
+		"open": "123559899097782349320083871059899865000000000799710426844488764200011123847974588777654310000"
+	},
+	"kin_0": {
+		"shape": "ooooooiiiiiiiiaaaaaaaaaaaaaaaaaaaaiiiiieeeeeeeeeeeeeiiiiiiiiiiiiiieeeeeaaaaaaaaooooaaaaaaaaaa",
+		"open": "078678899100159998064110004993003300764255000122455542100000000038897876666899987788753100000"
+	},
+	"mourn_lorenz_0": {
+		"shape": "aaaaaaaaaaaaaooooooaaaaaaaaaaaaaaaaaaaaaiiiiaaaaaeeeeiiiiiaaaaaeeeeeiiiioooooooooooooooooooeeeeeeiiiiaaaaaiiiiiiooooooooooooooooooooooooooaaaaaaaaaiiiiiiaaaaaaaaaa",
+		"open": "0993001990898008237876531000000000013775437998266223687732562223788734633332565321000000000289712588807776311588076520000000000000000000003599998899730047753100000"
+	},
+	"mourn_other_0": {
+		"shape": "oooooooooooooooooooooooeeeeeeeeeeeeeeeeeeeeeiiiiiiiiiiiieeeeeooooooooo",
+		"open": "0698888710449994443325887643100000000003389999712527986889887665300000"
+	}
+}

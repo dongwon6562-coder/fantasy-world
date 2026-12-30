@@ -1,0 +1,18 @@
+{
+	"ru_king_0": {
+		"shape": "eeeeeaaaaaaaiiieeeeeeeeeeooooooooooooooooooeeeooooiiiiiiieeeeeaaaaaaaaaaooooaaaeeeeoooooooooo",
+		"open": "005999956987543991118876532111000000000023896329887336569911496388511166777952225654321110000"
+	},
+	"ru_duke_0": {
+		"shape": "ooooooaaaaiiiieeeeeeeeeeeeeeeeaaaaaaaaoooeeeeeeeeoooooooooooooooooiiiiiiieeeeeeeiiiiaaaaoooeeeeooooooeeeeooooiiiiiiieeeeeeeeeeeeeeeeeeeaaaeeeeaaaaiiieeeeeeeeeeeoooooooooo",
+		"open": "02799984986650043221110000000289776379479889872249886311111000023599511225439099863232399390778798125714483370000353322111000000000135588599797758986455674222443322110000"
+	},
+	"ru_towns_0": {
+		"shape": "oooooiiiieeeeeeeeiiiiooooooooooiiiieeeeaaaaiiiieeeeooooeeeeeeeeeeeeeeeeeeeiiiiaaaaiiiiiiiiaaaaiiiiiiieeeeeeeeooooooooooooooooooooooooiiiiiieeeeooooooooooo",
+		"open": "0586889988969006873487777521298666699623475443664776544000000000000000003799986668998338587335435721267544322221100000000000003279998898622007654322110000"
+	},
+	"brave_0": {
+		"shape": "iiiiieeeeeeiiiiaaaaaaaaaiiiieeeeeeeeooooeeeeeeeeeeeeeeeeiiiiiiaaaeeeeeeeeeeiiiiiiiiiiaaaaaaaaaaaaeeeooooeeeeeoooooooooo",
+		"open": "03864998123546861139934077485594222988964100000000002996386125066000588788864111478907764679808963238952442265432110000"
+	}
+}

@@ -101,6 +101,8 @@ func _process(delta: float) -> void:
 func _met() -> int:
 	var many := 0
 	for who: String in PersonHarm.PEOPLE:
+		if SettlerErrand.is_settler(who):       # 아벤탈의 일이니 먼 고장에서 만난 사람은 세지 않는다
+			continue
 		var talk := get_tree().get_first_node_in_group(who) as PersonTalk
 		many += int(talk != null and talk.has_met())
 	return many

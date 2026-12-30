@@ -33,6 +33,7 @@ Requests="*res://guild/requests.gd"
 Happenings="*res://events/happenings.gd"
 Flags="*res://events/flags.gd"
 Throne="*res://events/throne.gd"
+Settlers="*res://events/settlers.gd"
 Deeds="*res://system/deeds.gd"
 FpsOverlay="*res://debug/fps_overlay.gd"
 

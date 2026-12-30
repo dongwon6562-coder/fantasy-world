@@ -8,6 +8,8 @@ const PLACES := {
 	"hagen": Vector3(43.0, 0, 22.6), "ida": Vector3(37.0, 0, 22.9), "valter": Vector3(51.0, 0, 30.9), "elsa": Vector3(52.6, 0, 23.0), "kaspar": Vector3(58.6, 0, 22.7), "fritz": Vector3(25.3, 0, 20.9), "hilda": Vector3(20.6, 0, 20.1), "jan": Vector3(28.6, 0, 27.9), "klara": Vector3(26.9, 0, 24.4), "greta": Vector3(34.9, 0, 27.0), "bea": Vector3(34.9, 0, 30.4), "sophie": Vector3(43.0, 0, 29.2), "luka": Vector3(46.2, 0, 28.6), "samir": Vector3(-7.4, 0, 27.6), "isolde": Vector3(-1.2, 0, 24.0), "konrad": Vector3(-7.9, 0, 18.6),
 	"irma": Vector3(23.0, -5.9, -117.2),
 	"rosa": Vector3(-30.55, -0.99, -237.45), "ambros": Vector3(8.45, -0.95, -224.11), "mila": Vector3(-13.80, -1.24, -205.21), "egon": Vector3(-14.60, -1.04, -226.60), "oskar": Vector3(-29.60, -0.95, -224.00),
+	# 넓은 땅의 사람들. 높이는 땅이 정한다
+	"adelheid": Vector3(846.5, 0, -290), "lorenz": Vector3(934, 0, -296), "gustav": Vector3(836, 0, -296.5), "luise": Vector3(858, 0, -313), "joachim": Vector3(749, 0, -424), "viola": Vector3(647, 0, -558), "dorothea": Vector3(1484, 0, -214.5), "vinzenz": Vector3(1499, 0, -212), "marco": Vector3(1468, 0, -211), "clemens": Vector3(1476, 0, -212), "heinrich": Vector3(1077, 0, 177), "katharina": Vector3(2049, 0, -284), "emil": Vector3(2056, 0, -279),
 }
 const WORDS := {
 	"baker": "오토를 기리는 꽃이다. 누군가 빵 한 조각을 곁에 두고 갔다.", "neighbor": "마르타를 기리는 꽃이다. 저녁마다 여기서 쉬곤 했다.", "innkeeper": "브루노를 기리는 꽃이다. 촛농이 아직 따뜻하다.",
@@ -35,6 +37,19 @@ const WORDS := {
 	"mila": "밀라를 기리는 꽃이다. 거리의 초란 초는 다 여기 모였다.",
 	"egon": "에곤을 기리는 꽃이다. 주사위 두 개가 나란히 놓여 있다. 둘 다 여섯이다.",
 	"oskar": "오스카를 기리는 꽃이다. 누군가 아주 무거운 돌을 옮겨다 놓았다. 꽃이 날아가지 않게.",
+	"adelheid": "아델하이트를 기리는 꽃이다. 창고 열쇠 하나가 끈에 묶여 있다.",
+	"lorenz": "로렌츠를 기리는 꽃이다. 밀짚모자가 비를 맞고 있다.",
+	"gustav": "구스타프를 기리는 꽃이다. 새로 깎은 바큇살 하나가 꽂혀 있다.",
+	"luise": "루이제를 기리는 꽃이다. 사과나무 가지에 꽃이 피어 있다.",
+	"joachim": "요아힘을 기리는 꽃이다. 밀가루가 눈처럼 내려앉았다.",
+	"viola": "비올라를 기리는 꽃이다. 양털 한 줌이 돌에 눌려 있다.",
+	"dorothea": "도로테아를 기리는 꽃이다. 지나던 수레꾼들이 저마다 동전을 하나씩 두고 갔다.",
+	"vinzenz": "빈첸츠를 기리는 꽃이다. 말이 뜯어 먹었는지 꽃이 몇 송이 없다.",
+	"marco": "마르코를 기리는 꽃이다. 파란 유리구슬이 바다 쪽을 보고 놓여 있다.",
+	"clemens": "클레멘스를 기리는 꽃이다. 조그만 종이 바람에 울린다.",
+	"heinrich": "하인리히를 기리는 꽃이다. 낚싯바늘 없는 낚싯대가 세워져 있다.",
+	"katharina": "카타리나를 기리는 꽃이다. 투구 하나가 관문 쪽을 보고 있다.",
+	"emil": "에밀을 기리는 꽃이다. 부치지 못한 편지가 여러 통 묶여 있다.",
 	"irma": "이르마를 기리는 꽃이다. 심지도 않았는데 둘레에 흰 꽃이 돋았다.",
 }
 const WICKS := [Vector3(0.19, 0.139, -0.10), Vector3(0.245, 0.094, -0.03), Vector3(0.135, 0.069, -0.155)]
@@ -66,6 +81,8 @@ func _lay_all() -> void:
 func _lay(who: String) -> void:
 	_laid[who] = true
 	var at: Vector3 = PLACES[who]
+	if SettlerErrand.is_settler(who):
+		at = Wilds.on(at.x, at.z)
 	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.9, 0), at + Vector3(0, -4, 0)))
 	var gift: Node3D = load("res://people/models/memorial.glb").instantiate()
 	add_child(gift)

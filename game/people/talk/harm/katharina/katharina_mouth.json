@@ -1,0 +1,54 @@
+{
+	"pain_0": {
+		"shape": "iiiiiiiiiiiiieeeeeeiiiiiiiiiii",
+		"open": "147982001101259512323490000000"
+	},
+	"beg_0": {
+		"shape": "ooooooiiiieeeeiiiiiooooiiiiiiiiiiiiieeeeaaaaaaaaaaa",
+		"open": "000899998747990067704357678862351122896898622100000"
+	},
+	"saved_0": {
+		"shape": "aaaaaaaaaaaaaaaoooooooooooiiiiieeeeiiiiiiiaaaaaaaaaaaaaaaaaaiiiiaaaaaaaaa",
+		"open": "1112499931004643200101057489981279704643997311000101119689909957653110000"
+	},
+	"witness_0": {
+		"shape": "ooooooiiiiiiiiiieeeeeeeeaaaaaaaaaaaiiiiiiiiiiiiii",
+		"open": "0008998527778841099589837741000013383499830000000"
+	},
+	"murder_0": {
+		"shape": "iiiiiiiiiieeeeeeeaaaaaaooooooooooaaaeeeeoooeeeeeeeeeeeiiiiiiiaaaaaaaa",
+		"open": "047869889852398376100354311010018099065124835612441115541101653100000"
+	},
+	"fear_0": {
+		"shape": "oooooooooeeeeeeeeeeeeeeeeeeiiiaaaaaiiiiooooooeeeeaaaaaaaaaaaa",
+		"open": "0249860778697369003861119977600940045986550567546654653210000"
+	},
+	"victim_0": {
+		"shape": "eeeeeeeaaaooooeeeaaaaaaaaaaoooiiiiiaaaeeeeeeeeeaaaaaaaaaaaaaaooooaaaaoooooooooo",
+		"open": "0599912220939953786699862227724429997500047400045311000001001076987224532100000"
+	},
+	"sorry_0": {
+		"shape": "eeeeeeeeoooeeeeeeaaaaaaaaaiiiiiieeeeeeeaaaaaaaa",
+		"open": "02797122279981006775212699776869610008875200000"
+	},
+	"unforgiven_0": {
+		"shape": "eeeeeeeeeaaaaaaaaaaaaa",
+		"open": "0249729978632575200000"
+	},
+	"wounded_0": {
+		"shape": "eeeeeeiiiiiiioooiiiiiiieeeiiiioooaaaaaaaaa",
+		"open": "021998633674326863326890338675074976200000"
+	},
+	"hero_0": {
+		"shape": "iiiiiaaaiiiiiioooeeeeeeaaaaaoooiiiiieeeeeeaaaaaaaaaaaaaaaaaaeeeeeeaaaaaaaaaooooooiiioooeeeoooeeeaaaaaaaaa",
+		"open": "009999779967887885111789300795451154640113543110000100116985741004431100025677201983999962585333796200000"
+	},
+	"mourn_other_0": {
+		"shape": "eeeeeeoooeeeeeeeaaaaiiieeeiiiiiiiiiiiiiiiieeeeeeeaaaaaaaaa",
+		"open": "0149908999889413783099525085555544505642565750001442110000"
+	},
+	"mourn_emil_0": {
+		"shape": "ooooooooooiiiiiieeeeeeeeooooooeeeoooooooooiiiiiiiiioooaaaoooiiiiiieeeaaaaaaaaaaaa",
+		"open": "024851786994222971101568972269737722287776544443015879999952222356055432464200000"
+	}
+}

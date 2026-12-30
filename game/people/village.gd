@@ -60,10 +60,12 @@ func _process(delta: float) -> void:
 		for item: Dictionary in news:
 			if not item.known.is_empty():
 				tell_all(item)
+				if item.kind in TERMS and SettlerErrand.is_settler(item.whom) and is_well(GUARD):     # 넓은 땅에서 해친 일은 하루 뒤에 전갈로 온다
+					_learn(item, GUARD)
 	for item: Dictionary in news:
 		if item.get("report", 0.0) > 0.0:
 			item.report -= delta
-			if item.report <= 0.0 and not CitizenErrand.is_citizen(item.whom) and item.known.any(func(who: String) -> bool: return is_well(who)) and is_well(GUARD):
+			if item.report <= 0.0 and circle(item.whom) == "" and item.known.any(func(who: String) -> bool: return is_well(who)) and is_well(GUARD):
 				_learn(item, GUARD)
 	_spread -= delta * Day.hurry
 	if _spread <= 0.0:
@@ -98,10 +100,15 @@ func tell_all(item: Dictionary) -> void:
 			_learn(item, who)
 
 
+## 소식이 도는 울타리: 마을, 큰 도시, 넓은 땅의 고장마다
+static func circle(who: String) -> String:
+	return "city" if CitizenErrand.is_citizen(who) else SettlerErrand.land_of(who)
+
+
 ## 다정한 일은 가까운 사람들 사이에서만 이야깃거리가 된다
 ## 큰 도시의 일은 도시 사람들만, 마을의 일은 마을 사람들만 안다
 func _concerns(item: Dictionary, who: String) -> bool:
-	if CitizenErrand.is_citizen(item.whom) != CitizenErrand.is_citizen(who):
+	if circle(item.whom) != circle(who):
 		return false
 	return item.kind != "kind" or Ties.is_near(who, item.whom)
 

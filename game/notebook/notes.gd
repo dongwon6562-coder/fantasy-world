@@ -68,6 +68,7 @@ func promises() -> Array:
 	if mila != null and mila.box and Village.is_alive(mila.box):
 		out.append({key = "candlebox", title = "초 상자 전하기", from = "밀라의 부탁", text = "%s에게 가져다주면 심부름값으로 동전 %s 닢을 받는다." % ["주점의 로자" if mila.box == "rosa" else "약방의 암브로스", Purse.words(CitizenTalk.ERRAND)], goal = "who " + mila.box, ready = false})
 	out.append_array(Throne.promises())
+	out.append_array(Settlers.promises())
 	out.append_array(Flags.promises())
 	out.append_array(Hearts.promises())
 	var porter := _first("porter")

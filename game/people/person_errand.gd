@@ -140,7 +140,7 @@ func _sit_down(place: Dictionary, spot: Callable, at_once: bool) -> void:
 	var at: Vector3 = spot.call(place.seat)
 	var way: Vector3 = spot.call(place.look) - at
 	_body.walk.sit(at, atan2(way.x, way.z), place.sit, at_once, 9.0 if place.has("table") else -2.0, place.get("step", 0.0))
-	_body.rest_hands = _resting(place)
+	_body.rest_hands = resting(place)
 	if place.has("mug"):
 		mug = Mug.new()
 		owner.add_child(mug)
@@ -148,7 +148,7 @@ func _sit_down(place: Dictionary, spot: Callable, at_once: bool) -> void:
 
 
 ## 상이 있으면 팔을 상에 얹고, 없으면 무릎에 둔다
-func _resting(place: Dictionary) -> Dictionary:
+static func resting(place: Dictionary) -> Dictionary:
 	var hands := {}
 	for side: String in ["left", "right"]:
 		var out := 1.0 if side == "left" else -1.0

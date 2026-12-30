@@ -114,6 +114,8 @@ func board() -> Array:
 func _can_be(name: String) -> bool:
 	if name == "wyvern":
 		return is_instance_valid(Wyvern.here) and Wyvern.here.slain < 0
+	if name == "wild_orchard" and Settlers.orchard >= 0:
+		return false
 	if name == "toad":
 		return is_instance_valid(Toad.here) and Toad.here.is_back()
 	if name == "tusker":

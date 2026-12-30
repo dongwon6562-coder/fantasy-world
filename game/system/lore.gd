@@ -34,10 +34,11 @@ const ASKS := {
 	"silvaren_mask": "실바렌은 왜 문을 닫았어요?", "azharan_king": "아즈하란은 어떤 나라예요?", "ordenheim_oath": "오르덴하임 기사들은 어때요?",
 	"urgash_king": "몬스터에게도 왕이 있어요?", "urgash_road": "우르가쉬에 가 보셨어요?", "goblins_outcast": "숲의 고블린은 어디서 왔어요?", "goblins_trader": "고블린과 장사를 했다면서요?",
 	"caelum_empty": "카엘룸은 어떤 곳이에요?", "caelum_bell": "그날 밤 종이 울렸다면서요?", "caelum_candles": "카엘룸에 초를 보내셨어요?",
+	"goblins_voice": "밤에 고블린을 보셨다면서요?", "emperor_rider": "그날 밤 말을 탄 사람이 지나갔다면서요?", "emperor_doctor": "황제의 의사를 보셨어요?", "oldland_river": "강 밑에 뭐가 있어요?",
 	"oldland_together": "유적은 누가 지었을까요?", "oldland_hum": "유적에서 무슨 소리가 난다고?", "magic_air": "마법은 어디서 오는 거예요?", "magic_outsider": "왜 저는 마법을 느끼는 걸까요?",
 }
 ## 친해져야 들려주는 이야기
-const SECRET := ["emperor_murder"]
+const SECRET := ["emperor_murder", "emperor_rider", "emperor_doctor"]
 ## 수첩에 남기는 말. "누구 이야기"로 찾는다
 const NOTES := {
 	"baker emperor_sick": "성에서는 병으로 죽었다고 했다. 그날 아침 반죽이 하나도 부풀지 않았다.", "baker aurenfeld_king": "즉위식 날 케이크를 두 번 먹었다.",
@@ -64,6 +65,19 @@ const NOTES := {
 	"samir azharan_king": "모래 밑에 도서관이 있다. 왕은 황제가 맡긴 책을 읽고부터 잠을 못 잔다.", "samir urgash_road": "왕의 궁에는 옛 친구를 위한 촛불이 늘 켜져 있다.",
 	"rosa aurenfeld_nobles": "공작은 왕이 스무 살이 될 때까지 대신 다스리겠다고 한다.", "rosa emperor_rumors": "황제의 방에 손님이 있었다고 말한 하인이 사라졌다.", "ambros emperor_murder": "약방 장부에 황제의 병이 없다. 장부를 가진 스승은 사라졌다.",
 	"mila caelum_candles": "아무도 없는 옥좌에 아직 누가 촛불을 켠다.", "egon emperor_gate": "제 이름은 이쪽 글자로 쓸 수 없다고 했다. 뿔 없는 덩치 하나와 함께 걸어서 왔다.", "egon aurenfeld_king": "밤에 가끔 성벽 위를 혼자 걷는다.",
+	"adelheid aurenfeld_nobles": "왕의 편지는 한 해에 한 번, 공작의 편지는 달마다 온다.",
+	"gustav emperor_war": "진창에 빠진 수레를 뿔 없는 친구가 들고, 황제가 직접 바퀴를 끼웠다.",
+	"viola goblins_voice": "양을 가져가며 우리말로 '미안'이라고 했다. 동전을 두고 갔다.",
+	"joachim emperor_night": "황제가 죽은 시각, 바람도 없는데 풍차가 한 바퀴를 돌았다.",
+	"dorothea emperor_rumors": "아프다는 소문이 먼저 돈 적이 없다.",
+	"vinzenz emperor_rider": "검은 외투의 기수가 황제가 죽었다고 말한 다음에야 종이 울렸다.",
+	"marco belmare_queen": "빈 배 한 척으로 시작했다고, 적어도 본인은 말한다.",
+	"marco azharan_king": "왕이 잠을 안 자니 시장도 밤에 연다.",
+	"clemens caelum_bell": "종은 큰 목숨이 질 때 스스로 울린다. 그 밤에 두 번 울렸다.",
+	"clemens emperor_doctor": "황제의 의사는 '열이 없었다, 아픈 데가 없었다'는 말만 되풀이했다.",
+	"heinrich oldland_river": "강바닥에 돌로 깐 길이 있다. 옛사람들이 강을 옮겼다.",
+	"katharina kardun_king": "침략할 때 날짜를 적은 편지를 먼저 보낸다고 한다.",
+	"emil aurenfeld_king": "문지기보다 네 살 어린 왕.",
 	"oskar war_carts": "밀가루 상자에서 쇠 부딪는 소리가 난다. 마흔두 상자.",
 	"wall build": "유적의 벽: 사람과 고블린과 트롤이 함께 돌을 쌓는다.", "wall feast": "유적의 벽: 뿔 있는 이와 뿔 없는 이가 한 상에서 잔을 부딪친다.", "wall erased": "유적의 벽: 손을 잡고 선 다섯. 누군가 얼굴만 쪼아 냈다.",
 }

@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://castle/castle.gd" id="castle"]
+[ext_resource type="Script" path="res://wilds/road_inn.gd" id="roadinn"]
+[ext_resource type="Script" path="res://wilds/settled_land.gd" id="settled"]
 [ext_resource type="Script" path="res://alley/alley.gd" id="1"]
 [ext_resource type="PackedScene" path="res://alley/models/static.glb" id="2"]
 [ext_resource type="PackedScene" path="res://alley/models/nature.glb" id="3"]
@@ -156,6 +158,12 @@ script = ExtResource("mountain")
 [node name="Wilds" type="Node3D" parent="."]
 script = ExtResource("wilds")
 
+[node name="RoadInn" type="Node3D" parent="."]
+script = ExtResource("roadinn")
+
+[node name="SettledLand" type="Node3D" parent="."]
+script = ExtResource("settled")
+
 [node name="Life" type="Node3D" parent="."]
 script = ExtResource("8")
 
@@ -233,6 +241,76 @@ who = "ottilie"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 120, -272)
 visible = false
 who = "siegrid"
+
+[node name="Adelheid" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "adelheid"
+
+[node name="Lorenz" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "lorenz"
+
+[node name="Gustav" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "gustav"
+
+[node name="Luise" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "luise"
+
+[node name="Joachim" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "joachim"
+
+[node name="Viola" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "viola"
+
+[node name="Dorothea" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "dorothea"
+
+[node name="Vinzenz" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "vinzenz"
+
+[node name="Marco" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "marco"
+
+[node name="Clemens" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "clemens"
+
+[node name="Heinrich" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "heinrich"
+
+[node name="Katharina" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "katharina"
+
+[node name="Emil" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "emil"
+
+[node name="Anni" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "anni"
 
 [node name="Lothar" parent="." instance=ExtResource("31")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, 28.2)
