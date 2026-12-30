@@ -213,7 +213,7 @@ func _cut(path: Array, rise: float, fall: float, power: float, how := {}) -> voi
 		return
 	if how.has("streak"):
 		var tip := _blade._sword.global_transform * Vector3(0, 0, -_blade._glow.tip)
-		Streak.line(_player.get_parent(), tip - _far() * 1.1, tip + _far() * float(how.streak), 0.05 if power < 1.5 else 0.11, 0.17)
+		Streak.line(_player.get_parent(), tip - _far() * 1.1, tip + _far() * float(how.streak), 0.035 if power < 1.5 else 0.07, 0.20)
 	_blade._land(power * _strong(), how.get("heavy", false), how.get("wide", 1.0), how.get("through", false), how.get("shove", 0.0))
 	_blade._bounced = false
 	await _blade._move(path[2], fall * 1.2 * quick, Tween.EASE_OUT, hand)
@@ -786,7 +786,8 @@ func _copy(held: Node3D) -> Node3D:
 func _send(thing: Node3D, from: Vector3, way: Vector3, far: float, fast: float, pass_: Callable, spins := false) -> void:
 	thing.global_transform = Transform3D(Basis.looking_at(way, Vector3.UP if absf(way.y) < 0.98 else Vector3.RIGHT), from)
 	var gone := 0.0
-	var tail := Streak.line(_player.get_parent(), from, from + way * 0.1, 0.07 if spins else 0.13, 0.26)
+	var side: Vector3 = (_blade.get_parent() as Node3D).global_basis * Vector3(0.34, -0.30, 0)      # 손에서 떠나 겨눈 줄로 모인다. 눈에서 곧게 가면 뒤꽁무니만 보인다
+	var tail := Streak.line(_player.get_parent(), from + side, from + side + way * 0.1, 0.03 if spins else 0.05, 0.26)
 	while gone < far and is_instance_valid(thing) and thing.is_inside_tree():
 		await get_tree().physics_frame
 		if not is_instance_valid(thing):
@@ -795,9 +796,9 @@ func _send(thing: Node3D, from: Vector3, way: Vector3, far: float, fast: float, 
 		gone += maxf(step, 0.001)
 		for i in range(1, 4):        # 빨라서 건너뛰지 않게 나누어 본다
 			pass_.call(from + way * (gone - step + step * i / 3.0))
-		thing.global_position = from + way * gone
+		thing.global_position = from + way * gone + side * maxf(1.0 - gone / far, 0.0)
 		if is_instance_valid(tail) and thing.visible:
-			tail.reach(from + way * gone)
+			tail.reach(thing.global_position)
 			tail.let_go()
 		if spins:
 			thing.rotate_object_local(Vector3.RIGHT, -26.0 * get_physics_process_delta_time())
