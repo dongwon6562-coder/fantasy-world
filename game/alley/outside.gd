@@ -16,6 +16,7 @@ static var _hiders := {}         # 바깥을 가린 건물
 static var _walls := {}          # 건물마다 소리를 막는 정도
 
 const CITY_FROM := -150.0        ## 이보다 북쪽이면 마을은 숲에 가려 보이지 않는다
+const CITY_ROAD := -100.0        ## 마을 동쪽에서 이보다 북쪽이면 도시로 가는 왕의 길이다. 마을은 숲 너머에 있다
 const HIGH := 20.0               ## 산에서 이보다 오르면 마을이 내려다보인다
 const RIDGE := 178.0             ## 동쪽 고개를 이만큼 넘으면 마을은 산등성이에 가린다
 const SLOPE := 140.0             ## 고개로 오르는 비탈에서 이만큼 멀어지면 사람과 짐승은 너무 작아 그리지 않는다
@@ -75,7 +76,7 @@ func _process(_delta: float) -> void:
 	if absf(_hush - (Weather.snow * 0.6 + Weather.snowfall * 0.4)) > 0.021:
 		_set_sound()
 	var eye := camera.global_position
-	var where := "wild" if eye.x > RIDGE else "slope" if eye.x > SLOPE else "hill" if eye.x > 92.0 else "high" if eye.x < Mountain.WEST and eye.y > HIGH else "deep" if eye.z < GATE_SEEN and not Wilds.holds(eye) else "city" if eye.z < CITY_FROM else "far" if eye.z < SQUARE_GONE else "lower" if eye.x > Homes.EDGE and eye.z > 0.0 else "near"
+	var where := "wild" if eye.x > RIDGE else "city" if eye.x > 46.0 and eye.z < CITY_ROAD else "slope" if eye.x > SLOPE else "hill" if eye.x > 92.0 else "high" if eye.x < Mountain.WEST and eye.y > HIGH else "deep" if eye.z < GATE_SEEN and not Wilds.holds(eye) else "city" if eye.z < CITY_FROM else "far" if eye.z < SQUARE_GONE else "lower" if eye.x > Homes.EDGE and eye.z > 0.0 else "near"
 	var through := Homes.sees_through(eye) if where == "lower" or where == "near" and eye.z > SquareRoute.GATE_Z else false
 	if where != _where or through != _through:
 		_where = where

@@ -12,7 +12,10 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, p) for p in ("../mountain", "../house", "../forest", "../alley")]
-import things as M                      # noqa: E402  (art/mountain/things.py)
+import importlib.util                   # noqa: E402
+_spec = importlib.util.spec_from_file_location("mountain_things", os.path.join(HERE, "../mountain/things.py"))
+M = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(M)            # art/mountain/things.py
 from geo import fbm                     # noqa: E402
 H, put, block, turn, beam, log, stick, cloth, stone = M.H, M.put, M.block, M.turn, M.beam, M.log, M.stick, M.cloth, M.stone
 TAU = 2 * np.pi
@@ -382,7 +385,8 @@ def cave():
     rubble("cave", 0, 4.0, 22, 3.4, .4, 32)
 
 
-for n, s, k, b in (("menhir_a", (1.35, 3.6, .75), 51, .10), ("menhir_b", (1.05, 2.9, .85), 52, -.13), ("menhir_c", (1.6, 2.3, .7), 53, .05)):
-    menhir(n, s, k, b)
-tower(), altar(), arch(), farm(), fence(), well(), cart(), arms(), cave()
-M.save(os.path.join(HERE, "../../game/wilds/models/things.glb"))
+if __name__ == "__main__":
+    for n, s, k, b in (("menhir_a", (1.35, 3.6, .75), 51, .10), ("menhir_b", (1.05, 2.9, .85), 52, -.13), ("menhir_c", (1.6, 2.3, .7), 53, .05)):
+        menhir(n, s, k, b)
+    tower(), altar(), arch(), farm(), fence(), well(), cart(), arms(), cave()
+    M.save(os.path.join(HERE, "../../game/wilds/models/things.glb"))

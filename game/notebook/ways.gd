@@ -11,6 +11,8 @@ const TO_CITY: Array[Vector3] = [Vector3(-24, 0, -138), Vector3(-16, 0, -146), V
 
 const LANE: Array[Vector3] = [Vector3(56.4, 0, 25.8), Vector3(61.6, 0, 28.0), Vector3(63.1, 0, 31.5), Vector3(63.2, 0, 36.6), Vector3(64.2, 0, 38.4), Vector3(66.6, 0, 40.4), Vector3(74, 0, 41.4), Vector3(82, 0, 41), Vector3(88, 0, 41)]      ## 아랫마을의 밭 사이로 벌판까지
 
+const EAST: Array[Vector3] = [Vector3(-10, 0, -142.6), Vector3(4, 0, -144.4), Vector3(20, 0, -145.4), Vector3(40, 0, -146.2), Vector3(54, 0, -146.6), Vector3(70, 0, -146.2)]      ## 성문 앞에서 왕의 길까지
+
 static var _forest: AStar3D
 static var _wild: AStar3D
 static var _city: CityWays
@@ -23,6 +25,14 @@ static func between(from: Vector3, to: Vector3) -> Array[Vector3]:
 	var there := _region(to)
 	var at := Vector3(from.x, 0, from.z)
 	var goal := Vector3(to.x, 0, to.z)
+	if mini(here, there) == -1 and maxi(here, there) == 3:          # 도시와 벌판 사이는 왕의 길로 바로 잇는다
+		var road := EAST.duplicate()
+		if here == 3:
+			road.reverse()
+		points.append_array(_walk(here, at, road[0]))
+		points.append_array(road)
+		points.append_array(_walk(there, road[-1], goal))
+		return points
 	while here != there:
 		var next := signi(there - here)
 		var gate := LANE[-1] if maxi(here, here + next) == 3 else MOUTH if maxi(here, here + next) == 2 else GATE if maxi(here, here + next) == 1 else NORTH
@@ -74,7 +84,7 @@ static func _through_wilds(from: Vector3, to: Vector3) -> Array[Vector3]:
 		_wild = AStar3D.new()
 		var ways: Dictionary = Wilds.here.plan.ways
 		var id := 0
-		for name: String in ["road", "woods", "stones", "farm", "lake", "field", "back"]:
+		for name: String in ["road", "woods", "stones", "farm", "lake", "field", "back", "king", "wheat", "mill", "shepherd", "orchard", "south", "bank", "abbey", "quarry", "marsh"]:
 			var line: Array = ways[name]
 			for i in range(0, line.size(), 3):
 				var at := Vector3(line[i], 0, line[i + 2])

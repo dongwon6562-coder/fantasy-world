@@ -8,22 +8,36 @@ const SPACE := [0.80, 0.80, 1.0, 1.2]            ## 포기 사이(m)
 ## 포기마다 [이삭, 잎, 바닥 잎]의 수, 마디, 퍼진 너비, 잎의 굵기
 const TUFTS := [[[6, 28, 96], 3, 0.66, 0.0062], [[5, 18, 34], 2, 0.70, 0.0105], [[2, 9, 20], 2, 0.80, 0.018], [[2, 6, 9], 1, 0.95, 0.030]]
 
+## 밭에 심은 것: 이삭 달린 줄기가 빽빽하다
+const SOWN_SPACE := [0.50, 0.60, 0.80, 1.2]
+const SOWN := [[[26, 10, 0], 3, 0.40, 0.0062], [[20, 6, 0], 2, 0.46, 0.0105], [[14, 4, 0], 2, 0.60, 0.018], [[11, 3, 0], 1, 0.90, 0.034]]
+
+static var cells: Image         ## 4m마다 밭이 들었는가: 0 없음, 100 섞임, 200 가득
+
+var _sown := false
 var _rings := []                 # [{nodes, look, many, count}]
 var _grow := 1.0
 var _player: Node3D
 
 
+func _init(sown := false) -> void:
+	_sown = sown
+
+
 func _ready() -> void:
 	add_to_group("quality")
+	if cells == null:
+		cells = (load(Wilds.FOLDER + "textures/cells.png") as Texture2D).get_image()
 	for i in RINGS.size():
 		var look := ShaderMaterial.new()
 		look.shader = load(Wilds.FOLDER + "shaders/grass.gdshader")
 		Wilds.here.dress(look)
 		var many := MultiMesh.new()
 		many.transform_format = MultiMesh.TRANSFORM_3D
-		many.mesh = _tuft.callv(TUFTS[i])
+		look.set_shader_parameter("crop", 1.0 if _sown else 0.0)
+		many.mesh = _tuft.callv(SOWN[i] if _sown else TUFTS[i])
 		var wide: float = CELLS[i]
-		var side := roundi(wide / SPACE[i])
+		var side := roundi(wide / (SOWN_SPACE if _sown else SPACE)[i])
 		many.instance_count = side * side
 		var order := range(side * side)          # 화질을 낮추면 뒤에서부터 덜 그린다: 고르게 성겨지도록 섞는다
 		var dice := RandomNumberGenerator.new()
@@ -72,23 +86,32 @@ func _tuft(many: Array, most: int, wide: float, thick: float) -> ArrayMesh:
 		if kind == 2:
 			side *= 1.9
 			lean *= 0.6
-		if ear:
+		if _sown:
+			side *= 0.8 if ear else 1.0
+			high = dice.randf_range(0.80, 1.0) if ear else dice.randf_range(0.45, 0.75)
+			lean *= 0.55
+		elif ear:
 			high = dice.randf_range(0.62, 0.98)
 			side *= 0.75
 		var reach := clampf(high / 0.5, 0.32, 1.0)      # 짧은 잎은 바람에 덜 휘고 그늘에 있다
 		var from := v.size()
 		var tone := dice.randf()
 		var face := side.cross(Vector3.UP).normalized() * 0.8 + Vector3.UP * 0.5
+		# 밀은 가는 줄기 끝에 통통한 이삭이 달린다: [높이, 너비]
+		var shape: Array = [] if not _sown or not ear or most == 1 else [[0.0, 0.75], [0.84, 0.5], [0.87, 1.6], [0.95, 1.55]] if most == 3 else [[0.0, 0.8], [0.80, 0.6], [0.87, 1.7]]
+		parts = shape.size() if shape else parts
 		for p in parts:
-			var f := float(p) / parts
+			var f: float = shape[p][0] if shape else float(p) / parts
 			var at := root + Vector3.UP * high * f + lean * f * f
 			var w := 1.0 - 0.45 * f
 			if ear and p == parts - 1 and p > 0:
-				w = 2.3
+				w = 2.7 if _sown else 2.3
+			if shape:
+				w = shape[p][1]
 			for s: float in [-1.0, 1.0]:
 				v.append(at + side * s * w)
 				n.append((face + side.normalized() * s * 0.4).normalized())
-				c.append(Color(f * reach, tone, ear * smoothstep(0.45, 0.6, f)))
+				c.append(Color(f * reach, tone, ear * smoothstep(0.845, 0.865, f) if shape else ear * smoothstep(0.45, 0.6, f)))
 		v.append(root + Vector3.UP * high * (1.0 - 0.06 * lean.length()) + lean)
 		n.append(face.normalized())
 		c.append(Color(reach, tone, ear))
@@ -126,6 +149,18 @@ func _process(_delta: float) -> void:
 			_spread(ring, cell, RINGS[i][0] * lerpf(0.6, 1.0, _grow), RINGS[i][1] * lerpf(0.6, 1.0, _grow))
 
 
+## 이 칸에 그릴 것이 있는가. 밭이 가득한 칸에는 들풀이, 밭이 없는 칸에는 밀이 없다
+func _grows(corner: Vector3, wide: float) -> bool:
+	var a := Vector2i(((Vector2(corner.x, corner.z) - Wilds.AREA.position) / 4.0).floor())
+	var b := Vector2i(((Vector2(corner.x + wide - 0.01, corner.z + wide - 0.01) - Wilds.AREA.position) / 4.0).floor())
+	for r in range(a.y, b.y + 1):
+		for c in range(a.x, b.x + 1):
+			var much := cells.get_pixel(clampi(c, 0, cells.get_width() - 1), clampi(r, 0, cells.get_height() - 1)).r8
+			if much > 50 if _sown else much < 150:
+				return true
+	return false
+
+
 ## 이 둘레에 드는 칸마다 묶음을 하나씩 놓는다
 func _spread(ring: Dictionary, cell: Vector2i, from: float, upto: float) -> void:
 	var used := 0
@@ -138,6 +173,8 @@ func _spread(ring: Dictionary, cell: Vector2i, from: float, upto: float) -> void
 				continue
 			var corner := Vector3((cell.x + c) * wide, 0, (cell.y + r) * wide)
 			if corner.x < Wilds.AREA.position.x or corner.z < Wilds.AREA.position.y or corner.x + wide > Wilds.AREA.end.x or corner.z + wide > Wilds.AREA.end.y:
+				continue
+			if not _grows(corner, wide):
 				continue
 			if used == ring.nodes.size():
 				var fresh := MultiMeshInstance3D.new()

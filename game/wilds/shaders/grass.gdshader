@@ -7,6 +7,7 @@ uniform float reach = 60.0;          // 여기서부터는 땅의 빛깔만 남�
 uniform float from = 0.0;            // 이보다 가까운 포기는 더 자세한 것이 그린다
 uniform float last = 1.0;            // 가장 먼 둘레면 1. 그 끝에서는 서서히 낮아진다
 uniform vec3 walker = vec3(0.0, -999.0, 0.0);      // 플레이어의 발. 밟힌 풀은 눕는다
+uniform float crop = 0.0;            // 밭에 심은 것이면 1
 uniform float fern = 0.0;            // 숲 바닥의 고사리면 1
 
 varying float tall;
@@ -15,17 +16,30 @@ varying float head;
 varying float open;
 varying float lit;
 varying vec2 spot;
+varying float kind;
 
 void vertex() {
 	vec3 root = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float seed = hash12(root.xz * 7.31);
-	root.xz += (vec2(hash12(root.xz + 3.7), hash12(root.zx + 9.1)) - 0.5) * 0.9;
+	root.xz += (vec2(hash12(root.xz + 3.7), hash12(root.zx + 9.1)) - 0.5) * mix(0.9, 0.35, crop);
+	vec3 sown = crop_at(root.xz);
+	float tilled = sown.x * step(0.5, sown.y) * (1.0 - step(4.5, sown.y));
 	vec2 uv = area_uv(root.xz);
 	vec4 cover = textureLod(cover_tex, uv, 0.0);
 	vec4 form = textureLod(relief_tex, uv, 0.0);
-	float grows = smoothstep(0.62, 0.25, cover.r) * smoothstep(0.42, 0.15, cover.g) * smoothstep(0.34, 0.12, cover.b) * smoothstep(0.30, 0.08, form.a);
+	float grows = smoothstep(0.62, 0.25, cover.r) * smoothstep(0.42, 0.15, cover.g) * smoothstep(0.34, 0.12, cover.b) * smoothstep(0.30, 0.08, textureLod(path_tex, path_uv(root.xz), 0.0).r);
 	float patchy = value_noise(root.xz * 0.13 + 11.0) * 0.6 + value_noise(root.xz * 0.47) * 0.4;
-	float size = grows * mix(0.62, 1.25, smoothstep(0.2, 0.8, patchy)) * mix(0.75, 1.2, seed);
+	float size = grows * mix(0.62, 1.25, smoothstep(0.2, 0.8, patchy)) * mix(0.75, 1.2, seed) * (1.0 - smoothstep(0.1, 0.5, tilled)) * mix(1.0, 0.5, step(4.5, sown.y) * sown.x);
+	float bog = marsh_at(root.xz) * (1.0 - crop) * (1.0 - fern);
+	if (bog > 0.0) {          // 늪에는 물가를 따라 키 큰 갈대가 무리 지어 선다
+		float reeds = smoothstep(0.12, 0.45, cover.b) * smoothstep(0.42, 0.58, value_noise(root.xz * 0.075 + 40.0) * 0.6 + value_noise(root.xz * 0.31) * 0.4) * smoothstep(0.30, 0.08, textureLod(path_tex, path_uv(root.xz), 0.0).r);
+		size = max(size, bog * reeds * mix(1.7, 2.6, seed));
+	}
+	kind = sown.y;
+	if (crop > 0.5) {          // 밀은 고르게 서고, 그루터기와 푸성귀는 이랑을 따라 낮게 난다
+		float row = smoothstep(-0.1, 0.5, sin(across(root.xz, sown.z) * (sown.y < 2.5 ? 7.2 : 6.28)));
+		size = smoothstep(0.3, 0.8, tilled) * mix(0.90, 1.08, seed) * (sown.y < 1.5 ? 1.0 * (1.0 - 0.85 * season.w) * (1.0 - 0.35 * season.z) : sown.y < 2.5 ? 0.20 * row : sown.y > 3.5 ? 0.34 * row * (1.0 - season.w) : 0.0);
+	}
 	float away = distance(root.xz, CAMERA_POSITION_WORLD.xz);
 	float edge = away * (0.88 + 0.24 * hash12(root.zx * 3.1));          // 둘레가 바뀌는 곳이 줄로 보이지 않게 포기마다 어긋난다
 	size *= mix(step(edge, reach), smoothstep(reach, reach * 0.72, away), last) * step(from, edge);
@@ -53,13 +67,16 @@ void vertex() {
 	float slope = -clamp(dot(ground.xz, v.xz) / ground.y, -0.8, 0.8);          // 비탈을 따라 포기의 밑동을 맞춘다
 	vec3 world = vec3(root.x + v.x, height_at(root.xz) + v.y + slope - 0.03, root.z + v.z);
 	VERTEX = world - MODEL_MATRIX[3].xyz;          // 묶음은 돌리거나 늘리지 않는다
-	NORMAL = normalize(mix(nn, ground, 0.72));
+	NORMAL = normalize(mix(nn, ground, mix(0.72, 0.90, crop)));
 	tall = COLOR.r;
 	vary_color = fract(COLOR.g + seed);
 	head = COLOR.b;
 	open = cover.a;
 	lit = in_sun(uv, sun_time()) * (0.92 + 0.35 * gust);
 	spot = root.xz;
+	if (crop > 0.5) {
+		open = max(open, 0.8);
+	}
 }
 
 void fragment() {
@@ -67,6 +84,16 @@ void fragment() {
 	a = mix(a * vec3(0.72, 0.86, 0.62), a * vec3(1.34, 1.30, 1.16), smoothstep(0.0, 0.8, tall));
 	a = mix(a, a * vec3(1.35, 1.12, 0.72), vary_color * 0.55);
 	a = mix(a, dot(a, vec3(0.33)) * vec3(1.95, 1.52, 0.86), head);
+	float bog = marsh_at(spot);
+	a = mix(a, mix(vec3(0.070, 0.092, 0.030), vec3(0.170, 0.150, 0.066), smoothstep(0.2, 1.0, tall)) * (0.7 + 0.6 * vary_color), bog * 0.75);
+	if (crop > 0.5) {
+		vec3 gold = wheat(spot);
+		a = mix(gold * vec3(0.62, 0.66, 0.50), gold * vec3(1.02, 1.0, 0.92), smoothstep(0.15, 0.95, tall)) * (0.74 + 0.46 * vary_color);
+		a = mix(a, gold * vec3(1.30, 1.18, 1.02) * (0.86 + 0.34 * vary_color) * (1.0 - 0.34 * smoothstep(-0.2, 0.7, sin(tall * 230.0)) * smoothstep(7.0, 2.0, length(VERTEX))), head * 0.85);
+		if (kind > 1.5) {
+			a = kind < 2.5 ? vec3(0.285, 0.210, 0.095) * (0.7 + 0.5 * vary_color) : vec3(0.085, 0.150, 0.032) * (0.7 + 0.9 * tall) * (0.8 + 0.5 * vary_color);
+		}
+	}
 	a = mix(a, SNOW, snow * smoothstep(0.35, 0.95, tall) * 0.6);
 	a *= 1.0 - 0.22 * wet;
 	vec3 n = normalize(FRONT_FACING ? NORMAL : mix(-NORMAL, NORMAL, 0.85));
@@ -76,6 +103,6 @@ void fragment() {
 	float sun = lit * sunbeams(vec3(spot.x, 0.0, spot.y), open);
 	ALBEDO = a * ao * sun;
 	ROUGHNESS = 1.0;
-	BACKLIGHT = a * vec3(1.05, 1.0, 0.50) * 0.75 * ao * sun;
+	BACKLIGHT = a * mix(vec3(1.05, 1.0, 0.50) * 0.75, vec3(0.55, 0.53, 0.38), crop) * ao * sun;
 	EMISSION = a * under_canopy(wn, mix(open, 1.0, 0.2)) * ao * 0.95;
 }
