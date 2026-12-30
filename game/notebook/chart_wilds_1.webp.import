@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djgkqhgeueyl8"
-path="res://.godot/imported/chart_wilds.webp-a98d9915eb39ca46be0c47d83fcea1f8.ctex"
+uid="uid://yrfh14mk1n0o"
+path="res://.godot/imported/chart_wilds_1.webp-9dc96c940e6d094b29bf6e1e4fa6d62b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://notebook/chart_wilds.webp"
-dest_files=["res://.godot/imported/chart_wilds.webp-a98d9915eb39ca46be0c47d83fcea1f8.ctex"]
+source_file="res://notebook/chart_wilds_1.webp"
+dest_files=["res://.godot/imported/chart_wilds_1.webp-9dc96c940e6d094b29bf6e1e4fa6d62b.ctex"]
 
 [params]
 

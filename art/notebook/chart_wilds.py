@@ -1,7 +1,7 @@
-"""손으로 그린 동쪽 벌판과 깊은 숲의 지도. 마을 지도의 오른쪽에 이어 붙이는 종이다.
+"""손으로 그린 아우렌펠트의 지도. 동쪽 벌판부터 동쪽 관문까지. 마을 지도의 오른쪽에 이어 붙이는 종이다.
 
-python chart_wilds.py <그림을 둘 폴더>      먼저 art/wilds/ground.py
-출력: chart_wilds.webp. 자리의 셈은 game/notebook/chart.gd와 같고, 1미터에 6점이라 게임에서 세 배로 키워 놓는다.
+python chart_wilds.py <그림을 둘 폴더>      먼저 art/wilds/broad.py와 broad_maps.py fields
+출력: chart_wilds_0.webp(왼쪽 절반), chart_wilds_1.webp. 자리의 셈은 game/notebook/chart.gd와 같고, 1미터에 3점이라 게임에서 여섯 배로 키워 놓는다.
 """
 import json
 import os
@@ -16,8 +16,8 @@ from scipy import ndimage as nd
 OUT = sys.argv[1]
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BUILD = os.environ.get("OUT_DIR", "/root/build")
-X0, X1, PX, SS = 72., 604., 6., 2                 # SS배로 그려 줄인다
-TOP, BOTTOM = -110., 262.                          # 종이의 위아래(m)
+X0, X1, PX, SS = 72., 2140., 3., 1.5                 # SS배로 그려 줄인다
+TOP, BOTTOM = -556., 330.                          # 종이의 위아래(m)
 Z_MID, TILT = -48.5, np.radians(52)
 S = PX * SS
 W, H = int((X1 - X0) * S), int((BOTTOM - TOP) * S)
@@ -57,26 +57,30 @@ def see(h, x0, z0, W, H, S, X0, up, s, c):
                 for k in range(max(int(np.ceil(v)), 0), min(int(np.ceil(low)), H)):
                     out[k, u, 0], out[k, u, 1] = z, cx
                 low = v
-            z -= .05
+            z -= .1
     return out
 
 
 sys.path.insert(0, f"{ROOT}/art/wilds")
-import plan as P                                    # noqa: E402
+import region as P                                  # noqa: E402
 
-data = np.load(f"{BUILD}/wilds/ground.npz")
-GX, GZ = P.X0, P.Z0
-gx, gz = P.grid()
+data = dict(np.load(f"{BUILD}/wilds/broad.npz"))
+crop = np.load(f"{BUILD}/wilds/fields.npz")
+old = np.load(f"{BUILD}/wilds/ground.npz")
+data.update({k: old[k] for k in old.files if k.startswith("way_")})
+GX, GZ = P.BX, P.BZ
+gx, gz = P.broad()
+MZ, MX = gx.shape[0] - 1, gx.shape[1] - 1
 level = data["level"].astype(np.float32)
-bank = np.minimum.reduce([np.hypot(gx - P.LAKE[0], gz - P.LAKE[1]) - P.LAKE[2] - 14] + [nd.distance_transform_edt(~m) - 12 for m in [
-    np.isin(np.arange(gx.size).reshape(gx.shape), np.ravel_multi_index(np.clip(np.round(data[k][:, [2, 0]] - [GZ, GX]).astype(int), 0, 520).T, gx.shape)) for k in ("river", "outlet")]])
-wet = ((data["H"] < level) & (bank < 0)).astype(np.float32)
+bank = np.where(np.isnan(level), 9, -9)
+wet = ((data["H"] < np.nan_to_num(level, nan=-99)) & (bank < 0)).astype(np.float32)
 h = np.where(wet > 0, level, data["H"]).astype(np.float32)
 seen = see(h, GX, GZ, W, H, S, X0, 1377 / 18 - Z_MID * np.sin(TILT) - TOP, np.sin(TILT), np.cos(TILT))
 land = np.isfinite(seen[..., 0])
 where = [np.nan_to_num(seen[..., 0]), np.nan_to_num(seen[..., 1])]
 soft = nd.gaussian_filter(h, 1.6)
 dz, dx = np.gradient(soft)
+tilt_ = np.hypot(dz, dx)
 pick = lambda a: nd.map_coordinates(a, where, order=1, mode="nearest").astype(np.float32)
 Y, DX, DZ = pick(soft), pick(dx), pick(dz)
 tilt = np.hypot(DX, DZ)
@@ -93,35 +97,52 @@ def paint(mask, color, power=1., blur=4.):
     global wash
     m = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), blur)
     k = np.clip(m * (.62 + .13 * slow + .10 * rough + .05 * fine), 0, 1.1) * power
-    wash = wash * (1 - k[..., None] * (1 - np.array(color, np.float32) / 255))
+    for i in range(3):
+        wash[..., i] *= 1 - k * (1 - color[i] / 255)
+
+
+def boxed(points, pad):
+    p = np.asarray(points, float)
+    a, b = np.maximum(np.floor(p.min(0)).astype(int) - pad, 0), np.minimum(np.ceil(p.max(0)).astype(int) + pad, [W, H])
+    return a, (slice(a[1], max(b[1], a[1] + 1)), slice(a[0], max(b[0], a[0] + 1)))
 
 
 def lines(polylines, wide, power=1.):
-    c = np.zeros((H, W), np.uint8)
+    if not len(polylines):
+        return
+    a, box = boxed(np.vstack([np.asarray(p, float) for p in polylines]), 6)
+    c = np.zeros(ink[box].shape, np.uint8)
     for p in polylines:
-        cv2.polylines(c, [np.round(np.asarray(p, float) * 16).astype(np.int32).reshape(-1, 1, 2)], False, 255, wide, cv2.LINE_AA, 4)
-    draw(c.astype(np.float32) / 255, power)
+        cv2.polylines(c, [np.round((np.asarray(p, float) - a) * 16).astype(np.int32).reshape(-1, 1, 2)], False, 255, wide, cv2.LINE_AA, 4)
+    ink[box] = np.maximum(ink[box], np.clip(c.astype(np.float32) / 255 * np.clip(.82 + .22 * rough[box], .35, 1.1) * power, 0, 1))
 
 
 def fill(points, tone, edge=3):
     """앞에 그리는 물건: 뒤의 선을 지우고 칠한 다음 테두리를 두른다"""
-    global ink, wash
-    c = np.zeros((H, W), np.uint8)
-    cv2.fillPoly(c, [np.round(np.asarray(points, float) * 16).astype(np.int32).reshape(-1, 1, 2)], 255, cv2.LINE_AA, 4)
+    a, box = boxed(points, 6)
+    c = np.zeros(ink[box].shape, np.uint8)
+    cv2.fillPoly(c, [np.round((np.asarray(points, float) - a) * 16).astype(np.int32).reshape(-1, 1, 2)], 255, cv2.LINE_AA, 4)
     m = c.astype(np.float32) / 255
-    ink = ink * (1 - m)
-    wash = wash * (1 - m[..., None]) + np.array(tone, np.float32) / 255 * m[..., None]
+    ink[box] *= 1 - m
+    wash[box] = wash[box] * (1 - m[..., None]) + np.array(tone, np.float32) / 255 * m[..., None]
     lines([np.vstack([points, points[:1]])], edge)
 
 
 step = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
-zz, xx = seen[..., 0] + GZ, seen[..., 1] + GX
-fade = np.nan_to_num(land * step(-248, -205, zz) * step(604, 560, xx) * step(268, 215, zz) * step(84, 104, xx)).astype(np.float32)      # 가장자리는 그리다 만 듯 옅어진다
-woods = P.woods(gx, gz).astype(np.float32)
+zz, xx = seen[..., 0] + np.float32(GZ), seen[..., 1] + np.float32(GX)
+fade = np.nan_to_num(land * step(-766, -735, zz) * step(2140, 2095, xx) * step(268, 235, zz) * step(84, 104, xx)).astype(np.float32)      # 가장자리는 그리다 만 듯 옅어진다
+del zz, xx
+share = P.old_share(gx, gz)
+woods = (P.woods(gx, gz) * share + P.groves(gx, gz) * P.open_(gx, gz) * (1 - share)).astype(np.float32)
 water = pick(nd.gaussian_filter(wet, .7)) > .5
 # 물감: 마른 풀, 숲의 짙은 풀, 물. 볕은 왼쪽 위에서 든다
 paint(fade * ~water, (226, 214, 160), .75, 6)
 paint(fade * ~water * pick(nd.gaussian_filter(woods, 4)), (178, 194, 146), .8, 8)
+kind_, room_ = crop["kind"], crop["room"]
+near_ = lambda a: nd.map_coordinates(a, where, order=0, mode="nearest")
+K, R = near_(kind_), pick(room_)
+for k, tone in ((1, (232, 190, 96)), (2, (226, 204, 150)), (3, (178, 146, 116)), (4, (160, 182, 116)), (5, (200, 208, 150))):      # 밀, 그루터기, 갈아 놓은 밭, 푸성귀, 풀밭
+    paint(fade * ~water * (K == k) * (R > .5), tone, .95, 1.5)
 paint(fade * water, (150, 186, 196), .95, 2)
 light = (-DX * -.62 + -DZ * -.35 + .7) / np.sqrt(1 + tilt ** 2)
 shade = np.clip(.60 - light, 0, 1) * 2.2
@@ -131,7 +152,7 @@ flow_u, flow_v = -DX, np.abs(DZ * np.sin(TILT) + tilt ** 2 * np.cos(TILT))
 length = np.hypot(flow_u, flow_v) + 1e-5
 flow_u, flow_v = flow_u / length, flow_v / length
 strokes = []
-for _ in range(150000):
+for _ in range(230000):
     u, v = rng.uniform(4, W - 4), rng.uniform(4, H - 4)
     i, j = int(v), int(u)
     if fade[i, j] < .3 or water[i, j] or tilt[i, j] < .22 or rng.random() > (.10 + np.clip(shade[i, j], 0, 1) * .6) * fade[i, j] * min(tilt[i, j] * 1.6, 1):
@@ -145,12 +166,24 @@ for _ in range(150000):
 lines(strokes, 1, .5)
 # 풀: 짧은 세 가닥
 tufts = []
-for _ in range(9000):
+for _ in range(14000):
     u, v = rng.uniform(20, W - 20), rng.uniform(20, H - 20)
     i, j = int(v), int(u)
     if rng.random() < fade[i, j] * .8 and not water[i, j] and tilt[i, j] < .3 and slow[i, j] > -.2:
-        tufts += [[(u + k * 2, v), (u + k * 4, v - 6 + abs(k) * 2)] for k in (-1, 0, 1)]
+        if K[i, j] in (0, 5): tufts += [[(u + k * 2, v), (u + k * 4, v - 6 + abs(k) * 2)] for k in (-1, 0, 1)]
 lines(tufts, 1, .55)
+furrow, turn_ = [], crop["turn"]          # 밭이랑: 심은 방향을 따라 그은 짧은 줄
+for z in np.arange(GZ + 6, GZ + MZ - 6, 5.):
+    for x in np.arange(500, 1330, 7.):
+        i, j = int(z - GZ + rng.uniform(-2, 2)), int(x - GX + rng.uniform(-3, 3))
+        if room_[i, j] > 3 and kind_[i, j] in (1, 2, 3, 4) and rng.random() < .8:
+            t = np.linspace(-1, 1, 5) * rng.uniform(3, 6); c_, s_ = np.cos(turn_[i, j]), np.sin(turn_[i, j])
+            q = at(j + GX + t * c_, h[i, j], i + GZ + t * s_)
+            if (q > 8).all() and (q[:, 0] < W - 8).all() and (q[:, 1] < H - 8).all() and fade[int(q[2, 1]), int(q[2, 0])] > .5:
+                furrow.append(q)
+lines(furrow, 1, .5)
+hedge = nd.binary_dilation(crop["rim"], iterations=1).astype(np.float32)
+draw((pick(nd.gaussian_filter(hedge, .6)) > .45) * fade * ~water * .55)
 depth = np.nan_to_num(seen[..., 0], nan=-60.)
 jump = np.maximum(np.abs(np.diff(depth, axis=0, prepend=depth[:1])), np.abs(np.diff(depth, axis=1, prepend=depth[:, :1])))
 for low, wide, power in ((2.2, .8, .7), (9., 1.3, 1.)):               # 능선
@@ -163,11 +196,11 @@ shore = np.abs(cv2.GaussianBlur((water & (fade > .02)).astype(np.float32), (0, 0
 draw(cv2.GaussianBlur((shore * (fade > .05)).astype(np.float32), (0, 0), .8) * 1.2, .9)
 inside = cv2.distanceTransform(water.astype(np.uint8), cv2.DIST_L2, 5)
 waves = []
-for _ in range(9000):
+for _ in range(26000):
     u, v = rng.uniform(30, W - 30), rng.uniform(30, H - 30)
-    if inside[int(v), int(u)] > 16 and fade[int(v), int(u)] > .4 and rng.random() < .55:
+    if inside[int(v), int(u)] > 9 and fade[int(v), int(u)] > .4 and rng.random() < .55:
         t = np.linspace(-1, 1, 9)
-        waves.append(np.c_[u + t * 11, v + 1.8 * np.sin(t * 5)])
+        waves.append(np.c_[u + t * 8, v + 1.5 * np.sin(t * 5)])
 lines(waves, 1, .6)
 
 
@@ -187,11 +220,16 @@ def trail(pts, wide):
     draw(cv2.GaussianBlur(rim.astype(np.float32), (0, 0), .7) * 1.2, .8)
 
 
-road = data["way_road"][:, :3].copy()
-road[:, 1] = nd.map_coordinates(h, [road[:, 2] - GZ, np.clip(road[:, 0] - GX, 0, 520)], order=1)
-for k in ("back", "field", "lake", "farm", "stones", "woods"):
-    trail(data["way_" + k], 9)
-trail(np.vstack([[[72, -.6, 41.4]], road]), 17)
+def low(line):
+    line = line[:, :3].copy()
+    line[:, 1] = nd.map_coordinates(h, [line[:, 2] - GZ, np.clip(line[:, 0] - GX, 0, MX)], order=1)
+    return line
+
+
+for k in ("back", "field", "lake", "farm", "stones", "woods", "mill", "shepherd", "orchard", "south", "bank", "abbey", "quarry", "marsh"):
+    trail(low(data["way_" + k]), 6)
+for k in ("road", "wheat", "king"):
+    trail(low(data["way_" + k]), 11)
 
 
 def fast(shape, tone, foot):
@@ -227,20 +265,28 @@ def fir(u, v, s, tone):
     fast(np.array([(u, v - 54 * s)] + left + right[::-1]), tone, (u, v))
 
 
-off = np.min([np.min(np.hypot(gx[::4, ::4, None] - data[k][None, None, ::6, 0], gz[::4, ::4, None] - data[k][None, None, ::6, 2]), -1) for k in data.files if k.startswith("way_")], 0)
+on_way = np.ones(gx.shape, bool)
+for k in data:
+    if k.startswith("way_"):
+        q = data[k]
+        on_way[(q[:, 2] - GZ).round().astype(int).clip(0, MZ), (q[:, 0] - GX).round().astype(int).clip(0, MX)] = False
+off = nd.distance_transform_edt(on_way)
 stands = []
-for z in np.arange(-246, 262, 6.2):
-    for x in np.arange(90, 600, 6.2):
-        a, b = x + rng.uniform(-2.6, 2.6), z + rng.uniform(-2.6, 2.6)
-        i, j = int(np.clip(b - GZ, 0, 520)), int(np.clip(a - GX, 0, 520))
-        if woods[i, j] < rng.uniform(.25, .75) or bank[i, j] < -6 or wet[i, j] or off[min(i // 4, 130), min(j // 4, 130)] < 5:
+spots = [(P.KORNAU, 80), (P.INN, 34), (P.ABBEY, 34), (P.MILL, 24), (P.QUARRY, 30), (P.GATE, 40), (P.FISHER, 20), (P.SHEPHERD, 22)]
+for z in np.arange(-760, 262, 10.5):
+    for x in np.arange(90, 2130, 10.5):
+        a, b = x + rng.uniform(-4, 4), z + rng.uniform(-4, 4)
+        i, j = int(np.clip(b - GZ, 0, MZ)), int(np.clip(a - GX, 0, MX))
+        orchard = np.hypot(a - P.ORCHARD[0], b - P.ORCHARD[1]) < 34
+        if (woods[i, j] < rng.uniform(.25, .75) and not orchard and rng.random() > .012 * (room_[i, j] < .1)) or wet[i, j] or off[i, j] < 9 or any(np.hypot(a - c[0], b - c[1]) < r for c, r in spots) or tilt_[i, j] > .9:
             continue
         u, v = at(a, h[i, j], b)
-        if 24 < u < W - 24 and 70 < v < H - 20 and rng.random() < fade[int(v), int(u)] * 1.4 and np.nan_to_num(seen[int(v) - 2, int(u), 0]) + GZ < b + 6:
-            stands.append((b, u, v, rng.random()))
+        if 24 < u < W - 24 and 70 < v < H - 20 and rng.random() < fade[int(v), int(u)] * 1.4 and np.nan_to_num(seen[int(v) - 2, int(u), 0]) + GZ < b + 8:
+            north = b < -470 or a > 1500
+            stands.append((b, u, v, 1. if orchard else rng.random() * (.5 if north else 1.)))
 for b, u, v, k in sorted(stands):
     tone = np.array([.62, .68, .46]) * rng.uniform(.90, 1.06)
-    (fir if k < .28 else oak)(u, v, rng.uniform(.85, 1.15), tone * (.92 if k < .28 else 1))
+    (fir if k < .28 else oak)(u, v, rng.uniform(.62, .85), tone * (.92 if k < .28 else 1))
 
 
 def here(x, z, up=0.):
@@ -249,7 +295,7 @@ def here(x, z, up=0.):
 
 ring = lambda k, n=30: np.c_[k * np.cos(np.linspace(0, 6.3, n)), k * .45 * np.sin(np.linspace(0, 6.3, n))]
 # 천 년 나무
-o = here(*P.GLADE)
+o = here(*(299, -120))
 fill(np.array([(-13, 2), (-8, -40), (8, -40), (14, 2)], float) + o, (168, 132, 98), 2)
 t = np.linspace(0, 2 * np.pi, 60, endpoint=False)
 fill(np.c_[74 * np.cos(t), 48 * np.sin(t)] * (1 + .09 * np.sin(t * 9) + .04 * np.sin(t * 5 + 1))[:, None] + o - [0, 78], (150, 170, 112), 3)
@@ -292,16 +338,74 @@ o = here(166, 21)
 for x, y, k in ((-8, 0, 8), (7, 0, 8), (0, -8, 7), (0, -17, 5)):
     fill(ring(k, 14) * [1, 1.5] + o + [x, y], (206, 196, 180), 2)
 
+
+
+def house(x, z, k=1., roof=(204, 170, 104), wall=(232, 222, 200)):
+    o = here(x, z)
+    fill(np.array([(-15, 0), (-15, -13), (15, -13), (15, 0)], float) * k + o, wall, 2)
+    fill(np.array([(-19, -11), (-12, -27), (12, -27), (19, -11)], float) * k + o, roof, 2)
+    fill(np.array([(-4, 0), (-4, -9), (3, -9), (3, 0)], float) * k + o, (110, 82, 62), 1)
+
+
+for x, z in sorted([(q[0], q[1]) for q in P.HOMES], key=lambda q: q[1]):          # 밀밭 마을
+    house(x, z, .8)
+house(P.INN[0], P.INN[1], 1.7, (196, 120, 88))
+house(P.INN[0] + 26, P.INN[1] + 5, .9, (150, 128, 108))
+house(*P.FISHER, 1., (160, 140, 118))
+house(*P.SHEPHERD, 1., (160, 140, 118))
+o = here(*P.MILL)                                                   # 풍차
+fill(np.array([(-15, 0), (-9, -44), (9, -44), (15, 0)], float) + o, (240, 234, 220), 2)
+fill(np.array([(-12, -42), (-6, -56), (6, -56), (12, -42)], float) + o, (150, 116, 88), 2)
+for q in (.5, 2.07, 3.64, 5.21):
+    d, e = np.array([np.cos(q), np.sin(q)]), np.array([-np.sin(q), np.cos(q)])
+    c = o - [0, 48]
+    fill(np.array([c + d * 8, c + d * 46, c + d * 46 + e * 11, c + d * 8 + e * 11]), (236, 224, 196), 2)
+o = here(*P.ABBEY)                                                  # 허물어진 수도원
+fill(np.array([(-46, 0), (-46, -30), (-40, -34), (-30, -24), (-14, -30), (0, -18), (16, -26), (30, -34), (44, -30), (44, 0)], float) + o, (206, 196, 178), 2)
+for x in (-32, -14, 6, 26):
+    fill(np.array([(-4, -4), (-4, -13), (0, -19), (4, -13), (4, -4)], float) + o + [x, 0], (110, 92, 80), 1)
+fill(np.array([(-14, 4), (-12, -62), (-6, -70), (0, -56), (8, -48), (12, 4)], float) + o - [58, -4], (196, 186, 168), 2)
+o = here(*P.QUARRY)                                                 # 채석장의 기중기와 돌
+lines([np.array(p, float) + o for p in ([(-14, 0), (0, -46)], [(14, 0), (0, -46)], [(-22, -34), (30, -54)], [(30, -54), (30, -24)])], 3)
+for x, y, k in ((30, -8, 9), (-34, 4, 9), (-20, 10, 8), (44, 6, 8)):
+    fill(np.array([(-k, 0), (-k, -k), (k, -k), (k, 0)], float) + o + [x, y], (214, 206, 190), 2)
+gate_y = float(h[int(P.GATE[1] - GZ), int(P.GATE[0] - GX)])         # 동쪽 관문
+o = at(P.GATE[0], gate_y, P.GATE[1])
+fill(np.array([(-70, 6), (-70, -44), (-46, -44), (-46, -32), (-22, -32), (22, -32), (46, -32), (46, -44), (70, -44), (70, 6)], float) + o, (188, 178, 162), 2)
+for x in (-20, 20):
+    fill(np.array([(-13, 8), (-13, -60), (-15, -60), (-15, -70), (-7, -70), (-7, -64), (7, -64), (7, -70), (15, -70), (15, -60), (13, -60), (13, 8)], float) + o + [x, 0], (200, 190, 172), 2)
+    fill(np.array([(-5, -54), (5, -54), (5, -24), (0, -30), (-5, -24)], float) + o + [x, 0], (74, 96, 142), 1)
+fill(np.array([(-7, 8), (-7, -14), (0, -21), (7, -14), (7, 8)], float) + o, (88, 70, 58), 2)
+for x, z, k in ((1243, -254, 1.3), (386, -311, .7)):                # 돌다리 둘
+    o = here(x, z) - [0, 8]
+    t = np.linspace(-1, 1, 21)
+    arch = np.c_[t * 50, -14 * (1 - t ** 2)] * k
+    fill(np.vstack([arch - [0, 8], (arch * [1, .8] + [0, 8])[::-1]]) + o, (208, 198, 180), 2)
+reeds = []                                                          # 늪의 갈대
+for _ in range(700):
+    q, k = rng.uniform(0, 6.28), P.MARSH_R * 1.25 * np.sqrt(rng.random()) if hasattr(P, "MARSH_R") else 88 * np.sqrt(rng.random())
+    x, z = P.MARSH[0] + k * np.cos(q), P.MARSH[1] + k * np.sin(q)
+    if z < P.BZ + P.BD - 6 and off[int(z - GZ), int(x - GX)] > 5:
+        c = here(x, z)
+        reeds += [[c + [j * 3, 0], c + [j * 4 + 1, -11 + abs(j) * 3]] for j in (-1, 0, 1)]
+lines(reeds, 1, .8)
+
 for d, w in ((20, 3), (28, 1)):                                     # 다른 두 장과 같은 테두리
     lines([[(d, d), (W - d, d), (W - d, H - d), (d, H - d), (d, d)]], w, .85)
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
 paper = np.array([236, 219, 184], np.float32) / 255 * (1 + .018 * slow[..., None] + .012 * rough[..., None] + .010 * fine[..., None])
 edge = np.minimum(np.minimum(XX, W - XX), np.minimum(YY, H - YY)) + slow * 26 + rough * 7
 paper *= (1 - .20 * np.exp(-np.clip(edge, 0, None) / 60))[..., None] * np.array([1, .97, .9], np.float32) ** np.exp(-np.clip(edge, 0, None) / 120)[..., None]
-for x, y in ((W / 4, None), (W / 2, None), (W * 3 / 4, None), (None, H / 3), (None, H * 2 / 3)):
+for x, y in [(W * k / 8, None) for k in range(1, 8)] + [(None, H / 4), (None, H / 2), (None, H * 3 / 4)]:
     d = (XX - x if x else YY - y) + slow * 1.5
     paper *= (1 - .07 * np.exp(-(d / 5) ** 2) + .035 * np.exp(-((d - 9) / 7) ** 2))[..., None]
-done = np.clip((paper * wash * (1 - ink[..., None]) + SEPIA * ink[..., None]) * 255, 0, 255).astype(np.uint8)
-done = cv2.resize(done, (W // SS, H // SS), interpolation=cv2.INTER_AREA)
-Image.fromarray(done).save(f"{OUT}/chart_wilds.webp", quality=88, method=6)
-print(done.shape, os.path.getsize(f"{OUT}/chart_wilds.webp") // 1024, "KB", len(stands), "그루")
+paper *= wash
+paper *= 1 - ink[..., None]
+for i in range(3):
+    paper[..., i] += SEPIA[i] * ink
+done = np.clip(paper * 255, 0, 255).astype(np.uint8)
+done = cv2.resize(done, (int(W / SS), int(H / SS)), interpolation=cv2.INTER_AREA)
+half = done.shape[1] // 2
+for i in (0, 1):
+    Image.fromarray(done[:, i * half:(i + 1) * half]).save(f"{OUT}/chart_wilds_{i}.webp", quality=86, method=6)
+print(done.shape, [os.path.getsize(f"{OUT}/chart_wilds_{i}.webp") // 1024 for i in (0, 1)], "KB", len(stands), "그루")

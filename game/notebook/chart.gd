@@ -10,13 +10,14 @@ const SHEETS := {
 	"ruin": "res://notebook/chart_ruin.webp",
 	"city": "res://notebook/chart_city.webp",              # 위쪽에 이어 붙인 종이. 큰 도시
 	"mountain": "res://notebook/chart_mountain.webp",      # 왼쪽에 이어 붙인 종이. 바람 부는 산. 절반 크기로 그려 두었다
-	"wilds": "res://notebook/chart_wilds.webp",            # 오른쪽에 이어 붙인 종이. 동쪽 벌판과 깊은 숲. 3분의 1 크기로 그려 두었다
+	"wilds": "res://notebook/chart_wilds_0.webp",          # 오른쪽에 이어 붙인 종이 둘. 동쪽 벌판부터 동쪽 관문까지. 6분의 1 크기로 그려 두었다
+	"east": "res://notebook/chart_wilds_1.webp",
 }
 const PICTURE_SIZE := Vector2(2448, 2754)
 const CITY_SIZE := Vector2(2448, 2430)
 const MOUNTAIN_SIZE := Vector2(3600, 5184)
-const WILDS_AT := Vector2(2448, -1980)
-const WILDS_SIZE := Vector2(9576, 6696)
+const WILDS_AT := Vector2(2448, -10008)
+const WILDS_SIZE := Vector2(37224, 15948)
 const RUIN_AT := Vector2(403, 206)
 const X0 := -64.0
 const Z_MID := -48.5             ## 그림에 담은 z의 가운데
@@ -109,7 +110,7 @@ func _notification(what: int) -> void:
 
 
 func show_at(at: Vector3, zoom := START) -> void:
-	_scale = zoom * (0.45 if Wilds.holds(at) else 1.0)      # 벌판은 넓어서 멀리서 본다
+	_scale = zoom * (0.36 if Wilds.holds(at) else 1.0)      # 벌판은 넓어서 멀리서 본다
 	_middle = spot(at) + Vector2(size.x * 0.22 / _scale, 0)      # 두 쪽 사이의 접힌 곳에 놓이지 않게 한다
 	_settle()
 
@@ -189,7 +190,9 @@ func _draw() -> void:
 	if _sheets.has("mountain"):
 		draw_texture_rect(_sheets.mountain, Rect2(_on_page(Vector2(-MOUNTAIN_SIZE.x, -CITY_SIZE.y)), MOUNTAIN_SIZE * _scale), false)
 	if _sheets.has("wilds"):
-		draw_texture_rect(_sheets.wilds, Rect2(_on_page(WILDS_AT), WILDS_SIZE * _scale), false)
+		draw_texture_rect(_sheets.wilds, Rect2(_on_page(WILDS_AT), WILDS_SIZE * Vector2(0.5, 1.0) * _scale), false)
+	if _sheets.has("east"):
+		draw_texture_rect(_sheets.east, Rect2(_on_page(WILDS_AT + WILDS_SIZE * Vector2(0.5, 0.0)), WILDS_SIZE * Vector2(0.5, 1.0) * _scale), false)
 	if "ruin" in found and _sheets.has("ruin"):
 		draw_texture_rect(_sheets.ruin, Rect2(_on_page(RUIN_AT), _sheets.ruin.get_size() * _scale), false)
 	_draw_way()

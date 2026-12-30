@@ -11,6 +11,7 @@ const FETCH_Z := -96.0           ## 이보다 북쪽이면 불러오기 시작�
 const LEAVE_Z := -84.0           ## 이보다 남쪽이면 내려놓는다
 const EDGE_Z := -137.0           ## 숲의 끝. 이보다 북쪽은 도시의 땅이다
 const GATE_Z := -161.0           ## 성문
+const COMING := 250.0            ## 동쪽 벌판에서 이보다 가까이 오면 불러오기 시작한다
 const PEOPLE := 240              ## 도시에 사는 사람 가운데 거리로 나오는 수
 const PARTS := ["models/static.glb", "models/nature.glb", "models/collision.glb", "models/shade.glb", "models/thin.glb", "textures/lightmap.res", "textures/nightmap.res", "textures/daymap.res",
 	"textures/roofing.webp", "textures/roofing_n.webp",
@@ -102,10 +103,14 @@ func _process(_delta: float) -> void:
 		town.process_mode = PROCESS_MODE_DISABLED if deep else PROCESS_MODE_INHERIT
 	if deep:
 		return
-	if town == null and not _building and z < FETCH_Z and not Mountain.on_land(camera.global_position) and not Wilds.holds(camera.global_position):
-		_fetch(z < EDGE_Z + 12.0)
-	elif town != null and z > LEAVE_Z:
+	var afield := Wilds.holds(camera.global_position)      # 왕의 길로 올 때는 멀리서부터 조금씩 불러온다
+	var x := camera.global_position.x
+	if town == null and not _building and z < FETCH_Z and not Mountain.on_land(camera.global_position) and (not afield or x < COMING):
+		_fetch(z < EDGE_Z + 12.0 and not afield)
+	elif town != null and (z > LEAVE_Z or afield and x > COMING + 50.0):
 		_drop()
+	if afield:
+		return
 	if z < GATE_Z - 4.0 and town != null and not _been:
 		_been = true
 		get_tree().call_group("notebook", "learn", "city")

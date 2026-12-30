@@ -50,6 +50,7 @@ func _ready() -> void:
 		plants[kind] = bed.get_meta(kind)
 	_lay_ground()
 	_lay_water()
+	_lay_join()
 	add_child(WildGrass.new())
 	add_child(WildGrass.new(true))
 	add_child(WildTrees.new())
@@ -150,6 +151,37 @@ func firm(at: Vector3, reach := FIRM) -> void:
 			elif away > FIRM * 2.0 and _firm.has(key):
 				_firm[key].queue_free()
 				_firm.erase(key)
+
+
+## 도시의 성문 앞에서 왕의 길까지 잇는 흙길(art/wilds/join.py). 그 둘레의 밟는 땅과, 해자 쪽을 막는 벽도 함께 둔다
+func _lay_join() -> void:
+	var model: Node = load(FOLDER + "models/join.glb").instantiate()
+	add_child(model)
+	var look := ShaderMaterial.new()
+	look.shader = load(FOLDER + "shaders/join.gdshader")
+	look.set_shader_parameter("gravel_tex", load("res://mountain/textures/gravel.webp"))
+	look.set_shader_parameter("gravel_detail", load("res://mountain/textures/gravel_n.webp"))
+	var body := StaticBody3D.new()
+	add_child(body)
+	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if String(node.name).ends_with("turf"):      # 숲의 땅과 벌판 사이를 메우는 풀밭. 보이기만 한다
+			var turf := ShaderMaterial.new()
+			turf.shader = load(FOLDER + "shaders/turf.gdshader")
+			turf.set_shader_parameter("turf_tex", load("res://mountain/textures/turf.webp"))
+			node.material_override = turf
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			continue
+		var shape: ConcavePolygonShape3D = node.mesh.create_trimesh_shape()
+		shape.backface_collision = true
+		var solid := CollisionShape3D.new()
+		solid.shape = shape
+		body.add_child(solid)
+		if String(node.name).ends_with("road"):
+			node.material_override = look
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			node.visibility_range_end = 260.0
+		else:
+			node.queue_free()
 
 
 func _lay_water() -> void:
