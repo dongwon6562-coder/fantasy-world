@@ -29,6 +29,8 @@ func setup(hand: Node3D) -> void:
 func giver() -> PersonTalk:
 	var best: PersonTalk = null
 	var near := NEAR
+	if not is_inside_tree():         # 불러오는 동안에는 건넬 사람이 없다
+		return null
 	for talk: PersonTalk in get_tree().get_nodes_in_group("talkers"):
 		if not talk.is_busy() or not talk.owner.is_visible_in_tree():
 			continue

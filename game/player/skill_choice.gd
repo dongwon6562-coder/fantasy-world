@@ -1,6 +1,6 @@
 class_name SkillChoice
 extends CanvasLayer
-## 솜씨가 한 단계 늘면, 싸움이 끝나고 한숨 돌린 뒤에 기술 둘 가운데 하나를 고르게 한다. 솜씨가 쌓이면 갈라지는 길도 여기서 고른다. 미루면 수첩의 "싸움 솜씨"에서 고를 수 있다.
+## 솜씨가 레벨 10과 20에 닿으면, 싸움이 끝나고 한숨 돌린 뒤에 기술 둘 가운데 하나를 고르게 한다. 솜씨가 쌓이면 갈라지는 길도 여기서 고른다. 미루면 수첩의 "싸움 솜씨"에서 고를 수 있다.
 
 const CALM := 2.2                ## 싸움이 끝나고 이만큼 조용해야 뜬다
 
@@ -61,7 +61,7 @@ func _in_danger() -> bool:
 
 
 func show_choice(art: String, step: int) -> void:
-	_open("%s 솜씨가 늘었다. 무엇을 익힐까?" % Skill.NAMES[art], [art, step], Skill.CHOICES[art][step].map(func(one: Array) -> Button:
+	_open("%s Lv.%d. 무엇을 익힐까?" % [Skill.NAMES[art], (step + 1) * Growth.STRIDE], [art, step], Skill.CHOICES[art][step].map(func(one: Array) -> Button:
 		return _card(one[1], one[2], func() -> void:
 			Skill.choose(art, step, one[0])
 			get_tree().call_group("notice", "tell", "기술을 익혔다: %s" % one[1]))))
@@ -77,7 +77,7 @@ func show_paths() -> void:
 		cards.append(_card(Skill.PATHS[way][0], "%s: %s" % step, func() -> void:
 			Skill.walk(way)
 			get_tree().call_group("notice", "tell", "%s의 길을 한 걸음 걸었다: %s" % [Skill.PATHS[way][0], step[0]]), 206, Skill.path[way]))
-	_open("그동안 싸워 온 몸이 한 단계 자랐다. 어느 길로 갈까?" if Skill.walked() == 0 else "다시 갈림길이다. 어느 길로 한 걸음 더 갈까?", ["path", Skill.walked()], cards)
+	_open(("내 레벨 %d. 어느 길로 갈까?" if Skill.walked() == 0 else "내 레벨 %d. 다시 갈림길이다. 어느 길로 한 걸음 더 갈까?") % Skill.rank(), ["path", Skill.walked()], cards)
 
 
 func _open(words: String, what: Array, cards: Array) -> void:

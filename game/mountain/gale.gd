@@ -53,7 +53,7 @@ static func exposure(at: Vector3) -> float:
 ## 바람 마법으로 바람을 가른다. 불던 바람도 잦아든다
 func part() -> void:
 	if exposure(_player.global_position) > 0.0:
-		_parted = PARTED * Magic.power("wind")
+		_parted = PARTED * Magic.ease_of("wind")
 		if state != "calm":
 			_begin("calm")
 			_until = PARTED

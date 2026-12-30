@@ -67,7 +67,7 @@ func cast() -> void:
 		hand.reach(GATHER)
 	_seed.visible = true
 	var grow := create_tween()
-	grow.tween_property(self, "_gathered", 1.0, GATHER / Magic.power("ice")).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	grow.tween_property(self, "_gathered", 1.0, GATHER / Magic.ease_of("ice")).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	await grow.finished
 	_release()
 	_seed.visible = false
@@ -75,7 +75,7 @@ func cast() -> void:
 	await get_tree().create_timer(0.45).timeout
 	if bare and not hand.is_holding():
 		hand.lower()
-	await get_tree().create_timer(REST / Magic.power("ice")).timeout
+	await get_tree().create_timer(REST / Magic.ease_of("ice") * (0.5 if Magic.can("ice", 4) else 1.0)).timeout
 	_button.modulate.a = 1.0
 	_busy = false
 
@@ -91,7 +91,7 @@ func _load_blade() -> void:
 	_button.modulate.a = 0.4
 	_play("ice_gather")
 	Magic.practise("ice")
-	await get_tree().create_timer(REST * 2.0 / Magic.power("ice")).timeout
+	await get_tree().create_timer(REST * 2.0 / Magic.ease_of("ice")).timeout
 	_button.modulate.a = 1.0
 	_busy = false
 
@@ -102,12 +102,13 @@ func _release() -> void:
 	_play("ice_burst")
 	_from = camera.to_global(PALM)
 	_way = -camera.global_basis.z
-	_reach = REACH * lerpf(1.0, Magic.power("ice"), 0.5)
+	_reach = REACH * lerpf(1.0, Magic.ease_of("ice"), 0.5) * (1.15 if Magic.can("ice", 1) else 1.0)
 	_front = 0.0
 	_blowing = true
 	_struck.clear()
 	for mist: CPUParticles3D in [_breath, _glint]:
 		mist.global_transform = Transform3D(camera.global_basis.orthonormalized(), _from + _way * 0.25)
+		mist.scale = Vector3.ONE * lerpf(1.0, Magic.size("ice"), 0.7)
 		mist.restart()
 	owner.jolt(Vector3(0.012, 0, 0), Vector3.ZERO)
 	Input.vibrate_handheld(35)
@@ -118,7 +119,7 @@ func _release() -> void:
 	var water := water_ahead(camera.global_position, _way, _reach + 1.0)
 	if water.is_finite():
 		get_tree().create_timer(water.distance_to(_from) / SPEED).timeout.connect(func() -> void:
-			IcePatch.freeze(owner.get_parent(), water, WATER * lerpf(1.0, Magic.power("ice"), 0.5))
+			IcePatch.freeze(owner.get_parent(), water, WATER * lerpf(1.0, Magic.ease_of("ice"), 0.5))
 			get_tree().call_group("irma", "see_ice", water))
 
 
@@ -150,11 +151,11 @@ func _physics_process(delta: float) -> void:
 		return
 	_front += SPEED * delta
 	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
-		if _struck.has(beast) or not beast.visible or not _is_in_way(beast.chest(), beast.girth()):
+		if _struck.has(beast) or not beast.visible or not _is_in_way(beast.chest(), beast.girth(), Magic.can("ice", 5)):
 			continue
 		_struck[beast] = true
 		if beast.has_method("is_flying") and beast.is_flying():
-			beast.dazzled(_from, 0.7 * Magic.power("ice"))       # 날개에 서리가 앉아 휘청인다
+			beast.dazzled(_from, 0.7 * Magic.ease_of("ice"))       # 날개에 서리가 앉아 휘청인다
 		elif not Chill.touch(beast, 1.0) and beast.has_method("notice"):
 			beast.notice()
 	for person: PersonTalk in get_tree().get_nodes_in_group("talkers"):
@@ -166,9 +167,9 @@ func _physics_process(delta: float) -> void:
 
 
 ## 서리가 가는 길에 있고 벽에 가리지 않았는가
-func _is_in_way(at: Vector3, wide: float) -> bool:
+func _is_in_way(at: Vector3, wide: float, ring := false) -> bool:
 	var gap := at - _from
-	if gap.length() - wide > minf(_front, _reach) or gap.length() > 1.3 and gap.normalized().dot(_way) < NARROW - 0.10 * wide:
+	if gap.length() - wide > minf(_front, _reach) or gap.length() > 1.3 and gap.normalized().dot(_way) < (-1.0 if ring else NARROW - (0.18 if Magic.can("ice", 2) else 0.0) - 0.10 * wide):
 		return false
 	var query := PhysicsRayQueryParameters3D.create(_from, at, 1)
 	query.exclude = [owner.get_rid()]

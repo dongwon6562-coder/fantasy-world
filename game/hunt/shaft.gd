@@ -12,6 +12,9 @@ const PERSON := 0.85
 
 static var _lying: Array[Shaft] = []
 
+var spare := false               ## 곁들여 쏜 화살. 박히면 부러진다
+
+var _through := []               # 뚫고 지나간 것
 var _speed := Vector3.ZERO
 var _power := 1.0
 var _from := Vector3.ZERO        # 쏜 사람의 자리
@@ -79,17 +82,21 @@ func _pierce(from: Vector3, to: Vector3) -> bool:
 				_leave()
 			return true
 	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
-		if not beast.visible or not beast.has_method("cut") or beast.has_method("is_out") and beast.is_out():
+		if not beast.visible or not beast.has_method("cut") or beast.has_method("is_out") and beast.is_out() or beast in _through:
 			continue
 		var chest: Vector3 = beast.chest()
 		var near := Geometry3D.get_closest_point_to_segment(chest, from, to)
 		if near.distance_to(chest) > beast.girth() * 1.05:
 			continue
-		var soft: bool = beast.cut(_from, _power * BITE * Settings.might() * Chill.crack(beast) * Blade.hunted(beast, _from), _power > 1.1)
+		var soft: bool = beast.cut(_from, _power * BITE * Settings.might() * Chill.crack(beast) * Blade.hunted(beast, _from) * Foe.dealt(beast, Skill.level("bow")), _power > 1.1)
 		_hit(near, not soft)
 		if soft:
 			Skill.practise("bow", 1.0 + clampf(away / 25.0, 0.0, 1.0), beast)
 			_owner.punch(0.35)
+			if Skill.can("bow", 4) and _through.is_empty():      # 뚫고 뒤의 것까지 간다
+				_through.append(beast)
+				_power *= 0.8
+				return false
 		_leave()
 		return true
 	for person: PersonTalk in get_tree().get_nodes_in_group("talkers"):
@@ -137,7 +144,7 @@ func _stick(wall: Dictionary) -> void:
 	get_tree().call_group("herd", "hear_arrow", wall.position)
 	get_tree().call_group("animals", "dread", wall.position)
 	_quiver_in_place()
-	if randf() > WHOLE:              # 대가 부러져 못 쓴다
+	if spare or randf() > WHOLE:              # 대가 부러져 못 쓴다
 		_break()
 	else:
 		var spot := Spot.new(Vector3(0, 0, -LONG * 0.55), 2.4, func(_who = null) -> String: return "화살 뽑기")

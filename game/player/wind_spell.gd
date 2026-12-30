@@ -66,7 +66,7 @@ func cast() -> void:
 	await get_tree().create_timer(0.45).timeout
 	if bare and not hand.is_holding():
 		hand.lower()
-	await get_tree().create_timer(REST / Magic.power("wind") - 0.3).timeout
+	await get_tree().create_timer(maxf(REST / Magic.ease_of("wind") * (0.5 if Magic.can("wind", 4) else 1.0) - 0.3, 0.05)).timeout
 	_button.modulate.a = 1.0
 	_busy = false
 
@@ -81,7 +81,7 @@ func _load_blade() -> void:
 	_busy = true
 	_button.modulate.a = 0.4
 	_play("wind_gather")
-	await get_tree().create_timer(REST * 2.0 / Magic.power("wind")).timeout
+	await get_tree().create_timer(REST * 2.0 / Magic.ease_of("wind")).timeout
 	_button.modulate.a = 1.0
 	_busy = false
 
@@ -92,7 +92,7 @@ func _release() -> void:
 	_play("wind_gust")
 	_from = camera.to_global(PALM)
 	_way = -camera.global_basis.z
-	_reach = REACH * lerpf(1.0, Magic.power("wind"), 0.6)
+	_reach = REACH * lerpf(1.0, Magic.ease_of("wind"), 0.6) * (1.15 if Magic.can("wind", 1) else 1.0)
 	_front = 0.0
 	_blowing = true
 	_struck.clear()
@@ -118,7 +118,9 @@ func _physics_process(delta: float) -> void:
 		var at: Vector3 = thing.wind_at()
 		if at.is_finite() and at.distance_to(_from) < minf(_front, _reach) and _is_in_wind(at):
 			_struck[thing] = true
-			thing.blow(_from, Magic.power("wind") * (1.0 - 0.35 * at.distance_to(_from) / _reach))
+			thing.blow(_from, Magic.ease_of("wind") * (1.0 - 0.35 * at.distance_to(_from) / _reach))
+			if Magic.can("wind", 3) and thing.has_method("shoved"):
+				thing.shoved(_from, 0.8)
 	if _front > _reach * 1.5:
 		_blowing = false
 		_gust.visible = false
@@ -127,7 +129,7 @@ func _physics_process(delta: float) -> void:
 ## 바람이 가는 길에 있고 벽에 가리지 않았는가
 func _is_in_wind(at: Vector3) -> bool:
 	var gap := at - _from
-	if gap.length() > 1.3 and gap.normalized().dot(_way) < NARROW:
+	if gap.length() > 1.3 and gap.normalized().dot(_way) < (-1.0 if Magic.can("wind", 5) else NARROW - (0.18 if Magic.can("wind", 2) else 0.0)):
 		return false
 	var query := PhysicsRayQueryParameters3D.create(_from, at)
 	query.exclude = [owner.get_rid()]

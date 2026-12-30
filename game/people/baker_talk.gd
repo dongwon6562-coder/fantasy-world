@@ -221,7 +221,7 @@ func _pay_wages() -> void:
 	_worked = Day.count
 	_say("job_good" if good == WORK else "job_some" if good > 0 else "job_bad", _offer_topics)
 	if good > 0:
-		Purse.gain(good + int(good == WORK))
+		Purse.gain(good + int(good == WORK) + (2 if Life.has("bake", 3) else 0))
 		get_tree().call_group("notebook", "learn", "bake")
 
 

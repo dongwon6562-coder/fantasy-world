@@ -133,7 +133,7 @@ func burn(from: Vector3, fire := true) -> void:
 	if state == "roar":
 		return
 	if _stuck > 0.0:
-		hp -= _k.burn * Magic.power("fire")
+		hp -= _k.burn * Foe.burn(self)
 		(body as WardenBody).hurt = 1.0
 	super(from, fire)
 

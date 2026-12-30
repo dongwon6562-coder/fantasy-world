@@ -28,6 +28,7 @@ var _near := 0.0                 # 끌어온 정도
 var _run := 0.0                  # 달아나는 시간. 음수면 쉬는 시간
 var _holding := false
 var _caught := 0
+var _size := 1.0                 # 월척은 크다
 var _day := -1
 var _known := false
 var _lean := Vector3.ZERO
@@ -244,7 +245,7 @@ func _cast() -> void:
 		return
 	_plop(0.8)
 	state = "wait"
-	_wait = randf_range(4.0, 11.0) * pow(TIRED, _caught) * (0.6 if Weather.is_raining() else 1.0)
+	_wait = randf_range(4.0, 11.0) * pow(TIRED, _caught) * (0.6 if Weather.is_raining() else 1.0) * (0.6 if Life.has("fish", 2) else 1.0)
 	_nibble = 0.0
 	_say_act("당기기")
 
@@ -273,6 +274,7 @@ func _hook() -> void:
 	_fish = Kit.food("trout")
 	add_child(_fish)
 	_fish.top_level = true
+	_size = 1.6 if Life.has("fish", 5) else 1.0
 	if _caught == 0:
 		_tell("걸렸다! 힘껏 달아날 때는 손을 놓자.")
 
@@ -317,7 +319,7 @@ func _wait_for_bite(delta: float) -> void:
 		Input.vibrate_handheld(12)
 	if _wait <= 0.0:
 		state = "bite"
-		_wait = WINDOW
+		_wait = WINDOW * (1.0 + 0.4 * Life.ease_of("fish") + (0.3 if Life.has("fish", 1) else 0.0))
 		_plop(0.7)
 		Input.vibrate_handheld(120)
 
@@ -330,7 +332,7 @@ func _fight(delta: float) -> void:
 			_plop(0.6)
 	var fleeing := _run > 0.0
 	if _holding:
-		_tension += delta * (0.85 if fleeing else 0.22)
+		_tension += delta * (0.85 if fleeing else 0.22) * lerpf(1.0, 0.8, Life.ease_of("fish")) * (0.75 if Life.has("fish", 3) else 1.0)
 		_near += delta * (0.05 if fleeing else 0.24)
 	else:
 		_tension -= delta * 0.75
@@ -362,6 +364,7 @@ func _fight(delta: float) -> void:
 	if _tension >= 1.0:
 		_play("res://forest/sounds/snap.ogg", -3.0)
 		_fish.queue_free()
+		Life.practise("fish", 0.3)
 		_tell("줄이 끊어졌다. 달아날 때는 늦춰야 한다.")
 		_reel_in()
 	elif _near >= 1.0:
@@ -388,16 +391,20 @@ func _land() -> void:
 		_bob.global_position = mouth - Vector3(0, 0.02, 0)
 		# 입이 줄에 걸려 머리를 위로 하고 매달린 채 퍼덕인다
 		var flap := sin(t * 70.0) * 0.32 * (1.0 - smoothstep(0.35, 0.9, t))
-		_fish.global_basis = eye.global_basis * Basis.from_euler(Vector3(0.12, -0.35 + flap, -PI / 2.0 + swing * 2.0 + flap * 0.4))
+		_fish.global_basis = eye.global_basis * Basis.from_euler(Vector3(0.12, -0.35 + flap, -PI / 2.0 + swing * 2.0 + flap * 0.4)).scaled(Vector3.ONE * _size)
 		_fish.global_position = mouth - _fish.global_basis * MOUTH, 0.0, 1.0, 2.6)
 	await get_tree().create_timer(1.1).timeout
 	var first := Bag.count("trout") == 0 and _caught == 0
 	_caught += 1
+	Life.practise("fish", 1.6)
+	var pair := Life.has("fish", 5) or Life.has("fish", 4) and randf() < 0.35
 	if Bag.count("trout") >= Bag.ROOM:
 		_tell("가방이 꽉 차서 놓아주었다.")
 	else:
 		Bag.put("trout")
-		_tell("송어를 낚았다! 브루노가 좋아할 것 같다." if first else "송어를 낚았다! (%d)" % Bag.count("trout"))
+		if pair and Bag.count("trout") < Bag.ROOM:      # 큰 것은 두 마리 몫이다
+			Bag.put("trout")
+		_tell("송어를 낚았다! 브루노가 좋아할 것 같다." if first else "월척이다! 두 마리 몫은 되겠다. (%d)" % Bag.count("trout") if Life.has("fish", 5) else "두 마리가 함께 걸렸다! (%d)" % Bag.count("trout") if pair else "송어를 낚았다! (%d)" % Bag.count("trout"))
 	await lift.finished
 	_line.visible = false
 	if is_instance_valid(_fish):

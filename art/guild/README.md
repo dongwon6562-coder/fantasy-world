@@ -30,7 +30,10 @@
 - `game/player/blade.gd` 칼과 방패. 누르면 바로 치켜들고, 그대로 누르고 있으면 힘을 모은다. 불과 바람을 실은 칼, 방패로 밀치기, 되치기도 여기 있다. 칼에 붙는 빛줄기와 불길은 `blade_glow.gd`
 - `game/player/sidestep.gd` 비키기. 상대의 `threat()`가 0.55를 넘을 때 비키면 스친 것으로 친다
 - `game/player/player.gd`의 `stop_short`, `slow`, `punch`, `lunge`가 손맛을 낸다. 시간의 흐름(`Engine.time_scale`)은 여기서만 바꾼다
-- `game/system/skill.gd` 칼, 방패, 몸놀림이 는 정도와 고른 기술. 기술을 더하려면 `CHOICES`에 적고 `Skill.has(열쇠)`로 묻는다. 고르는 창은 `player/skill_choice.gd`, 수첩에서는 `_fight_page`
+- 레벨의 셈은 `game/system/growth.gd`(레벨 1~100, 세기 `might`, 빠르기 `deftness`). `skill.gd` 싸움, `magic.gd` 마법, `life.gd` 생활이 함께 쓴다. 세계의 자: 10 제 몫을 하는 모험가, 30 이름난 전사, 50 아우렌펠트에서 가장 센 사람, 70~80 세계 최강, 100 사실상 없음
+- 10레벨마다 열리는 것은 각 파일의 `MOVES`에 이름과 설명을 적고, 쓰는 곳에서 `Skill.can(솜씨, 마디)`, `Magic.can`, `Life.has`로 묻는다. 레벨 10과 20의 고르는 기술은 `Skill.CHOICES`와 `Skill.has(열쇠)`. 60 위는 비어 있고 새 왕국과 함께 채운다
+- 내 레벨은 가장 잘하는 다섯 가지의 평균(`Skill.rank`). 갈림길은 `PATH_AT`
+- 몬스터의 레벨과 이름은 `game/beasts/foe.gd`. 새 몬스터는 `NAMES`, `LEVELS`, `kind_of`에 더한다. 레벨 차이가 주고받는 아픔에 곱해지고, 머리 위의 글은 `game/ui/foe_marks.gd`가 적는다. 오를 때의 알림은 `game/ui/level_slip.gd`
 - 싸울 상대는 "beasts" 그룹에 들고 `chest()`, `girth()`, `is_hunting()`, `cut()`에 답한다. 있으면 쓰는 것: `might()` 센 정도, `threat()` 곧 때릴 참인 정도, `is_open()` 빈틈, `shoved()`, `dazzled()`, `smoulder()`, `parried()`
 - `fight_sounds.py` 비키는 발, 힘껏 베기, 스쳐 지나간 순간 같은 소리
 - `soundlab.py` 소리를 셈해 만드는 연장(잡음, 울림, 휘두르는 바람, 둔탁한 소리). `impact_sounds.py`가 이것으로 무기마다 휘두르는 소리(`swing_`), 살을 베는 소리(`flesh_`), 쇠와 돌과 껍질에 부딪히는 소리(`iron_`, `stone_`, `shell_`), 몸이 울리는 소리(`body_`), 마무리(`slay`), 돌트롤과 던진 돌의 소리를 만든다. 어느 것을 쓸지는 `handling.gd`의 `sound`, `dull`, `heft`와 상대의 `made_of()`가 정한다

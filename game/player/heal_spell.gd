@@ -101,9 +101,13 @@ func cast() -> void:
 	_motes.emitting = true
 	_lamp.visible = true
 	get_tree().call_group("talkers", "see_magic", "heal", global_position, HEAR)
-	await create_tween().tween_property(self, "_flow", 1.0, GIVE / Magic.power("heal")).finished
-	owner.hunger.full = maxf(owner.hunger.full - COST, 0.0)
-	what.do.call(Magic.power("heal"))
+	await create_tween().tween_property(self, "_flow", 1.0, GIVE / Magic.ease_of("heal")).finished
+	owner.hunger.full = maxf(owner.hunger.full - COST * (0.5 if Magic.can("heal", 2) else 1.0), 0.0)
+	what.do.call(Magic.power("heal") * (1.2 if Magic.can("heal", 1) else 1.0))
+	if what.at.is_finite() and Magic.can("heal", 3):
+		owner.wounds.heal(SELF * 0.6)
+	elif not what.at.is_finite() and Magic.can("heal", 5):
+		owner.wounds.heal(1.0)
 	Magic.practise("heal")
 	Input.vibrate_handheld(30)
 	if what.word:
@@ -114,7 +118,7 @@ func cast() -> void:
 	_lamp.visible = false
 	if bare and not hand.is_holding():
 		hand.lower()
-	await get_tree().create_timer(REST / Magic.power("heal")).timeout
+	await get_tree().create_timer(REST / Magic.ease_of("heal") * (0.5 if Magic.can("heal", 4) else 1.0)).timeout
 	_button.modulate.a = 1.0
 	_busy = false
 
@@ -124,12 +128,12 @@ func _process(delta: float) -> void:
 		return
 	var beat := 0.92 + 0.08 * sin(Time.get_ticks_msec() * 0.006)
 	_look.set_shader_parameter("power", _power * beat)
-	_glow.scale = Vector3.ONE * lerpf(0.05, 0.24, _power)
+	_glow.scale = Vector3.ONE * lerpf(0.05, 0.24, _power) * lerpf(1.0, Magic.size("heal"), 0.6)
 	_hand_lamp.light_energy = 0.16 * _power * beat
 	var palm: Vector3 = get_parent().to_global(PALM)
 	var to: Vector3 = _goal if _goal.is_finite() else get_parent().global_position - get_parent().global_basis.z * 0.5 - Vector3(0, 0.45, 0)
 	_lamp.global_position = palm.lerp(to + Vector3(0, 0.25, 0), smoothstep(0.0, 0.5, _flow))
-	_lamp.light_energy = 1.1 * _power * beat
+	_lamp.light_energy = 1.1 * _power * beat * Magic.size("heal")
 	# 빛 알갱이가 손에서 건너가 둘레를 감돈다
 	_motes.global_position = palm.lerp(to, smoothstep(0.0, 0.35, _flow))
 	_motes.emission_sphere_radius = lerpf(0.05, 0.42 if _goal.is_finite() else 0.26, smoothstep(0.2, 0.6, _flow))

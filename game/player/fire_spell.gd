@@ -15,6 +15,8 @@ const ARM_LAYER := 4
 const BURN := 0.55               ## 사람이 한 번 맞았을 때 다치는 만큼
 const TOUCH := 0.36              ## 사람의 몸에서 이만큼 안을 지나면 맞는다
 const CLOSE := 1.0               ## 이만큼 가까이 스치면 놀란다
+const BLAST := [0.0, 0.0, 2.6, 2.6, 2.6, 5.0]      ## 레벨 10마다, 터진 불이 곁의 몬스터까지 태우는 거리
+const AGAIN := 1.3               ## 꺼지지 않는 불이 한 번 더 타기까지
 const HEAR := 14.0               ## 이 안에 있는 사람은 불을 본다
 
 var _button: Button
@@ -81,13 +83,13 @@ func cast() -> void:
 	_play("fire_gather")
 	_handful.visible = true
 	var grow := create_tween()
-	grow.tween_property(self, "_power", 1.0, GATHER / Magic.power("fire")).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	grow.tween_property(self, "_power", 1.0, GATHER / Magic.ease_of("fire")).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	await grow.finished
 	_throw()
 	_handful.visible = false
 	if bare and not hand.is_holding():
 		hand.lower()
-	await get_tree().create_timer(REST / Magic.power("fire")).timeout
+	await get_tree().create_timer(REST / Magic.ease_of("fire") * (0.5 if Magic.can("fire", 4) else 1.0)).timeout
 	_button.modulate.a = 1.0
 	_busy = false
 
@@ -105,7 +107,7 @@ func _light_blade() -> void:
 	Magic.practise("fire")
 	get_tree().call_group("talkers", "see_fire", global_position, HEAR)
 	get_tree().call_group("city", "see_fire", global_position)
-	await get_tree().create_timer(REST * 2.0 / Magic.power("fire")).timeout
+	await get_tree().create_timer(REST * 2.0 / Magic.ease_of("fire")).timeout
 	_button.modulate.a = 1.0
 	_busy = false
 
@@ -147,8 +149,8 @@ func _physics_process(delta: float) -> void:
 		var chest: Vector3 = beast.chest()
 		if beast.visible and Geometry3D.get_closest_point_to_segment(chest, from, to).distance_to(chest) < beast.girth():
 			Chill.crack(beast)       # 얼어 있던 것은 불에 녹는다
-			_explode(chest - _velocity.normalized() * (beast.girth() - 0.07))   # 짐승의 앞쪽에서 터져야 불길이 보인다
-			beast.burn(from)
+			_explode(chest - _velocity.normalized() * (beast.girth() - 0.07), beast)   # 짐승의 앞쪽에서 터져야 불길이 보인다
+			_burn(beast, from)
 			return
 	for person: PersonTalk in get_tree().get_nodes_in_group("talkers"):
 		if not person.owner.visible or Company.is_shielded(person):
@@ -170,10 +172,10 @@ func _physics_process(delta: float) -> void:
 	query.exclude = [owner.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit:
-		_explode(hit.position + hit.normal * 0.08)
 		var struck: Node = hit.collider.get_parent()      # 몸이 긴 짐승은 끝에 맞기도 한다
+		_explode(hit.position + hit.normal * 0.08, struck)
 		if struck.is_in_group("beasts"):
-			struck.burn(from)
+			_burn(struck, from)
 		for harm: PersonHarm in get_tree().get_nodes_in_group("harm"):   # 쓰러져 있는 사람
 			if harm.state == "down" and harm.chest().distance_to(hit.position) < 0.8:
 				_scorch(harm, from)
@@ -205,24 +207,41 @@ func _process(delta: float) -> void:
 	_time += delta
 	var flicker := 0.85 + 0.25 * sin(_time * 23.0) * sin(_time * 13.7) + 0.1 * sin(_time * 41.0)
 	if _handful.visible:
-		_handful.scale = Vector3.ONE * maxf(_power, 0.01) * 0.115
+		_handful.scale = Vector3.ONE * maxf(_power, 0.01) * 0.115 * lerpf(1.0, Magic.size("fire"), 0.45)
 		_handful.position = PALM + Vector3(0, -0.018, 0.015)
 		_palm_lamp.light_energy = 0.11 * _power * flicker
 		_glare.light_energy = 1.7 * _power * flicker
 	if _flying:
 		_lamp.light_energy = 3.2 * flicker * (1.0 + _fanned)
-		_core.scale = Vector3.ONE * (1.0 + _fanned * 1.3)
+		_core.scale = Vector3.ONE * (1.0 + _fanned * 1.3) * Magic.size("fire")
 	elif _flash > 0.0:
 		_flash = maxf(_flash - delta * 1.6, 0.0)
-		_lamp.light_energy = 9.0 * _flash * _flash * flicker
-		_core.scale = Vector3.ONE * lerpf(2.6, 0.9, _flash) * (1.0 + 0.5 * _fanned)
+		_lamp.light_energy = 9.0 * _flash * _flash * flicker * lerpf(1.0, Magic.size("fire"), 0.6)
+		_core.scale = Vector3.ONE * lerpf(2.6, 0.9, _flash) * (1.0 + 0.5 * _fanned) * Magic.size("fire")
 		_core.material_override.set_shader_parameter("power", _flash * _flash * 1.4)
 		if _flash == 0.0:
 			_ball.visible = false
 
 
-func _explode(at: Vector3) -> void:
+## 맞은 것을 태운다. 꺼지지 않는 불을 익혔으면 잠시 뒤 한 번 더 탄다
+func _burn(beast: Node3D, from: Vector3) -> void:
+	beast.burn(from)
+	if not Magic.can("fire", 3):
+		return
+	await get_tree().create_timer(AGAIN).timeout
+	if is_instance_valid(beast) and beast.is_inside_tree() and beast.visible and not (beast.has_method("is_out") and beast.is_out()):
+		beast.burn(from)
+
+
+## struck은 바로 맞은 것. 그것 말고 곁에 있는 몬스터도 불길에 닿으면 탄다
+func _explode(at: Vector3, struck: Node = null) -> void:
 	_land(at)
+	var wide: float = BLAST[mini(Magic.tier("fire"), 5)]
+	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
+		if wide > 0.0 and beast != struck and beast.visible and not (beast.has_method("is_out") and beast.is_out()) and beast.chest().distance_to(at) - beast.girth() * 0.6 < wide:
+			_burn(beast, at)
+	for sparks: CPUParticles3D in [_embers, _puff]:
+		sparks.scale = Vector3.ONE * Magic.size("fire")
 	_flash = 1.0
 	_embers.global_position = at
 	_embers.restart()

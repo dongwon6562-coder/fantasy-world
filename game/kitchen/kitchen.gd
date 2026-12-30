@@ -421,7 +421,7 @@ func _boil(delta: float) -> void:
 	done = minf(done + delta / COOK_TIME * (1.0 + clampf(absf(_swirl) * 0.25, 0.0, 0.6)), 3.0)
 	_unstirred += delta
 	if _unstirred > UNSTIRRED and _bits.get_child_count() > 0:
-		scorch = minf(scorch + delta / SCORCH_TIME, 1.0)
+		scorch = minf(scorch + delta / SCORCH_TIME * lerpf(1.0, 0.8, Life.ease_of("cook")) * (0.5 if Life.has("cook", 1) else 1.0), 1.0)
 		if _told < 3 and scorch > 0.12:
 			_told = 3
 			_notice("바닥이 눌어붙는 냄새가 난다. 저어야겠다.")
@@ -447,7 +447,7 @@ func _refresh_broth() -> void:
 	material.set_shader_parameter("scorch", scorch)
 	var level := lerpf(EMPTY_LEVEL, FULL_LEVEL, clampf(contents.size() / float(Recipe.MOST), 0.0, 1.0))
 	if left > 0:
-		level -= 0.032 * (Recipe.servings(contents) - left)
+		level -= 0.032 * (Recipe.servings(contents, Life.level("cook") / Growth.STRIDE) - left)
 	_broth.position.y = level
 	_bits.position.y = level
 	_steam.position.y = level + 0.03
@@ -743,13 +743,15 @@ func _serve() -> void:
 		return
 	_moving = true
 	_refresh_screen()
+	var craft: int = Life.level("cook") / Growth.STRIDE
 	if left == 0:
-		left = Recipe.servings(contents)
+		left = Recipe.servings(contents, craft)
+		Life.practise("cook", 0.4 + 2.0 * Recipe.judge(contents, done, scorch).good)
 	_play("ladle", _pot.position, -4.0)
 	_swirl += 1.6
 	await get_tree().create_timer(1.1).timeout
 	left -= 1
-	var soup := Soup.new(contents, done, scorch)
+	var soup := Soup.new(contents, done, scorch, craft)
 	var more := left
 	if left == 0:
 		_empty()

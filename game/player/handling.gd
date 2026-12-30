@@ -73,6 +73,15 @@ const WAYS := {
 }
 
 
+## 레벨 30에서 이어 치기의 끝에 붙는 한 번. leap은 치면서 뛰어드는 빠르기
+const FINALE := {
+	"blade": {path = [[Vector3(0.36, -0.42, -0.36), Vector3(0.62, -0.62, -0.30), Vector3(-0.50, 0.75, -0.40)], [Vector3(0.08, -0.12, -0.68), Vector3(0.05, 0.05, -1.0), Vector3(-0.55, 0.85, 0)], [Vector3(-0.14, 0.08, -0.48), Vector3(-0.62, 0.78, -0.10), Vector3(-0.60, 0.20, 0.75)]], rise = 0.20, fall = 0.090, power = 2.2, heavy = true, wide = 0.45, shove = 0.9, leap = 4.6, turn = Vector2(0.012, 0.030)},
+	"spear": {path = [[Vector3(0.26, -0.24, 0.08), Vector3(-0.12, 0.06, -1.0), Vector3(0, -1, 0)], [Vector3(0.10, -0.21, -0.44), Vector3(-0.05, 0.05, -1.0), Vector3(0, -1, 0)], [Vector3(0.09, -0.22, -0.52), Vector3(-0.04, 0.04, -1.0), Vector3(0, -1, 0)]], rise = 0.20, fall = 0.080, power = 2.3, heavy = true, pierce = true, shove = 0.8, leap = 7.0, turn = Vector2(0.0, -0.020)},
+	"great": {path = [[Vector3(0.36, -0.08, -0.32), Vector3(0.88, 0.12, 0.44), Vector3(-0.45, 0.05, -0.90)], [Vector3(0.05, -0.17, -0.62), Vector3(-0.05, 0.0, -1.0), Vector3(-1.0, -0.05, 0)], [Vector3(-0.32, -0.20, -0.38), Vector3(-0.94, -0.02, 0.34), Vector3(-0.34, -0.10, 0.92)]], rise = 0.40, fall = 0.130, power = 2.7, heavy = true, wide = -1.0, leap = 1.6, turn = Vector2(0.050, 0.0)},
+	"knife": {path = [[Vector3(0.40, -0.06, -0.34), Vector3(0.90, 0.20, 0.20), Vector3(-0.30, 0.10, -0.95)], [Vector3(0.10, -0.14, -0.62), Vector3(-0.10, 0.04, -1.0), Vector3(-1.0, -0.15, 0)], [Vector3(-0.10, -0.24, -0.50), Vector3(-0.88, -0.08, -0.40), Vector3(-0.40, -0.30, 0.85)]], rise = 0.13, fall = 0.070, power = 1.7, both = true, heavy = true, wide = -1.0, leap = 3.0, turn = Vector2(0.024, 0.0)},
+}
+
+
 const HANDS := {"shield": "한 손으로 쓴다. 왼손에 방패를 든다.", "two": "두 손으로 쥔다. 방패는 쓰지 못하고 무기로 막는다.", "second": "두 손에 하나씩 든다. 방패는 쓰지 못한다."}
 
 

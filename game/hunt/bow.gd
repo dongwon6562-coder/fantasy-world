@@ -12,6 +12,7 @@ const TIRES := 2.6               ## 이만큼 당기고 있으면 팔이 떨리�
 const NOCK := 0.62               ## 새 화살을 먹이는 데 걸리는 시간
 const FAST := Vector2(20.0, 50.0)      ## 화살의 빠르기: 겨우 당겼을 때와 다 당겼을 때
 const LEVEL := 16.0              ## 화살이 겨눈 점을 지나는 거리. 그보다 멀면 조금씩 떨어진다
+const SPREAD := 0.045            ## 곁들인 화살이 벌어지는 각도
 const TOUCH := 0.72              ## 당기는 동안 둘러보는 빠르기
 const GRIP := Vector3(0.0, -0.034, -0.008)      ## 쥔 손의 한가운데(팔 모형의 자리)
 const HOOK := Vector3(-0.006, -0.043, -0.035)   ## 시위가 걸리는 손가락 안쪽(팔 모형의 자리)
@@ -250,6 +251,12 @@ func _loose() -> void:
 	var shaft := Shaft.new()
 	get_tree().current_scene.add_child(shaft)
 	shaft.fly(tip, speed, strength, owner)
+	if pull >= 1.0 and Skill.can("bow", 3):      # 겹화살, 화살비: 곁들인 화살은 통에서 줄지 않고 다시 뽑을 수도 없다
+		for side: float in [-1.0, 1.0] if Skill.can("bow", 5) else [1.0]:
+			var more := Shaft.new()
+			more.spare = true
+			get_tree().current_scene.add_child(more)
+			more.fly(tip, speed.rotated(camera.global_basis.y, side * SPREAD), strength * 0.6, owner)
 	_play("res://company/sounds/bow_shot.ogg", lerpf(-8.0, 0.0, power))
 	Input.vibrate_handheld(int(30 + 30 * power))
 	owner.jolt(Vector3(0.010 * power, 0, 0), Vector3.ZERO)
@@ -259,7 +266,7 @@ func _loose() -> void:
 	_kick = power
 	pull = 0.0
 	_held = 0.0
-	_ready_in = NOCK / (1.45 if Skill.has("swift") else 1.0) / Skill.power("bow") + 0.30
+	_ready_in = NOCK / (1.45 if Skill.has("swift") else 1.0) / Skill.ease_of("bow") + 0.30
 
 
 ## 지금 겨눈 쪽(세상 좌표)
@@ -287,7 +294,7 @@ func _process(delta: float) -> void:
 			_creak.volume_db = -5.0
 			_creak.play()
 		var before := pull
-		pull = minf(pull + delta / TIME * Skill.power("bow") * (1.35 if Skill.has("swift") else 1.0) * Gear.worth("bow", "ease"), 1.0)
+		pull = minf(pull + delta / TIME * Skill.ease_of("bow") * (1.35 if Skill.has("swift") else 1.0) * Gear.worth("bow", "ease"), 1.0)
 		if pull >= 1.0:
 			_held += delta
 			if before < 1.0:
@@ -308,7 +315,7 @@ func _process(delta: float) -> void:
 
 ## 숨과 걸음, 지친 팔이 겨눈 곳을 흔든다
 func _sway(_delta: float) -> void:
-	var steady: float = Skill.power("bow") * (2.4 if Skill.has("hold") else 1.0) * (1.35 if low else 1.0)
+	var steady: float = Skill.ease_of("bow") * (2.4 if Skill.has("hold") else 1.0) * (1.35 if low else 1.0)
 	var tired := smoothstep(TIRES, TIRES + 3.0, _held / (2.2 if Skill.has("hold") else 1.0))
 	var walk: float = clampf(Vector2(owner.velocity.x, owner.velocity.z).length() / 1.5, 0.0, 1.0)
 	var much: float = (0.0030 + 0.016 * tired + 0.014 * walk + 0.012 * (1.0 - owner.wounds.health)) / steady
@@ -331,7 +338,7 @@ func _stand(step: float, drawn: float) -> void:
 		_stave.bend(nock)
 	# 오른손: 쏜 다음 화살통으로 갔다가 새 화살을 쥐고 돌아온다
 	var fresh := Gear.arrows > 0
-	var fetch := NOCK / (1.45 if Skill.has("swift") else 1.0) / Skill.power("bow")
+	var fetch := NOCK / (1.45 if Skill.has("swift") else 1.0) / Skill.ease_of("bow")
 	var gone := clampf(_ready_in / fetch, 0.0, 1.0) if fresh else 1.0
 	var hidden := smoothstep(0.0, 0.62, gone)
 	if _ready_in > fetch:            # 놓은 손이 뒤로 흘러 나간다

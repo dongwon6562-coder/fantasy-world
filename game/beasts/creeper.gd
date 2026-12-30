@@ -5,7 +5,7 @@ extends Node3D
 
 signal slain
 
-const TOUGH := 78.0
+const TOUGH := 101.0
 const LAKE := 47.0                ## 언 호수의 높이. IceCave.LAKE와 같다
 const STAND := CreeperBody.STAND
 const RADII := Vector2(14.6, 12.8)       ## 호수에서 돌아다니는 넓이
@@ -728,7 +728,7 @@ func burn(from: Vector3, _fire := true) -> void:
 		_hint_soft = true
 		_tell("soft", "껍질이 벌겋게 달아올랐다. 식기 전에 그 자리를 베자.")
 	body.hurts[i] = 1.0
-	_take(1.5 * Magic.power("fire"), from)
+	_take(1.5 * Foe.burn(self), from)
 
 
 func smoulder() -> void:

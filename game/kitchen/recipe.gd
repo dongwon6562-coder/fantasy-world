@@ -20,8 +20,8 @@ const SICK := 0.34               ## 붉은 버섯 하나를 넣은 한 그릇에
 
 
 ## 몇 그릇이 나오는가
-static func servings(contents: Array) -> int:
-	return clampi(ceili(contents.size() / 2.0), 1, 3)
+static func servings(contents: Array, craft := 0) -> int:
+	return clampi(ceili(contents.size() / 2.0), 1, 3) + int(craft >= 3)
 
 
 static func count(contents: Array, kind: String) -> int:
@@ -44,8 +44,8 @@ static func thickness(contents: Array, done: float) -> float:
 	return clampf(solid / 6.5 * clampf(done, 0.2, 1.3), 0.0, 1.0)
 
 
-## 한 그릇: {title, words, good, fill, heal, hearty}
-static func judge(contents: Array, done: float, scorch: float) -> Dictionary:
+## 한 그릇: {title, words, good, fill, heal, hearty}. craft는 끓인 사람의 솜씨(레벨 10마다 1)
+static func judge(contents: Array, done: float, scorch: float, craft := 0) -> Dictionary:
 	var kinds := {}
 	for kind: String in contents:
 		kinds[kind] = count(contents, kind)
@@ -69,6 +69,7 @@ static func judge(contents: Array, done: float, scorch: float) -> Dictionary:
 	good -= 0.30 * bitter
 	good -= 0.16 if vegetables + int(kinds.has("bread")) < 2 else 0.0
 	good -= 0.14 if kinds.get("apple", 0) > 1 and kinds.has("onion") else 0.0      # 달고 매운 것이 다툰다
+	good += 0.10 if craft >= 2 else 0.0
 	var words := "따뜻하다. 재료 맛이 골고루 난다."
 	if vegetables == 0 and not kinds.has("bread"):
 		words = "쓰지만 몸이 후끈해진다." if kinds.has("root") else "향긋한 물맛이다."
@@ -106,8 +107,8 @@ static func judge(contents: Array, done: float, scorch: float) -> Dictionary:
 	var fill: float = (vegetables * 0.17 + kinds.get("trout", 0) * 0.16 + kinds.get("egg", 0) * 0.12 + kinds.get("venison", 0) * 0.30 - kinds.get("berry", 0) * 0.09 + kinds.get("bread", 0) * 0.24 + (contents.size() - vegetables) * 0.03) / bowls + 0.10
 	return {
 		title = title(kinds, contents, vegetables), words = words, good = good, fill = clampf(fill * (0.75 if done < DONE else 1.0), 0.08, 0.95),
-		heal = clampf(0.16 + 0.34 * kinds.get("root", 0) / bowls * 1.5, 0.0, 0.9) if poison == 0 else 0.0,
-		hearty = HEARTY if good >= TASTY and poison == 0 else 0.0, sick = minf(SICK * poison / bowls * 1.5, 0.75),
+		heal = clampf(0.16 + 0.34 * kinds.get("root", 0) / bowls * 1.5, 0.0, 0.9) + (0.15 if craft >= 4 else 0.0) if poison == 0 else 0.0,
+		hearty = HEARTY * (2.0 if craft >= 5 else 1.0) if good >= TASTY and poison == 0 else 0.0, sick = minf(SICK * poison / bowls * 1.5, 0.75),
 	}
 
 

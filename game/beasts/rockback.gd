@@ -371,7 +371,7 @@ func burn(from: Vector3, _fire := true) -> void:
 		else:
 			hear(from, 30.0)
 		return
-	_wounds += Magic.power("fire")
+	_wounds += Foe.burn(self)
 	_body.scorch = 1.0
 	_smoke.global_position = chest()
 	_smoke.restart()

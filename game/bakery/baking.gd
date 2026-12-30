@@ -109,7 +109,9 @@ func _process(delta: float) -> void:
 		var bread := _loaves[i]
 		if bread == null or bread.has_meta("moving"):
 			continue
-		bread.baked = minf(bread.baked + delta / BAKE_TIME, 2.0)
+		var ripe := bread.baked >= Bread.PALE + 0.12      # 노릇해진 뒤에는 솜씨가 좋을수록 천천히 탄다
+		var pace := lerpf(1.0, 0.45, Life.ease_of("bake")) if ripe else 1.25 if Life.has("bake", 1) else 1.0
+		bread.baked = minf(bread.baked + delta / BAKE_TIME * pace, 1.12 if Life.has("bake", 5) and bread.baked <= 1.12 else 2.0)
 		var burnt := smoothstep(Bread.BURNT - 0.15, 1.8, bread.baked)
 		_steams[i].emitting = bread.baked > 0.45
 		_steams[i].color = Color(0.9, 0.82, 0.74, 0.10).lerp(Color(0.05, 0.045, 0.04, 0.42), burnt)
@@ -197,6 +199,8 @@ func _use_oven() -> void:
 	await _slide(bread, BAKE_PLACES[best], MOUTH + Vector3(0.25, -0.04, -0.10))
 	_loaves[best] = null
 	remove_child(bread)
+	bread.craft = Life.level("bake") / Growth.STRIDE
+	Life.practise("bake", 1.0 if _is_golden(bread) else 0.3)
 	_player().hold_bread(bread)
 	if bread.baked < Bread.PALE:
 		_tell("아직 허옇다. 조금 이르게 꺼냈다.")

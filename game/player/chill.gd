@@ -75,7 +75,7 @@ func _take(much: float) -> bool:
 	_cold = minf(_cold + much * (0.35 if _rest > 0.0 else 1.0), 1.0)
 	if _cold < 1.0 or _rest > 0.0:
 		return false
-	_left = (STRONG_TIME if _is_strong() else WEAK_TIME) * lerpf(1.0, Magic.power("ice"), 0.6)
+	_left = (STRONG_TIME if _is_strong() else WEAK_TIME) * lerpf(1.0, Magic.ease_of("ice"), 0.6) * (1.4 if Magic.can("ice", 3) else 1.0)
 	_beast.process_mode = Node.PROCESS_MODE_DISABLED
 	_say("ice_freeze")
 	return true
