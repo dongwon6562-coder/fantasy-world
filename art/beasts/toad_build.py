@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.argv[1:] = [B]
 from kit import C, Kit, mix, noise, norm, shade, step                              # noqa: E402
-from toad_body import EYE, EYE_R, HEAD_END, J, LIP, LOOK, P, TAIL                   # noqa: E402
+from toad_body import EYE, EYE_R, HEAD_END, J, LIP, LOOK, P, SCARS, TAIL                   # noqa: E402
 
 d = np.load(f"{B}/toad_mesh.npz")
 K = Kit(J, {"head": HEAD_END, "tail_4": (0, *TAIL[5])},
@@ -25,7 +25,7 @@ W = K.weights(A, None, lambda q: np.zeros(len(q), bool), lambda q, s: np.zeros(l
 W = np.concatenate([K.spread(bv, bf, W[:len(bv)], 12), W[len(bv):]])
 TREE = cKDTree(A)
 
-OLIVE, PEAT, OCHRE, PALE, MOSS, MUD = C(.054, .054, .019), C(.013, .012, .007), C(.140, .092, .034), C(.215, .178, .098), C(.040, .062, .012), C(.050, .036, .022)
+OLIVE, PEAT, OCHRE, PALE, MOSS, MUD = C(.028, .029, .014), C(.007, .007, .005), C(.085, .046, .017), C(.125, .100, .062), C(.040, .062, .012), C(.050, .036, .022)
 
 
 def mound(q, n):
@@ -37,7 +37,7 @@ def mound(q, n):
 def paint(q, n, m):
     """RGB와 젖은 정도"""
     w = noise(q, 6) * .5 + noise(q, 17) * .5
-    c = mix(np.tile(OLIVE, (len(q), 1)), PEAT, step(-.05, .55, w))                                  # 얼룩무늬
+    c = mix(np.tile(OLIVE, (len(q), 1)), PEAT, step(-.35, .45, w))                                  # 얼룩무늬
     c = mix(c, OCHRE, step(.30, 1.0, noise(q + 3.1, 9)) * .45)
     c = mix(c, OCHRE * 1.25, m * .60)                                                             # 사마귀의 꼭대기는 밝다
     under = step(.25, -.45, n[:, 1] + .10 * w) * step(.52, .36, q[:, 1])
@@ -58,13 +58,17 @@ c, wet = paint(bv, bn, bm)
 K.solid("skin", bv, bf, bn, np.c_[c * O[:len(bv), None], wet], W[:len(bv)], flat(bv, bn))
 c, wet = paint(hv, hn, hm)
 near = np.linalg.norm(np.c_[np.abs(hv[:, 0]), hv[:, 1:]] - EYE, axis=1)
-c = mix(c, C(.120, .092, .040), np.exp(-((near - .088) / .014) ** 2) * .55)                         # 눈꺼풀의 밝은 테
+c = mix(c, C(.060, .018, .010), np.exp(-(near / .066) ** 6) * .75)                         # 눈꺼풀의 밝은 테
 c = mix(c, PEAT, np.exp(-((hv[:, 1] - .60 + (hv[:, 2] - .6) * .1) / .035) ** 2) * step(.52, .40, hv[:, 2]) * .5)
 off = hv[:, 1] - LIP(hv[:, 0], hv[:, 2])
 c = mix(c, PALE * .8, step(-.005, -.045, off) * step(.38, .50, hv[:, 2]) * .5)
 c = mix(c, C(.030, .020, .014), np.exp(-(off / .010) ** 2) * step(.42, .47, hv[:, 2]) * .9)
+for y0, z0, y1, z1, x0 in SCARS:                                                               # 아물지 않은 흉터
+    k = np.clip(((hv[:, 2] - z0) * (z1 - z0) + (hv[:, 1] - y0) * (y1 - y0)) / ((z1 - z0) ** 2 + (y1 - y0) ** 2), 0, 1)
+    gash = np.exp(-(np.hypot(hv[:, 2] - z0 - k * (z1 - z0), hv[:, 1] - y0 - k * (y1 - y0)) / .0105) ** 2) * (.55 + .45 * noise(hv, 40)).clip(.15, 1) * (np.sign(x0) * hv[:, 0] > abs(x0))
+    c = mix(c, C(.085, .026, .020), gash * .80)
 inside = (np.abs(off) < .060) & (hv[:, 2] > .42) & (np.linalg.norm(np.c_[hv[:, 0] / .338, (hv[:, 1] - .518) / .068, (hv[:, 2] - .63) / .340], axis=1) < 1.0) & (hn[:, 1] * np.sign(off) < .35)
-c[inside] = (C(.230, .070, .062) * (.10 + .90 * step(.46, .82, hv[:, 2]))[:, None])[inside]
+c[inside] = (C(.150, .030, .026) * (.05 + .90 * step(.46, .82, hv[:, 2]))[:, None])[inside]
 pit = step(.022, .012, np.linalg.norm((np.c_[np.abs(hv[:, 0]), hv[:, 1:]] - [.070, .640, .935]), axis=1))
 c = mix(c, C(.006, .005, .004), pit)
 wet = np.where(inside, .75, wet * (1 - pit))
@@ -142,7 +146,49 @@ t = np.linspace(0, 1, m); k = np.linspace(0, 2 * np.pi, n)
 wide = np.interp(t, [0, .10, .80, .90, .97, 1], [.060, .046, .036, .075, .070, .012]); thick = np.interp(t, [0, .80, .92, 1], [.030, .022, .042, .008])
 v = np.stack([np.cos(k)[None] * wide[:, None], np.sin(k)[None] * thick[:, None], np.repeat(t[:, None], n, 1)], -1).reshape(-1, 3)
 nn = norm(np.stack([np.cos(k)[None] / wide[:, None], np.sin(k)[None] / thick[:, None], np.zeros((m, n))], -1).reshape(-1, 3))
-K.solid("tongue", v, grid(m, n), nn, np.c_[np.repeat(mix(np.tile(C(.250, .070, .062), (m, 1)), C(.360, .130, .110), step(.75, .95, t)), n, 0), np.full(m * n, .8)], K.one(m * n, "root"), np.stack([np.tile(k / 6.28, m), np.repeat(t * 3, n)], -1))
+K.solid("tongue", v, grid(m, n), nn, np.c_[np.repeat(mix(np.tile(C(.120, .028, .026), (m, 1)), C(.190, .058, .050), step(.75, .95, t)), n, 0), np.full(m * n, .8)], K.one(m * n, "root"), np.stack([np.tile(k / 6.28, m), np.repeat(t * 3, n)], -1))
+# ---------- 이빨: 안으로 굽은 가는 송곳니가 두 줄. 아래의 것은 턱을 따라 움직인다 ----------
+HEAD, JAW = np.eye(len(K.names))[K.id["head"]], np.eye(len(K.names))[K.id["jaw"]]
+rim = lambda a, k: C(np.sin(a) * .355 * k, 0, .545 + np.cos(a) * .400 * k)
+def fang(at, way, tall, wide, w):
+    t = np.linspace(0, 1, 7); way = norm(way); back = norm(C(-at[0], 0, .45 - at[2]))
+    line = at + way * (t * tall)[:, None] + back * (t ** 2 * tall * .38)[:, None]
+    col = mix(np.tile(C(.120, .070, .034), (7, 1)), C(.420, .350, .220), step(.0, .55, t)) * rng.uniform(.65, 1.05)
+    tube("fang", line, wide * (1 - t ** 1.6 * .96), col, w, 8, .6)
+for row, (k, many) in enumerate(((.985, 30), (.86, 22))):
+    for a in np.linspace(-1.50, 1.50, many):
+        for up, w in ((1, HEAD), (-1, JAW)):
+            if rng.random() < .10: continue                                   # 빠진 자리
+            b = a + rng.normal(0, .022) + (.05 if up < 0 else 0); at = rim(b, k); y = LIP(at[0], at[2])
+            big = 1 + 1.15 * np.exp(-((abs(b) - (.42 if up > 0 else .27)) / .09) ** 2)      # 큰 송곳니
+            at[1] = y + up * (.026 + .012 * step(.6, .9, at[2]))
+            fang(at, C(rng.normal(0, .14), -up, rng.normal(.10, .12)), rng.uniform(.040, .064) * big * (.8 if row else 1), .0085 * big ** .5, w)
+# 입술 사이에 늘어진 침
+for a in (-.95, -.52, -.12, .30, .74, 1.10):
+    at = rim(a, 1.0); y = LIP(at[0], at[2]); tall = rng.uniform(.05, .15)
+    tube("drool", [at + C(0, y + .02, .004), at + C(.002, y - tall * .5, .010), at + C(0, y - tall, .008), at + C(0, y - tall - .012, .008)], [.0045, .0016, .0034, .0010], C(.30, .30, .22), HEAD, 6, .95)
+
+# ---------- 등에 박힌 것: 삼킨 사람들의 녹슨 칼과 부러진 창, 뼈 ----------
+own = lambda p: W[TREE.query(p)[1]]
+IRON, WOOD, BONE = C(.075, .038, .022), C(.075, .055, .038), C(.300, .255, .170)
+def blade_in(p, way, tall):
+    way = norm(C(*way)); s = norm(np.cross(way, [.3, .1, 1])); f = np.cross(s, way); w = own(p)
+    t = np.array([-.05, .55, .62]) * tall
+    v = np.concatenate([[p + way * u + s * .020 * a + f * .005 * b for a, b in ((-1, 0), (0, 1), (1, 0), (0, -1), (-1, 0))] for u in t[:2]])
+    nn = np.tile(np.stack([norm(-s + f), f, norm(s - f), -f, norm(-s - f)]), (2, 1))
+    K.solid("iron", v, grid(2, 5), nn, np.c_[np.tile(IRON, (10, 1)) * rng.uniform(.7, 1.3, (10, 1)), np.full(10, .25)], np.repeat(w[None], 10, 0), v[:, :2] * 4)
+    a = p + way * .56 * tall
+    tube("iron", [a - s * .075, a, a + s * .075], [.010, .012, .010], IRON * .8, w, 7, .25)
+    tube("iron", [a, a + way * .13], [.011, .010], WOOD * .7, w, 7, .2); tube("iron", [a + way * .125, a + way * .150], [.018, .014], IRON, w, 7, .25)
+for x0, z0, way, tall in ((.23, -.05, (.55, 1, .25), .42), (-.20, -.38, (-.45, 1, -.5), .38), (-.30, .10, (-.9, .9, .3), .34)):
+    i = np.argmin(np.hypot(bv[:, 0] - x0, bv[:, 2] - z0) - bv[:, 1] * .3); blade_in(bv[i], way, tall)
+for x0, z0, way in ((.12, -.45, (.3, 1, -.7)), (-.10, .08, (-.2, 1, .1))):
+    i = np.argmin(np.hypot(bv[:, 0] - x0, bv[:, 2] - z0) - bv[:, 1] * .3); p = bv[i]; way = norm(C(*way))
+    tube("iron", [p - way * .03, p + way * .25, p + way * .50], [.012, .012, .011], WOOD, own(p), 7, .1)
+    for _ in range(4): tube("iron", [p + way * .49, p + way * rng.uniform(.52, .60) + rng.normal(0, .008, 3)], [.006, .001], WOOD * 1.6, own(p), 5, .1)
+for _ in range(16):                                    # 등의 진흙에 묻힌 뼈
+    i = seat[rng.integers(len(seat))]; p = bv[i]; a = norm(C(rng.normal(), .35 + rng.random(), rng.normal())); L = rng.uniform(.05, .13)
+    tube("fang", [p - a * .02, p + a * L * .5 + rng.normal(0, .006, 3), p + a * L, p + a * (L + .012)], [.010, .0075, .012, .005], BONE * rng.uniform(.5, .9), W[i], 7, .2)
 K.eye(EYE, EYE_R, LOOK)
 os.makedirs(f"{B}/toad", exist_ok=True)
 K.save(f"{B}/toad/parts.npz")

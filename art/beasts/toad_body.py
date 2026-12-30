@@ -21,8 +21,9 @@ EARS = [(.30, .70, .30), (.36, .74, .10)]
 HEAD_END = (0, .50, 1.00)
 J = skeleton(SPINE, TAIL, FORE, HIND, EARS)
 P = {n: p for n, p, _ in J}
-EYE, EYE_R, LOOK = V(.255, .752, .640), .064, V(.74, .22, .62) / np.linalg.norm(V(.74, .22, .62))
+EYE, EYE_R, LOOK = V(.250, .728, .665), .050, V(.60, .06, .80) / np.linalg.norm(V(.60, .06, .80))
 # 넓은 입: 앞은 조금 들리고 눈 뒤까지 찢어졌다가 처진다
+TILT = .42                       # 눈꼬리가 바깥 위로 올라간다
 LIP = lambda x, z: .500 + .035 * np.clip((z - .55) / .40, 0, 1) - .075 * np.clip((.62 - z) / .22, 0, 1) ** 1.5 - .02 * (np.abs(x) / .4) ** 2
 
 
@@ -79,6 +80,9 @@ def body(q):
     return np.maximum(d, .001 - x[..., 1])
 
 
+SCARS = [(.86, .56, .57, .80, .10), (.70, .40, .52, .54, .15), (.66, .46, .53, .60, .15), (.66, .30, .40, .50, -.20), (.62, .36, .36, .56, -.20)]      # 높이와 앞뒤로 적은 두 끝, 어느 쪽
+
+
 def skull(q):
     x = np.concatenate([np.abs(q[..., :1]), q[..., 1:]], -1)
     d = ball(x, (0, .470, .22), (.400, .285, .36))
@@ -87,15 +91,18 @@ def skull(q):
     d = join(d, cone(x, (.150, .690, .46), (.105, .625, .88), .075, .040), .07)        # 이마에서 코까지의 능선
     d = join(d, ball(x, (.300, .660, .30), (.105, .085, .190)), .035)                  # 귀 뒤의 독샘
     d = cut(d, ball(x, (0, .735, .56), (.095, .045, .19)), .07)                        # 두 눈 사이의 골
-    d = join(d, ball(x, EYE - LOOK * .035, (.112, .094, .115)), .075)                  # 불거진 눈두덩
+    d = join(d, ball(x, EYE - LOOK * .035, (.108, .088, .115)), .075)                  # 불거진 눈두덩
     e = x - EYE
     r = np.linalg.norm(e, axis=-1)
     d = join(d, r - EYE_R - .013, .02)
+    d = join(d, cone(x, (.165, .752, .755), (.345, .835, .600), .036, .040), .030)      # 안쪽으로 처진 눈썹뼈
+    d = join(d, ball(x, (.345, .850, .560), (.030, .060, .034)), .022)                  # 뿔처럼 솟은 눈가
     ex = np.cross([0, 1, 0], LOOK); ex = ex / np.linalg.norm(ex); ey = np.cross(LOOK, ex)
+    ex, ey = ex * np.cos(TILT) + ey * np.sin(TILT), ey * np.cos(TILT) - ex * np.sin(TILT)
     a, b, c = e @ ex, e @ ey, e @ LOOK
-    slit = np.maximum(np.abs(b - .002) - .046 * np.clip(1 - (a / .064) ** 2, 0, 1) ** .6, np.abs(a) - .062)
+    slit = np.maximum(np.abs(b + .003) - .025 * np.clip(1 - (a / .049) ** 2, 0, 1) ** .6, np.abs(a) - .047)
     d = cut(d, np.maximum(slit, -c), .008)
-    d = np.maximum(d, -(r - EYE_R - .001))
+    d = np.maximum(d, -(r - EYE_R - .0008))
     d = cut(d, ball(x, (.070, .640, .935), (.017, .013, .020)), .010)                  # 콧구멍
     d = join(d, ball(x, (.330, .570, .47), (.018, .052, .052)), .012)                  # 고막
     # 아래턱과 목
@@ -104,11 +111,16 @@ def skull(q):
     j = join(j, ball(x, (0, .330, .48), (.290, .150, .29)), .08)
     d = join(d, j, .035)
     lip = LIP(x[..., 0], x[..., 2])
-    gap = np.maximum(np.abs(x[..., 1] - lip) - .0085, .42 - x[..., 2])
+    gap = np.maximum(np.abs(x[..., 1] - lip) - .0085 - .020 * np.clip((x[..., 2] - .55) / .35, 0, 1), .42 - x[..., 2])
     d = d - .012 * np.exp(-((x[..., 1] - lip - .022) / .016) ** 2) * (x[..., 2] > .44)          # 도톰한 입술
     d = cut(d, gap, .007)
     hole = ball(x, (0, .518, .63), (.325, .050, .325))
     d = cut(d, hole, .006)
+    for (y0, z0, y1, z1, x0) in SCARS:                                                    # 깊은 흉터. 한쪽에만 있다
+        k = np.clip(((x[..., 2] - z0) * (z1 - z0) + (x[..., 1] - y0) * (y1 - y0)) / ((z1 - z0) ** 2 + (y1 - y0) ** 2), 0, 1)
+        w = np.hypot(x[..., 2] - z0 - k * (z1 - z0), x[..., 1] - y0 - k * (y1 - y0))
+        side = np.sign(x0) * q[..., 0] > abs(x0)
+        d = d + side * (.015 * np.exp(-(w / .010) ** 2) - .006 * np.exp(-((w - .022) / .010) ** 2))
     return d + .004 * np.sin(x[..., 2] * 21 + 2 * np.sin(x[..., 0] * 17)) * np.sin(x[..., 0] * 23 + x[..., 1] * 9)
 
 
@@ -150,7 +162,7 @@ if __name__ == "__main__":
         used, f = np.unique(f, return_inverse=True)
         v, f = v[used].astype(float), f.reshape(-1, 3)
         nn = vertex_normals(v, f)
-        lip = (lambda q: (np.abs(q[:, 1] - LIP(q[:, 0], q[:, 2])) > .035) * eye(q) * (.3 + .7 * (q[:, 2] < .62))) if n == "head" else (lambda q: (.25 + .75 * (q[:, 1] > .42)))
+        lip = (lambda q: (np.abs(q[:, 1] - LIP(q[:, 0], q[:, 2])) > .035) * eye(q) * (.45 + .55 * (q[:, 2] < .62))) if n == "head" else (lambda q: (.25 + .75 * (q[:, 1] > .42)))
         push, mark = warts(v, nn, rng, many, lip)
         v = v + nn * push[:, None]
         nn = vertex_normals(v, f)
