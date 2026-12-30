@@ -5,6 +5,9 @@ extends Node
 
 const PARTS := ["Static", "Nature", "Square", "Forest", "Life", "BreadStand", "Sun", "Animals"]
 
+## 멀리 가 있는 동안 모형과 그림을 내려놓는 것들
+const VILLAGE := ["Static", "Nature", "Square", "Lower", "Guild", "Bakery", "Inn", "BreadStand", "Animals", "Market", "Baker/Model", "Neighbor/Model", "Innkeeper/Model"]
+
 const SQUARE_GONE := -46.0       ## 문밖으로 이만큼 나가면 광장은 집들에 가려 보이지 않는다
 ## 아랫마을에서도 보이는 광장의 것들. 나머지는 집들에 가린다
 const SKYLINE := ["h0", "h1", "h2", "h3", "h4", "tower", "walls", "roof", "house"]
@@ -16,11 +19,16 @@ const CITY_FROM := -150.0        ## 이보다 북쪽이면 마을은 숲에 가�
 const HIGH := 20.0               ## 산에서 이보다 오르면 마을이 내려다보인다
 const RIDGE := 178.0             ## 동쪽 고개를 이만큼 넘으면 마을은 산등성이에 가린다
 const SLOPE := 140.0             ## 고개로 오르는 비탈에서 이만큼 멀어지면 사람과 짐승은 너무 작아 그리지 않는다
+const CITY_REST := -192.0       ## 큰 도시로 이만큼 들어서면 마을의 모형과 그림을 내려놓고
+const CITY_BACK := -180.0       ## 이만큼 되돌아오면 다시 읽기 시작한다. 마을이 보이는 곳(CITY_FROM)까지 걸어올 시간이 있다
+const WILD_REST := 236.0        ## 동쪽 벌판에서도 같다
+const WILD_BACK := 222.0
 const GATE_SEEN := -186.0        ## 큰 도시에서 이보다 깊이 들면 성문 밖 숲도 보이지 않는다
 
 var _where := ""                 # 카메라가 있는 곳: near(골목과 광장), far(마을 밖), lower(아랫마을), high(산 위), city(큰 도시의 문 앞), deep(그 안쪽), hill(마을 동쪽의 비탈), slope(그 위쪽), wild(그 너머의 벌판)
 var _through := false            # 광장과 아랫마을 사이의 길 너머가 보이는가
 var _hidden_square: Array[Node3D] = []
+var _stow: Stow
 var _hush := 0.0                 # 눈이 바깥 소리를 삼키는 정도
 
 
@@ -40,6 +48,26 @@ func _ready() -> void:
 		player.process_mode = Node.PROCESS_MODE_ALWAYS   # 골목이 쉬는 동안에도 문밖의 소리는 들린다
 
 
+## 마을이 보이지 않는 먼 곳에 있는 동안에는 마을의 모형과 그림을 내려놓는다
+func _rest_village(eye: Vector3) -> void:
+	if _stow == null:
+		var town := get_parent()
+		var roots: Array[Node] = []
+		for path: String in VILLAGE:
+			roots.append(town.get_node(path))
+		_stow = Stow.new(roots)
+		_stow.name = "Stow"
+		add_child(_stow)
+	if _where not in ["city", "deep", "wild"]:
+		if not _stow.is_whole():
+			_stow.finish()
+	elif not Deep.holds(eye):
+		if _where == "wild":
+			_stow.out = eye.x > (WILD_BACK if _stow.out else WILD_REST)
+		else:
+			_stow.out = eye.z < (CITY_BACK if _stow.out else CITY_REST)
+
+
 func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
@@ -52,7 +80,9 @@ func _process(_delta: float) -> void:
 	if where != _where or through != _through:
 		_where = where
 		_through = through
+		_rest_village(eye)
 		_show_parts()
+	_rest_village(eye)
 
 
 ## 집들에 가려 보이지 않는 곳은 그리지 않는다

@@ -24,6 +24,13 @@ func is_ready() -> bool:
 	return true
 
 
+## 다 읽힐 때까지 기다린다
+func wait() -> void:
+	for file in _files:
+		if not _got.has(file):
+			_got[file] = ResourceLoader.load_threaded_get(file)
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:       # 읽다 만 것도 받아 두어야 새지 않는다
 		for file in _files:

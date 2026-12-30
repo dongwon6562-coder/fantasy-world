@@ -5,9 +5,6 @@ extends Node3D
 
 const FOLDER := "res://wilds/"
 const AREA := Rect2(84, -250, 520, 520)
-const CHUNK := 40
-const STEPS := [1, 2, 4, 8]              ## 거리마다 성기게 그리는 정도(m)
-const UPTO := [48.0, 110.0, 230.0, 3000.0]
 const WEST := 86.5                       ## 아랫마을의 밭이 끝나는 곳
 const SPOTS := [["무너진 망루", WildThings.TOWER, 22.0], ["선돌 언덕", WildThings.STONES, 20.0], ["불탄 농가", WildThings.FARM, 22.0], ["옛 싸움터", WildThings.BATTLE, 26.0], ["천 년 나무", WildThings.GLADE, 16.0], ["바위굴", WildThings.CAVE, 20.0], ["강 위의 돌다리", Vector2(407, 11), 14.0]]
 const RIM := 14.0                        ## 가장자리에서 이만큼 안쪽까지만 다닐 수 있다
@@ -108,28 +105,7 @@ func _lay_ground() -> void:
 	for part: String in sources:
 		ground.set_shader_parameter(part + "_tex", load(sources[part] + ".webp"))
 		ground.set_shader_parameter(part + "_detail", load(sources[part] + "_n.webp"))
-	var grids := []
-	for step: int in STEPS:
-		grids.append(_grid(step))
-	for r in int(AREA.size.y) / CHUNK:
-		for c in int(AREA.size.x) / CHUNK:
-			var low := INF
-			var high := -INF
-			for z in range(r * CHUNK, (r + 1) * CHUNK + 1, 4):
-				for x in range(c * CHUNK, (c + 1) * CHUNK + 1, 4):
-					var y := heights.get_pixel(x, z).r
-					low = minf(low, y)
-					high = maxf(high, y)
-			for i in STEPS.size():
-				var node := MeshInstance3D.new()
-				node.mesh = grids[i]
-				node.material_override = ground
-				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				node.position = Vector3(AREA.position.x + (c + 0.5) * CHUNK, 0, AREA.position.y + (r + 0.5) * CHUNK)
-				node.custom_aabb = AABB(Vector3(-CHUNK * 0.5, low - 4.0, -CHUNK * 0.5), Vector3(CHUNK, high - low + 6.0, CHUNK))
-				node.visibility_range_begin = 0.0 if i == 0 else UPTO[i - 1]
-				node.visibility_range_end = UPTO[i]
-				add_child(node)
+	add_child(LandTiles.new(AREA, heights, ground))
 	var shape := HeightMapShape3D.new()
 	shape.map_width = heights.get_width()
 	shape.map_depth = heights.get_height()
@@ -140,46 +116,6 @@ func _lay_ground() -> void:
 	body.position = Vector3(AREA.get_center().x, 0, AREA.get_center().y)
 	body.add_child(floor_)
 	add_child(body)
-
-
-## 한 조각의 격자. 가장자리에는 아래로 늘어뜨린 치마를 두른다
-func _grid(step: int) -> ArrayMesh:
-	var n := CHUNK / step
-	var v := PackedVector3Array()
-	var uv := PackedVector2Array()
-	var t := PackedInt32Array()
-	for r in n + 1:
-		for c in n + 1:
-			v.append(Vector3(c * step - CHUNK * 0.5, 0, r * step - CHUNK * 0.5))
-			uv.append(Vector2.ZERO)
-	for r in n:
-		for c in n:
-			var i := r * (n + 1) + c
-			t.append_array([i, i + 1, i + n + 2, i, i + n + 2, i + n + 1] if (r + c) % 2 == 0 else [i, i + 1, i + n + 1, i + 1, i + n + 2, i + n + 1])
-	var rim := PackedInt32Array()
-	for c in n:
-		rim.append(c)
-	for r in n:
-		rim.append(r * (n + 1) + n)
-	for c in n:
-		rim.append(n * (n + 1) + n - c)
-	for r in n:
-		rim.append((n - r) * (n + 1))
-	var from := v.size()
-	for i in rim:
-		v.append(v[i])
-		uv.append(Vector2(0.35 * step + 0.3, 1.0))
-	for k in rim.size():
-		var j := (k + 1) % rim.size()
-		t.append_array([rim[k], from + k, rim[j], rim[j], from + k, from + j])
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = v
-	arrays[Mesh.ARRAY_TEX_UV] = uv
-	arrays[Mesh.ARRAY_INDEX] = t
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
 
 
 func _lay_water() -> void:

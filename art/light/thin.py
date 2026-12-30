@@ -20,7 +20,7 @@ from scipy.sparse.csgraph import connected_components
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pack import KIND, TYPE, Model
 
-LEAFY = {"periwinkle_plant": .42, "ivy": .42}      # 남기는 잎의 비율
+LEAFY = {"periwinkle_plant": .42, "ivy": .42, "cabbage": .42, "leafcard": .55}      # 남기는 잎의 비율
 STRETCH = 9.0           # 이보다 훨씬 긴 덩굴은 이만한 길이로 나눈다(미터)
 LEAST = 5000            # 삼각형이 이보다 적은 것은 그대로 둔다
 GROWN = .93             # 키운 잎은 서로 덜 겹치므로 셈보다 조금 작게 키운다
@@ -55,7 +55,7 @@ def split(m):
         p = m.j["meshes"][node["mesh"]]["primitives"][0]
         place, order = m.view(p["attributes"]["POSITION"]), m.view(p["indices"]).reshape(-1, 3).astype(int)
         long = np.ptp(place, axis=0)
-        if max(long[0], long[2]) < STRETCH * 1.3 or len(order) < LEAST:
+        if max(long[0], long[2]) < STRETCH * 1.3 or len(order) < LEAST or node["name"].split("__")[0] == "leafcard":
             continue
         leaf, _, middle = leaves(place.astype(float), order)
         parts = np.maximum(np.round(long / STRETCH), 1)
