@@ -3,8 +3,8 @@ extends CityWays
 ## 길 위의 사람들이 걷는 길. plan.json의 ways를 그대로 따라가고, 길이 만나는 데서는 다른 길로 접어든다.
 ## 다리 위에서는 땅이 아니라 다리의 높이를 딛는다. 도시의 칸 지도(CityWays)는 쓰지 않는다.
 
-const ROADS := ["road", "king", "wheat", "mill", "south", "bank", "abbey", "quarry", "lakeroad", "vineroad", "hillroad", "southroad", "mineroad", "alproad", "highroad", "overroad", "passroad", "ferryroad", "saltroad", "cliffroad", "downroad", "warroad", "warbridgeroad"]
-const NARROW := ["highroad", "mill", "quarry", "passroad", "overroad", "abbey", "cliffroad", "warbridgeroad"]      ## 수레가 다니지 않는 길
+const ROADS := ["road", "king", "wheat", "mill", "south", "bank", "abbey", "quarry", "lakeroad", "vineroad", "hillroad", "southroad", "mineroad", "alproad", "highroad", "overroad", "passroad", "ferryroad", "saltroad", "cliffroad", "downroad", "warroad"]
+const NARROW := ["highroad", "mill", "quarry", "passroad", "overroad", "abbey", "cliffroad"]      ## 수레가 다니지 않는 길
 const STEP := 2.0                ## 길에 찍힌 점 사이
 const JOINT := 7.0               ## 끝이 이만큼 가까운 길로 이어 간다
 const CELL := 8.0
