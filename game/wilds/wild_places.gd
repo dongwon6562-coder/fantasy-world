@@ -84,6 +84,7 @@ static var LAID := {
 	"gate": [GATE, [["gate", GATE, 0.0], ["wagon", Vector2(2046, -290), 0.1], ["milestone", Vector2(2050, -280.5), 0.0]]],
 	"fields": [Vector2(960, -100), [["scarecrow", Vector2(792, -120), 0.6], ["scarecrow", Vector2(905, -190), 2.2], ["scarecrow", Vector2(985, -330), 1.0], ["scarecrow", Vector2(940, 20), 0.2], ["scarecrow", Vector2(1010, -170), 3.0], ["scarecrow", Vector2(720, 60), 1.4]]],
 }
+const SWAP := 27.0          ## 이보다 멀면 단순한 모형으로 바꾼다(모형의 반지름을 더한다)
 const FAR := {"pave": 420.0, "square": 420.0, "crates": 130.0, "lamp": 220.0, "laundry": 150.0, "stall": 260.0, "townhouse": 620.0, "townhigh": 760.0, "shipinn": 760.0, "netloft": 560.0, "warehouse": 700.0, "customs": 1100.0, "quay": 620.0, "harbourcrane": 760.0, "halls": 560.0, "slipway": 420.0, "riverboat": 420.0, "ferryboat": 260.0, "beacon": 1800.0, "beehouse": 520.0, "hives": 150.0, "swingtree": 260.0, "riverfort": 1100.0, "oldspan": 700.0, "mossring": 300.0, "whitearch": 1100.0, "stack": 1100.0, "limekiln": 520.0, "colossus": 700.0, "greatribs": 560.0, "hunterstand": 420.0, "hermitage": 420.0, "starfall": 320.0, "brokenwain": 320.0, "wreck": 320.0, "hollowlog": 220.0, "coldcamp": 200.0, "waycamp": 260.0, "barrowsword": 180.0, "drywell": 180.0, "fairyring": 120.0, "minehigh": 620.0, "minehouse": 560.0, "smelter": 620.0, "headframe": 620.0, "orecart": 130.0, "adit": 380.0, "chalethigh": 620.0, "chalet": 560.0, "cheesehut": 420.0, "sway": 620.0, "fort": 900.0, "keep": 1100.0, "henge": 560.0, "spire": 1500.0, "den": 300.0, "chapel": 1300.0, "lookout": 900.0, "press": 700.0, "stonehigh": 620.0, "stonehouse": 560.0, "lakehigh": 620.0, "lakehouse": 560.0, "watermill": 620.0, "waterwheel": 420.0, "boathouse": 420.0, "smokehouse": 380.0, "kiln": 300.0, "barrow": 300.0, "cave": 300.0, "border": 200.0, "passcairn": 260.0, "netrack": 170.0, "spring": 200.0, "tent": 200.0, "mill": 2200.0, "sails": 1600.0, "gate": 1500.0, "belfry": 1300.0, "nave": 900.0, "span": 800.0, "inn": 700.0, "barn": 600.0, "farmhouse": 560.0, "longhouse": 560.0, "cottage": 520.0, "store": 420.0, "arch": 420.0, "stable": 380.0, "cabin": 360.0, "cloister": 360.0, "crane": 260.0, "fold": 260.0, "hut": 320.0, "wagon": 150.0, "scarecrow": 190.0, "boat": 160.0, "jetty": 260.0, "blocks": 180.0}
 
 static var pieces := {}          ## 조각: {재질: 모형}
@@ -255,14 +256,26 @@ func _piece(piece: String, at: Transform3D, body: StaticBody3D) -> Node3D:
 	var tint := piece.get_slice(":", 1) if ":" in piece else ""          # "townhouse:rose"는 같은 집을 다른 빛깔로 칠한 것
 	piece = piece.get_slice(":", 0)
 	var upto: float = FAR.get(piece, 110.0)
-	for stuff: String in pieces[piece]:
-		var node := MeshInstance3D.new()
-		node.mesh = pieces[piece][stuff]
-		node.material_override = look(tint if tint and stuff in ["white", "plaster", "canvas"] else stuff)
-		node.visibility_range_end = minf(upto, 130.0) if stuff in SMALL and stuff != "pane" else upto
-		if stuff in ["pane", "gold", "iron", "logend", "dark", "ground", "sack"]:
-			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(node)
+	for far: bool in ([false, true] if pieces.has(piece + "~far") else [false]):          # 멀리서는 모서리와 기왓골을 접은 모형으로 바꾼다(white_places.py의 afar)
+		var parts: Dictionary = pieces[piece + "~far"] if far else pieces[piece]
+		for name_: String in parts:
+			var stuff := name_.get_slice("~", 0)          # "rock~13"은 긴 것을 토막 낸 것
+			var node := MeshInstance3D.new()
+			node.mesh = parts[name_]
+			node.material_override = look(tint if tint and stuff in ["white", "plaster", "canvas"] else stuff)
+			node.visibility_range_end = minf(upto, 130.0) if stuff in SMALL and stuff != "pane" else upto
+			if pieces.has(piece + "~far"):
+				var box: AABB = node.mesh.get_aabb()
+				var turn_ := SWAP + 0.5 * maxf(box.size.x, box.size.z)
+				if far:
+					node.visibility_range_begin = turn_
+					if stuff in ["iron", "rope", "logend", "bark", "flower", "leafy", "bloom", "dark"] and piece not in ["harbourcrane", "quay"]:
+						node.visibility_range_end = turn_ + 55.0
+				else:
+					node.visibility_range_end = turn_
+			if stuff in ["pane", "gold", "iron", "logend", "dark", "ground", "sack"]:
+				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(node)
 	if solids.has(piece):
 		var shape := CollisionShape3D.new()
 		shape.shape = solids[piece]

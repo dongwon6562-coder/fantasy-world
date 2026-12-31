@@ -509,9 +509,54 @@ def stall():
     barrel(n, (-.9, .46, -.6), seed=2); solid(n, (0, .5, .5), (3.0, 1.1, .9))
 
 
+def boxed(q):
+    """작은 부품 하나를 여섯 면의 상자로. 면의 법선에서 축을 찾는다"""
+    v, t, uv, n, c = q; f = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); a = np.linalg.norm(f, axis=1); u = f / (a[:, None] + 1e-12)
+    pick = lambda w: u[np.argmax([(w * a * (np.abs(u @ k) > .97)).sum() for k in u[:48]])]
+    x = pick(np.ones(len(a))); y = pick(np.abs(u @ x) < .3); y = y - x * (x @ y); y /= np.linalg.norm(y) + 1e-9; B_ = np.stack([x, y, np.cross(x, y)]); r = v @ B_.T; lo, hi = r.min(0), r.max(0); d = hi - lo; V_, T_, U_, N_2 = [], [], [], []
+    for k in range(3):
+        i, j = [m for m in range(3) if m != k]
+        for s in (-1, 1):
+            o = len(V_) * 4; e = np.zeros((4, 3)); e[:, k] = hi[k] if s > 0 else lo[k]; e[:, i] = [lo[i], hi[i], hi[i], lo[i]]; e[:, j] = [lo[j], lo[j], hi[j], hi[j]]; w = e @ B_; m_ = np.tile(B_[k] * s, (4, 1)); tri = np.array([[0, 1, 2], [0, 2, 3]])
+            if np.cross(w[1] - w[0], w[2] - w[0]) @ m_[0] * (1 if WIND else -1) < 0: tri = tri[:, ::-1]
+            V_.append(w); T_.append(tri + o); U_.append(np.stack([e[:, i], e[:, j]] if d[i] >= d[j] else [e[:, j], e[:, i]], -1) / .8 + uv[0]); N_2.append(m_)
+    return np.vstack(V_), np.vstack(T_), np.vstack(U_), np.vstack(N_2), np.repeat(np.asarray(c).mean(0, keepdims=True), 24, 0)
+
+
+q_ = cut((1, 1, 1), 1); WIND = (np.cross(q_[0][q_[1][:, 1]] - q_[0][q_[1][:, 0]], q_[0][q_[1][:, 2]] - q_[0][q_[1][:, 0]]) * q_[3][q_[1][:, 0]]).sum() > 0          # 이 저장소의 면이 도는 쪽
+
+
+def afar(piece):
+    """멀리서 볼 모형: 깎인 모서리와 기왓장의 골을 접는다. <조각>~far__<재질>"""
+    was = now = 0
+    for (p, s), parts in list(H.S.items()):
+        if p != piece or s == "solid": continue
+        out = []
+        for q in parts:
+            v, t, uv, n, c = q; k = len(v) // 3; was += len(t); size = np.sort(np.ptp(v, axis=0))
+            if len(v) % 3 == 0 and k > 40 and s in ("tile", "shingle", "slate") and len(t) >= 2 * (k - 2):          # 기와 한 켜: (자리, 세 줄)
+                i = np.unique(np.r_[np.arange(0, k, 10), k - 1]); a = np.arange(3)[None] + i[:, None] * 3; g_ = np.arange(len(i) * 3).reshape(-1, 3); T_ = np.concatenate([np.stack([g_[:-1, j], g_[1:, j], g_[1:, j + 1], g_[:-1, j + 1]], -1).reshape(-1, 4) for j in (0, 1)]); T_ = np.concatenate([T_[:, [0, 1, 2]], T_[:, [0, 2, 3]]])
+                V_, N_2 = v[a.ravel()], n[a.ravel()]; f = np.cross(V_[T_[:, 1]] - V_[T_[:, 0]], V_[T_[:, 2]] - V_[T_[:, 0]]); T_ = np.where(((f * N_2[T_[:, 0]]).sum(1) > 0)[:, None] == WIND, T_, T_[:, ::-1]); q = (V_, T_, uv[a.ravel()], N_2, c[a.ravel()])
+            elif 12 < len(t) and (len(v) == 24 or len(v) % 16 == 0 and len(t) == len(v) - 20) and size[0] < .9: q = boxed(q)
+            now += len(q[1]); out.append(q)
+        H.S[(piece + "~far", s)] = out
+    print(piece, "멀리", was, "→", now, flush=True)
+
+
+def slices(piece, step):
+    """긴 것은 x를 따라 토막 낸다. 가까운 토막만 자세히 그리려고: <조각>__<재질>~<번호>"""
+    for (p, s), parts in list(H.S.items()):
+        if p.split("~")[0] != piece or s == "solid" or len(parts) < 40: continue
+        del H.S[(p, s)]
+        for q in parts: H.S.setdefault((p, f"{s}~{int((q[0][:, 0].mean() + 400) // step)}"), []).append(q)
+
+
 ALL = [pave, square, crates, lamp, laundry, stall, townhouse, townhigh, shipinn, warehouse, netloft, customs, quay, harbourcrane, halls, slipway, riverboat, ferryboat, beacon, beehouse, hives, swingtree, riverfort, oldspan, mossring, whitearch, stack, limekiln]
 if __name__ == "__main__":
     H.S.clear(); want = sys.argv[1:]
     for make in ALL:
         if not want or make.__name__ in want: make(); print(make.__name__, flush=True)
+    for n in ("townhouse", "townhigh", "shipinn", "netloft", "warehouse", "customs", "halls", "slipway", "harbourcrane", "quay", "riverfort", "oldspan", "beehouse"):
+        if not want or n in want: afar(n)
+    for n in ("quay", "oldspan"): slices(n, 29.)
     M.save(os.path.join(HERE, "../../game/wilds/models/white.glb") if not want else "/tmp/white_some.glb")
