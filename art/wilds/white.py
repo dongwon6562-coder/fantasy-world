@@ -84,7 +84,7 @@ def raise_(x, z):
 
 
 def land():
-    now = np.fromfile(f"{OUT}/now/height.bin", "<f4").reshape(OLD - NZ + 1, BW + 1).astype(float); old = np.load(f"{OUT}/whole.npz")
+    now = np.fromfile(f"{OUT}/nowA/height.bin", "<f4").reshape(OLD - NZ + 1, BW + 1).astype(float); old = np.load(f"{OUT}/whole.npz")
     x, z = np.meshgrid(np.arange(BX - 160, BX + BW + 161, C, float), np.arange(Z0, SOUTH + 161, C, float))
     up = raise_(x, z); H, fixed = 4 + 32 * up, np.zeros(x.shape, np.uint8)
     k = (z < SEAM - 20) & (x >= BX) & (x <= BX + BW); H[k] = now[(z[k] - NZ).astype(int), (x[k] - BX).astype(int)]; fixed[k] = 1
@@ -199,8 +199,8 @@ def land():
     e_ = np.maximum(np.maximum(1120 - X, X - 1262), np.maximum(1935 - Z, Z - 1950)); e_ = np.minimum(e_, np.maximum(np.maximum(1222 - X, X - 1262), np.maximum(1886 - Z, Z - 2006))); H = H + (-2.97 - H) * smooth(9, 0, e_) * (X < 1268)          # 큰길과 장터, 부두 앞은 평평하다
     for a, b, r_ in PADS: d_ = np.hypot(X - a, Z - b); q_ = float(np.median(H[d_ < r_ * .6])); H = H + (q_ - H) * smooth(r_ + 7, r_ - 1, d_)          # 돌문, 봉화, 벌통 자리는 고르게 다진다
     top = now.copy(); m = slice(Z0 - NZ, OLD - NZ + 1); H[:8] = now[Z0 - NZ:Z0 - NZ + 8]
-    np.savez_compressed(f"{OUT}/white.npz", H=H.astype(np.float32), near=near.astype(np.float32), laid=laid.astype(np.float32), level=level.astype(np.float32), cliff=np.where(much > .03, s, -99).astype(np.float32), **waters, **ways)
-    np.save(f"{OUT}/all_H.npy", np.vstack([now[:Z0 - NZ], H]).astype(np.float32))
+    np.savez_compressed(f"{OUT}/whiteA.npz", H=H.astype(np.float32), near=near.astype(np.float32), laid=laid.astype(np.float32), level=level.astype(np.float32), cliff=np.where(much > .03, s, -99).astype(np.float32), **waters, **ways)
+    np.save(f"{OUT}/allA_H.npy", np.vstack([now[:Z0 - NZ], H]).astype(np.float32))
     print("높이", H.min().round(1), H.max().round(1), {k_: round(float(H[int(p[1] - Z0), int(p[0] - BX)]), 1) for k_, p in SPOT.items()})
     for k_, v in ways.items(): print(k_, len(v) // 2, "m", v[:, 1].min().round(1), v[:, 1].max().round(1), "기울기", np.abs(np.diff(v[:, 1]) / .5).max().round(2))
     c = np.array([176, 172, 120.]) * np.ones(H.shape + (1,)); N_.show(H, near, level, "white", c)
