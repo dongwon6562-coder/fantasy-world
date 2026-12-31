@@ -81,8 +81,8 @@ def net(b, a, c, drop, wide, seed, n=26, m=15, r=.0035):
 def fish(b, p, l, tone, seed, turn=0.0):
     """꼬리를 묶어 매단 말린 물고기. p는 꼬리의 자리"""
     t, a = np.meshgrid(np.linspace(0, 1, 13), np.linspace(0, 2 * np.pi, 9))
-    w = l * (.02 + .20 * np.sin(np.pi * np.clip(t * .93 + .07, 0, 1)) ** .8 * (t > .12) + .10 * np.clip(.14 - t, 0, 1) * 4)
-    d = np.where(t < .12, .006, .30 * w)
+    w = l * (.02 + .30 * np.sin(np.pi * np.clip(t * .93 + .07, 0, 1)) ** .8 * (t > .12) + .10 * np.clip(.14 - t, 0, 1) * 14)
+    d = np.where(t < .12, .006, .36 * w)
     x, y = np.cos(a) * w / 2, np.sin(a) * d / 1.2
     c, s = np.cos(turn), np.sin(turn)
     Q = np.stack([p[0] + x * c - y * s, p[1] + x * s + y * c, p[2] - t * l], -1)
@@ -299,7 +299,7 @@ def cellar():
                 P("wine_barrel_01", x + side * .80, y, 0, s, r + .22, np.array([[0, 0, -side], [0, 1, 0], [side, 0, 0]]) if side < 0 else np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]]), shade((1.0, .88, .76), .1, rng))
                 for e in (-.42, .52):
                     b.beam(TIMBER, [x + side * e, y - .55, .12], [x + side * e, y + .55, .12], .20, .24, Z, seed=int(y * 9 + e), tile=.8, chamfer=.02, wob=.005, color=shade(.85), **KW)
-                f = np.array([x - side * .81, y, .38])
+                f = np.array([x - side * .79, y, .46])
                 R.lathe(b, TIMBER, f, [(.022, 0), (.024, .07), (.017, .12), (.022, .15), (.001, .155)], [-side, 0, 0], 10, .3, shade((1.4, 1.1, .8)), "room")
                 b.beam(TIMBER, f + [-side * .10, 0, .02], f + [-side * .10, 0, .10], .016, .035, [0, 1, 0], tile=.3, chamfer=.003, wob=0, color=shade(1.3), **KW)
             b.solid.append((side * (X1 - .85), 4.7, 1.75, 6.2, 1.5))
@@ -357,6 +357,262 @@ def cellar():
     return dict(box=(X0, X1, Y1, C), make=make)
 
 
+def slabwall(b, line, high, seed, z0=0.0, tone=(.82, .78, .72)):
+    """세워 둔 돌판이 이어진 벽. line은 방의 안쪽 둘레를 시계 반대 방향으로 도는 점들이다"""
+    rng = np.random.default_rng(seed)
+    line = [np.array(p, float) for p in line]
+    for a, c in zip(line, line[1:]):
+        l = np.hypot(*(c - a))
+        if l < .05:
+            continue
+        t = (c - a) / l
+        n_ = np.array([-t[1], t[0]])                              # 방 안쪽
+        h = high(*((a + c) / 2)) if callable(high) else high
+        b.panel(ROCK, [*(c - n_ * .20 + t * .22), z0], [*-t, 0], Z, l + .44, h + .1, 1.6, .16, .10, "stone_wall", color=shade(np.array(tone) * .62, .1, rng), **KW)
+        k = max(1, round(l / rng.uniform(.62, .95)))
+        cuts = np.linspace(0, l, k + 1)
+        cuts[1:-1] += rng.uniform(-.12, .12, k - 1) * min(1, l / k)
+        for q0, q1 in zip(cuts, cuts[1:]):
+            m = a + t * (q0 + q1) / 2 - n_ * (.12 + rng.uniform(0, .05))
+            top = h - (rng.uniform(.0, .5) if h > 2.4 and rng.random() < .4 else 0)
+            lean = n_ * rng.uniform(-.03, .02)
+            b.beam(ROCK, [*m, z0 - .1], [*(m + lean), z0 + top], q1 - q0 - rng.uniform(.015, .05), .26, [*n_, 0], seg=.35, tile=1.5, chamfer=.05, wob=.018, seed=int(rng.integers(9999)), color=shade(tone, .16, rng), **KW)
+
+
+def roofed(b, x0, x1, y0, y1, h, seed, way="x"):
+    """돌판을 가로로 얹은 천장"""
+    rng = np.random.default_rng(seed)
+    at, end = (y0, y1) if way == "x" else (x0, x1)
+    while at < end:
+        w = min(rng.uniform(.6, 1.0), end - at + .15)
+        z = h + .16 + rng.uniform(-.03, .05)
+        p, q = ([x0 - .3, at + w / 2, z], [x1 + .3, at + w / 2, z]) if way == "x" else ([at + w / 2, y0 - .3, z], [at + w / 2, y1 + .3, z])
+        b.beam(ROCK, p, q, w - .02, .36, Z, seg=.4, tile=1.6, chamfer=.05, wob=.02, seed=int(rng.integers(9999)), color=shade((.74, .70, .66), .14, rng), **KW)
+        at += w
+
+
+def tomb():
+    """옛 무덤 굴. 좁은 통로, 돌을 둥글게 쌓아 올린 방과 두 곁방, 맨 안쪽에 돌관이 있다"""
+    import math
+    CY, RR = 11.0, 3.6
+    arc = lambda a0, a1, n: [(RR * math.cos(math.radians(a)), CY + RR * math.sin(math.radians(a))) for a in np.linspace(a0, a1, n)]
+    right = [(.9, -.3), (.9, 7.5)] + arc(-75.5, -11.2, 6) + [(4.3, 10.3), (4.3, 9.5), (6.8, 9.5), (6.8, 12.5), (4.3, 12.5), (4.3, 11.7)] + arc(11.2, 75.5, 6) + [(.9, 17.6), (3.3, 17.6), (3.3, 24.0)]
+    line = right + [(-x, y) for x, y in right[::-1]]
+    H = lambda x, y: 2.15 if y < 7.5 or 14.5 < y < 17.5 or abs(x) > 3.7 and y < 14 else 2.45 if y < 15 else 2.95
+
+    def make(b, put):
+        P = lambda name, x, y, a=0.0, s=1.0, z=0.0, tilt=None, color=(1, 1, 1, 1): put(name, [x, y, z], a, s, tilt, color, "room")
+        rng = np.random.default_rng(83)
+        for q in ((-1.1, 1.1, -.4, 7.7), (-3.9, 3.9, 7.7, 14.3), (-1.1, 1.1, 14.3, 17.4), (-3.5, 3.5, 17.4, 24.2), (3.9, 7.0, 9.3, 12.7), (-7.0, -3.9, 9.3, 12.7)):
+            K.slabs(b, *q, 0, int(abs(q[0]) * 10 + q[2]) + 3, 1.05, (.60, .56, .52), inlay=False)
+        slabwall(b, line, H, 84)
+        slabwall(b, [(-.95, -.3), (.95, -.3)], 2.15, 85)          # 등 뒤의 돌문
+        roofed(b, -.9, .9, -.5, 7.6, 2.15, 1); roofed(b, -.9, .9, 14.4, 17.7, 2.15, 2)
+        for s in (-1, 1):
+            x0, x1 = sorted((s * 3.4, s * 7.0))
+            roofed(b, x0, x1, 9.4, 12.6, 2.15, 3 + s, "y")
+        roofed(b, -3.3, 3.3, 17.4, 24.2, 2.95, 8)
+        # 둥글게 좁혀 올린 천장. 층마다 돌이 안쪽으로 조금씩 나온다
+        z, r = 2.35, RR + .22
+        k = 0
+        while r > .62:
+            n = max(9, int(2 * np.pi * r / .85))
+            h = rng.uniform(.17, .24)
+            for i in range(n):
+                a = 2 * np.pi * (i + .5 * (k % 2) + rng.uniform(-.08, .08)) / n
+                c_, s_ = np.cos(a), np.sin(a)
+                m = np.array([c_ * (r + .32), CY + s_ * (r + .32), z + h / 2])
+                w = 2 * np.pi * (r + .1) / n
+                b.beam(ROCK, m + [c_ * .42, s_ * .42, 0], m - [c_ * .38, s_ * .38, 0], w - .01, h - .008, Z, seg=.45, tile=1.4, chamfer=.03, wob=.012, seed=int(rng.integers(9999)), color=shade((.80, .76, .70), .16, rng), **KW)
+            z, r, k = z + h, r - (.16 + .05 * k) * (1 if r > 1.5 else .8), k + 1
+        a, zz = np.meshgrid(np.linspace(0, 2 * np.pi, 49), np.linspace(0, 1, 12))     # 돌 틈 뒤의 흙
+        rr = (RR + .62) * (1 - zz ** 1.5) + (r + .30) * zz ** 1.5
+        D_ = np.stack([rr * np.cos(a), CY + rr * np.sin(a), 2.2 + (z - 2.2) * zz], -1)
+        b.grid(ROCK, D_, np.stack([a * 3, zz * 4], -1) / 1.4, np.stack([a * 3, zz * 4], -1), shade((.40, .36, .31)), flip=True, **KW)
+        b.panel("glass", [.75, CY - .75, z + .02], [-1, 0, 0], [0, 1, 0], 1.5, 1.5, 1, 1.5, **KW)
+        b.lights.append(dict(at=[0, CY, z - .02], way=[0, 0, -1.], w=1.0, h=1.0, small=False, power=2.2))
+        # 가운데의 불구덩이 돌과 둘레의 선돌
+        b.rock(ROCK, [0, CY, .12], [.75, .62, .22], n=6, rough=.10, tile=1.2, seed=5, color=shade((.7, .68, .64)), **KW)
+        b.solid.append((0, CY, 1.3, 1.1, .4))
+        for i, a in enumerate((52, 128, 232, 308)):
+            x, y = 2.55 * np.cos(np.radians(a)), CY + 2.55 * np.sin(np.radians(a))
+            b.beam(ROCK, [x, y, -.1], [x + .04, y, 1.55 + .2 * (i % 2)], .42, .26, [np.cos(np.radians(a)), np.sin(np.radians(a)), 0], seg=.3, tile=1.2, chamfer=.07, wob=.03, seed=i + 70, color=shade((.86, .82, .76)), **KW)
+            b.solid.append((x, y, .45, .45, 1.6))
+        # 돌관
+        y = 21.6
+        for (x, w, d, h, zz) in ((0, 1.25, 2.5, .22, .11), (0, 1.02, 2.25, .62, .53)):
+            b.beam(ROCK, [x, y - d / 2, zz], [x, y + d / 2, zz], w, h, Z, seg=.4, tile=1.5, chamfer=.03, wob=.006, seed=int(d * 9), color=shade((.92, .88, .80)), **KW)
+        i0 = len(b.parts)
+        b.beam(ROCK, [0, -1.22, .95], [0, 1.22, .95], 1.16, .20, Z, seg=.4, tile=1.5, chamfer=.05, wob=.008, seed=9, color=shade((.95, .90, .82)), **KW)
+        spin(b, i0, .11, [.16, y, 0])                             # 조금 비켜난 뚜껑
+        b.solid.append((0, y, 1.35, 2.55, 1.1))
+        for s in (-1, 1):                                         # 곁방: 뼈항아리와 돌선반
+            b.beam(ROCK, [s * 6.35, 9.7, .62], [s * 6.35, 12.3, .62], .72, .16, Z, seg=.4, tile=1.4, chamfer=.04, wob=.012, seed=20 + s, color=shade((.8, .76, .70)), **KW)
+            for yy in (10.0, 12.0):
+                b.beam(ROCK, [s * 6.35, yy, 0], [s * 6.35, yy, .55], .5, .3, [1, 0, 0], seg=.3, tile=1.4, chamfer=.04, wob=.012, seed=22 + s, color=shade((.74, .70, .66)), **KW)
+            b.solid.append((s * 6.35, 11.0, .8, 2.7, .7))
+            for i, yy in enumerate((10.1, 10.75, 11.5, 12.0)):
+                P("ceramic_pot", s * 6.38, yy, i * 1.3 + s, (.75, .95, .62, .85)[i], .70, None, shade((.9, .8, .7), .15, rng))
+        for x, yy, sc in ((-2.75, 23.35, 1.1), (-2.2, 23.55, .8), (2.8, 18.2, .9)):
+            P("ceramic_pot", x, yy, x, sc)
+            b.solid.append((x, yy, .4, .4, .4))
+        # 누가 켰는지 모를 촛불
+        for x, y0, zz, n in ((-.55, 20.1, .0, 4), (.62, 20.15, .0, 3), (2.95, 21.2, .0, 3), (6.05, 10.42, .70, 2), (-6.05, 11.15, .70, 2), (-.62, 12.0, 0, 3), (.64, 5.2, 0, 2), (-.64, 2.3, 0, 2), (-.62, 15.8, 0, 2)):
+            for i in range(n):
+                q = [x + .09 * np.cos(i * 2.3 + x), y0 + .09 * np.sin(i * 2.3 + x), zz]
+                b.candles.append(T.candle(b, q, .024 + .004 * (i % 2), .08 + .05 * ((i * 7) % 3), used=True).tolist())
+        for i in range(34):                                       # 무너진 부스러기
+            x, y = line[int(rng.integers(len(line)))]
+            x, y = np.clip(x * .84 + rng.uniform(-.3, .3), -6.0, 6.0), np.clip(y + rng.uniform(-.8, .8), .5, 23.4)
+            q = rng.uniform(.05, .17)
+            if abs(x) < .45 and (y < 7.5 or 14.5 < y < 17.5):
+                continue
+            b.rock(ROCK, [x, y, q * .4], [q, q * .8, q * .6], n=3, rough=.16, tile=1.1, seed=i, color=shade((.7, .66, .6), .2, rng), **KW)
+        return None
+    return dict(box=(-7.0, 7.0, 24.2, 2.6), make=make, outline=line + [line[0]])
+
+
+def cave():
+    """물에 잠긴 동굴. 굽은 굴 하나가 작은 방을 지나, 천장이 뚫려 빛이 드는 큰 물방으로 이어진다"""
+    from scipy.interpolate import CubicSpline
+    knots = np.array([(0, -.6), (0, 3), (.7, 7), (2.2, 11.5), (1.0, 16.5), (-2.6, 21), (-5.2, 27), (-4.6, 34), (-2.6, 40.5)], float)
+    run = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(knots, axis=0).T))])
+    curve = CubicSpline(run, knots)
+    L = run[-1]
+    N, M = 253, 128
+    s = np.linspace(0, L, N)
+    q = curve(s)
+    t = curve(s, 1)
+    t /= np.linalg.norm(t, axis=1, keepdims=True)
+    side = np.stack([t[:, 1], -t[:, 0]], -1)
+    at = lambda pts: np.interp(s, *np.array(pts, float).T)
+    wide = at([(0, 1.45), (3.5, 1.35), (7.5, 1.6), (12, 3.9), (15, 3.4), (18, 1.7), (21, 1.8), (25, 6.0), (30, 8.2), (36, 7.6), (40, 4.6), (L, .4)])
+    tall = at([(0, 2.35), (3.5, 2.2), (7.5, 2.5), (12, 4.6), (15, 4.0), (18, 2.4), (21, 2.8), (25, 6.0), (31, 8.0), (36, 6.6), (40, 4.0), (L, .5)])
+    base = at([(0, 0), (5, 0), (10, -.55), (14, -.7), (18, -1.0), (22, -1.35), (25, -1.75), (L, -1.8)])
+    from scipy.ndimage import gaussian_filter1d
+    wide, tall, base = (gaussian_filter1d(v, 3.2, mode="nearest") for v in (wide, tall, base))
+    WATER = -1.55
+    ISLE = np.array([-6.9, 31.2])
+    fbm = K.fbm
+
+    def floor(x, y, i):
+        """바닥의 높이. 큰 방은 가운데가 물에 잠기고 섬이 하나 솟는다"""
+        z = base[i] + .13 * fbm(x * .8, y * .8, 91) + .05 * fbm(x * 2.6, y * 2.6, 92)
+        big = np.clip((y - 23) / 3, 0, 1) * np.clip((42 - y) / 3, 0, 1)
+        z = z - .42 * big
+        d = np.hypot(x - ISLE[0], y - ISLE[1]) + .5 * fbm(x * .6, y * .6, 93)
+        return np.maximum(z, WATER + .34 - .34 * np.clip(d - 1.9, 0, None))
+
+    def shape():
+        th = np.linspace(0, 2 * np.pi, M + 1)                    # 0은 오른쪽 벽, 위로 돈다
+        u, i = np.meshgrid(th, np.arange(N))
+        c, d = np.cos(u), np.sin(u)
+        n1 = fbm(q[i, 0] * .35 + c * 1.3 + 5, s[i] * .35 + d * 1.6, 94, 4) if True else 0
+        n2 = fbm(s[i] * 1.1 + c * 2.2, d * 2.4 + s[i] * .2, 95, 4)
+        taper = np.minimum(1, wide[i] / 2.2)
+        k = 1 + .20 * n1 + .09 * n2 * taper
+        # 돌의 결: 옆으로 누운 층
+        rib = .06 * np.sin(d * tall[i] * 5.2 + 2.0 * fbm(s[i] * .3, c, 96)) * taper
+        a = wide[i] * (k + rib) * np.sign(c) * np.abs(c) ** .82
+        z = base[i] + .9 + np.where(d > 0, (tall[i] - .9) * (k + rib * .5) * np.abs(d) ** .9, -2.2 * np.abs(d))
+        x, y = q[i, 0] + side[i, 0] * a, q[i, 1] + side[i, 1] * a
+        f = floor(x, y, i)
+        return np.stack([x, y, np.maximum(z, f)], -1), z < f + .02, u
+    Q, low, U_ = shape()
+    Q[:, -1] = Q[:, 0]
+
+    def make(b, put):
+        rng = np.random.default_rng(97)
+        # 뚫린 천장
+        hole = np.array([-4.4, 29.8])
+        up = Q[..., 2] > WATER + 4.2
+        d = np.hypot(Q[..., 0] - hole[0], Q[..., 1] - hole[1]) + .5 * fbm(Q[..., 0] * 1.3, Q[..., 1] * 1.3, 98)
+        cell = lambda v: (v[:-1, :-1] + v[1:, :-1] + v[:-1, 1:] + v[1:, 1:]) / 4
+        keep = ~((cell(up.astype(float)) > .5) & (cell(d) < 1.65))
+        th = U_
+        du = np.concatenate([np.zeros((N, 1)), np.cumsum(np.linalg.norm(np.diff(Q, axis=1), axis=-1), axis=1)], 1)
+        flat = low.astype(float)
+        wet = np.clip((WATER + .5 - Q[..., 2]) / .6, 0, 1)
+        moss = np.clip(fbm(Q[..., 0] * .5, Q[..., 1] * .5 + Q[..., 2] * .4, 99) * 1.6 + .2, 0, 1) * np.clip((s[:, None] - 6) / 12, 0, 1)
+        col = np.stack([.74 - .30 * wet - .18 * moss, .72 - .25 * wet - .04 * moss, .66 - .22 * wet - .22 * moss, np.ones(Q.shape[:2])], -1) * (1, 1, 1, 1)
+        col[..., :3] *= (1 + .16 * fbm(Q[..., 0] * 1.7, Q[..., 1] * 1.7 + Q[..., 2], 100))[..., None]
+        for j0 in range(0, M, M // 4):                            # 넓은 면은 네 폭으로 나눠 빛 그림에 넣는다
+            j = slice(j0, j0 + M // 4 + 1)
+            for k0 in range(0, N - 1, 84):
+                i = slice(k0, min(k0 + 85, N))
+                uv = np.stack([np.broadcast_to(s[i, None], du[i, j].shape), du[i, j]], -1)
+                b.grid(ROCK, Q[i, j], uv / 2.1, uv - uv.min((0, 1)), col[i, j], mask=keep[slice(k0, min(k0 + 84, N - 1)), slice(j0, j0 + M // 4)], flip=False, density=.8, **KW)
+        # 구멍의 테두리: 위로 이어지는 돌 굴뚝
+        a, h = np.meshgrid(np.linspace(0, 2 * np.pi, 37), np.linspace(0, 1, 9))
+        r = 2.45 + .22 * np.sin(a * 3 + 1) + .15 * np.sin(a * 7) - .75 * np.minimum(h * 2.2, 1)
+        top = Q[..., 2].max()
+        C_ = np.stack([hole[0] + r * np.cos(a), hole[1] + r * np.sin(a), top - 1.5 + 3.9 * h], -1)
+        uv = np.stack([a * 1.9, h * 3.4], -1)
+        b.grid(ROCK, C_, uv / 2.1, uv, shade((.62, .66, .50)), flip=True, **KW)
+        b.panel("glass", [hole[0] + 2, hole[1] - 2, top + 2.35], [-1, 0, 0], [0, 1, 0], 4, 4, 1, 1.5, **KW)
+        b.lights.append(dict(at=[hole[0], hole[1], top + 1.9], way=[0, 0, -1.], w=2.8, h=2.8, small=False, power=9))
+        for i in range(26):                                       # 구멍에서 늘어진 덩굴
+            a = i / 26 * 2 * np.pi + rng.uniform(-.1, .1)
+            l = rng.uniform(1.0, 3.6)
+            o = np.array([hole[0] + 1.62 * np.cos(a), hole[1] + 1.62 * np.sin(a), top + .6])
+            w = np.array([o + [.12 * np.sin(k * 1.3 + i), .12 * np.cos(k * 1.1 + i), -l * k / 6] for k in range(7)])
+            b.sweep("bark", w, .022, .022, [1, 0, 0], tile=.4, chamfer=.004, wob=.004, seed=i, color=(.55, .62, .30, 1), caps=False, **KW)
+        # 어귀의 빛
+        b.panel("glass", [1.7, -.35, 0], [-1, 0, 0], Z, 3.4, 2.8, 1, 1.5, **KW)
+        b.lights.append(dict(at=[0, -.30, 1.2], way=[0, 1., 0], w=1.9, h=1.9, small=False, power=.55))
+        # 종유석과 석순
+        for i in range(120):
+            k = int(rng.integers(80, N - 11))
+            j = int(rng.uniform(.17, .33) * M)
+            p = Q[k, j]
+            if wide[k] < 2.2 or np.hypot(p[0] - hole[0], p[1] - hole[1]) < 2.6:
+                continue
+            l, r = rng.uniform(.3, 1.6) * min(1.3, tall[k] / 4), rng.uniform(.05, .17)
+            R.lathe(b, ROCK, p + [0, 0, .12], [(r * 1.5, 0), (r, l * .15), (r * .62, l * .45), (r * .3, l * .8), (.004, l)], [0, 0, -1], 9, 1.1, shade((.84, .80, .70), .14, rng), "room")
+        for i in range(44):
+            k = int(rng.integers(67, N - 13))
+            w = wide[k] * rng.choice([-1, 1]) * rng.uniform(.62, .9)
+            x, y = q[k] + side[k] * w
+            if wide[k] < 2.4 or np.hypot(x - ISLE[0], y - ISLE[1]) < 2.4:
+                continue
+            z = float(floor(np.array(x), np.array(y), k))
+            if rng.random() < .5:
+                l, r = rng.uniform(.4, 1.5), rng.uniform(.10, .24)
+                R.lathe(b, ROCK, [x, y, z - .1], [(r * 1.7, 0), (r, l * .2), (r * .6, l * .6), (r * .28, l * .95), (.004, l)], [0, 0, 1], 11, 1.1, shade((.80, .76, .66), .14, rng), "room")
+                b.solid.append((x, y, r * 2, r * 2, l))
+            else:
+                r = rng.uniform(.25, .75)
+                b.rock(ROCK, [x, y, z + r * .2], [r, r * .8, r * .6], n=6, rough=.16, tile=1.8, seed=i, color=shade((.62, .61, .54), .16, rng), **KW)
+                b.solid.append((x, y, r * 1.5, r * 1.3, r))
+        # 디딤돌: 물가에서 섬까지
+        for i in range(6):
+            f = (i + .5) / 6
+            x, y = np.array([-3.6, 25.4]) * (1 - f) + (ISLE + [1.2, -1.2]) * f + [.25 * np.sin(i * 2.1), .2 * np.cos(i * 1.7)]
+            b.rock(ROCK, [x, y, WATER - .06], [.44, .38, .17], n=5, rough=.12, tile=1.4, seed=i + 60, color=shade((.66, .66, .58), .1, rng), **KW)
+            b.steps.append((x, y, WATER + .07, .42))
+        # 부서진 배와 등불, 섬의 짐
+        i0 = len(b.parts)
+        u, v = np.meshgrid(np.linspace(-1, 1, 23), np.linspace(-1, 1, 15))
+        w = .62 * (1 - np.abs(u) ** 2.6)
+        for e in (0, .028):
+            B_ = np.stack([u * 1.75, np.sin(v * np.pi / 2) * (w - e), .34 * np.abs(v) ** 2.2 + .22 * u ** 4 - .12 + e], -1)
+            b.grid(PLANK, B_, np.stack([u * 1.75, v * .7], -1), np.stack([u * 1.75, v * .8], -1), shade((.62, .56, .46)), mask=~((u[:-1, :-1] > .35) & (u[:-1, :-1] < .62) & (v[:-1, :-1] > .2) & (v[:-1, :-1] < .7)), flip=e == 0, **KW)
+        spin(b, i0, .9, [-.6, 25.6, WATER - .02])
+        for x, y, zz in ((ISLE[0] - .7, ISLE[1] + .5, WATER + .34), (1.9, 12.6, -.62), (.45, 5.5, 0.0)):
+            for i in range(3):
+                b.candles.append(T.candle(b, [x + .1 * np.cos(i * 2.2), y + .1 * np.sin(i * 2.2), zz - .01], .026, .09 + .04 * i, used=True).tolist())
+        # 물
+        g = np.stack(np.meshgrid(np.linspace(-15.5, 5.5, 30), np.linspace(20, 42, 32)), -1)
+        b.grid("pool", np.concatenate([g, np.full(g.shape[:2] + (1,), WATER)], -1), g / 2, g * .02, **KW)
+        return None
+    # 부딪히는 면: 굴의 절반 촘촘함
+    P_ = Q[::3, ::4] if False else Q[::3][:, ::4]
+    n, m = P_.shape[:2]
+    k = np.arange(n * m).reshape(n, m)
+    faces = np.concatenate([np.stack([k[:-1, :-1], k[1:, :-1], k[1:, 1:]], -1).reshape(-1, 3), np.stack([k[:-1, :-1], k[1:, 1:], k[:-1, 1:]], -1).reshape(-1, 3)])
+    return dict(box=(Q[..., 0].min(), Q[..., 0].max(), 41.0, 6), make=make, mesh=(P_.reshape(-1, 3), faces), start=-.2)
+
+
 def geometry(name):
     room = ROOMS[name]()
     os.makedirs(OUT, exist_ok=True)
@@ -366,7 +622,7 @@ def geometry(name):
     b.rock = K.righted(b.rock)
     sweep = b.sweep
     b.sweep = lambda *a, **k: sweep(*a, **{**k, "seed": abs(int(k.get("seed", 0)))})
-    b.lights, b.candles, b.lamps, b.solid = [], [], [], []
+    b.lights, b.candles, b.lamps, b.solid, b.steps = [], [], [], [], []
     more = np.load(f"{B.ROOT}/bakery/models.npz")
     put = K.placer({**{k: more[k] for k in more.files if k.startswith("crust")}, **B.models()})(b)
     fire = room["make"](b, put)
@@ -379,8 +635,19 @@ def geometry(name):
             p["group"] = "room"
     X0, X1, Y1, C = room["box"]
     w = B.Walls()
-    w.fence([(X0, 0), (X0, Y1), (X1, Y1), (X1, 0), (X0, 0)], high=3.6)
-    w.add([[X0 - .1, -.1, 0], [X1 + .1, -.1, 0], [X1 + .1, Y1 + .1, 0], [X0 - .1, Y1 + .1, 0]], [(0, 1, 2), (0, 2, 3)])
+    if "outline" in room:
+        w.fence(room["outline"][::-1], high=3.6)
+    elif "mesh" in room:
+        w.add(*room["mesh"])
+        w.fence([(-2, room["start"]), (2, room["start"])], high=3.6)
+    else:
+        w.fence([(X0, 0), (X0, Y1), (X1, Y1), (X1, 0), (X0, 0)], high=3.6)
+    for x, y, z, r in b.steps:                                    # 물 위로 솟은 디딤돌
+        a = np.linspace(0, 2 * np.pi, 9)[:-1]
+        w.add(np.concatenate([np.stack([x + r * np.cos(a), y + r * np.sin(a), np.full(8, z)], -1), np.stack([x + r * 1.8 * np.cos(a), y + r * 1.8 * np.sin(a), np.full(8, z - .5)], -1), [[x, y, z + .01]]]),
+              [(16, i, (i + 1) % 8) for i in range(8)] + [(i, i + 8, (i + 1) % 8 + 8) for i in range(8)] + [(i, (i + 1) % 8 + 8, (i + 1) % 8) for i in range(8)])
+    if "mesh" not in room:
+        w.add([[X0 - .1, -.1, 0], [X1 + .1, -.1, 0], [X1 + .1, Y1 + .1, 0], [X0 - .1, Y1 + .1, 0]], [(0, 1, 2), (0, 2, 3)])
     for x, y, p, r, *_ in b.solid:
         w.fence([(x - p / 2, y - r / 2), (x + p / 2, y - r / 2), (x + p / 2, y + r / 2), (x - p / 2, y + r / 2), (x - p / 2, y - r / 2)])
     for i, p in enumerate(b.parts):
@@ -396,7 +663,7 @@ def geometry(name):
                    box=[X0, X1, Y1, C]), open(GAME + "/hall.json", "w"), ensure_ascii=False, indent="\t")
 
 
-ROOMS = {"lakehall": lakehall, "cellar": cellar}
+ROOMS = {"lakehall": lakehall, "cellar": cellar, "tomb": tomb, "cave": cave}
 
 if __name__ == "__main__":
     name, kind = sys.argv[1:3]
