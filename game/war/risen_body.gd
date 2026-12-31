@@ -10,6 +10,8 @@ const SIDES := {"blue": [Color(0.026, 0.070, 0.190), Color(0.25, 0.58, 1.00)], "
 const AT_MOUTH := [Vector3(0.05, 1.50, 0.34), Vector3(0.02, 0.24, 0.97)]      ## 나팔을 부는 왼손의 자리와 나팔이 뻗는 쪽
 const AT_HIP := [Vector3(0.29, 0.90, 0.13), Vector3(0.15, -0.55, 0.82)]
 
+const MADE := ["risen_shield", "risen_spear", "risen_bow", "risen_horn", "risen_knight", "ogre", "gatekeeper"]
+
 static var _pack: Node
 
 var side := "blue"
@@ -55,6 +57,11 @@ static func matter(of: String, scale := 1.0) -> ShaderMaterial:
 	made.set_shader_parameter("fire", Vector3(fire.r, fire.g, fire.b))
 	made.set_shader_parameter("scale", scale)
 	return made
+
+
+## 미리 읽어 둘 것
+static func needs(what: String) -> PackedStringArray:
+	return PackedStringArray(["res://people/models/%s.glb" % what, HELD, "res://alley/textures/mud.webp", "res://bakery/textures/sack.webp", "res://alley/textures/rock.webp"])
 
 
 ## 손에 쥐는 것 하나

@@ -177,6 +177,11 @@ func is_hunting() -> bool:
 	return state in ["alarm", "chase", "swing", "ram", "recover", "daze", "down"]
 
 
+## 싸울 자세로 서 있는가
+func _in_fight() -> bool:
+	return is_hunting()
+
+
 func is_out() -> bool:
 	return state in ["flee", "dead"]
 
@@ -296,8 +301,8 @@ func _process(delta: float) -> void:
 		"back": _go_back(delta)
 		"dead": return
 		_: _other(delta)
-	body.guard = move_toward(body.guard, float(is_hunting()), delta * 3.0)
-	body.body.looking = is_hunting()
+	body.guard = move_toward(body.guard, float(_in_fight()), delta * 3.0)
+	body.body.looking = _in_fight()
 	body.body.target = _mark_eye()
 	body.lean()
 	_keep_clear(delta)

@@ -13,7 +13,7 @@ const STATS := {
 	"horn": {hp = 30.0, walk = 0.9, run = 2.3, hurt = {"chop": 0.28, "sweep": 0.22, "back": 0.20, "bash": 0.10}, pause = [1.0, 2.2], poise = 6.0, daze = 1.2, girth = 0.44, push = 1.8},
 	"knight": {hp = 34.0, walk = 1.1, run = 2.9, hurt = {"chop": 0.30, "sweep": 0.25, "back": 0.22, "bash": 0.12}, pause = [0.6, 1.4], poise = 7.0, daze = 1.0, girth = 0.44, push = 1.6},
 }
-const KIN := 13.0                ## 병사끼리 때릴 때 플레이어에게 주는 아픔에 곱하는 만큼
+const KIN := 8.5                 ## 병사끼리 때릴 때 플레이어에게 주는 아픔에 곱하는 만큼
 const BLOW := [1.1, 3.4]         ## 나팔: [부는 동안 일으키기 시작하는 때, 다 부는 때]
 const CALLS := 28.0              ## 나팔 소리가 닿는 거리
 const RAISES := 3                ## 한 번에 일으키는 수
@@ -29,6 +29,7 @@ var _kin := false                # 병사에게 맞는 중
 var _blow_wait := randf_range(7.0, 11.0)
 var _blew := false
 var _tween: Tween
+var _calm := Vector3.ZERO         # 멈춰 섰을 때 바라보는 곳
 
 
 func _init(what := "shield", of := "blue") -> void:
@@ -117,11 +118,11 @@ func eyes() -> Vector3:
 
 
 func can_be_hit() -> bool:
-	return is_inside_tree() and state not in ["dead", "still", "rising"] and visible
+	return is_inside_tree() and state not in ["dead", "still", "rising", "hush", "rest"] and visible
 
 
 func lure() -> float:
-	return 1.5 if post == "shield" else 0.0
+	return {"shield": 1.5, "horn": -5.0, "bow": -2.0}.get(post, 0.0)
 
 
 func struck_by_beast(by: Node3D, much: float) -> void:
@@ -158,7 +159,7 @@ func _choose_prey(delta: float) -> void:
 	_weigh = randf_range(0.7, 1.4)
 	var best: Node3D = null
 	var near := 60.0
-	for one: Risen in band.foes_of(self):
+	for one: Node3D in band.foes_of(self):
 		if not one.can_be_hit():
 			continue
 		var far: float = _flat(one.at() - global_position).length() - one.lure() - (1.2 if one == _prey else 0.0)
@@ -298,6 +299,8 @@ func _other(delta: float) -> void:
 				_shape.set_deferred("disabled", false)
 				_begin("chase")
 				rose.emit()
+		"hush":
+			_walk().face(_calm)
 		_: super(delta)
 
 
@@ -312,22 +315,28 @@ func _process(delta: float) -> void:
 	super(delta)
 
 
+## 플레이어를 노릴 때만 참이다. 저희끼리 싸우는 병사 곁에서는 쉬거나 말을 걸 수 있다
 func is_hunting() -> bool:
-	return super() or state == "blow"
+	return not ally and _prey == null and _in_fight()
+
+
+func _in_fight() -> bool:
+	return super.is_hunting() or state == "blow"
 
 
 func is_out() -> bool:
-	return state in ["dead", "still", "rising"]
+	return state in ["dead", "still", "rising", "rest"]
 
 
 # ---------------------------------------------------------------- 쓰러지고 일어난다
 func _take(amount: float, from: Vector3, shock: float) -> void:
-	if state in ["still", "rising"]:
+	if state in ["still", "rising", "hush", "rest"]:
+		return
+	if ally and not _kin:            # 섞여 싸우다 스치는 것은 봐준다
+		band.betrayed(self)
 		return
 	mine().hurt = 1.0
 	if not _kin:
-		if ally:
-			band.betrayed(self)
 		super(amount, from, shock)
 		if state == "blow" and shock > 0.0:
 			_blow_wait = 5.0
@@ -360,6 +369,36 @@ func _die(from: Vector3) -> void:
 	_sink(LIES if not last else 2.5, 2.6)
 
 
+## 무기를 내리고 멈춰 선다
+func hush(centre: Vector3) -> void:
+	if is_out() or state == "hush":
+		return
+	_calm = centre
+	_prey = null
+	_walk().stop()
+	_begin("hush")
+	mine().blowing = 0.0
+	body.kneel = 0.0
+
+
+func bow() -> void:
+	if state == "hush":
+		body.kneel = 1.0
+
+
+## 무릎을 꿇은 채 조용히 흙으로 돌아간다. 다시는 일어나지 않는다
+func rest(wait: float) -> void:
+	last = true
+	if state == "dead":
+		return
+	if state in ["still", "rising"]:
+		queue_free()
+		return
+	state = "rest"
+	_shape.set_deferred("disabled", true)
+	_sink(wait, 3.4)
+
+
 func _sink(wait: float, time: float) -> void:
 	if _tween != null:
 		_tween.kill()
@@ -367,7 +406,7 @@ func _sink(wait: float, time: float) -> void:
 	_tween.tween_interval(wait)
 	_tween.tween_property(body, "sunk", 1.0, time)
 	_tween.tween_callback(func() -> void:
-		body.visible = false
+		visible = false
 		if last:
 			queue_free())
 
@@ -377,7 +416,7 @@ func _lie_in_earth() -> void:
 	_shape.disabled = true
 	mine().sunk = 1.0
 	mine().awake = 0.0
-	body.visible = false
+	visible = false
 	body.body.fall(true)
 
 
@@ -392,7 +431,7 @@ func raise_up(wait := 0.0) -> void:
 	hp = _k.hp * (0.65 if state == "dead" else 1.0)
 	_strain = 0.0
 	_prey = null
-	body.visible = true
+	visible = true
 	body.body.lifeless = false
 	_begin("rising")
 	if _tween != null:

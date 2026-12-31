@@ -40,6 +40,7 @@ const KINDS := {
 	"plume": {slot = "relic", name = "바람 깃털 목걸이", wind = 1.45, pace = 1.06, boon = "숨이 빨리 돌아오고 걸음이 가볍다.", text = "바람이 없는 날에도 깃이 흔들린다. 숲의 제단에 누가 언제 걸어 두었는지는 아무도 모른다."},
 	"seal": {slot = "relic", name = "이름 없는 왕의 인장", feast = 0.14, boon = "하나를 물리칠 때마다 상처가 조금 낫는다.", text = "왕관 아래의 이름은 누가 칼로 긁어 지웠다. 쥐고 있으면 멀리서 북소리가 들리는 것 같다."},
 	"core": {slot = "relic", name = "산의 심장", might = 1.22, tire = 1.14, boon = "베는 힘이 크게 세진다. 대신 숨이 조금 빨리 찬다.", text = "굴의 주인이 품고 자던 돌. 틈새의 빛이 사람의 맥박보다 느리게 뛴다."},
+	"vow": {slot = "relic", name = "맹세의 못", brace = 0.26, feast = 0.08, wind = 1.18, boon = "막을 때 덜 지치고, 숨이 빨리 돌아오고, 하나를 물리칠 때마다 상처가 조금 낫는다.", text = "맹세의 깃발을 깃대에 박았던 못. 푸른 실과 검은 실이 아직 한 가닥씩 감겨 있다."},
 	"bell": {slot = "relic", name = "늪지기의 방울", wade = 1.0, might = 1.08, boon = "물속에서도 땅처럼 걷고, 베는 힘이 조금 세진다.", text = "갈대등이 삼킨 늪지기의 것. 물에 잠겨도 소리가 먹먹해지지 않는다. 안쪽에 돌아오는 길이 작게 새겨져 있다."},
 	"wool": {slot = "cloak", name = "양모 망토", warm = 0.62, by = "linet", price = 7, text = "두 번 두드려 짠 두꺼운 양모. 눈이 와도 겉에서만 녹는다."},
 	"wolfcloak": {slot = "cloak", name = "늑대털 외투", warm = 0.94, by = "sophie", needs = {"wolfpelt": 3, "ibexhorn": 1}, price = 14, text = "산늑대 세 마리의 등가죽. 산양 뿔을 깎아 단추를 달았다. 눈 덮인 고개에서도 춥지 않다."},

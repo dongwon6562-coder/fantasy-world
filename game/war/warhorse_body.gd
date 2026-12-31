@@ -4,6 +4,7 @@ extends FourBody
 
 const HAND := Vector3(-0.355, 2.00, 0.10)       ## 창을 쥔 손(모형 좌표)
 
+var side := "black"
 var awake := 1.0
 var hurt := 0.0
 var sunk := 0.0
@@ -20,7 +21,7 @@ func _init() -> void:
 
 func _model() -> Node3D:
 	var model: Node3D = load("res://war/models/warhorse.glb").instantiate()
-	_skin = RisenBody.matter("black")
+	_skin = RisenBody.matter(side)
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = _skin
 		mesh.layers |= 2
