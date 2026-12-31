@@ -188,7 +188,7 @@ void fragment() {
 	float beat = 0.75 + 0.25 * sin(TIME * 2.2 + big * 6.0);
 	EMISSION += fire * seam * awake * mix(0.10, 0.80, night) * beat * (1.0 + 5.0 * hurt) * (1.0 - daylight * 0.7);
 	float rim = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 3.0);        // 달빛이 가장자리에 걸린다. 어두운 밤에도 몸의 모양이 읽힌다
-	EMISSION += (c + 0.02) * vec3(0.30, 0.38, 0.55) * rim * night * (1.0 - cave) * 0.55 * smoothstep(-0.3, 0.6, wn.y);
+	EMISSION += (c + 0.02) * vec3(0.30, 0.38, 0.55) * rim * night * (1.0 - cave) * 0.95 * smoothstep(-0.3, 0.6, wn.y);
 	if (stuff == 8.0) {
 		float face = pow(clamp(dot(flat_n, VIEW), 0.0, 1.0), 1.5);
 		ALBEDO = vec3(0.02);

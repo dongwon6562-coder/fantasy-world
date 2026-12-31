@@ -14,6 +14,7 @@ const WAKE := 62.0               ## 이만큼 다가오면 일어난다
 const DARK := 0.62
 const POSTS := ["shield", "spear", "shield", "bow", "horn", "shield", "spear", "bow"]      ## 한 줄의 여덟. 가운데에 나팔수가 선다
 const GAP := 11.0                ## 가운데에서 줄까지
+const FIRES := [Vector2(7.0, 1.5), Vector2(13.5, -12.0), Vector2(13.0, 13.5), Vector2(6.0, 27.0)]      ## 일어나는 밤에 저절로 붙는 불의 자리
 const CALM := 13.0               ## 깃발이 이만큼 다가오면 무기를 내린다
 const HEART := 5.5               ## 깃발을 들고 이만큼 다가가면 끝난다
 const LANCE_AT := 38.0           ## 싸움이 이만큼 이어지면 말 탄 기사가 온다
@@ -61,6 +62,7 @@ var _ending := ""
 var _spears := {}                # 뽑힌 창의 모형
 var _holes: Array[Node3D] = []
 var _banner: Node3D
+var _fires: Array[WarFire] = []
 
 
 ## 두 편이 섞인 무리. 저마다 가장 가까운 맞은편을 노린다
@@ -482,8 +484,15 @@ func _rise() -> void:
 	elif side:
 		_tell("%s의 병사들이 내 옆에서 일어선다." % SIDES[side])
 	changed.emit()
+	for i in FIRES.size():
+		for which: String in ["blue", "black"]:
+			var way := -1.0 if which == "blue" else 1.0
+			var fire := WarFire.new(which == "blue", 0.2 + i * 0.35)
+			add_child(fire)
+			fire.global_position = Wilds.on(WarLand.CENTRE.x + way * FIRES[i].x, WarLand.CENTRE.y + FIRES[i].y)
+			_fires.append(fire)
 	for one: Risen in _band.men:
-		one.raise_up(randf_range(0.2, 3.6))
+		one.raise_up(randf_range(0.6, 4.2))
 
 
 func _fight(_delta: float) -> void:
@@ -533,7 +542,7 @@ func _ride_in(which: String) -> void:
 
 ## 어느 편이 모두 쓰러졌는가
 func _count() -> void:
-	if _band.men.any(func(one: Variant) -> bool: return is_instance_valid(one) and one is Risen and one.state == "rising"):
+	if _band.men.any(func(one: Variant) -> bool: return is_instance_valid(one) and one is Risen and one.state in ["rising", "still"]):
 		return
 	var blue := _band.of_side("blue").size()
 	var black := _band.of_side("black").size()
@@ -581,7 +590,15 @@ func _rest_all() -> void:
 			one.rest(randf_range(0.2, 2.4))
 
 
+func _put_out() -> void:
+	for fire in _fires:
+		if is_instance_valid(fire):
+			fire.die()
+	_fires.clear()
+
+
 func _over(words: String) -> void:
+	_put_out()
 	act = "over"
 	_fought = Day.count
 	_tell(words)
@@ -614,6 +631,7 @@ func _settle(how: String) -> void:
 
 func _clear() -> void:
 	act = ""
+	_put_out()
 	_coming.clear()
 	if _band != null:
 		_band.queue_free()
