@@ -63,7 +63,7 @@ const NEAR := 620.0              ## 이 안에 들면 세운다
 const RIVER := -0.84             ## 낚시꾼의 집 앞을 흐르는 물의 높이
 const SAIL_AT := Vector3(0, 10.1, 3.25)
 const WHEEL_AT := Vector3(4.55, 0.35, 0)
-const PUFFS := {"smelter": Vector3(0, 8.0, 0), "kiln": Vector3(0, 2.3, 0), "smokehouse": Vector3(0, 4.0, 0), "spring": Vector3(0, 0.2, 0)}      ## 연기나 김이 오르는 자리
+const PUFFS := {"smelter": Vector3(0, 8.0, 0), "kiln": Vector3(0, 2.3, 0), "smokehouse": Vector3(0, 4.0, 0), "spring": Vector3(0, 0.2, 0), "limekiln": Vector3(0, 6.6, 0), "shipinn": Vector3(6.0, 12.9, -0.7), "townhigh": Vector3(-2.4, 15.0, 0.5), "beehouse": Vector3(-2.0, 7.4, -0.5)}      ## 연기나 김이 오르는 자리
 
 ## 조각을 놓는 자리: [조각, 자리, 앞이 바라보는 쪽(0은 남쪽), 크기, 높이]
 static var LAID := {

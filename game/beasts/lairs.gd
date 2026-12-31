@@ -47,6 +47,12 @@ const SITES := {
 	"wild_fort": {at = Vector3(845, 0, -1322), quest = "wild_fort", again = 14, hard = 2.7, models = ["bandit1", "bandit2", "bandit3", "bandit4"], who = [
 		["chief", "great", 0.62, Vector2(3.4, 0.4), -1.57], ["bandit", "sword", 0.22, Vector2(-9.0, 2.6), -1.6], ["bandit", "sword", 0.57, Vector2(-4.6, 7.4), -2.2], ["pike", "spear", 0.31, Vector2(-10.4, -3.8), -1.4], ["pike", "spear", 0.77, Vector2(0.4, -7.8), -0.6],
 		["archer", "bow", 0.44, Vector2(-2.0, -10.4), -1.0], ["archer", "bow", 0.69, Vector2(4.6, 9.6), -2.4], ["bandit", "sword", 0.88, Vector2(-1.2, 1.6), -1.6]]},
+	# 하얀 절벽과 나루. 요새의 갑옷은 밤에만 걷는다
+	"wild_riverfort": {at = Vector3(911, 0, 2447), quest = "wild_riverfort", again = 13, hard = 2.7, night = true, models = ["troll"], who = [
+		["husk", "blade", 0.16, Vector2(-11.0, 1.2), 1.5], ["husk", "blade", 0.42, Vector2(11.4, -1.0), -1.5], ["husk", "blade", 0.66, Vector2(-4.0, -8.0), 0.6], ["husk", "blade", 0.33, Vector2(3.6, 2.4), -2.4],
+		["husk", "blade", 0.84, Vector2(-11.4, 14.0), 2.2], ["husk", "blade", 0.95, Vector2(10.8, 12.0), -2.4], ["husk", "blade", 0.27, Vector2(1.6, -14.0), 0.1]]},
+	"wild_wreck": {at = Vector3(1096, 0, 2284), quest = "wild_wreck", again = 11, hard = 2.5, models = ["bandit1", "bandit2", "bandit3", "bandit4"], who = [
+		["bandit", "sword", 0.23, Vector2(-3.4, 2.2), -1.4], ["bandit", "sword", 0.59, Vector2(4.4, 1.6), 1.2], ["pike", "spear", 0.34, Vector2(-1.0, -5.4), 2.9], ["pike", "spear", 0.79, Vector2(5.6, -4.2), 2.4], ["archer", "bow", 0.43, Vector2(-7.6, -2.2), -2.0], ["archer", "bow", 0.72, Vector2(8.6, 3.0), 1.6], ["bandit", "sword", 0.93, Vector2(0.8, 7.0), 0.3]]},
 	"wild_cave": {at = Vector3(481.5, 0, -161), quest = "wild_cave", again = 30, hard = 7.0, who = [["troll", "log", 0.02, Vector2(0, 0), -1.35]]},
 }
 

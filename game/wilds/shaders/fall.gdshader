@@ -4,6 +4,7 @@ render_mode ambient_light_disabled, depth_draw_never, shadows_disabled, cull_dis
 #include "wilds.gdshaderinc"
 
 uniform float layer = 0.0;
+uniform float half = 8.6;          // 물줄기의 반폭(m)
 varying vec3 at;
 
 void vertex() {
@@ -19,7 +20,7 @@ void fragment() {
 	float fine = value_noise(vec2(x * 7.5, s * 6.5));
 	float veil = broad * 0.42 + strand * 0.36 + fine * 0.22;
 	float torn = smoothstep(0.24 + 0.10 * down, 0.60 + 0.05 * down, veil);          // 밑으로 갈수록 성기게 찢어진다
-	float edge = smoothstep(1.0, 0.72, abs(UV.x) / (8.6 - layer * 1.5) + 0.35 * (broad - 0.5));
+	float edge = smoothstep(1.0, 0.72, abs(UV.x) / (half * (1.0 - layer * 0.174)) + 0.35 * (broad - 0.5));
 	float white = mix(0.35, 1.0, smoothstep(-0.05, 0.45, down)) * (0.62 + 0.55 * veil);
 	vec3 n = vec3(0.0, 0.5, 0.86);
 	vec3 light = sky_color(normalize(n)) * 1.15 + sky_color(vec3(0.0, 1.0, 0.0)) * 0.35;

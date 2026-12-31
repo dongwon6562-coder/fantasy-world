@@ -24,6 +24,7 @@ const BEANS := ["venison", "onion", "turnip", "thyme"]       ## 요한나의 콩
 const INGOT := 6                 ## 볼프람의 쇳덩이. 고철로 쳐서 여덟
 const WINE := 3
 const FERRY := 2
+const HONEY := 3
 const NOT_TODAY := ["keep", "다음에 할게요."]
 
 var _slept := -1                 # 도로테아의 객실에서 자고 일어난 날
@@ -84,6 +85,14 @@ func _topics() -> Array:
 		"odilia" when Indoors.now() == "dairy":
 			now.append(["meal", "치즈 녹인 빵을 주세요. (동전 %s 닢)" % Purse.words(MEAL)])
 			now.append(["ale", "산양 젖 술도 있어요? (동전 %s 닢)" % Purse.words(ALE)])
+		"oswald" when Indoors.now() == "":
+			now.append(["ale", "맥주 한 잔 주세요. (동전 %s 닢)" % Purse.words(ALE)])
+			now.append(["meal", "강장어 한 그릇 주세요. (동전 %s 닢)" % Purse.words(MEAL)])
+			now.append(["room", "하룻밤 묵을 방 있어요? (동전 %s 닢)" % Purse.words(ROOM)])
+		"alban" when Indoors.now() == "":
+			now.append(["honey", "꿀을 조금 살게요. (동전 %s 닢)" % Purse.words(HONEY)])
+		"tamina" when WhiteLand.is_at_quay(_player.global_position):
+			now.append(["ferry", "건너편까지 태워 주세요. (동전 %s 닢)" % Purse.words(WhiteLand.FARE)])
 		"wolfram" when Indoors.now() == "":
 			now.append(["ingot", "쇳덩이를 살게요. (고철 여덟 몫에 동전 %s 닢)" % Purse.words(INGOT)])
 		"richard" when Indoors.now() == "cellar":
@@ -151,8 +160,8 @@ func _answer(topic: String) -> void:
 				_full_hands()
 			elif _player.hunger.full > 0.94:
 				_say("full", _offer_topics)
-			elif Purse.pay(MEAL if _who in ["mathilde", "johanna", "odilia"] else meal()):
-				_player.hold_bread(CheeseBread.new() if _who == "odilia" else Soup.new(CATCH_SOUP if _who == "mathilde" else BEANS if _who == "johanna" else STEW))
+			elif Purse.pay(MEAL if _who in ["mathilde", "johanna", "odilia", "oswald"] else meal()):
+				_player.hold_bread(CheeseBread.new() if _who == "odilia" else Soup.new(CATCH_SOUP if _who in ["mathilde", "oswald"] else BEANS if _who == "johanna" else STEW))
 				_trade("meal")
 			else:
 				_say("broke", _offer_topics)
@@ -170,6 +179,20 @@ func _answer(topic: String) -> void:
 				_trade("wine")
 			else:
 				_say("broke", _offer_topics)
+		"honey":
+			if Purse.pay(HONEY):
+				_player.wounds.health = minf(_player.wounds.health + 0.35, 1.0)
+				_trade("trade")
+			else:
+				_say("broke", _offer_topics)
+		"ferry" when _who == "tamina":
+			if not Purse.pay(WhiteLand.FARE):
+				_say("broke", _offer_topics)
+				return
+			Bonds.add(_who, "trade")
+			_say("ferry", func() -> void:
+				_end_talk()
+				WhiteLand.here.cross(true))
 		"ferry":
 			if not Purse.pay(FERRY):
 				_say("broke", _offer_topics)
@@ -289,7 +312,7 @@ func _tell(words: String) -> void:
 
 func _go_to_bed() -> void:
 	_end_talk()
-	RoadInn.here.sleep(func() -> void:
+	(WhiteLand.here.sleep if _who == "oswald" else RoadInn.here.sleep).call(func() -> void:
 		_slept = Day.count
 		_greeted = false)
 

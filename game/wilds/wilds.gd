@@ -71,6 +71,7 @@ func _ready() -> void:
 	add_child(Ferry.new())
 	add_child(HotSpring.new())
 	add_child(Waterfall.new())
+	add_child(WhiteLand.new())
 	add_child(MereFishing.new())
 
 

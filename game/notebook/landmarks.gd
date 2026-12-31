@@ -91,9 +91,21 @@ const PLACES := {
 	"lonetower": ["외딴 탑", Vector3(641.0, 125.7, -1561.0), "혼자 선 높은 탑. 문은 안에서 잠겼는데 맑은 밤이면 꼭대기에 불이 켜진다.", 0.0],
 	"swaybridge": ["흔들다리", Vector3(1258.0, 41.1, -950.0), "협곡을 건너는 밧줄 다리. 한가운데에서는 발밑으로 강이 보인다.", 0.0],
 	"kpass": ["카르둔으로 가는 고개", Vector3(878.0, 73.4, -1728.0), "눈 속의 돌무더기. 황제가 죽은 뒤로 저쪽에서 막았다.", 0.0],
+	"naru": ["나루 읍", Vector3(1236.0, -3.0, 1946.0), "큰 강에서 가장 오래된 나루. 돌부두에 강배가 줄지어 서고, 여관 세 돛의 간판이 물에 비친다.", 0.0],
+	"lighthouse": ["하얀 절벽 등대", Vector3(1447.0, 47.2, 1952.0), "강을 오르내리는 배가 밤마다 찾는 불. 등대지기 브룬힐트가 서른 해째 지킨다.", 0.0],
+	"landing": ["동쪽 나루", Vector3(1316.0, -4.9, 1938.0), "줄을 당겨 강을 건너는 나룻배. 하얀 절벽으로 오르는 길이 여기서 시작된다.", 0.0],
+	"whitearch": ["하얀 바위 문", Vector3(1296.0, 0.2, 2190.0), "강물이 뚫어 놓은 하얀 무지개. 해가 낮을 때는 안쪽이 분홍빛이 된다.", 0.0],
+	"wreck": ["부서진 배", Vector3(1096.0, -6.2, 2284.0), "절벽 끝의 물가에 올라앉은 배. 밤에 등불이 보이면 지나가는 것이 좋다.", 0.0],
+	"riverfort": ["강 속의 요새", Vector3(900.0, -3.2, 2447.0), "물 한가운데의 무너진 요새. 삼백 년 전에는 여기를 지나야 바다로 갔다.", 0.0],
+	"heathtop": ["꽃 언덕", Vector3(430.0, 91.8, 2084.0), "보랏빛 꽃이 덮은 언덕. 꼭대기에 누가 매어 둔 그네가 있다.", 0.0],
+	"beeyard": ["벌치기의 집", Vector3(640.0, 64.2, 1950.0), "짚으로 엮은 벌통이 줄지어 선 집. 알반의 꿀에서는 꽃 언덕 냄새가 난다.", 0.0],
+	"mossring": ["이끼 돌문", Vector3(250.0, 64.7, 1611.0), "늙은 숲이 감싼 돌문. 어디로 가는 문인지는 이끼만 안다.", 0.0],
+	"chalkdragon": ["하얀 용의 언덕", Vector3(1700.0, 98.5, 1812.0), "언덕에 새긴 하얀 용. 멀리서 보아야 용으로 보인다.", 0.0],
+	"limepit": ["석회 굽는 골짜기", Vector3(1640.0, 57.0, 2438.0), "하얀 돌을 구워 성벽의 회를 만드는 곳. 가마는 며칠이고 식지 않는다.", 0.0],
+	"threadfall": ["실폭포", Vector3(1322.0, 4.4, 1734.0), "절벽 가운데의 구멍에서 솟아 실처럼 떨어지는 물.", 0.0],
 	"top": ["산꼭대기", Vector3(-237.0, 136.1, -66.0), "마을과 숲과 도시가 모두 내려다보인다.", 0.0],
 }
-const FOUND := ["ruin", "camp", "den", "hollow", "hut", "rope", "nest", "top", "burnt", "battle", "stones", "lake", "stonebridge", "watch", "grove", "wildcave", "kornau", "windmill", "shepherd", "orchard", "aurenbridge", "fisher", "wayinn", "abbey", "quarry", "marsh", "eastgate", "envoycamp", "burntrick", "lakeside", "vinehill", "flooded", "barrow", "deerwood", "boarvale", "islechapel", "kilns", "watermill", "hotspring", "lookout", "southpass", "minetown", "cloudfarm", "bigfalls", "skylake", "silvermine", "ruinfort", "henge", "wolfden", "ibexrock", "lonetower", "swaybridge", "kpass"]          ## 가 보아야 지도에 적히는 곳
+const FOUND := ["ruin", "camp", "den", "hollow", "hut", "rope", "nest", "top", "burnt", "battle", "stones", "lake", "stonebridge", "watch", "grove", "wildcave", "kornau", "windmill", "shepherd", "orchard", "aurenbridge", "fisher", "wayinn", "abbey", "quarry", "marsh", "eastgate", "envoycamp", "burntrick", "lakeside", "vinehill", "flooded", "barrow", "deerwood", "boarvale", "islechapel", "kilns", "watermill", "hotspring", "lookout", "southpass", "minetown", "cloudfarm", "bigfalls", "skylake", "silvermine", "ruinfort", "henge", "wolfden", "ibexrock", "lonetower", "swaybridge", "kpass", "naru", "lighthouse", "landing", "whitearch", "wreck", "riverfort", "heathtop", "beeyard", "mossring", "chalkdragon", "limepit", "threadfall"]          ## 가 보아야 지도에 적히는 곳
 const NEAR := 9.0
 
 

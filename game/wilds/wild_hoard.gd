@@ -22,6 +22,10 @@ const HOARD := {
 	"fisher": {coins = 24, stuff = {"fang": 2, "leather": 3}, site = "", text = "그물 더미 밑에 작은 궤짝이 있다. 안에 \"큰 물고기를 잡으면 배를 새로 산다\"고 적혀 있다."},
 	"silver": {coins = 150, stuff = {"blue": 7, "scrap": 14, "charm": 3}, site = "wild_silver", text = "마지막 날 올라오지 못한 궤짝이다. 은 덩이는 광부들의 이름을 새긴 자루에 하나씩 나뉘어 있다. 자루가 하나 남는다."},
 	"fort": {coins = 170, stuff = {"scrap": 16, "leather": 8, "blue": 6}, site = "wild_fort", text = "산성의 군량 궤짝에 훔친 쇳덩이가 들어 있다. 볼프람의 도장이 찍혀 있다."},
+	"riverfort": {coins = 185, stuff = {"blue": 9, "scrap": 12}, site = "wild_riverfort", text = "무너진 본채의 궤짝이다. 물길을 지나간 배의 이름이 삼백 년 치 적혀 있다. 마지막 줄은 이름이 아니라 \"아직 지키고 있음\"이다."},
+	"wreck": {coins = 140, stuff = {"leather": 8, "scrap": 10, "blue": 3}, site = "wild_wreck", text = "뱃바닥 밑에 숨긴 궤짝이다. 물세를 안 낸 은화와 벨마레 말로 쓴 장부. 받는 사람의 이름은 칼로 긁어 냈다."},
+	"moss": {coins = 40, stuff = {"charm": 5, "blue": 4}, site = "", text = "이끼 밑의 돌상자다. 문을 지나간 이들이 하나씩 두고 간 것이라고, 뚜껑 안쪽에 적혀 있다."},
+	"lighthouse": {coins = 26, stuff = {"scrap": 5}, site = "", text = "등대 창고의 기름통 뒤에 있던 궤짝이다. 떠내려온 단추를 색깔대로 모아 두었다. 서른 해 치는 되겠다."},
 	"den": {coins = 35, stuff = {"leather": 3, "fang": 5}, site = "wild_den", text = "뼈 무더기 밑에서 여행자의 가방이 나왔다. 카르둔 글씨로 쓴 편지는 젖어서 읽을 수 없다."},
 	"henge": {coins = 55, stuff = {"blue": 6}, site = "", text = "선돌 밑에 묻힌 작은 돌상자다. 푸른 쇠 조각을 누가 별자리 모양으로 늘어놓았다."},
 	"shepherd": {coins = 18, stuff = {"pelt": 4, "leather": 2}, site = "", text = "양털 사이에 묻어 둔 궤짝이다. 양치기는 겨울을 날 돈을 남겨 두고 떠났다."},
@@ -62,6 +66,10 @@ func _ready() -> void:
 	_lay("shepherd", _ground(Vector2(649.0, -566.0), 1.0), mesh)
 	_lay("silver", Transform3D(Basis(), Indoors.spot("silvermine", 1.9, 45.6, -2.62)), mesh)
 	_lay("fort", _ground(Vector2(851.5, -1314.0), -2.2), mesh)
+	_lay("riverfort", Transform3D(Basis(Vector3.UP, 0.3), Wilds.on(909.0, 2463.5, 0.17)), mesh)
+	_lay("wreck", _ground(Vector2(1099.4, 2280.8), 0.8), mesh)
+	_lay("moss", _ground(Vector2(249.2, 1602.6), -0.7), mesh)
+	_lay("lighthouse", _ground(Vector2(1451.6, 1963.6), 2.5), mesh)
 	_lay("den", _ground(Vector2(985.6, -919.6), 3.05), mesh)
 	_lay("henge", _ground(Vector2(1953.6, -1449.4), 0.4), mesh)
 
