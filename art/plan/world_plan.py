@@ -97,4 +97,11 @@ def aurenfeld(to):
     scale(d, im, k, 5); im.save(to, quality=90)
 
 
-if __name__ == "__main__": continent(sys.argv[1]); aurenfeld(sys.argv[2])
+def save():
+    """아우렌펠트의 지형(aurenfeld_land.py)이 읽는 땅과 바다, 나라의 경계"""
+    np.savez_compressed(os.environ.get("OUT_DIR", "/root/build") + "/wilds/world.npz", KM=KM, A=[AX, AY], WHO=WHO, keys=keys)
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "save": save()
+    else: continent(sys.argv[1]); aurenfeld(sys.argv[2])
