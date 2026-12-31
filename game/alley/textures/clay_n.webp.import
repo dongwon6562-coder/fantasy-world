@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/clay_n.webp-0fe141bdb9dd601e0e589c15dcf5b236.
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=2
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

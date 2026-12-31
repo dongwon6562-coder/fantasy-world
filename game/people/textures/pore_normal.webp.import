@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/pore_normal.webp-8c8c2307c40a78fd67c85201a919
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=2
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

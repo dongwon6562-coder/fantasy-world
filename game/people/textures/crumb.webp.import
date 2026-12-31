@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/crumb.webp-dbc84e47cd642015d561221a5bd44fcb.b
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=3
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -24,8 +24,8 @@ const POSTS := {"elder_a": 0.92, "elder_b": 0.80, "oak_a": 0.60, "oak_b": 0.52, 
 const SMALL := {0.9: 210.0, 1.6: 350.0, 99.0: 0.0}      ## 돌의 크기마다 먼 그림이 보이는 거리(0이면 끝까지)
 const SEEN := 760.0              ## 칸의 가운데가 이보다 멀면 먼 그림도 치운다
 const WIDE := 3                  ## 먼 칸은 가로세로 이만큼을 한 덩이로 묶어 그린다. 그리는 그림은 같고 부르는 횟수만 준다
-const JOIN := 185.0              ## 덩이의 가장 가까운 데가 이보다 멀면 묶는다
-const PART := 150.0              ## 이보다 가까워지면 다시 칸으로 푼다
+const JOIN := 152.0              ## 덩이의 가장 가까운 데가 이보다 멀면 묶는다
+const PART := 126.0              ## 이보다 가까워지면 다시 칸으로 푼다
 const TOUCH := 74.0              ## 부딪히는 기둥을 세우는 거리
 const LEAVE := 40.0              ## 세운 것은 이만큼 더 멀어져야 치운다
 const STEP_MS := 1.2             ## 한 장에 이 시간까지만 칸을 만든다
@@ -187,7 +187,7 @@ static func _group(key: Vector2i) -> Vector2i:
 	return Vector2i(floori(float(key.x) / WIDE), floori(float(key.y) / WIDE))
 
 
-## 멀리 있는 덩이를 하나 묶는다. 돌은 크기마다 사라지는 거리가 달라 그대로 둔다
+## 멀리 있는 덩이를 하나 묶는다. 돌은 크기마다 사라지는 거리가 달라 크기끼리 묶는다
 func _bind(group: Vector2i) -> void:
 	var rows := {}
 	for key: Vector2i in _members(group):
@@ -197,6 +197,16 @@ func _bind(group: Vector2i) -> void:
 	var nodes := []
 	for kind: String in rows:
 		nodes.append(_scene(KINDS[kind][0][-1][0], rows[kind]))
+	var stones: Array = []
+	for key: Vector2i in _members(group):
+		stones.append_array(_cells[key].get("block", []))
+	var from := 0.0
+	for size: float in SMALL:
+		var some := stones.filter(func(row: Array) -> bool: return row[0].basis.y.y >= from and row[0].basis.y.y < size)
+		if some:
+			nodes.append(_scene(KINDS.block[0][-1][0], some))
+			nodes[-1].visibility_range_end = SMALL[size] + CELL if SMALL[size] > 0.0 else 0.0      # 덩이의 가운데는 칸의 가운데보다 멀 수 있다
+		from = size
 	_wide[group] = nodes
 	for key: Vector2i in _members(group):
 		_hold(_cells[key], true)
@@ -212,7 +222,9 @@ func _loose(group: Vector2i) -> void:
 
 func _hold(cell: Dictionary, held: bool) -> void:
 	for node: MultiMeshInstance3D in cell.far:
-		if node.visibility_range_end == 0.0 and not node.has_meta("stone"):
+		if node.has_meta("stone"):
+			node.visible = not held
+		elif node.visibility_range_end == 0.0:
 			node.visible = not held and not cell.near
 
 

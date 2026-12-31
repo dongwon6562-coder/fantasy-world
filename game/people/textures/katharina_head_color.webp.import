@@ -3,28 +3,30 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bkjaa16o5kmae"
-path="res://.godot/imported/katharina_head_color.webp-e9f34b59e00a1ab9ac647f8268c4fd1c.ctex"
+path.bptc="res://.godot/imported/katharina_head_color.webp-e9f34b59e00a1ab9ac647f8268c4fd1c.bptc.ctex"
+path.astc="res://.godot/imported/katharina_head_color.webp-e9f34b59e00a1ab9ac647f8268c4fd1c.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://people/textures/katharina_head_color.webp"
-dest_files=["res://.godot/imported/katharina_head_color.webp-e9f34b59e00a1ab9ac647f8268c4fd1c.ctex"]
+dest_files=["res://.godot/imported/katharina_head_color.webp-e9f34b59e00a1ab9ac647f8268c4fd1c.bptc.ctex", "res://.godot/imported/katharina_head_color.webp-e9f34b59e00a1ab9ac647f8268c4fd1c.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
-compress/high_quality_mode=0
+compress/mode=2
+compress/high_quality=true
+compress/high_quality_mode=3
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

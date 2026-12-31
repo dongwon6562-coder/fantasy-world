@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dt3ii5er6wdk7"
-path.s3tc="res://.godot/imported/eye_goblin.webp-90b958b5001fdbd84b132e219337606b.s3tc.ctex"
-path.etc2="res://.godot/imported/eye_goblin.webp-90b958b5001fdbd84b132e219337606b.etc2.ctex"
+path.bptc="res://.godot/imported/eye_goblin.webp-90b958b5001fdbd84b132e219337606b.bptc.ctex"
+path.astc="res://.godot/imported/eye_goblin.webp-90b958b5001fdbd84b132e219337606b.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,13 +13,13 @@ metadata={
 [deps]
 
 source_file="res://people/textures/eye_goblin.webp"
-dest_files=["res://.godot/imported/eye_goblin.webp-90b958b5001fdbd84b132e219337606b.s3tc.ctex", "res://.godot/imported/eye_goblin.webp-90b958b5001fdbd84b132e219337606b.etc2.ctex"]
+dest_files=["res://.godot/imported/eye_goblin.webp-90b958b5001fdbd84b132e219337606b.bptc.ctex", "res://.godot/imported/eye_goblin.webp-90b958b5001fdbd84b132e219337606b.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
-compress/high_quality_mode=0
+compress/high_quality=true
+compress/high_quality_mode=3
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

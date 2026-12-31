@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/crust_long_n.webp-fc82d20ea2238e65e5120434cd0
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=2
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

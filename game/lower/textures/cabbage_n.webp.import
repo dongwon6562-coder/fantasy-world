@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/cabbage_n.webp-02b73347003f9fea4869eb52e10696
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=3
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

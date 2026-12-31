@@ -3,28 +3,30 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cp8xlht5bhaw8"
-path="res://.godot/imported/gilt.webp-1ad83ede6bbd2c147d09b617bd11eafe.ctex"
+path.bptc="res://.godot/imported/gilt.webp-1ad83ede6bbd2c147d09b617bd11eafe.bptc.ctex"
+path.astc="res://.godot/imported/gilt.webp-1ad83ede6bbd2c147d09b617bd11eafe.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://castle/textures/gilt.webp"
-dest_files=["res://.godot/imported/gilt.webp-1ad83ede6bbd2c147d09b617bd11eafe.ctex"]
+dest_files=["res://.godot/imported/gilt.webp-1ad83ede6bbd2c147d09b617bd11eafe.bptc.ctex", "res://.godot/imported/gilt.webp-1ad83ede6bbd2c147d09b617bd11eafe.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
-compress/high_quality_mode=0
+compress/mode=2
+compress/high_quality=true
+compress/high_quality_mode=1
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

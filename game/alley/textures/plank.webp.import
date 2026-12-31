@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bps7pe2l5fbwm"
-path.s3tc="res://.godot/imported/plank.webp-7513b661ce9ff4bd9f964721a8dcb024.s3tc.ctex"
-path.etc2="res://.godot/imported/plank.webp-7513b661ce9ff4bd9f964721a8dcb024.etc2.ctex"
+path.bptc="res://.godot/imported/plank.webp-7513b661ce9ff4bd9f964721a8dcb024.bptc.ctex"
+path.astc="res://.godot/imported/plank.webp-7513b661ce9ff4bd9f964721a8dcb024.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,13 +13,13 @@ metadata={
 [deps]
 
 source_file="res://alley/textures/plank.webp"
-dest_files=["res://.godot/imported/plank.webp-7513b661ce9ff4bd9f964721a8dcb024.s3tc.ctex", "res://.godot/imported/plank.webp-7513b661ce9ff4bd9f964721a8dcb024.etc2.ctex"]
+dest_files=["res://.godot/imported/plank.webp-7513b661ce9ff4bd9f964721a8dcb024.bptc.ctex", "res://.godot/imported/plank.webp-7513b661ce9ff4bd9f964721a8dcb024.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
-compress/high_quality_mode=0
+compress/high_quality=true
+compress/high_quality_mode=3
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

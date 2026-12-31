@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3gyp8fyqj6gh"
-path.s3tc="res://.godot/imported/food_apple_01.webp-1772419bc0e0901d7d2a83e31bbb2760.s3tc.ctex"
-path.etc2="res://.godot/imported/food_apple_01.webp-1772419bc0e0901d7d2a83e31bbb2760.etc2.ctex"
+path.bptc="res://.godot/imported/food_apple_01.webp-1772419bc0e0901d7d2a83e31bbb2760.bptc.ctex"
+path.astc="res://.godot/imported/food_apple_01.webp-1772419bc0e0901d7d2a83e31bbb2760.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,13 +13,13 @@ metadata={
 [deps]
 
 source_file="res://bakery/textures/food_apple_01.webp"
-dest_files=["res://.godot/imported/food_apple_01.webp-1772419bc0e0901d7d2a83e31bbb2760.s3tc.ctex", "res://.godot/imported/food_apple_01.webp-1772419bc0e0901d7d2a83e31bbb2760.etc2.ctex"]
+dest_files=["res://.godot/imported/food_apple_01.webp-1772419bc0e0901d7d2a83e31bbb2760.bptc.ctex", "res://.godot/imported/food_apple_01.webp-1772419bc0e0901d7d2a83e31bbb2760.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
-compress/high_quality_mode=0
+compress/high_quality=true
+compress/high_quality_mode=3
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

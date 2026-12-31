@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://btjfkgjy78ndu"
-path.s3tc="res://.godot/imported/brass_pan_01.webp-45341916f739de09227209dbf6ebd44d.s3tc.ctex"
-path.etc2="res://.godot/imported/brass_pan_01.webp-45341916f739de09227209dbf6ebd44d.etc2.ctex"
+path.bptc="res://.godot/imported/brass_pan_01.webp-45341916f739de09227209dbf6ebd44d.bptc.ctex"
+path.astc="res://.godot/imported/brass_pan_01.webp-45341916f739de09227209dbf6ebd44d.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,13 +13,13 @@ metadata={
 [deps]
 
 source_file="res://bakery/textures/brass_pan_01.webp"
-dest_files=["res://.godot/imported/brass_pan_01.webp-45341916f739de09227209dbf6ebd44d.s3tc.ctex", "res://.godot/imported/brass_pan_01.webp-45341916f739de09227209dbf6ebd44d.etc2.ctex"]
+dest_files=["res://.godot/imported/brass_pan_01.webp-45341916f739de09227209dbf6ebd44d.bptc.ctex", "res://.godot/imported/brass_pan_01.webp-45341916f739de09227209dbf6ebd44d.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
-compress/high_quality_mode=0
+compress/high_quality=true
+compress/high_quality_mode=3
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
