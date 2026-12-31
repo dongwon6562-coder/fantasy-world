@@ -183,12 +183,18 @@ def yards():
     Image.fromarray(im).save(f); print("마당", (got > .5).sum() // 4, "m2")
 
 
+def settle(ways, H):
+    """땅을 다시 빚은 뒤에 길의 높이를 땅에 맞춘다. 어긋난 데는 게임이 다리로 알아 나그네가 떠서 걷는다. 다리가 있는 길은 두지 않는다"""
+    for k in ("southroad", "ferryroad", "saltroad", "downroad", "bees", "heath", "moss", "lime"):
+        a = np.array(ways[k], float).reshape(-1, 3); a[:, 1] = nd.map_coordinates(H, [np.clip(a[:, 2] - NZ, 0, H.shape[0] - 1), np.clip(a[:, 0] - BX, 0, H.shape[1] - 1)], order=1); ways[k] = [round(float(q), 2) for q in a.ravel()]
+
+
 def plan():
     w, v, p = ready(); now = json.load(open(f"{NOW}/plan.json")); H = np.load(f"{OUT}/all_H.npy").astype(float); (np.round(H * 128) / 128).astype("<f4").tofile(f"{GAME}/height.bin"); shade = np.load(f"{OUT}/shade.npy"); counts, flat = {}, []
     for k in p:
         a = p[k].copy(); m = a[:, 2] >= Z0 + 40; at = shade[(a[m, 2] - Z0).round().astype(int).clip(0, DEEP), (a[m, 0] - BX).round().astype(int).clip(0, BW)]; a[m, 5] = np.clip(at * (1.6 if k.startswith("oak") else 1.0) + (.35 if k.startswith("oak") else .08), .1, 1); counts[k] = len(a) * 6; flat.append(a.astype("<f4").ravel())
     np.concatenate(flat).tofile(f"{GAME}/plants.bin"); r2 = lambda a: [round(float(q), 2) for q in np.ravel(a)]
-    now["area"] = [BX, NZ, BW, SOUTH - NZ]; now["plants"] = counts; now["ways"].update({k[4:]: r2(w[k][::4]) for k in w if k.startswith("way_")}); now["ways"]["ferryroad"] = now["ways"]["ferryroad"][30:]; wide_ = {"auren": 16.5, "moat": 13.5, "pond": 30.}
+    now["area"] = [BX, NZ, BW, SOUTH - NZ]; now["plants"] = counts; now["ways"].update({k[4:]: r2(w[k][::4]) for k in w if k.startswith("way_")}); now["ways"]["ferryroad"] = now["ways"]["ferryroad"][30:]; now["ways"]["downroad"] = now["ways"]["downroad"][:-6]; settle(now["ways"], H); wide_ = {"auren": 16.5, "moat": 13.5, "pond": 30.}
     run = now["waters"]["run"]; a = np.array(run[1]).reshape(-1, 3); run[1] = r2(a[a[:, 2] < SEAM + 4]); waters = {k[6:]: w[k] for k in w if k.startswith("water_")}
     now["waters"].update({{"auren": "south_auren"}.get(k, k): [wide_.get(k, 2.6), r2(a[::4])] for k, a in waters.items()}); now["laid"]["pass"][1] = [q for q in now["laid"]["pass"][1] if q[0] != "border"]; now["laid"].update({k: [list(c), q] for k, (c, q) in LAID.items()}); json.dump(now, open(f"{GAME}/plan.json", "w"), separators=(",", ":")); pour(w, waters)
 
