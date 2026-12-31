@@ -24,13 +24,30 @@ func _init() -> void:
 			if road == "king" and at.x < 112.0:      # 도시의 성문 앞은 도시의 것이다
 				continue
 			line.append(at)
-			if i >= 3 and (from[i + 1] > Wilds.height(at.x, at.y) + 0.3 or from[i - 2] > Wilds.height(from[i - 3], from[i - 1]) + 0.3):
-				var before := Vector2(from[i - 3], from[i - 1])
-				for cell: Vector2i in [_cell_of(before), _cell_of(at)]:
-					if not _decks.has(cell):
-						_decks[cell] = []
-					_decks[cell].append([before, from[i - 2], at, from[i + 1]])
 		lines[road] = line
+		_find_decks(from)
+
+
+## 땅에서 들려 있는 곳이 이어지면 다리다. 비탈에서 한두 점이 뜬 것은 다리가 아니다
+func _find_decks(from: Array) -> void:
+	var first := -1
+	var top := 0.0
+	for i in range(0, from.size(), 3):
+		var up: float = from[i + 1] - Wilds.height(from[i], from[i + 2])
+		if up > 0.3:
+			first = i if first < 0 else first
+			top = maxf(top, up)
+		if first >= 0 and (up <= 0.3 or i + 3 >= from.size()):
+			if top > 0.7 and i - first > 6:
+				for k in range(maxi(first, 3), i + 1, 3):
+					var a := Vector2(from[k - 3], from[k - 1])
+					var b := Vector2(from[k], from[k + 2])
+					for cell: Vector2i in [_cell_of(a), _cell_of(b)]:
+						if not _decks.has(cell):
+							_decks[cell] = []
+						_decks[cell].append([a, from[k - 2], b, from[k + 1]])
+			first = -1
+			top = 0.0
 
 
 func _cell_of(at: Vector2) -> Vector2i:
@@ -48,7 +65,7 @@ func room(_at: Vector2) -> float:
 func ground(at: Vector2) -> float:
 	var low := Wilds.height(at.x, at.y)
 	var cell := _cell_of(at)
-	var least := 2.6
+	var least := 1.9
 	var high := low
 	for dy in range(-1, 2):
 		for dx in range(-1, 2):

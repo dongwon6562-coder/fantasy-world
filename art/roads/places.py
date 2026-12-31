@@ -129,11 +129,11 @@ def barrowsword():
     g = np.random.default_rng(503)
     for i in range(46):
         q, r = g.uniform(0, TAU), np.sqrt(g.random()); x, z = np.cos(q) * r * .75, np.sin(q) * r * 1.35; s = g.uniform(.24, .44); h = .52 * (1 - r ** 2)
-        put("barrowsword", "rock", crag((s * 1.4, s * .75, s), 70 + i, g.uniform(0, 3), (x, h * g.uniform(.5, 1), z)), tone=g.uniform(.5, 1))
+        put("barrowsword", "rock", crag((s * 1.4, s * .75, s), 70 + i, g.uniform(0, 3), (x, h * g.uniform(.5, 1), z)), tone=g.uniform(.32, .62))
     solid("barrowsword", (0, .22, 0), (1.5, .6, 2.6))
-    put("barrowsword", "menhir", turn(stone((.95, 1.9, .34), 3, sub=4), .05, (0, .70, -1.75)), tone=.95); solid("barrowsword", (0, .7, -1.75), (.9, 1.7, .35))
-    put("barrowsword", "rust", beam((0, .30, -.15), (.05, 1.42, -.22), .062, .012, 3, up=(0, 0, 1.), wear=0), tone=1.5)
-    put("barrowsword", "rust", beam((-.18, 1.42, -.22), (.27, 1.44, -.22), .045, .035, 4, wear=0), tone=1.2); put("barrowsword", "bark", log((.05, 1.44, -.22), (.057, 1.62, -.232), .020, 3, sides=8)[0], tone=.6); put("barrowsword", "rust", turn(stone((.08, .07, .08), 3, sub=2), 0, (.058, 1.65, -.234)), tone=1.2)
+    put("barrowsword", "menhir", turn(stone((.95, 1.9, .34), 3, sub=4), .05, (0, .70, -1.75)), tone=.68); solid("barrowsword", (0, .7, -1.75), (.9, 1.7, .35))
+    put("barrowsword", "iron", beam((0, .30, -.15), (.05, 1.42, -.22), .062, .012, 3, up=(0, 0, 1.), wear=0), tone=2.4)
+    put("barrowsword", "rust", beam((-.18, 1.42, -.22), (.27, 1.44, -.22), .045, .035, 4, wear=0), tone=.7); put("barrowsword", "bark", log((.05, 1.44, -.22), (.057, 1.62, -.232), .020, 3, sides=8)[0], tone=.6); put("barrowsword", "rust", turn(stone((.08, .07, .08), 3, sub=2), 0, (.058, 1.65, -.234)), tone=1.2)
     a, k = np.meshgrid(np.linspace(0, TAU, 21), np.linspace(0, 1, 9), indexing="ij"); rr = .135 * np.sqrt(np.clip(1 - np.clip(k - .35, 0, 1) ** 2 / .43, 0, 1)); c = np.array([.42, .42, .35])      # 투구
     P = np.stack([np.cos(a) * rr, k * .29, np.sin(a) * rr * 1.18], -1) @ spin(.5, .7, .35).T + c
     skin("barrowsword", "iron", P, .4, out=P - (c + [0, .1, 0]), tone=1.9)
@@ -216,7 +216,7 @@ def hermitage():
     """바위 처마 밑의 은둔자의 자리. 앞은 +z"""
     g = np.random.default_rng(507)
     for x, y, z, s, k in ((-3.3, 1.2, -1.0, (3.0, 4.2, 4.6), 1), (3.4, 1.0, -1.2, (3.2, 3.8, 4.4), 2), (0, 3.25, -1.1, (8.4, 2.3, 5.0), 3), (-2.0, 1.2, -4.1, (6.4, 5.4, 3.0), 4), (2.2, 1.2, -4.3, (6.2, 5.2, 3.0), 8), (5.4, .3, 1.5, (1.7, 1.4, 1.5), 5), (-5.0, .3, 1.7, (1.5, 1.2, 1.7), 6), (1.4, 4.6, -2.2, (4.2, 2.0, 3.4), 7)):
-        put("hermitage", "rock", crag(s, 740 + k, k * .4, (x, y, z)), tone=g.uniform(.65, .9)); solid("hermitage", (x, y, z), (s[0] * .8, s[1] * .84, s[2] * .78), k * .4 if k in (5, 6, 7) else 0)
+        put("hermitage", "rock", crag(s, 740 + k, k * .4, (x, y, z)), tone=g.uniform(.44, .62)); solid("hermitage", (x, y, z), (s[0] * .8, s[1] * .84, s[2] * .78), k * .4 if k in (5, 6, 7) else 0)
     put("hermitage", "straw", turn(stone((1.9, .34, .95), 8, sub=3), 0, (-.75, .13, -2.2)), tone=.8); put("hermitage", "canvas", turn(stone((1.35, .20, .85), 9, sub=3), .05, (-.5, .28, -2.2)), tone=.55)
     for y in (.75, 1.25):               # 바위에 걸친 선반과 책, 병
         put("hermitage", "plank", beam((.35, y, -2.75), (1.9, y, -2.75), .30, .04, 3), tone=.8)
@@ -444,6 +444,26 @@ def wainwheel():
     for x in (-.10, .10): put("wainwheel", "iron", log((x - .015, 0, 0), (x + .015, 0, 0), .102, 4, sides=14)[0], tone=.8)
 
 
+def harness():
+    """짐말의 마구: 목둘레의 두툼한 가슴걸이, 등을 넘어 끌채를 받치는 띠, 수레까지 가는 끈. 좌표는 말의 것(머리가 +z)"""
+    up = np.array([0, .74, -.31]); up /= np.linalg.norm(up); mid = np.array([0, 1.30, .66]); a = np.linspace(0, TAU, 41)
+    ring = np.stack([np.cos(a) * .262, 0 * a, 0 * a], -1) + mid + np.outer(np.sin(a) * .40 * (1 + .06 * np.sin(a)), up)
+    fat = (.050 + .014 * np.clip(-np.sin(a), 0, 1))[:, None, None]; c = np.linspace(0, TAU, 13); ax = np.cross([1, 0, 0], up)
+    tube = (np.cos(c)[None, :, None] * ((ring - mid) / np.linalg.norm(ring - mid, axis=1)[:, None])[:, None] + np.sin(c)[None, :, None] * ax[None, None])
+    skin("harness", "leather", ring[:, None] + tube * fat, .3, out=tube, tone=.6)
+    for s_ in (-1, 1):                    # 가슴걸이에 덧댄 나무 멍에와 놋쇠 고리
+        b = np.linspace(-1.05, 1.15, 13); arc = np.stack([s_ * np.cos(b) * .305, 0 * b, 0 * b], -1) + mid + np.outer(np.sin(b) * .43, up) + [0, .01, .03]
+        o = arc - mid; o /= np.linalg.norm(o, axis=1)[:, None]; w = np.cos(c)[None, :, None] * o[:, None] + np.sin(c)[None, :, None] * ax[None, None]
+        skin("harness", "timber", arc[:, None] + w * .021, .3, out=w, tone=.6)
+        put("harness", "gold", turn(stone((.05, .05, .05), 3, sub=2), 0, (s_ * .315, 1.22, .70)), tone=.8)
+        put("harness", "leather", log((s_ * .315, 1.22, .68), (s_ * .43, .98, -1.25), .013, 5, sides=5)[0], tone=.45)
+    b = np.linspace(0, np.pi, 19)         # 등띠. 납작하다
+    for k in range(18):
+        P = np.array([[np.cos(b[k + i]) * .425, 1.0 + np.sin(b[k + i]) ** .8 * .585, .06 + w] for i in (0, 1) for w in (-.045, .045)])
+        P = P.reshape(2, 2, 3); m = P.reshape(-1, 3).mean(0) - [0, 1.1, .06]; m[2] = 0; skin("harness", "leather", P, .4, out=np.broadcast_to(m / np.linalg.norm(m), P.shape), tone=.5)
+        skin("harness", "leather", P - m / np.linalg.norm(m) * .012, .4, out=-np.broadcast_to(m / np.linalg.norm(m), P.shape), tone=.35)
+
+
 def pouch():
     """길에 떨어진 돈주머니"""
     p = stone((.13, .10, .12), 5, sub=3); put("pouch", "sack", turn(p, 0, (0, .045, 0)), tone=.75); put("pouch", "sack", turn(stone((.05, .05, .05), 6, sub=3), 0, (.055, .085, .01)), tone=.65)
@@ -453,7 +473,7 @@ def pouch():
 
 import places as P_                     # noqa: E402
 import things as W_                     # noqa: E402
-HIDDEN = [colossus, starfall, barrowsword, hollowlog, coldcamp, wreck, hermitage, hunterstand, fairyring, drywell, brokenwain, greatribs, waycamp, wares, wain, wainwheel, pouch]
+HIDDEN = [colossus, starfall, barrowsword, hollowlog, coldcamp, wreck, hermitage, hunterstand, fairyring, drywell, brokenwain, greatribs, waycamp, wares, wain, wainwheel, harness, pouch]
 if __name__ == "__main__":
     H.S.clear(); want = sys.argv[1:]
     for make in HIDDEN:

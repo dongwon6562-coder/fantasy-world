@@ -74,5 +74,29 @@
 	"idle_1": {
 		"shape": "oooooooooiiiooooooaaaoooooooo",
 		"open": "02234707798431013488996310000"
+	},
+	"toll_0": {
+		"shape": "eeeeeiiiieeeeeeeeeeeeeeeeeeeeiiiooooeeeeiiiooooiiiiiiiiiiaaaaaaaaaaooooeeeeeeeeaaaeeeeiiiiiiiii",
+		"open": "04865575646542100000000000079868056348978779999648958886553110000429878867625566797888880000000"
+	},
+	"toll_1": {
+		"shape": "ooooooiiiiiiiiaaaaiiiieeeeaaaaaaaaaaaaaaaeeeeiiiieeeeeeeeiiiiaaaaiiiiooooooooooeeeeeeeeee",
+		"open": "04599999997689089867776664310000000002896698998708776066586880886687207754662005554100000"
+	},
+	"toll_paid_0": {
+		"shape": "ooooooooooooaaaaaaaaaiiiiaaaaaaaaaaaaaa",
+		"open": "000666457000598878778465998637764100000"
+	},
+	"toll_no_0": {
+		"shape": "aaaaaeeeeeeeeeaaaaoooooooooooooooooeeeeiiiiaaaaooooiiiiiiiiaaaaooooiiiiaaaaoooooeeeeaaaaaaaaaaaa",
+		"open": "078999874740376539971000000000001998486765548489999999077770778877766668979758512877869776300000"
+	},
+	"toll_fear_0": {
+		"shape": "eeeeeeeeeeeoooooeeeeeeeeeeeeeooooaaaaaaaaaaaaaaaaaaiiiieeeeeeeeeeeeeeeeeeiiiiieeeeeeeeeeeeeeeeeeiiiiiaaaaaaaaoooooooooooooooiiiiaaaaaaaaaaeeeeeeeeee",
+		"open": "0688727698764988984598499998908776321000000000002964456543100000000000006865556641100000000000039998789899998720000000000499989789761587788884100000"
+	},
+	"toll_known_0": {
+		"shape": "aaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeooooiiiiaaaaaaaaaiiiiaaaaaaaaaaaaaaaaaaaaaaaiiiioooooooooooeeeeoooooooooooiiiiaaaaoooooooooooooaaaaaaaaeeeeaaaaaaaaaa",
+		"open": "04660006644751000000000000577788984698535965999708797478867655310000000000477678008412705454465420000029998777779900869988909870887679799387665210000"
 	}
 }

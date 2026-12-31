@@ -149,7 +149,7 @@ func begin(what: String, spot: Array) -> void:
 				return
 			_cart = _folk.carts[-1]
 			_cart.held = "stuck"
-			_cart.lean = 0.16
+			_cart.lean = 0.20
 			_one = _cart.carter
 			_one.doing = "event"
 			_one.clear = true
@@ -177,7 +177,7 @@ func begin(what: String, spot: Array) -> void:
 			_one.wounds = 0.0 if _trap else 0.6
 			_spot.global_position = _on(_one.at, 0.4)
 			if _trap:
-				_load_band(["bandit", "pike"])
+				_load_band(["bandit1", "bandit2", "bandit3"])
 		"purse":
 			_thing = RoadProps.make("pouch", false, 60.0)
 			add_child(_thing)
@@ -198,7 +198,7 @@ func begin(what: String, spot: Array) -> void:
 			_one.wounds = 0.3
 			_load_band(["goblin"])
 		"toll":
-			_load_band(["bandit", "pike"])
+			_load_band(["bandit1", "bandit2", "bandit3"])
 
 
 ## 오늘의 모습 가운데 이 일의 말이 있는 사람이 나왔는가
@@ -248,9 +248,8 @@ func _mind_cart(_delta: float, here: Vector2) -> void:
 
 
 func _mind_wounded(_delta: float, here: Vector2) -> void:
-	if _one == null:
-		if _band == null:
-			finish()
+	if _one == null and stage != "trap":
+		finish()
 		return
 	match stage:
 		"wait":
@@ -301,6 +300,8 @@ func _mind_ambush(_delta: float, here: Vector2) -> void:
 	match stage:
 		"wait":
 			_call_for("ambush", here, 22.0)
+			if _at.distance_to(here) < 8.0 and not _band.is_hunting() and not _band.living().is_empty():
+				_band.living()[0].notice()
 			if _band.living().is_empty():
 				stage = "saved"
 				_time = 0.0

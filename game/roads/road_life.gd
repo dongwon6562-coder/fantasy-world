@@ -100,7 +100,8 @@ func let_go(one: Crowd.Walker) -> void:
 
 
 func part_now() -> void:
-	_part()
+	if is_node_ready():
+		_part()
 	_near = null
 
 

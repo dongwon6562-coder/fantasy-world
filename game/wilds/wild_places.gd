@@ -33,6 +33,7 @@ const LOOKS := {
 	"tile": ["res://alley/textures/clay", {tint = Color(0.72, 0.50, 0.40), saturation = 0.75, moss = 0.35, age = 0.8}],
 	"wall": ["res://alley/textures/stone", {tint = Color(1.12, 1.04, 0.92), saturation = 0.7, moss = 0.40, age = 1.0}],
 	"rock": ["res://alley/textures/rock", {tint = Color(0.92, 0.86, 0.76), saturation = 0.6, moss = 0.35, age = 0.7}],
+	"leather": ["res://alley/textures/plaster", {tint = Color(0.30, 0.16, 0.085), saturation = 0.9, roughness_scale = 0.6}],
 	"canvas": ["res://inn/textures/linen", {tint = Color(0.86, 0.79, 0.66)}],
 	"grape": ["res://alley/textures/plaster", {tint = Color(0.17, 0.055, 0.20), saturation = 1.2, roughness_scale = 0.45}],
 	"gold": ["res://alley/textures/rock", {tint = Color(1.5, 0.98, 0.32), metal = 0.7, roughness_scale = 0.5, saturation = 0.2}],

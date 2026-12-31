@@ -145,7 +145,7 @@ func _put_all_away() -> void:
 
 
 func is_open_for_business() -> bool:
-	return _ready_looks
+	return _ready_looks and _making >= LOOKS.size()
 
 
 ## 길을 비운다
@@ -186,10 +186,16 @@ func _process(delta: float) -> void:
 	if _next < 0.0:
 		_next = randf_range(4.0, 11.0)
 		_sweep(here_)
-		if is_outdoors() and parties < _wanted_parties() and not events.is_on():
+		if is_outdoors() and _making >= LOOKS.size() and parties < _wanted_parties() and not events.is_on():
 			spawn(here_)
 	for cart in carts:
 		cart.drive(delta, here_, _player)
+	if walkers.is_empty():               # 아무도 없는 동안에도 몸은 미리 만들어 둔다
+		_turn += 1
+		_make_bodies()
+		for node in _nodes:
+			node.multimesh.visible_instance_count = 0
+		return
 	super(delta)
 
 

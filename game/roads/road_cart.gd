@@ -45,6 +45,18 @@ func setup(path: PackedVector2Array, who: Crowd.Walker, folk: RoadFolk) -> void:
 	horse = Creature.make("horse", "carthorse", "")
 	add_child(horse)
 	horse.take_reins(true)
+	var tack: Tack = horse.body.saddle_up()      # 굴레만 남기고 안장은 감춘다
+	for part: Node3D in tack._body.skeleton.find_children("*", "MeshInstance3D", true, false):
+		if String(part.name).contains("__") and part.get_parent().get_parent() is BoneAttachment3D and String(part.name) not in Tack.ON_HEAD:
+			part.visible = false
+	for rein in tack._reins:
+		rein.visible = false
+	var harness := RoadProps.make("harness", false, 60.0)
+	var hide: MeshInstance3D = tack._body.skeleton.find_child("leather__bridle", true, false)
+	for node: MeshInstance3D in harness.get_children():
+		if node.mesh == WildPlaces.pieces.harness.leather and hide != null:
+			node.material_override = hide.material_override
+	horse.add_child(harness)
 	_gone = HITCH + 1.0
 	at = _spot(_gone)
 	_back = _spot(_gone - HITCH)
@@ -119,7 +131,7 @@ func _place(delta: float) -> void:
 	var side := Vector2(way.y, -way.x)
 	var left: float = ground.call(_back + side * 0.9)
 	var right: float = ground.call(_back - side * 0.9)
-	var basis_ := Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, -atan2(a - b, AXLES[0] - AXLES[1])) * Basis(Vector3.BACK, atan2(left - right, 1.8) - lean)
+	var basis_ := Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, -atan2(a - b, AXLES[0] - AXLES[1]) + lean * 0.4) * Basis(Vector3.BACK, atan2(left - right, 1.8) - lean)
 	body.global_transform = Transform3D(basis_, Vector3(_back.x, (a + b) * 0.5 - absf(lean) * 0.5, _back.y))
 	for i in wheels.size():
 		if wheels[i].get_parent() == body:

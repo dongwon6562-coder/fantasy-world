@@ -1,0 +1,38 @@
+{
+	"road_0": {
+		"shape": "ooooooooooiiiiooooeeeeiiiieeeeooooiiiiooooiiiiooooooeeeeiiiieeeeeeeeeeeeeeeeeeeooooiiiiiiiiiiiiieeeeeeeeeeeeaaaaaaaaaaaaa",
+		"open": "0798675258849999734895887779888764899998824995979722676686668865200000000000011005641344436436755662246457752565455310000"
+	},
+	"road_1": {
+		"shape": "eeeeeeiiiieeeeeeaaaaiiiiiiiiiiiiiaaaaaaaaaaaaoooooeeeeiiiiiiiiiiaaaaeeeeeeeeeaaaaaaaaiiiiiooooooooooooooiiiiiiiieeeeeeeeee",
+		"open": "07865666665677237867776376678977622289999931189827976555652000002398078887378336707899699974899999619986322114654354200000"
+	},
+	"hint_0": {
+		"shape": "eeeeeeeeeeeeiiiioooooooeeeeeeeeeeeeeeiiiiioooooiiiiiaaaaaeeeeaaaaaaeeeeaaaaaaaaiiiiiiiiiiiiiiiiiieeeeaaaaaeeeeooooooeeeeiiiiiaaaaeeeeeeeeeeeeiiiiieeeeaaaaaeeeeaaaaaooooaaaaaiiiiieeeeeeeeeeeeeiiiiiaaaaoooooiiiiiiiiiiiiiiaaaaoooooooooaaaaaaaaaeeeeeeooooooooo",
+		"open": "0788788898212999743000089715005598656732699999988413776998887899299885221116987554100000000000227677803500565500226707770066399876553100001279983785567465506567676787555554687666645100000000599988755664976666753555665444776067277578005655578972345554300000"
+	},
+	"night_0": {
+		"shape": "ooooooeeeeeeeeeeeeeeiiiiaaaaaoooooeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeiiiiieeeeeeeeooooeeeeooooooooo",
+		"open": "0458999549632892124778980832899979992130625851897898552000000001396698433787555602788897765410000"
+	},
+	"rain_0": {
+		"shape": "eeeeeeiiiiaaaaeeeeeaaaaaaaaaaaaaeeeeeeeeeeeeooooooooiiiiaaaaaaaaa",
+		"open": "00099699986665982247558055559953862222366666610136655544044310000"
+	},
+	"again_0": {
+		"shape": "eeeeeeaaaaaaaaaaaaaooooiiiieeeeaaaaaaiiiiiiiiiiiooooaaaaiiiiaaaaaaaaa",
+		"open": "049994776215998999987878869965556541346554000577776887606554445410000"
+	},
+	"purse_0": {
+		"shape": "eeeeeeiiiioooooooooooiiiiooooeeeeeiiiioooooooooooeeeeeeeeeeeeeeeaaaaeeeeeeeaaaaooooeeeeeeeiiiiaaaaiiiiieeeeeeeeeeeeeeeeeeeiiiiiaaaaaaaaiiiiiaaaaaaaaiiiiieeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+		"open": "0259953588753200000953547534208897788806108803225998410000000000249953398218993465961059898999898888739998766400000000000368549534666870034465872478448598522116877651000582068402247777565200000"
+	},
+	"purse_thanks_0": {
+		"shape": "iiiiiiieeeeeaaaaaaaaaaaaaaaaiiiiieeeeeaaaaaaaaaaaaaaaaoooooaaaaaaaaaaaaaaaiiiiieeeeeeeeeeeeeeeeiiiiiiiiiiiiiaaaaaiiiiiiiaaaaaaeeeeeeeaaaaaiiiiiiiiiiiiiiiaaaaaiiiiiieeeeeoooooiiiiiaaaaaaiiiiiiiiiiiiaaaaaeeeeeaaaaaaaaaa",
+		"open": "0367559888788887400778983399999999998532467379989899887665333200000001157608489876455368865443443441000000059983333665103876442114749095898876520000000012576577677765667772455667700422566660042377269942777776655410000"
+	},
+	"purse_lie_0": {
+		"shape": "oooooooooooeeeeiiiiiiiiiiiiiieeeeoooooaaaaooooaaaaaaaaaeeeooooooooooooooeeeeaaaaiiiiiiaaaaaaaaaaaooooeeeeeeee",
+		"open": "0008208053339974100000000024999952199909989898772000027873597140720271038825664322426509737740004056666200000"
+	}
+}

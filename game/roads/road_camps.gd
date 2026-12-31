@@ -135,7 +135,7 @@ func _process(delta: float) -> void:
 			for part: Node in _fires[camp]:
 				part.queue_free()
 			_fires.erase(camp)
-		if near and camp_of("griselda") == camp and Village.is_alive("griselda"):
+		if near and camp_of("griselda") == camp and Village.is_alive("griselda") and Day.night < 0.45:
 			if not _wares.has(camp):
 				_spread(camp, at)
 		elif _wares.has(camp):

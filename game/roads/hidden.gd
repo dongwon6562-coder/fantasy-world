@@ -42,8 +42,37 @@ func _init() -> void:
 	name = "Hidden"
 
 
+## 밤에 푸른빛이 새어 나오는 곳: [빛의 자리, 닿는 거리, 세기]
+const GLOWS := {"starfall": [Vector3(0, 1.3, 0), 8.0, 2.4], "fairyring": [Vector3(0, 0.75, 0), 5.2, 1.5], "drywell": [Vector3(0, 0.75, 0), 3.2, 1.6]}
+
+var _glows: Array = []
+
+
+## 밤이 깊을수록 밝고, 숨 쉬듯 느리게 일렁인다
+func _process(_delta: float) -> void:
+	var dark := smoothstep(0.35, 0.8, Day.night)
+	for one: Array in _glows:
+		one[0].visible = dark > 0.01
+		one[0].light_energy = one[1] * dark * (0.86 + 0.14 * sin(Time.get_ticks_msec() * 0.0011 + one[2]))
+
+
+func _light_up() -> void:
+	for key: String in GLOWS:
+		var light := OmniLight3D.new()
+		light.light_color = Color(0.36, 0.74, 1.0)
+		light.omni_range = GLOWS[key][1]
+		light.omni_attenuation = 1.2
+		light.distance_fade_enabled = true
+		light.distance_fade_begin = 60.0
+		light.distance_fade_length = 20.0
+		add_child(light)
+		light.global_position = place(key) * GLOWS[key][0]
+		_glows.append([light, GLOWS[key][2], _glows.size() * 2.1])
+
+
 func _ready() -> void:
 	Memory.keep(self, "hidden")
+	_light_up()
 	for key: String in PLACES:
 		var one: Dictionary = PLACES[key]
 		_spot(key, one.at, one.far, func() -> String: return one.verb if not found.has(key) else "살펴보기" if one.again else "", _look.bind(key))
