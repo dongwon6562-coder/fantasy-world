@@ -73,3 +73,14 @@ z 1160~2870의 땅. 순서를 지킨다(출력은 저장소 밖 `OUT_DIR/wilds`)
 4. 모형: `white_places.py`(game/wilds/models/white.glb). 먼 데서는 `이름~far__재질`의 가벼운 모형으로 바뀐다. 자리는 `white_town.py`의 LAID.
 5. 사람 넷: `../whitefolk/folk.py look` → `../people/resident.py` → `../whitefolk/folk.py`
 6. 수첩의 지도: `../notebook/chart_wilds.py <폴더> peaks|north|south|white`
+
+## 옛 전쟁의 들 (0.1.65)
+
+z 2558~4222의 땅(2번 땅). 1번 땅의 남쪽 산벽을 헐고 잇는다. 적과 싸움은 `../war/README.md`.
+
+1. `war.py land` 높이, 강과 개울, 길 → war.npz, all_H.npy
+2. `war_sow.py veil sow`, `war_sow.py paint plan`, `pack.gd`, `../mountain/mountain.py far`, 다시 가져오기. 위쪽 땅의 높이는 바꾸지 않으므로 soften.gd는 다시 돌리지 않아도 된다.
+3. 모형: `war_places.py`(game/wilds/models/war.glb), 자리는 `war_town.py`의 LAID
+4. 사람 넷: `../warfolk/folk.py look` → `../people/resident.py` → `../warfolk/folk.py`
+5. 수첩의 지도: `../notebook/chart_wilds.py <폴더> war`(한 장에 5분, 메모리 8GB. 사진 서버와 함께 돌리지 않는다). white와 war는 이음매를 나누므로 한쪽의 가장자리를 바꾸면 둘 다 그린다.
+- 꽂힌 창과 양귀비는 `game/wilds/war_land.gd`. 양귀비의 줄기는 멀수록 굵어져서 꽃만 떠 보이지 않는다.

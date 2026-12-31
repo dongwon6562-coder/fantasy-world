@@ -26,6 +26,11 @@ const HOARD := {
 	"wreck": {coins = 140, stuff = {"leather": 8, "scrap": 10, "blue": 3}, site = "wild_wreck", text = "뱃바닥 밑에 숨긴 궤짝이다. 물세를 안 낸 은화와 벨마레 말로 쓴 장부. 받는 사람의 이름은 칼로 긁어 냈다."},
 	"moss": {coins = 40, stuff = {"charm": 5, "blue": 4}, site = "", text = "이끼 밑의 돌상자다. 문을 지나간 이들이 하나씩 두고 간 것이라고, 뚜껑 안쪽에 적혀 있다."},
 	"lighthouse": {coins = 26, stuff = {"scrap": 5}, site = "", text = "등대 창고의 기름통 뒤에 있던 궤짝이다. 떠내려온 단추를 색깔대로 모아 두었다. 서른 해 치는 되겠다."},
+	"ogre": {coins = 160, stuff = {"scrap": 18, "hide": 4, "blue": 4}, site = "wild_ogre", text = "오우거의 솥 뒤에 있던 군량 궤짝이다. 깨물어 본 자국이 있다. 동전은 맛이 없었나 보다."},
+	"engine": {coins = 130, stuff = {"scrap": 12, "leather": 8, "blue": 4}, site = "wild_engine", text = "투석기 기술자의 연장 궤짝이다. 뚜껑 안쪽에 성벽까지의 거리를 백 번 넘게 고쳐 적었다. 마지막 줄은 \"내일은 맞힌다\"."},
+	"lost": {coins = 75, stuff = {"charm": 4, "leather": 5, "blue": 3}, site = "wild_lost", text = "마당에 묻은 궤짝이다. 숟가락 여섯과 결혼 반지, 집 열쇠. 돌아올 생각이었던 사람들이다."},
+	"keep": {coins = 190, stuff = {"blue": 10, "scrap": 14}, site = "", text = "무너진 돌 사이에 남은 궤짝이다. 병사들이 받지 못한 품삯이 이름표를 단 주머니로 들어 있다. 주머니 셋은 이름이 같다."},
+	"crows": {coins = 31, stuff = {"charm": 3}, site = "", text = "까마귀 나무의 뿌리 사이에 작은 궤짝이 끼어 있다. 단추, 반지, 투구 못. 까마귀가 채워 넣었는지 반짝이는 것뿐이다."},
 	"den": {coins = 35, stuff = {"leather": 3, "fang": 5}, site = "wild_den", text = "뼈 무더기 밑에서 여행자의 가방이 나왔다. 카르둔 글씨로 쓴 편지는 젖어서 읽을 수 없다."},
 	"henge": {coins = 55, stuff = {"blue": 6}, site = "", text = "선돌 밑에 묻힌 작은 돌상자다. 푸른 쇠 조각을 누가 별자리 모양으로 늘어놓았다."},
 	"shepherd": {coins = 18, stuff = {"pelt": 4, "leather": 2}, site = "", text = "양털 사이에 묻어 둔 궤짝이다. 양치기는 겨울을 날 돈을 남겨 두고 떠났다."},
@@ -70,6 +75,11 @@ func _ready() -> void:
 	_lay("wreck", _ground(Vector2(1099.4, 2280.8), 0.8), mesh)
 	_lay("moss", _ground(Vector2(249.2, 1602.6), -0.7), mesh)
 	_lay("lighthouse", _ground(Vector2(1451.6, 1963.6), 2.5), mesh)
+	_lay("ogre", _ground(Vector2(1884.0, 3842.6), -0.9), mesh)
+	_lay("engine", _ground(Vector2(1455.4, 3493.4), 1.1), mesh)
+	_lay("lost", _ground(Vector2(1513.0, 3030.4), 2.6), mesh)
+	_lay("keep", _ground(Vector2(1681.4, 3388.0), 1.2), mesh)
+	_lay("crows", _ground(Vector2(987.2, 3214.4), 0.9), mesh)
 	_lay("den", _ground(Vector2(985.6, -919.6), 3.05), mesh)
 	_lay("henge", _ground(Vector2(1953.6, -1449.4), 0.4), mesh)
 

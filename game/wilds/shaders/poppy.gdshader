@@ -26,6 +26,10 @@ void vertex() {
 	float turn = seed * 40.0;
 	vec3 v = VERTEX;
 	v.xz = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * v.xz;
+	if (COLOR.r < 0.5) {          // 멀어도 줄기가 사라져 꽃만 떠 있지 않게 조금씩 굵어진다
+		vec2 to = (root - eye) / max(away, 0.1);
+		v.xz = vec2(-to.y, to.x) * VERTEX.x * (1.0 + away * 0.16);
+	}
 	float tilt = (fract(seed * 13.1) - 0.5) * 0.9 * COLOR.r;
 	float high = mix(0.52, 0.86, fract(seed * 5.3));
 	v.y = COLOR.r > 0.5 ? high + v.y + v.x * tilt : v.y * high;

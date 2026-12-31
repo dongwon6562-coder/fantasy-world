@@ -104,7 +104,7 @@ func _bloom() -> void:
 					tool.set_color(Color(1, rows[corner[0]][3], 0))
 					tool.set_normal(Vector3(cos(a) * 0.4, 1, sin(a) * 0.4).normalized())
 					tool.add_vertex(rows[corner[0]][corner[1]])
-	for v: Vector3 in [Vector3(-0.005, 0, 0), Vector3(0.005, 0, 0), Vector3(0, 1, 0)]:          # 줄기
+	for v: Vector3 in [Vector3(-0.0055, 0, 0), Vector3(0.0055, 0, 0), Vector3(0.0035, 1, 0), Vector3(-0.0055, 0, 0), Vector3(0.0035, 1, 0), Vector3(-0.0035, 1, 0)]:          # 줄기. 셰이더가 늘 보는 쪽으로 돌린다
 		tool.set_color(Color(0, 0, 0))
 		tool.set_normal(Vector3.UP)
 		tool.add_vertex(v)

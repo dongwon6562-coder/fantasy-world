@@ -45,6 +45,7 @@ var planted := 0
 var flag := false                ## 맹세의 깃발을 지녔다
 var gate_down := false
 var bought := false              ## 고물상의 창 두 자루를 값을 치르고 샀다
+var word := false                ## 구드룬이 들의 창은 녹이지 않겠다고 했다
 var stole := false
 var act := ""                    ## 지금 밤의 막: "" 없음, bed 흙 속, fight 싸움, hush 멈춤, over 끝남
 
@@ -163,7 +164,7 @@ func _ready() -> void:
 
 
 func remember() -> Dictionary:
-	return {end = end, ended = ended, side = side, told = told, seen = seen, found = found.duplicate(), planted = planted, flag = flag, gate_down = gate_down, bought = bought, stole = stole, fought = _fought}
+	return {end = end, ended = ended, side = side, told = told, seen = seen, found = found.duplicate(), planted = planted, flag = flag, gate_down = gate_down, bought = bought, stole = stole, word = word, fought = _fought}
 
 
 func recall(kept: Dictionary) -> void:
@@ -178,6 +179,7 @@ func recall(kept: Dictionary) -> void:
 	gate_down = kept.get("gate_down", false)
 	bought = kept.get("bought", false)
 	stole = kept.get("stole", false)
+	word = kept.get("word", false)
 	_fought = int(kept.get("fought", -1))
 	_clear()
 	if _guard != null:
@@ -301,6 +303,10 @@ func _take(what: String) -> void:
 	else:
 		_tell(LOST[what][2])
 	take(what)
+
+
+func has_stall() -> bool:
+	return "stall_a" in found and "stall_b" in found
 
 
 func take(what: String) -> void:
@@ -627,6 +633,43 @@ func _settle(how: String) -> void:
 		_tell("유물을 얻었다: %s. %s" % [Gear.KINDS.vow.name, Gear.KINDS.vow.boon])
 	_show()
 	changed.emit()
+
+
+# ---------------------------------------------------------------- 수첩
+const LEADS := {
+	"heap": "쇠쟁기 마을의 고철 더미", "camp": "검은 깃발 진지", "ogre": "오우거의 채석장", "lost": "버려진 마을의 우물가", "grave": "이름 없는 무덤", "engine": "부서진 투석기", "beacon": "꺼진 봉화대", "stall_a": "쇠쟁기 마을의 좌판", "stall_b": "쇠쟁기 마을의 좌판",
+}
+const PLACE_OF := {"heap": "irontown", "camp": "blackcamp", "ogre": "ogrepit", "lost": "lostvillage", "grave": "nameless", "engine": "engines", "beacon": "coldbeacon", "stall_a": "irontown", "stall_b": "irontown"}
+
+
+func promises() -> Array:
+	if end != "" or not seen and not told:
+		return []
+	if not told:
+		return [{key = "old_war", title = "밤마다 일어나는 병사들", from = "옛 전쟁의 들에서", text = "창이 꽂힌 들에서 밤마다 옛 병사들이 싸운다. 이름 없는 무덤의 수도사 벤노가 이 들의 일을 안다고 한다.", goal = "who benno" if Village.is_alive("benno") else "place warfield", ready = false}]
+	if flag:
+		return [{key = "old_war", title = "맹세의 깃발", from = "대성채의 문지기에게서", text = "밤에 싸움이 벌어지면, 깃발을 들고 돌이 있는 한가운데로 걸어 들어가자.", goal = "place warfield", ready = _is_dark()}]
+	if planted >= LOST.size():
+		return [{key = "old_war", title = "아홉 자루의 창", from = "맹세의 돌", text = "창이 모두 제자리에 섰다. 밤에 다시 가 보자.", goal = "place warfield", ready = _is_dark()}]
+	var left := LOST.keys().filter(func(what: String) -> bool: return what not in found)
+	var places := []
+	for what: String in left:
+		if LEADS[what] not in places:
+			places.append(LEADS[what])
+	return [{key = "old_war", title = "뽑힌 창 아홉 자루", from = "맹세의 돌", text = "돌 둘레의 구멍에 창을 도로 꽂자. 꽂은 것 %d, 등에 멘 것 %d.%s" % [planted, carried(), " 남은 창은 " + ", ".join(places.slice(0, 4)) + ("에 있다고 한다." if places.size() <= 4 else " 같은 데에 있다고 한다.") if left else ""],
+		goal = "place " + PLACE_OF[left[0]] if carried() == 0 and left else "place warfield", ready = carried() > 0 and left.is_empty(), terms = "%s 아래에 섰다. 밤이 오면 함께 싸운다." % SIDES[side] if side else "진지의 깃대를 쥐면 한쪽 편에 설 수 있다. 대성채의 문지기는 맹세의 깃발을 지킨다."}]
+
+
+## 발자취 쪽에 적는 줄
+func effects() -> Array:
+	if end == "":
+		return ["밤마다 옛 병사들이 일어나 싸운다. 창이 뽑힌 뒤부터라고 한다."] if seen else []
+	return {
+		"spears": ["아홉 자루의 창이 제자리로 돌아갔다.", "밤의 들이 조용하다. 병사들은 저마다 제 창 곁에 누웠다."],
+		"flag": ["맹세의 깃발이 다시 돌 곁에 섰다.", "두 편이 함께 무릎을 꿇었다. 밤의 들이 조용하다."],
+		"blue": ["푸른 깃발이 이겼다.", "카르둔의 창은 모두 부러졌다. 발부르가는 나에게 차를 주지 않는다."],
+		"black": ["검은 깃발이 이겼다.", "아우렌펠트의 창은 모두 부러졌다. 쇠쟁기 마을의 어른들은 내 앞에서 말수가 준다."],
+	}[end]
 
 
 func _clear() -> void:

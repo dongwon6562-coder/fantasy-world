@@ -520,7 +520,7 @@ elif WHAT == "mail":   # 목과 어깨를 덮는 사슬. 가슴받이 위에 걸
         tuck(nm, A, .009, .03, lambda q: q - Vector((0, nk[1], min(q.z, nk[2] - .15)))) if nm != "cloth__shirt" else None
 
 elif WHAT == "helm":   # 챙이 비스듬히 내려온 투구
-    H = v[d["g_head"] > .5]; ztop = H[:, 2].max(); up = norm(np.array([0, .10, 1.])); fw = norm(np.array([0, -1., .10])); sd = np.array([1., 0, 0]); c = np.array([0, H[H[:, 2] > ztop - .10][:, 1].mean(), ztop - .080])
+    H = v[d["g_head"] > .5]; ztop = H[:, 2].max(); tip = float(os.environ.get("TIP", .10)); up = norm(np.array([0, tip, 1.])); fw = norm(np.array([0, -1., tip])); sd = np.array([1., 0, 0]); c = np.array([0, H[H[:, 2] > ztop - .10][:, 1].mean(), ztop - .080])
     ht = BVHTree.FromPolygons([Vector(a) for a in v], [tuple(map(int, f)) for f in body_faces]); k = 128; a = np.linspace(0, 2 * np.pi, k, endpoint=False); D = np.outer(np.sin(a), sd) + np.outer(np.cos(a), fw); b0 = []
     for x in D:
         z = ht.ray_cast(Vector(c + x * .25), -Vector(x), .25); b0.append((.25 - z[3]) if z[0] is not None else .08)
