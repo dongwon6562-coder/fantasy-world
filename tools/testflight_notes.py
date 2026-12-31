@@ -11,7 +11,7 @@ import urllib.parse
 from app_store_connect import call, fail, find, make_token
 
 LOCALE = "ko"
-WAIT_MINUTES = 40
+WAIT_MINUTES = 90
 
 
 def find_build(app_id, number):
