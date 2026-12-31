@@ -18,6 +18,7 @@ var _fire: HearthFire
 var _glow: MeshInstance3D
 var _shine: OmniLight3D
 var _shown := 0.0
+var _lamps: Array[OmniLight3D] = []      # 읍의 길가에 매단 등불
 var _look := 0.0
 var _honey := -1
 var _swung := -1
@@ -30,6 +31,7 @@ func _ready() -> void:
 	Memory.keep(self, "white_land")
 	add_child(Waterfall.new(FALL, 8.5, Vector3(-1, 0, 0), 1.7))
 	_light_up()
+	_hang_lamps()
 	_spot(LANDING, 1.0, 3.6, func() -> String: return "나룻배로 나루 읍에 건너가기 (동전 %s 닢)" % Purse.words(FARE), _pay_and_cross.bind(false))
 	_spot(QUAY, 1.0, 3.4, func() -> String: return "나룻배로 하얀 절벽 쪽에 건너가기 (동전 %s 닢)" % Purse.words(FARE), _pay_and_cross.bind(true))
 	_spot(SWING, 0.9, 2.6, func() -> String: return "그네에 앉기", _sway)
@@ -109,6 +111,25 @@ func _light_up() -> void:
 	_burn(0.0)
 
 
+## 등롱마다 길바닥에 떨어지는 빛 하나. 멀어지면 저절로 꺼진다
+func _hang_lamps() -> void:
+	for one: Array in Wilds.here.plan.laid.ferrytown[1]:
+		if one[0] != "lamp":
+			continue
+		var lamp := OmniLight3D.new()
+		lamp.position = Wilds.on(one[1], one[2], 2.75) + Vector3(0, 0, 0.75).rotated(Vector3.UP, one[3])
+		lamp.light_color = Color(1.0, 0.62, 0.30)
+		lamp.omni_range = 10.0
+		lamp.omni_attenuation = 1.2
+		lamp.light_specular = 0.3
+		lamp.distance_fade_enabled = true
+		lamp.distance_fade_begin = 45.0
+		lamp.distance_fade_length = 20.0
+		lamp.visible = false
+		add_child(lamp)
+		_lamps.append(lamp)
+
+
 func _burn(much: float) -> void:
 	_shown = much
 	var flick := 0.88 + 0.12 * sin(Time.get_ticks_msec() * 0.011) * sin(Time.get_ticks_msec() * 0.0047)
@@ -126,6 +147,10 @@ func _process(delta: float) -> void:
 	if _look > 0.0:
 		return
 	_look = 0.5
+	var dark := smoothstep(0.12, 0.5, Day.night)
+	for lamp in _lamps:
+		lamp.visible = dark > 0.02
+		lamp.light_energy = 2.6 * dark
 	var camera := get_viewport().get_camera_3d()
 	var near := camera != null and camera.global_position.distance_to(_fire.global_position) < 240.0
 	_fire.visible = _shown > 0.1 and near

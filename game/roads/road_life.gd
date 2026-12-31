@@ -78,7 +78,7 @@ func _call_out(delta: float, eye: Vector3) -> void:
 
 
 func say(one: Crowd.Walker, topic: String, held := false) -> void:
-	if one.body != null:
+	if one.body != null and _lines_of(one).has(topic):          # 그 말이 녹음되지 않은 모습은 잠자코 있는다
 		_say(one, topic, held)
 
 

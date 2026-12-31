@@ -11,6 +11,7 @@ const LEFT := 150.0              ## 이보다 멀어지면 끝난다
 const TOLL := 5
 const PURSE := 14
 const TRAP := 0.4                ## 쓰러진 사람이 함정일 때가 있는 정도
+const NEEDS := {"cart": ["city13", "city22"], "wounded": ["city14", "city28", "city20"], "purse": ["city19", "city23"], "ambush": ["city26", "city29"]}      ## 그 일의 말이 있는 모습. 오늘 하나도 없으면 그 일은 생기지 않는다
 const TRAPPER := "city20"
 const LIFTS := 2.8
 
@@ -119,7 +120,8 @@ func _try() -> void:
 	var spots := _folk.line().ring(here, BEFORE[0], BEFORE[1]).filter(func(one: Array) -> bool:
 		var at: Vector2 = _folk.line().lines[one[0]][one[1]]
 		return (at - here).normalized().dot(way) > 0.35 and one[1] > 14 and one[1] < _folk.line().lines[one[0]].size() - 14 and _is_empty(at))
-	var able := KINDS.filter(_can)
+	var able := KINDS.filter(func(what: String) -> bool:
+		return _can(what) and (not NEEDS.has(what) or NEEDS[what].any(_folk.has_look)))
 	if spots.is_empty() or able.is_empty():
 		return
 	begin(able.pick_random(), spots.pick_random())
@@ -131,6 +133,8 @@ func begin(what: String, spot: Array) -> void:
 	var line: PackedVector2Array = _folk.line().lines[spot[0]]
 	if what == "cart" and spot[0] in RoadWays.NARROW:
 		what = "wounded"
+		if not NEEDS.wounded.any(_folk.has_look):
+			return
 	kind = what
 	_last = what
 	stage = "wait"
@@ -164,7 +168,7 @@ func begin(what: String, spot: Array) -> void:
 			wheel.global_transform = Transform3D(Basis(Vector3.UP, 0.7) * Basis(Vector3.BACK, PI / 2 - 0.08), _on(lies, 0.10))
 			_spot.global_position = _on(_cart._back + Vector2(out.y, -out.x) * 1.35 + out * 1.0, 0.7)
 		"wounded":
-			_trap = _folk.has_look(TRAPPER) and Requests.joined and Gear.worn.get("sword", "") != "" and randf() < TRAP
+			_trap = _folk.has_look(TRAPPER) and Requests.joined and Gear.worn.get("sword", "") != "" and (randf() < TRAP or not (_folk.has_look("city14") or _folk.has_look("city28")))
 			_one = _folk.stand([TRAPPER] if _trap else ["city14", "city28"], _at + side * 1.5, _at + way * 5.0)
 			if not _lines_has("hurt"):
 				_folk.forget(_one)
