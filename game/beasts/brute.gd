@@ -127,7 +127,7 @@ func _say(act: String, louder := 0.0) -> void:
 
 ## 싸움이 이어질 수 있는 자리인가. 고블린과 트롤은 마을과 실내로 따라 들어오지 않는다
 func _is_hunting_ground(at: Vector3) -> bool:
-	return Forest.is_outside(at) and not Place.is_indoors(at)
+	return Indoors.of(at) == Indoors.now() if Indoors.of(at) in ["tomb", "cave"] else Forest.is_outside(at) and not Place.is_indoors(at)
 
 
 ## 제자리에서 이보다 멀리는 쫓지 않는다

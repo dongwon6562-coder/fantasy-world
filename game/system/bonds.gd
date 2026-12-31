@@ -18,6 +18,7 @@ const FOND := {
 	"rosa": ["venison", "trout", "bolete"], "ambros": ["flyagaric", "root"], "mila": ["berry", "apple"], "egon": ["bread", "trout"], "oskar": ["apple", "bread"],
 	"adelheid": ["thyme", "bread"], "lorenz": ["bread", "berry"], "anni": ["berry", "apple"], "gustav": ["bolete", "trout"], "luise": ["thyme", "berry"], "joachim": ["trout", "venison"], "viola": ["bread", "berry"],
 	"dorothea": ["chanterelle", "thyme"], "vinzenz": ["apple", "carrot"], "marco": ["trout", "chanterelle"], "clemens": ["root", "bread"], "heinrich": ["bread", "onion"], "katharina": ["venison", "apple"], "emil": ["berry", "bread"],
+	"mathilde": ["trout", "thyme"], "ruben": ["bread", "onion"], "richard": ["berry", "venison"], "frida": ["apple", "berry"],
 }
 
 var points := {}                 ## 이름: 쌓인 정

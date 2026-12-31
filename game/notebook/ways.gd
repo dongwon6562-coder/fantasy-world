@@ -84,7 +84,7 @@ static func _through_wilds(from: Vector3, to: Vector3) -> Array[Vector3]:
 		_wild = AStar3D.new()
 		var ways: Dictionary = Wilds.here.plan.ways
 		var id := 0
-		for name: String in ["road", "woods", "stones", "farm", "lake", "field", "back", "king", "wheat", "mill", "shepherd", "orchard", "south", "bank", "abbey", "quarry", "marsh"]:
+		for name: String in ["road", "woods", "stones", "farm", "lake", "field", "back", "king", "wheat", "mill", "shepherd", "orchard", "south", "bank", "abbey", "quarry", "marsh", "lakeroad", "vineroad", "hillroad", "southroad", "deer", "char", "boar", "tomb", "spring", "bandit", "watermill"]:
 			var line: Array = ways[name]
 			for i in range(0, line.size(), 3):
 				var at := Vector3(line[i], 0, line[i + 2])

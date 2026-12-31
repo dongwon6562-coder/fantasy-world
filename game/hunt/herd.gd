@@ -16,6 +16,8 @@ const MEAT := {"doe": 3, "stag": 4}
 
 static var here: Herd
 
+var spots := SPOTS               ## 풀을 뜯고 자는 자리들
+var memory := "herd"            ## 저장에 적는 이름
 var tracks := Tracks.new()
 var deer: Array[Deer] = []
 var bands: Array[Dictionary] = []      ## 무리마다: {spot, worry 수상한 정도, still 다음에 옮길 때까지, going}
@@ -54,7 +56,7 @@ func _ready() -> void:
 	_hooves.stream = beats
 	add_child(_hooves)
 	_lay_grid()
-	Memory.keep(self, "herd")
+	Memory.keep(self, memory)
 
 
 func remember() -> Dictionary:
@@ -151,19 +153,19 @@ func _settle() -> void:
 	bands.clear()
 	tracks.clear()
 	var dice := RandomNumberGenerator.new()
-	dice.seed = hash("herd %d" % Day.count)
+	dice.seed = hash("%s %d" % [memory, Day.count])
 	breeze = Vector3.FORWARD.rotated(Vector3.UP, dice.randf() * TAU)
-	var spots := range(SPOTS.size())
-	for i in range(spots.size() - 1, 0, -1):
+	var order := range(spots.size())
+	for i in range(order.size() - 1, 0, -1):
 		var j := dice.randi_range(0, i)
-		var kept: int = spots[i]
-		spots[i] = spots[j]
-		spots[j] = kept
+		var kept: int = order[i]
+		order[i] = order[j]
+		order[j] = kept
 	for band in BANDS.size():
-		var spot: int = spots[band]
-		var slept: int = spots[band + 2]
-		if SPOTS[spot].distance_to(SPOTS[slept]) < 24.0:
-			slept = spots[band + 4]
+		var spot: int = order[band]
+		var slept: int = order[band + 2]
+		if spots[spot].distance_to(spots[slept]) < 24.0:
+			slept = order[band + 4]
 		bands.append({spot = spot, worry = 0.0, still = dice.randf_range(DRIFT.x, DRIFT.y), going = false})
 		for i in BANDS[band].size():
 			var id := "%d_%d" % [band, i]
@@ -175,7 +177,7 @@ func _settle() -> void:
 			one.herd = self
 			one.band = band
 			deer.append(one)
-			_walked(one, SPOTS[slept], _place_in(spot, i), 420.0 + 40.0 * band)
+			_walked(one, spots[slept], _place_in(spot, i), 420.0 + 40.0 * band)
 
 
 ## 자는 곳에서 여기까지 이미 걸어왔다
@@ -207,7 +209,7 @@ func _step_down(one: Deer, step: float, ago: float) -> void:
 
 
 func _place_in(spot: int, i: int) -> Vector3:
-	return SPOTS[spot] + Vector3(2.4, 0, 0).rotated(Vector3.UP, i * TAU / 3.0 + spot) * (0.5 + 0.5 * float(i > 0))
+	return spots[spot] + Vector3(2.4, 0, 0).rotated(Vector3.UP, i * TAU / 3.0 + spot) * (0.5 + 0.5 * float(i > 0))
 
 
 # ---------------------------------------------------------------- 날마다 사는 일
@@ -217,7 +219,9 @@ func _process(delta: float) -> void:
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
 		return
-	var near := _player.global_position.z < Forest.GATE + 6.0 and _player.global_position.x > Mountain.WEST
+	var near := _is_near()
+	if near:
+		here = self
 	if not near and deer.all(func(one: Deer) -> bool: return one.body == null):
 		return
 	if _day != Day.count and Engine.get_physics_frames() > 3:
@@ -240,6 +244,21 @@ func _process(delta: float) -> void:
 	_gather(eye)
 	for band in bands.size():
 		_mind(band, 0.2)
+
+
+## 플레이어가 이 무리의 숲에 있는가
+func _is_near() -> bool:
+	return _player.global_position.z < Forest.GATE + 6.0 and _player.global_position.x > Mountain.WEST and not Wilds.holds(_player.global_position)
+
+
+## 발자국이 남는 흙인가. 유적의 돌바닥과 물속에는 남지 않는다
+func is_soil(at: Vector3, ground: Object) -> bool:
+	return ground.get_parent() == get_parent() and not is_wet(at)
+
+
+func is_wet(at: Vector3) -> bool:
+	var water: Vector3 = get_parent().on_stream(at)
+	return Vector2(water.x - at.x, water.z - at.z).length() < 0.6 and at.y < water.y + 0.02
 
 
 ## 가까운 사슴은 꺼내고 먼 사슴은 거둔다. 모형은 뒤에서 읽어 둔다
@@ -286,7 +305,7 @@ func _plan(_from: Vector3, one: Deer) -> void:
 	elif dice < 0.80:
 		one.body.stay("stand", randf_range(2.0, 4.5))
 	else:
-		var to := SPOTS[bands[one.band].spot] + Vector3(randf_range(-4.0, 4.0), 0, randf_range(-4.0, 4.0))
+		var to := spots[bands[one.band].spot] + Vector3(randf_range(-4.0, 4.0), 0, randf_range(-4.0, 4.0))
 		if one.body.is_clear(one.at, Vector3(to.x, one.at.y, to.z)):
 			one.go([Vector3(to.x, one.at.y, to.z)], 0.0)
 
@@ -389,19 +408,19 @@ func _living(band: int) -> Array:
 
 ## 다음에 갈 자리. 무서운 것이 있으면 거기서 멀고 그쪽을 지나지 않는 곳
 func _next_spot(band: int, from: Vector3) -> int:
-	var now: Vector3 = _living(band)[0].at if _living(band) else SPOTS[bands[band].spot]
+	var now: Vector3 = _living(band)[0].at if _living(band) else spots[bands[band].spot]
 	var best := -1
 	var most := -INF
-	for i in SPOTS.size():
+	for i in spots.size():
 		if i == bands[band].spot or bands.any(func(other: Dictionary) -> bool: return other != bands[band] and other.spot == i):
 			continue
 		var worth := randf() * 8.0
 		if from.is_finite():
-			var there := (SPOTS[i] - now).normalized()
-			worth += minf(SPOTS[i].distance_to(from), 60.0) + 22.0 * there.dot((now - from).normalized())
+			var there := (spots[i] - now).normalized()
+			worth += minf(spots[i].distance_to(from), 60.0) + 22.0 * there.dot((now - from).normalized())
 		else:
-			worth -= SPOTS[i].distance_to(now) * 0.4
-			worth += minf(SPOTS[i].distance_to(_player.global_position), 40.0) * 0.5
+			worth -= spots[i].distance_to(now) * 0.4
+			worth += minf(spots[i].distance_to(_player.global_position), 40.0) * 0.5
 		if worth > most:
 			most = worth
 			best = i

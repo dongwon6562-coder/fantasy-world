@@ -38,6 +38,9 @@ const ALL := {
 	"wild_abbey": {kind = "hunt", who = "berta", beast = "wild_abbey", many = 5, days = 9, pay = 118, fame = 20, rank = 3, title = "수도원의 밤 기도", text = "강 건너 허물어진 수도원에서 밤마다 발소리가 난단다. 수도원을 지키던 이들의 갑옷이야. 지킬 사람이 없는데도 자리를 못 떠나는구나. 밤에만 걷고, 좁은 문에서는 하나씩 온단다."},
 	"toad": {kind = "hunt", who = "gerda", beast = "toad", many = 1, days = 12, pay = 170, fame = 28, rank = 3, title = "움직이는 갈대섬", text = "안개 늪에 간 갈대꾼 셋이 돌아오지 않았습니다. 살아 온 하나는 갈대섬이 눈을 떴다고만 합니다. 물이 깊은 웅덩이 곁을 조심하세요. 혀에 감기면 끌려가기 전에 베어야 합니다."},
 	"wild_quarry": {kind = "hunt", who = "gerda", beast = "wild_quarry", many = 3, days = 10, pay = 150, fame = 24, rank = 3, title = "채석장의 새 주인", text = "성벽의 돌을 떠내던 채석장입니다. 돌트롤 셋이 들어앉은 뒤로 석공이 하나도 안 갑니다. 셋을 한꺼번에 깨우면 길드도 도울 수 없습니다. 멀리서 하나씩 불러내세요."},
+	"wild_lookout": {kind = "hunt", who = "lothar", beast = "wild_lookout", many = 7, days = 11, pay = 128, fame = 21, rank = 2, title = "고갯길의 망대", text = "호숫가 마을에서 남쪽으로, 벨마레로 넘어가는 고개를 산적 일곱이 잡고 있다. 높은 망대에서 길을 다 내려다보니 낮에는 숨을 데가 없다. 활잡이 둘을 먼저 떼어 놓을 것."},
+	"wild_grotto": {kind = "hunt", who = "berta", beast = "wild_grotto", many = 6, days = 10, pay = 104, fame = 18, rank = 2, title = "물에 잠긴 굴", text = "거울 호수 서쪽 골짜기에 물에 잠긴 굴이 있단다. 고블린들이 들어앉아서 호숫가 사람들의 물고기를 다 훔쳐 가는구나. 굴 안의 섬에는 돌트롤도 하나 있단다. 물속에서는 발이 느려지니 조심하거라."},
+	"wild_tomb": {kind = "hunt", who = "gerda", beast = "wild_tomb", many = 6, days = 12, pay = 155, fame = 25, rank = 3, title = "잠들지 못한 문지기", text = "포도 언덕 동쪽 숲의 옛 무덤에서 밤마다 쇳소리가 납니다. 왕을 지키던 갑옷 여섯이 아직 서 있습니다. 통로가 좁으니 그 안에서 싸우면 하나씩 상대할 수 있습니다. 둥근 방에서는 둘러싸입니다."},
 	"creeper": {kind = "hunt", who = "konrad", beast = "creeper", many = 1, days = 9, pay = 110, fame = 20, rank = 2, title = "호수 밑의 그림자", text = "얼음 굴 끝에 언 호수가 있소. 같이 들어간 셋 중에 나만 나왔소. 얼음 밑에 사는 것이오. 불을 넉넉히 챙기고, 발밑이 빛나거든 뛰시오."},
 }
 const RANKS := [["나무패", 0], ["구리패", 6], ["쇠패", 20], ["은패", 45]]       ## 이름, 그때까지 쌓인 이름값

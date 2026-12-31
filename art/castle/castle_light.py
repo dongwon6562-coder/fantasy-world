@@ -32,7 +32,7 @@ def scene(kind, albedo):
         mx.inputs[1].default_value = albedo.get(m.name, (.28, .18, .11))
         nt.links.new(vc.outputs[0], mx.inputs[0])
         nt.links.new(mx.outputs[0], df.inputs[0])
-        nt.links.new((nt.nodes.new("ShaderNodeBsdfTransparent") if m.name == "glass" else df).outputs[0], out.inputs[0])
+        nt.links.new((nt.nodes.new("ShaderNodeBsdfTransparent") if m.name in ("glass", "pool") else df).outputs[0], out.inputs[0])
     w = sc.world = bpy.data.worlds.new("w")
     w.use_nodes = True
     (w.node_tree.nodes.get("Background") or w.node_tree.nodes.new("ShaderNodeBackground")).inputs[1].default_value = 0.0
@@ -49,7 +49,7 @@ def scene(kind, albedo):
     for k in kind.split("+"):
         if k == "sky":
             for q in info["windows"]:
-                o = light("AREA", q["at"], (34 if q["small"] else 52) * q["w"] * q["h"], shape="RECTANGLE", size=q["w"] * .9, size_y=q["h"] * .92)
+                o = light("AREA", q["at"], (34 if q["small"] else 52) * q["w"] * q["h"] * q.get("power", 1), shape="RECTANGLE", size=q["w"] * .9, size_y=q["h"] * .92)
                 o.rotation_euler = Vector(q["way"]).to_track_quat("-Z", "Y").to_euler()
                 o.data.spread = np.radians(165)
         if k == "sun":

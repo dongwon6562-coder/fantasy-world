@@ -15,6 +15,25 @@ const FOLK := [
 	["city23", {inn = true, when = ["dusk", "nightfall", "night"], at = [2.75, 2.62], look = [2.75, 1.5], seat = [2.75, 2.33], sit = 0.435, table = 0.755, dye = Color(0.11, 0.13, 0.09)}],
 	["city13", {inn = true, when = ["day", "dusk", "nightfall", "night"], at = [1.70, 0.48], look = [1.70, 1.6], seat = [1.70, 0.77], sit = 0.435, table = 0.755, dye = Color(0.16, 0.08, 0.05)}],
 	["city22", {inn = true, when = ["dusk", "nightfall", "night"], at = [-3.3, 7.05], look = [-3.3, 6.0], seat = [-3.3, 6.83], sit = 0.435, table = 0.755, dye = Color(0.13, 0.12, 0.14)}],
+	# 호숫가 마을
+	["city14", {when = ["morning", "day"], at = [813.4, 633.6], look = [815.4, 632.0], do = ["loosen", "nod"], dye = Color(0.10, 0.13, 0.14)}],
+	["city22", {when = ["morning", "day", "dusk"], at = [787.8, 651.4], look = [789.3, 650.2], chat = true, dye = Color(0.15, 0.11, 0.07)}],
+	["city16", {when = ["morning", "day", "dusk"], at = [789.3, 650.2], look = [787.8, 651.4], chat = true, dye = Color(0.08, 0.10, 0.13)}],
+	["city13", {when = ["dawn", "morning", "day"], at = [805.2, 657.6], look = [808, 662], do = ["loosen", "nod"], dye = Color(0.13, 0.12, 0.10)}],
+	["city15", {when = ["day", "dusk"], at = [780.4, 620.4], look = [779, 622], do = ["loosen", "nod"], dye = Color(0.17, 0.12, 0.08)}],
+	["city12", {when = ["day", "dusk"], at = [792.2, 636.2], look = [794, 634], do = ["nod"], dye = Color(0.11, 0.11, 0.12)}],
+	["city23", {room = "lakehall", when = ["dusk", "nightfall", "night"], at = [2.25, 0.42], look = [2.55, 1.5], seat = [2.25, 0.74], sit = 0.435, table = 0.755, dye = Color(0.09, 0.12, 0.13)}],
+	["city14", {room = "lakehall", when = ["day", "dusk", "nightfall", "night"], at = [-1.1, 4.62], look = [-1.1, 6.0], seat = [-1.1, 4.95], sit = 0.435, table = 0.755, dye = Color(0.14, 0.10, 0.06)}],
+	# 포도 언덕 마을
+	["city17", {when = ["morning", "day"], at = [1521.6, 713.2], look = [1523.2, 712.2], chat = true, dye = Color(0.19, 0.06, 0.07)}],
+	["city13", {when = ["morning", "day"], at = [1523.2, 712.2], look = [1521.6, 713.2], chat = true, dye = Color(0.15, 0.13, 0.08)}],
+	["city14", {when = ["morning", "day", "dusk"], at = [1497.2, 714.0], look = [1494, 716], do = ["loosen", "nod"], dye = Color(0.13, 0.10, 0.06)}],
+	["city22", {when = ["day", "dusk"], at = [1525.6, 701.8], look = [1524, 703], do = ["nod", "loosen"], dye = Color(0.17, 0.08, 0.10)}],
+	["city15", {when = ["day", "dusk"], at = [1539.0, 712.0], look = [1541, 714], do = ["loosen", "explain"], dye = Color(0.12, 0.13, 0.09)}],
+	["city16", {room = "cellar", when = ["dusk", "nightfall", "night"], at = [1.12, 10.1], look = [0, 10.1], seat = [0.80, 10.1], sit = 0.44, table = 0.76, dye = Color(0.13, 0.11, 0.14)}],
+	# 물레방앗간과 숯 굽는 집
+	["city14", {when = ["morning", "day"], at = [1001.8, 905.8], look = [1003, 908], do = ["loosen", "nod"], dye = Color(0.20, 0.18, 0.14)}],
+	["city13", {when = ["morning", "day", "dusk"], at = [560.4, 798.6], look = [563, 795], do = ["loosen", "nod"], dye = Color(0.05, 0.045, 0.04)}],
 ]
 ## 깃발을 거는 자리: [막대의 가운데(땅에서 잰 높이), 보는 쪽]
 const CLOTHS := [[Vector3(872.4, 4.4, -309.4), 0.0], [Vector3(885.6, 4.1, -311.8), -0.18]]

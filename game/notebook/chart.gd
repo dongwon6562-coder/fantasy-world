@@ -12,12 +12,16 @@ const SHEETS := {
 	"mountain": "res://notebook/chart_mountain.webp",      # 왼쪽에 이어 붙인 종이. 바람 부는 산. 절반 크기로 그려 두었다
 	"wilds": "res://notebook/chart_wilds_0.webp",          # 오른쪽에 이어 붙인 종이 둘. 동쪽 벌판부터 동쪽 관문까지. 6분의 1 크기로 그려 두었다
 	"east": "res://notebook/chart_wilds_1.webp",
+	"south": "res://notebook/chart_south_0.webp",         # 그 밑에 이어지는 둘. 거울 호수와 포도 언덕
+	"far": "res://notebook/chart_south_1.webp",
 }
 const PICTURE_SIZE := Vector2(2448, 2754)
 const CITY_SIZE := Vector2(2448, 2430)
 const MOUNTAIN_SIZE := Vector2(3600, 5184)
 const WILDS_AT := Vector2(2448, -10008)
 const WILDS_SIZE := Vector2(37224, 15948)
+const SOUTH_AT := Vector2(2448, 5940)
+const SOUTH_SIZE := Vector2(37224, 14940)
 const RUIN_AT := Vector2(403, 206)
 const X0 := -64.0
 const Z_MID := -48.5             ## 그림에 담은 z의 가운데
@@ -81,7 +85,7 @@ func _process(_delta: float) -> void:
 
 ## 이어 붙인 종이 전체. 큰 도시는 마을 지도의 위쪽, 산은 두 장의 왼쪽이라 0보다 작다
 static func _whole() -> Rect2:
-	return Rect2(-MOUNTAIN_SIZE.x, -CITY_SIZE.y, PICTURE_SIZE.x + MOUNTAIN_SIZE.x, MOUNTAIN_SIZE.y).merge(Rect2(WILDS_AT, WILDS_SIZE))
+	return Rect2(-MOUNTAIN_SIZE.x, -CITY_SIZE.y, PICTURE_SIZE.x + MOUNTAIN_SIZE.x, MOUNTAIN_SIZE.y).merge(Rect2(WILDS_AT, WILDS_SIZE)).merge(Rect2(SOUTH_AT, SOUTH_SIZE))
 
 
 static func spot(at: Vector3) -> Vector2:
@@ -193,6 +197,10 @@ func _draw() -> void:
 		draw_texture_rect(_sheets.wilds, Rect2(_on_page(WILDS_AT), WILDS_SIZE * Vector2(0.5, 1.0) * _scale), false)
 	if _sheets.has("east"):
 		draw_texture_rect(_sheets.east, Rect2(_on_page(WILDS_AT + WILDS_SIZE * Vector2(0.5, 0.0)), WILDS_SIZE * Vector2(0.5, 1.0) * _scale), false)
+	for half in 2:
+		var key: String = ["south", "far"][half]
+		if _sheets.has(key):
+			draw_texture_rect(_sheets[key], Rect2(_on_page(SOUTH_AT + SOUTH_SIZE * Vector2(0.5 * half, 0.0)), SOUTH_SIZE * Vector2(0.5, 1.0) * _scale), false)
 	if "ruin" in found and _sheets.has("ruin"):
 		draw_texture_rect(_sheets.ruin, Rect2(_on_page(RUIN_AT), _sheets.ruin.get_size() * _scale), false)
 	_draw_way()

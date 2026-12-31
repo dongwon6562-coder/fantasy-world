@@ -5,6 +5,7 @@ extends Node3D
 
 const COME := 62.0               ## 이 안에 들어오면 꺼낸다
 const LEAVE := 85.0
+const ROOMS := ["tomb", "cave"]   ## 몬스터가 사는 방
 const SITES := {
 	"meadow": {at = Vector3(-8.0, 0, -84.0), quest = "goblin_few", again = 3, who = [
 		["goblin", "club", 0.37, Vector2(0, 0), 0.4], ["goblin", "cleaver", 0.62, Vector2(1.9, -1.1), -0.6], ["goblin", "club", 0.04, Vector2(-1.7, -1.6), 1.2]]},
@@ -33,6 +34,13 @@ const SITES := {
 	"wild_abbey": {at = Vector3(1606, 0, 78), quest = "wild_abbey", again = 8, hard = 2.0, night = true, models = ["troll"], who = [
 		["husk", "blade", 0.15, Vector2(-1.8, -2.0), 0.2], ["husk", "blade", 0.40, Vector2(2.4, 1.6), -2.7], ["husk", "blade", 0.65, Vector2(-2.6, 5.4), 1.4], ["husk", "blade", 0.85, Vector2(2.0, -6.2), 0.0], ["husk", "blade", 0.97, Vector2(0.4, 8.6), 3.1]]},
 	"wild_quarry": {at = Vector3(1500, 0, -560), quest = "wild_quarry", again = 14, hard = 2.8, who = [["troll", "log", 0.36, Vector2(-5.6, 4.6), 1.1], ["troll", "log", 0.64, Vector2(3.8, 1.6), -1.6], ["troll", "log", 0.85, Vector2(-0.6, 9.4), 2.7]]},
+	# 남쪽 땅. room이 있으면 그 방(VillageRoom) 안에 있어서, 플레이어가 들어와 있는 동안에만 꺼내 놓는다. at은 방의 한가운데를 땅의 자리로 적은 것
+	"wild_lookout": {at = Vector3(1306, 0, 1122), quest = "wild_lookout", again = 10, hard = 2.2, models = ["bandit1", "bandit2", "bandit3", "bandit4"], who = [
+		["bandit", "sword", 0.27, Vector2(-3.6, 1.4), -1.2], ["bandit", "sword", 0.61, Vector2(4.8, 2.2), 1.4], ["pike", "spear", 0.36, Vector2(-1.4, -6.0), 3.0], ["pike", "spear", 0.82, Vector2(3.4, -5.2), 2.6], ["archer", "bow", 0.41, Vector2(-7.4, -3.0), -2.2], ["archer", "bow", 0.74, Vector2(8.2, -2.4), 2.2], ["bandit", "sword", 0.95, Vector2(0.6, 7.6), 0.2]]},
+	"wild_tomb": {room = "tomb", at = Vector3(1932, 0, 930), quest = "wild_tomb", again = 12, hard = 2.4, models = ["troll"], who = [
+		["husk", "blade", 0.18, Vector2(-1.9, 0.6), 0.6], ["husk", "blade", 0.44, Vector2(2.2, -1.4), -0.8], ["husk", "blade", 0.68, Vector2(-5.0, -0.2), 1.5], ["husk", "blade", 0.30, Vector2(0.0, -5.2), 0.0], ["husk", "blade", 0.83, Vector2(-1.7, -8.6), 0.4], ["husk", "blade", 0.96, Vector2(1.7, -8.6), -0.4]]},
+	"wild_grotto": {room = "cave", at = Vector3(330, 0, 944), quest = "wild_grotto", again = 9, hard = 2.0, models = ["goblin", "troll"], who = [
+		["goblin", "cleaver", 0.34, Vector2(0.6, 3.6), 0.4], ["goblin", "club", 0.57, Vector2(3.6, 2.2), -0.9], ["goblin", "club", 0.11, Vector2(1.8, -0.4), 0.2], ["goblin", "cleaver", 0.79, Vector2(-2.3, -5.6), 0.5], ["goblin", "club", 0.91, Vector2(-5.4, -14.0), 0.3], ["troll", "log", 0.48, Vector2(-7.0, -16.4), 0.5]]},
 	"wild_cave": {at = Vector3(481.5, 0, -161), quest = "wild_cave", again = 30, hard = 7.0, who = [["troll", "log", 0.02, Vector2(0, 0), -1.35]]},
 }
 
@@ -174,6 +182,16 @@ func _process(delta: float) -> void:
 	var danger := false
 	for site: String in SITES:
 		var away := Vector2(player.global_position.x - SITES[site].at.x, player.global_position.z - SITES[site].at.z).length()
+		var room: String = SITES[site].get("room", "")
+		if room != Indoors.now():       # 다른 데 들어가 있다. 방 안의 것은 문밖에서 미리 읽어만 둔다
+			if room != "":
+				if _bands.has(site):
+					_put_away(site)
+				if away < COME and is_there(site):
+					_is_loaded(site)
+			elif _bands.has(site) and not _bands[site].is_hunting():
+				_put_away(site)
+			continue
 		if _bands.has(site):
 			danger = danger or _bands[site].is_hunting()
 			if (away > LEAVE or SITES[site].get("night", false) and Day.night < 0.35) and not _bands[site].is_hunting():       # 밤에만 걷는 것은 동이 트면 사라진다
@@ -229,7 +247,7 @@ func _place(band: Variant, i: int) -> void:
 		return
 	var one: Array = SITES[band.site].who[i]
 	var at: Vector3 = SITES[band.site].at + Vector3(one[3].x, 0, one[3].y)
-	at.y = _ground(at)
+	at.y = _ground(at) if not SITES[band.site].has("room") else _floor(SITES[band.site].room, at)
 	var brute: Brute = Bandit.new(one[0]) if one[0] in Bandit.PEOPLE else Sentinel.new() if one[0] == "husk" else Brute.new(one[0])
 	if SITES[band.site].has("hard"):
 		brute.harden(SITES[band.site].hard)
@@ -269,6 +287,13 @@ func _on_gone(_slain: bool, site: String, kind: String, which: int) -> void:
 	Requests.count_deed("hunt", "bandit" if kind in Bandit.PEOPLE and not site.begins_with("wild_") else kind)
 	if site.begins_with("wild_"):
 		Requests.count_deed("hunt", site)
+
+
+## 방의 바닥
+func _floor(room: String, at: Vector3) -> float:
+	var level := Indoors.origin(room).y
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, level + 1.9, at.z), Vector3(at.x, level - 6.0, at.z)))
+	return hit.position.y if hit else level
 
 
 func _ground(at: Vector3) -> float:

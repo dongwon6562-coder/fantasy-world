@@ -155,7 +155,7 @@ func _topics() -> Array:
 				now.append(["sheep_ok", "비올라가 그러는데, 안 모자랐대."])
 		"dorg":
 			if _mends():
-				now.append(["mend", "무뎌진 걸 갈아 줄 수 있어?%s" % (" (들고 있는 것을 준다)" if _player.is_holding() else "")])
+				now.append(["mend", "무뎌진 걸 갈아 줄 수 있어?%s" % (" (들고 있는 것을 준다)" if _player and _player.is_holding() else "")])
 	return _fit(now)
 
 

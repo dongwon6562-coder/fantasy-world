@@ -17,6 +17,7 @@ const KINDS := {
 	"boulder": [[["boulder__0"], ["boulder__1"], []], [14.0, 70.0]],
 	"log": [[["log__0"], []], [60.0]], "stump": [[["stump__0"], []], [50.0]], "sapling": [[["sapling__0"], []], [55.0]], "fern": [[["fern__0"], []], [30.0]],
 	"stook": [[["stook_straw__0"], ["stook_straw__1"], ["stook_straw__2"], []], [13.0, 42.0, 150.0]], "rick": [[["rick_straw__0", "rick_pole__0"], ["rick_straw__1"], ["rick_straw__2"]], [20.0, 60.0]],
+	"vine": [[["vine_wood__0", "vine_leaf__0", "vine_grape__0"], ["vine_wood__1", "vine_leaf__1"], ["vine_leaf__2"]], [15.0, 52.0]],
 	"rail": [[["rail_wood__0"], ["rail_wood__1"], []], [16.0, 120.0]], "hedge": [[["hedge_leaf__0"], ["hedge_leaf__1"], ["hedge_leaf__2"]], [16.0, 52.0]],
 }
 const POSTS := {"elder_a": 0.92, "elder_b": 0.80, "oak_a": 0.60, "oak_b": 0.52, "fir_a": 0.30, "fir_b": 0.30}
@@ -33,7 +34,7 @@ const MOST := 700               ## 한꺼번에 그리는 그루 수의 끝
 
 var _meshes := {}
 var _looks := {}
-const BOXES := {"rail": Vector3(3.2, 1.6, 0.25), "hedge": Vector3(3.2, 2.0, 1.0), "rick": Vector3(2.8, 4.0, 2.8), "stook": Vector3(0.9, 1.6, 0.9)}      ## 상자 하나로 막는 것
+const BOXES := {"vine": Vector3(3.0, 1.7, 0.3), "rail": Vector3(3.2, 1.6, 0.25), "hedge": Vector3(3.2, 2.0, 1.0), "rick": Vector3(2.8, 4.0, 2.8), "stook": Vector3(0.9, 1.6, 0.9)}      ## 상자 하나로 막는 것
 var plants: Dictionary           ## 종류마다의 숫자: 자리 x y z, 돌림, 크기, 하늘이 트인 정도
 var area := Wilds.AREA
 
@@ -71,7 +72,7 @@ func set_quality(now: Dictionary) -> void:
 	_eye = Vector3.INF
 
 
-func _look(piece: String) -> ShaderMaterial:
+func _look(piece: String) -> Material:
 	var key := piece.get_slice("__", 0)
 	if _looks.has(key):
 		return _looks[key]
@@ -79,8 +80,14 @@ func _look(piece: String) -> ShaderMaterial:
 	var folder := Wilds.FOLDER + "textures/"
 	if key.ends_with("_straw"):
 		return HouseModel.material("wild_straw", "res://lower/textures/straw", {tint = Color(0.62, 0.50, 0.29), saturation = 0.8})
-	if key in ["rail_wood", "rick_pole"]:
+	if key in ["rail_wood", "rick_pole", "vine_wood"]:
 		return HouseModel.material("wild_driftwood", "res://alley/textures/timber", {tint = Color(1.45, 1.25, 1.02), saturation = 0.25})
+	if key == "vine_grape":
+		var grape := StandardMaterial3D.new()
+		grape.albedo_color = Color(0.10, 0.035, 0.115)
+		grape.roughness = 0.42
+		_looks[key] = grape
+		return grape
 	if key.ends_with("_wood"):
 		look.shader = load("res://forest/shaders/solid.gdshader")
 		look.set_shader_parameter("albedo_tex", load(folder + "oak.webp"))
@@ -92,6 +99,7 @@ func _look(piece: String) -> ShaderMaterial:
 		look.set_shader_parameter("albedo_tex", load(folder + ("canopy.webp" if key.ends_with("_leaf") else "far.webp")))
 		look.set_shader_parameter("twig_tex", load("res://weather/textures/twigs.webp"))
 		look.set_shader_parameter("far", 0.0 if key.ends_with("_leaf") else 1.0)
+		look.set_shader_parameter("tint", Vector3(3.6, 3.35, 1.9) if key == "vine_leaf" else Vector3(2.6, 2.6, 1.9) if key.ends_with("_leaf") else Vector3(2.4, 2.4, 1.8))      # 그림이 어두워 대낮에도 검게 보이던 잎을 밝힌다
 	elif key == "block":
 		look.shader = load(Wilds.FOLDER + "shaders/rock.gdshader")
 		look.set_shader_parameter("tint", Vector3(1.75, 1.66, 1.52))

@@ -222,11 +222,29 @@ def far_height(x, z):
     west = .5 - .5 * np.cos(np.arctan2(-(z + 60), x + 60) - np.radians(-35))
     range_ = np.maximum(R.smooth(1000, 2100, away) * (.22 + .78 * west), R.smooth(2020, 2500, x) * .85)
     # 동쪽 땅 둘레의 산은 물러선다
-    gap = np.hypot(np.maximum(np.maximum(64 - x, x - 2144), 0), np.maximum(np.maximum(-770 - z, z - 270), 0))
+    gap = np.hypot(np.maximum(np.maximum(64 - x, x - 2144), 0), np.maximum(np.maximum(-770 - z, z - 1310), 0))
     range_ = range_ * np.where(x > 0, R.smooth(0, 520, gap), 1)
+    # 남쪽 땅(art/wilds/wide.py)을 두른 숲의 언덕. 큰 강이 빠져나가는 골짜기는 낮다
+    comb = np.clip(1 - np.abs(fbm(x * .0052 + 3, z * .0052, 263, 4)) * 2.1, 0, 1)
+    valley = np.exp(-((x - 925 - 30 * np.sin(z * .008)) / 95) ** 2) * R.smooth(1150, 1300, z)
+    south = np.maximum(R.smooth(1130, 1330, z) * R.smooth(-250, 40, x), R.smooth(260, 40, x) * R.smooth(270, 460, z) * R.smooth(-900, -300, x))
+    h = h + south * (16 + 46 * comb) * (1 - valley) * R.smooth(2900, 2300, away)
+    h = h * (1 - valley) - 3.5 * valley
     ridge = (1 - np.abs(fbm(x * .0016 + 7, z * .0016, 262, 5)) * 2.3)
     h = h + range_ * (90 + 330 * np.clip(ridge, 0, 1) ** 1.6) * R.smooth(3600, 2900, away)
     return h + 190 * R.smooth(3250, 3600, away)          # 산 위에서도 땅끝이 지평선보다 낮아 보이지 않게
+
+
+def meet(x, z):
+    """남쪽 땅(art/wilds/wide.py)의 끝과 먼 땅의 높이가 다른 만큼. 멀어지면서 사라진다"""
+    from scipy.ndimage import gaussian_filter1d
+    import relief as R
+    H = np.load(os.path.join(os.environ.get("OUT_DIR", "/root/build"), "wilds/wide.npz"))["H"]
+    q = np.arange(64, 2145.)
+    south = gaussian_filter1d(H[2080] - far_height(q, np.full(q.shape, 1310.)), 6, mode="nearest")
+    w = np.arange(-770, 1311.)
+    east = gaussian_filter1d(H[:, 2080] - far_height(np.full(w.shape, 2144.), w), 6, mode="nearest") * R.smooth(230, 300, w)
+    return (np.interp(x, q, south, 0, 0) * R.smooth(360, 0, np.abs(z - 1310)) * (z > 1290) + np.interp(z, w, east, 0, 0) * R.smooth(260, 0, np.abs(x - 2144)) * (x > 2124))
 
 
 def far():
@@ -237,12 +255,12 @@ def far():
     a = np.arange(n) * 2 * np.pi / n
     r, a = np.meshgrid(rings, a, indexing="ij")
     x, z = mid[0] + r * np.cos(a) * 1.0, mid[1] + r * np.sin(a)
-    h = far_height(x, z)
+    h = far_height(x, z) + meet(x, z)
     # 이미 땅이 있는 데서는 그 밑으로 내려간다
     inside = np.maximum(np.minimum.reduce([x + 252, 252 - x, z + 340, 132 - z]), np.minimum.reduce([x - R.X0 - 6, R.X1 - x, z - R.Z0 - 6, R.Z1 - 6 - z]))
-    inside = np.maximum(inside, np.minimum.reduce([x - 90, 2144 - x, z + 770, 270 - z]))          # 동쪽 벌판(art/wilds)
+    inside = np.maximum(inside, np.minimum.reduce([x - 90, 2144 - x, z + 770, 1310 - z]))          # 동쪽 벌판(art/wilds)
     h = h - 9 * R.smooth(-1, 14, inside)
-    around = np.minimum.reduce([x - 300, 2844 - x, z + 1470, 970 - z])          # 동쪽 벌판의 둘레에는 아래에서 촘촘한 띠를 따로 덮는다
+    around = np.minimum.reduce([x - 300, 2844 - x, z + 1470, 2010 - z])          # 동쪽 벌판의 둘레에는 아래에서 촘촘한 띠를 따로 덮는다
     h = h - 26 * R.smooth(20, 140, around)
     v = np.stack([x, h, z], -1)
     dr, da = np.gradient(v, axis=0), np.roll(v, -1, 1) - np.roll(v, 1, 1)
@@ -259,15 +277,16 @@ def far():
     m.add("far", v.reshape(-1, 3), t[~gone], v[..., [0, 2]].reshape(-1, 2), N.reshape(-1, 3))
     out = np.array([13., 32, 60, 100, 160, 240, 340, 460, 580, 699])
     xs = np.concatenate([np.arange(301, 2130, 24.), [2130, 2144], 2144 + out])
-    zs = np.concatenate([-770 - out[::-1], [-770, -756], np.arange(-730, 250, 26.), [256, 270], 270 + out])
+    zs = np.concatenate([-770 - out[::-1], [-770, -756], np.arange(-730, 1290, 26.), [1296, 1310], 1310 + out])
     X, Z = np.meshgrid(xs, zs)
-    Y = far_height(X, Z)
+    Y = far_height(X, Z) + meet(X, Z)
     e = 4.
-    N2 = np.stack([(far_height(X - e, Z) - far_height(X + e, Z)) / (2 * e), np.ones(X.shape), (far_height(X, Z - e) - far_height(X, Z + e)) / (2 * e)], -1)
+    f = lambda x, z: far_height(x, z) + meet(x, z)
+    N2 = np.stack([(f(X - e, Z) - f(X + e, Z)) / (2 * e), np.ones(X.shape), (f(X, Z - e) - f(X, Z + e)) / (2 * e)], -1)
     N2 /= np.linalg.norm(N2, axis=-1, keepdims=True)
-    within = np.minimum.reduce([2144 - X, Z + 770, 270 - Z])
+    within = np.minimum.reduce([2144 - X, Z + 770, 1310 - Z])
     Y = Y - 9 * R.smooth(.5, 13, within)
-    rim_ = (X < 302) | (X > 2840) | (Z < -1466) | (Z > 966)
+    rim_ = (X < 302) | (X > 2840) | (Z < -1466) | (Z > 2006)
     Y = np.where(rim_, Y - 45, Y)
     k = np.arange(X.size).reshape(X.shape)
     q = np.concatenate([np.stack([k[:-1, :-1], k[1:, 1:], k[:-1, 1:]], -1).reshape(-1, 3), np.stack([k[:-1, :-1], k[1:, :-1], k[1:, 1:]], -1).reshape(-1, 3)])

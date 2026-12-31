@@ -67,9 +67,21 @@ const PLACES := {
 	"eastgate": ["동쪽 관문", Vector3(2050.0, 32.0, -284.0), "아우렌펠트가 끝나는 곳. 황제가 죽은 뒤로 문이 열린 적이 없다.", 0.0],
 	"envoycamp": ["강가의 천막터", Vector3(1213.0, 6.4, -322.0), "아우렌 다리에서 북쪽으로 조금 올라간 물가. 불가에 둘러앉기 좋은 자리다.", 0.0],
 	"burntrick": ["불탄 짚가리", Vector3(805.0, 11.5, -302.6), "밀밭 마을의 서쪽 끝. 까맣게 탄 자리가 남았다.", 0.22],
+	"lakeside": ["호숫가 마을", Vector3(786.0, 0.8, 640.0), "거울 호수의 서쪽 물가에 붙은 마을. 그물과 생선 굽는 연기, 마틸데의 그물 주막이 있다.", 0.0],
+	"vinehill": ["포도 언덕 마을", Vector3(1520.0, 36.5, 706.0), "비탈마다 포도가 줄지어 선 마을. 언덕 밑의 저장고에는 큰 통 여덟이 누워 있다.", 0.0],
+	"flooded": ["물에 잠긴 동굴", Vector3(330.0, 36.6, 957.0), "서쪽 골짜기의 굴. 안쪽은 물이 차 있고, 뚫린 지붕으로 빛이 떨어진다.", 0.0],
+	"barrow": ["옛 무덤 굴", Vector3(1930.0, 39.0, 943.0), "동쪽 숲의 둥근 언덕. 돌문 너머에 이름 모를 왕이 누워 있다.", 0.0],
+	"deerwood": ["사슴 숲", Vector3(392.0, 22.3, 560.0), "너도밤나무가 하늘을 가린 숲. 새벽마다 사슴이 풀을 뜯으러 나온다.", 0.0],
+	"boarvale": ["멧돼지 골짜기", Vector3(1836.0, 12.7, 560.0), "진흙과 도토리가 많은 골짜기. 멧돼지는 놀라면 달아나고, 몰리면 들이받는다.", 0.0],
+	"islechapel": ["섬의 예배당", Vector3(1002.0, 0.3, 622.0), "호수 한가운데의 작은 섬. 종탑은 있는데 종이 없다.", 0.0],
+	"kilns": ["숯 굽는 집", Vector3(560.0, 12.4, 800.0), "숯가마의 연기가 며칠이고 숲 위에 걸려 있다.", 0.0],
+	"watermill": ["물레방앗간", Vector3(1006.0, -2.2, 893.0), "개울의 힘으로 두 마을의 밀을 빻는다. 물레는 밤에도 쉬지 않는다.", 0.0],
+	"hotspring": ["더운 샘", Vector3(1720.0, 36.4, 1130.0), "바위틈에서 더운 물이 솟는 곳. 몸을 담그면 상처가 빨리 아문다.", 0.0],
+	"lookout": ["산적의 망대", Vector3(1306.0, 48.6, 1122.0), "고갯길을 내려다보는 나무 망대. 불빛이 보이면 돌아가는 것이 좋다.", 0.0],
+	"southpass": ["벨마레로 가는 고개", Vector3(800.0, 17.0, 1280.0), "돌무더기 너머로 길이 이어진다. 바람에 처음으로 소금 냄새가 섞인다.", 0.0],
 	"top": ["산꼭대기", Vector3(-237.0, 136.1, -66.0), "마을과 숲과 도시가 모두 내려다보인다.", 0.0],
 }
-const FOUND := ["ruin", "camp", "den", "hollow", "hut", "rope", "nest", "top", "burnt", "battle", "stones", "lake", "stonebridge", "watch", "grove", "wildcave", "kornau", "windmill", "shepherd", "orchard", "aurenbridge", "fisher", "wayinn", "abbey", "quarry", "marsh", "eastgate", "envoycamp", "burntrick"]          ## 가 보아야 지도에 적히는 곳
+const FOUND := ["ruin", "camp", "den", "hollow", "hut", "rope", "nest", "top", "burnt", "battle", "stones", "lake", "stonebridge", "watch", "grove", "wildcave", "kornau", "windmill", "shepherd", "orchard", "aurenbridge", "fisher", "wayinn", "abbey", "quarry", "marsh", "eastgate", "envoycamp", "burntrick", "lakeside", "vinehill", "flooded", "barrow", "deerwood", "boarvale", "islechapel", "kilns", "watermill", "hotspring", "lookout", "southpass"]          ## 가 보아야 지도에 적히는 곳
 const NEAR := 9.0
 
 
@@ -112,7 +124,7 @@ static func find(goal: String, from: Node3D) -> Vector3:
 			return PLACES[name][1] if PLACES.has(name) else NOWHERE
 		"who":
 			var talk := talk_of(name, tree)
-			if SettlerErrand.is_settler(name) and Village.is_alive(name) and not (talk != null and talk.owner.visible and not RoadInn.is_inside(talk.owner.global_position)):      # 넓은 땅의 사람은 사는 곳으로 찾아간다
+			if SettlerErrand.is_settler(name) and Village.is_alive(name) and not (talk != null and talk.owner.visible and Indoors.of(talk.owner.global_position) == ""):      # 넓은 땅의 사람은 사는 곳으로 찾아간다
 				return PLACES[SettlerErrand.LIVES[name]][1]
 			if CitizenErrand.is_citizen(name) and Village.is_alive(name) and not (talk != null and talk.owner.visible):      # 도시 사람은 멀리 있거나 쉬는 동안에는 가게 앞으로 찾아간다
 				return PLACES[{"ambros": "apothecary", "mila": "candles"}.get(name, "cityinn")][1]
