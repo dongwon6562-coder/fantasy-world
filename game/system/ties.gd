@@ -10,7 +10,7 @@ const FRIENDS := [
 	["adelheid", "gustav"], ["adelheid", "clemens"], ["lorenz", "gustav"], ["lorenz", "luise"], ["anni", "viola"], ["anni", "gustav"], ["luise", "adelheid"], ["joachim", "gustav"], ["viola", "emil"],
 	["dorothea", "vinzenz"], ["dorothea", "clemens"], ["marco", "dorothea"], ["vinzenz", "emil"], ["katharina", "emil"],
 	["mathilde", "ruben"], ["richard", "frida"], ["mathilde", "richard"], ["ruben", "heinrich"], ["dorothea", "richard"],
-	["johanna", "wolfram"], ["odilia", "florian"], ["wolfram", "hagen"], ["odilia", "viola"], ["johanna", "odilia"],
+	["brunhild", "oswald"], ["tamina", "oswald"], ["brunhild", "tamina"], ["alban", "brunhild"], ["tamina", "ruben"], ["johanna", "wolfram"], ["odilia", "florian"], ["wolfram", "hagen"], ["odilia", "viola"], ["johanna", "odilia"],
 	["griselda", "anselm"], ["valeska", "anselm"], ["griselda", "dorothea"], ["anselm", "vinzenz"], ["valeska", "katharina"],
 ]
 const GOSSIP := "greta"          ## 이 사람이 알면 소문이 빨리 돈다

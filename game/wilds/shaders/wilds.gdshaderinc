@@ -6,8 +6,8 @@ uniform sampler2D relief_tex : filter_linear_mipmap, repeat_disable;     // 법�
 uniform sampler2D path_tex : filter_linear_mipmap, repeat_disable;       // 길(0.5m)
 uniform sampler2D crop_tex : filter_linear, repeat_disable;              // 밭: 밭둑에서 안쪽으로 들어온 정도, 무엇을 심었나(여덟로 나눈 값), 이랑의 방향
 uniform sampler2D cover_tex : filter_linear_mipmap, repeat_disable;      // 낙엽, 맨바위, 젖은 바닥, 나무 사이로 트인 정도
-uniform sampler2D sunny_tex : filter_linear, repeat_disable;             // 볕이 드는 때의 처음과 끝
-const vec4 AREA = vec4(64.0, -1810.0, 2080.0, 3120.0);                    // art/wilds/region.py의 네모와 같다
+uniform sampler2D sunny_tex : filter_linear, repeat_disable;             // 볕이 드는 때의 처음과 끝, 땅의 빛깔(0.5보다 밝으면 하얀 백악, 어두우면 보랏빛 꽃)
+const vec4 AREA = vec4(64.0, -1810.0, 2080.0, 4680.0);                    // art/wilds/region.py의 네모와 같다
 
 const vec3 MARSH = vec3(1720.0, 176.0, 128.0);                         // 안개 늪의 가운데와 둘레
 
@@ -68,6 +68,20 @@ float in_sun(vec2 uv, float time) {
 	vec2 span = texture(sunny_tex, uv).rg * 1.2 - 0.1;
 	float lit = smoothstep(span.x - 0.02, span.x + 0.03, time) * smoothstep(span.y + 0.02, span.y - 0.03, time);
 	return mix(lit, 1.0, overcast);
+}
+
+// 하얀 백악이 드러난 정도(x), 보랏빛 꽃이 덮은 정도(y)
+vec2 tone_at(vec2 uv, float lod) {
+	float tone = textureLod(sunny_tex, uv, lod).b;
+	return vec2(smoothstep(0.56, 0.80, tone), smoothstep(0.46, 0.18, tone));
+}
+
+const vec3 CHALK = vec3(0.60, 0.58, 0.52);
+
+// 보랏빛 꽃의 빛깔
+vec3 heather(vec2 at) {
+	float mid = value_noise(at * 0.13 + 3.0);
+	return mix(vec3(0.185, 0.085, 0.235), vec3(0.270, 0.120, 0.250), mid) * (0.75 + 0.5 * value_noise(at * 0.9)) * (1.0 - 0.75 * season.w);
 }
 
 // 들풀의 빛깔. 땅과 풀잎이 같은 식을 써서 멀리서 풀이 사라져도 색이 이어진다

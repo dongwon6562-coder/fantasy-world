@@ -61,3 +61,15 @@
 
 
 북쪽 산지의 숫자(0.1.62): 광산 마을 589k 삼각형, 구름 목장 450k, 폭포 106k. 한 장면의 계산은 7.5~8.0ms로 골목(7.6ms)과 비슷함(개발 컴퓨터).
+
+## 하얀 절벽과 나루 (0.1.64)
+
+z 1160~2870의 땅. 순서를 지킨다(출력은 저장소 밖 `OUT_DIR/wilds`).
+
+1. `white.py land` 절벽, 강, 요새, 길과 물길 → whiteA.npz, allA_H.npy
+2. `unbox.py land`, `unbox.py paint` 이어 붙인 곧은 줄과 벽 같은 가장자리를 산줄기와 골짜기로 다시 빚는다. 길, 물, 밭, 마을은 건드리지 않는다. 고친 뒤에는 위에서 내려다본 그림으로 네모난 데가 없는지 본다.
+   그다음 white.npz와 all_H.npy를 whiteB.npz, allB_H.npy로 옮겨 두고 `mend.py`(걸린 두 곳을 고침).
+3. `white_sow.py veil`, `white_sow.py sow paint plan`, `pack.gd`, `../mountain/mountain.py far`
+4. 모형: `white_places.py`(game/wilds/models/white.glb). 먼 데서는 `이름~far__재질`의 가벼운 모형으로 바뀐다. 자리는 `white_town.py`의 LAID.
+5. 사람 넷: `../whitefolk/folk.py look` → `../people/resident.py` → `../whitefolk/folk.py`
+6. 수첩의 지도: `../notebook/chart_wilds.py <폴더> peaks|north|south|white`
