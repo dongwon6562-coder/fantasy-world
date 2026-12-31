@@ -10,6 +10,7 @@ const RED := Color(0.150, 0.018, 0.014)
 var who := "city25"
 var home := Vector3.ZERO         ## 서는 자리
 var look := Vector3.ZERO         ## 보는 곳
+var coat := RED                  ## 겉옷의 빛깔
 
 var _body: PersonBody
 var _model: Node3D
@@ -98,7 +99,7 @@ func _put_on() -> void:
 			var paint: Material = mesh.material_override
 			if not dyed.has(paint):
 				dyed[paint] = paint.duplicate()
-				dyed[paint].set_shader_parameter("tint", Vector3(RED.r, RED.g, RED.b))
+				dyed[paint].set_shader_parameter("tint", Vector3(coat.r, coat.g, coat.b))
 			mesh.material_override = dyed[paint]
 	PersonLook.lighten(_model, who)
 	var whole := _model.find_child("whole", true, false) as MeshInstance3D

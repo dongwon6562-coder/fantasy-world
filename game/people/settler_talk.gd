@@ -76,15 +76,18 @@ func _topics() -> Array:
 			now.append(["cart", "짐수레를 얻어 탈 수 있어요?"])
 		"gustav":
 			now.append(["cart", "짐수레를 얻어 탈 수 있어요?"])
-		"luise" when Settlers.orchard >= 0:
+		"luise" when Settlers.orchard >= 0 and not Envoys.is_orchard_shut():
 			now.append(["apple", "사과를 살게요. (두 알에 동전 %s 닢)" % Purse.words(APPLE)])
 		"emil":
 			if Settlers.letter == "" and Bonds.of(_who) >= 1.0:
 				now.append(["letter", "편지를 쓰고 있어요?"])
 			elif Settlers.letter == "reply":
 				now.append(["letter_back", "비올라가 답장을 줬어요."])
-		"viola" when Settlers.letter == "carry":
-			now.append(["letter_got", "관문의 에밀이 보낸 편지예요."])
+		"viola" when Settlers.letter == "carry" or Envoys.sheep == "ask":
+			if Settlers.letter == "carry":
+				now.append(["letter_got", "관문의 에밀이 보낸 편지예요."])
+			if Envoys.sheep == "ask":
+				now.append(["sheep_paid", "없어진 양의 값이 모자랐어요?"])
 		"anni" when Settlers.found_all() and not Bonds.has_ever("anni", "work"):
 			now.append(["scares_all", "허수아비 이름을 다 찾았어!"])
 		"adelheid" when Settlers.can_ask():
@@ -158,6 +161,10 @@ func _answer(topic: String) -> void:
 			Settlers.changed.emit()
 			_say("letter", _offer_topics)
 			_tell("에밀의 편지를 받았다. 북쪽 언덕의 양치기 비올라에게 전하자.")
+		"sheep_paid":                    # 아기에게 먹이려고 양을 데려간 펠카의 이야기를 전한다
+			Envoys.sheep = "paid"
+			Envoys.changed.emit()
+			_say("de_env_sheep", _offer_topics)
 		"letter_got":
 			Settlers.letter = "reply"
 			Settlers.changed.emit()

@@ -1,6 +1,6 @@
 """주민과 동물의 초상: faces_views.gd가 찍은 얼굴을 갈색 펜과 연한 물감의 스케치로 바꿔 한 장에 모은다.
 
-python faces.py <찍은 폴더> <그림을 둘 폴더>
+python faces.py <찍은 폴더> <그림을 둘 폴더> [add]      add는 이미 있는 faces.webp의 맨 뒤에 새 줄로 덧붙인다
 출력: faces.webp(투명한 바탕, 한 칸 200, 가로 8칸), faces.json(이름마다 칸 번호. 게임에서는 notebook/face.gd의 ORDER와 차례가 같아야 한다)
 """
 import json
@@ -67,8 +67,16 @@ if __name__ == "__main__":
     names = sorted(f[:-4] for f in os.listdir(SRC) if f.endswith(".png"))
     rows = -(-len(names) // ACROSS)
     page = np.zeros((rows * CELL, ACROSS * CELL, 4), np.float32)
+    start = 0
+    if "add" in sys.argv:
+        old = np.array(Image.open(f"{OUT}/faces.webp").convert("RGBA")).astype(np.float32) / 255
+        start = old.shape[0] // CELL * ACROSS
+        page = np.concatenate([old, page])
+        names = [None] * start + names
     for i, n in enumerate(names):
+        if n is None:
+            continue
         page[i // ACROSS * CELL:(i // ACROSS + 1) * CELL, i % ACROSS * CELL:(i % ACROSS + 1) * CELL] = sketch(f"{SRC}/{n}.png")[0]
     Image.fromarray((page * 255).astype(np.uint8), "RGBA").save(f"{OUT}/faces.webp", quality=90, method=6)
-    json.dump({n: i for i, n in enumerate(names)}, open(f"{OUT}/faces.json", "w"), indent="\t")
+    json.dump({n: i for i, n in enumerate(names) if n}, open(f"{OUT}/faces.json", "w"), indent="\t")
     print(len(names), page.shape, os.path.getsize(f"{OUT}/faces.webp") // 1024, "KB")

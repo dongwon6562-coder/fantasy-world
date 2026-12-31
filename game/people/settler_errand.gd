@@ -5,10 +5,10 @@ extends PersonErrand
 ## seat, sit, table, mug 앉는 자리, y 땅이 아닌 데 설 때의 높이(나루), way 거기까지 가는 길목, wet 비가 와도 한다, only 그럴 때만 가는 자리(Settlers.is_so), post 손님을 맞는 자리.
 ## home은 밤에 들어가는 문 앞이다.
 
-const SETTLERS := ["adelheid", "lorenz", "anni", "gustav", "luise", "joachim", "viola", "dorothea", "vinzenz", "marco", "clemens", "heinrich", "katharina", "emil"]
+const SETTLERS := ["adelheid", "lorenz", "anni", "gustav", "luise", "joachim", "viola", "dorothea", "vinzenz", "marco", "clemens", "heinrich", "katharina", "emil", "izrik", "pelka", "dorg", "bernhard"]
 ## 한마을 사람들. 소문은 이 안에서 먼저 돈다
-const LANDS := {"kornau": ["adelheid", "lorenz", "anni", "gustav", "luise", "joachim", "viola"], "inn": ["dorothea", "vinzenz", "marco", "clemens"], "river": ["heinrich"], "gate": ["katharina", "emil"]}
-const LIVES := {"adelheid": "kornau", "lorenz": "kornau", "anni": "kornau", "gustav": "kornau", "luise": "kornau", "joachim": "windmill", "viola": "shepherd", "dorothea": "wayinn", "vinzenz": "wayinn", "marco": "wayinn", "clemens": "wayinn", "heinrich": "fisher", "katharina": "eastgate", "emil": "eastgate"}
+const LANDS := {"kornau": ["adelheid", "lorenz", "anni", "gustav", "luise", "joachim", "viola"], "inn": ["dorothea", "vinzenz", "marco", "clemens"], "river": ["heinrich"], "gate": ["katharina", "emil"], "camp": ["izrik", "pelka", "dorg"], "order": ["bernhard"]}
+const LIVES := {"adelheid": "kornau", "lorenz": "kornau", "anni": "kornau", "gustav": "kornau", "luise": "kornau", "joachim": "windmill", "viola": "shepherd", "dorothea": "wayinn", "vinzenz": "wayinn", "marco": "wayinn", "clemens": "wayinn", "heinrich": "fisher", "katharina": "eastgate", "emil": "eastgate", "izrik": "envoycamp", "pelka": "envoycamp", "dorg": "envoycamp", "bernhard": "burntrick"}
 const COME := 92.0               ## 플레이어가 이만큼 다가오면 나와 있다
 const GONE := 116.0
 const FAR := 44.0                ## 이보다 멀면 보이지 않는 것으로 친다
@@ -135,9 +135,19 @@ func _spot_in(place: Dictionary, at: Array) -> Vector3:
 
 func _fits(index: int) -> bool:
 	var place: Dictionary = day[index]
-	if Day.PARTS[Day.part][0] not in place.when or not Settlers.is_so(place.get("only", "")):
+	if Day.PARTS[Day.part][0] not in place.when or not _is_so(place.get("only", "")):
+		return false
+	if Envoys.is_so("moot") and place.get("only", "") != "moot" and _is_called():      # 우물가의 모임이 있는 낮에는 모두 거기 모인다
 		return false
 	return place.get("inn", false) or place.get("wet", false) or not Weather.is_raining()
+
+
+func _is_so(what: String) -> bool:
+	return Envoys.is_so(what) if what == "moot" else Settlers.is_so(what)
+
+
+func _is_called() -> bool:
+	return day.any(func(place: Dictionary) -> bool: return place.get("only", "") == "moot")
 
 
 ## 지금 맞는 자리 가운데 하나. 없으면 -1

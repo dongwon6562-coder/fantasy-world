@@ -26,6 +26,11 @@ const KINDS := {
 	"throne_none": ["나라의 주인이 정해지던 날, 나는 아무 말도 하지 않았다.", 0.0, 0.0, false],
 	"sacks_duke": ["밀밭 마을의 밀 백 자루가 밤에 공작에게 갔다.", -0.3, 0.0, false], "sacks_king": ["밀밭 마을의 밀을 왕의 이름으로 지켰다.", 2.0, 0.5, true], "sacks_village": ["촌장의 비밀을 마을에 알렸다. 밀은 남고 촌장이 바뀌었다.", 1.5, 0.5, true],
 	"orchard": ["과수원에서 고블린을 몰아내 루이제에게 돌려주었다.", 2.0, 1.0, false], "letter": ["문지기의 편지를 들판 너머까지 전해 주었다.", 1.0, 0.0, false],
+	"env_met": ["강가에서 말하는 고블린의 사신을 만났다.", 0.5, 0.5, false], "env_proof": ["불탄 짚가리의 흔적을 기사에게 보여 주었다.", 1.0, 0.5, false],
+	"env_saved": ["밤의 강가에서 말하는 고블린의 천막을 지켰다.", 2.0, 1.5, true], "env_alone": ["강가가 불타던 밤, 나는 가지 않았다.", -0.3, 0.0, false], "env_joined": ["기사와 함께 다리를 건너 말하는 고블린을 내쫓았다.", -1.0, 0.5, false],
+	"env_together": ["우물가에서 말하는 고블린과 함께 살자고 했다.", 2.5, 1.5, true], "env_apart": ["우물가에서 돌로 금을 긋자고 했다.", 1.5, 0.5, true], "env_away": ["우물가에서 말하는 고블린을 떠나게 하자고 했다.", 0.0, 0.5, true],
+	"env_weak": ["함께 살자고 했지만 내보일 것이 없었다. 돌로 금을 그었다.", 1.0, 0.5, false], "env_silent": ["말하는 고블린의 일이 정해지던 날, 나는 아무 말도 하지 않았다.", 0.0, 0.0, false],
+	"env_sheep": ["펠카의 양값을 양치기에게 물어봐 주었다.", 1.0, 0.0, false],
 	"spears": ["하겐과 함께 마을을 지킬 창을 만들었다.", 1.0, 1.0, false], "pot": ["힐다의 냄비를 숲 어귀에 놓았다. 배고픈 고블린의 몫이다.", 1.5, 0.0, false],
 }
 ## 며칠이 지나야 온 마을이 아는 일. 남몰래 한 짓은 더디게 새어 나온다
@@ -43,6 +48,7 @@ const MOODS := {
 	"spear": ["explain", -0.1], "spear_done": ["nod", 0.1], "pot": ["explain", 0.4], "pot_done": ["explain", 0.9], "offer": ["whisper", -0.1], "offer_take": ["nod", -0.3], "offer_refuse": ["nod", 0.7],
 	"vote": ["explain", 0.0], "vote_red": ["nod", -0.2], "vote_blue": ["nod", 0.4], "vote_green": ["nod", 0.3],
 	"sacks_duke": ["nod", -0.3], "sacks_king": ["explain", 0.6], "sacks_village": ["explain", 0.5], "orchard": ["greet", 0.7],
+	"env_camp": ["whisper", -0.1], "env_together": ["explain", 0.5], "env_apart": ["explain", 0.3], "env_away": ["nod", -0.1], "env_ask": ["explain", 0.0], "env_sheep": ["nod", 0.6],
 	"ru_king": ["explain", 0.6], "ru_duke": ["explain", -0.2], "ru_towns": ["explain", 0.7], "ru_seal": ["nod", 0.4], "ru_seal_no": ["nod", -0.6],
 }
 
@@ -95,6 +101,8 @@ func has(what: String, whom := "") -> bool:
 
 ## 몬스터를 물리쳤다. 큰 놈만 이야깃거리가 된다
 func hunted(what: String) -> void:
+	if what == "goblin":
+		Envoys.cut += 1
 	if KINDS.has(what) and KINDS[what][2] >= GREAT:
 		add(what)
 
@@ -138,7 +146,7 @@ func knows(who: String, one: Dictionary) -> bool:
 		return true
 	var past: int = Day.count - one.day
 	if SettlerErrand.is_settler(who):        # 넓은 땅의 일은 거기서 먼저 알고, 다른 데의 큰일은 며칠 뒤에 온다
-		return past >= (1 if one.what.begins_with("sacks_") or one.what in ["orchard", "letter"] else TO_CITY) and (KINDS[one.what][3] or one.what in ["sacks_duke", "orchard", "letter"])
+		return past >= (1 if one.what.begins_with("sacks_") or one.what.begins_with("env_") or one.what in ["orchard", "letter"] else TO_CITY) and (KINDS[one.what][3] or one.what in ["sacks_duke", "orchard", "letter"] or one.what.begins_with("env_"))
 	if one.what in ["sacks_duke", "orchard", "letter"]:
 		return false
 	if CitizenErrand.is_citizen(who):
@@ -205,7 +213,7 @@ static func mood(key: String) -> Array:
 func word_for(who: String, has_line: Callable) -> String:
 	if _hush > 0.0 or _said.get(who + " any", -1) == Day.count:
 		return ""
-	for word: String in Throne.words_for(who) + Settlers.words_for(who) + Flags.words_for(who) + _rumors(who):
+	for word: String in Envoys.words_for(who) + Throne.words_for(who) + Settlers.words_for(who) + Flags.words_for(who) + _rumors(who):
 		if has_line.call("de_" + word) and not _said.has(who + " " + word):
 			_said[who + " " + word] = Day.count
 			_said[who + " any"] = Day.count

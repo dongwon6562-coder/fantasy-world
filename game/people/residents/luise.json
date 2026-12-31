@@ -259,6 +259,28 @@
 				"nod"
 			],
 			"only": "orchard"
+		},
+		{
+			"when": [
+				"day"
+			],
+			"at": [
+				861.0,
+				-303.2
+			],
+			"look": [
+				856,
+				-305
+			],
+			"stay": [
+				60,
+				120
+			],
+			"do": [
+				"nod"
+			],
+			"only": "moot",
+			"wet": true
 		}
 	],
 	"home": {

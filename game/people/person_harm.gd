@@ -6,7 +6,8 @@ const PEOPLE := {"baker": "오토", "neighbor": "마르타", "innkeeper": "브�
 	"hagen": "하겐", "ida": "이다", "niko": "니코", "mina": "미나", "valter": "발터", "elsa": "엘자", "kaspar": "카스파", "till": "틸", "fritz": "프리츠 할아버지", "hilda": "힐다 할머니", "jan": "얀", "klara": "클라라", "lotti": "로티",
 	"greta": "그레타", "bea": "베아", "sophie": "소피", "luka": "루카", "samir": "사미르", "isolde": "이졸데", "konrad": "콘라트", "irma": "이르마 할머니",
 	"rosa": "로자", "ambros": "암브로스", "mila": "밀라", "egon": "에곤", "oskar": "오스카",
-	"adelheid": "아델하이트", "lorenz": "로렌츠", "anni": "아니", "gustav": "구스타프", "luise": "루이제", "joachim": "요아힘", "viola": "비올라", "dorothea": "도로테아", "vinzenz": "빈첸츠", "marco": "마르코", "clemens": "클레멘스", "heinrich": "하인리히", "katharina": "카타리나", "emil": "에밀"}
+	"adelheid": "아델하이트", "lorenz": "로렌츠", "anni": "아니", "gustav": "구스타프", "luise": "루이제", "joachim": "요아힘", "viola": "비올라", "dorothea": "도로테아", "vinzenz": "빈첸츠", "marco": "마르코", "clemens": "클레멘스", "heinrich": "하인리히", "katharina": "카타리나", "emil": "에밀",
+	"izrik": "이즈릭", "pelka": "펠카", "dorg": "도르그", "bernhard": "베른하르트"}
 const BLEED := 90.0              ## 쓰러진 뒤 숨이 붙어 있는 시간
 const BEG := 13.0                ## 도움을 부르는 사이
 const BIND := 2.6                ## 상처를 묶는 시간
@@ -40,7 +41,7 @@ static func name_of(who: String) -> String:
 
 ## 아이는 다치지도 죽지도 않는다. 놀라 달아날 뿐이다
 static func is_child(who: String) -> bool:
-	return Resident.is_known(who) and Resident.spec(who).make.has("child")
+	return Resident.is_known(who) and Resident.spec(who).make.get("child", "") is float
 
 
 ## 받침이 있으면 앞의 조사, 없으면 뒤의 조사를 붙인다

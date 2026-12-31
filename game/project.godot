@@ -35,6 +35,7 @@ Happenings="*res://events/happenings.gd"
 Flags="*res://events/flags.gd"
 Throne="*res://events/throne.gd"
 Settlers="*res://events/settlers.gd"
+Envoys="*res://events/envoys.gd"
 Deeds="*res://system/deeds.gd"
 FpsOverlay="*res://debug/fps_overlay.gd"
 

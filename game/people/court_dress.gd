@@ -13,6 +13,8 @@ const LOOKS := {
 	"hartmann": {cloth = Color(0.016, 0.013, 0.015), lining = Color(0.150, 0.016, 0.018), fur = Color(0.085, 0.056, 0.040), root = Color(0.022, 0.015, 0.012), spots = 0.0, sit = "red", stand = "fire"},
 	"ottilie": {cloth = Color(0.030, 0.016, 0.034)},
 	"siegrid": {cloth = Color(0.016, 0.030, 0.130), lining = Color(0.035, 0.036, 0.045), stand = "step"},
+	"izrik": {cloth = Color(0.090, 0.024, 0.018), gilt = Color(0.60, 0.40, 0.16), fur = Color(0.30, 0.27, 0.235), root = Color(0.085, 0.072, 0.060), spots = 0.0, afield = true},
+	"bernhard": {cloth = Color(0.60, 0.57, 0.51), gilt = Color(0.022, 0.022, 0.026), lining = Color(0.022, 0.022, 0.026), stand = "camp", plain = true, afield = true},
 }
 
 var _walk: PersonWalk
@@ -41,6 +43,8 @@ static func hang(body: PersonBody, who: String) -> void:
 static func files() -> PackedStringArray:
 	var all := PackedStringArray()
 	for who: String in LOOKS:
+		if LOOKS[who].get("afield", false):      # 성에 오지 않는 사람
+			continue
 		var parts: Array = ["fur", "fur_far", "band", "lace"]
 		for when: String in ["sit", "stand"]:
 			if LOOKS[who].has(when):
@@ -53,8 +57,10 @@ static func files() -> PackedStringArray:
 
 func _make(body: PersonBody, who: String) -> void:
 	var skin: Skin = body.skeleton.get_node("whole").skin
-	var gold := {gilt = GOLD, gold = 1.0, sheen = 0.6}
+	var gold := {gilt = _look.get("gilt", GOLD), gold = 0.0 if _look.get("plain", false) else 1.0, sheen = 0.6}
 	var band := PersonLook.robe(1, gold.merged({tint = _look.cloth * 0.8}), 0.030, 0.8)
+	if _look.get("plain", false):             # 수놓지 않은 검은 띠
+		band = PersonLook.robe(0, {tint = _look.gilt, gilt = _look.gilt, sheen = 0.5}, 0.030, 0.8)
 	for part: String in ["fur", "fur_far", "band", "lace"]:
 		var piece := _hang(body.skeleton, skin, who, part)
 		if piece == null:
@@ -71,7 +77,7 @@ func _make(body: PersonBody, who: String) -> void:
 				else:
 					piece.visibility_range_begin = NEAR
 	var cloak := PersonLook.robe(2, gold.merged({tint = _look.cloth, lining = _look.get("lining", Color.BLACK), repeat = Vector2(0.17, 0.19)}), 0.010)
-	if who == "siegrid":                      # 기사의 망토에는 수를 놓지 않는다
+	if who == "siegrid" or _look.get("plain", false):                      # 기사의 망토에는 수를 놓지 않는다
 		cloak.set_shader_parameter("repeat", Vector2(50, 50))
 	for when: String in ["sit", "stand"]:
 		if not _look.has(when):

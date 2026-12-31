@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode ambient_light_disabled, cull_disabled;
-// 종탑에 거는 긴 깃발. 문장은 그림 없이 셈으로 그린다: 0 왕관과 이삭(어린 왕), 1 세운 창과 꺾인 띠(공작), 2 종과 이삭(마을). UV.y는 매단 데서 먼 정도다.
+// 종탑에 거는 긴 깃발. 문장은 그림 없이 셈으로 그린다: 0 왕관과 이삭(어린 왕), 1 세운 창과 꺾인 띠(공작), 2 종과 이삭(마을), 3 고리와 칼(오르덴하임의 기사단). UV.y는 매단 데서 먼 정도다.
 #include "res://alley/shaders/common.gdshaderinc"
 
 uniform sampler2D weave : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -77,6 +77,12 @@ void fragment() {
 		mark = max(spear(p), max(spear(lean(p * 1.06, 0.30)), spear(lean(p * 1.06, -0.30))));
 		float bend = p.y + 0.62 + abs(p.x) * 0.75;
 		mark = max(mark, max(inside(abs(bend) - 0.045), inside(abs(bend + 0.17) - 0.022)) * step(abs(p.x), 0.41));
+	} else if (crest == 3) {
+		vec2 q = p + vec2(0.0, 0.05);
+		mark = inside(abs(length(q) - 0.235) - 0.030) * step(0.045, abs(q.x));
+		mark = max(mark, inside(abs(q.x) - 0.021 * smoothstep(-0.56, -0.44, q.y)) * step(-0.56, q.y) * step(q.y, 0.34));
+		mark = max(mark, inside(abs(q.x) - 0.095) * inside(abs(q.y - 0.155) - 0.019));
+		mark = max(mark, inside(length(q - vec2(0.0, 0.365)) - 0.036));
 	} else {
 		mark = bell((p - vec2(0.0, 0.18)) * 0.92);
 		mark = max(mark, max(ear(lean((p - vec2(0.27, -0.34)) * 0.92, 0.55)), ear(lean((p - vec2(-0.27, -0.34)) * 0.92, -0.55))));

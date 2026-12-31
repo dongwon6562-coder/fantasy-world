@@ -52,7 +52,10 @@ def make(name, steps):
         run([sys.executable, f"{HERE}/body.py", f"{HUM}/gnm", f"{HUM}/faces{'_f' if lady else ''}.npz", f"{box}/body.npz", spec], log("body"))
         shutil.copy(f"{base}/lm_px.npy", box)
         os.makedirs(f"{GAME}/residents/measure", exist_ok=True)
-        shutil.copy(f"{box}/measure.json", f"{GAME}/residents/measure/{name}.json")
+        size = json.load(open(f"{box}/measure.json"))
+        if me.get("tall"):
+            size.update(eyes=[round(a * me["tall"], 4) for a in size["eyes"]], height=round(size["height"] * me["tall"], 3), stance=round(size["stance"] * me["tall"], 4))
+        json.dump(size, open(f"{GAME}/residents/measure/{name}.json", "w"))
         print(name, open(f"{box}/measure.json").read())
     if "skin" in steps:
         run([sys.executable, f"{HERE}/skin_maps.py", f"{base}/body.npz", f"{base}/skinuv2048.npz", f"{HUM}/mh/x", box, "head", spec], log("skin"))
@@ -91,7 +94,7 @@ def make(name, steps):
             job.result()
     if "build" in steps:
         run([sys.executable, f"{HERE}/collar.py", box], log("collar"))
-        run([BPY, f"{HERE}/build.py", box, f"{GAME}/models/{name}.glb", "smile", ",".join(me["leave_out"]) or "-", *([me["child"]] if me.get("child") else [])], log("build"))
+        run([BPY, f"{HERE}/build.py", box, f"{GAME}/models/{name}.glb", "smile", ",".join(me["leave_out"]) or "-", *([me["child"]] if me.get("child") else [])], log("build"), TALL=str(me.get("tall", 1)))
         glb = f"{GAME}/models/{name}.glb"
         run([sys.executable, f"{HERE}/../light/pack.py", glb], log("pack"))
         run([sys.executable, f"{HERE}/waist.py", name], log("waist"))

@@ -694,6 +694,8 @@ func _page_steps() -> void:
 
 func _flag_page() -> void:
 	var box := _open_right()
+	if Envoys.stage != "":
+		_envoy_note(box)
 	if Throne.stage != "":
 		_throne_note(box)
 	if Settlers.stage != "" or not Settlers.clues.is_empty():
@@ -743,6 +745,19 @@ func _throne_note(box: VBoxContainer) -> void:
 	_write(box, Throne.RULES[Throne.rule] + ".", 22, NoteStyle.RED)
 	for line: String in Throne.effects():
 		_write(box, line, 21)
+
+
+## 말하는 고블린
+func _envoy_note(box: VBoxContainer) -> void:
+	_heading(box, "말하는 고블린")
+	if Envoys.stage == "done":
+		_write(box, Envoys.ENDS[Envoys.end] + ".", 22, NoteStyle.RED)
+		for line: String in Envoys.effects():
+			_write(box, line, 21)
+		return
+	_write(box, {"heard": "강가에 천막이 섰다고 한다.", "met": "사신 이즈릭은 땅을 달라고 하지 않고 빌려 달라고 했다.", "fire": "짚가리가 탔다. 기사는 고블린의 짓이라 하고, 이즈릭은 아니라고 한다.", "siege": "강가의 하늘이 붉다.", "moot": "우물가에서 정한다. 누가 무엇을 말할지는 거의 안다. 나만 빼고."}[Envoys.stage], 21)
+	for clue: String in Envoys.clues:
+		_write(box, Envoys.CLUES[clue], 20, NoteStyle.FADED)
 
 
 func _wheat_note(box: VBoxContainer) -> void:

@@ -28,6 +28,9 @@ STYLE = {
     "hartmann": dict(fur=True, cape=.030, front=.062, hem=.085, cuff="fur", ruff=False),
     "ottilie": dict(fur=False, cape=None, front=.052, hem=.070, cuff="band", ruff=True),
     "siegrid": dict(fur=False, cape=.26, front=0, hem=0, cuff="", ruff=False),
+    # 사신들(art/envoys). 이즈릭은 늑대 털 깃과 수놓은 앞섶, 베른하르트는 무릎 아래까지 오는 흰 망토
+    "izrik": dict(fur=True, cape=None, front=.050, hem=.055, cuff="band", ruff=False),
+    "bernhard": dict(fur=False, cape=.20, front=0, hem=0, cuff="", ruff=False),
 }
 out = []
 

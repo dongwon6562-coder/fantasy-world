@@ -1,0 +1,477 @@
+{
+	"title": "고블린 석수 도르그",
+	"make": {
+		"sex": "man",
+		"stand": "man",
+		"face": {
+			"8": 0.6,
+			"17": 0.4
+		},
+		"body": [
+			1.4,
+			-1.2,
+			0.6
+		],
+		"seed": 5103,
+		"smile": 0.35,
+		"skin": {
+			"kind": "man_middle",
+			"red": 0.3,
+			"tone": [
+				0.25,
+				0.33,
+				0.135
+			],
+			"freckles": 0,
+			"lines": [
+				0.5,
+				0.5,
+				0.4,
+				0.4
+			],
+			"seed": 5103,
+			"pale": 0.82,
+			"limbs": "goblin",
+			"glow": 0.1,
+			"hand": [
+				0.25,
+				0.33,
+				0.135
+			]
+		},
+		"hair": {
+			"head": "short",
+			"beard": "none",
+			"grey": 0,
+			"thin": 0.45,
+			"brow": [
+				1.6,
+				1.6,
+				-0.4
+			]
+		},
+		"wear": [
+			"trousers",
+			"shirt",
+			"apron"
+		],
+		"leave_out": [
+			"leather__shoes",
+			"lash__l",
+			"lash__r",
+			"hair__head"
+		],
+		"settings": {
+			"NECK": ".066"
+		},
+		"eye": "amber",
+		"voice": {
+			"name": "M4",
+			"pitch": 0.74,
+			"speed": 0.84
+		},
+		"bones": {},
+		"vary": false,
+		"child": "goblin_mason"
+	},
+	"hair": [
+		[
+			0.03,
+			0.032,
+			0.02
+		],
+		[
+			0.085,
+			0.088,
+			0.05
+		],
+		[
+			0.22,
+			0.22,
+			0.17
+		]
+	],
+	"clothes": {
+		"cloth__shirt": [
+			"linen",
+			{
+				"tint": [
+					0.27,
+					0.235,
+					0.175
+				],
+				"stain": [
+					0.33,
+					0.26,
+					0.17
+				],
+				"stain_amount": 0.95,
+				"through": 0.08
+			}
+		],
+		"cloth__trousers": [
+			"wool",
+			{
+				"tint": [
+					0.07,
+					0.058,
+					0.045
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.7,
+				"sheen": 0.45
+			}
+		],
+		"cloth__apron": [
+			"leather",
+			{
+				"tint": [
+					0.115,
+					0.066,
+					0.036
+				],
+				"stain": [
+					0.05,
+					0.03,
+					0.02
+				],
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		]
+	},
+	"day": [
+		{
+			"when": [
+				"dawn",
+				"morning",
+				"day",
+				"dusk",
+				"nightfall"
+			],
+			"at": [
+				1217.7,
+				-320.5
+			],
+			"look": [
+				1214,
+				-314
+			],
+			"stay": [
+				60,
+				110
+			],
+			"do": [
+				"loosen",
+				"nod"
+			],
+			"only": "not_village",
+			"relief": true,
+			"wet": true
+		},
+		{
+			"when": [
+				"morning",
+				"day"
+			],
+			"at": [
+				842.6,
+				-290.2
+			],
+			"look": [
+				839,
+				-293
+			],
+			"stay": [
+				60,
+				120
+			],
+			"do": [
+				"loosen",
+				"nod"
+			],
+			"only": "village",
+			"wet": true
+		},
+		{
+			"when": [
+				"dusk",
+				"nightfall",
+				"night"
+			],
+			"at": [
+				1217.7,
+				-320.5
+			],
+			"look": [
+				1213,
+				-322
+			],
+			"stay": [
+				60,
+				110
+			],
+			"do": [
+				"loosen",
+				"nod"
+			],
+			"only": "camp",
+			"relief": true,
+			"wet": true
+		},
+		{
+			"when": [
+				"morning",
+				"day"
+			],
+			"at": [
+				1204.6,
+				-253.4
+			],
+			"look": [
+				1203.4,
+				-258.0
+			],
+			"stay": [
+				60,
+				120
+			],
+			"do": [
+				"loosen",
+				"nod"
+			],
+			"only": "fair",
+			"wet": true
+		},
+		{
+			"when": [
+				"day"
+			],
+			"at": [
+				850.8,
+				-305.5
+			],
+			"look": [
+				856,
+				-300
+			],
+			"stay": [
+				60,
+				120
+			],
+			"do": [
+				"loosen",
+				"nod"
+			],
+			"only": "moot",
+			"wet": true
+		},
+		{
+			"when": [
+				"dawn",
+				"morning",
+				"day",
+				"dusk",
+				"nightfall"
+			],
+			"at": [
+				1281.4,
+				-264.0
+			],
+			"look": [
+				1262,
+				-258
+			],
+			"stay": [
+				60,
+				120
+			],
+			"do": [
+				"loosen",
+				"nod"
+			],
+			"only": "betrayed",
+			"wet": true
+		}
+	],
+	"home": {
+		"house": "",
+		"at": [
+			1216.0,
+			-326.1
+		]
+	},
+	"topics": [
+		[
+			"stone",
+			"돌을 좋아해요?"
+		],
+		[
+			"big",
+			"정말 고블린이에요?"
+		],
+		[
+			"bridge",
+			"다리도 고쳐 봤어요?"
+		],
+		[
+			"bye",
+			"가 볼게."
+		]
+	],
+	"lines": {
+		"hello": [
+			"도르그. 돌 쪼는 사람. 사람 아니지. 도르그."
+		],
+		"again": [
+			"왔다. 좋다."
+		],
+		"stone": [
+			"돌은 안 도망간다. 돌은 소리 안 지른다. 그래서 돌이 좋다.",
+			"저 다리, 황제가 놓았다고? 아니다. 밑돌은 우리 할아버지들이 놓았다. 망치 자국이 같다."
+		],
+		"bridge": [
+			"다리 밑에 가 봐라. 셋째 기둥. 손바닥 자국 둘. 하나는 크고 하나는 작다. 사람 손이랑 우리 손."
+		],
+		"big": [
+			"트롤 아니다. 많이 먹었다. 그것뿐이다."
+		],
+		"rick": [
+			"나는 불 안 좋아한다. 돌이 갈라진다."
+		],
+		"tonight": [
+			"망치는 돌에만 쓴다고 약속했다. 오늘 밤만 빌려 쓴다."
+		],
+		"saved": [
+			"네 등, 봤다. 내 등도 봐라. 이제 같다."
+		],
+		"alone": [
+			"돌 다섯 개 쪼았다. 이름 새겼다. 글씨는 펠카가 썼다."
+		],
+		"mend": [
+			"무딘 것 줘라. 돌도 갈고 쇠도 간다. 돈은 됐다. 빵이면 된다."
+		],
+		"mended": [
+			"됐다. 칼은 이걸로 빵 썰 때 가장 좋다."
+		],
+		"mend_none": [
+			"다 멀쩡하다. 아껴 쓰는 사람이다. 좋다."
+		],
+		"together": [
+			"우물 고쳤다. 담도 고쳤다. 할머니가 수프 줬다. 두 그릇."
+		],
+		"border": [
+			"금, 내가 놓았다. 곧다. 그런데 낮게 놓았다. 아이도 넘을 수 있게. 비밀이다."
+		],
+		"betrayed": [
+			"네 등, 봤다. 저쪽에서."
+		],
+		"bye": [
+			"간다. 온다. 좋다."
+		],
+		"wind": [
+			"바람. 나 안 넘어간다."
+		],
+		"light": [
+			"빛. 손에서 나온다. 돌은 그런 거 못 한다."
+		],
+		"fire_close": [
+			"불! 저리 가라!"
+		],
+		"close": [
+			"밟는다. 내가 너를. 물러나라."
+		]
+	},
+	"moods": {
+		"hello": [
+			"nod",
+			0.1
+		],
+		"again": [
+			"nod",
+			0.3
+		],
+		"stone": [
+			"explain",
+			0.5
+		],
+		"bridge": [
+			"explain",
+			0.2
+		],
+		"big": [
+			"nod",
+			0.3
+		],
+		"rick": [
+			"nod",
+			-0.2
+		],
+		"tonight": [
+			"nod",
+			-0.2
+		],
+		"saved": [
+			"nod",
+			0.7
+		],
+		"alone": [
+			"nod",
+			-0.6
+		],
+		"mend": [
+			"nod",
+			0.4
+		],
+		"mended": [
+			"nod",
+			0.6
+		],
+		"mend_none": [
+			"nod",
+			0.2
+		],
+		"together": [
+			"nod",
+			0.7
+		],
+		"border": [
+			"nod",
+			0.3
+		],
+		"betrayed": [
+			"nod",
+			-0.5
+		],
+		"bye": [
+			"nod",
+			0.3
+		],
+		"wind": [
+			"nod",
+			-0.1
+		],
+		"light": [
+			"nod",
+			0.5
+		],
+		"fire_close": [
+			"startle",
+			-0.5
+		],
+		"close": [
+			"",
+			0.1
+		]
+	},
+	"chats": [],
+	"talk": "envoy",
+	"errand": "envoy",
+	"speed": 0.9
+}
