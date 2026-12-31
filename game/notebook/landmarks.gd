@@ -137,7 +137,7 @@ static func find(goal: String, from: Node3D) -> Vector3:
 		"who":
 			var talk := talk_of(name, tree)
 			if SettlerErrand.is_settler(name) and Village.is_alive(name) and not (talk != null and talk.owner.visible and Indoors.of(talk.owner.global_position) == ""):      # 넓은 땅의 사람은 사는 곳으로 찾아간다
-				return PLACES[SettlerErrand.LIVES[name]][1]
+				return RoadCamps.place(RoadCamps.camp_of(name)).origin if RoadCamps.ORDER.has(name) else PLACES[SettlerErrand.LIVES[name]][1]
 			if CitizenErrand.is_citizen(name) and Village.is_alive(name) and not (talk != null and talk.owner.visible):      # 도시 사람은 멀리 있거나 쉬는 동안에는 가게 앞으로 찾아간다
 				return PLACES[{"ambros": "apothecary", "mila": "candles"}.get(name, "cityinn")][1]
 			return talk.get_parent().global_position if talk != null and Village.is_alive(name) else NOWHERE

@@ -71,6 +71,8 @@ func promises() -> Array:
 	out.append_array(Envoys.promises())
 	out.append_array(Settlers.promises())
 	out.append_array(Flags.promises())
+	if HiddenPlaces.here != null:
+		out.append_array(HiddenPlaces.here.promises())
 	out.append_array(Hearts.promises())
 	var porter := _first("porter")
 	if porter != null:

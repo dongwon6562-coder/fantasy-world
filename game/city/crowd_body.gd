@@ -166,7 +166,7 @@ func become(one: Crowd.Walker, stride: float) -> void:
 	if one.clip == Crowd.WALK and one.speed > 0.3:
 		person.walk.join_stride(one.time / 24.0, one.speed, stride * 0.5)
 	for node: MeshInstance3D in _figure.find_children("*", "MeshInstance3D", true, false):
-		node.visibility_range_end = Crowd.STAR_TO + 2.0 if one.star else 16.0
+		node.visibility_range_end = Crowd.STAR_TO + 2.0 if one.star or one.clear else 16.0
 	if one.star and _lute == null:
 		_lute = CityLute.new()
 		add_child(_lute)

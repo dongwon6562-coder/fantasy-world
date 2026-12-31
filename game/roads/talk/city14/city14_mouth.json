@@ -1,0 +1,34 @@
+{
+	"road_0": {
+		"shape": "eeeeeeeeeiiiiieeeeeeeeeiiiiiiiiiiiiiiiooooaaaaaaiiiiiaaaaaaaaaaaa",
+		"open": "00077604496672597200266311000001494977467607556962597553432100000"
+	},
+	"road_1": {
+		"shape": "aaaaaiiiiiiiiiiiiiiiiiiieeeeeeeeeeeeeeaaaaaaaaaiiiiaaaaaeeeiiiiiiiiiiiiiiiiiiiiiiiiiiiieeeeeeeeeeeeeooooooooooiiiioooooeeeeeaaaaaaoooooooo",
+		"open": "037877888767875111684899612379789522486222345565599576513543433322110000000000002404999998632499894238422157752796082156786167521244210000"
+	},
+	"hint_0": {
+		"shape": "oooooooooooooaaaaiiiiiiiiiiiaaaaeeeeeaaaaoooooiiiiiooooeeeiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiaaaaaaaaaeeeiiiioooaaaaiiiiiieeeeeeeeeeeeeeeeeeeeeeeeeeeeaaaiiiiiiioooeeeeiiiiaaaaaaaaaeeeeiiiiiaaaaaooooaaaaiiiiiiiaaaeeeeeeeeeeeeeee",
+		"open": "0798522769956996777511576212799986103346941178313360765660996655421002222111000000000000124679957963038756554670369947720155000004321100000000000002798788863012255399988859981117710107599611241336863300577433001087077765421100000"
+	},
+	"night_0": {
+		"shape": "iiiiiiiiiiiiiiiiiiaaaaooooiiiieeeeoooooooooooooooooooooooooaaaaeeeaaaaooooaaaaaeeeaaaaooooeeeeaaaaaaaaa",
+		"open": "0289957988979862350080999998887515677654211000000000000116968859922576457042230955993242686444442200000"
+	},
+	"rain_0": {
+		"shape": "iiiiiaaaooooeeeooooiiiiiiiieeeeeeeaaaaaaeeeeeeeeeeeeeeeeeeeeoooooooeeeaaaaaoooiiiiiiieeeeeeeeeeeee",
+		"open": "00873999978908705869720788806753897666455311100000000016983808351026998776157632222543333322110000"
+	},
+	"again_0": {
+		"shape": "eeeeeeeeeeeeeeeeeaaaeeeeeeeeeeeeeeeeeeeeeeiiiaaaaaaiiiaaaaaaoooeeeeeiiiiiiaaaaaaaaoooeeeeeeeeee",
+		"open": "01893100000000022997775311000000000000119978986369786675599996365122977566411431015440332100000"
+	},
+	"hurt_0": {
+		"shape": "eeeeeeiiiiooooooooeeeeaaaaaaaaaaaaaaaaaaiiiiiiieeeeeaaaaeeeeoooeeeeeeeeeeeeeeeeeeeeeeeeaaaaiiiiaaaaaaaiiiiaaaaiiiieeeeeeeeeee",
+		"open": "02896477436753799656004321100000000000028511099975139543665707554432111000000000000169797399865999004999856566548375311100000"
+	},
+	"hurt_thanks_0": {
+		"shape": "aaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeoooooooeeeeeeeeeaaaeeeeeaaaaeeeeiiiaaaiiiiiiieeeaaaaeeeeeeeeeiiiiiiiiiiiiiiiiieeeeaaaaoooeeeeeeeeooooeeeeeeeee",
+		"open": "0222889845433321100000000000012199985889999458203575202881334777987679984476764579852442222232110000000000025638998972664587987313313652110000"
+	}
+}

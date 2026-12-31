@@ -62,6 +62,7 @@ class Walker:
 	var wounds := 0.0                # 1이 되면 쓰러진다
 	var bleed := 0.0                 # 쓰러진 뒤 숨이 붙어 있는 시간. 0 이하면 숨이 멎었다
 	var star := false                # 멀리서도 진짜 몸으로 그리는 사람
+	var clear := false               # 류트가 없어도 멀리서부터 진짜 몸으로 그리는 사람
 	var clap := 0.0                  # 손뼉을 칠 남은 시간
 	var spoken := 0                  # 플레이어와 말을 나눈 횟수
 	var post := Vector2.INF          # 늘 지키는 자리와 그때 보는 쪽
@@ -69,7 +70,7 @@ class Walker:
 	var owed := 0.0
 
 
-var ways := CityWays.new()
+var ways := _find_ways()
 var walkers: Array[Walker] = []
 var hunting := false             ## 경비병이 플레이어를 쫓고 있는가
 var real := 9                    ## 진짜 몸으로 그릴 사람의 수
@@ -149,6 +150,10 @@ static func blend(base: Variant, how: Vector3) -> Vector3:
 	return c.lerp(Vector3.ONE * grey, 0.58) * how
 
 
+func _find_ways() -> CityWays:
+	return CityWays.new()
+
+
 func _ready() -> void:
 	_dice.randomize()
 	add_to_group("quality")
@@ -173,25 +178,31 @@ func set_quality(_now: Dictionary) -> void:
 
 
 func _load_looks() -> void:
+	for name in LOOKS:
+		_books.append(null)
+		_firsts.append([])
+		_strides.append(1.24)
+		_groups.append([])
+		_shadows.append([])
+		_buffers.append([])
+	for look in LOOKS.size():
+		_open_look(look)
+
+
+## 한 모습의 모형을 읽는다
+func _open_look(look: int) -> void:
 	var dyes := PackedVector3Array(DYES)
 	var hairs := PackedVector3Array(HAIRS)
-	for name in LOOKS:
-		if not ResourceLoader.exists(FOLDER + name + ".res"):
-			_books.append(null)
-			_firsts.append([])
-			_strides.append(1.24)
-			_groups.append([])
-			_shadows.append([])
-			_buffers.append([])
-			continue
+	var name := LOOKS[look]
+	if _books[look] == null and ResourceLoader.exists(FOLDER + name + ".res"):
 		var book: Resource = load(FOLDER + name + ".res")
-		_books.append(book)
+		_books[look] = book
 		var clips: Dictionary = book.get_meta("clips")
 		var firsts := []
 		for clip in CLIPS:
 			firsts.append([float(clips[clip][0]), float(clips[clip][1]), clips[clip][1] / clips[clip][2]])
-		_firsts.append(firsts)
-		_strides.append(book.get_meta("stride"))
+		_firsts[look] = firsts
+		_strides[look] = book.get_meta("stride")
 		var levels := []
 		var shadows := []
 		var buffers := []
@@ -203,9 +214,9 @@ func _load_looks() -> void:
 			var numbers := PackedFloat32Array()
 			numbers.resize(MOST * 16)
 			buffers.append(numbers)
-		_groups.append(levels)
-		_shadows.append(shadows)
-		_buffers.append(buffers)
+		_groups[look] = levels
+		_shadows[look] = shadows
+		_buffers[look] = buffers
 
 
 func _many(book: Resource, level: int, paint: ShaderMaterial, only_shadow: bool) -> MultiMesh:
@@ -911,7 +922,7 @@ func calm() -> void:
 ## 모습마다 진짜 몸을 하나 만들어 둔다. 한꺼번에 하면 화면이 멈추므로 하나씩 한다
 func _make_bodies() -> void:
 	if _making < LOOKS.size() and _turn % 12 == 0:
-		if _books[_making] != null:
+		if _books[_making] != null and _bodies.all(func(body: CrowdBody) -> bool: return body.look != _making):
 			var file := "res://people/models/%s.glb" % LOOKS[_making]
 			var files := PersonLook.needs(LOOKS[_making])
 			if not _asked:
@@ -954,7 +965,7 @@ func _wake_bodies(camera: Camera3D, eye: Vector2) -> void:
 			continue
 		var gap := one.at - eye
 		var away := gap.length()
-		if one.star and away < STAR_TO:
+		if (one.star or one.clear) and away < STAR_TO:
 			near.append([-1.0, one])
 			continue
 		if one.body != null:
@@ -985,7 +996,7 @@ func _wake_bodies(camera: Camera3D, eye: Vector2) -> void:
 			free = _add_body(one.look)
 		if free == null:              # 같은 모습의 몸이 더 먼 사람에게 가 있으면 데려온다
 			for body in _bodies:
-				if body.look == one.look and body.walker != null and not body.walker.star and body.walker.chat <= 0.0 and body.walker.at.distance_to(eye) > near[i][0] + 2.0:
+				if body.look == one.look and body.walker != null and not body.walker.star and not body.walker.clear and body.walker.chat <= 0.0 and body.walker.at.distance_to(eye) > near[i][0] + 2.0:
 					body.rest()
 					free = body
 					break

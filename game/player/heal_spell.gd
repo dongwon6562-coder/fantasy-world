@@ -64,10 +64,9 @@ func target() -> Dictionary:
 		var gap := harm.chest() - from
 		if gap.length() < REACH and gap.normalized().dot(way) > FACING - 0.10:
 			return {at = harm.chest(), do = harm.mend_by_magic, word = ""}
-	if City.is_built():
-		var stranger := CityLaw.patient()
-		if stranger:
-			return stranger
+	var stranger := CityLaw.patient()
+	if stranger:
+		return stranger
 	for thing: Node in get_tree().get_nodes_in_group("healable"):
 		var found: Dictionary = thing.heal_at(from, way)
 		if found:

@@ -68,7 +68,7 @@ func _roads() -> Array:
 
 
 func _topics() -> Array:
-	var now := []
+	var now := RoadTalk.topics(_who)
 	match _who:
 		"dorothea" when RoadInn.within:
 			now.append(["ale", "맥주 한 잔 주세요. (동전 %s 닢)" % Purse.words(ALE)])
@@ -135,6 +135,8 @@ func _topics() -> Array:
 
 
 func _answer(topic: String) -> void:
+	if RoadTalk.answer(self, topic):
+		return
 	match topic:
 		"ale":
 			if _player.is_holding():

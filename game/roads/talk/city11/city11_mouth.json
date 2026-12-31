@@ -1,0 +1,26 @@
+{
+	"road_0": {
+		"shape": "iiiiiieeeeeeeeaaaaaaaaaaaaaaaaaaaeeeeeiiiiiiiiiiiiiaaaaiiiiaaaaiiieeeeiiiieeeeeooooaaaaaaaaaaaaaaaaaaaaaaaeeeaaaaiiiiiiiiiiiiiiiiiiiiiieeeeeeeeoooooooooo",
+		"open": "015979973597770757788753225700579641277676653100013689984269699743008074367513554432221110000000000069869708875332389998598703000260000371012675432100000"
+	},
+	"road_1": {
+		"shape": "oooooaaaaeeeeeeeeeeeeeeeooooiiiiiiiiiiiieeeoooooooooooooooooooooooiiiiiiiiieeeeeeeeooooooaaaaeeeeeeeeeeeooooooooooo",
+		"open": "0299887379889637965899699987878631473566755332321110000000000104789951208970877763995126900449302255654533222200000"
+	},
+	"hint_0": {
+		"shape": "ooooooaaaaiiiieeeeooooooooooooeeeeeeeeeeeeeeoooooooiiiiaaaaiiiiiiiieeeeeeeiiiieeeeeeeoooaaaaaaaaaaaaaaaaaaaaaaaaaiiiioooooeeeeooooeeeeiiieeeeeeooooeeeeeeeeeeeeeeeeeeeeiiioooooooeeeeeeeeiiiiaaaaoooooooooooooooooooo",
+		"open": "017978737977747876231771028000225200270941069997993399086462114610039810126645764222224503211100000000000002699907777000260667656537784985454223665432111100000000000238777640016799843383144489988883001466764110000"
+	},
+	"night_0": {
+		"shape": "aaaaaiiiiieeeeiiiiiooooaaaiiiiaaaaoooooooaaaaaaaaaaaaaaiiiaaaaaaaaoooooooooooooooooooiiiiiiiii",
+		"open": "0099051289998787612253999335780541049765400000000000598078510247413431000002097200017043100000"
+	},
+	"rain_0": {
+		"shape": "iiiiioooiiiiaaaeeeeeeiiiaaaaaaaiiiiiiiaaaaaaaaaeeeeaaaaaaaaaaoooooooooooooooooooooooooeeeiiiiiiooooaaaaeeeoooooooooo",
+		"open": "00599998787779984229688887447909667760412261025973886900003890276223100000000000001289899841158731599755543332110000"
+	},
+	"again_0": {
+		"shape": "oooooaaaaaaaeeeeooooiiiiiiiiiiiiiiiiiiiaaaaaaaaaaaiiieeeeoooooooooo",
+		"open": "0899509756786777644322210000000011394899445679989734657544321100000"
+	}
+}

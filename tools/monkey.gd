@@ -68,6 +68,17 @@ func _initialize():
 				if is_instance_valid(tk) and tk._body!=null and tk.state!="dead" and tk.state!="ridden":
 					if not tk.is_hunting(): tk._rouse()
 					elif randf()<.6: tk._kneel_down(); tk._time=1.0; pl.blade.draw(); tk._mount()
+		if rich and randf()<(.5 if OS.has_environment("ROAD") else .06):           # 길 위의 일, 쉼터, 숨은 곳, 나그네
+			var F=load("res://roads/road_folk.gd").here
+			if F!=null and F.is_inside_tree() and not root.get_node("Village").locking and pl.perch==null and not pl.riding.is_on() and load("res://wilds/indoors.gd").now()=="":
+				var q=randf(); var line=F.line().lines["king"]; var k=randi_range(60,line.size()-60)
+				if q<.25: pl.global_position=load("res://roads/hidden.gd").place(load("res://roads/hidden.gd").PLACES.keys().pick_random()).origin+Vector3(randf_range(-2,2),1.2,randf_range(-2,2)); what+=" 숨은 곳"
+				elif q<.45: pl.global_position=load("res://roads/road_camps.gd").place(load("res://roads/road_camps.gd").CAMPS[randi()%4])*Vector3(randf_range(-1,1),.6,2.6); what+=" 쉼터"
+				elif q<.6 and F.is_open_for_business() and F.walkers.size()>0: var w3=F.walkers.pick_random(); pl.global_position=Vector3(w3.at.x+1.2,F.ways.ground(w3.at)+.3,w3.at.y); what+=" 나그네 곁"
+				elif q<.75 or not F.is_open_for_business(): pl.global_position=Vector3(line[k].x,F.ways.ground(line[k])+.3,line[k].y); what+=" 큰길"
+				elif F.events.kind=="":
+					var kd=["cart","wounded","purse","ambush","toll"].pick_random(); var at2=line[k]; pl.global_position=Vector3(line[k-9].x,F.ways.ground(line[k-9])+.3,line[k-9].y); F.events.begin(kd,["king",k]); what+=" 길의 일 "+kd
+				else: var h2=F.player_at(); if F.events._one!=null: pl.global_position=Vector3(F.events._one.at.x+1.0,F.ways.ground(F.events._one.at)+.3,F.events._one.at.y); what+=" 길의 사람 "+F.events.kind
 		if what: print("> ",what," [",Time.get_ticks_msec()/100,"]")
 		if n%3==0: over(ov,what)
 		for i in randi_range(4,24): await process_frame

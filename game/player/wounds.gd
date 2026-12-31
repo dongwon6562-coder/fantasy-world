@@ -22,6 +22,7 @@ const BLOWS := {
 	"icicle": ["떨어진 고드름에 어깨가 찢겼다.", "머리 위를 살펴야 한다. 또 떨어진다."],
 	"bandit": ["칼끝이 어깨를 긁고 지나갔다.", "소매가 피로 젖었다. 문 쪽으로 물러서야 한다."], "pike": ["창끝이 옆구리를 스쳤다. 저건 멀리서도 닿는다.", "숨을 쉴 때마다 옆구리가 아프다. 거리를 벌려야 한다."],
 	"archer": ["화살이 팔을 스쳤다. 어디서 쏘는 거지?", "또 맞으면 못 버틴다. 기둥이나 천막 뒤로 숨어야 한다."], "chief": ["대검에 치였다. 두 팔이 저리다.", "눈앞이 흐리다. 저 칼을 한 번 더 받으면 끝이다."],
+	"duel": ["칼등이 어깨를 때렸다. 저릿하다.", "숨이 차다. 다음 한 번이 셋째일지도 모른다."],
 	"lance": ["벽에서 돌창이 튀어나왔다.", "또 찔렸다. 바닥을 잘 보고 걸어야 한다."],
 }
 
@@ -116,6 +117,8 @@ func hurt(amount: float, from: Vector3, by := "wolf", foe: Node = null) -> void:
 		amount = maxf(health - 0.12, 0.0)
 		health = maxf(health, 0.12)
 		get_tree().call_group("notice", "tell", "무릎이 꺾였지만 버텼다.")
+	if by == "duel":                  # 겨루기에서는 쓰러뜨리지 않는다
+		amount = clampf(amount, 0.0, maxf(health - 0.18, 0.021))
 	var first := health > 0.95
 	health = maxf(health - amount, 0.0)
 	_pain = 1.0

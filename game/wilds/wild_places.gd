@@ -6,6 +6,7 @@ extends Node3D
 const MODEL := "res://wilds/models/places.glb"
 const SOUTH := "res://wilds/models/south.glb"        ## 남쪽 땅의 것(art/wilds/south_places.py)
 const NORTH := "res://wilds/models/north.glb"        ## 북쪽 산지의 것(art/wilds/north_places.py)
+const HIDDEN := "res://roads/models/hidden.glb"    ## 길가에 숨은 곳(art/roads/places.py)
 const KORNAU := Vector2(856, -300)
 const MILL := Vector2(746, -434)
 const SHEPHERD := Vector2(642, -560)
@@ -32,18 +33,22 @@ const LOOKS := {
 	"tile": ["res://alley/textures/clay", {tint = Color(0.72, 0.50, 0.40), saturation = 0.75, moss = 0.35, age = 0.8}],
 	"wall": ["res://alley/textures/stone", {tint = Color(1.12, 1.04, 0.92), saturation = 0.7, moss = 0.40, age = 1.0}],
 	"rock": ["res://alley/textures/rock", {tint = Color(0.92, 0.86, 0.76), saturation = 0.6, moss = 0.35, age = 0.7}],
+	"leather": ["res://alley/textures/plaster", {tint = Color(0.30, 0.16, 0.085), saturation = 0.9, roughness_scale = 0.6}],
 	"canvas": ["res://inn/textures/linen", {tint = Color(0.86, 0.79, 0.66)}],
 	"grape": ["res://alley/textures/plaster", {tint = Color(0.17, 0.055, 0.20), saturation = 1.2, roughness_scale = 0.45}],
 	"gold": ["res://alley/textures/rock", {tint = Color(1.5, 0.98, 0.32), metal = 0.7, roughness_scale = 0.5, saturation = 0.2}],
 	"chalet": ["res://alley/textures/timber", {tint = Color(1.02, 0.66, 0.40), saturation = 0.75, grime = 0.35}],
 	"slate": ["res://alley/textures/rock", {tint = Color(0.36, 0.40, 0.47), saturation = 0.3, moss = 0.12, age = 0.6}],
 	"rope": ["res://inn/textures/linen", {tint = Color(0.50, 0.40, 0.27)}],
+	"rug": ["res://inn/textures/linen", {tint = Color(0.46, 0.10, 0.075), saturation = 1.0}],
+	"clay": ["res://alley/textures/plaster", {tint = Color(0.52, 0.24, 0.13), saturation = 0.9, roughness_scale = 0.6}],
+	"cap": ["res://alley/textures/plaster", {tint = Color(0.42, 0.10, 0.045), saturation = 0.95, roughness_scale = 0.6}],
 	"cheese": ["res://alley/textures/plaster", {tint = Color(1.05, 0.74, 0.30), saturation = 0.9, roughness_scale = 0.7}],
 	"flower": ["res://alley/textures/plaster", {tint = Color(0.72, 0.09, 0.08), saturation = 1.0}],
 	"leafy": ["res://alley/textures/plaster", {tint = Color(0.17, 0.27, 0.07), saturation = 1.0, moss = 0.6}],
 	"iron": ["res://alley/textures/rock", {tint = Color(0.15, 0.14, 0.135), metal = 0.5, roughness_scale = 0.75, saturation = 0.15}],
 }
-const SMALL := ["pane", "iron", "gold", "logend", "bark", "dark", "sack", "painted", "flower", "leafy", "cheese"]      ## 멀리서는 보이지 않는 것
+const SMALL := ["pane", "iron", "gold", "logend", "bark", "dark", "sack", "painted", "flower", "leafy", "cheese", "rug", "clay"]      ## 멀리서는 보이지 않는 것
 const NEAR := 620.0              ## 이 안에 들면 세운다
 const RIVER := -0.84             ## 낚시꾼의 집 앞을 흐르는 물의 높이
 const SAIL_AT := Vector3(0, 10.1, 3.25)
@@ -69,7 +74,7 @@ static var LAID := {
 	"gate": [GATE, [["gate", GATE, 0.0], ["wagon", Vector2(2046, -290), 0.1], ["milestone", Vector2(2050, -280.5), 0.0]]],
 	"fields": [Vector2(960, -100), [["scarecrow", Vector2(792, -120), 0.6], ["scarecrow", Vector2(905, -190), 2.2], ["scarecrow", Vector2(985, -330), 1.0], ["scarecrow", Vector2(940, 20), 0.2], ["scarecrow", Vector2(1010, -170), 3.0], ["scarecrow", Vector2(720, 60), 1.4]]],
 }
-const FAR := {"minehigh": 620.0, "minehouse": 560.0, "smelter": 620.0, "headframe": 620.0, "orecart": 130.0, "adit": 380.0, "chalethigh": 620.0, "chalet": 560.0, "cheesehut": 420.0, "sway": 620.0, "fort": 900.0, "keep": 1100.0, "henge": 560.0, "spire": 1500.0, "den": 300.0, "chapel": 1300.0, "lookout": 900.0, "press": 700.0, "stonehigh": 620.0, "stonehouse": 560.0, "lakehigh": 620.0, "lakehouse": 560.0, "watermill": 620.0, "waterwheel": 420.0, "boathouse": 420.0, "smokehouse": 380.0, "kiln": 300.0, "barrow": 300.0, "cave": 300.0, "border": 200.0, "passcairn": 260.0, "netrack": 170.0, "spring": 200.0, "tent": 200.0, "mill": 2200.0, "sails": 1600.0, "gate": 1500.0, "belfry": 1300.0, "nave": 900.0, "span": 800.0, "inn": 700.0, "barn": 600.0, "farmhouse": 560.0, "longhouse": 560.0, "cottage": 520.0, "store": 420.0, "arch": 420.0, "stable": 380.0, "cabin": 360.0, "cloister": 360.0, "crane": 260.0, "fold": 260.0, "hut": 320.0, "wagon": 150.0, "scarecrow": 190.0, "boat": 160.0, "jetty": 260.0, "blocks": 180.0}
+const FAR := {"colossus": 700.0, "greatribs": 560.0, "hunterstand": 420.0, "hermitage": 420.0, "starfall": 320.0, "brokenwain": 320.0, "wreck": 320.0, "hollowlog": 220.0, "coldcamp": 200.0, "waycamp": 260.0, "barrowsword": 180.0, "drywell": 180.0, "fairyring": 120.0, "minehigh": 620.0, "minehouse": 560.0, "smelter": 620.0, "headframe": 620.0, "orecart": 130.0, "adit": 380.0, "chalethigh": 620.0, "chalet": 560.0, "cheesehut": 420.0, "sway": 620.0, "fort": 900.0, "keep": 1100.0, "henge": 560.0, "spire": 1500.0, "den": 300.0, "chapel": 1300.0, "lookout": 900.0, "press": 700.0, "stonehigh": 620.0, "stonehouse": 560.0, "lakehigh": 620.0, "lakehouse": 560.0, "watermill": 620.0, "waterwheel": 420.0, "boathouse": 420.0, "smokehouse": 380.0, "kiln": 300.0, "barrow": 300.0, "cave": 300.0, "border": 200.0, "passcairn": 260.0, "netrack": 170.0, "spring": 200.0, "tent": 200.0, "mill": 2200.0, "sails": 1600.0, "gate": 1500.0, "belfry": 1300.0, "nave": 900.0, "span": 800.0, "inn": 700.0, "barn": 600.0, "farmhouse": 560.0, "longhouse": 560.0, "cottage": 520.0, "store": 420.0, "arch": 420.0, "stable": 380.0, "cabin": 360.0, "cloister": 360.0, "crane": 260.0, "fold": 260.0, "hut": 320.0, "wagon": 150.0, "scarecrow": 190.0, "boat": 160.0, "jetty": 260.0, "blocks": 180.0}
 
 static var pieces := {}          ## 조각: {재질: 모형}
 static var solids := {}
@@ -99,7 +104,7 @@ func _init() -> void:
 static func gather() -> void:
 	if not pieces.is_empty():
 		return
-	for file: String in [MODEL, SOUTH, NORTH, WildThings.MODEL, MountainThings.MODEL]:
+	for file: String in [MODEL, SOUTH, NORTH, HIDDEN, WildThings.MODEL, MountainThings.MODEL]:
 		var all: Node = load(file).instantiate()
 		for node: MeshInstance3D in all.find_children("*", "MeshInstance3D", true, false):
 			var name := String(node.name).split("__")
@@ -124,10 +129,11 @@ static func look(stuff: String) -> Material:
 		made.shader = load(Wilds.FOLDER + "shaders/%s.gdshader" % {"pane": "pane", "flag": "cloth"}[stuff])
 		if stuff == "flag":
 			made.set_shader_parameter("weave", load("res://inn/textures/linen.webp"))
-	elif stuff in ["ember", "rune"]:          # 스스로 빛나는 것: 화덕의 불, 선돌의 옛 글자
+	elif stuff in ["ember", "rune", "glint"]:          # 스스로 빛나는 것: 화덕의 불, 선돌의 옛 글자
 		made = ShaderMaterial.new()
 		made.shader = load(Wilds.FOLDER + "shaders/glow.gdshader")
 		made.set_shader_parameter("hot", 1.0 if stuff == "ember" else 0.0)
+		made.set_shader_parameter("dawn", 0.42 if stuff == "glint" else 0.05)
 	elif LOOKS.has(stuff):
 		made = ShaderMaterial.new()
 		made.shader = load(Wilds.FOLDER + "shaders/places.gdshader")

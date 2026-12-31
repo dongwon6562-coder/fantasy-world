@@ -4,6 +4,7 @@ render_mode ambient_light_disabled, shadows_disabled, specular_disabled;
 #include "wilds.gdshaderinc"
 
 uniform float hot = 1.0;
+uniform float dawn = 0.05;      // 낮에도 남는 빛. 별돌의 결정은 낮에도 비친다
 varying vec3 at;
 
 void vertex() {
@@ -22,7 +23,7 @@ void fragment() {
 		float breath = 0.72 + 0.28 * sin(TIME * 0.7 + at.x * 0.6 + at.z * 0.4);
 		vec3 stone = vec3(0.10, 0.11, 0.12);
 		ALBEDO = stone;
-		EMISSION = stone * sky_color(vec3(0.0, 1.0, 0.0)) * 0.6 + vec3(0.16, 0.52, 0.72) * breath * mix(0.05, 1.3, night);
+		EMISSION = stone * sky_color(vec3(0.0, 1.0, 0.0)) * 0.6 + vec3(0.16, 0.52, 0.72) * breath * mix(dawn, 1.3, night);
 	}
 	ROUGHNESS = 1.0;
 }

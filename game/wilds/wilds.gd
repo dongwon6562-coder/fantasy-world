@@ -58,6 +58,9 @@ func _ready() -> void:
 	add_child(WildPlaces.new())
 	var apart := Node.new()           # 궤짝은 굴 안에도 있다. 바깥을 가리는 동안에도 보이게 떼어 둔다
 	apart.add_child(WildHoard.new())
+	apart.add_child(HiddenPlaces.new())
+	apart.add_child(RoadCamps.new())
+	apart.add_child(RoadFolk.new())
 	add_child(apart)
 	add_child(WildGather.new())
 	add_child(Toad.new())
@@ -115,6 +118,9 @@ static func name_at(at: Vector3) -> String:
 	for one: Array in SPOTS:
 		if flat.distance_to(one[1]) < one[2]:
 			return one[0]
+	var hidden := HiddenPlaces.name_at(at) + RoadCamps.name_at(at)
+	if hidden:
+		return hidden
 	for one: Array in REGIONS:
 		if (one[1] as Rect2).has_point(flat):
 			return one[0]
