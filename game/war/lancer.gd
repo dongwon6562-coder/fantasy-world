@@ -368,6 +368,12 @@ func _lose(much: float, _from: Vector3) -> void:
 		_fall()
 
 
+## 병사들이 고삐와 다리를 붙들었다
+func dragged() -> void:
+	if state not in ["dead", "hush", "rest"]:
+		_fall()
+
+
 ## 말이 흙으로 무너지고, 기사가 그 자리에서 걸어 나온다
 func _fall() -> void:
 	_begin("dead")

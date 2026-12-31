@@ -17,6 +17,7 @@ const GAP := 11.0                ## 가운데에서 줄까지
 const FIRES := [Vector2(7.0, 1.5), Vector2(13.5, -12.0), Vector2(13.0, 13.5), Vector2(6.0, 27.0)]      ## 일어나는 밤에 저절로 붙는 불의 자리
 const CALM := 13.0               ## 깃발이 이만큼 다가오면 무기를 내린다
 const HEART := 5.5               ## 깃발을 들고 이만큼 다가가면 끝난다
+const LONE := 14.0               ## 혼자 남은 말 탄 기사가 버티는 동안
 const LANCE_AT := 38.0           ## 싸움이 이만큼 이어지면 말 탄 기사가 온다
 ## 뽑힌 창이 있는 곳: [자리, 기운 각도, 집었을 때의 말]
 const LOST := {
@@ -550,6 +551,7 @@ func _ride_in(which: String) -> void:
 func _count() -> void:
 	if _band.men.any(func(one: Variant) -> bool: return is_instance_valid(one) and one is Risen and one.state in ["rising", "still"]):
 		return
+	_drag_down()
 	var blue := _band.of_side("blue").size()
 	var black := _band.of_side("black").size()
 	if side:
@@ -568,6 +570,22 @@ func _count() -> void:
 		_over("들이 조용해졌다. 하지만 흙은 아직 따뜻하다. 내일 밤이면 다시 일어날 것이다.")
 	elif (blue == 0 or black == 0) and _time > 60.0 and not _band.is_hunting():
 		_over("%s이 이겼다. 이긴 병사들도 이긴 것을 모르는 얼굴로 흙에 눕는다. 내일 밤이면 또 싸울 것이다." % SIDES["black" if blue == 0 else "blue"])
+
+
+## 혼자 남은 말 탄 기사는 병사들이 고삐를 붙들어 끌어내린다. 그러지 않으면 한 편이 다 쓰러지고도 싸움이 끝나지 않는다. 플레이어가 편을 골랐으면 직접 쓰러뜨릴 시간을 더 준다
+func _drag_down() -> void:
+	for which: String in SIDES:
+		var left := _band.of_side(which)
+		if left.size() != 1 or not left[0] is Lancer:
+			continue
+		var rider: Lancer = left[0]
+		var foes := _band.foes_of(rider)
+		if foes.size() < 3:
+			continue
+		var since: float = rider.get_meta("alone", _time)
+		rider.set_meta("alone", since)
+		if _time - since > (LONE if side == "" else LONE * 3.0) and foes.any(func(one: Node3D) -> bool: return one.global_position.distance_to(rider.global_position) < 4.5):
+			rider.dragged()
 
 
 func _win() -> void:
