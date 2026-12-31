@@ -71,9 +71,9 @@ class Child:
 
 def of(age, d, posed, names, group):
     """body.npz의 d와 자세 잡은 관절에서 틀을 만든다. age가 "goblin"이면 고블린의 틀이다."""
-    if age == "goblin":
+    if str(age).startswith("goblin"):
         import goblin
-        return goblin.of(d, posed, names, group)
+        return goblin.of(d, posed, names, group, age)
     if age == "troll":
         import troll
         return troll.of(d, posed, names, group)

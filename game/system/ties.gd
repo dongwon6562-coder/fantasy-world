@@ -2,7 +2,7 @@ extends Node
 ## 사람들 사이. 누가 가족이고 친구인지 적어 두고, 플레이어가 한 일이 그 사이로 번지게 한다.
 ## 목수 얀과 농부 발터의 다툼도 여기서 기억한다. 편을 들 수도, 이간질할 수도, 까닭을 찾아 풀어 줄 수도 있다.
 
-const FAMILIES := [["hagen", "ida", "niko", "mina"], ["valter", "elsa", "kaspar", "till"], ["fritz", "hilda"], ["jan", "klara", "lotti"], ["greta", "bea"], ["sophie", "luka"], ["lorenz", "anni"]]
+const FAMILIES := [["hagen", "ida", "niko", "mina"], ["valter", "elsa", "kaspar", "till"], ["fritz", "hilda"], ["jan", "klara", "lotti"], ["greta", "bea"], ["sophie", "luka"], ["lorenz", "anni"], ["izrik", "pelka", "dorg"]]
 const FRIENDS := [
 	["linet", "sophie"], ["kaspar", "linet"], ["ida", "greta"], ["klara", "greta"], ["neighbor", "greta"], ["baker", "hagen"], ["baker", "neighbor"], ["gunter", "fritz"], ["helga", "elsa"], ["helga", "finn"],
 	["berta", "hilda"], ["berta", "fritz"], ["innkeeper", "bea"], ["innkeeper", "finn"], ["lothar", "konrad"], ["lothar", "gerda"], ["gerda", "hagen"], ["lothar", "luka"], ["konrad", "luka"], ["samir", "isolde"], ["samir", "konrad"],

@@ -1,6 +1,7 @@
 class_name Regalia
 extends RefCounted
 ## 성 사람들이 몸에 지닌 것을 뼈에 매단다: 어린 왕의 큰 왕관, 공작의 어깨 사슬, 시종장의 열쇠. 모형은 art/castle/regalia.py가 만든다.
+## 사신들의 귀고리와 목걸이, 갑옷(art/envoys/envoy_gear.py)도 여기서 건다.
 
 ## [물건, 뼈, 모형에서의 자리, 도는 각(도)]
 const WORN := {
@@ -9,6 +10,11 @@ const WORN := {
 	"ottilie": [["keys", "hips", Vector3(-0.155, 0.905, 0.075), Vector3(0, -62, 0)]],
 	"siegrid": [["badge", "spine_3", Vector3.ZERO, Vector3.ZERO], ["gorget", "spine_3", Vector3.ZERO, Vector3.ZERO], ["plates_left_up", "left_arm", Vector3.ZERO, Vector3.ZERO], ["plates_right_up", "right_arm", Vector3.ZERO, Vector3.ZERO],
 		["plates_left_low", "left_elbow", Vector3.ZERO, Vector3.ZERO], ["plates_right_low", "right_elbow", Vector3.ZERO, Vector3.ZERO]],
+	"izrik": [["envoy_beads", "spine_3", Vector3.ZERO, Vector3.ZERO], ["izrik_rings", "head", Vector3.ZERO, Vector3.ZERO]],
+	"pelka": [["pelka_rings", "head", Vector3.ZERO, Vector3.ZERO]],
+	"dorg": [["dorg_rings", "head", Vector3.ZERO, Vector3.ZERO]],
+	"bernhard": [["bernhard_badge", "spine_3", Vector3.ZERO, Vector3.ZERO], ["bernhard_gorget", "spine_3", Vector3.ZERO, Vector3.ZERO], ["bernhard_plates_left_up", "left_arm", Vector3.ZERO, Vector3.ZERO], ["bernhard_plates_right_up", "right_arm", Vector3.ZERO, Vector3.ZERO],
+		["bernhard_plates_left_low", "left_elbow", Vector3.ZERO, Vector3.ZERO], ["bernhard_plates_right_low", "right_elbow", Vector3.ZERO, Vector3.ZERO]],
 }
 
 

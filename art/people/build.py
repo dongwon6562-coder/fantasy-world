@@ -47,7 +47,7 @@ def normals(p, f):
     return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
 
 
-skin = tile == 1001; BEAST = sys.argv[5] if sys.argv[5:] and not sys.argv[5].isdigit() else ""; RAGS, BARE = BEAST == "goblin", BEAST == "troll"      # 고블린은 넝마를, 트롤은 허리에 두른 것만 입는다
+skin = tile == 1001; BEAST = sys.argv[5] if sys.argv[5:] and not sys.argv[5].isdigit() else ""; GOB = BEAST.startswith("goblin"); TEAR = BEAST in ("goblin", "goblin_mason"); RAGS, BARE = GOB, BEAST == "troll"      # 들의 고블린은 넝마를, 트롤은 허리에 두른 것만 입는다
 hc = uv.mean(1)
 thin = np.zeros((len(v), 2)); thin[g("ears"), 0] = 1
 nose = r[g("nose_region")]; tip = nose[np.argmax(nose[:, 2])]
@@ -151,7 +151,7 @@ if LONG:   # 두꺼운 모직은 가슴 아래에 달라붙지 않고 허리까�
     more = gaussian_filter(hull - deep, 1.2); w = np.clip((.17 - np.abs(p[:, 0])) / .05, 0, 1) * np.clip((p[:, 2] - .02) / .04, 0, 1)
     p[on, 2] += (map_coordinates(more, [(p[on, 0] + .17) / .34 * 34, (p[on, 1] - y0) / (y1 - y0) * 27], order=1, mode="constant") * w[on]) * .9; print("gown", more.max().round(3))
 
-if RAGS:   # 고블린은 주워 입은 옷이 해지고 찢어졌다
+if TEAR:   # 들의 고블린은 주워 입은 옷이 해지고 찢어졌다
     from torn import tear, ragged
     joint = lambda n: rig["posed_joints"][JN.index(n)].astype(float)
     side = {n: (joint("left_" + n), joint("right_" + n)) for n in ("knee", "foot", "arm", "elbow")}
@@ -164,7 +164,7 @@ if RAGS:   # 고블린은 주워 입은 옷이 해지고 찢어졌다
             hem = foot[1] + (.10, .17)[k] + ragged(np.arctan2(q[:, 0] - mid[:, 0], q[:, 2] - mid[:, 2]), 3 + k, .11); o = np.where(on, q[:, 1] - hem, o)
         d = (q - (side["knee"][0] + [.01, .03, .06])) / [.034, .024, .05]; return np.minimum(o, (np.linalg.norm(d, axis=1) - 1 - .3 * np.sin(d[:, 0] * 7)) * .024)
 
-    def sleeves(q):
+    def cuffs(q):
         o = np.full(len(q), 9.)
         for k in (0, 1):
             top, low = side["arm"][k], side["elbow"][k]; ax = low - top; long = np.linalg.norm(ax); ax /= long; t = (q - top) @ ax; off = q - top - t[:, None] * ax
@@ -181,9 +181,10 @@ if BARE:
             knee, hip = joint(s_ + "_knee"), joint(s_ + "_leg"); on = (q[:, 0] > 0) == (knee[0] > 0); o = np.where(on, q[:, 1] - knee[1] - .02 - ragged(np.arctan2(q[:, 0] - knee[0], q[:, 2] - knee[2]), 31 + k, .17), o)
         return o
     tear(P_["cloth__trousers"], kilt)
-if RAGS:
+if BEAST == "goblin_mason": tear(P_["cloth__trousers"], trousers); tear(P_["cloth__shirt"], cuffs)      # 일하느라 소매와 바짓단만 해졌다
+if BEAST == "goblin":
     low = P_["cloth__vest"][1][:, 1].min()
-    tear(P_["cloth__trousers"], trousers); tear(P_["cloth__shirt"], sleeves)
+    tear(P_["cloth__trousers"], trousers); tear(P_["cloth__shirt"], cuffs)
     tear(P_["cloth__vest"], lambda q: q[:, 1] - low - .012 - ragged(np.arctan2(q[:, 0], q[:, 2]), 21, .07))
 
 AGE = (int(sys.argv[5]) if sys.argv[5].isdigit() else sys.argv[5]) if len(sys.argv) > 5 else 0
@@ -203,6 +204,9 @@ if AGE:   # 어른으로 다 입힌 다음에 통째로 아이나 고블린의 �
         # [가운데에서 옆으로, 길이, 굵기, 아래에서 위로 솟는가]
         rows = ((.0300, .058, .0100, 1), (-.0290, .047, .0098, 1), (.0120, .012, .0050, 1), (-.0140, .015, .0052, 1), (-.0010, .010, .0045, 1), (.0205, .013, .0050, 0), (-.0200, .011, .0050, 0)) if BARE else ((.0235, .023, .0044, 1), (-.0225, .0185, .0042, 1), (.0135, .0105, .0030, 1), (-.0105, .0125, .0030, 1), (.0035, .0080, .0026, 1), (-.0185, .0085, .0027, 1), (.0300, .0110, .0030, 1),
                                                          (.0180, .0125, .0030, 0), (-.0160, .0145, .0031, 0), (.0080, .0085, .0025, 0), (-.0050, .0075, .0025, 0), (-.0285, .0110, .0029, 0))
+        if BEAST == "goblin_old": rows = ((.0235, .017, .0042, 1), (-.0225, .007, .0046, 1), (.0135, .0060, .0028, 1), (-.0160, .0090, .0030, 0))      # 늙어서 한쪽 엄니가 부러졌다
+        if BEAST == "goblin_trader": rows = ((.0225, .0105, .0032, 1), (-.0220, .0095, .0031, 1), (.0120, .0070, .0026, 0), (-.0110, .0065, .0026, 0))
+        if BEAST == "goblin_mason": rows = ((.0250, .026, .0052, 1), (-.0240, .024, .0050, 1), (.0110, .0070, .0034, 1), (-.0120, .0065, .0034, 1))
         for k_, (side_, long, fat, rises) in enumerate(rows):
             if BARE: side_, long, fat = side_ * warp.head, long * warp.head, fat * warp.head
             sg, up, rim = np.sign(side_), 1 if rises else -1, lip if rises else high
@@ -307,7 +311,8 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bl = lambda a: np.stack([a[..., 0], -a[..., 2], a[..., 1]], -1)
 arm = bpy.data.objects.new("Rig", bpy.data.armatures.new("Rig")); bpy.context.scene.collection.objects.link(arm); bpy.context.view_layer.objects.active = arm
 bpy.ops.object.mode_set(mode="EDIT")
-for n, p in zip(JN, bl(PJ)):   # 뼈의 축을 모두 세상 축에 맞춰, 게임에서 돌리는 축이 헷갈리지 않게 한다
+TALL = float(os.environ.get("TALL", 1))      # 다 만든 사람을 통째로 키우는 배율(make.tall)
+for n, p in zip(JN, bl(PJ) * TALL):   # 뼈의 축을 모두 세상 축에 맞춰, 게임에서 돌리는 축이 헷갈리지 않게 한다
     b = arm.data.edit_bones.new(n); b.head = p; b.tail = p + [0, .03, 0]; b.roll = 0
 for n, pj in zip(JN, PAR):
     if pj >= 0: arm.data.edit_bones[n].parent = arm.data.edit_bones[JN[pj]]
@@ -326,7 +331,7 @@ for name, p, f, fuv, n, c, src in parts:
                     hit += 1 - (h[3] / .35) ** .5 * .6
             ao[a] = 1 - hit / k
     me = bpy.data.meshes.new(name)
-    P = np.stack([p[:, 0], -p[:, 2], p[:, 1]], -1)
+    P = np.stack([p[:, 0], -p[:, 2], p[:, 1]], -1) * TALL
     me.from_pydata(P.tolist(), [], [list(dict.fromkeys(x)) for x in f.tolist()])
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
     keep = np.concatenate([np.arange(f.shape[1]) if len(set(x)) == f.shape[1] else [j for j in range(f.shape[1]) if x[j] not in x[:j]] for x in f.tolist()]).astype(int)
@@ -350,7 +355,7 @@ for name, p, f, fuv, n, c, src in parts:
     if sh:
         ob.shape_key_add(name="Basis")
         for sk, a in sh.items():
-            key = ob.shape_key_add(name=sk, from_mix=False); key.data.foreach_set("co", (P + bl(a)).astype(np.float32).ravel())
+            key = ob.shape_key_add(name=sk, from_mix=False); key.data.foreach_set("co", (P + bl(a) * TALL).astype(np.float32).ravel())
     print("   shapes ao", list(sh))
     print(name, len(p), len(f), "ao", ao.mean().round(2))
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_yup=True, export_normals=True, export_tangents=False, export_vertex_color="ACTIVE", export_all_vertex_colors=True, export_materials="EXPORT", export_animations=False, export_skins=True, export_morph=True, export_morph_normal=False, export_def_bones=False, export_influence_nb=4)

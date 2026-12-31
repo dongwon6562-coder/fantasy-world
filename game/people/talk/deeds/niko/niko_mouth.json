@@ -30,5 +30,17 @@
 	"dark_0": {
 		"shape": "eeeeeeaaaaaaaaaaaaaaaiiiiiiiiiaaaaaaaaaaaaaiiiiiaaaaeeeeeooooiiiiiiiiiiiiiiiieeeeeeeeeiiiiiiiiiiiiieeeeeaaaaaaaaaiiiieeeeeaaaaiiiiieeeeoooooooooo",
 		"open": "0567800862465222479965399998688999007688747699750566655444433320000000000146677597355444300101110487278809976665789889757665567876554444333100000"
+	},
+	"env_together_0": {
+		"shape": "aaaaaaoooooooooooooiiiiiiiiiiiiiiioooooaaaaaaaaooooooooooiiiiiiiiiiiiiiiiieeeeeeeeaaaaaaaaaaiiiieeeeeaaaaaaaaeeeeeoooooeeeeeeeeeeeeeeeeeeeiiiiieeeeeaaaaaoooooaaaaaiiiiiiiiiiiiiiiieeeeeeeeee",
+		"open": "057776268876300149900777789990042998574245410057453000113554000000000000007740016667866077664795379876212473367875004333310000000000118527889975668995778995878989930364534787546555443100000"
+	},
+	"env_apart_0": {
+		"shape": "ooooooooooooooiiiiiiiiieeeeeeeeeeeeooooooooooooooooiiiiooooooaaaaaaaaaeeeeeeeiiiiaaaaaeeeeeiiiieeeeiiiieeeeeeeee",
+		"open": "0499998788972646979997224887510114544432000000100006779727720778980588097101487762028721657789778845554433100100"
+	},
+	"env_away_0": {
+		"shape": "iiiiiieeeeeeeoooooiiiiiiiiiooooiiiiiaaaaeeeeeeeeeeeeeeeeeiiiiiieeeeeeeeeeeeeeeeeeeeeee",
+		"open": "06976777611179469808999977677665567866554431000001063788908772267702664775445544100100"
 	}
 }

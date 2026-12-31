@@ -10,5 +10,21 @@
 	"ru_duke_0": {
 		"shape": "eeeeeaaaaiiiiiiiaaaaiiiaaaaeeeaaaaeeeeeeeeeeeeaaaaiiiiaaaaiiiiaaaooooeeeeeeeeeeeeeeeeooooaaaaaaaa",
 		"open": "0007897899599897099878737875864876636643100018088886757404068546755453432100000000399969766410000"
+	},
+	"env_camp_0": {
+		"shape": "aaaaaiiiiiiiiioooiiiieeeeoooiiiieeeeooooeeeeeeiiiiiiiaaaaeeeeeiiieeeeeeeeeeaaaaaaaaaaiiiiaaaaiiioooooiiiiiiiiiiiiii",
+		"open": "0006666875864255978998666999999999899860349400698098998760892553776310000046911048645655566565566531645523343100000"
+	},
+	"env_together_0": {
+		"shape": "iiiiiiaaaaiiiiaaaaaaaaaiiiiaaaaaaaaaaaaaooooeeeeoooooaaaaaaaaoooooiiiieeeeeeeeeeeeeeeeooooooiiiieeeeooooiiiiiiiiooooooooooooooeeeeaaaaaiiiiaaaaiiiieeeeeeooooaaaaooooeeeeeaaaaooooaaaaaaaaaa",
+		"open": "05984745876998886798666669888980059907375780667900446066774366666656566542000000005598941498795988998770510287766541000000000676766554778777990888030798998999999076778876667707666663100000"
+	},
+	"env_apart_0": {
+		"shape": "iiiiiaaaeeeeeeeeaaaaiiiaaaaaaaeeeeeeeaaaoooeeeeeeeeeeeeeeeeeeaaaaaaaiiiiiiieeeooooooaaaiiiieeeeeeeeeeeeeeeaaaiiiiaaaooooaaaeeeeiiiaaaaiiieeeeeeee",
+		"open": "0599075051499669099976771038514662994996675204421000000000000696673457604567979712765667785542100000000019065877876505976789885887657666765410000"
+	},
+	"env_away_0": {
+		"shape": "aaaaaiiiiiiiiieeeeeeeeeeeeeeeeiiiiiiiiiiiooooiiiiiiiiooooaaaaaaaaaaiiiieeeeeeeeoooooeeeeeeeeiiiiaaaaiiiieeeeiiiieeeeeeeee",
+		"open": "0005086147568869909757755444543100000039999908869588707997188518955799697876754226687776776655678686877877785776654200000"
 	}
 }

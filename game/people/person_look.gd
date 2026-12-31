@@ -145,6 +145,7 @@ static func person(who: String) -> Dictionary:
 		head = {"color": who + "_head_color", "normal": who + "_head_normal" if spec.make.skin.has("lines") else "skin_%s_normal" % spec.make.skin.kind, "orm": "skin_%s_orm" % spec.make.skin.kind},
 		eye = "eye_" + spec.make.eye,
 		tone = color.call(spec.make.skin.get("hand", spec.make.skin.tone)),      # 나눠 쓰는 손과 팔의 빛깔
+		glow = spec.make.skin.get("glow", 0.8),      # 어둠 속에서 눈이 빛나는 정도. 살갗이 사람과 다른 것만
 		limbs = spec.make.skin.get("limbs", ""),   # 고블린처럼 살갗이 사람과 다르면 팔다리 그림을 따로 쓴다
 		hair = spec.hair.map(color),
 		bold = spec.make.hair.has("brow"),         # 눈썹의 두께와 숱을 저마다 적은 사람
@@ -342,7 +343,7 @@ static func _make_material(key: String, person: Dictionary, cloth: Array) -> Sha
 			for map: String in ["color", "normal", "orm"]:
 				var file: String = person.head[map] if part == "head" and person.has("head") else person.prefix + part + "_" + map
 				var own := "%s_%s_%s" % [person.get("limbs", ""), part, map]
-				if ResourceLoader.exists(TEXTURES + own + ".webp"):
+				if ResourceLoader.exists(TEXTURES + own + ".webp") and (part != "head" or String(person.head.color).begins_with(person.limbs)):      # 말하는 고블린은 얼굴이 저마다 다르다
 					file = own
 				material.set_shader_parameter(map + "_tex", load(TEXTURES + file + ".webp"))
 			material.set_shader_parameter("pore_tex", load(TEXTURES + "pore_normal.webp"))
@@ -366,5 +367,5 @@ static func _make_material(key: String, person: Dictionary, cloth: Array) -> Sha
 		"eye":
 			material.set_shader_parameter("color_tex", load(TEXTURES + person.get("eye", person.prefix + "eye") + ".webp"))
 			if person.get("limbs", ""):
-				material.set_shader_parameter("glow", 0.8)
+				material.set_shader_parameter("glow", person.glow)
 	return material

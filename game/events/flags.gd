@@ -231,9 +231,10 @@ func bread() -> int:
 
 ## 고블린의 밤에 오는 수가 달라지는 만큼
 func raiders() -> int:
+	var others := Throne.raiders() + Envoys.raiders()
 	if stage != "done":
-		return Throne.raiders()
-	return Throne.raiders() + {"red": -3 if follow == "told" else -2, "blue": 1, "green": -3 if follow == "pot" else 0}[side]
+		return others
+	return others + {"red": -3 if follow == "told" else -2, "blue": 1, "green": -3 if follow == "pot" else 0}[side]
 
 
 ## 고블린의 밤에 더 나서는 사람들: 이름과 내리치는 힘

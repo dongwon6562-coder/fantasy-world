@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Fantasy World"
-config/version="0.1.59"
+config/version="0.1.60"
 run/main_scene="res://alley/alley.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.png"
@@ -35,6 +35,7 @@ Happenings="*res://events/happenings.gd"
 Flags="*res://events/flags.gd"
 Throne="*res://events/throne.gd"
 Settlers="*res://events/settlers.gd"
+Envoys="*res://events/envoys.gd"
 Deeds="*res://system/deeds.gd"
 FpsOverlay="*res://debug/fps_overlay.gd"
 

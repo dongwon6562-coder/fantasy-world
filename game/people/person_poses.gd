@@ -309,6 +309,8 @@ static func _habits(who: String) -> Array:
 	var make: Dictionary = Resident.spec(who).make
 	if who in ["goblin", "troll"]:
 		return []
+	if make.get("child") is String:     # 말하는 고블린은 어른이다
+		return ["behind", "", ""] if who != "pelka" else ["clasp", "", "hip"]
 	if make.get("child"):
 		return ["", "", "behind"]
 	var all: Array = [["clasp", "clasp", "hip", ""], ["clasp", "hip", "hip", ""], ["clasp", "behind", ""]] if make.sex == "woman" else [["clasp", "", "behind"], ["behind", "", ""], ["clasp", "", ""], ["behind", "behind", ""]]
@@ -325,7 +327,7 @@ static func of(who: String) -> Dictionary:
 		face = Vector2(measure.face[0], measure.face[1]),
 		eyes = Vector3(measure.eyes[0], measure.eyes[1], measure.eyes[2]),
 		stance = measure.stance,
-		small = {"goblin": 0.70, "troll": 1.35}.get(who, 1.0),
+		small = {"goblin": 0.70, "troll": 1.35, "izrik": 0.74, "pelka": 0.70, "dorg": 0.94}.get(who, 1.0),
 		basket = false,
 		cloth = PEOPLE.neighbor.cloth if lady or "skirt" in Resident.spec(who).make.wear else [],
 		rest = AT_EASE if not who in ["goblin", "troll"] else {"left_arm": Vector3(2, 0, 1), "right_arm": Vector3(2, 0, -1)},

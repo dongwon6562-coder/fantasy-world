@@ -32,6 +32,7 @@ func _ready() -> void:
 		var spot := Spot.new(Wilds.on(at.x, at.y, 1.3), 2.8, func() -> String: return "허수아비 살펴보기")
 		spot.used.connect(Settlers.look_at_scare.bind(name))
 		add_child(spot)
+	add_child(EnvoyLand.new())
 	Settlers.changed.connect(_dress)
 	_dress()
 

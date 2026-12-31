@@ -9,7 +9,8 @@ const ACROSS := 8
 const MARK := 96.0
 const ORDER := ["adelheid", "ambros", "anni", "baker", "bea", "berta", "cat", "clemens", "doe", "dog", "dorothea", "egon", "elsa", "emil", "finn", "fritz", "gerda", "greta", "gunter",
 	"gustav", "hagen", "heinrich", "helga", "hen", "hilda", "horse", "ida", "innkeeper", "irma", "isolde", "jan", "joachim", "kaspar", "katharina", "klara", "konrad", "linet", "lorenz",
-	"lothar", "lotti", "luise", "luka", "marco", "mila", "mina", "neighbor", "niko", "oskar", "rosa", "samir", "sophie", "stag", "till", "valter", "vinzenz", "viola"]
+	"lothar", "lotti", "luise", "luka", "marco", "mila", "mina", "neighbor", "niko", "oskar", "rosa", "samir", "sophie", "stag", "till", "valter", "vinzenz", "viola",
+	"bernhard", "dorg", "izrik", "pelka"]
 const KINDS := ["leaf", "bare", "box", "ticked", "pin", "me", "star", "line"]
 const BEASTS := {"deer": "stag", "fowl": "hen"}
 

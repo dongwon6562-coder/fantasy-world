@@ -65,9 +65,11 @@ const PLACES := {
 	"quarry": ["버려진 채석장", Vector3(1510.0, 45.0, -551.0), "성벽의 돌을 떠내던 곳. 나무 기중기가 아직 서 있다.", 0.0],
 	"marsh": ["안개 늪", Vector3(1722.0, 8.3, 126.0), "키 큰 갈대가 우거진 늪. 물이 깊은 데가 어디인지 겉으로는 모른다.", 0.0],
 	"eastgate": ["동쪽 관문", Vector3(2050.0, 32.0, -284.0), "아우렌펠트가 끝나는 곳. 황제가 죽은 뒤로 문이 열린 적이 없다.", 0.0],
+	"envoycamp": ["강가의 천막터", Vector3(1213.0, 6.4, -322.0), "아우렌 다리에서 북쪽으로 조금 올라간 물가. 불가에 둘러앉기 좋은 자리다.", 0.0],
+	"burntrick": ["불탄 짚가리", Vector3(805.0, 11.5, -302.6), "밀밭 마을의 서쪽 끝. 까맣게 탄 자리가 남았다.", 0.22],
 	"top": ["산꼭대기", Vector3(-237.0, 136.1, -66.0), "마을과 숲과 도시가 모두 내려다보인다.", 0.0],
 }
-const FOUND := ["ruin", "camp", "den", "hollow", "hut", "rope", "nest", "top", "burnt", "battle", "stones", "lake", "stonebridge", "watch", "grove", "wildcave", "kornau", "windmill", "shepherd", "orchard", "aurenbridge", "fisher", "wayinn", "abbey", "quarry", "marsh", "eastgate"]          ## 가 보아야 지도에 적히는 곳
+const FOUND := ["ruin", "camp", "den", "hollow", "hut", "rope", "nest", "top", "burnt", "battle", "stones", "lake", "stonebridge", "watch", "grove", "wildcave", "kornau", "windmill", "shepherd", "orchard", "aurenbridge", "fisher", "wayinn", "abbey", "quarry", "marsh", "eastgate", "envoycamp", "burntrick"]          ## 가 보아야 지도에 적히는 곳
 const NEAR := 9.0
 
 
