@@ -54,7 +54,8 @@
 			"trousers",
 			"shirt",
 			"vest",
-			"apron",
+			"sash",
+			"pouch",
 			"shoes"
 		],
 		"leave_out": [],
@@ -144,21 +145,42 @@
 				"sheen": 0.45
 			}
 		],
-		"cloth__apron": [
-			"linen",
+		"leather__belt": [
+			"leather",
 			{
 				"tint": [
-					0.6,
-					0.54,
-					0.44
+					0.1,
+					0.055,
+					0.03
 				],
 				"stain": [
-					0.33,
-					0.26,
-					0.17
+					0.05,
+					0.03,
+					0.02
 				],
-				"stain_amount": 0.35,
-				"through": 0.08
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		],
+		"leather__shoes": [
+			"leather",
+			{
+				"tint": [
+					0.045,
+					0.03,
+					0.022
+				],
+				"stain": [
+					0.05,
+					0.03,
+					0.02
+				],
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
 			}
 		]
 	},

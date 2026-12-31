@@ -457,7 +457,7 @@ def limekiln():
 
 def paved(n, x0, x1, z0, z1, seed):
     """돌을 깐 길. 가장자리는 들쭉날쭉하고 흙 속으로 묻힌다"""
-    nx, nz = int((x1 - x0) * 1.6), int((z1 - z0) * 2.2); x, z = np.meshgrid(np.linspace(x0, x1, nx), np.linspace(z0, z1, nz), indexing="ij"); d = np.minimum(np.minimum(x - x0, x1 - x), np.minimum(z - z0, z1 - z)) + .9 * fbm(x * .5, z * .5, seed, 3) - .35
+    nx, nz = int((x1 - x0) * 1.6), int((z1 - z0) * 2.2); x, z = np.meshgrid(np.linspace(x0, x1, nx), np.linspace(z0, z1, nz), indexing="ij"); d = np.minimum(np.minimum(x - x0, x1 - x), np.minimum(z - z0, z1 - z)) - .35; d += .9 * fbm(x * .5, z * .5, seed, 3) * smooth(-.35, .9, d)
     crown = .10 * (1 - ((z - (z0 + z1) / 2) / ((z1 - z0) / 2)) ** 2) + .05 * fbm(x * .7, z * .7, seed + 1, 3); skin(n, "cobble", np.stack([x, np.minimum(crown + .02, -.02 + d * .35) - .10 * smooth(.1, -.3, d), z], -1), 1.7, out=UP, tone=.8, uv=np.stack([x, z], -1) / 1.7)
 
 

@@ -92,7 +92,7 @@ static func _through_wilds(from: Vector3, to: Vector3) -> Array[Vector3]:
 				_wild.add_point(id, at)
 				if i > 0:
 					_wild.connect_points(id - 1, id)
-				if beside >= 0 and (i == 0 or beside != id - 1) and _wild.get_point_position(beside).distance_to(at) < 6.0:
+				if beside >= 0 and (i == 0 or beside != id - 1) and _wild.get_point_position(beside).distance_to(at) < (90.0 if name == "cliffroad" else 6.0):      # 절벽 쪽 길은 나룻배로 이어진다
 					_wild.connect_points(beside, id)
 				id += 1
 	var points: Array[Vector3] = []

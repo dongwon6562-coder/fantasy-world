@@ -80,6 +80,7 @@ def veil():
     own = cKDTree(sd).query(U.reshape(-1, 2), workers=-1)[1].reshape(U.shape[:2]); c_ = np.maximum(np.bincount(own.ravel(), minlength=len(sd)), 1); mean = lambda A: np.bincount(own.ravel(), A[b_].ravel().astype(float), len(sd)) / c_
     farm = (mean(slope) < .17) & (mean(wood) < .45) & (mean(np.minimum(at((960, 1830), 1.2), at((960, 2130), 1.1))) < 215) & (g.random(len(sd)) > .08); keep = np.ones(x.shape, bool)
     for p, r in [(TOWN, 100), (SPOT["wreck"], 26)] + [((q[0], q[1]), q[4] + 4) for q in HOMES_]: keep &= at(p) + 10 * mid > r
+    keep &= x + 26 * mid < 1176          # 밭이 곧게 잘려 보이지 않게
     dry = (big > 15) & (brook > 7) & (near > 3.2) & (wood < .35) & (slope < .36) & keep; good = nd.binary_opening(dry[b_] & farm[own], iterations=3); line = nd.grey_dilation(own, 3) != nd.grey_erosion(own, 3)
     rm = nd.distance_transform_edt(good & ~line); lab, m = nd.label(rm > 1.2); rm = np.where(np.bincount(lab.ravel())[lab] > 420, rm, 0) * (lab > 0); on = rm > 0; core = nd.distance_transform_edt(on) > 11; on &= nd.distance_transform_edt(~core) < 11.5; rm = np.where(on, np.minimum(rm, nd.distance_transform_edt(on)), 0)
     kinds = g.choice([1, 2, 3, 4, 5], len(sd), p=[.38, .14, .12, .14, .22]); gz, gx = np.gradient(nd.gaussian_filter(H, 12)); along = np.arctan2(mean(gz), mean(gx))
@@ -158,7 +159,7 @@ def paint():
     from PIL import Image; Image.MAX_IMAGE_PIXELS = None
     w, v, p = ready(); T = f"{OUT}/strip"; os.makedirs(T + "/textures", exist_ok=True); d = {**w, **v, **{k: a[(a[:, 2] >= Z0) & (a[:, 2] <= SOUTH)] for k, a in p.items()}}; x, z = grid()
     for k, (a, b), r in (("way_fortroad", WB, 20.5), ("way_moatroad", EB, 20.5)): d[k] = d[k][np.hypot(d[k][:, 0] - a, d[k][:, 2] - b) > r]
-    B.load = lambda *more: d; B.GAME = T; region.HOMES[:] = HOMES_; region.GARDENS[:] = []; B.BALD[:] = [((1240, 1945), 17, .8), ((1150, 1945), 9, .7), (SPOT["beacon"], 8, .4), (SPOT["lime"], 15, .5), (SPOT["heath"], 5, .31), (SPOT["bees"], 10, .45), (ISLE, 15, .42), (SPOT["landing"], 7, .6), (SPOT["wreck"], 7, .31), (SPOT["moss"], 6, .31)]
+    B.load = lambda *more: d; B.GAME = T; region.HOMES[:] = HOMES_; region.GARDENS[:] = []; B.BALD[:] = [((1240, 1945), 17, .8), ((1150, 1945), 9, .7), ((1173, 1938), 8.5, .8), (SPOT["beacon"], 8, .4), (SPOT["lime"], 15, .5), (SPOT["heath"], 5, .31), (SPOT["bees"], 10, .45), (ISLE, 15, .42), (SPOT["landing"], 7, .6), (SPOT["wreck"], 7, .31), (SPOT["moss"], 6, .31)]
     B.paint(); chalk, bloom = tones(x, z, w); t = "/textures/"
     dg = smooth(.5, -.5, dragon(x, z)); chalk = np.maximum(chalk, dg); cov = np.asarray(Image.open(T + t + "cover.png")).copy(); cov[..., 1] = np.maximum(cov[..., 1], (dg * 235)).astype(np.uint8); cov[..., 0] = (cov[..., 0] * (1 - .8 * chalk)).astype(np.uint8); cov = cov
     s = w["cliff"].astype(float); cov[..., 1] = np.maximum(cov[..., 1], 200 * smooth(-26, -8, s + 6 * fbm(x * .06, z * .06, 935, 2)) * smooth(6, 0, s) * (s > -90)).astype(np.uint8)          # 절벽 밑의 하얀 부스러기
@@ -187,7 +188,7 @@ def plan():
     for k in p:
         a = p[k].copy(); m = a[:, 2] >= Z0 + 40; at = shade[(a[m, 2] - Z0).round().astype(int).clip(0, DEEP), (a[m, 0] - BX).round().astype(int).clip(0, BW)]; a[m, 5] = np.clip(at * (1.6 if k.startswith("oak") else 1.0) + (.35 if k.startswith("oak") else .08), .1, 1); counts[k] = len(a) * 6; flat.append(a.astype("<f4").ravel())
     np.concatenate(flat).tofile(f"{GAME}/plants.bin"); r2 = lambda a: [round(float(q), 2) for q in np.ravel(a)]
-    now["area"] = [BX, NZ, BW, SOUTH - NZ]; now["plants"] = counts; now["ways"].update({k[4:]: r2(w[k][::4]) for k in w if k.startswith("way_")}); wide_ = {"auren": 16.5, "moat": 13.5, "pond": 30.}
+    now["area"] = [BX, NZ, BW, SOUTH - NZ]; now["plants"] = counts; now["ways"].update({k[4:]: r2(w[k][::4]) for k in w if k.startswith("way_")}); now["ways"]["ferryroad"] = now["ways"]["ferryroad"][30:]; wide_ = {"auren": 16.5, "moat": 13.5, "pond": 30.}
     run = now["waters"]["run"]; a = np.array(run[1]).reshape(-1, 3); run[1] = r2(a[a[:, 2] < SEAM + 4]); waters = {k[6:]: w[k] for k in w if k.startswith("water_")}
     now["waters"].update({{"auren": "south_auren"}.get(k, k): [wide_.get(k, 2.6), r2(a[::4])] for k, a in waters.items()}); now["laid"]["pass"][1] = [q for q in now["laid"]["pass"][1] if q[0] != "border"]; now["laid"].update({k: [list(c), q] for k, (c, q) in LAID.items()}); json.dump(now, open(f"{GAME}/plan.json", "w"), separators=(",", ":")); pour(w, waters)
 

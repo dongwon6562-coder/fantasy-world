@@ -5,14 +5,14 @@ IN = os.path.join(HERE, "../roadinn")
 src = open(os.path.join(IN, "folk_look.py")).read().split("put('adelheid'")[0].replace("__file__", repr(os.path.join(IN, "folk_look.py")))
 exec(src)
 if sys.argv[1:] == ["look"]:
-    put('brunhild','등대지기 브룬힐트','woman','woman',{28:.50,12:.42},[-.55,1.25,.95],4501,.55,'woman_middle',1.35,[.82,.715,.625],[.85,.65,.85,.75],[.92,.76,.67],'braid','none',.80,[1.1,1.1,-.2],'trousers shirt tunic sash pouch shoes',{**M,"SLEEVES":"long","TUNIC":".09"},'blue',('F2',.88,.90),GY,
-        dict(shirt=L(.50,.46,.38,s=.5),tunic=W(.045,.065,.105,s=.45),trousers=W(.075,.065,.055,s=.55),leather__belt=LE(.10,.055,.03),leather__shoes=LE(.05,.035,.025)),dict(cheek_wide=2,hollow=2.5,nose_long=1.5,chin_out=.5),spots=26,moles=2,tired=.5)
+    put('brunhild','등대지기 브룬힐트','woman','woman',{28:.50,12:.42},[-.55,1.25,.95],4501,.55,'woman_middle',1.35,[.82,.715,.625],[.85,.65,.85,.75],[.92,.76,.67],'braid','none',.70,[.9,1.0,.4],'gown skirt shawl pouch shoes',M,'blue',('F2',.88,.90),GY,
+        dict(gown=W(.045,.065,.105,s=.45),skirt=W(.045,.065,.105,s=.5),shawl=W(.30,.28,.24,s=.4),leather__shoes=LE(.05,.035,.025)),dict(cheek_wide=2,hollow=2.5,nose_long=1.5,chin_out=.5),spots=26,moles=2,tired=.5)
     put('alban','벌치기 알반','man','man',{20:.50,31:.44},[1.05,-1.0,-.4],4502,1.2,'man_middle',1.3,[.88,.775,.69],[.45,.2,.75,.35],[.97,.80,.70],'capped','full',.22,[1.15,1.2,.45],'trousers shirt vest satchel shoes hat',{**M,"HAT":"straw"},'brown',('M3',.95,.94),RD,
-        dict(shirt=L(.70,.63,.48,s=.4),trousers=W(.13,.105,.07,s=.5),vest=W(.24,.17,.055,s=.4),hat=L(.62,.48,.23,s=.3),leather__satchelstrap=LE(.15,.08,.04)),dict(cheek_wide=2.5,nose_wide=1.5,nose_up=.5),freckles=.5,moles=2)
+        dict(shirt=L(.70,.63,.48,s=.4),trousers=W(.13,.105,.07,s=.5),vest=W(.24,.17,.055,s=.4),hat=L(.62,.48,.23,s=.3),leather__satchelstrap=LE(.15,.08,.04),leather__shoes=LE(.075,.045,.025)),dict(cheek_wide=2.5,nose_wide=1.5,nose_up=.5),freckles=.5,moles=2)
     put('tamina','뱃사공 타미나','woman','woman',{10:.52,16:.42},[.15,.75,.15],4503,1.1,'woman_young',1.25,[.80,.69,.595],[.05,.1,.25,.05],[.95,.78,.67],'braid','none',0,[.9,1.05,.35],'trousers shirt vest sash shoes',{**M,"SLEEVES":"long"},'green',('F1',.98,1.07),RD,
-        dict(shirt=L(.58,.52,.41,s=.5),vest=W(.20,.055,.035,s=.4),trousers=W(.065,.085,.095,s=.55),leather__belt=LE(.13,.07,.035)),dict(lips_full=1,cheek_wide=1.5,mouth_wide=1.5,eye_big=1),freckles=1.2,moles=1)
-    put('oswald','여관 "세 돛" 주인 오스발트','man','man',{22:.52,12:.42},[1.45,-1.25,.6],4504,1.05,'man_middle',1.6,[.79,.675,.58],[.7,.35,.85,.5],[.94,.74,.63],'short','whiskers',.45,[1.4,1.4,.25],'trousers shirt vest apron shoes',M,'brown',('M4',.92,1.0),BK,
-        dict(shirt=L(.60,.55,.46,s=.3),trousers=W(.06,.055,.06,s=.4),vest=W(.045,.10,.115,s=.35),apron=L(.60,.54,.44,s=.35)),dict(jaw_wide=2.5,nose_wide=2,nose_hump=1,cheek_wide=1),spots=14,moles=3,shadow=.5)
+        dict(shirt=L(.58,.52,.41,s=.5),vest=W(.20,.055,.035,s=.4),trousers=W(.065,.085,.095,s=.55),leather__belt=LE(.13,.07,.035),leather__shoes=LE(.06,.04,.028)),dict(lips_full=1,cheek_wide=1.5,mouth_wide=1.5,eye_big=1),freckles=1.2,moles=1)
+    put('oswald','여관 "세 돛" 주인 오스발트','man','man',{22:.52,12:.42},[1.45,-1.25,.6],4504,1.05,'man_middle',1.6,[.79,.675,.58],[.7,.35,.85,.5],[.94,.74,.63],'short','whiskers',.45,[1.4,1.4,.25],'trousers shirt vest sash pouch shoes',M,'brown',('M4',.92,1.0),BK,
+        dict(shirt=L(.60,.55,.46,s=.3),trousers=W(.06,.055,.06,s=.4),vest=W(.045,.10,.115,s=.35),leather__belt=LE(.10,.055,.03),leather__shoes=LE(.045,.03,.022)),dict(jaw_wide=2.5,nose_wide=2,nose_hump=1,cheek_wide=1),spots=14,moles=3,shadow=.5)
     sys.exit()
 W, H, O, D, SE = {}, {}, {}, {}, {}
 W['brunhild'] = dict(
@@ -91,7 +91,7 @@ se('oswald',autumn="장어가 제일 기름질 때입니다. 저도 그렇고요
 MD = ["morning","day"]; DU = ["dusk"]; EV = ["nightfall","night"]; DN = ["dawn"]
 def s(when, at, look, stay, do, **k): return dict(when=when, at=at, look=look, stay=stay, do=do.split(), wet=True, **k)
 DAY = dict(
- brunhild=[s(DN+MD,[1432.6,1953.4],[1296,1950],[80,130],"nod loosen",post=True),s(MD,[1448.6,1954.4],[1455,1960],[50,80],"wipe nod",post=True),s(DU+EV,[1433.4,1946.6],[1236,1946],[150,240],"nod loosen",post=True)],
+ brunhild=[s(DN+MD,[1436.4,1955.2],[1296,1950],[80,130],"nod loosen",post=True),s(MD,[1448.6,1954.4],[1455,1960],[50,80],"wipe nod",post=True),s(DU+EV,[1436.2,1946.4],[1236,1946],[150,240],"nod loosen",post=True)],
  alban=[s(DN+MD,[649.6,1941.0],[648,1938],[70,120],"nod wipe",post=True),s(MD,[651.6,1949.6],[655,1949],[50,80],"nod wipe",post=True),s(MD,[643.6,1957.8],[645,1961],[40,70],"nod wipe",post=True),s(DU+EV,[637.2,1948.6],[430,2080],[150,240],"nod loosen",post=True)],
  tamina=[s(DN+MD+DU,[1262.4,1941.2],[1299,1941.5],[90,150],"loosen nod",post=True),s(MD+DU,[1261.2,1935.2],[1236,1946],[40,70],"laugh nod",post=True),s(EV,[1181.8,1936.6],[1176,1936],[150,240],"nod laugh",post=True)],
  oswald=[s(DN+MD+DU+EV,[1171.4,1935.6],[1172,1943],[90,150],"nod wipe",post=True),s(MD+DU+EV,[1178.6,1935.4],[1181.8,1936.6],[40,70],"laugh wipe",post=True)])

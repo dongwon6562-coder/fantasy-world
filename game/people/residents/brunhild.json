@@ -42,27 +42,24 @@
 		"hair": {
 			"head": "braid",
 			"beard": "none",
-			"grey": 0.8,
+			"grey": 0.7,
 			"thin": 0.45,
 			"brow": [
-				1.1,
-				1.1,
-				-0.2
+				0.9,
+				1.0,
+				0.4
 			]
 		},
 		"wear": [
-			"trousers",
-			"shirt",
-			"tunic",
-			"sash",
+			"gown",
+			"skirt",
+			"shawl",
 			"pouch",
 			"shoes"
 		],
 		"leave_out": [],
 		"settings": {
-			"NECK": ".066",
-			"SLEEVES": "long",
-			"TUNIC": ".09"
+			"NECK": ".066"
 		},
 		"eye": "blue",
 		"voice": {
@@ -96,24 +93,7 @@
 		]
 	],
 	"clothes": {
-		"cloth__shirt": [
-			"linen",
-			{
-				"tint": [
-					0.5,
-					0.46,
-					0.38
-				],
-				"stain": [
-					0.33,
-					0.26,
-					0.17
-				],
-				"stain_amount": 0.5,
-				"through": 0.08
-			}
-		],
-		"cloth__tunic": [
+		"cloth__gown": [
 			"wool",
 			{
 				"tint": [
@@ -130,40 +110,38 @@
 				"sheen": 0.45
 			}
 		],
-		"cloth__trousers": [
+		"cloth__skirt": [
 			"wool",
 			{
 				"tint": [
-					0.075,
+					0.045,
 					0.065,
-					0.055
+					0.105
 				],
 				"stain": [
 					0.1,
 					0.08,
 					0.06
 				],
-				"stain_amount": 0.55,
+				"stain_amount": 0.5,
 				"sheen": 0.45
 			}
 		],
-		"leather__belt": [
-			"leather",
+		"cloth__shawl": [
+			"wool",
 			{
 				"tint": [
-					0.1,
-					0.055,
-					0.03
+					0.3,
+					0.28,
+					0.24
 				],
 				"stain": [
-					0.05,
-					0.03,
-					0.02
+					0.1,
+					0.08,
+					0.06
 				],
-				"stain_amount": 0.5,
-				"tiling": 12.0,
-				"rough": 0.5,
-				"sheen": 0.05
+				"stain_amount": 0.4,
+				"sheen": 0.45
 			}
 		],
 		"leather__shoes": [
@@ -194,8 +172,8 @@
 				"day"
 			],
 			"at": [
-				1432.6,
-				1953.4
+				1436.4,
+				1955.2
 			],
 			"look": [
 				1296,
@@ -243,8 +221,8 @@
 				"night"
 			],
 			"at": [
-				1433.4,
-				1946.6
+				1436.2,
+				1946.4
 			],
 			"look": [
 				1236,
