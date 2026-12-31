@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 L, R, T, B, C = -4010, 2190, -1848, 4152, 12
 BIG = [(-2030, -2000, 3.), (-1900, -1500, 1.), (-2060, -1100, 0.), (-1800, -700, -1.), (-1690, -250, -2.6), (-1880, 150, -4.), (-2230, 420, -5.), (-2240, 850, -6.4), (-2620, 1150, -8.), (-2820, 1600, -9.6), (-3240, 1800, -11.), (-3420, 2250, -12.6), (-3850, 2480, -14.), (-4200, 2800, -15.6)]
 AUREN2 = [(928, 1310, -4.9), (892, 1480, -5.4), (1010, 1700, -6.2), (1200, 1880, -7.), (1210, 2120, -7.8), (1010, 2330, -8.6), (800, 2540, -9.4), (790, 2800, -10.2), (980, 3030, -11.), (1240, 3230, -11.8), (1290, 3520, -12.6), (1120, 3780, -13.4), (1090, 4020, -14.), (1180, 4320, -15.)]
+REED = [(-1080, 1640, 13.8), (-1330, 1960, 9.), (-1720, 2280, 4.5), (-1960, 2620, 1.5), (-2130, 2980, -.5), (-2520, 3080, -3.), (-2860, 2760, -6.5), (-3140, 2480, -9.5), (-3420, 2250, -12.4)]          # 잠긴 마을의 호수에서 나와 갈대밭을 지나 큰 강으로
 MERE = [(-860, 1450, 150), (-1010, 1560, 110), (-740, 1330, 90)]; MEREW = 14.
 CELLS = {1: ("하얀 절벽과 나루", 64, R, 1310, 2700), 2: ("옛 전쟁의 들", 64, R, 2700, B), 3: ("고목 숲", -1350, 64, 130, 1750), 4: ("바람 언덕", -1350, 64, 1750, B), 5: ("큰 강과 다리 도시", -2700, -1350, -300, 1750), 6: ("서쪽 영주의 땅", L, -2700, -300, 1750),
          7: ("안개 갈대밭", -2700, -1350, 1750, B), 8: ("남서쪽 붉은 황야", L, -2700, 1750, B), 9: ("단풍 산", L, -1350, T, -300), 10: ("회색 산줄기", -1350, 64, T, -300)}
@@ -31,14 +32,14 @@ def border(z): return 1190 + 40 * fbm(z * .004, z * 0 + 1.7, 951, 3)
 
 
 def shape(b):
-    x, z = np.meshgrid(np.arange(L - 120, R + 121, C, float), np.arange(T - 120, B + 121, C, float)); n = fbm(x * .0026, z * .0026, 952, 4); wx, wz = x + 150 * n, z + 150 * fbm(x * .0026, z * .0026, 953, 4); ridge = lambda *l, r: bell(far(full(list(l)), wx, wz), r)
-    grey = ridge((-250, -70), (-420, -480), (-640, -900), (-560, -1400), (-760, -1950), r=230) + .7 * ridge((-560, -1400), (-150, -1650), (150, -1900), r=170)
+    x, z = np.meshgrid(np.arange(L - 120, R + 121, C, float), np.arange(T - 120, B + 121, C, float)); n = fbm(x * .0026, z * .0026, 952, 4); wx, wz = x + 150 * n, z + 150 * fbm(x * .0026, z * .0026, 953, 4); blob = lambda a, c, r, e=1.: bell(np.hypot((wx - a) / e, wz - c), r); ridge = lambda *l, r: bell(far(full(list(l)), wx, wz), r)
+    grey = ridge((-250, -70), (-420, -480), (-640, -900), (-560, -1400), (-760, -1950), r=230) + .7 * ridge((-560, -1400), (-150, -1650), (150, -1900), r=170) + 1.5 * ridge((700, -1800), (150, -1720), (-450, -1800), (-1050, -2050), r=300)          # 이미 만든 설산이 서쪽으로 낮아지며 이어진다
     maple = ridge((-2500, -1950), (-2750, -1500), (-3250, -1330), (-3700, -1400), (-4150, -1150), r=260) + .5 * ridge((-3250, -1330), (-3300, -800), (-3700, -450), r=170)
     chalk = ridge((1420, 1500), (1640, 1900), (1900, 2350), (1850, 2800), r=170) + .7 * ridge((2250, 1300), (2200, 2300), (2260, 3300), r=170); fort = ridge((1700, 3150), (1650, 3500), (1980, 3900), r=190)
-    old = ridge((-150, 500), (-350, 1050), (-120, 1700), (-420, 2150), r=190); wind = ridge((-900, 2150), (-560, 2900), (-240, 3400), (-500, 4100), r=230); moor = ridge((-3950, 3300), (-3400, 3700), (-2900, 4200), r=260) + .6 * ridge((-3100, 2600), (-3550, 2950), r=140); lord = .8 * ridge((-3950, 250), (-3500, 850), (-3900, 1400), r=240)
-    up = (.30 + .24 * n + 1.75 * grey + 1.5 * maple + .8 * chalk + .85 * fort + .62 * old + .6 * wind + .75 * moor + .6 * lord) * (.24 + .08 * fbm(x * .012, z * .012, 954, 3)); up *= 1 - .6 * bell(np.minimum(river(BIG, x, z)[0], river(AUREN2, x, z)[0]), 210)
+    old = ridge((-150, 500), (-350, 1050), (-120, 1700), (-420, 2150), r=190); wind = ridge((-900, 2150), (-560, 2900), (-240, 3400), (-500, 4100), r=230); moor = ridge((-3950, 3300), (-3400, 3700), (-2900, 4200), r=260) + .6 * ridge((-3100, 2600), (-3550, 2950), r=140) + .9 * smooth(.25, .6, blob(-3500, 3450, 760)); lord = .8 * ridge((-3950, 250), (-3500, 850), (-3900, 1400), r=240)
+    up = (.30 + .24 * n + 1.75 * grey + 1.5 * maple + .8 * chalk + .85 * fort + .62 * old + .6 * wind + .75 * moor + .6 * lord) * (.24 + .08 * fbm(x * .012, z * .012, 954, 3)); up *= 1 - .6 * bell(np.minimum(river(BIG, x, z)[0], river(AUREN2, x, z)[0]), 210); up *= 1 - .8 * bell(river(REED, x, z)[0], 420)
     up = np.maximum(up + .03, .012); H = 6 + 40 * up; fix = np.zeros(x.shape, np.uint8)
-    for l in (BIG, AUREN2): d, y, _ = river(l, x, z); m = (d < C * .8) & ((l is BIG) | (z > 1290)); H[m] = y[m]; fix[m] = 1
+    for l in (BIG, AUREN2, REED): d, y, _ = river(l, x, z); m = (d < C * .8) & ((l is not AUREN2) | (z > 1290)) & ~((l is REED) & (fix > 0)); H[m] = y[m]; fix[m] = 1
     m = mere(x, z) < 0; H[m] = MEREW; fix[m] = 1
     q = nd.map_coordinates(b["H"], [np.clip(z + 1810, 0, 3120), np.clip(x - 64, 0, 2080)], order=1); made = (x > 74) & (x < R) & (z < border(x)); keep = made.copy()
     vd = np.hypot((x - 10) / 150, (z + 90) / 210); vill = (x <= 74) & (vd < .8); low = -4 * smooth(-60, -120, z); q = np.where(vill, low, q); keep |= vill; H[keep] = q[keep]; fix[keep] = 1
@@ -48,7 +49,7 @@ def shape(b):
 def main(to):
     b = np.load(f"{OUT}/whole.npz"); x, z, H0, area, rec = shape(b); S = 4; X, Z = np.meshgrid(np.arange(L, R + 1, S, float), np.arange(T, B + 1, S, float)); H = nd.map_coordinates(H0, [(Z - z[0, 0]) / C, (X - x[0, 0]) / C], order=3); made = (X > 74) & (X < 2144) & (Z < border(X))
     old = lambda A, o=1: nd.map_coordinates(A, [np.clip(Z + 1810, 0, 3120), np.clip(X - 64, 0, 2080)], order=o); H = np.where(made, old(b["H"]), H + 1.8 * fbm(X * .02, Z * .02, 955, 3)); bd, by, _ = river(BIG, X, Z); ad, ay, _ = river(AUREN2, X, Z)
-    lv = old(np.nan_to_num(b["level"], nan=-999), 0); wet = made & (lv > -900) & (old(b["H"]) < lv + .02); wet |= (bd < 34) | ((ad < 24) & (Z > 1290)) | ((mere(X, Z) < 0) & ~made); f1 = fbm(X * .005, Z * .005, 956, 4); f2 = fbm(X * .02, Z * .02, 957, 3)
+    lv = old(np.nan_to_num(b["level"], nan=-999), 0); wet = made & (lv > -900) & (old(b["H"]) < lv + .02); wet |= (bd < 34) | (river(REED, X, Z)[0] < 13) | ((ad < 24) & (Z > 1290)) | ((mere(X, Z) < 0) & ~made); f1 = fbm(X * .005, Z * .005, 956, 4); f2 = fbm(X * .02, Z * .02, 957, 3)
     gz, gx = np.gradient(nd.gaussian_filter(H, 1.0), S); tilt = np.hypot(gx, gz); blob = lambda a, c, r, e=1.: bell(np.hypot((X - a) / e, Z - c), r)
     # 숲과 땅빛: 칸마다 다른 풍경
     elder = blob(-560, 950, 640) + .8 * blob(-250, 1500, 380); mapl = blob(-3000, -1150, 900, 1.3); reed = blob(-2050, 2900, 800); heath = blob(-3450, 3350, 850); flower = blob(430, 2100, 300, 1.4); chalk = blob(1650, 2050, 420) * smooth(.12, .3, tilt); war = blob(900, 3400, 700, 1.4)
@@ -57,7 +58,7 @@ def main(to):
     vl = np.load(f"{OUT}/veil_all.npz")["wood"]; F = np.where(made, old(vl), wood) > np.random.default_rng(2).random(X.shape) * .5 + .25; F &= ~wet
     mix = lambda a, c, k: a * (1 - np.clip(k, 0, 1)[..., None]) + np.array(c, float) * np.clip(k, 0, 1)[..., None]
     c = np.zeros(X.shape + (3,)) + [178, 176, 112]; c = mix(c, [150, 158, 96], smooth(-.1, .3, f1)); field = smooth(.05, .2, fbm(X * .008, Z * .008, 958, 2)) * np.maximum(blob(-3100, 900, 480, 1.3), blob(-1500, 700, 380)) * smooth(.14, .06, tilt); c = mix(c, [214, 188, 110], field * 1.3); c = mix(c, [168, 170, 120], reed); c = mix(c, [170, 112, 92], heath * .85); c = mix(c, [164, 128, 176], flower * 1.1); c = mix(c, [170, 158, 120], war * .7)
-    c = mix(c, [160, 148, 124], smooth(70, 105, H + 14 * f2)); c = mix(c, [148, 142, 136], smooth(.5, .8, tilt)); c = mix(c, [240, 236, 224], chalk * 1.4); c = mix(c, [238, 241, 246], smooth(140, 165, H + 20 * f2))
+    c = mix(c, [160, 148, 124], smooth(70, 105, H + 14 * f2)); c = mix(c, [148, 142, 136], smooth(.5, .8, tilt)); c = mix(c, [240, 236, 224], chalk * 1.4); c = mix(c, [238, 241, 246], smooth(125, 150, H + 20 * f2))
     sp = nd.gaussian_filter(np.random.default_rng(1).random(X.shape), .7); sp = (sp - sp.mean()) / sp.std(); tree = mix(mix(np.zeros(X.shape + (3,)) + [74, 102, 68], [48, 78, 62], elder), [186, 96, 52], mapl * 1.1); c = np.where(F[..., None], tree * (1 + .18 * sp[..., None]), c)
     li = np.array([-.6, .62, -.6]); li /= np.linalg.norm(li); nn = np.stack([-gx * 2, np.ones(gx.shape), -gz * 2], -1); nn /= np.linalg.norm(nn, axis=-1)[..., None]; sh = .42 + .92 * np.clip(nn @ li, 0, 1) + np.clip((H - nd.gaussian_filter(H, 12)) * .014, -.16, .12); c = c * sh[..., None]
     c = np.where(wet[..., None], [92, 138, 158], c); c = np.where((nd.binary_dilation(wet) & ~wet)[..., None], c * .65, c); im = Image.fromarray(np.clip(c, 0, 255).astype(np.uint8)); K = 1860 / im.width; im = im.resize((1860, int(im.height * K)), Image.LANCZOS); d = ImageDraw.Draw(im, "RGBA"); Q = lambda p: ((p[0] - L) / S * K, (p[1] - T) / S * K)

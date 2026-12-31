@@ -35,13 +35,19 @@ C["RIVERS"].append(k2((1.25, -1.6), (1.3, -.2), (1.2, 1.4), (.6, 3.0), (1.5, 4.8
 # 만드는 차례: 이름, 왼쪽 위(큰 도시에서 km), 가로, 세로
 STEPS = [("1 첫 출시", -4.0, -1.7, 6.2, 6.0), ("2 남쪽 강과 바닷가", -3.6, 4.4, 9.2, 6.4), ("3 서쪽 큰 들과 숲가", -12.6, -3.6, 8.4, 7.8), ("4 북쪽 언덕과 큰 강", -7.6, -8.4, 7.6, 4.6)]
 
+# 만든 땅 북쪽의 설산: 카르둔에서 서쪽으로 뻗어 나온 산줄기. 카엘룸에서 오는 강과 만든 땅 사이에 있다
+SPUR = [(-1.5, -1.8, .06), (-.4, -1.9, .30), (.8, -2.0, .46), (2.0, -2.0, .48), (3.2, -2.1, .46), (4.6, -2.3, .42), (6.2, -2.4, .34), (8.2, -2.2, .24), (10., -1.6, .10)]
+_t = np.linspace(0, len(SPUR) - 1, 90); _sx, _sy, _sh = (np.interp(_t, range(len(SPUR)), [q[i] for q in SPUR]) for i in range(3)); _r = nd.gaussian_filter(np.random.default_rng(5).normal(size=(H, W)), 5); _r /= _r.std(); _r2 = nd.gaussian_filter(np.random.default_rng(6).normal(size=(H, W)), 1.7); _r2 /= _r2.std()
+_g = np.zeros((H, W))
+for a_, b_, h_ in zip(_sx, _sy, _sh): _g = np.maximum(_g, h_ * np.exp(-((np.hypot(X - AX - a_ - .25 * _r, Y - AY - b_ - .2 * _r) / 1.0) ** 2)))
+HT = np.maximum(HT, _g * (.95 + .06 * _r + .045 * _r2)) * LAND
 
 def paint():
     gy, gx = np.gradient(nd.gaussian_filter(HT, 1.2) * 260); sh = np.clip(.98 + (-gx - gy) * .10, .45, 1.5)[..., None]; c = np.zeros((H, W, 3)) + [118, 160, 178]
     c += (smooth(-.25, 0, D) * 26)[..., None]
     for i, k in enumerate(keys): c = np.where((WHO == i)[..., None], TINT[k], c)
     soft = np.stack([nd.gaussian_filter(c[..., q] * LAND, 5) / np.maximum(nd.gaussian_filter(LAND.astype(float), 5), 1e-3) for q in range(3)], -1); c = np.where(LAND[..., None], soft, c)
-    rock = smooth(.22, .5, HT)[..., None]; c = np.where(LAND[..., None], c * (1 - .55 * rock) + np.array([140, 128, 118]) * .55 * rock, c); snow = (smooth(.62, .85, HT) * smooth(.45, .3, np.arange(H)[:, None] / H))[..., None]; c = c * (1 - snow) + np.array([240, 243, 248]) * snow
+    rock = smooth(.22, .5, HT)[..., None]; c = np.where(LAND[..., None], c * (1 - .55 * rock) + np.array([140, 128, 118]) * .55 * rock, c); snow = (smooth(.62, .85, HT + .42 * np.minimum(_g * (1 + .1 * _r), .5) * (_g > 0)) * smooth(.45, .3, np.arange(H)[:, None] / H))[..., None]; c = c * (1 - snow) + np.array([240, 243, 248]) * snow
     return np.where(LAND[..., None], c * sh, c)
 
 
