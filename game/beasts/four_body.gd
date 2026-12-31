@@ -30,6 +30,8 @@ var back := false                ## 뒷걸음친다
 var leap := -1.0                 ## 뛰어넘는 중이면 0(떠오름)에서 1(내려앉음)
 var tack: Tack                   ## 안장과 굴레. 없으면 null
 
+var grown := 1.0                 ## 여느 것보다 큰 정도
+
 var _kind: Dictionary
 var _tall := 1.0                 # 늑대의 몸에 견준 다리 길이
 var _leg := 1.0
@@ -44,7 +46,7 @@ static func make(kind: String, tint := "") -> FourBody:
 
 func _ready() -> void:
 	_kind = KINDS[who]
-	size = _kind.size
+	size = _kind.size * grown
 	super()
 	_leg = _rest.root.y
 	_tall = _leg / 0.66

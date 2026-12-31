@@ -95,7 +95,7 @@ var _throw_wait := randf_range(2.0, 6.0)
 var hard := 1.0                  ## 여느 것보다 단단한 만큼
 var _spot: Spot
 var _searched := false
-var _prey: Companion             # 플레이어 대신 노리는 동료. 없으면 플레이어를 노린다
+var _prey: Object                  # 플레이어 대신 노리는 동료나 맞은편 병사. 없으면 플레이어를 노린다
 var _weigh := 0.0                # 누구를 노릴지 다시 따질 때까지
 
 
@@ -115,6 +115,11 @@ func harden(much: float) -> void:
 	for swing: String in _k.hurt:
 		_k.hurt[swing] *= minf(lerpf(1.0, much, 0.35), 1.5)
 	hp = _k.hp
+
+
+## 이름표와 레벨, 맞았을 때의 말을 고르는 이름
+func title() -> String:
+	return kind
 
 
 func _make_body() -> GoblinBody:
@@ -347,7 +352,7 @@ func _choose_prey(delta: float) -> void:
 
 
 ## 동료에게 맞고 그쪽으로 돌아선다
-func turn_on(friend: Companion) -> void:
+func turn_on(friend: Object) -> void:
 	if state != "swing" and state != "dead" and _is_hunting_ground(friend.at()):
 		_prey = friend
 		_weigh = randf_range(1.5, 3.0)
@@ -552,7 +557,7 @@ func _ramming(delta: float) -> void:
 		if _prey != null:
 			_prey.struck_by_beast(self, _k.hurt.ram)
 		else:
-			_player.wounds.hurt(_k.hurt.ram, chest(), kind, self)
+			_player.wounds.hurt(_k.hurt.ram, chest(), title(), self)
 		if state != "ram":           # 방패로 받아 쳐 냈다
 			return
 		_wait = 0.9
@@ -634,7 +639,7 @@ func _on_struck() -> void:
 	if _prey != null:
 		_prey.struck_by_beast(self, _k.hurt[_swing] * randf_range(0.9, 1.1))
 	elif not _player.wounds.fallen:
-		_player.wounds.hurt(_k.hurt[_swing] * randf_range(0.9, 1.1), chest(), kind, self)
+		_player.wounds.hurt(_k.hurt[_swing] * randf_range(0.9, 1.1), chest(), title(), self)
 		if _player.wounds.fallen and kind == "goblin":
 			body.speak("goblin_laugh", 3.0)
 
@@ -654,7 +659,7 @@ func _pound(way: Vector3) -> void:
 	if _prey != null:
 		_prey.struck_by_beast(self, much)
 	else:
-		_player.wounds.hurt(much, chest(), kind, self)
+		_player.wounds.hurt(much, chest(), title(), self)
 
 
 ## 내리친 자리에서 돌기둥이 사람 쪽으로 줄지어 솟는다. 옆으로 비키면 된다

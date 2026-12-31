@@ -111,7 +111,7 @@ func setup(kind: String, holds: String, look: float) -> void:
 	var model: Node3D = load("res://people/models/%s.glb" % shape).instantiate()
 	model.name = "Model"
 	add_child(model)
-	PersonLook.dress(model, shape)
+	_dress(model, shape)
 	var tint := Vector3(0.86, 0.85, 0.83) * Vector3(lerpf(0.80, 1.18, look), lerpf(0.86, 1.02, fmod(look * 7.0, 1.0)), lerpf(0.72, 1.10, fmod(look * 3.0, 1.0)))
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mesh.layers |= 2
@@ -134,7 +134,7 @@ func setup(kind: String, holds: String, look: float) -> void:
 	body.name = "Body"
 	get_parent().add_child(body)
 	body.owner = get_parent()
-	body.setup(model, _voice, shape, true)
+	body.setup(model, _voice, _poses(shape), true)
 	body.ease = 0.10
 	body.walk.quick = _kind.quick
 	_held = _make_held()
@@ -173,6 +173,15 @@ static func _grown(from: Dictionary) -> Dictionary:
 
 func _make_held() -> Node3D:
 	return Arms.make(weapon)
+
+
+func _dress(model: Node3D, shape: String) -> void:
+	PersonLook.dress(model, shape)
+
+
+## 서 있는 자세와 눈높이를 빌려 올 모형
+func _poses(shape: String) -> String:
+	return shape
 
 
 ## 몸 위에 더 입을 것이 있으면 여기서 입힌다
