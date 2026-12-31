@@ -3,7 +3,7 @@ extends RefCounted
 ## 수첩에 적을 것을 세상에서 모은다: 맡은 약속, 해 볼 만한 일, 배운 것.
 ## 한 가지는 {key, title, from, text, goal(길 안내의 목적지), ready(받으러 가거나 갚으러 갈 수 있다)}이다.
 
-const HUNTS := {"wolf": "place gate", "goblin_few": "site meadow", "goblin_camp": "site camp", "rockback": "place ruin", "troll": "site road", "warden": "place ruin", "wyvern": "place nest", "gaunt": "place icecave", "creeper": "place icecave", "tusker": "trail tusker", "bandit_den": "place den", "wild_farm": "place burnt", "wild_watch": "place watch", "wild_battle": "place battle", "wild_grove": "place grove", "wild_cave": "place wildcave", "wild_orchard": "place orchard", "wild_road": "place aurenbridge", "wild_abbey": "place abbey", "wild_quarry": "place quarry", "wild_lookout": "place lookout", "wild_grotto": "place flooded", "wild_tomb": "place barrow", "toad": "place marsh", "wild_silver": "place silvermine", "wild_fort": "place ruinfort", "wild_den": "place wolfden", "wild_riverfort": "place riverfort", "wild_wreck": "place wreck"}
+const HUNTS := {"wolf": "place gate", "goblin_few": "site meadow", "goblin_camp": "site camp", "rockback": "place ruin", "troll": "site road", "warden": "place ruin", "wyvern": "place nest", "gaunt": "place icecave", "creeper": "place icecave", "tusker": "trail tusker", "bandit_den": "place den", "wild_farm": "place burnt", "wild_watch": "place watch", "wild_battle": "place battle", "wild_grove": "place grove", "wild_cave": "place wildcave", "wild_orchard": "place orchard", "wild_road": "place aurenbridge", "wild_abbey": "place abbey", "wild_quarry": "place quarry", "wild_lookout": "place lookout", "wild_grotto": "place flooded", "wild_tomb": "place barrow", "toad": "place marsh", "wild_silver": "place silvermine", "wild_fort": "place ruinfort", "wild_den": "place wolfden", "wild_riverfort": "place riverfort", "wild_wreck": "place wreck", "wild_ogre": "place ogrepit", "wild_engine": "place engines"}
 const SEEKS := {"seek_ring": "place bridge", "seek_axe": "place pool", "seek_silk": "place den"}
 const IDEAS := 3                 ## 해 볼 만한 일은 이만큼만 적는다
 const FONDEST := 4
@@ -70,6 +70,8 @@ func promises() -> Array:
 	out.append_array(Throne.promises())
 	out.append_array(Envoys.promises())
 	out.append_array(Settlers.promises())
+	if is_instance_valid(OldWar.here):
+		out.append_array(OldWar.here.promises())
 	out.append_array(Flags.promises())
 	if HiddenPlaces.here != null:
 		out.append_array(HiddenPlaces.here.promises())

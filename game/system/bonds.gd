@@ -19,7 +19,7 @@ const FOND := {
 	"adelheid": ["thyme", "bread"], "lorenz": ["bread", "berry"], "anni": ["berry", "apple"], "gustav": ["bolete", "trout"], "luise": ["thyme", "berry"], "joachim": ["trout", "venison"], "viola": ["bread", "berry"],
 	"dorothea": ["chanterelle", "thyme"], "vinzenz": ["apple", "carrot"], "marco": ["trout", "chanterelle"], "clemens": ["root", "bread"], "heinrich": ["bread", "onion"], "katharina": ["venison", "apple"], "emil": ["berry", "bread"],
 	"mathilde": ["trout", "thyme"], "ruben": ["bread", "onion"], "richard": ["berry", "venison"], "frida": ["apple", "berry"],
-	"johanna": ["venison", "onion"], "wolfram": ["bread", "apple"], "odilia": ["thyme", "berry"], "florian": ["bread", "berry"], "brunhild": ["bread", "root"], "alban": ["thyme", "apple"], "tamina": ["apple", "venison"], "oswald": ["onion", "egg"], "griselda": ["apple", "egg"], "valeska": ["venison", "bread"], "anselm": ["berry", "root"],
+	"johanna": ["venison", "onion"], "wolfram": ["bread", "apple"], "odilia": ["thyme", "berry"], "florian": ["bread", "berry"], "brunhild": ["bread", "root"], "alban": ["thyme", "apple"], "tamina": ["apple", "venison"], "oswald": ["onion", "egg"], "hartwig": ["venison", "onion"], "benno": ["bread", "apple"], "gudrun": ["egg", "root"], "walburga": ["thyme", "bread"], "griselda": ["apple", "egg"], "valeska": ["venison", "bread"], "anselm": ["berry", "root"],
 }
 
 var points := {}                 ## 이름: 쌓인 정

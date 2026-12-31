@@ -8,7 +8,7 @@ const MEAL := 0.09               ## 한 입 먹을 때 낫는 만큼
 const FAINT := 0.45              ## 이보다 다치면 심장 소리가 들린다
 const WAKE := 0.75               ## 쓰러졌다 돌아왔을 때 적어도 이만큼은 성하다
 const WAKING := {"wolf": "정신이 들었다. 늑대가 울기 전이다.", "rock": "정신이 들었다. 돌무더기가 깨어나기 전이다.", "goblin": "정신이 들었다. 고블린이 덤비기 전이다.", "troll": "정신이 들었다. 돌트롤에게 맞기 전이다.", "husk": "정신이 들었다. 갑옷이 움직이기 전이다.", "warden": "정신이 들었다. 홀의 갑옷은 아직 잠들어 있다.", "lance": "정신이 들었다. 바닥돌을 밟기 전이다.", "fall": "정신이 들었다. 발을 헛디디기 전이다.", "wyvern": "정신이 들었다. 비룡이 덮치기 전이다.", "gaunt": "정신이 들었다. 서리귀가 울기 전이다.", "tusker": "정신이 들었다. 이끼엄니는 아직 진흙탕에서 자고 있다.", "boar": "정신이 들었다. 멧돼지는 아직 땅을 파고 있다.", "toad": "정신이 들었다. 늪은 아직 고요하다.", "creeper": "정신이 들었다. 호수는 아직 조용하다.", "icicle": "정신이 들었다. 고드름은 아직 매달려 있다.",
-	"bandit": "정신이 들었다. 소굴의 문은 아직 저 앞에 있다.", "pike": "정신이 들었다. 소굴의 문은 아직 저 앞에 있다.", "archer": "정신이 들었다. 소굴의 문은 아직 저 앞에 있다.", "chief": "정신이 들었다. 두목은 아직 의자에 앉아 있다."}
+	"bandit": "정신이 들었다. 소굴의 문은 아직 저 앞에 있다.", "pike": "정신이 들었다. 소굴의 문은 아직 저 앞에 있다.", "archer": "정신이 들었다. 소굴의 문은 아직 저 앞에 있다.", "risen": "정신이 들었다. 들은 아직 조용하다. 창들만 서 있다.", "ogre": "정신이 들었다. 오우거는 아직 뼈를 뜯고 있다.", "lancer": "정신이 들었다. 말발굽 소리는 아직 멀다.", "gatekeeper": "정신이 들었다. 성문은 아직 벽처럼 서 있다.", "chief": "정신이 들었다. 두목은 아직 의자에 앉아 있다."}
 ## 처음 맞았을 때, 많이 다쳤을 때 하는 말
 const BLOWS := {
 	"wolf": ["물렸다. 팔이 뜨겁다.", "피가 멎지 않는다. 더 물리면 위험하다."], "rock": ["숨이 턱 막힌다. 바위에 치인 것 같다.", "갈비뼈가 울린다. 한 번 더 받히면 못 일어난다."],
@@ -22,6 +22,8 @@ const BLOWS := {
 	"icicle": ["떨어진 고드름에 어깨가 찢겼다.", "머리 위를 살펴야 한다. 또 떨어진다."],
 	"bandit": ["칼끝이 어깨를 긁고 지나갔다.", "소매가 피로 젖었다. 문 쪽으로 물러서야 한다."], "pike": ["창끝이 옆구리를 스쳤다. 저건 멀리서도 닿는다.", "숨을 쉴 때마다 옆구리가 아프다. 거리를 벌려야 한다."],
 	"archer": ["화살이 팔을 스쳤다. 어디서 쏘는 거지?", "또 맞으면 못 버틴다. 기둥이나 천막 뒤로 숨어야 한다."], "chief": ["대검에 치였다. 두 팔이 저리다.", "눈앞이 흐리다. 저 칼을 한 번 더 받으면 끝이다."],
+	"risen": ["흙 묻은 날이 살을 파고들었다. 차갑다.", "눈앞의 불씨가 둘로 보인다. 말뚝 울 뒤로 물러나야 한다."], "ogre": ["나무에 깔린 것 같다. 갈비뼈가 운다.", "한 번만 더 맞으면 못 일어난다. 바위 뒤로 피해야 한다."],
+	"lancer": ["창에 받혀 몸이 떴다. 숨이 돌아오지 않는다.", "말발굽 소리가 다시 온다. 옆으로 비켜야 한다."], "gatekeeper": ["성문에 치였다. 두 팔이 저리다.", "무릎이 꺾인다. 마당의 돌 뒤로 숨을 돌려야 한다."],
 	"duel": ["칼등이 어깨를 때렸다. 저릿하다.", "숨이 차다. 다음 한 번이 셋째일지도 모른다."],
 	"lance": ["벽에서 돌창이 튀어나왔다.", "또 찔렸다. 바닥을 잘 보고 걸어야 한다."],
 }
@@ -72,7 +74,7 @@ func _ready() -> void:
 		var by := _woke
 		_woke = ""
 		health = maxf(health, WAKE)
-		get_tree().call_group.call_deferred("notice", "tell", WAKING.get(by, WAKING.wolf))
+		get_tree().call_group.call_deferred("notice", "tell", WAKING.get(_kin(by), WAKING.wolf))
 
 
 func remember() -> Dictionary:
@@ -82,6 +84,11 @@ func remember() -> Dictionary:
 func recall(kept: Dictionary) -> void:
 	health = clampf(kept.get("health", 1.0), 0.1, 1.0)
 	_eased = health > 0.95
+
+
+## 묻힌 병사는 직책이 달라도 같은 말을 한다
+static func _kin(by: String) -> String:
+	return "risen" if by.begins_with("risen") else by
 
 
 func words() -> String:
@@ -141,9 +148,9 @@ func hurt(amount: float, from: Vector3, by := "wolf", foe: Node = null) -> void:
 	elif by == "guard":
 		get_tree().call_group("notice", "tell", "경비병에게 맞았다. 버티면 더 맞는다.")
 	elif first:
-		get_tree().call_group("notice", "tell", BLOWS[by][0])
+		get_tree().call_group("notice", "tell", BLOWS[_kin(by)][0])
 	elif health < FAINT:
-		get_tree().call_group("notice", "tell", BLOWS[by][1])
+		get_tree().call_group("notice", "tell", BLOWS[_kin(by)][1])
 
 
 ## 높은 데서 떨어졌다. 막거나 비킬 수 없다

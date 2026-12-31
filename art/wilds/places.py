@@ -659,12 +659,15 @@ def lancet(piece, s, x, half, lo, hi, g, depth=.7):
             put(piece, "rock", turn(block((.36, .40, depth + .16), int(g.integers(9999)), sub=2), np.arctan2(-s.way[1], s.way[0]), p), tone=g.uniform(.6, 1))
 
 
+FINE = [.22, 12]          # 돌벽의 그물눈(m)과 줄의 수. 큰 성은 성기게 짠다(war_places.py)
+
+
 def pierced(piece, a, b, tops, thick, holes, seed, low=-.6):
     """창이 뚫린 돌벽. holes: (가운데, 반폭, 아래, 무지개가 시작하는 높이)"""
     g = np.random.default_rng(seed)
     a, b = np.array(a, float), np.array(b, float)
     L = np.linalg.norm(b - a); way = (b - a) / L; side = np.array([-way[1], way[0]])
-    xs = np.unique(np.concatenate([np.linspace(0, L, int(L / .22) + 1)] + [np.linspace(q[0] - q[1], q[0] + q[1], 11) for q in holes] + [np.clip([q[0] - q[1] - .002, q[0] + q[1] + .002], 0, L) for q in holes]))
+    xs = np.unique(np.concatenate([np.linspace(0, L, int(L / FINE[0]) + 1)] + [np.linspace(q[0] - q[1], q[0] + q[1], 11) for q in holes] + [np.clip([q[0] - q[1] - .002, q[0] + q[1] + .002], 0, L) for q in holes]))
     top = np.interp(xs, np.linspace(0, L, len(tops)), tops)
     top = top + .16 * np.round(fbm(xs * 1.6 + seed, xs * 0, seed + 3, 2) * 2.4)
 
@@ -683,7 +686,7 @@ def pierced(piece, a, b, tops, thick, holes, seed, low=-.6):
         for lo2, hi2 in parts:
             ok = ~np.isnan(lo2)
             i = np.flatnonzero(ok)
-            rows = np.linspace(0, 1, 12)
+            rows = np.linspace(0, 1, FINE[1])
             y = lo2[i][:, None] + (np.maximum(hi2[i], lo2[i]) - lo2[i])[:, None] * rows
             base = a + way * xs[i][:, None] + side * s * thick / 2
             n = .03 * fbm(xs[i][:, None] * 1.6 + 9 * s, y * 1.6, 17 + seed, 3)
@@ -692,9 +695,9 @@ def pierced(piece, a, b, tops, thick, holes, seed, low=-.6):
             o = np.array([side[0] * s, 0, side[1] * s])
             nn = np.where((nn @ o)[:, None] < 0, -nn, nn)
             t = H.fix(v, t, nn)
-            jump = xs[i][t // 12]          # 한 칸에 높이가 갑자기 바뀌는 데는 잇지 않는다
-            hh = hi2[i][t // 12]
-            t = t[(np.ptp(jump, axis=1) < .5) & (np.ptp(hh, axis=1) < 1.2)]
+            jump = xs[i][t // FINE[1]]          # 한 칸에 높이가 갑자기 바뀌는 데는 잇지 않는다
+            hh = hi2[i][t // FINE[1]]
+            t = t[(np.ptp(jump, axis=1) < max(.5, FINE[0] * 1.3)) & (np.ptp(hh, axis=1) < 1.2)]
             put(piece, "wall", (v, t, np.stack(np.broadcast_arrays(xs[i][:, None] / 2.3, -y / 2.3), -1).reshape(-1, 2), nn, sh), tone=.9)
     S_ = Side(a, b, side)
     for q in holes:

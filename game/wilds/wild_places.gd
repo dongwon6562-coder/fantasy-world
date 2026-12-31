@@ -7,6 +7,7 @@ const MODEL := "res://wilds/models/places.glb"
 const SOUTH := "res://wilds/models/south.glb"        ## 남쪽 땅의 것(art/wilds/south_places.py)
 const NORTH := "res://wilds/models/north.glb"        ## 북쪽 산지의 것(art/wilds/north_places.py)
 const WHITE := "res://wilds/models/white.glb"        ## 하얀 절벽과 나루의 것(art/wilds/white_places.py)
+const WAR := "res://wilds/models/war.glb"            ## 옛 전쟁의 들의 것(art/wilds/war_places.py)
 const HIDDEN := "res://roads/models/hidden.glb"    ## 길가에 숨은 곳(art/roads/places.py)
 const KORNAU := Vector2(856, -300)
 const MILL := Vector2(746, -434)
@@ -18,7 +19,8 @@ const ABBEY := Vector2(1606, 78)
 const QUARRY := Vector2(1500, -560)
 const MARSH := Vector2(1720, 176)
 const GATE := Vector2(2068, -284.5)
-const SPOTS := [["나루 읍", Vector2(1192, 1945), 110.0], ["하얀 절벽 등대", Vector2(1446, 1952), 34.0], ["석회 굽는 골짜기", Vector2(1530, 2215), 34.0], ["벌치기의 집", Vector2(640, 1950), 34.0], ["꽃 언덕의 그네", Vector2(430, 2080), 22.0], ["강 속의 요새", Vector2(911, 2447), 46.0], ["늙은 숲의 돌문", Vector2(250, 1610), 22.0],
+const SPOTS := [["쇠쟁기 마을", Vector2(960, 3905), 84.0], ["무너진 대성채", Vector2(1690, 3370), 62.0], ["병사들의 다리", Vector2(1270, 3318), 34.0], ["맹세의 돌", Vector2(560, 3420), 16.0], ["푸른 깃발 진지", Vector2(262, 3300), 36.0], ["검은 깃발 진지", Vector2(890, 3560), 34.0], ["부서진 투석기", Vector2(1478, 3500), 40.0], ["성 밑의 땅굴", Vector2(1586, 3398), 16.0], ["이름 없는 무덤", Vector2(1400, 3930), 30.0], ["오우거의 채석장", Vector2(1880, 3850), 36.0], ["까마귀 나무", Vector2(985, 3215), 22.0], ["버려진 마을", Vector2(1520, 3015), 44.0], ["꺼진 봉화대", Vector2(330, 3965), 20.0],
+	["나루 읍", Vector2(1192, 1945), 110.0], ["하얀 절벽 등대", Vector2(1446, 1952), 34.0], ["석회 굽는 골짜기", Vector2(1530, 2215), 34.0], ["벌치기의 집", Vector2(640, 1950), 34.0], ["꽃 언덕의 그네", Vector2(430, 2080), 22.0], ["강 속의 요새", Vector2(911, 2447), 46.0], ["늙은 숲의 돌문", Vector2(250, 1610), 22.0],
 	["광산 마을", Vector2(490, -1150), 70.0], ["구름 목장", Vector2(1645, -1150), 74.0], ["흔들다리", Vector2(1284, -950), 30.0], ["버려진 은광", Vector2(296, -1334), 24.0], ["무너진 산성", Vector2(845, -1322), 34.0], ["선돌 언덕", Vector2(1953, -1447), 24.0],
 	["외딴 탑", Vector2(641, -1568), 20.0], ["늑대굴", Vector2(986, -921), 18.0], ["산양 바위", Vector2(1560, -1530), 24.0], ["카르둔으로 가는 고개", Vector2(878, -1738), 28.0],
 	["밀밭 마을", KORNAU, 70.0], ["풍차 언덕", MILL, 26.0], ["양치기의 오두막", SHEPHERD, 22.0], ["과수원", ORCHARD, 42.0], ["낚시꾼의 집", FISHER, 20.0], ["길가 여관", INN, 30.0],
@@ -56,6 +58,13 @@ const LOOKS := {
 	"whitewash": ["res://alley/textures/stone", {tint = Color(1.62, 1.58, 1.48), saturation = 0.2, moss = 0.12, age = 0.6}],
 	"bloom": ["res://alley/textures/plaster", {tint = Color(0.38, 0.17, 0.48), saturation = 1.0}],
 	"shingle": ["res://alley/textures/timber", {tint = Color(0.66, 0.60, 0.53), saturation = 0.35, moss = 0.25, grime = 0.4}],
+	"oldwall": ["res://alley/textures/stone", {tint = Color(0.74, 0.71, 0.66), saturation = 0.45, moss = 0.62, age = 1.0}],
+	"oldrock": ["res://alley/textures/rock", {tint = Color(0.66, 0.63, 0.58), saturation = 0.45, moss = 0.55, age = 0.9}],
+	"feather": ["res://alley/textures/plaster", {tint = Color(0.020, 0.021, 0.026), saturation = 0.3, roughness_scale = 0.55}],
+	"cliff": ["res://mountain/textures/cliff", {tint = Color(0.95, 0.93, 0.90), saturation = 0.6, moss = 0.25, age = 0.4}],
+	"azure": ["res://inn/textures/linen", {tint = Color(0.095, 0.165, 0.34), saturation = 0.9}],
+	"sable": ["res://inn/textures/linen", {tint = Color(0.075, 0.068, 0.072), saturation = 0.5}],
+	"deadwood": ["res://alley/textures/timber", {tint = Color(0.78, 0.74, 0.70), saturation = 0.15, moss = 0.05}],
 	"iron": ["res://alley/textures/rock", {tint = Color(0.15, 0.14, 0.135), metal = 0.5, roughness_scale = 0.75, saturation = 0.15}],
 }
 const SMALL := ["pane", "iron", "gold", "logend", "bark", "dark", "sack", "painted", "flower", "leafy", "cheese", "rug", "clay"]      ## 멀리서는 보이지 않는 것
@@ -63,7 +72,7 @@ const NEAR := 620.0              ## 이 안에 들면 세운다
 const RIVER := -0.84             ## 낚시꾼의 집 앞을 흐르는 물의 높이
 const SAIL_AT := Vector3(0, 10.1, 3.25)
 const WHEEL_AT := Vector3(4.55, 0.35, 0)
-const PUFFS := {"smelter": Vector3(0, 8.0, 0), "kiln": Vector3(0, 2.3, 0), "smokehouse": Vector3(0, 4.0, 0), "spring": Vector3(0, 0.2, 0), "limekiln": Vector3(0, 6.6, 0), "shipinn": Vector3(6.0, 12.9, -0.7), "townhigh": Vector3(-2.4, 15.0, 0.5), "beehouse": Vector3(-2.0, 7.4, -0.5)}      ## 연기나 김이 오르는 자리
+const PUFFS := {"ironforge": Vector3(-2.9, 8.6, -2.4), "scraphouse": Vector3(2.4, 7.0, -0.5), "smelter": Vector3(0, 8.0, 0), "kiln": Vector3(0, 2.3, 0), "smokehouse": Vector3(0, 4.0, 0), "spring": Vector3(0, 0.2, 0), "limekiln": Vector3(0, 6.6, 0), "shipinn": Vector3(6.0, 12.9, -0.7), "townhigh": Vector3(-2.4, 15.0, 0.5), "beehouse": Vector3(-2.0, 7.4, -0.5)}      ## 연기나 김이 오르는 자리
 
 ## 조각을 놓는 자리: [조각, 자리, 앞이 바라보는 쪽(0은 남쪽), 크기, 높이]
 static var LAID := {
@@ -85,7 +94,7 @@ static var LAID := {
 	"fields": [Vector2(960, -100), [["scarecrow", Vector2(792, -120), 0.6], ["scarecrow", Vector2(905, -190), 2.2], ["scarecrow", Vector2(985, -330), 1.0], ["scarecrow", Vector2(940, 20), 0.2], ["scarecrow", Vector2(1010, -170), 3.0], ["scarecrow", Vector2(720, 60), 1.4]]],
 }
 const SWAP := 27.0          ## 이보다 멀면 단순한 모형으로 바꾼다(모형의 반지름을 더한다)
-const FAR := {"pave": 420.0, "square": 420.0, "crates": 130.0, "lamp": 220.0, "laundry": 150.0, "stall": 260.0, "townhouse": 620.0, "townhigh": 760.0, "shipinn": 760.0, "netloft": 560.0, "warehouse": 700.0, "customs": 1100.0, "quay": 620.0, "harbourcrane": 760.0, "halls": 560.0, "slipway": 420.0, "riverboat": 420.0, "ferryboat": 260.0, "beacon": 1800.0, "beehouse": 520.0, "hives": 150.0, "swingtree": 260.0, "riverfort": 1100.0, "oldspan": 700.0, "mossring": 300.0, "whitearch": 1100.0, "stack": 1100.0, "limekiln": 520.0, "colossus": 700.0, "greatribs": 560.0, "hunterstand": 420.0, "hermitage": 420.0, "starfall": 320.0, "brokenwain": 320.0, "wreck": 320.0, "hollowlog": 220.0, "coldcamp": 200.0, "waycamp": 260.0, "barrowsword": 180.0, "drywell": 180.0, "fairyring": 120.0, "minehigh": 620.0, "minehouse": 560.0, "smelter": 620.0, "headframe": 620.0, "orecart": 130.0, "adit": 380.0, "chalethigh": 620.0, "chalet": 560.0, "cheesehut": 420.0, "sway": 620.0, "fort": 900.0, "keep": 1100.0, "henge": 560.0, "spire": 1500.0, "den": 300.0, "chapel": 1300.0, "lookout": 900.0, "press": 700.0, "stonehigh": 620.0, "stonehouse": 560.0, "lakehigh": 620.0, "lakehouse": 560.0, "watermill": 620.0, "waterwheel": 420.0, "boathouse": 420.0, "smokehouse": 380.0, "kiln": 300.0, "barrow": 300.0, "cave": 300.0, "border": 200.0, "passcairn": 260.0, "netrack": 170.0, "spring": 200.0, "tent": 200.0, "mill": 2200.0, "sails": 1600.0, "gate": 1500.0, "belfry": 1300.0, "nave": 900.0, "span": 800.0, "inn": 700.0, "barn": 600.0, "farmhouse": 560.0, "longhouse": 560.0, "cottage": 520.0, "store": 420.0, "arch": 420.0, "stable": 380.0, "cabin": 360.0, "cloister": 360.0, "crane": 260.0, "fold": 260.0, "hut": 320.0, "wagon": 150.0, "scarecrow": 190.0, "boat": 160.0, "jetty": 260.0, "blocks": 180.0}
+const FAR := {"keepnorth": 1500.0, "keepwest": 1500.0, "keepsouth": 1500.0, "keepeast": 1300.0, "keepgate": 1500.0, "keepdonjon": 2200.0, "keepchapel": 700.0, "keepyard": 420.0, "soldierbridge": 900.0, "pavilion": 520.0, "warbanner": 420.0, "stakes": 300.0, "mantlet": 260.0, "ballista": 320.0, "trebuchet": 900.0, "shotpile": 220.0, "siegetower": 1200.0, "weaponrack": 140.0, "coldfire": 140.0, "warmine": 380.0, "scraphouse": 560.0, "scraphigh": 620.0, "ironforge": 620.0, "scrapheap": 300.0, "spearfence": 280.0, "swordcairn": 420.0, "oathstone": 420.0, "lonesword": 320.0, "graves": 320.0, "ribs": 240.0, "ogreden": 560.0, "ogrefire": 300.0, "crowtree": 900.0, "shell": 560.0, "coldbeacon": 1100.0, "pave": 420.0, "square": 420.0, "crates": 130.0, "lamp": 220.0, "laundry": 150.0, "stall": 260.0, "townhouse": 620.0, "townhigh": 760.0, "shipinn": 760.0, "netloft": 560.0, "warehouse": 700.0, "customs": 1100.0, "quay": 620.0, "harbourcrane": 760.0, "halls": 560.0, "slipway": 420.0, "riverboat": 420.0, "ferryboat": 260.0, "beacon": 1800.0, "beehouse": 520.0, "hives": 150.0, "swingtree": 260.0, "riverfort": 1100.0, "oldspan": 700.0, "mossring": 300.0, "whitearch": 1100.0, "stack": 1100.0, "limekiln": 520.0, "colossus": 700.0, "greatribs": 560.0, "hunterstand": 420.0, "hermitage": 420.0, "starfall": 320.0, "brokenwain": 320.0, "wreck": 320.0, "hollowlog": 220.0, "coldcamp": 200.0, "waycamp": 260.0, "barrowsword": 180.0, "drywell": 180.0, "fairyring": 120.0, "minehigh": 620.0, "minehouse": 560.0, "smelter": 620.0, "headframe": 620.0, "orecart": 130.0, "adit": 380.0, "chalethigh": 620.0, "chalet": 560.0, "cheesehut": 420.0, "sway": 620.0, "fort": 900.0, "keep": 1100.0, "henge": 560.0, "spire": 1500.0, "den": 300.0, "chapel": 1300.0, "lookout": 900.0, "press": 700.0, "stonehigh": 620.0, "stonehouse": 560.0, "lakehigh": 620.0, "lakehouse": 560.0, "watermill": 620.0, "waterwheel": 420.0, "boathouse": 420.0, "smokehouse": 380.0, "kiln": 300.0, "barrow": 300.0, "cave": 300.0, "border": 200.0, "passcairn": 260.0, "netrack": 170.0, "spring": 200.0, "tent": 200.0, "mill": 2200.0, "sails": 1600.0, "gate": 1500.0, "belfry": 1300.0, "nave": 900.0, "span": 800.0, "inn": 700.0, "barn": 600.0, "farmhouse": 560.0, "longhouse": 560.0, "cottage": 520.0, "store": 420.0, "arch": 420.0, "stable": 380.0, "cabin": 360.0, "cloister": 360.0, "crane": 260.0, "fold": 260.0, "hut": 320.0, "wagon": 150.0, "scarecrow": 190.0, "boat": 160.0, "jetty": 260.0, "blocks": 180.0}
 
 static var pieces := {}          ## 조각: {재질: 모형}
 static var solids := {}
@@ -115,7 +124,7 @@ func _init() -> void:
 static func gather() -> void:
 	if not pieces.is_empty():
 		return
-	for file: String in [MODEL, SOUTH, NORTH, WHITE, HIDDEN, WildThings.MODEL, MountainThings.MODEL]:
+	for file: String in [MODEL, SOUTH, NORTH, WHITE, WAR, HIDDEN, WildThings.MODEL, MountainThings.MODEL]:
 		var all: Node = load(file).instantiate()
 		for node: MeshInstance3D in all.find_children("*", "MeshInstance3D", true, false):
 			var name := String(node.name).split("__")

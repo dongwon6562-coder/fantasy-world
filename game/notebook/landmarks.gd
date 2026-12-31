@@ -103,9 +103,23 @@ const PLACES := {
 	"chalkdragon": ["하얀 용의 언덕", Vector3(1700.0, 98.5, 1812.0), "언덕에 새긴 하얀 용. 멀리서 보아야 용으로 보인다.", 0.0],
 	"limepit": ["석회 굽는 골짜기", Vector3(1640.0, 57.0, 2438.0), "하얀 돌을 구워 성벽의 회를 만드는 곳. 가마는 며칠이고 식지 않는다.", 0.0],
 	"threadfall": ["실폭포", Vector3(1322.0, 4.4, 1734.0), "절벽 가운데의 구멍에서 솟아 실처럼 떨어지는 물.", 0.0],
+	"irontown": ["쇠쟁기 마을", Vector3(960.0, -4.3, 3905.0), "옛 방패로 벽을 바른 마을. 밭을 갈면 쟁기 끝에 투구가 걸린다.", 0.0],
+	"warfield": ["창이 꽂힌 들", Vector3(560.0, 3.0, 3428.0), "창 천이백 자루가 마흔 해째 서 있는 들. 한가운데에 맹세의 돌이 있다.", 0.0],
+	"warkeep": ["무너진 대성채", Vector3(1740.0, 50.7, 3386.0), "세 번 빼앗기고 네 번 되찾은 성. 성문 한 짝이 보이지 않는다.", 0.0],
+	"soldierbridge": ["병사들의 다리", Vector3(1236.0, -5.7, 3322.0), "끊긴 돌다리를 병사들이 나무로 이어 놓았다. 어느 편 병사였는지는 적혀 있지 않다.", 0.0],
+	"bluecamp": ["푸른 깃발 진지", Vector3(266.0, 19.5, 3300.0), "아우렌펠트 병사들이 묵던 자리. 천막의 줄이 아직 팽팽하다.", 0.0],
+	"blackcamp": ["검은 깃발 진지", Vector3(890.0, 2.3, 3558.0), "카르둔 병사들이 묵던 자리. 식은 모닥불에 그릇 여덟이 걸려 있다.", 0.0],
+	"engines": ["부서진 투석기", Vector3(1478.0, 4.5, 3498.0), "대성채를 두드리던 나무 거인들. 팔이 꺾인 채 하늘을 가리킨다.", 0.0],
+	"minemouth": ["성 밑의 땅굴", Vector3(1580.0, 18.9, 3398.0), "성벽을 무너뜨리려고 판 굴. 받침목 하나를 아무도 불태우지 않았다.", 0.0],
+	"nameless": ["이름 없는 무덤", Vector3(1396.0, 20.9, 3932.0), "누구인지 모르는 이들을 묻은 언덕. 한 사람이 이름을 찾아 적고 있다.", 0.0],
+	"ogrepit": ["오우거의 채석장", Vector3(1872.0, 56.2, 3850.0), "갈비뼈로 울타리를 친 채석장. 연기가 오르면 배가 고픈 것이다.", 0.0],
+	"crowtree": ["까마귀 나무", Vector3(978.0, 4.6, 3222.0), "까마귀 열여섯이 사는 죽은 나무. 들에서 무슨 일이 있으면 먼저 안다.", 0.0],
+	"lostvillage": ["버려진 마을", Vector3(1519.0, 27.1, 3018.0), "하룻밤에 떠난 마을. 우물의 두레박이 아직 젖어 있다.", 0.0],
+	"coldbeacon": ["꺼진 봉화대", Vector3(338.0, 56.6, 3966.0), "전쟁을 알리던 불. 끝났다는 불은 올리지 못했다.", 0.0],
+	"poppyhill": ["붉은 꽃 언덕", Vector3(636.0, 13.5, 3792.0), "붉은 꽃이 덮은 언덕. 꽃밭 가운데에 칼 하나가 서 있다.", 0.0],
 	"top": ["산꼭대기", Vector3(-237.0, 136.1, -66.0), "마을과 숲과 도시가 모두 내려다보인다.", 0.0],
 }
-const FOUND := ["ruin", "camp", "den", "hollow", "hut", "rope", "nest", "top", "burnt", "battle", "stones", "lake", "stonebridge", "watch", "grove", "wildcave", "kornau", "windmill", "shepherd", "orchard", "aurenbridge", "fisher", "wayinn", "abbey", "quarry", "marsh", "eastgate", "envoycamp", "burntrick", "lakeside", "vinehill", "flooded", "barrow", "deerwood", "boarvale", "islechapel", "kilns", "watermill", "hotspring", "lookout", "southpass", "minetown", "cloudfarm", "bigfalls", "skylake", "silvermine", "ruinfort", "henge", "wolfden", "ibexrock", "lonetower", "swaybridge", "kpass", "naru", "lighthouse", "landing", "whitearch", "wreck", "riverfort", "heathtop", "beeyard", "mossring", "chalkdragon", "limepit", "threadfall"]          ## 가 보아야 지도에 적히는 곳
+const FOUND := ["ruin", "camp", "den", "hollow", "hut", "rope", "nest", "top", "burnt", "battle", "stones", "lake", "stonebridge", "watch", "grove", "wildcave", "kornau", "windmill", "shepherd", "orchard", "aurenbridge", "fisher", "wayinn", "abbey", "quarry", "marsh", "eastgate", "envoycamp", "burntrick", "lakeside", "vinehill", "flooded", "barrow", "deerwood", "boarvale", "islechapel", "kilns", "watermill", "hotspring", "lookout", "southpass", "minetown", "cloudfarm", "bigfalls", "skylake", "silvermine", "ruinfort", "henge", "wolfden", "ibexrock", "lonetower", "swaybridge", "kpass", "naru", "lighthouse", "landing", "whitearch", "wreck", "riverfort", "heathtop", "beeyard", "mossring", "chalkdragon", "limepit", "threadfall", "irontown", "warfield", "warkeep", "soldierbridge", "bluecamp", "blackcamp", "engines", "minemouth", "nameless", "ogrepit", "crowtree", "lostvillage", "coldbeacon", "poppyhill"]          ## 가 보아야 지도에 적히는 곳
 const NEAR := 9.0
 
 

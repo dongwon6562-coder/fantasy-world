@@ -209,7 +209,7 @@ def whole_way(way, R):
     return np.vstack([head, over_bridge(way, R)[len(head):]])
 
 
-SOUTH = 2870.                                  # 만든 땅의 남쪽 끝
+SOUTH = 4222.                                  # 만든 땅의 남쪽 끝
 
 
 def far_height(x, z):
@@ -218,7 +218,7 @@ def far_height(x, z):
     from geo import fbm
     from nature import land_height
     h = land_height(x, -z)
-    z_ = z - np.clip(z - 1310, 0, 1300)          # 남쪽 땅(art/wilds/white.py)을 넓힌 만큼 세상의 끝도 남쪽으로 물러선다
+    z_ = z - np.clip(z - 1310, 0, 2652)          # 남쪽 땅(art/wilds/white.py, war.py)을 넓힌 만큼 세상의 끝도 남쪽으로 물러선다
     away = np.hypot(x + 60, z_ + 60)
     roll = R.smooth(300, 800, away)
     h = h + roll * (22 * fbm(x * .0045, z * .0045, 261, 3) - 10)
@@ -230,7 +230,7 @@ def far_height(x, z):
     range_ = range_ * np.where(x > 0, R.smooth(0, 520, gap), 1)
     # 남쪽 땅(art/wilds/wide.py)을 두른 숲의 언덕. 큰 강이 빠져나가는 골짜기는 낮다
     comb = np.clip(1 - np.abs(fbm(x * .0052 + 3, z * .0052, 263, 4)) * 2.1, 0, 1)
-    valley = np.exp(-((x - np.interp(z, [1310, 1560, 1950, 2300, 2447, 2620, 2820, 3040, 3300, 3700, 4900], [925, 930, 1290, 1030, 900, 862, 782, 850, 980, 860, 900])) / 95) ** 2) * R.smooth(1150, 1300, z)
+    valley = np.exp(-((x - np.interp(z, [1310, 1560, 1950, 2300, 2447, 2620, 2820, 2985, 3135, 3318, 3560, 3830, 3950, 4222, 4700, 6200], [925, 930, 1290, 1030, 900, 862, 782, 905, 1165, 1270, 1262, 1092, 1088, 1178, 1140, 1080])) / 95) ** 2) * R.smooth(1150, 1300, z)
     south = np.maximum(R.smooth(1130, 1330, z) * R.smooth(-250, 40, x), R.smooth(260, 40, x) * R.smooth(270, 460, z) * R.smooth(-900, -300, x))
     h = h + south * (16 + 46 * comb) * (1 - valley) * R.smooth(2900, 2300, away)
     h = h * (1 - valley) - 3.5 * valley
@@ -293,12 +293,12 @@ def far():
     a = np.arange(n) * 2 * np.pi / n
     r, a = np.meshgrid(rings, a, indexing="ij")
     x, z = mid[0] + r * np.cos(a) * 1.0, mid[1] + r * np.sin(a)
-    z = z + 1300 * np.clip((z - 1310) / 1200, 0, 1)
+    z = z + 2652 * np.clip((z - 1310) / 1200, 0, 1)
     h = far_height(x, z) + worn(x, z) + meet(x, z)
     # 이미 땅이 있는 데서는 그 밑으로 내려간다
     inside = np.maximum(np.minimum.reduce([x + 252, 252 - x, z + 340, 132 - z]), np.minimum.reduce([x - R.X0 - 6, R.X1 - x, z - R.Z0 - 6, R.Z1 - 6 - z]))
     inside = np.maximum(inside, np.maximum(np.minimum.reduce([x - 90, 2144 - x, z + 770, SOUTH - z]), np.minimum.reduce([x - 64, 2144 - x, z + 1810, -700 - z])))          # 동쪽 벌판과 북쪽 산지(art/wilds)
-    h = h - 9 * R.smooth(-1, 14, inside)
+    h = h - 9 * R.smooth(-1, 14, inside) - 110 * R.smooth(14, 110, inside)          # 안쪽 깊은 데는 아주 내려, 성긴 세모가 낮은 골짜기의 마을을 덮지 않게 한다
     around = np.maximum.reduce([np.minimum.reduce([x - 300, 2844 - x, z + 2510, SOUTH + 700 - z]), np.minimum.reduce([x + 640, 2844 - x, z + 2510, -760 - z]), np.minimum.reduce([x + 640, 2844 - x, z - 1340, SOUTH + 700 - z])])          # 동쪽 벌판의 둘레에는 아래에서 촘촘한 띠를 따로 덮는다
     h = h - 26 * R.smooth(20, 140, around)
     v = np.stack([x, h, z], -1)

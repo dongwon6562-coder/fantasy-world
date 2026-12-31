@@ -9,6 +9,8 @@ const LONG := 0.70
 var _speed := Vector3.ZERO
 var _hurt := 0.0
 var _by: Brute
+var at_foe: Node3D               ## 맞은편 병사를 노리고 쏘았으면 그 병사
+var called := "archer"
 var _player: Node3D
 var _time := 0.0
 var _stuck := false
@@ -53,7 +55,14 @@ func _physics_process(delta: float) -> void:
 	var off := near - _player.global_position
 	if Vector2(off.x, off.z).length() < 0.30 and off.y > 0.0 and off.y < 1.8 and not (wall and from.distance_to(wall.position) < from.distance_to(near)):
 		if _player.sidestep._since > _player.sidestep.SAFE:
-			_player.wounds.hurt(_hurt, from, "archer", null)
+			_player.wounds.hurt(_hurt, from, called, null)
+			_play()
+			_done()
+			return
+	if at_foe != null and is_instance_valid(at_foe) and at_foe.can_be_hit():
+		var mark: Vector3 = at_foe.chest()
+		if Geometry3D.get_closest_point_to_segment(mark, from, to).distance_to(mark) < 0.55:
+			at_foe.pierced(from, _hurt)
 			_play()
 			_done()
 			return

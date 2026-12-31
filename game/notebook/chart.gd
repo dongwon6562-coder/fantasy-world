@@ -18,6 +18,8 @@ const SHEETS := {
 	"far": "res://notebook/chart_south_1.webp",
 	"white": "res://notebook/chart_white_0.webp",         # 맨 밑에 이어지는 둘. 하얀 절벽과 나루 읍
 	"cliff": "res://notebook/chart_white_1.webp",
+	"war": "res://notebook/chart_war_0.webp",             # 그 밑의 둘. 옛 전쟁의 들
+	"keep": "res://notebook/chart_war_1.webp",
 }
 const PICTURE_SIZE := Vector2(2448, 2754)
 const CITY_SIZE := Vector2(2448, 2430)
@@ -28,6 +30,8 @@ const SOUTH_AT := Vector2(2448, 5940)
 const SOUTH_SIZE := Vector2(37224, 14940)
 const WHITE_AT := Vector2(2448, 20880)
 const WHITE_SIZE := Vector2(37224, 21600)
+const WAR_AT := Vector2(2448, 42480)
+const WAR_SIZE := Vector2(37224, 18720)
 const NORTH_AT := Vector2(2448, -25560)
 const NORTH_SIZE := Vector2(37224, 15552)
 const RUIN_AT := Vector2(403, 206)
@@ -93,7 +97,7 @@ func _process(_delta: float) -> void:
 
 ## 이어 붙인 종이 전체. 큰 도시는 마을 지도의 위쪽, 산은 두 장의 왼쪽이라 0보다 작다
 static func _whole() -> Rect2:
-	return Rect2(-MOUNTAIN_SIZE.x, -CITY_SIZE.y, PICTURE_SIZE.x + MOUNTAIN_SIZE.x, MOUNTAIN_SIZE.y).merge(Rect2(WILDS_AT, WILDS_SIZE)).merge(Rect2(SOUTH_AT, SOUTH_SIZE)).merge(Rect2(NORTH_AT, NORTH_SIZE)).merge(Rect2(WHITE_AT, WHITE_SIZE))
+	return Rect2(-MOUNTAIN_SIZE.x, -CITY_SIZE.y, PICTURE_SIZE.x + MOUNTAIN_SIZE.x, MOUNTAIN_SIZE.y).merge(Rect2(WILDS_AT, WILDS_SIZE)).merge(Rect2(SOUTH_AT, SOUTH_SIZE)).merge(Rect2(NORTH_AT, NORTH_SIZE)).merge(Rect2(WHITE_AT, WHITE_SIZE)).merge(Rect2(WAR_AT, WAR_SIZE))
 
 
 static func spot(at: Vector3) -> Vector2:
@@ -215,6 +219,9 @@ func _draw() -> void:
 		var low: String = ["white", "cliff"][half]
 		if _sheets.has(low):
 			draw_texture_rect(_sheets[low], Rect2(_on_page(WHITE_AT + WHITE_SIZE * Vector2(0.5 * half, 0.0)), WHITE_SIZE * Vector2(0.5, 1.0) * _scale), false)
+		var last: String = ["war", "keep"][half]
+		if _sheets.has(last):
+			draw_texture_rect(_sheets[last], Rect2(_on_page(WAR_AT + WAR_SIZE * Vector2(0.5 * half, 0.0)), WAR_SIZE * Vector2(0.5, 1.0) * _scale), false)
 	if "ruin" in found and _sheets.has("ruin"):
 		draw_texture_rect(_sheets.ruin, Rect2(_on_page(RUIN_AT), _sheets.ruin.get_size() * _scale), false)
 	_draw_way()

@@ -51,6 +51,11 @@ const SITES := {
 	"wild_riverfort": {at = Vector3(911, 0, 2447), quest = "wild_riverfort", again = 13, hard = 2.7, night = true, models = ["troll"], who = [
 		["husk", "blade", 0.16, Vector2(-11.0, 1.2), 1.5], ["husk", "blade", 0.42, Vector2(11.4, -1.0), -1.5], ["husk", "blade", 0.66, Vector2(-4.0, -8.0), 0.6], ["husk", "blade", 0.33, Vector2(3.6, 2.4), -2.4],
 		["husk", "blade", 0.84, Vector2(-11.4, 14.0), 2.2], ["husk", "blade", 0.95, Vector2(10.8, 12.0), -2.4], ["husk", "blade", 0.27, Vector2(1.6, -14.0), 0.1]]},
+	"wild_ogre": {at = Vector3(1880, 0, 3850), quest = "wild_ogre", again = 16, models = ["ogre"], who = [["ogre", "log", 0.36, Vector2(-7.5, -1.2), 1.2], ["ogre", "log", 0.71, Vector2(7.0, 11.0), 2.6]]},
+	"wild_lost": {at = Vector3(1520, 0, 3015), quest = "wild_lost", again = 12, night = true, side = "blue", models = ["risen_shield", "risen_spear", "risen_bow"], who = [
+		["risen_shield", "", 0.2, Vector2(2.0, 4.0), 0.4], ["risen_spear", "", 0.5, Vector2(-5.0, 6.5), 2.2], ["risen_shield", "", 0.8, Vector2(12.0, 12.0), -1.2], ["risen_bow", "", 0.3, Vector2(18.0, 4.0), -2.0], ["risen_spear", "", 0.9, Vector2(4.0, -8.0), 1.0]]},
+	"wild_engine": {at = Vector3(1478, 0, 3500), quest = "wild_engine", again = 12, night = true, side = "black", models = ["risen_shield", "risen_spear", "risen_bow", "risen_horn"], who = [
+		["risen_horn", "", 0.3, Vector2(-2.0, 2.0), 1.5], ["risen_shield", "", 0.6, Vector2(6.0, -6.0), 1.2], ["risen_shield", "", 0.1, Vector2(8.0, 5.0), 1.8], ["risen_spear", "", 0.7, Vector2(1.0, 10.0), 0.3], ["risen_bow", "", 0.4, Vector2(-14.0, -6.0), 1.4]]},
 	"wild_wreck": {at = Vector3(1096, 0, 2284), quest = "wild_wreck", again = 11, hard = 2.5, models = ["bandit1", "bandit2", "bandit3", "bandit4"], who = [
 		["bandit", "sword", 0.23, Vector2(-3.4, 2.2), -1.4], ["bandit", "sword", 0.59, Vector2(4.4, 1.6), 1.2], ["pike", "spear", 0.34, Vector2(-1.0, -5.4), 2.9], ["pike", "spear", 0.79, Vector2(5.6, -4.2), 2.4], ["archer", "bow", 0.43, Vector2(-7.6, -2.2), -2.0], ["archer", "bow", 0.72, Vector2(8.6, 3.0), 1.6], ["bandit", "sword", 0.93, Vector2(0.8, 7.0), 0.3]]},
 	"wild_cave": {at = Vector3(481.5, 0, -161), quest = "wild_cave", again = 30, hard = 7.0, who = [["troll", "log", 0.02, Vector2(0, 0), -1.35]]},
@@ -114,6 +119,16 @@ class Band:
 		for one: Brute in living():
 			if one != who and one.global_position.distance_to(who.global_position) < far:
 				one.notice(false)
+
+	# 묻힌 병사(risen.gd)가 묻는 것. 무리 하나에는 맞은편이 없다
+	func foes_of(_who: Node3D) -> Array:
+		return []
+
+	func fallen_of(who: Risen) -> Array:
+		return get_children().filter(func(one: Node) -> bool: return one is Risen and one.side == who.side and one.state in ["dead", "still"] and not one.last and one.global_position.distance_to(who.global_position) < Risen.CALLS)
+
+	func betrayed(_who: Risen) -> void:
+		pass
 
 	func is_broken() -> bool:
 		return total > 1 and coming < 1 and living().size() <= ceili(total / 3.0)
@@ -212,7 +227,7 @@ func _process(delta: float) -> void:
 			_ahead.erase(site)
 		elif away < COME and Forest.is_outside(player.global_position) and not Deep.holds(player.global_position) and is_there(site) and (site != "den" or is_instance_valid(Den.here) and Den.here.is_built()) and _is_loaded(site):
 			_bring(site)
-	_mind(danger or RoadEvents.is_fighting())
+	_mind(danger or RoadEvents.is_fighting() or OldWar.is_fighting())
 
 
 ## 싸우는 동안에는 저절로 저장하지 않는다. 쓰러지면 싸우기 바로 전으로 돌아간다
@@ -230,7 +245,7 @@ func _is_loaded(site: String) -> bool:
 	if not _ahead.has(site):
 		var files := PackedStringArray(Arms.MODELS)
 		for one: String in SITES[site].get("models", [SITES[site].who[0][0]]):
-			files.append_array(PersonLook.needs(one))
+			files.append_array(PersonLook.needs(one) if one not in RisenBody.MADE else RisenBody.needs(one))
 		_ahead[site] = Ahead.new(files)
 	return _ahead[site].is_ready()
 
@@ -260,14 +275,17 @@ func _place(band: Variant, i: int) -> void:
 	var one: Array = SITES[band.site].who[i]
 	var at: Vector3 = SITES[band.site].at + Vector3(one[3].x, 0, one[3].y)
 	at.y = _ground(at) if not SITES[band.site].has("room") else _floor(SITES[band.site].room, at)
-	var brute: Brute = Bandit.new(one[0]) if one[0] in Bandit.PEOPLE else Sentinel.new() if one[0] == "husk" else Brute.new(one[0])
+	var brute: Brute = Bandit.new(one[0]) if one[0] in Bandit.PEOPLE else Sentinel.new() if one[0] == "husk" else Ogre.new() if one[0] == "ogre" else Risen.new(one[0].trim_prefix("risen_"), SITES[band.site].side) if one[0].begins_with("risen_") else Brute.new(one[0])
 	if SITES[band.site].has("hard"):
 		brute.harden(SITES[band.site].hard)
 	brute.band = band
 	band.add_child(brute)
 	band.coming -= 1
 	brute.gone.connect(_on_gone.bind(band.site, one[0], i))
-	brute.setup(one[1], one[2], at, one[4])
+	if brute is Risen:
+		brute.place(at, one[4], one[2])
+	else:
+		brute.setup(one[1], one[2], at, one[4])
 	if brute is Sentinel:             # 받침이 없는 갑옷은 처음부터 깨어서 거닌다
 		brute.state = "idle"
 	if one.size() > 5 and brute is Bandit:

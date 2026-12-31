@@ -25,15 +25,20 @@ const INGOT := 6                 ## 볼프람의 쇳덩이. 고철로 쳐서 여
 const WINE := 3
 const FERRY := 2
 const HONEY := 3
+const SPEARS := 14               ## 하르트비히가 들에서 뽑아 온 창 두 자루
+const SCRAP := 8                 ## 고철 한 묶음. 볼프람보다 싸게 팔고, 더 싸게 사 간다
+const SCRAP_PAY := 5
+const SCRAP_GET := 3
 const NOT_TODAY := ["keep", "다음에 할게요."]
 
 var _slept := -1                 # 도로테아의 객실에서 자고 일어난 날
 var _gave := -1                  # 루이제가 사과를 준 날
+var _scolded := false            # 하르트비히가 없어진 창 이야기를 했다
 
 
 func remember() -> Dictionary:
 	var kept := super()
-	kept.merge({slept = _slept, gave = _gave})
+	kept.merge({slept = _slept, gave = _gave, scolded = _scolded})
 	return kept
 
 
@@ -41,6 +46,7 @@ func recall(kept: Dictionary) -> void:
 	super(kept)
 	_slept = int(kept.get("slept", -1))
 	_gave = int(kept.get("gave", -1))
+	_scolded = kept.get("scolded", false)
 
 
 ## 이 고장의 사람은 숲 너머 마을에서 우는 늑대를 모른다
@@ -56,7 +62,29 @@ func _greeting() -> String:
 	if _who == "dorothea" and _slept == Day.count:
 		_slept = -1
 		return "room_up"
+	if _who == "hartwig" and _war() != null and _war().stole and not _scolded:
+		_scolded = true
+		return "stolen"
 	return super()
+
+
+static func _war() -> OldWar:
+	return OldWar.here if is_instance_valid(OldWar.here) else null
+
+
+## 옛 전쟁의 들에 사는 넷에게만 있는 말. 들에서 무슨 일이 있었는지에 따라 달라진다
+func _war_topics() -> Array:
+	var war := _war()
+	if war == null:
+		return []
+	if war.end != "":
+		return [["after_" + war.end, "이제 밤에 들이 조용하죠?"]]
+	match _who:
+		"hartwig" when war.told and not war.has_stall():
+			return [["spear_give", "구드룬이 망치를 내려놨어요."]] if war.word else [["spear_buy", "들에서 뽑아 온 창 두 자루를 살게요. (동전 %s 닢)" % Purse.words(SPEARS)], ["spear_ask", "그 창은 제자리에 돌려놔야 해요."]]
+		"gudrun" when war.told and not war.word and not war.has_stall():
+			return [["stop", "들에서 뽑아 온 창은 녹이지 말아 주세요."]]
+	return []
 
 
 static func meal() -> int:
@@ -129,7 +157,15 @@ func _topics() -> Array:
 			now.append(["sacks_king", "왕의 이름으로 밀을 봉해 두면 어때요?"])
 		"lorenz" when Settlers.stage == "open":
 			now.append(["sacks_tell", "촌장이 밀을 공작에게 넘기려고 해요."])
+	if _who in ["hartwig", "benno", "gudrun", "walburga"]:
+		now.append_array(_war_topics())
+	if _who == "hartwig" and Indoors.now() == "":
+		now.append(["scrap", "고철을 살게요. (여덟 몫에 동전 %s 닢)" % Purse.words(SCRAP_PAY)])
+		if Gear.count("scrap") >= SCRAP:
+			now.append(["scrap_sell", "고철을 팔게요. (여덟 몫에 동전 %s 닢)" % Purse.words(SCRAP_GET)])
 	var usual := topics
+	if _who == "hartwig" and _war() != null and _war().end != "":
+		usual = topics.filter(func(topic: Array) -> bool: return topic[0] != "night")
 	if Settlers.stage != "":         # 이미 알아챘으면 다시 묻지 않는다
 		usual = topics.filter(func(topic: Array) -> bool: return topic[0] not in ["granary", "nightcart"])
 	if _who == "luise" and Settlers.orchard >= 0:
@@ -171,6 +207,36 @@ func _answer(topic: String) -> void:
 				_trade("trade")
 			else:
 				_say("broke", _offer_topics)
+		"scrap":
+			if Purse.pay(SCRAP_PAY):
+				Gear.gain({"scrap": SCRAP})
+				_trade("trade")
+			else:
+				_say("broke", _offer_topics)
+		"scrap_sell":
+			if Gear.take("scrap", SCRAP):
+				Purse.gain(SCRAP_GET)
+				_trade("sell")
+			else:
+				_offer_topics()
+		"spear_buy":
+			if Purse.pay(SPEARS):
+				_hand_over("spear_buy")
+			else:
+				_say("broke", _offer_topics)
+		"spear_give":
+			_hand_over("spear_give")
+		"stop":
+			if _war().seen:
+				_war().word = true
+				Bonds.add(_who, "work")
+				_war().changed.emit()
+			_say("stop_yes" if _war().seen else "stop_ask", _offer_topics)
+		"oath":
+			_say("oath", func() -> void:
+				if _war() != null:
+					_war().learn()
+				_offer_topics())
 		"wine":
 			if _player.is_holding():
 				_full_hands()
@@ -304,6 +370,18 @@ func _full_hands() -> void:
 func _trade(words: String) -> void:
 	Bonds.add(_who, "trade")
 	_say(words, _offer_topics)
+
+
+## 좌판의 창 두 자루를 받는다
+func _hand_over(words: String) -> void:
+	var war := _war()
+	war.bought = true
+	war.take("stall_a")
+	war.take("stall_b")
+	Bonds.add(_who, "trade")
+	_say(words, func() -> void:
+		_tell("창 두 자루를 받아 등에 멨다. 들의 돌 둘레에 도로 꽂자.")
+		_offer_topics())
 
 
 func _tell(words: String) -> void:

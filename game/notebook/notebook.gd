@@ -700,6 +700,11 @@ func _flag_page() -> void:
 		_throne_note(box)
 	if Settlers.stage != "" or not Settlers.clues.is_empty():
 		_wheat_note(box)
+	if is_instance_valid(OldWar.here) and OldWar.here.effects():
+		_heading(box, "옛 전쟁의 들")
+		var lines := OldWar.here.effects()
+		for i in lines.size():
+			_write(box, lines[i], 22 if i == 0 else 21, NoteStyle.RED if i == 0 and OldWar.here.end != "" else NoteStyle.INK)
 	if Flags.stage == "":
 		_heading(box, "갈림길")
 		_write(box, "아직 고를 일이 없었다. 언젠가 마을이 나에게도 물을 것이다.", 22, NoteStyle.FADED)

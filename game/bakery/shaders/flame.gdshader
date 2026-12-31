@@ -6,6 +6,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 uniform float speed = 1.0;
 uniform float wild = 1.0;      // 촛불은 0에 가깝게, 장작불은 1
 uniform float strength = 3.0;
+uniform float ghost = 0.0;     // 1이면 묻힌 병사들의 푸른 불
 varying float seed;
 
 void vertex() {
@@ -32,6 +33,7 @@ void fragment() {
 	float glow = smoothstep(-0.05, 0.35, body);
 	vec3 c = mix(vec3(1.0, 0.09, 0.008), vec3(1.0, 0.26, 0.025), core);
 	c = mix(c, mix(vec3(1.0, 0.72, 0.30), vec3(1.0, 0.50, 0.10), wild), core * core);
+	c = mix(c, vec3(c.g * 0.55, c.r * 0.50 + c.g * 0.25, c.r * 1.05), ghost);
 	// 바닥 쪽은 푸르스름하게 비친다
 	float fade = smoothstep(0.0, mix(0.06, 0.35, wild), y) * smoothstep(1.0, 0.8, y) * smoothstep(1.0, 0.8, abs(x));
 	ALBEDO = c * glow * (0.35 + 0.9 * core) * fade * strength;

@@ -5,6 +5,8 @@ extends MeshInstance3D
 const FAST := 11.5
 const DROP := 9.0
 
+var wide := 0.34                 ## 이만큼 가까이 지나가면 맞는다
+
 var _speed := Vector3.ZERO
 var _hurt := 0.0
 var _by: Node3D
@@ -82,8 +84,8 @@ func _physics_process(delta: float) -> void:
 	var wall := get_world_3d().direct_space_state.intersect_ray(query)
 	var body := Geometry3D.get_closest_point_to_segment(_player.global_position + Vector3(0, 1.0, 0), from, to)
 	var off := body - _player.global_position
-	if Vector2(off.x, off.z).length() < 0.34 and off.y > 0.0 and off.y < 1.8 and not wall:
-		_player.wounds.hurt(_hurt, from, "tusker" if _by is Tusker else "goblin", null)
+	if Vector2(off.x, off.z).length() < wide and off.y > 0.0 and off.y < 1.8 and not wall:
+		_player.wounds.hurt(_hurt, from, "tusker" if _by is Tusker else _by.title() if _by is Brute else "goblin", null)
 		_say("stone_land", 2.0)
 		_speed = -_speed * 0.12
 		global_position = body - (to - from).normalized() * 0.3

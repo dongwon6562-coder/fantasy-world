@@ -137,12 +137,16 @@ func setup(kind: String, holds: String, look: float) -> void:
 			_hit = true
 			struck.emit())
 	elif weapon == "sword":
-		_shield = Arms.make("shield")
+		_shield = _make_shield()
 		_shield.name = "Shield"
 		add_child(_shield)
 		for mesh: GeometryInstance3D in _shield.find_children("*", "MeshInstance3D", true, false):
 			mesh.layers |= 2
 			mesh.visibility_range_end = 45.0
+
+
+func _make_shield() -> Node3D:
+	return Arms.make("shield")
 
 
 func _make_held() -> Node3D:
