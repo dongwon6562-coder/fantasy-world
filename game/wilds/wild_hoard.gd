@@ -14,6 +14,11 @@ const HOARD := {
 	"road": {coins = 95, stuff = {"scrap": 10, "leather": 5, "blue": 3}, site = "wild_road", text = "통행세를 모아 둔 궤짝이다. 이름과 액수를 적은 종이가 들어 있다. 왕의 도장은 가짜다."},
 	"abbey": {coins = 80, stuff = {"blue": 6, "scrap": 6}, site = "wild_abbey", text = "제단 뒤에 숨겨 둔 궤짝이다. 맨 위의 쪽지에 \"돌아오면 다시 종을 치자\"고 적혀 있다."},
 	"quarry": {coins = 110, stuff = {"hide": 4, "scale": 4, "blue": 4}, site = "wild_quarry", text = "석공들이 두고 간 품삯이다. 망치 자국이 난 뚜껑을 트롤은 끝내 열지 못했다."},
+	"lookout": {coins = 120, stuff = {"scrap": 10, "leather": 6, "blue": 4}, site = "wild_lookout", text = "망대 밑에 묻은 궤짝이다. 벨마레 은화와 아우렌펠트 동전이 섞여 있다. 고개를 넘는 사람마다 한 닢씩."},
+	"tomb": {coins = 140, stuff = {"blue": 8, "scale": 3}, site = "wild_tomb", text = "돌관 발치의 궤짝이다. 왕의 이름은 지워졌고, 누가 남긴 글만 읽힌다. \"지키던 이들도 이제 쉬게 해 주시오.\""},
+	"grotto": {coins = 90, stuff = {"leather": 6, "charm": 4, "blue": 3}, site = "wild_grotto", text = "섬 위의 궤짝이다. 물고기 뼈와 단추와 은수저. 고블린이 예쁘다고 여긴 것은 다 들어 있다."},
+	"chapel": {coins = 60, stuff = {"blue": 5}, site = "", text = "제단 밑의 궤짝이다. 종을 치던 줄이 곱게 감겨 있다. 언젠가 다시 매달 생각이었나 보다."},
+	"kilns": {coins = 22, stuff = {"scrap": 6, "leather": 2}, site = "", text = "숯장이의 궤짝이다. 뚜껑에 손자국이 까맣게 찍혀 있다."},
 	"fisher": {coins = 24, stuff = {"fang": 2, "leather": 3}, site = "", text = "그물 더미 밑에 작은 궤짝이 있다. 안에 \"큰 물고기를 잡으면 배를 새로 산다\"고 적혀 있다."},
 	"shepherd": {coins = 18, stuff = {"pelt": 4, "leather": 2}, site = "", text = "양털 사이에 묻어 둔 궤짝이다. 양치기는 겨울을 날 돈을 남겨 두고 떠났다."},
 }
@@ -44,6 +49,11 @@ func _ready() -> void:
 	_lay("road", _ground(Vector2(1340.6, -170.4), 2.3), mesh)
 	_lay("abbey", _ground(Vector2(1616.2, 81.6), -PI / 2 - 0.25), mesh)
 	_lay("quarry", _ground(Vector2(1498.8, -561.8), -1.3), mesh)
+	_lay("lookout", _ground(Vector2(1301.5, 1118.5), 0.9), mesh)
+	_lay("tomb", Transform3D(Basis(), Indoors.spot("tomb", 0.0, 23.55)), mesh)
+	_lay("grotto", Transform3D(Basis(Vector3.UP, 0.5), Indoors.spot("cave", -7.5, 32.6, -1.23)), mesh)
+	_lay("chapel", _ground(Vector2(1006.5, 626.5), 0.35), mesh)
+	_lay("kilns", _ground(Vector2(569.5, 806.0), 2.0), mesh)
 	_lay("fisher", _ground(Vector2(1080.5, 180.5), -0.8), mesh)
 	_lay("shepherd", _ground(Vector2(649.0, -566.0), 1.0), mesh)
 

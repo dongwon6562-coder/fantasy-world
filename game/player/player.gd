@@ -108,8 +108,8 @@ func remember() -> Dictionary:
 	var at := _stood if _seated else MountainEdge.keepable(global_position)
 	if Castle.is_calm():              # 성 안에서 저장하면 앞마당에서 이어진다
 		at = Castle.YARD
-	elif RoadInn.within:              # 길가 여관 안에서 저장하면 문 앞에서 이어진다
-		at = RoadInn.step()
+	elif Indoors.now():               # 길가 여관이나 굴 안에서 저장하면 문 앞에서 이어진다
+		at = Indoors.step(Indoors.now())
 	if riding.is_on():               # 말 위에서 저장하면 내려선 자리에서 이어진다
 		var beside := riding._landing()
 		at = beside if beside.is_finite() else at
@@ -579,7 +579,7 @@ func _process(delta: float) -> void:
 	if riding.is_on():
 		speed = 0.0
 	elif floori(_walked / STRIDE) != stride_before and is_on_floor():
-		var ground := "wood" if RoadInn.within else "" if not Forest.is_outside(global_position) else Wilds.floor_at(global_position) if Wilds.holds(global_position) else "wood" if House.standing() and House.mine.has_floor(global_position) else "wood" if MountainThings.on_bridge(global_position) else "stone" if Ruin.has_floor(global_position) else "earth"
+		var ground: String = "wood" if RoadInn.within else VillageRoom.ROOMS[VillageRoom.within].foot if VillageRoom.within else "" if not Forest.is_outside(global_position) else Wilds.floor_at(global_position) if Wilds.holds(global_position) else "wood" if House.standing() and House.mine.has_floor(global_position) else "wood" if MountainThings.on_bridge(global_position) else "stone" if Ruin.has_floor(global_position) else "earth"
 		if ground in ["", "earth"] and Weather.snow > 0.25 and not Place.is_indoors(global_position):
 			ground = "snow"
 		if IceCave.holds(global_position):

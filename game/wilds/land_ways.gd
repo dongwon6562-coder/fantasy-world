@@ -1,7 +1,7 @@
 class_name LandWays
 extends RefCounted
 ## 넓은 땅의 마을과 집 둘레에서 길 찾기. 장소마다 처음 쓸 때 벽과 물을 1m 칸에 적어 두고, 그 뒤로는 그 칸만 읽는다.
-## 길가 여관의 안은 도면(roadinn/hall.json)의 가구를 피해 다닌다.
+## 길가 여관과 주막의 안은 도면(hall.json)의 가구를 피해 다닌다.
 
 const MARGIN := 34.0             ## 놓인 것들에서 이만큼 바깥까지 다닌다
 const BODY := 0.45               ## 벽에서 떨어져 걷는 거리
@@ -37,11 +37,11 @@ static func path(from: Vector3, to: Vector3) -> Array[Vector3]:
 	return way
 
 
-## 여관 안의 길. 자리는 도면의 (x, y)
-static func path_inside(from: Vector2, to: Vector2) -> Array[Vector2]:
-	if not _grids.has("room"):
-		_grids["room"] = _room_grid()
-	var way := _through(_grids["room"], from, to, ROOM_CELL, Vector2(RoadInn.plan.box[0], 0))
+## 방 안의 길. 자리는 도면의 (x, y)
+static func path_inside(room: String, from: Vector2, to: Vector2) -> Array[Vector2]:
+	if not _grids.has("in " + room):
+		_grids["in " + room] = _room_grid(room)
+	var way := _through(_grids["in " + room], from, to, ROOM_CELL, Vector2(Indoors.plan(room).box[0], 0))
 	way.append(to)
 	return way
 
@@ -128,16 +128,17 @@ static func _mark(grid: AStarGrid2D, a: Vector3, b: Vector3, c: Vector3, base: f
 							grid.set_point_solid(cell)
 
 
-static func _room_grid() -> AStarGrid2D:
-	var box: Array = RoadInn.plan.box
+static func _room_grid(room: String) -> AStarGrid2D:
+	var plan := Indoors.plan(room)
+	var box: Array = plan.box
 	var grid := _make(Rect2i(0, 0, ceili((box[1] - box[0]) / ROOM_CELL) + 1, ceili(box[2] / ROOM_CELL) + 1))
-	var wall: Array = RoadInn.plan.door                 # 객실의 칸막이. 문이 난 곳만 지난다
+	var wall: Array = plan.get("door", [])              # 여관 객실의 칸막이. 문이 난 곳만 지난다
 	for x in grid.region.size.x:
 		for y in grid.region.size.y:
 			var at := Vector2(x, y) * ROOM_CELL + Vector2(box[0], 0)
 			var shut: bool = at.x < box[0] + 0.3 or at.x > box[1] - 0.3 or at.y < 0.25 or at.y > box[2] - 0.3
-			shut = shut or absf(at.x - RoadInn.plan.wall - 0.06) < 0.32 and (at.y < wall[0] + 0.25 or at.y > wall[0] + wall[1] - 0.25)
-			for one: Array in RoadInn.plan.solid:
+			shut = shut or not wall.is_empty() and absf(at.x - plan.wall - 0.06) < 0.32 and (at.y < wall[0] + 0.25 or at.y > wall[0] + wall[1] - 0.25)
+			for one: Array in plan.solid:
 				shut = shut or absf(at.x - one[0]) < one[2] / 2 + 0.2 and absf(at.y - one[1]) < one[3] / 2 + 0.2
 			if shut:
 				grid.set_point_solid(Vector2i(x, y))

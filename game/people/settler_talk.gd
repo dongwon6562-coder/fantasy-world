@@ -14,8 +14,13 @@ const LETTER := 6
 ## 짐수레가 가는 곳: [이름, 자리, 보는 곳, 값]
 const RIDES := {
 	"kornau": ["밀밭 마을", Vector2(846, -299), Vector2(872, -300), 3], "inn": ["길가 여관", Vector2(1474, -209), Vector2(1482, -221), 3],
+	"lake": ["호숫가 마을", Vector2(783, 646), Vector2(810, 640), 4], "vine": ["포도 언덕 마을", Vector2(1527, 711), Vector2(1510, 722), 4],
 	"gate": ["동쪽 관문", Vector2(2041, -283), Vector2(2068, -284), 3], "city": ["아우렌부르크 성문 앞", Vector2(96, -152), Vector2(60, -152), 5],
 }
+const MEAL := 3                  ## 그물 주막의 송어 수프
+const CATCH_SOUP := ["trout", "onion", "turnip", "thyme"]
+const WINE := 3
+const FERRY := 2
 const NOT_TODAY := ["keep", "다음에 할게요."]
 
 var _slept := -1                 # 도로테아의 객실에서 자고 일어난 날
@@ -40,7 +45,7 @@ func hear_howl() -> void:
 
 
 func _wants_prompt() -> bool:
-	return super() and (RoadInn.here == null or not RoadInn.here.is_moving())
+	return super() and not Indoors.is_moving()
 
 
 func _greeting() -> String:
@@ -56,7 +61,7 @@ static func meal() -> int:
 
 ## 짐수레를 태워 주는 사람이 갈 수 있는 곳
 func _roads() -> Array:
-	return ["kornau", "gate", "city"] if _who == "vinzenz" else ["inn", "city"]
+	return ["kornau", "lake", "vine", "gate", "city"] if _who == "vinzenz" else ["inn", "lake", "city"]
 
 
 func _topics() -> Array:
@@ -66,6 +71,14 @@ func _topics() -> Array:
 			now.append(["ale", "맥주 한 잔 주세요. (동전 %s 닢)" % Purse.words(ALE)])
 			now.append(["meal", "따뜻한 저녁 한 그릇 주세요. (동전 %s 닢)" % Purse.words(meal())])
 			now.append(["room", "하룻밤 묵을 방 있어요? (동전 %s 닢)" % Purse.words(ROOM)])
+		"mathilde" when Indoors.now() == "lakehall":
+			now.append(["ale", "맥주 한 잔 주세요. (동전 %s 닢)" % Purse.words(ALE)])
+			now.append(["meal", "송어 수프 한 그릇 주세요. (동전 %s 닢)" % Purse.words(MEAL)])
+			now.append(["fish", "송어를 팔게요."])
+		"richard" when Indoors.now() == "cellar":
+			now.append(["wine", "포도주 한 잔 맛볼게요. (동전 %s 닢)" % Purse.words(WINE)])
+		"ruben" when Indoors.now() == "":
+			now.append(["ferry", "섬까지 태워 주세요. (동전 %s 닢)" % Purse.words(FERRY)])
 		"marco":
 			now.append(["shop", "벨마레 물건을 보여 주세요."])
 			if BUYS.keys().any(func(item: String) -> bool: return Gear.count(item) > 0):
@@ -125,11 +138,27 @@ func _answer(topic: String) -> void:
 				_full_hands()
 			elif _player.hunger.full > 0.94:
 				_say("full", _offer_topics)
-			elif Purse.pay(meal()):
-				_player.hold_bread(Soup.new(STEW))
+			elif Purse.pay(MEAL if _who == "mathilde" else meal()):
+				_player.hold_bread(Soup.new(CATCH_SOUP if _who == "mathilde" else STEW))
 				_trade("meal")
 			else:
 				_say("broke", _offer_topics)
+		"wine":
+			if _player.is_holding():
+				_full_hands()
+			elif Purse.pay(WINE):
+				_player.hold_bread(Wine.new())
+				_trade("wine")
+			else:
+				_say("broke", _offer_topics)
+		"ferry":
+			if not Purse.pay(FERRY):
+				_say("broke", _offer_topics)
+				return
+			Bonds.add(_who, "trade")
+			_say("ferry_go", func() -> void:
+				_end_talk()
+				Ferry.here.cross(true))
 		"room":
 			if Day.PARTS[Day.part][0] in ["morning", "day"]:
 				_say("room_early", _offer_topics)

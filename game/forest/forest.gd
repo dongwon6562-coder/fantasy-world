@@ -179,7 +179,7 @@ func take_tree(kind: String, index: int) -> void:
 
 
 ## 물에 번지는 둥근 물결
-func ring(at: Vector3, strength: float) -> void:
+func ring(at: Vector3, strength: float, on: Node3D = self, level := NAN) -> void:
 	var node := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2.ONE
@@ -187,8 +187,8 @@ func ring(at: Vector3, strength: float) -> void:
 	var material := _shader("ring")
 	node.material_override = material
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(node)
-	node.global_position = Vector3(at.x, on_stream(at).y + 0.012, at.z)
+	on.add_child(node)
+	node.global_position = Vector3(at.x, (on_stream(at).y if is_nan(level) else level) + 0.012, at.z)
 	var spread := create_tween()
 	spread.tween_method(func(t: float) -> void:
 		node.scale = Vector3.ONE * lerpf(0.1, 0.6 + 1.6 * strength, sqrt(t))

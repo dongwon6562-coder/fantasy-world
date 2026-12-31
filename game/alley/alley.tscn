@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://castle/castle.gd" id="castle"]
 [ext_resource type="Script" path="res://wilds/road_inn.gd" id="roadinn"]
+[ext_resource type="Script" path="res://wilds/village_room.gd" id="villageroom"]
 [ext_resource type="Script" path="res://wilds/settled_land.gd" id="settled"]
 [ext_resource type="Script" path="res://alley/alley.gd" id="1"]
 [ext_resource type="PackedScene" path="res://alley/models/static.glb" id="2"]
@@ -160,6 +161,9 @@ script = ExtResource("wilds")
 
 [node name="RoadInn" type="Node3D" parent="."]
 script = ExtResource("roadinn")
+
+[node name="VillageRoom" type="Node3D" parent="."]
+script = ExtResource("villageroom")
 
 [node name="SettledLand" type="Node3D" parent="."]
 script = ExtResource("settled")
@@ -331,6 +335,26 @@ who = "dorg"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
 visible = false
 who = "bernhard"
+
+[node name="Mathilde" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "mathilde"
+
+[node name="Ruben" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "ruben"
+
+[node name="Richard" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "richard"
+
+[node name="Frida" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
+visible = false
+who = "frida"
 
 [node name="Lothar" parent="." instance=ExtResource("31")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, 28.2)

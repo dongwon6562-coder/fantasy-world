@@ -77,6 +77,8 @@ const NOTES := {
 	"clemens emperor_doctor": "황제의 의사는 '열이 없었다, 아픈 데가 없었다'는 말만 되풀이했다.",
 	"heinrich oldland_river": "강바닥에 돌로 깐 길이 있다. 옛사람들이 강을 옮겼다.",
 	"katharina kardun_king": "침략할 때 날짜를 적은 편지를 먼저 보낸다고 한다.",
+	"mathilde emperor_rumors": "황제가 쓰러지던 달, 등불을 끈 큰 배가 거울 호수를 지나갔다.",
+	"richard emperor_rumors": "궁에서 마지막으로 시킨 것은 술이 아니라 봉한 물이었다.",
 	"emil aurenfeld_king": "문지기보다 네 살 어린 왕.",
 	"oskar war_carts": "밀가루 상자에서 쇠 부딪는 소리가 난다. 마흔두 상자.",
 	"wall build": "유적의 벽: 사람과 고블린과 트롤이 함께 돌을 쌓는다.", "wall feast": "유적의 벽: 뿔 있는 이와 뿔 없는 이가 한 상에서 잔을 부딪친다.", "wall erased": "유적의 벽: 손을 잡고 선 다섯. 누군가 얼굴만 쪼아 냈다.",

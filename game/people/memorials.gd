@@ -10,6 +10,7 @@ const PLACES := {
 	"rosa": Vector3(-30.55, -0.99, -237.45), "ambros": Vector3(8.45, -0.95, -224.11), "mila": Vector3(-13.80, -1.24, -205.21), "egon": Vector3(-14.60, -1.04, -226.60), "oskar": Vector3(-29.60, -0.95, -224.00),
 	# 넓은 땅의 사람들. 높이는 땅이 정한다
 	"adelheid": Vector3(846.5, 0, -290), "lorenz": Vector3(934, 0, -296), "gustav": Vector3(836, 0, -296.5), "luise": Vector3(858, 0, -313), "joachim": Vector3(749, 0, -424), "viola": Vector3(647, 0, -558), "dorothea": Vector3(1484, 0, -214.5), "vinzenz": Vector3(1499, 0, -212), "marco": Vector3(1468, 0, -211), "clemens": Vector3(1476, 0, -212), "izrik": Vector3(1215.5, 0, -318.5), "pelka": Vector3(1210, 0, -318), "dorg": Vector3(1208.5, 0, -324), "bernhard": Vector3(1206, 0, -252), "heinrich": Vector3(1077, 0, 177), "katharina": Vector3(2049, 0, -284), "emil": Vector3(2056, 0, -279),
+	"mathilde": Vector3(775.5, 0, 643.0), "ruben": Vector3(819.0, 0, 641.5), "richard": Vector3(1501.5, 0, 727.0), "frida": Vector3(1512.0, 0, 700.0),
 }
 const WORDS := {
 	"baker": "오토를 기리는 꽃이다. 누군가 빵 한 조각을 곁에 두고 갔다.", "neighbor": "마르타를 기리는 꽃이다. 저녁마다 여기서 쉬곤 했다.", "innkeeper": "브루노를 기리는 꽃이다. 촛농이 아직 따뜻하다.",
@@ -54,6 +55,10 @@ const WORDS := {
 	"pelka": "펠카를 기리는 꽃이다. 꽃이 아니라 약초다. 쓴 냄새가 난다.",
 	"dorg": "도르그를 기리는 꽃이다. 곧게 깎은 돌 위에 놓여 있다.",
 	"bernhard": "베른하르트를 기리는 꽃이다. 콩 한 알이 흰 천 위에 놓여 있다.",
+	"mathilde": "마틸데를 기리는 꽃이다. 창가에 켜 두던 등불이 곁에 놓여 있다.",
+	"ruben": "루벤을 기리는 꽃이다. 노 두 자루가 가지런히 놓여 있다.",
+	"richard": "리하르트를 기리는 꽃이다. 땅이 붉게 젖어 있다. 포도주 냄새가 난다.",
+	"frida": "프리다를 기리는 꽃이다. 보랏빛 물이 든 목수건이 묶여 있다.",
 	"irma": "이르마를 기리는 꽃이다. 심지도 않았는데 둘레에 흰 꽃이 돋았다.",
 }
 const WICKS := [Vector3(0.19, 0.139, -0.10), Vector3(0.245, 0.094, -0.03), Vector3(0.135, 0.069, -0.155)]

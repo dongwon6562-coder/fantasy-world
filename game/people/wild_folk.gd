@@ -7,7 +7,7 @@ const COME := 44.0
 const GONE := 56.0
 
 var who := ""
-var place := {}                  ## at, look, 앉으면 seat, sit, table. inn이면 여관 안의 자리. dye 옷 빛깔, do 몸짓, chat 곁의 사람과 이야기한다
+var place := {}                  ## at, look, 앉으면 seat, sit, table. inn이면 여관 안, room이면 그 방(VillageRoom) 안의 자리. dye 옷 빛깔, do 몸짓, chat 곁의 사람과 이야기한다
 
 var _body: PersonBody
 var _model: Node3D
@@ -24,7 +24,8 @@ func _init(name: String, where: Dictionary) -> void:
 
 
 func _spot(at: Array) -> Vector3:
-	return RoadInn.spot(at[0], at[1]) if place.get("inn", false) else Wilds.on(at[0], at[1])
+	var room := Indoors.key(place)
+	return Indoors.spot(room, at[0], at[1]) if room else Wilds.on(at[0], at[1])
 
 
 func _ready() -> void:
@@ -48,7 +49,7 @@ func _show(on: bool) -> void:
 
 ## 지금 나와 있을 때인가
 func _is_out() -> bool:
-	return Day.PARTS[Day.part][0] in place.when and (place.get("inn", false) == RoadInn.within) and (RoadInn.within or not Weather.is_raining()) and Settlers.is_so(place.get("only", ""))
+	return Day.PARTS[Day.part][0] in place.when and Indoors.key(place) == Indoors.now() and (Indoors.now() != "" or not Weather.is_raining()) and Settlers.is_so(place.get("only", ""))
 
 
 func _process(delta: float) -> void:
@@ -67,7 +68,7 @@ func _process(delta: float) -> void:
 			if away < 12.0 or _ahead.is_ready():
 				_put_on()
 		return
-	if away > GONE or not _is_out() and (away > 25.0 or RoadInn.within != place.get("inn", false) or player.facing(global_position + Vector3.UP) < 0.2):
+	if away > GONE or not _is_out() and (away > 25.0 or Indoors.now() != Indoors.key(place) or player.facing(global_position + Vector3.UP) < 0.2):
 		_leave()
 		return
 	_body.lag = 2 if away > 24.0 else 1 if away > PersonLook.FAR_FROM else 0

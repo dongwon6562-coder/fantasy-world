@@ -71,10 +71,8 @@ func leave(what: int, at: Vector3, yaw: float, by: Deer, much := 1.0, ago := 0.0
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty() or hit.normal.y < 0.6 or hit.collider is CharacterBody3D or hit.collider is AnimatableBody3D:
 		return
-	if what == PRINT and hit.collider.get_parent() != Herd.here.get_parent():      # 유적의 돌바닥에는 찍히지 않는다
-		return
-	var water: Vector3 = Herd.here.get_parent().on_stream(hit.position)      # 물속에는 남지 않는다
-	if Vector2(water.x - hit.position.x, water.z - hit.position.z).length() < 0.6 and hit.position.y < water.y + 0.02:
+	var herd: Herd = get_parent()
+	if herd.is_wet(hit.position) or what == PRINT and not herd.is_soil(hit.position, hit.collider):
 		return
 	var one := {at = hit.position, yaw = yaw, what = what, born = _clock - ago, much = much, by = by}
 	var i := _next

@@ -1,14 +1,14 @@
 class_name SettlerErrand
 extends PersonErrand
 ## 넓은 땅에 사는 이름 있는 사람의 하루. 플레이어가 그 고장에 와 있는 동안에만 있고, 때와 날씨와 철에 맞는 자리를 돈다.
-## 자리(day)마다: when 가는 때(Day.PARTS의 이름), at 서는 곳, look 보는 곳, stay 머무는 시간, do 하는 몸짓. 바깥은 세상의 (x, z), inn이면 길가 여관의 도면 (x, y)다.
+## 자리(day)마다: when 가는 때(Day.PARTS의 이름), at 서는 곳, look 보는 곳, stay 머무는 시간, do 하는 몸짓. 바깥은 세상의 (x, z), inn이면 길가 여관, room이면 그 방(VillageRoom)의 도면 (x, y)다.
 ## seat, sit, table, mug 앉는 자리, y 땅이 아닌 데 설 때의 높이(나루), way 거기까지 가는 길목, wet 비가 와도 한다, only 그럴 때만 가는 자리(Settlers.is_so), post 손님을 맞는 자리.
 ## home은 밤에 들어가는 문 앞이다.
 
-const SETTLERS := ["adelheid", "lorenz", "anni", "gustav", "luise", "joachim", "viola", "dorothea", "vinzenz", "marco", "clemens", "heinrich", "katharina", "emil", "izrik", "pelka", "dorg", "bernhard"]
+const SETTLERS := ["adelheid", "lorenz", "anni", "gustav", "luise", "joachim", "viola", "dorothea", "vinzenz", "marco", "clemens", "heinrich", "katharina", "emil", "izrik", "pelka", "dorg", "bernhard", "mathilde", "ruben", "richard", "frida"]
 ## 한마을 사람들. 소문은 이 안에서 먼저 돈다
-const LANDS := {"kornau": ["adelheid", "lorenz", "anni", "gustav", "luise", "joachim", "viola"], "inn": ["dorothea", "vinzenz", "marco", "clemens"], "river": ["heinrich"], "gate": ["katharina", "emil"], "camp": ["izrik", "pelka", "dorg"], "order": ["bernhard"]}
-const LIVES := {"adelheid": "kornau", "lorenz": "kornau", "anni": "kornau", "gustav": "kornau", "luise": "kornau", "joachim": "windmill", "viola": "shepherd", "dorothea": "wayinn", "vinzenz": "wayinn", "marco": "wayinn", "clemens": "wayinn", "heinrich": "fisher", "katharina": "eastgate", "emil": "eastgate", "izrik": "envoycamp", "pelka": "envoycamp", "dorg": "envoycamp", "bernhard": "burntrick"}
+const LANDS := {"kornau": ["adelheid", "lorenz", "anni", "gustav", "luise", "joachim", "viola"], "inn": ["dorothea", "vinzenz", "marco", "clemens"], "river": ["heinrich"], "gate": ["katharina", "emil"], "camp": ["izrik", "pelka", "dorg"], "order": ["bernhard"], "lake": ["mathilde", "ruben"], "vine": ["richard", "frida"]}
+const LIVES := {"adelheid": "kornau", "lorenz": "kornau", "anni": "kornau", "gustav": "kornau", "luise": "kornau", "joachim": "windmill", "viola": "shepherd", "dorothea": "wayinn", "vinzenz": "wayinn", "marco": "wayinn", "clemens": "wayinn", "heinrich": "fisher", "katharina": "eastgate", "emil": "eastgate", "izrik": "envoycamp", "pelka": "envoycamp", "dorg": "envoycamp", "bernhard": "burntrick", "mathilde": "lakeside", "ruben": "lakeside", "richard": "vinehill", "frida": "vinehill"}
 const COME := 92.0               ## 플레이어가 이만큼 다가오면 나와 있다
 const GONE := 116.0
 const FAR := 44.0                ## 이보다 멀면 보이지 않는 것으로 친다
@@ -73,7 +73,7 @@ func start_day() -> void:
 
 
 func take_shelter() -> void:
-	if _scared <= 0.0 or not is_set() or doing == "away" or _is_inside(owner.global_position):
+	if _scared <= 0.0 or not is_set() or doing == "away" or _room_of(owner.global_position) != "":
 		return
 	_head_home("hide")
 
@@ -91,7 +91,7 @@ func _process(delta: float) -> void:
 		return
 	var goal: Vector3 = _spot_in(day[_index], day[_index].at) if not owner.visible else owner.global_position
 	var away := Vector2(player.global_position.x - goal.x, player.global_position.z - goal.z).length()
-	if RoadInn.is_inside(goal) and not RoadInn.within:
+	if _room_of(goal) != "" and _room_of(goal) != Indoors.now():
 		away = INF
 	if away > (GONE if _here else COME):
 		if _here:
@@ -117,12 +117,12 @@ func _process(delta: float) -> void:
 		if now >= 0:
 			_stand(now)
 	super(delta)
-	_model.visible = RoadInn.within == _is_inside(owner.global_position)
+	_model.visible = Indoors.now() == _room_of(owner.global_position)
 
 
 # ---------------------------------------------------------------- 자리
-func _is_inside(at: Vector3) -> bool:
-	return RoadInn.is_inside(at)
+func _room_of(at: Vector3) -> String:
+	return Indoors.of(at)
 
 
 func _spot(at: Array) -> Vector3:
@@ -130,7 +130,8 @@ func _spot(at: Array) -> Vector3:
 
 
 func _spot_in(place: Dictionary, at: Array) -> Vector3:
-	return RoadInn.spot(at[0], at[1]) if place.get("inn", false) else Vector3(at[0], place.y, at[1]) if place.has("y") else Wilds.on(at[0], at[1])
+	var room := Indoors.key(place)
+	return Indoors.spot(room, at[0], at[1]) if room else Vector3(at[0], place.y, at[1]) if place.has("y") else Wilds.on(at[0], at[1])
 
 
 func _fits(index: int) -> bool:
@@ -139,7 +140,7 @@ func _fits(index: int) -> bool:
 		return false
 	if Envoys.is_so("moot") and place.get("only", "") != "moot" and _is_called():      # 우물가의 모임이 있는 낮에는 모두 거기 모인다
 		return false
-	return place.get("inn", false) or place.get("wet", false) or not Weather.is_raining()
+	return Indoors.key(place) != "" or place.get("wet", false) or not Weather.is_raining()
 
 
 func _is_so(what: String) -> bool:
@@ -166,18 +167,19 @@ func _following() -> int:
 
 
 func _is_unwatched(point: Vector3) -> bool:
-	if _is_inside(point) != RoadInn.within:
+	if _room_of(point) != Indoors.now():
 		return true
 	var player: Node3D = get_tree().get_first_node_in_group("player")
 	var away := player.global_position.distance_to(point)
-	return away > FAR or not RoadInn.within and away > 9.0 and player.facing(point + Vector3.UP) < 0.3
+	return away > FAR or Indoors.now() == "" and away > 9.0 and player.facing(point + Vector3.UP) < 0.3
 
 
 # ---------------------------------------------------------------- 다니기
 ## 안에서는 가구를, 바깥에서는 집을 피해 간다. 안팎을 오갈 때는 문 앞까지만 걷는다
 func _route(place: Dictionary, goal: Vector3) -> Array[Vector3]:
 	var here: Vector3 = owner.global_position
-	if not place.get("inn", false):
+	var room := Indoors.key(place)
+	if room == "":
 		var path: Array[Vector3] = []
 		if day[_index].has("way") and here.distance_to(_spot_in(day[_index], day[_index].at)) < 2.0:      # 나루에서는 들어온 길을 되짚어 나온다
 			for at: Array in day[_index].way:
@@ -190,8 +192,8 @@ func _route(place: Dictionary, goal: Vector3) -> Array[Vector3]:
 			path.append(goal)
 		return path
 	var way: Array[Vector3] = []
-	for point in LandWays.path_inside(RoadInn.flat(here), RoadInn.flat(goal)):
-		way.append(RoadInn.spot(point.x, point.y))
+	for point in LandWays.path_inside(room, Indoors.flat(room, here), Indoors.flat(room, goal)):
+		way.append(Indoors.spot(room, point.x, point.y))
 	return way
 
 
@@ -243,9 +245,9 @@ func _door() -> Vector3:
 func _head_home(why: String) -> void:
 	doing = why
 	_leave_seat()
-	var inside := _is_inside(owner.global_position)
-	var goal: Vector3 = RoadInn.spot(0, 0.5) if inside else _door()
-	_go(_route({inn = inside}, goal), goal * 2.0 - owner.global_position)
+	var room := _room_of(owner.global_position)
+	var goal: Vector3 = Indoors.spot(room, 0, 0.5) if room else _door()
+	_go(_route({room = room}, goal), goal * 2.0 - owner.global_position)
 
 
 # ---------------------------------------------------------------- 하루
@@ -286,7 +288,7 @@ func _next() -> void:
 				_stay = randf_range(day[_index].stay[0], day[_index].stay[1])
 			elif _is_unwatched(owner.global_position) and _is_unwatched(_spot_in(day[next], day[next].at)):
 				_stand(next)
-			elif day[next].get("inn", false) == _is_inside(owner.global_position):
+			elif Indoors.key(day[next]) == _room_of(owner.global_position):
 				_visit(next)
 			else:                    # 여관 문으로 걸어가 드나든다
 				_head_home("home")
@@ -300,8 +302,8 @@ func _next() -> void:
 			if _is_unwatched(_spot_in(day[next], day[next].at)):
 				_stand(next)
 				return
-			var inside: bool = day[next].get("inn", false)
-			var door := RoadInn.spot(0, 0.6) if inside else _door()
+			var room := Indoors.key(day[next])
+			var door := Indoors.spot(room, 0, 0.6) if room else _door()
 			_index = next
 			_set_present(true)
 			_body.walk.stand_at(door + Vector3.UP * 0.3, 0.0)

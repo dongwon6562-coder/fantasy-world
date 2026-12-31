@@ -13,7 +13,7 @@ const THINGS := {
 }
 
 ## 닦을 일이 있는 사람과 그가 닦는 것
-const WHO := {"innkeeper": "mug", "rosa": "mug", "guildkeeper": "mug", "gunter": "bowl", "greta": "bowl", "elsa": "bowl", "hilda": "bowl", "helga": "bowl", "ambros": "bowl", "mila": "bowl", "dorothea": "mug"}
+const WHO := {"innkeeper": "mug", "rosa": "mug", "guildkeeper": "mug", "gunter": "bowl", "greta": "bowl", "elsa": "bowl", "hilda": "bowl", "helga": "bowl", "ambros": "bowl", "mila": "bowl", "dorothea": "mug", "mathilde": "bowl", "richard": "mug"}
 
 static var _rag_mesh: ArrayMesh
 

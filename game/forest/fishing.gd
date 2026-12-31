@@ -10,6 +10,7 @@ const TIP := Vector3(0, 0.28, -2.5)             ## 낚싯대에서 본 끝
 const MOUTH := Vector3(-0.16, 0.04, 0)          ## 송어에서 본 입
 const GRIP := Kitchen.GRIP
 
+var forest: Forest                ## 낚싯대의 모형과 물결을 빌려 온다
 var state := ""                  ## "" 안 함, ready, cast, wait, bite, fight, show
 
 var _rod := Node3D.new()
@@ -43,9 +44,8 @@ var _reel := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
-	var forest: Forest = get_parent()
-	var spot: Array = forest.plan.fishing
-	position = Vector3(spot[0], spot[1], spot[2])
+	forest = _find_forest()
+	_place()
 	_stick = forest.piece("rod__0", Color(0.8, 0.4, 0, 0))
 	_stick.position = Vector3(0.62, 0.55, 0.15)
 	_stick.rotation_degrees = Vector3(64, 24, 0)
@@ -80,7 +80,34 @@ func _ready() -> void:
 		add_child(sound)
 	_reel.stream = load("res://forest/sounds/reel.ogg")
 	_reel.volume_db = -9.0
-	Memory.keep(self, "fishing")
+	Memory.keep(self, _memory())
+
+
+func _find_forest() -> Forest:
+	return get_parent()
+
+
+func _place() -> void:
+	var spot: Array = forest.plan.fishing
+	position = Vector3(spot[0], spot[1], spot[2])
+
+
+func _memory() -> String:
+	return "fishing"
+
+
+## 그 자리에서 가장 가까운 물 위
+func _water(at: Vector3) -> Vector3:
+	return forest.on_stream(at)
+
+
+func _ring(at: Vector3, strength: float) -> void:
+	forest.ring(at, strength)
+
+
+## 이 자리에서 잰 만큼 떨어진 곳
+func _from(way: Vector3) -> Vector3:
+	return global_position + global_basis * way
 
 
 func remember() -> Dictionary:
@@ -168,7 +195,7 @@ func start() -> void:
 	state = "ready"
 	Spot.hushed = true
 	player.hide_hand(true)
-	player.work_at(global_position + Vector3(0, 0, 0.1), global_position + Vector3(2.6, -1.3, -4.2), 1.62, 0.8)
+	player.work_at(_from(Vector3(0, 0, 0.1)), _from(Vector3(2.6, -1.3, -4.2)), 1.62, 0.8)
 	get_tree().call_group("beside_choices", "make_room", true)
 	_stick.visible = false
 	_rod.visible = true
@@ -179,7 +206,7 @@ func start() -> void:
 	if not _known:
 		_known = true
 		get_tree().call_group("notebook", "learn", "fish")
-		get_tree().call_group("notice", "tell", "로타르의 낚싯대다. 찌가 쑥 가라앉으면 당기자.")
+		get_tree().call_group("notice", "tell", _whose())
 
 
 func stop() -> void:
@@ -200,6 +227,14 @@ func stop() -> void:
 	get_tree().call_group("beside_choices", "make_room", false)
 	_player().hide_hand(false)
 	_player().leave_work()
+
+
+func _whose() -> String:
+	return "로타르의 낚싯대다. 찌가 쑥 가라앉으면 당기자."
+
+
+func _first_words() -> String:
+	return "송어를 낚았다! 브루노가 좋아할 것 같다."
 
 
 func _say_act(text: String) -> void:
@@ -225,7 +260,6 @@ func _tell(text: String) -> void:
 func _cast() -> void:
 	state = "cast"
 	_say_act("")
-	var forest: Forest = get_parent()
 	var back := create_tween().set_trans(Tween.TRANS_SINE)
 	back.tween_property(self, "_lean", Vector3(62, 0, 0), 0.45).set_ease(Tween.EASE_OUT)
 	back.tween_property(self, "_lean", Vector3(-16, 0, 0), 0.20).set_ease(Tween.EASE_IN)
@@ -234,7 +268,7 @@ func _cast() -> void:
 		return
 	_play("res://forest/sounds/cast.ogg", -6.0)
 	create_tween().tween_property(self, "_lean", Vector3.ZERO, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_at = forest.on_stream(global_position + Vector3(randf_range(2.0, 3.6), 0, -3.2))
+	_at = _water(_from(Vector3(randf_range(2.0, 3.6), 0, -3.2)))
 	_bob.visible = true
 	_line.visible = true
 	var from := _tip()
@@ -286,7 +320,7 @@ func _process(delta: float) -> void:
 	var bend := _pull * 0.10
 	var sway := Vector3(sin(Time.get_ticks_msec() * 0.0011), sin(Time.get_ticks_msec() * 0.0009), 0) * 0.5
 	_rod.global_transform = eye.global_transform * Transform3D(Basis.from_euler((REST + _lean + sway + Vector3(9.0 * _pull, 0, 0)) * PI / 180.0), HELD)
-	get_parent().bend_rod(_rod.get_child(0), bend)
+	forest.bend_rod(_rod.get_child(0), bend)
 	match state:
 		"wait":
 			_wait_for_bite(delta)
@@ -354,7 +388,7 @@ func _fight(delta: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	var spread := 1.15 if fleeing else 0.45
 	var from: Vector3 = _at + Vector3(sin(t * (3.1 if fleeing else 1.1)) * spread, 0, cos(t * 2.3) * 0.25)
-	var goal: Vector3 = get_parent().on_stream(from.lerp(global_position + Vector3(0.6, 0, -1.9), _near))
+	var goal: Vector3 = _water(from.lerp(_from(Vector3(0.6, 0, -1.9)), _near))
 	var was := _bob.global_position
 	_bob.global_position = was.lerp(goal + Vector3(0, -0.05, 0), 1.0 - exp(-5.0 * delta))
 	var way := _bob.global_position - was
@@ -404,7 +438,7 @@ func _land() -> void:
 		Bag.put("trout")
 		if pair and Bag.count("trout") < Bag.ROOM:      # 큰 것은 두 마리 몫이다
 			Bag.put("trout")
-		_tell("송어를 낚았다! 브루노가 좋아할 것 같다." if first else "월척이다! 두 마리 몫은 되겠다. (%d)" % Bag.count("trout") if Life.has("fish", 5) else "두 마리가 함께 걸렸다! (%d)" % Bag.count("trout") if pair else "송어를 낚았다! (%d)" % Bag.count("trout"))
+		_tell(_first_words() if first else "월척이다! 두 마리 몫은 되겠다. (%d)" % Bag.count("trout") if Life.has("fish", 5) else "두 마리가 함께 걸렸다! (%d)" % Bag.count("trout") if pair else "송어를 낚았다! (%d)" % Bag.count("trout"))
 	await lift.finished
 	_line.visible = false
 	if is_instance_valid(_fish):
@@ -444,7 +478,7 @@ func _plop(strength: float) -> void:
 	_splash.volume_db = linear_to_db(clampf(strength, 0.05, 1.0)) - 5.0
 	_splash.pitch_scale = randf_range(0.92, 1.1)
 	_splash.play()
-	get_parent().ring(_bob.global_position, strength)
+	_ring(_bob.global_position, strength)
 
 
 func _play(path: String, volume: float) -> void:

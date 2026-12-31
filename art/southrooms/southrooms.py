@@ -557,6 +557,7 @@ def cave():
             o = np.array([hole[0] + 1.62 * np.cos(a), hole[1] + 1.62 * np.sin(a), top + .6])
             w = np.array([o + [.12 * np.sin(k * 1.3 + i), .12 * np.cos(k * 1.1 + i), -l * k / 6] for k in range(7)])
             b.sweep("bark", w, .022, .022, [1, 0, 0], tile=.4, chamfer=.004, wob=.004, seed=i, color=(.55, .62, .30, 1), caps=False, **KW)
+        b.rock(ROCK, [*q[-9], base[-9] + .9], [2.6, 1.5, 2.2], n=8, rough=.18, tile=2.0, seed=77, color=shade((.5, .52, .42)), **KW)      # 막다른 끝
         # 어귀의 빛
         b.panel("glass", [1.7, -.35, 0], [-1, 0, 0], Z, 3.4, 2.8, 1, 1.5, **KW)
         b.lights.append(dict(at=[0, -.30, 1.2], way=[0, 1., 0], w=1.9, h=1.9, small=False, power=.55))
