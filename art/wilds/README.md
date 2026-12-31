@@ -58,3 +58,6 @@
 - 한 번에 다 하면 5~6분. 높이를 바꾸면 심기부터 다시 해야 한다.
 - 게임의 산양은 `../beasts/ibex.py`, 늑대 무리는 `game/hunt/wolf_pack.gd`, 짐수레와 선돌과 탑은 `game/wilds/north_land.gd`.
 - 수첩의 지도는 이제 세 장(`../notebook/chart_wilds.py peaks|north|south`)이다.
+
+
+북쪽 산지의 숫자(0.1.62): 광산 마을 589k 삼각형, 구름 목장 450k, 폭포 106k. 한 장면의 계산은 7.5~8.0ms로 골목(7.6ms)과 비슷함(개발 컴퓨터).

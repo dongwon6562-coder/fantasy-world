@@ -54,7 +54,10 @@ func _initialize():
 			var ev=["feast","raid","flood"].pick_random(); what+=" 사건 "+ev; root.get_node("Happenings").call_up(ev)
 		if rich and randf()<.02:
 			var cp=sc.get_node_or_null("Company"); if cp and cp.who=="": cp.join(["konrad","luka","isolde"].pick_random(),true); what+=" 동료"
-		if rich and randf()<.06: pl.global_position=[Vector3(-12,12,-212),Vector3(-160,60,-66),Vector3(0,-19.8,-138),Vector3(23,3,-119),Vector3(-15,12,-190),Vector3(-222,76,-117.5),Vector3(-245,63,-91),Vector3(-268,48,-55),Vector3(-206,78,-116),Vector3(222,14,104),Vector3(300,25,-122),Vector3(330,9,104),Vector3(482,31,-160),Vector3(512,33,56),Vector3(384,7,108),Vector3(95,7,41),Vector3(400,9,12),Vector3(817,3,638),Vector3(1506,40,730),Vector3(1932,46,944),Vector3(330,30,962),Vector3(1306,52,1122),Vector3(1836,18,560),Vector3(392,30,560),Vector3(1722,40,1131),Vector3(1001,4,630)].pick_random(); what+=" 먼 곳"
+		if rich and randf()<.06:
+			pl.global_position=[Vector3(-12,12,-212),Vector3(-160,60,-66),Vector3(0,-19.8,-138),Vector3(23,3,-119),Vector3(-15,12,-190),Vector3(-222,76,-117.5),Vector3(-245,63,-91),Vector3(-268,48,-55),Vector3(-206,78,-116),Vector3(222,14,104),Vector3(300,25,-122),Vector3(330,9,104),Vector3(482,31,-160),Vector3(512,33,56),Vector3(384,7,108),Vector3(95,7,41),Vector3(400,9,12),Vector3(817,3,638),Vector3(1506,40,730),Vector3(1932,46,944),Vector3(330,30,962),Vector3(1306,52,1122),Vector3(1836,18,560),Vector3(392,30,560),Vector3(1722,40,1131),Vector3(1001,4,630),Vector3(460,57,-1112),Vector3(1622,88,-1156),Vector3(292,68,-1332),Vector3(645,0,-1562),Vector3(1950,0,-1440),Vector3(872,0,-1722),Vector3(1114,0,-1196)].pick_random()
+			if pl.global_position.z<-900.0: pl.global_position.y=load("res://wilds/wilds.gd").height(pl.global_position.x,pl.global_position.z)+.4
+			what+=" 먼 곳"
 		if rich and randf()<.03: var g2=["sword","spear","lance","great","tomb","dirk","sliver"].pick_random(); root.get_node("Gear").wear(g2); what+=" 무기 "+g2
 		if rich and randf()<(.35 if OS.has_environment("TUSK") else .05):           # 이끼엄니: 의뢰를 맡고, 깨우고, 주저앉히고, 등에 올린다
 			var tk=sc.find_child("Tusker",true,false); var rq=root.get_node("Requests")
