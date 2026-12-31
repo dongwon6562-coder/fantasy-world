@@ -5,6 +5,7 @@ gv python north_sow.py sow     심을 자리 → OUT/plants_all.npz (옛 땅의 
 gv python north_sow.py paint|plan
 전나무가 골짜기를 채우고, 해발 90m쯤에서 성겨지다가 끊긴다. 그 위는 바위와 눈이다.
 """
+import os
 import sys
 
 from scipy import ndimage as nd
@@ -164,8 +165,13 @@ def plan():
     H = w["H"].astype(float)
     (np.round(H * 128) / 128).astype("<f4").tofile(f"{GAME}/height.bin")
     counts, flat = {}, []
+    hidden = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../roads/sites.json")))      # 길가에 숨은 곳. 놓일 자리의 나무와 바위를 비운다
+    camps = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../roads/camps.json")))        # 나그네의 쉼터
     for k in p:
-        a = p[k].copy(); at = shade[(a[:, 2] - NZ).round().astype(int).clip(0, DEEP), (a[:, 0] - BX).round().astype(int).clip(0, BW)]
+        a = p[k].copy()
+        for _, hx, hz, _, hr in hidden + camps:
+            a = a[np.hypot(a[:, 0] - hx, a[:, 2] - hz) > hr * (1.0 if k in ("fern", "sapling") else 1.25)]
+        at = shade[(a[:, 2] - NZ).round().astype(int).clip(0, DEEP), (a[:, 0] - BX).round().astype(int).clip(0, BW)]
         a[:, 5] = np.clip(at * (1.6 if k.startswith("oak") else 1.0) + (.35 if k.startswith("oak") else .08), .1, 1); counts[k] = len(a) * 6; flat.append(a.astype("<f4").ravel())
     np.concatenate(flat).tofile(f"{GAME}/plants.bin")
     r2 = lambda a: [round(float(v), 2) for v in np.ravel(a)]
@@ -177,6 +183,7 @@ def plan():
     waters = dict(river=(4.0, river), outlet=(4.0, outlet), auren=(10.6, np.vstack([first[:k], then[24:]])), run=(10.6, w["water_run"]), feed=(4.4, w["water_feed"]))
     waters.update({k[6:]: (2.6, w[k]) for k in w if k.startswith(("water_creek", "water_beck"))})
     laid = {k: [list(c), q + ([] if k != "lakeside" else S.shore(H))] for k, (c, q) in {**S.SOUTH_LAID, **LAID}.items()}
+    laid.update({"hidden_" + n: [[x, z], [[n, x, z, yaw]]] for n, x, z, yaw, _ in hidden}); laid.update({n: [[x, z], [["waycamp", x, z, yaw]]] for n, x, z, yaw, _ in camps})
     json.dump(dict(area=[BX, NZ, BW, DEEP], plants=counts, ways=ways, waters={k: [h, r2(a[::4])] for k, (h, a) in waters.items()}, lake=[*LAKE, WATER], marsh=[*MARSH, B.MARSH_WATER], mere=[985, 622, 178, WD.MERE_WATER], tarn=[1165, -1240, 118, TARNW], laid=laid), open(f"{GAME}/plan.json", "w"), separators=(",", ":"))
     S.pour(H, waters, old["H"].astype(float))
 

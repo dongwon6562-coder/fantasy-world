@@ -206,7 +206,7 @@ func _process(delta: float) -> void:
 			_ahead.erase(site)
 		elif away < COME and Forest.is_outside(player.global_position) and not Deep.holds(player.global_position) and is_there(site) and (site != "den" or is_instance_valid(Den.here) and Den.here.is_built()) and _is_loaded(site):
 			_bring(site)
-	_mind(danger)
+	_mind(danger or RoadEvents.is_fighting())
 
 
 ## 싸우는 동안에는 저절로 저장하지 않는다. 쓰러지면 싸우기 바로 전으로 돌아간다

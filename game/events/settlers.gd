@@ -69,6 +69,7 @@ func _process(delta: float) -> void:
 func is_so(what: String) -> bool:
 	match what:
 		"": return true
+		"turn_0", "turn_1", "turn_2", "turn_3": return RoadCamps.turn() == int(what.right(1))
 		"orchard": return orchard >= 0
 		"no_orchard": return orchard < 0
 		"summer": return Season.now() != Season.WINTER

@@ -41,13 +41,25 @@ func recall(kept: Dictionary) -> void:
 
 ## 칼이나 불이 도시 사람에게 닿았다. 맞은 자리를, 아무도 없으면 무한한 자리를 돌려준다
 static func strike(from: Vector3, way: Vector3, reach: float, much: float) -> Vector3:
-	if not City.is_built():
-		return Vector3.INF
-	return City.here.law._strike(from, way, reach, much)
+	var law := _here()
+	return law._strike(from, way, reach, much) if law != null else Vector3.INF
+
+
+## 지금 둘레의 사람을 맡은 법: 도시 안이면 도시, 아니면 길(RoadLaw)
+static func _here() -> CityLaw:
+	return City.here.law if City.is_built() else RoadLaw.here if RoadLaw.here != null and RoadLaw.here.is_near() else null
+
+
+func _crowd() -> Crowd:
+	return City.here.crowd
+
+
+func _life() -> CityLife:
+	return City.here.life
 
 
 func _strike(from: Vector3, way: Vector3, reach: float, much: float) -> Vector3:
-	var crowd := City.here.crowd
+	var crowd := _crowd()
 	var one := crowd.struck_at(from, way, reach)
 	if one == null:
 		return Vector3.INF
@@ -56,7 +68,7 @@ func _strike(from: Vector3, way: Vector3, reach: float, much: float) -> Vector3:
 	var gone := crowd.strike(one, much, from)
 	if gone == "":
 		return at
-	City.here.life.cry(one, "pain")
+	_life().cry(one, "pain")
 	if gone == "dead":
 		dead += 1
 		_tell("숨이 멎었다. 이 사람에게도 돌아갈 집이 있었을 것이다.")
@@ -68,24 +80,26 @@ func _strike(from: Vector3, way: Vector3, reach: float, much: float) -> Vector3:
 
 ## 사람을 다치게 하거나 죽인 일로 쫓기게 되었다
 func charge(killed: bool, from: Vector3) -> void:
-	var crowd := City.here.crowd
+	var crowd := _crowd()
 	worst = "kill" if killed or worst == "kill" and is_feared() else "hurt"
 	last = Day.count
 	wanted = true
 	crowd.hunting = true
 	crowd.panic(from, 24.0, true)
-	City.here.life.alarm()
+	_life().alarm()
 
 
 ## 곁에 쓰러진 도시 사람을 치유 마법으로 일으키는 법. 없으면 빈 사전
 static func patient() -> Dictionary:
-	var law := City.here.law
+	var law := _here()
+	if law == null:
+		return {}
 	var one = law._patient
 	if one == null or law._binding or one.bleed <= 0.0:
 		return {}
 	return {at = law._spot.global_position, do = func(_power: float) -> void:
-		if City.is_built() and one.fallen and one.bleed > 0.0:
-			City.here.crowd.help_up(one), word = "상처가 아물었다. 어리둥절한 얼굴로 일어선다."}
+		if _here() == law and one.fallen and one.bleed > 0.0:
+			law._crowd().help_up(one), word = "상처가 아물었다. 어리둥절한 얼굴로 일어선다."}
 
 
 ## 도시 사람들이 플레이어를 무서워하는가
@@ -102,7 +116,7 @@ func seize() -> void:
 	if Village.locking or not wanted:
 		return
 	wanted = false
-	City.here.crowd.calm()
+	_crowd().calm()
 	Village.settle_city()
 	var player := get_tree().get_first_node_in_group("player")
 	var fine := mini(MURDER if worst == "kill" else FINE, Purse.coins)
@@ -128,7 +142,7 @@ func slip_away() -> void:
 	wanted = false
 	barred = Day.count
 	if City.is_built():
-		City.here.crowd.calm()
+		_crowd().calm()
 	_tell("경비병을 따돌렸다. 오늘은 성문에 얼씬하지 않는 게 좋겠다.")
 
 
@@ -142,8 +156,8 @@ func _process(_delta: float) -> void:
 	if wanted and not City.inside(player.global_position):
 		slip_away()
 	elif wanted:
-		City.here.crowd.hunting = true
-	for one in City.here.crowd.walkers:
+		_crowd().hunting = true
+	for one in _crowd().walkers:
 		if one.fallen and one.at.distance_to(Vector2(player.global_position.x, player.global_position.z)) < 3.0:
 			_patient = one
 			_spot.global_position = Vector3(one.at.x, one.high + 0.25, one.at.y)
@@ -165,9 +179,9 @@ func _bind_wound() -> void:
 	player.kneel(_spot.global_position, BIND)
 	await get_tree().create_timer(BIND).timeout
 	_binding = false
-	if not City.is_built() or not one.fallen or one.bleed <= 0.0:
+	if _here() != self or not one.fallen or one.bleed <= 0.0:
 		return
-	City.here.crowd.help_up(one)
+	_crowd().help_up(one)
 	_tell("피가 멎었다. 비틀거리며 일어선다.")
 
 

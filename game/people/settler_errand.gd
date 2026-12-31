@@ -5,9 +5,9 @@ extends PersonErrand
 ## seat, sit, table, mug 앉는 자리, y 땅이 아닌 데 설 때의 높이(나루), way 거기까지 가는 길목, wet 비가 와도 한다, only 그럴 때만 가는 자리(Settlers.is_so), post 손님을 맞는 자리.
 ## home은 밤에 들어가는 문 앞이다.
 
-const SETTLERS := ["adelheid", "lorenz", "anni", "gustav", "luise", "joachim", "viola", "dorothea", "vinzenz", "marco", "clemens", "heinrich", "katharina", "emil", "izrik", "pelka", "dorg", "bernhard", "mathilde", "ruben", "richard", "frida", "johanna", "wolfram", "odilia", "florian"]
+const SETTLERS := ["adelheid", "lorenz", "anni", "gustav", "luise", "joachim", "viola", "dorothea", "vinzenz", "marco", "clemens", "heinrich", "katharina", "emil", "izrik", "pelka", "dorg", "bernhard", "mathilde", "ruben", "richard", "frida", "johanna", "wolfram", "odilia", "florian", "griselda", "valeska", "anselm"]
 ## 한마을 사람들. 소문은 이 안에서 먼저 돈다
-const LANDS := {"kornau": ["adelheid", "lorenz", "anni", "gustav", "luise", "joachim", "viola"], "inn": ["dorothea", "vinzenz", "marco", "clemens"], "river": ["heinrich"], "gate": ["katharina", "emil"], "camp": ["izrik", "pelka", "dorg"], "order": ["bernhard"], "lake": ["mathilde", "ruben"], "vine": ["richard", "frida"], "mine": ["johanna", "wolfram"], "alp": ["odilia", "florian"]}
+const LANDS := {"kornau": ["adelheid", "lorenz", "anni", "gustav", "luise", "joachim", "viola"], "inn": ["dorothea", "vinzenz", "marco", "clemens"], "river": ["heinrich"], "gate": ["katharina", "emil"], "camp": ["izrik", "pelka", "dorg"], "order": ["bernhard"], "lake": ["mathilde", "ruben"], "vine": ["richard", "frida"], "mine": ["johanna", "wolfram"], "alp": ["odilia", "florian"], "road": ["griselda", "valeska", "anselm"]}
 const LIVES := {"adelheid": "kornau", "lorenz": "kornau", "anni": "kornau", "gustav": "kornau", "luise": "kornau", "joachim": "windmill", "viola": "shepherd", "dorothea": "wayinn", "vinzenz": "wayinn", "marco": "wayinn", "clemens": "wayinn", "heinrich": "fisher", "katharina": "eastgate", "emil": "eastgate", "izrik": "envoycamp", "pelka": "envoycamp", "dorg": "envoycamp", "bernhard": "burntrick", "mathilde": "lakeside", "ruben": "lakeside", "richard": "vinehill", "frida": "vinehill", "johanna": "minetown", "wolfram": "minetown", "odilia": "cloudfarm", "florian": "cloudfarm"}
 const COME := 92.0               ## 플레이어가 이만큼 다가오면 나와 있다
 const GONE := 116.0
@@ -17,6 +17,7 @@ var doing := "away"              ## away 나와 있지 않음, day 일과, home 
 var day := []
 var home := []
 
+var fighter: Fighter             ## 칼을 찬 사람(발레스카). 없으면 null
 var work_tool: WorkTool          ## 손에 쥐는 연장. 없으면 비어 있다
 
 var _index := 0
@@ -45,6 +46,11 @@ func setup(body: PersonBody, talk: PersonTalk) -> void:
 	_usual = me.get("speed", 1.0)
 	_body.walk.speed = _usual
 	_model = owner.get_node("Model")
+	if owner.who == "valeska":
+		fighter = Fighter.new()
+		owner.add_child(fighter)
+		fighter.setup(body, "sword")
+		fighter.idle_hands = true
 	_vanish()
 
 

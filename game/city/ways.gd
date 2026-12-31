@@ -3,7 +3,7 @@ extends RefCounted
 ## 도시에서 다닐 수 있는 곳과 길 찾기. 칸마다 벽까지의 거리와 땅의 높이는 art/city/ways.py가 잰다.
 ## 자리는 모두 (x, z)로 다룬다.
 
-var plan: Dictionary = load("res://city/plan.json").data
+var plan: Dictionary
 
 var _walk: PackedByteArray
 var _high: PackedByteArray
@@ -14,7 +14,11 @@ var _corner: Vector2             # 칸이 시작되는 x와 y(=-z)
 var _grid := AStarGrid2D.new()
 
 
-func _init() -> void:
+## 도시가 아닌 곳의 길(RoadWays)은 도면을 읽지 않는다
+func _init(read := true) -> void:
+	if not read:
+		return
+	plan = load("res://city/plan.json").data
 	_walk = Marshalls.base64_to_raw(plan.walk)
 	_high = Marshalls.base64_to_raw(plan.high)
 	_wide = plan.w

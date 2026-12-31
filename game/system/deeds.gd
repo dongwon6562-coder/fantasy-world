@@ -31,6 +31,11 @@ const KINDS := {
 	"env_together": ["우물가에서 말하는 고블린과 함께 살자고 했다.", 2.5, 1.5, true], "env_apart": ["우물가에서 돌로 금을 긋자고 했다.", 1.5, 0.5, true], "env_away": ["우물가에서 말하는 고블린을 떠나게 하자고 했다.", 0.0, 0.5, true],
 	"env_weak": ["함께 살자고 했지만 내보일 것이 없었다. 돌로 금을 그었다.", 1.0, 0.5, false], "env_silent": ["말하는 고블린의 일이 정해지던 날, 나는 아무 말도 하지 않았다.", 0.0, 0.0, false],
 	"env_sheep": ["펠카의 양값을 양치기에게 물어봐 주었다.", 1.0, 0.0, false],
+	"duel_won": ["떠돌이 검객 발레스카를 세 번 이겼다.", 0.5, 2.0, true], "tales": ["이야기꾼 안젤름의 이야기 여섯을 모두 들었다.", 1.0, 0.0, false],
+	"road_cart": ["길에서 바퀴가 빠진 수레를 함께 들어 올렸다.", 0.5, 0.0, false], "road_saved": ["길에서 고블린에게 털리던 나그네를 구했다.", 1.0, 1.0, false], "road_healed": ["길가에 쓰러진 나그네의 상처를 묶어 주었다.", 0.7, 0.0, false],
+	"road_purse": ["길에서 주운 돈주머니를 주인에게 돌려주었다.", 0.7, 0.0, false], "road_kept": ["길에서 주운 돈주머니를 돌려주지 않았다.", -0.7, 0.0, false], "road_toll": ["길을 막고 돈을 뜯던 산적을 쫓아냈다.", 0.7, 1.0, false],
+	"road_hurt": ["길에서 만난 나그네를 다치게 했다.", -2.0, 0.0, false], "road_killed": ["길에서 만난 나그네를 죽였다.", -6.0, 0.0, false],
+	"hidden_all": ["아무도 말해 주지 않은 길가의 숨은 곳 열둘을 모두 찾았다.", 1.0, 1.5, true],
 	"spears": ["하겐과 함께 마을을 지킬 창을 만들었다.", 1.0, 1.0, false], "pot": ["힐다의 냄비를 숲 어귀에 놓았다. 배고픈 고블린의 몫이다.", 1.5, 0.0, false],
 }
 ## 며칠이 지나야 온 마을이 아는 일. 남몰래 한 짓은 더디게 새어 나온다
@@ -85,7 +90,7 @@ func _process(delta: float) -> void:
 
 ## 한 일을 적는다. 같은 일은 처음 한 번만 적고, 사람을 해친 일은 하루에 한 번씩 적는다
 func add(what: String, whom := "") -> void:
-	if has(what, whom) and what not in ["hurt", "kill"] or list.any(func(one: Dictionary) -> bool: return one.what == what and one.whom == whom and one.day == Day.count):
+	if has(what, whom) and what not in ["hurt", "kill", "road_hurt", "road_killed"] or list.any(func(one: Dictionary) -> bool: return one.what == what and one.whom == whom and one.day == Day.count):
 		return
 	list.append({what = what, day = Day.count, whom = whom})
 	if KINDS[what][1] < -1.0:        # 나쁜 짓을 또 하면 사람들도 그 말을 다시 꺼낸다

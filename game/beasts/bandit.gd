@@ -6,7 +6,7 @@ extends Brute
 const PEOPLE := ["bandit", "pike", "archer", "chief"]
 const TITLES := {"bandit": "산적 칼잡이", "pike": "산적 창잡이", "archer": "산적 궁수", "chief": "산적 두목"}
 const TALK := "res://den/talk/%s"
-const SAID := ["spot", "join", "plead", "rage", "thanks", "lose", "idle"]       ## 자막이 함께 뜨는 말
+const SAID := ["spot", "join", "plead", "rage", "thanks", "lose", "idle", "toll", "toll_paid", "toll_no", "toll_fear", "toll_known"]       ## 자막이 함께 뜨는 말
 const COVER := 1.05              ## 방패가 막아 주는 쪽의 반 너비(라디안)
 const FRESH := 0.75              ## 휘두른 다음 방패를 다시 올릴 때까지
 const SHOOT := [7.0, 19.0]       ## 활을 쏘기 좋은 거리
@@ -22,6 +22,7 @@ static var _mouths := {}
 static var _busy := -9.0         # 누가 말을 마치는 때(초)
 
 var perched := false             ## 망루 위에 서 있다
+var waiting := false             ## 길을 막고 서서 돈을 기다린다. 먼저 덤비지 않는다
 var _rang := false               # 방금 맞은 것이 방패나 칼에 걸렸다
 var _answer := -1.0              # 막은 다음 되받아칠 때까지
 var _since := 9.0                # 휘두른 다음 지난 시간
@@ -158,6 +159,20 @@ func _idle(delta: float) -> void:
 		_watch(delta)
 		return
 	super(delta)
+
+
+func _watch(delta: float) -> void:
+	if not waiting:
+		super(delta)
+	elif _player_gap().length() < 14.0:
+		_walk().stop()
+		_walk().face(_player.global_position)
+
+
+## 무리의 다른 사람이 맞거나 소리쳤다
+func notice(first := true) -> void:
+	waiting = false
+	super(first)
 
 
 func _run_to(goal: Vector3, speed: float, delta: float) -> void:
