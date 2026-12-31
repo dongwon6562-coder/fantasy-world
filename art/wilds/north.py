@@ -249,8 +249,8 @@ def land():
     walk("highroad", MINE, (806, -1236), (1060, -1080), (e0, zs_)); walk("overroad", (e1, zs_), (1420, -1060), ALP)
     lines["highroad"] += [(SPOT["sway"][0], zs_), (e1, zs_)]
     walk("passroad", (1040, -1090), (1010, -1500), SPOT["kpass"])
-    walk("silver", MINE, (BR[0] + 14, BR[1]), (BR[0] - 14, BR[1]), SPOT["silver"]); walk("fort", (806, -1236), SPOT["fort"]); walk("tower", SPOT["fort"], SPOT["tower"]); walk("stones", ALP, SPOT["stones"]); walk("ibex", ALP, SPOT["ibex"]); walk("wolf", (1040, -1090), SPOT["wolf"]); walk("tarn", (1068, -1186), (1102, -1198))
-    for name in ("passroad", "silver", "fort", "tower", "stones", "ibex", "wolf", "tarn"):          # 갈라지는 길의 첫 점을 큰길 위에 붙인다
+    walk("silver", MINE, (BR[0] + 14, BR[1]), (BR[0] - 14, BR[1]), SPOT["silver"]); walk("fort", (806, -1236), SPOT["fort"]); walk("tower", SPOT["fort"], SPOT["tower"]); walk("henge", ALP, SPOT["stones"]); walk("ibex", ALP, SPOT["ibex"]); walk("wolf", (1040, -1090), SPOT["wolf"]); walk("tarn", (1068, -1186), (1102, -1198))
+    for name in ("passroad", "silver", "fort", "tower", "henge", "ibex", "wolf", "tarn"):          # 갈라지는 길의 첫 점을 큰길 위에 붙인다
         start, best = np.array(lines[name][0]), (1e9, None)
         for other in ("mineroad", "alproad", "highroad", "overroad", "passroad", "fort"):
             if other == name:

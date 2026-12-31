@@ -92,3 +92,12 @@
 - 비룡 `wyvern.gd`의 "slash": 날개로 바람의 칼날 둘이나 셋을 날린다. 사이는 0.62초로, 비키기를 다시 할 수 있는 시간보다 길게 둔다
 - 갈대등 `toad.gd`의 `_rain_mud`, 서리지네 `creeper.gd`의 얼음 가시(`HURT.spikes`), 이끼엄니 `tusker.gd`의 `_pounds`(세 번 잇달아 구르기)
 - 규칙: 가만히 서 있어도 새 공격 한 번(잇달아 오는 것은 모두 합쳐)에 온몸의 힘이 다 닳지 않고, 제때 비키면 하나도 맞지 않는다
+
+## 산양 (0.1.62)
+
+`ibex.py`는 암사슴의 모형(doe.glb)을 뼈마다 늘이고 줄여 다부진 산양으로 만들고, 마디가 있는 뿔과 수염을 새로 빚어 붙인다. 털과 몸짓은 사슴의 것을 쓴다.
+
+    python ibex.py ../../game/beasts/models/doe.glb <폴더>
+    python wolf_build.py <폴더> ../../game/beasts/models/ibex.glb
+
+수컷은 큰 뿔(antler)과 수염(mane), 암컷은 작은 뿔(antler_small)만 보인다(`game/beasts/beast_look.gd`).

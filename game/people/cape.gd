@@ -51,7 +51,7 @@ static func display(what: String) -> Node3D:
 	for part: String in ["long", "long_collar"]:
 		var piece := MeshInstance3D.new()
 		piece.mesh = load(FILE % part)
-		piece.material_override = _wool(Color(0.115, 0.085, 0.060) if what == "wool" else Color(0.155, 0.088, 0.048) if part == "long" else Color(0.52, 0.46, 0.36))
+		piece.material_override = _wool(Color(0.115, 0.085, 0.060) if what == "wool" else (Color(0.105, 0.100, 0.095) if what == "wolfcloak" else Color(0.155, 0.088, 0.048)) if part == "long" else Color(0.40, 0.39, 0.37) if what == "wolfcloak" else Color(0.52, 0.46, 0.36))
 		piece.material_override.set_shader_parameter("over", 0.0)
 		all.add_child(piece)
 	return all

@@ -165,7 +165,7 @@ func words(one: Dictionary) -> String:
 	if one.what == BED:
 		return "풀이 눌려 있다. 여기 누워 쉬었다. " + ("아직 따뜻하다." if age < 60.0 else "이미 식었다.")
 	var fresh := "방금" if age < 60.0 else "얼마 전" if age < 240.0 else "한참 전에"
-	return "사슴 발자국이다. %s%s %s %s으로 갔다." % ["여럿이" if many.size() > 1 else "한 마리가", " 놀라 뛰어서" if one.much > 1.05 else "", fresh, way]
+	return "%s 발자국이다. %s%s %s %s으로 갔다." % [(get_parent() as Herd).named, "여럿이" if many.size() > 1 else "한 마리가", " 놀라 뛰어서" if one.much > 1.05 else "", fresh, way]
 
 
 ## 지금 바람이 불어오는 쪽을 플레이어가 보는 방향에 견주어 말한다

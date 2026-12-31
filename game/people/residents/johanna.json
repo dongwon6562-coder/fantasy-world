@@ -4,8 +4,8 @@
 		"sex": "woman",
 		"stand": "woman",
 		"face": {
-			"29": 0.52,
-			"28": 0.42
+			"29": 0.56,
+			"27": 0.38
 		},
 		"body": [
 			0.75,
@@ -33,25 +33,26 @@
 			"moles": 2,
 			"tired": 0.25,
 			"hand": [
-				0.93,
-				0.76,
-				0.66
+				0.898,
+				0.713,
+				0.62
 			]
 		},
 		"hair": {
-			"head": "crown",
+			"head": "veiled",
 			"beard": "none",
 			"grey": 0.22,
 			"thin": 0.45,
 			"brow": [
+				0.92,
 				1.05,
-				1.1,
-				0.1
+				0.3
 			]
 		},
 		"wear": [
 			"gown",
 			"skirt",
+			"veil",
 			"pouch",
 			"shoes"
 		],
@@ -66,11 +67,13 @@
 			"speed": 1.0
 		},
 		"bones": {
-			"cheek_wide": 1.5,
-			"jaw_wide": 1,
-			"mouth_wide": 1.5,
-			"lips_full": 1.2,
-			"eye_big": 1
+			"cheek_wide": 2,
+			"jaw_wide": -1,
+			"mouth_wide": 2,
+			"lips_full": 1.5,
+			"eye_big": 1.8,
+			"nose_up": 1,
+			"brow_low": -1
 		},
 		"vary": false
 	},
@@ -123,6 +126,23 @@
 					0.06
 				],
 				"stain_amount": 0.55,
+				"sheen": 0.45
+			}
+		],
+		"cloth__veil": [
+			"wool",
+			{
+				"tint": [
+					0.36,
+					0.24,
+					0.09
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.35,
 				"sheen": 0.45
 			}
 		],

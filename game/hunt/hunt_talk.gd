@@ -24,6 +24,8 @@ static func topics(who: String, usual: Array) -> Array:
 		more.append(["cloak_ask", "따뜻한 겉옷이 있을까요?"])
 	elif who == "sophie" and not Gear.owned.has("fur") and _has_stuff("fur"):
 		more.append(["fur_ask", "이 가죽으로 외투를 지을 수 있어요?"])
+	if who == "sophie" and not Gear.owned.has("wolfcloak") and _has_stuff("wolfcloak"):
+		more.append(["wolf_ask", "산늑대 가죽으로 외투를 지을 수 있어요?"])
 	return more + usual
 
 
@@ -71,6 +73,10 @@ static func answer(talk: PersonTalk, topic: String) -> bool:
 			talk._say("se_fur_ask", talk._offer.bind([["fur_yes", "지어 주세요. (동전 %s 닢)" % Purse.words(Gear.KINDS.fur.price)], ["keep", "조금 더 생각할게요."]]))
 		"fur_yes":
 			_make(talk, "fur", "소피가 가죽을 이어 붙이고 안쪽의 털을 빗겼다. 창밖에는 바람이 불었다.", "se_fur_done", "shoes_poor")
+		"wolf_ask":
+			talk._say("se_wolf_ask", talk._offer.bind([["wolf_yes", "지어 주세요. (동전 %s 닢)" % Purse.words(Gear.KINDS.wolfcloak.price)], ["keep", "조금 더 생각할게요."]]))
+		"wolf_yes":
+			_make(talk, "wolfcloak", "소피가 늑대 가죽을 잇고 산양 뿔을 깎아 단추를 달았다. 난로의 장작이 두 번 무너졌다.", "se_wolf_done", "shoes_poor")
 		_:
 			return false
 	return true

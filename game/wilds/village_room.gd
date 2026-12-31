@@ -1,7 +1,7 @@
 class_name VillageRoom
 extends Node3D
-## 남쪽 땅에서 들어갈 수 있는 곳 넷: 호숫가 마을의 그물 주막, 포도 언덕 마을의 포도주 저장고, 옛 무덤 굴, 물에 잠긴 동굴.
-## 문을 열면 화면이 잠깐 어두워지는 사이에 옮겨 간다. 모형과 구운 빛은 art/southrooms가 만든다. 땅과 겹치지 않게 하늘 높은 곳(origin)에 놓는다.
+## 넓은 땅에서 들어갈 수 있는 곳들: 호숫가 마을의 그물 주막, 포도 언덕 마을의 포도주 저장고, 옛 무덤 굴, 물에 잠긴 동굴, 북쪽 산지의 광부 밥집, 치즈 굽는 집, 버려진 은광.
+## 문을 열면 화면이 잠깐 어두워지는 사이에 옮겨 간다. 모형과 구운 빛은 art/southrooms와 art/northrooms가 만든다. 땅과 겹치지 않게 하늘 높은 곳(origin)에 놓는다.
 ## 도면은 문의 가운데 바닥에서 x가 동쪽, y가 안쪽이라 방 안의 자리는 (x, 높이, -y)다. 여러 방을 한꺼번에 묻는 일은 Indoors가 한다.
 
 const FETCH := 32.0              ## 문에 이만큼 가까워지면 미리 읽어 둔다
@@ -16,10 +16,15 @@ const ROOMS := {
 	"cellar": {origin = Vector3(1506, 150, 725), set = "vinehill", piece = "press", door = Vector2(0, 4.3), step = Vector2(0, 6.3), high = 1.2, open = "포도주 저장고로 내려가기", out = "위로 올라가기", foot = "stone", wall = 0.95, look = Vector3(0, 9, 1.4), host = ["richard"], calm = true},
 	"tomb": {origin = Vector3(1932, 150, 941), set = "tomb", piece = "barrow", door = Vector2(0, -1.6), step = Vector2(0, 2.2), high = 1.2, open = "무덤 안으로 들어가기", out = "밖으로 나가기", foot = "stone", wall = 0.96, look = Vector3(0, 9, 1.4)},
 	"cave": {origin = Vector3(330, 150, 959), set = "flooded", piece = "cave", door = Vector2(0, -1.4), step = Vector2(0, 3.4), high = 1.2, open = "굴 안으로 들어가기", out = "밖으로 나가기", foot = "stone", wall = 0.90, look = Vector3(0.7, 8, 1.2)},
+	"minehall": {origin = Vector3(449, 150, -1116), set = "minetown", piece = "minehigh", door = Vector2(0.9, 3.2), step = Vector2(0.9, 5.4), high = 1.7, open = "광부 밥집 문 열기", out = "밖으로 나가기", foot = "stone", wall = 0.92, look = Vector3(-0.8, 5.0, 1.4), host = ["johanna"], calm = true},
+	"dairy": {origin = Vector3(1617, 150, -1161), set = "alpvillage", piece = "chalethigh", door = Vector2(0.7, 4.4), step = Vector2(0.7, 8.4), high = 1.9, open = "치즈 굽는 집 문 열기", out = "밖으로 나가기", foot = "wood", wall = 0.88, look = Vector3(0.2, 6.0, 1.4), host = ["odilia"], calm = true},
+	"silvermine": {origin = Vector3(290, 150, -1337), set = "silver", piece = "adit", door = Vector2(0, -2.0), step = Vector2(0, 3.0), high = 1.2, open = "은광 안으로 들어가기", out = "밖으로 나가기", foot = "stone", wall = 0.96, look = Vector3(-0.3, 7, 1.2)},
 }
+const DENS := ["tomb", "cave", "silvermine"]      ## 사람이 살지 않는 굴. 몬스터가 있고 물방울이 떨어진다
 const LOOKS := {
 	"jar": ["res://home/textures/glaze", {tint = Color(0.62, 0.46, 0.34)}],
 	"rock": ["res://alley/textures/rock", {tint = Color(0.80, 0.74, 0.66), saturation = 0.6, shine = 1.2}],
+	"cheese": ["res://alley/textures/plaster", {tint = Color(1.12, 1.04, 0.90), shine = 1.4}],
 }
 
 static var here: VillageRoom
@@ -129,10 +134,10 @@ func _process(delta: float) -> void:
 		var flicker := 1.0 + _noise.get_noise_1d(_time * 7.0) * 0.20 + _noise.get_noise_1d(_time * 1.3 + 90.0) * 0.16
 		RenderingServer.global_shader_parameter_set("hearth", flicker)
 		_glow.light_energy = 1.7 * flicker
-		if within in ["cave", "tomb"]:
+		if within in DENS:
 			_drip_in -= delta
 			if _drip_in < 0.0:
-				_drip_in = randf_range(1.2, 5.0) if within == "cave" else randf_range(6.0, 16.0)
+				_drip_in = randf_range(1.2, 5.0) if within != "tomb" else randf_range(6.0, 16.0)
 				_drip.stream = load("res://wilds/sounds/drip_%d.ogg" % randi_range(1, 3))
 				_drip.pitch_scale = randf_range(0.75, 1.15)
 				_drip.play()
@@ -158,7 +163,7 @@ func enter(room: String) -> void:
 	if not hosts.is_empty() and not hosts.any(func(who: String) -> bool: return Village.is_alive(who)):
 		get_tree().call_group("notice", "tell", "문이 안에서 잠겨 있다. 이제 열어 줄 사람이 없다.")
 		return
-	await _step_through(room in ["tomb", "cave"], func() -> void:
+	await _step_through(room in DENS, func() -> void:
 		if hall == null:
 			_build(room)
 		_set_within(room)
@@ -170,7 +175,7 @@ func leave() -> void:
 	if within == "":
 		return
 	var room := within
-	await _step_through(room in ["tomb", "cave"], func() -> void:
+	await _step_through(room in DENS, func() -> void:
 		_set_within("")
 		var at := step(room)
 		var from := door(room)
@@ -220,7 +225,7 @@ func _set_within(room: String) -> void:
 	hall.process_mode = PROCESS_MODE_INHERIT if on else PROCESS_MODE_DISABLED
 	_fire.listen(on)
 	_air.stop()
-	if room in ["cave", "tomb"]:
+	if room in DENS:
 		_air.stream = load("res://ruin/sounds/cave.ogg")
 		_air.play()
 	if on:

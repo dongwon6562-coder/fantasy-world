@@ -91,6 +91,8 @@ func _init() -> void:
 		for one: Array in from[1]:
 			some.append([one[0], Vector2(one[1], one[2]), one[3]] + one.slice(4))
 		LAID[name] = [Vector2(from[0][0], from[0][1]), some]
+	for one: Array in NorthLand.CARTS:
+		LAID[one[1]][1].append(["wagon", one[0], 0.6])
 	LAID["lake_bridge"] = [Vector2(936, 796), [["span", Vector2(936, 796), 0.0]]]
 
 

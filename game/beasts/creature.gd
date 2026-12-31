@@ -13,6 +13,8 @@ const TRAITS := {
 	"cock": {walk = 0.42, run = 1.8, turn = 4.0, nose = 0.20, head = 0.46, girth = 0.16, solid = false},
 	"chick": {walk = 0.16, run = 0.62, turn = 8.0, nose = 0.04, head = 0.08, girth = 0.04, solid = false},
 	"doe": {walk = 1.0, run = 9.0, turn = 2.6, nose = 0.75, head = 1.25, girth = 0.24, solid = true},
+	"ibex": {walk = 0.95, run = 7.4, turn = 3.0, nose = 0.75, head = 1.10, girth = 0.32, solid = true},
+	"nanny": {walk = 0.95, run = 7.8, turn = 3.2, nose = 0.65, head = 0.95, girth = 0.27, solid = true},
 	"stag": {walk = 1.05, run = 8.6, turn = 2.2, nose = 0.85, head = 1.45, girth = 0.28, solid = true},
 }
 

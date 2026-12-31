@@ -63,6 +63,8 @@ func _ready() -> void:
 	add_child(Toad.new())
 	add_child(SouthHerd.new())
 	add_child(Boars.new())
+	add_child(IbexHerd.new())
+	add_child(WolfPack.new())
 	add_child(Ferry.new())
 	add_child(HotSpring.new())
 	add_child(Waterfall.new())

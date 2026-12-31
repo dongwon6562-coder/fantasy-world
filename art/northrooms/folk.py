@@ -5,8 +5,8 @@ IN = os.path.join(HERE, "../roadinn")
 src = open(os.path.join(IN, "folk_look.py")).read().split("put('adelheid'")[0].replace("__file__", repr(os.path.join(IN, "folk_look.py")))
 exec(src)
 if sys.argv[1:] == ["look"]:
-    put('johanna','광부 밥집 주인 요한나','woman','woman',{29:.52,28:.42},[.75,1.15,.45],4301,1.05,'woman_middle',1.5,[.85,.755,.67],[.45,.35,.7,.55],[.93,.76,.66],'crown','none',.22,[1.05,1.1,.1],'gown skirt pouch shoes',N,'brown',('F4',.93,1.0),BR,
-        dict(gown=W(.17,.062,.045,s=.45),skirt=W(.075,.065,.06,s=.55),waistapron=L(.52,.46,.36,s=.6)),dict(cheek_wide=1.5,jaw_wide=1,mouth_wide=1.5,lips_full=1.2,eye_big=1),freckles=.4,moles=2,tired=.25)
+    put('johanna','광부 밥집 주인 요한나','woman','woman',{29:.56,27:.38},[.75,1.15,.45],4301,1.05,'woman_middle',1.5,[.85,.755,.67],[.45,.35,.7,.55],[.93,.76,.66],'veiled','none',.22,[.92,1.05,.3],'gown skirt veil pouch shoes',N,'brown',('F4',.93,1.0),BR,
+        dict(gown=W(.17,.062,.045,s=.45),skirt=W(.075,.065,.06,s=.55),veil=W(.36,.24,.09,s=.35),waistapron=L(.52,.46,.36,s=.6)),dict(cheek_wide=2,jaw_wide=-1,mouth_wide=2,lips_full=1.5,eye_big=1.8,nose_up=1,brow_low=-1),freckles=.4,moles=2,tired=.25)
     put('wolfram','제련장 주인 볼프람','man','man',{18:.55,29:.42},[1.2,-1.1,-.1],4302,.65,'man_middle',1.75,[.83,.71,.615],[.75,.55,.8,.75],[.95,.74,.62],'short','full',.38,[1.45,1.5,-.3],'trousers shirt apron shoes',M,'grey',('M4',.9,.94),BK,
         dict(shirt=L(.30,.26,.20,s=.75),trousers=W(.05,.045,.042,s=.6),apron=LE(.10,.055,.032)),dict(jaw_wide=3,brow_out=2,brow_low=1.5,nose_wide=2,cheek_wide=1.5),spots=12,moles=2,tired=.4)
     put('odilia','치즈 장인 오딜리아','woman','woman',{32:.50,27:.42},[.45,1.25,.55],4303,1.1,'woman_middle',1.5,[.87,.785,.71],[.95,.6,.95,.8],[.95,.79,.71],'veiled','none',.85,[.95,1.0,.4],'gown skirt shawl veil shoes',N,'blue',('F5',.9,.92),GY,
@@ -87,9 +87,9 @@ ALL = ["dusk","nightfall","night","dawn","morning","day"]; M_ = ["morning"]; DD 
 def s(when, at, look, stay, do, **k): return dict(when=when, at=at, look=look, stay=stay, do=do.split(), **k)
 DAY = dict(
  johanna=[s(ALL,[2.55,6.3],[2.55,4.0],[90,150],"nod wipe",room="minehall",post=True),s(ALL,[-1.0,3.4],[-2.4,3.4],[30,50],"wipe nod",room="minehall",post=True)],
- wolfram=[s(["dawn"]+MD+DU,[455.2,-1168.6],[451,-1173],[90,150],"nod loosen",post=True,wet=True),s(MD+DU,[458.4,-1172.6],[454,-1170],[40,70],"loosen nod",post=True,wet=True),s(EV,[-2.35,6.7],[-2.35,8],[150,240],"nod loosen",room="minehall",seat=[-2.35,7.0],sit=.44,table=.76)],
- odilia=[s(ALL,[1.9,4.9],[1.9,6.4],[90,150],"nod wipe",room="dairy",post=True),s(ALL,[-1.3,2.6],[-2.8,2.6],[40,70],"nod wipe",room="dairy",post=True)],
- florian=[s(MD,[1671.5,-1127.5],[1690,-1125],[70,120],"loosen nod"),s(MD+DU,[1641.5,-1139.0],[1652,-1150],[50,80],"nod loosen"),s(M_+DU,[1645.6,-1176.0],[1560,-1530],[60,100],"loosen nod"),s(EV,[-1.7,5.35],[-1.7,7],[150,240],"nod laugh",room="dairy",seat=[-1.7,5.65],sit=.44,table=.76)])
+ wolfram=[s(["dawn"]+MD+DU,[455.2,-1168.6],[451,-1173],[90,150],"nod loosen",post=True,wet=True),s(MD+DU,[458.4,-1172.6],[454,-1170],[40,70],"loosen nod",post=True,wet=True),s(EV,[-2.35,6.2],[-2.35,8],[150,240],"nod loosen",room="minehall",seat=[-2.35,6.57],sit=.44,table=.76)],
+ odilia=[s(ALL,[1.35,6.12],[1.35,4.0],[90,150],"nod wipe",room="dairy",post=True),s(ALL,[-2.15,3.85],[-3.0,3.85],[40,70],"nod wipe",room="dairy",post=True)],
+ florian=[s(MD,[1671.5,-1127.5],[1690,-1125],[70,120],"loosen nod"),s(MD+DU,[1641.5,-1139.0],[1652,-1150],[50,80],"nod loosen"),s(M_+DU,[1645.6,-1176.0],[1560,-1530],[60,100],"loosen nod"),s(EV,[-1.25,2.98],[-1.25,1.2],[150,240],"nod laugh",room="dairy",seat=[-1.25,2.59],sit=.44,table=.76)])
 HOME = dict(johanna=[485.1,-1152.6],wolfram=[459.3,-1127.0],odilia=[1645.0,-1148.6],florian=[1646.6,-1130.7])
 T = dict(johanna=[("mine","여기서는 뭘 캐요?"),("silver","다리 건너 은광은 왜 닫혔어요?")],wolfram=[("furnace","화덕이 정말 크네요."),("fort","산마루의 산성은 뭐예요?")],
  odilia=[("cheese","치즈가 정말 많네요."),("clouds","왜 구름 목장이에요?")],florian=[("ibex","바위에 뿔 긴 짐승이 있던데요."),("wolves","무슨 걱정 있어요?"),("tower","저 탑에는 누가 살아요?")])

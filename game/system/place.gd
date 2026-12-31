@@ -1,11 +1,11 @@
 class_name Place
 extends RefCounted
-## 어떤 자리가 어디인지 알려 준다: 골목(street), 빵집(bakery), 여관의 주점(hall), 2층 복도(loft), 내 방(room), 내 손으로 지은 집(cabin), 옛 유적의 지하(ruin)와 더 깊은 곳(deep), 아랫마을의 집(home_n1~3), 모험가 길드(guild), 성 아래 큰 도시(city)와 그 가게들(shop_tv, ap, cd), 산의 산막(hut), 숲속 고목의 집(hollow), 산속의 얼음 동굴(icecave), 성의 왕좌의 방(castle)과 서재(study), 넓은 땅의 길가 여관(roadinn)과 남쪽 땅의 방들(lakehall, cellar, tomb, cave).
+## 어떤 자리가 어디인지 알려 준다: 골목(street), 빵집(bakery), 여관의 주점(hall), 2층 복도(loft), 내 방(room), 내 손으로 지은 집(cabin), 옛 유적의 지하(ruin)와 더 깊은 곳(deep), 아랫마을의 집(home_n1~3), 모험가 길드(guild), 성 아래 큰 도시(city)와 그 가게들(shop_tv, ap, cd), 산의 산막(hut), 숲속 고목의 집(hollow), 산속의 얼음 동굴(icecave), 성의 왕좌의 방(castle)과 서재(study), 넓은 땅의 길가 여관(roadinn)과 남쪽 땅의 방들(lakehall, cellar, tomb, cave), 북쪽 산지의 방들(minehall, dairy, silvermine).
 
 ## 여관이 놓인 자리. art/alley/inn.py의 place()와 같다
 const INN := Transform3D(Basis(Vector3(0.973579, 0, -0.228351), Vector3(0, 1, 0), Vector3(0.228351, 0, 0.973579)), Vector3(-3.64407, -1.20, -28.3))
 const UPSTAIRS := 2.4            ## 여관에서 이보다 높으면 2층이다
-const NAMES := {"bakery": "빵집 안", "hall": "여관 주점", "loft": "여관 2층", "room": "여관의 내 방", "cabin": "내 집", "guild": "모험가 길드", "ruin": "옛 유적의 지하", "deep": "유적의 깊은 곳", "hut": "목동의 산막", "hollow": "고목 속의 집", "icecave": "얼음 동굴", "castle": "왕좌의 방", "study": "왕의 서재", "roadinn": "길가 여관 안", "lakehall": "그물 주막 안", "cellar": "포도주 저장고", "tomb": "옛 무덤 굴", "cave": "물에 잠긴 동굴"}
+const NAMES := {"bakery": "빵집 안", "hall": "여관 주점", "loft": "여관 2층", "room": "여관의 내 방", "cabin": "내 집", "guild": "모험가 길드", "ruin": "옛 유적의 지하", "deep": "유적의 깊은 곳", "hut": "목동의 산막", "hollow": "고목 속의 집", "icecave": "얼음 동굴", "castle": "왕좌의 방", "study": "왕의 서재", "roadinn": "길가 여관 안", "lakehall": "그물 주막 안", "cellar": "포도주 저장고", "tomb": "옛 무덤 굴", "cave": "물에 잠긴 동굴", "minehall": "광부 밥집 안", "dairy": "치즈 굽는 집", "silvermine": "버려진 은광"}
 
 
 static func of(at: Vector3) -> String:
