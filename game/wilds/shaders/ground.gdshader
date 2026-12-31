@@ -43,9 +43,13 @@ void fragment() {
 	vec3 crop = crop_at(at.xz);
 	float field = smoothstep(0.25, 0.75, crop.x + (fine - 0.5) * 0.5) * step(0.5, crop.y) * (1.0 - step(4.5, crop.y)) * (1.0 - path);
 	float litter = smoothstep(0.30, 0.66, cover.r + (fine - 0.5) * 0.45 + (mid - 0.5) * 0.25) * (1.0 - bare) * (1.0 - path) * (1.0 - wetland);
+	vec2 alp = alpine(at);
 	bare *= 1.0 - field;
 	wetland *= 1.0 - field;
 	litter *= 1.0 - field;
+	float scree = alp.x * smoothstep(0.20, 0.62, fine * 0.4 + mid * 0.35 + alp.x * 0.5) * (1.0 - bare) * (1.0 - wetland);      // 높은 데의 돌밭
+	path = max(path, scree);
+	litter *= 1.0 - scree;
 	float turf = max(0.0, 1.0 - bare * (1.0 - path) - wetland - path - litter - field);
 	bare *= 1.0 - path;
 
@@ -120,7 +124,8 @@ void fragment() {
 		hole += d.a * wetland;
 	}
 	if (path > 0.003) {
-		vec3 c = texture(gravel_tex, at.xz * 0.48).rgb * vec3(0.60, 0.535, 0.44);
+		vec3 c = texture(gravel_tex, at.xz * 0.48).rgb;
+		c = mix(c, texture(gravel_tex, at.xz * 0.093 + 0.3).rgb, 0.5 * scree) * mix(vec3(0.60, 0.535, 0.44), vec3(0.56, 0.55, 0.54), scree);
 		vec4 d = texture(gravel_detail, at.xz * 0.48);
 		a += c * (0.72 + 0.5 * mid) * path;
 		vec2 dn = d.xy * 2.0 - 1.0;
@@ -157,6 +162,12 @@ void fragment() {
 	if (snow > 0.01) {
 		white = snow_ground(0.40 * broad + 0.30 * fine + 0.35 * (1.0 - hole) + 0.22 - 0.30 * (1.0 - cover.a), path * 0.55 * fine) * smoothstep(0.96, 0.80, cover.b) * smoothstep(0.35, 0.65, wn.y);
 		a = mix(a, SNOW * snow_relief(at.xz).y, white);
+	}
+	if (alp.y > 0.003) {
+		float cap = alp.y * smoothstep(0.52, 0.80, wn.y + (fine - 0.5) * 0.22 + (mid - 0.5) * 0.16) * (1.0 - 0.45 * smoothstep(0.55, 0.8, texture(path_tex, path_uv(at.xz)).r));
+		cap = smoothstep(0.25, 0.60, cap + (hole - 0.6) * 0.25);
+		a = mix(a, SNOW * snow_relief(at.xz).y, cap);
+		white = max(white, cap);
 	}
 	bump *= 1.0 - 0.7 * white;
 	rough = mix(rough, 0.75, white);

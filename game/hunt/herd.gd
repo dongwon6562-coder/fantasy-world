@@ -12,12 +12,14 @@ const RETURNS := 4               ## 잡힌 자리에 새 사슴이 들어오기�
 const CELL := 1.5                ## 길을 찾는 칸의 크기
 const WARY := 0.42               ## 이만큼 수상하면 고개를 들고 살핀다
 const DRIFT := Vector2(130.0, 260.0)      ## 놀라지 않아도 이만큼 지나면 자리를 옮긴다
-const MEAT := {"doe": 3, "stag": 4}
+const MEAT := {"doe": 3, "stag": 4, "nanny": 2, "ibex": 3}
 
 static var here: Herd
 
 var spots := SPOTS               ## 풀을 뜯고 자는 자리들
 var memory := "herd"            ## 저장에 적는 이름
+var named := "사슴"              ## 무엇의 무리인가
+var kinds := BANDS               ## 무리마다의 짐승
 var tracks := Tracks.new()
 var deer: Array[Deer] = []
 var bands: Array[Dictionary] = []      ## 무리마다: {spot, worry 수상한 정도, still 다음에 옮길 때까지, going}
@@ -161,19 +163,19 @@ func _settle() -> void:
 		var kept: int = order[i]
 		order[i] = order[j]
 		order[j] = kept
-	for band in BANDS.size():
+	for band in kinds.size():
 		var spot: int = order[band]
 		var slept: int = order[band + 2]
 		if spots[spot].distance_to(spots[slept]) < 24.0:
 			slept = order[band + 4]
 		bands.append({spot = spot, worry = 0.0, still = dice.randf_range(DRIFT.x, DRIFT.y), going = false})
-		for i in BANDS[band].size():
+		for i in kinds[band].size():
 			var id := "%d_%d" % [band, i]
 			if killed.has(id) and Day.count - killed[id] < RETURNS:
 				continue
 			var one := Deer.new()
 			one.id = id
-			one.kind = BANDS[band][i]
+			one.kind = kinds[band][i]
 			one.herd = self
 			one.band = band
 			deer.append(one)
@@ -274,7 +276,7 @@ func _gather(eye: Vector3) -> void:
 
 
 func _is_loaded(kind: String) -> bool:
-	var file := "res://beasts/models/%s.glb" % kind
+	var file := "res://beasts/models/%s.glb" % ("ibex" if kind == "nanny" else kind)
 	if not _ready_models.has(kind):
 		_ready_models[kind] = false
 		ResourceLoader.load_threaded_request(file)
@@ -390,7 +392,7 @@ func _mind(band: int, delta: float) -> void:
 			_say(mine[0], "snort_%d" % randi_range(1, 3), -7.0)
 			if not _warned and _player.bow.out:
 				_warned = true
-				_tell("사슴이 고개를 들었다. 가만히 있으면 다시 풀을 뜯을 것이다.")
+				_tell(named + "이 고개를 들었다. 가만히 있으면 다시 풀을 뜯을 것이다.")
 	if pack.worry >= 1.0 and not mine.is_empty():
 		flee(band, _player.global_position)
 	elif not pack.going and pack.worry < 0.1:
@@ -564,9 +566,11 @@ func _dress(one: Deer, spot: Spot) -> void:
 		var found := {} if torn else {"pelt": 1}
 		if one.kind == "stag":
 			found["antler"] = 2
+		elif one.kind == "ibex":
+			found["ibexhorn"] = 2
 		Gear.gain(found)
-		_tell("사슴고기 %d개를 얻었다.%s%s" % [meat, " 가죽은 구멍이 많아 못 쓴다." if torn else "", " 화살 %d대를 되찾았다." % whole if whole else ""])
-		Requests.count_deed("hunt", "deer")
+		_tell("%s고기 %%d개를 얻었다.%%s%%s" % named % [meat, " 가죽은 구멍이 많아 못 쓴다." if torn else "", " 화살 %d대를 되찾았다." % whole if whole else ""])
+		Requests.count_deed("hunt", "deer" if named == "사슴" else "ibex")
 		get_tree().call_group("notebook", "learn", "hunt"))
 
 

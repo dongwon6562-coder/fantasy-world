@@ -84,7 +84,7 @@ static func _through_wilds(from: Vector3, to: Vector3) -> Array[Vector3]:
 		_wild = AStar3D.new()
 		var ways: Dictionary = Wilds.here.plan.ways
 		var id := 0
-		for name: String in ["road", "woods", "stones", "farm", "lake", "field", "back", "king", "wheat", "mill", "shepherd", "orchard", "south", "bank", "abbey", "quarry", "marsh", "lakeroad", "vineroad", "hillroad", "southroad", "deer", "char", "boar", "tomb", "spring", "bandit", "watermill"]:
+		for name: String in ["road", "woods", "stones", "farm", "lake", "field", "back", "king", "wheat", "mill", "shepherd", "orchard", "south", "bank", "abbey", "quarry", "marsh", "lakeroad", "vineroad", "hillroad", "southroad", "deer", "char", "boar", "tomb", "spring", "bandit", "watermill", "mineroad", "alproad", "highroad", "overroad", "passroad", "silver", "fort", "tower", "ibex", "wolf", "tarn", "henge"]:
 			var line: Array = ways[name]
 			for i in range(0, line.size(), 3):
 				var at := Vector3(line[i], 0, line[i + 2])
@@ -92,7 +92,7 @@ static func _through_wilds(from: Vector3, to: Vector3) -> Array[Vector3]:
 				_wild.add_point(id, at)
 				if i > 0:
 					_wild.connect_points(id - 1, id)
-				if beside >= 0 and beside != id - 1 and _wild.get_point_position(beside).distance_to(at) < 6.0:
+				if beside >= 0 and (i == 0 or beside != id - 1) and _wild.get_point_position(beside).distance_to(at) < 6.0:
 					_wild.connect_points(beside, id)
 				id += 1
 	var points: Array[Vector3] = []

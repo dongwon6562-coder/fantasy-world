@@ -10,6 +10,7 @@ const FRIENDS := [
 	["adelheid", "gustav"], ["adelheid", "clemens"], ["lorenz", "gustav"], ["lorenz", "luise"], ["anni", "viola"], ["anni", "gustav"], ["luise", "adelheid"], ["joachim", "gustav"], ["viola", "emil"],
 	["dorothea", "vinzenz"], ["dorothea", "clemens"], ["marco", "dorothea"], ["vinzenz", "emil"], ["katharina", "emil"],
 	["mathilde", "ruben"], ["richard", "frida"], ["mathilde", "richard"], ["ruben", "heinrich"], ["dorothea", "richard"],
+	["johanna", "wolfram"], ["odilia", "florian"], ["wolfram", "hagen"], ["odilia", "viola"], ["johanna", "odilia"],
 ]
 const GOSSIP := "greta"          ## 이 사람이 알면 소문이 빨리 돈다
 ## 소식마다 가족과 친구의 마음이 달라지는 만큼

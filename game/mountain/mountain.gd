@@ -109,6 +109,7 @@ func _lay_horizon() -> void:
 	add_child(model)
 	var look := ShaderMaterial.new()
 	look.shader = load(FOLDER + "shaders/far.gdshader")
+	look.set_shader_parameter("relief", load(FOLDER + "textures/far_relief.png"))
 	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		node.material_override = look
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

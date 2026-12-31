@@ -653,7 +653,7 @@ def geometry(name):
         w.fence([(x - p / 2, y - r / 2), (x + p / 2, y - r / 2), (x + p / 2, y + r / 2), (x - p / 2, y + r / 2), (x - p / 2, y - r / 2)])
     for i, p in enumerate(b.parts):
         assert np.isfinite(p["v"]).all() and np.isfinite(p["lm"]).all(), (i, p["mat"])
-    print("삼각형", sum(len(p["f"]) for p in b.parts), sorted({p["mat"] for p in b.parts}), "texel", round(b.pack(2048, .029), 4), flush=True)
+    print("삼각형", sum(len(p["f"]) for p in b.parts), sorted({p["mat"] for p in b.parts}), "texel", round(b.pack(2048, float(os.environ.get("TEXEL", .029))), 4), flush=True)
     json.dump(dict(fire=fire or [0, -9, -9], windows=b.lights, candles=b.candles, lamps=b.lamps), open(OUT + "/hall.json", "w"), indent=1)
     B.collect(b, None)
     w.make()

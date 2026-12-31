@@ -34,6 +34,22 @@ const FOLK := [
 	# 물레방앗간과 숯 굽는 집
 	["city14", {when = ["morning", "day"], at = [1001.8, 905.8], look = [1003, 908], do = ["loosen", "nod"], dye = Color(0.20, 0.18, 0.14)}],
 	["city13", {when = ["morning", "day", "dusk"], at = [560.4, 798.6], look = [563, 795], do = ["loosen", "nod"], dye = Color(0.05, 0.045, 0.04)}],
+	# 광산 마을
+	["city14", {when = ["morning", "day"], at = [466.4, -1166.8], look = [467.2, -1170.0], do = ["loosen", "nod"], dye = Color(0.09, 0.08, 0.07)}],
+	["city22", {when = ["morning", "day", "dusk"], at = [476.4, -1175.2], look = [473.8, -1178.4], do = ["loosen", "nod"], dye = Color(0.12, 0.09, 0.06)}],
+	["city13", {when = ["day", "dusk"], at = [472.2, -1141.8], look = [473.8, -1142.8], chat = true, dye = Color(0.10, 0.10, 0.11)}],
+	["city16", {when = ["day", "dusk"], at = [473.8, -1142.8], look = [472.2, -1141.8], chat = true, dye = Color(0.17, 0.09, 0.06)}],
+	["city12", {when = ["morning", "day", "dusk"], at = [499.6, -1168.0], look = [501, -1165], do = ["loosen", "nod"], dye = Color(0.10, 0.12, 0.09)}],
+	["city15", {when = ["day", "dusk"], at = [462.0, -1121.5], look = [465, -1119], do = ["nod", "explain"], dye = Color(0.15, 0.12, 0.08)}],
+	["city14", {room = "minehall", when = ["day", "dusk", "nightfall", "night"], at = [1.7, 0.35], look = [1.7, 2], seat = [1.7, 1.22], sit = 0.44, table = 0.76, dye = Color(0.10, 0.09, 0.08)}],
+	["city22", {room = "minehall", when = ["dusk", "nightfall", "night"], at = [3.2, 3.62], look = [3.2, 2], seat = [3.2, 2.78], sit = 0.44, table = 0.76, dye = Color(0.12, 0.10, 0.09)}],
+	["city13", {room = "minehall", when = ["dusk", "nightfall", "night"], at = [-3.2, 8.0], look = [-3.2, 6.5], seat = [-3.2, 8.13], sit = 0.44, table = 0.76, dye = Color(0.13, 0.09, 0.06)}],
+	# 구름 목장
+	["city17", {when = ["morning", "day", "dusk"], at = [1634.6, -1168.8], look = [1636.2, -1169.6], chat = true, dye = Color(0.10, 0.12, 0.16)}],
+	["city22", {when = ["morning", "day", "dusk"], at = [1636.2, -1169.6], look = [1634.6, -1168.8], chat = true, dye = Color(0.16, 0.12, 0.07)}],
+	["city14", {when = ["morning", "day"], at = [1683.5, -1149.5], look = [1687, -1152], do = ["loosen", "nod"], dye = Color(0.15, 0.13, 0.09)}],
+	["city15", {when = ["day", "dusk"], at = [1655.4, -1110.0], look = [1652, -1112], do = ["loosen", "nod"], dye = Color(0.18, 0.08, 0.07)}],
+	["city13", {when = ["day", "dusk"], at = [1660.5, -1175.5], look = [1664, -1178], do = ["nod", "loosen"], dye = Color(0.09, 0.12, 0.10)}],
 ]
 ## 깃발을 거는 자리: [막대의 가운데(땅에서 잰 높이), 보는 쪽]
 const CLOTHS := [[Vector3(872.4, 4.4, -309.4), 0.0], [Vector3(885.6, 4.1, -311.8), -0.18]]
@@ -52,6 +68,7 @@ func _ready() -> void:
 		spot.used.connect(Settlers.look_at_scare.bind(name))
 		add_child(spot)
 	add_child(EnvoyLand.new())
+	add_child(NorthLand.new())
 	Settlers.changed.connect(_dress)
 	_dress()
 

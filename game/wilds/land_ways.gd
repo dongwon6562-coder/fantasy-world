@@ -99,7 +99,7 @@ static func _grid(name: String) -> AStarGrid2D:
 	var grid := _make(_area(name))
 	_grids[name] = grid
 	for one: Array in WildPlaces.LAID[name][1]:
-		if not WildPlaces.solids.has(one[0]) or one[0] in ["jetty", "span", "arch"]:
+		if not WildPlaces.solids.has(one[0]) or one[0] in ["jetty", "span", "arch", "sway"]:
 			continue
 		var at := Transform3D(Basis(Vector3.UP, one[2]), Wilds.on(one[1].x, one[1].y))
 		var faces: PackedVector3Array = WildPlaces.solids[one[0]].get_faces()

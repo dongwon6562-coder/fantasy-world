@@ -5,10 +5,10 @@ extends Object
 
 const NAMES := {
 	"goblin": "고블린", "troll": "돌트롤", "husk": "빈 갑옷", "warden": "돌지기", "bandit": "산적", "pike": "산적 창잡이", "archer": "산적 활잡이", "chief": "산적 두목",
-	"wolf": "늑대", "rock": "바위등", "gaunt": "서리귀", "creeper": "서리지네", "wyvern": "비룡", "tusker": "이끼엄니", "toad": "갈대등", "boar": "멧돼지",
+	"wolf": "늑대", "rock": "바위등", "gaunt": "서리귀", "creeper": "서리지네", "wyvern": "비룡", "tusker": "이끼엄니", "toad": "갈대등", "boar": "멧돼지", "wildwolf": "산늑대", "alpha": "늑대 우두머리",
 }
 const LEVELS := {
-	"goblin": 6, "wolf": 8, "boar": 12, "archer": 14, "pike": 15, "bandit": 16, "husk": 18, "troll": 20, "rock": 22, "gaunt": 24, "chief": 30, "warden": 34, "wyvern": 38, "toad": 40, "creeper": 42, "tusker": 46,
+	"goblin": 6, "wolf": 8, "boar": 12, "archer": 14, "pike": 15, "bandit": 16, "husk": 18, "troll": 20, "wildwolf": 21, "rock": 22, "gaunt": 24, "alpha": 29, "chief": 30, "warden": 34, "wyvern": 38, "toad": 40, "creeper": 42, "tusker": 46,
 }
 const HARD := 10.0               ## 여느 것보다 두 배 단단한 놈은 이만큼 레벨이 높다
 const FAIR := 4                  ## 이만큼 높은 상대까지는 차이가 싸움에 드러나지 않는다
@@ -22,6 +22,8 @@ const SHARE := 0.13
 static func kind_of(beast: Object) -> String:
 	if beast is Brute:
 		return beast.kind
+	if beast is WildWolf:
+		return "alpha" if beast.alpha else "wildwolf"
 	return "wolf" if beast is Wolf else "rock" if beast is Rockback else "gaunt" if beast is Gaunt else "creeper" if beast is Creeper else "wyvern" if beast is Wyvern else "tusker" if beast is Tusker else "toad" if beast is Toad else "boar" if beast is Boar else ""
 
 

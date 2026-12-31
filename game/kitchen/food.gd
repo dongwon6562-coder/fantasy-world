@@ -85,6 +85,10 @@ static func revive(kept: Dictionary) -> Food:
 			return Ale.revive(kept)
 		"wine":
 			return Wine.revive(kept)
+		"goatwine":
+			return GoatWine.revive(kept)
+		"cheesebread":
+			return CheeseBread.revive(kept)
 		"apple":
 			return Apple.revive(kept)
 	return Bread.revive(kept)

@@ -1,7 +1,7 @@
 """손으로 그린 아우렌펠트의 지도. 동쪽 벌판부터 동쪽 관문까지. 마을 지도의 오른쪽에 이어 붙이는 종이다.
 
-python chart_wilds.py <그림을 둘 폴더> north|south      먼저 art/wilds/wide.py와 wide_sow.py. 두 장을 따로 그린다(한 장에 메모리 7GB)
-출력: north는 chart_wilds_0.webp(왼쪽 절반), chart_wilds_1.webp, south는 그 밑에 이어 붙는 chart_south_0.webp, chart_south_1.webp. 자리의 셈은 game/notebook/chart.gd와 같고, 1미터에 3점이라 게임에서 여섯 배로 키워 놓는다.
+python chart_wilds.py <그림을 둘 폴더> peaks|north|south      먼저 art/wilds/north.py와 north_sow.py. 세 장을 따로 그린다(한 장에 메모리 7GB)
+출력: peaks는 맨 위의 북쪽 산지 chart_north_0.webp, chart_north_1.webp, north는 chart_wilds_0.webp(왼쪽 절반), chart_wilds_1.webp, south는 그 밑에 이어 붙는 chart_south_0.webp, chart_south_1.webp. 자리의 셈은 game/notebook/chart.gd와 같고, 1미터에 3점이라 게임에서 여섯 배로 키워 놓는다.
 """
 import json
 import os
@@ -17,9 +17,10 @@ OUT = sys.argv[1]
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BUILD = os.environ.get("OUT_DIR", "/root/build")
 X0, X1, PX, SS = 72., 2140., 3., 1.5                 # SS배로 그려 줄인다
-SOUTH = sys.argv[2] == "south"
-FIRST, SEAM, LAST = -556., 330., 1160.             # 종이의 위, 두 장이 만나는 데, 아래(m)
-TOP, BOTTOM = (SEAM, LAST) if SOUTH else (FIRST, SEAM)
+SOUTH, PEAKS = sys.argv[2] == "south", sys.argv[2] == "peaks"
+NAME = {"south": "south", "peaks": "north"}.get(sys.argv[2], "wilds")
+FIRST, JOIN, SEAM, LAST = -1420., -556., 330., 1160.             # 종이의 위, 장과 장이 만나는 데, 아래(m)
+TOP, BOTTOM = (SEAM, LAST) if SOUTH else (FIRST, JOIN) if PEAKS else (JOIN, SEAM)
 Z_MID, TILT = -48.5, np.radians(52)
 S = PX * SS
 W, H = int((X1 - X0) * S), int((BOTTOM - TOP) * S)
@@ -70,14 +71,14 @@ def see(h, x0, z0, W, H, S, X0, up, s, c):
 sys.path.insert(0, f"{ROOT}/art/wilds")
 import region as P                                  # noqa: E402
 
-data = dict(np.load(f"{BUILD}/wilds/wide.npz"))
-wood_ = np.load(f"{BUILD}/wilds/veil.npz")["wood"]
+data = dict(np.load(f"{BUILD}/wilds/whole.npz"))
+wood_ = np.load(f"{BUILD}/wilds/veil_all.npz")["wood"]
 laid = json.load(open(f"{ROOT}/game/wilds/plan.json"))["laid"]
-crop = np.load(f"{BUILD}/wilds/fields.npz")
+crop = np.load(f"{BUILD}/wilds/fields_all.npz")
 old = np.load(f"{BUILD}/wilds/ground.npz")
 data.update({k: old[k] for k in old.files if k.startswith("way_")})
-GX, GZ = P.BX, P.BZ
-gx, gz = np.meshgrid(np.arange(GX, GX + 2081.), np.arange(GZ, GZ + 2081.))
+GX, GZ = P.BX, -1810
+gx, gz = np.meshgrid(np.arange(GX, GX + 2081.), np.arange(GZ, GZ + 3121.))
 MZ, MX = gx.shape[0] - 1, gx.shape[1] - 1
 level = data["level"].astype(np.float32)
 bank = np.where(np.isnan(level), 9, -9)
@@ -144,12 +145,14 @@ def fill(points, tone, edge=3):
 
 step = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
 zz, xx = seen[..., 0] + np.float32(GZ), seen[..., 1] + np.float32(GX)
-fade = np.nan_to_num(land * step(-766, -735, zz) * step(2140, 2095, xx) * step(1306, 1262, zz) * step(84, 104, xx)).astype(np.float32)      # 가장자리는 그리다 만 듯 옅어진다
+fade = np.nan_to_num(land * step(-1806, -1772, zz) * step(2140, 2095, xx) * step(1306, 1262, zz) * step(84, 104, xx)).astype(np.float32)      # 가장자리는 그리다 만 듯 옅어진다
 del zz, xx
 woods = np.clip(wood_, 0, 1).astype(np.float32)
 water = pick(nd.gaussian_filter(wet, .7)) > .5
 # 물감: 마른 풀, 숲의 짙은 풀, 물. 볕은 왼쪽 위에서 든다
-paint(fade * ~water, (226, 214, 160), .75, 6)
+snow = step(118, 150, Y + 10 * slow)          # 눈 덮인 봉우리는 종이의 빛깔로 비워 둔다
+paint(fade * ~water * snow, (222, 226, 226), .7, 4)
+paint(fade * ~water * (1 - snow), (226, 214, 160), .75, 6)
 paint(fade * ~water * pick(nd.gaussian_filter(woods, 4)), (178, 194, 146), .8, 8)
 kind_, room_ = crop["kind"], crop["room"]
 near_ = lambda a: nd.map_coordinates(a, where, order=0, mode="nearest")
@@ -165,10 +168,10 @@ flow_u, flow_v = -DX, np.abs(DZ * np.sin(TILT) + tilt ** 2 * np.cos(TILT))
 length = np.hypot(flow_u, flow_v) + 1e-5
 flow_u, flow_v = flow_u / length, flow_v / length
 strokes = []
-for _ in range(230000):
+for _ in range(520000 if PEAKS else 230000):
     u, v = rng.uniform(4, W - 4), rng.uniform(4, H - 4)
     i, j = int(v), int(u)
-    if fade[i, j] < .3 or water[i, j] or tilt[i, j] < .22 or rng.random() > (.10 + np.clip(shade[i, j], 0, 1) * .6) * fade[i, j] * min(tilt[i, j] * 1.6, 1):
+    if fade[i, j] < .3 or water[i, j] or tilt[i, j] < .22 or rng.random() > (.10 + np.clip(shade[i, j], 0, 1) * .6) * fade[i, j] * min(tilt[i, j] * 1.6, 1) * (.75 if PEAKS else 1):
         continue
     p = [(u, v)]
     for _ in range(int(rng.uniform(2, 6))):
@@ -239,9 +242,9 @@ def low(line):
     return line
 
 
-for k in ("back", "field", "lake", "farm", "stones", "woods", "mill", "shepherd", "orchard", "south", "bank", "abbey", "quarry", "marsh", "deer", "char", "boar", "tomb", "spring", "bandit", "watermill"):
+for k in ("back", "field", "lake", "farm", "stones", "woods", "mill", "shepherd", "orchard", "south", "bank", "abbey", "quarry", "marsh", "deer", "char", "boar", "tomb", "spring", "bandit", "watermill", "highroad", "overroad", "silver", "fort", "tower", "ibex", "wolf", "tarn", "henge"):
     trail(low(data["way_" + k]), 6)
-for k in ("road", "wheat", "king", "lakeroad", "vineroad", "hillroad", "southroad"):
+for k in ("road", "wheat", "king", "lakeroad", "vineroad", "hillroad", "southroad", "mineroad", "alproad", "passroad"):
     trail(low(data["way_" + k]), 11)
 
 
@@ -285,8 +288,8 @@ for k in data:
         on_way[(q[:, 2] - GZ).round().astype(int).clip(0, MZ), (q[:, 0] - GX).round().astype(int).clip(0, MX)] = False
 off = nd.distance_transform_edt(on_way)
 stands = []
-spots = [(P.KORNAU, 80), (P.INN, 34), (P.ABBEY, 34), (P.MILL, 24), (P.QUARRY, 30), (P.GATE, 40), (P.FISHER, 20), (P.SHEPHERD, 22)] + [(v[0], {"lakeside": 78, "vinehill": 86, "isle": 26}.get(k, 22)) for k, v in laid.items()]
-for z in np.arange(-760, 1296, 10.5):
+spots = [(P.KORNAU, 80), (P.INN, 34), (P.ABBEY, 34), (P.MILL, 24), (P.QUARRY, 30), (P.GATE, 40), (P.FISHER, 20), (P.SHEPHERD, 22)] + [(v[0], {"lakeside": 78, "vinehill": 86, "isle": 26, "minetown": 66, "alpvillage": 66, "fort": 36}.get(k, 22)) for k, v in laid.items()]
+for z in np.arange(-1800, 1296, 10.5):
     for x in np.arange(90, 2130, 10.5):
         a, b = x + rng.uniform(-4, 4), z + rng.uniform(-4, 4)
         i, j = int(np.clip(b - GZ, 0, MZ)), int(np.clip(a - GX, 0, MX))
@@ -295,8 +298,8 @@ for z in np.arange(-760, 1296, 10.5):
             continue
         u, v = at(a, h[i, j], b)
         if 24 < u < W - 24 and 70 < v < H - 20 and rng.random() < fade[int(v), int(u)] * 1.4 and np.nan_to_num(seen[int(v) - 2, int(u), 0]) + GZ < b + 8:
-            north = b < -470 or a > 1500
-            stands.append((b, u, v, 1. if orchard else rng.random() * (.5 if north else 1.)))
+            north = b < -470 or a > 1500; high = b < -900
+            stands.append((b, u, v, 1. if orchard else rng.random() * (.27 if high else .5 if north else 1.)))
 for b, u, v, k in sorted(stands):
     tone = np.array([.62, .68, .46]) * rng.uniform(.90, 1.06)
     (fir if k < .28 else oak)(u, v, rng.uniform(.62, .85), tone * (.92 if k < .28 else 1))
@@ -437,13 +440,43 @@ for x, z in ((799, 1283), (806, 1279)):                             # 고개의 
     for y, k in ((0, 11), (-7, 8), (-13, 5)):
         fill(ring(k) + o + [0, y], (196, 186, 170), 2)
 
-for d, w in ((20, 3), (28, 1)):                                     # 다른 두 장과 같은 테두리. 두 장이 만나는 데는 긋지 않는다
-    lines([[(d, 0), (d, H - d), (W - d, H - d), (W - d, 0)] if SOUTH else [(d, H), (d, d), (W - d, d), (W - d, H)]], w, .85)
+# 북쪽 산지의 마을과 장소
+for name in ("minetown", "alpvillage"):
+    for piece, x, z, turn, *_ in sorted(laid[name][1], key=lambda one: one[2]):
+        if piece in ("minehouse", "minehigh", "chalet", "chalethigh", "cheesehut", "barn", "store"):
+            house(x, z, {"minehigh": 1., "chalethigh": 1., "barn": .9, "store": .62, "cheesehut": .6}.get(piece, .8), (112, 104, 104) if name == "minetown" else (150, 112, 78), (206, 196, 182) if name == "minetown" else (206, 160, 112))
+o = here(451, -1173)                                                # 제련장의 화덕과 연기
+fill(np.array([(-17, 2), (-9, -46), (9, -46), (17, 2)], float) + o, (150, 140, 132), 2); fill(np.array([(-5, 2), (-5, -8), (0, -13), (5, -8), (5, 2)], float) + o, (206, 104, 58), 1)
+lines([np.c_[5 * np.sin(np.linspace(0, 8, 16)) + np.linspace(0, 16, 16), -48 - np.linspace(0, 56, 16)] + o], 2, .6)
+o = here(471, -1181)                                                # 갱도의 도르래
+lines([np.array(p, float) + o for p in ([(-14, 2), (-5, -52)], [(14, 2), (5, -52)], [(-11, -16), (8, -34)], [(11, -16), (-8, -34)])] + [ring(9) * [1, 2.2] + o - [0, 58]], 3)
+for x, z, k in ((290, -1337, 1.), (986, -919, 1.1)):               # 은광과 늑대굴
+    o = here(x, z); fill(np.array([(-32, 4), (-28, -20), (-10, -36), (10, -34), (28, -18), (32, 4)], float) * k + o, (182, 174, 162), 2); fill(np.array([(-9, 4), (-9, -14), (0, -20), (9, -14), (9, 4)], float) + o, (62, 50, 46), 2)
+o = here(848, -1323)                                                # 무너진 산성
+fill(np.array([(-52, 6), (-52, -20), (-44, -20), (-44, -26), (-30, -26), (-24, -14), (-8, -18), (4, -10), (16, -22), (34, -24), (34, -30), (50, -30), (50, 6)], float) + o, (190, 182, 170), 2); fill(np.array([(8, -8), (8, -58), (14, -58), (16, -68), (24, -60), (30, -50), (32, -8)], float) + o, (204, 196, 182), 2)
+lines([[o + [20, -66], o + [20, -92]]], 2); fill(np.array([(20, -92), (40, -86), (20, -78)], float) + o, (168, 74, 56), 1)
+for q in np.linspace(0, 2 * np.pi, 9, endpoint=False)[np.argsort(np.sin(np.linspace(0, 2 * np.pi, 9, endpoint=False)))]:      # 선돌
+    o = here(1953, -1449) + [44 * np.cos(q), 22 * np.sin(q)]; tall = rng.uniform(26, 36); fill(np.array([(-6, 0), (-5, -tall), (1, -tall - 4), (5, -tall + 2), (6, 0)], float) + o, (192, 192, 190), 2)
+o = here(641, -1571)                                                # 외딴 탑
+fill(np.array([(-13, 2), (-10, -88), (-15, -92), (-15, -102), (15, -102), (15, -92), (10, -88), (13, 2)], float) + o, (204, 198, 188), 2); fill(np.array([(-17, -101), (0, -136), (17, -101)], float) + o, (104, 102, 116), 2); fill(np.array([(-3, -78), (-3, -86), (3, -86), (3, -78)], float) + o, (236, 190, 96), 1)
+o = here(1284 - 24, -950); q = here(1284 + 24, -950); t = np.linspace(0, 1, 15)      # 흔들다리
+rail = o + (q - o) * t[:, None] + np.c_[t * 0, 12 * np.sin(np.pi * t)]
+lines([rail, rail - [0, 13]] + [[a, a - [0, 13]] for a in rail], 2)
+o = here(1261, -1006)                                               # 큰 폭포
+lines([np.c_[x + 1.5 * np.sin(np.linspace(0, 5, 14) + x), np.linspace(-62, 4, 14)] + o for x in range(-24, 25, 6)], 2, .75); lines([ring(k)[4:14] + o + [x, 4] for x, k in ((-22, 11), (0, 14), (22, 11))], 2, .7)
+for x, y, k in ((-26, 0, 1.), (-4, 7, 1.2), (24, -4, .9)):          # 산양
+    o = here(1560, -1530) + [x, y]; fill((np.array([(-9, -6), (-8, -12), (6, -13), (9, -18), (14, -17), (13, -12), (8, -6)], float) * k) + o, (150, 122, 96), 1); lines([np.array(p, float) * k + o for p in ([(-7, -6), (-7, 0)], [(-4, -6), (-4, 0)], [(4, -6), (4, 0)], [(7, -6), (7, 0)], [(10, -18), (6, -25), (0, -25)])], 2)
+for x, z in ((870, -1733), (880, -1744)):                           # 막힌 고개
+    o = here(x, z)
+    for y, k in ((0, 12), (-8, 9), (-15, 6)): fill(ring(k) + o + [0, y], (206, 204, 200), 2)
+
+for d, w in ((20, 3), (28, 1)):                                     # 다른 장과 같은 테두리. 장과 장이 만나는 데는 긋지 않는다
+    lines([[(d, 0), (d, H - d), (W - d, H - d), (W - d, 0)]] if SOUTH else [[(d, H), (d, d), (W - d, d), (W - d, H)]] if PEAKS else [[(d, 0), (d, H)], [(W - d, 0), (W - d, H)]], w, .85)
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
 paper = np.array([236, 219, 184], np.float32) / 255 * (1 + .018 * slow[..., None] + .012 * rough[..., None] + .010 * fine[..., None])
-edge = np.minimum(np.minimum(XX, W - XX), (H - YY) if SOUTH else YY) + slow * 26 + rough * 7
+edge = np.minimum(np.minimum(XX, W - XX), (H - YY) if SOUTH else YY if PEAKS else 1e6) + slow * 26 + rough * 7
 paper *= (1 - .20 * np.exp(-np.clip(edge, 0, None) / 60))[..., None] * np.array([1, .97, .9], np.float32) ** np.exp(-np.clip(edge, 0, None) / 120)[..., None]
-for x, y in [(W * k / 8, None) for k in range(1, 8)] + [(None, H / 4), (None, H / 2), (None, H * 3 / 4), (None, 0. if SOUTH else float(H))]:
+for x, y in [(W * k / 8, None) for k in range(1, 8)] + [(None, H / 4), (None, H / 2), (None, H * 3 / 4), (None, 0.)] + ([] if SOUTH else [(None, float(H))]):
     d = (XX - x if x is not None else YY - y) + slow * 1.5
     paper *= (1 - .07 * np.exp(-(d / 5) ** 2) + .035 * np.exp(-((d - 9) / 7) ** 2))[..., None]
 paper *= wash
@@ -454,5 +487,5 @@ done = np.clip(paper * 255, 0, 255).astype(np.uint8)
 done = cv2.resize(done, (int(W / SS), int(H / SS)), interpolation=cv2.INTER_AREA)
 half = done.shape[1] // 2
 for i in (0, 1):
-    Image.fromarray(done[:, i * half:(i + 1) * half]).save(f"{OUT}/chart_{'south' if SOUTH else 'wilds'}_{i}.webp", quality=86, method=6)
-print(done.shape, [os.path.getsize(f"{OUT}/chart_{'south' if SOUTH else 'wilds'}_{i}.webp") // 1024 for i in (0, 1)], "KB", len(stands), "그루")
+    Image.fromarray(done[:, i * half:(i + 1) * half]).save(f"{OUT}/chart_{NAME}_{i}.webp", quality=86, method=6)
+print(done.shape, [os.path.getsize(f"{OUT}/chart_{NAME}_{i}.webp") // 1024 for i in (0, 1)], "KB", len(stands), "그루")

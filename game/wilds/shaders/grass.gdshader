@@ -44,6 +44,7 @@ void vertex() {
 	float away = distance(root.xz, CAMERA_POSITION_WORLD.xz);
 	float edge = away * (0.88 + 0.24 * hash12(root.zx * 3.1));          // 둘레가 바뀌는 곳이 줄로 보이지 않게 포기마다 어긋난다
 	size *= mix(step(edge, reach), smoothstep(reach, reach * 0.72, away), last) * step(from, edge);
+	size *= mix(1.0, 0.55, smoothstep(72.0, 100.0, height_at(root.xz))) * (1.0 - alpine(vec3(root.x, height_at(root.xz), root.y)).x);          // 높이 오를수록 짧아지다가 끊긴다
 	size *= step(0.10, size);
 	size *= 1.0 - 0.45 * snow;
 	float turn = seed * 6.283;

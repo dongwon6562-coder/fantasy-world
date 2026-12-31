@@ -41,6 +41,9 @@ const ALL := {
 	"wild_lookout": {kind = "hunt", who = "lothar", beast = "wild_lookout", many = 7, days = 11, pay = 128, fame = 21, rank = 2, title = "고갯길의 망대", text = "호숫가 마을에서 남쪽으로, 벨마레로 넘어가는 고개를 산적 일곱이 잡고 있다. 높은 망대에서 길을 다 내려다보니 낮에는 숨을 데가 없다. 활잡이 둘을 먼저 떼어 놓을 것."},
 	"wild_grotto": {kind = "hunt", who = "berta", beast = "wild_grotto", many = 6, days = 10, pay = 104, fame = 18, rank = 2, title = "물에 잠긴 굴", text = "거울 호수 서쪽 골짜기에 물에 잠긴 굴이 있단다. 고블린들이 들어앉아서 호숫가 사람들의 물고기를 다 훔쳐 가는구나. 굴 안의 섬에는 돌트롤도 하나 있단다. 물속에서는 발이 느려지니 조심하거라."},
 	"wild_tomb": {kind = "hunt", who = "gerda", beast = "wild_tomb", many = 6, days = 12, pay = 155, fame = 25, rank = 3, title = "잠들지 못한 문지기", text = "포도 언덕 동쪽 숲의 옛 무덤에서 밤마다 쇳소리가 납니다. 왕을 지키던 갑옷 여섯이 아직 서 있습니다. 통로가 좁으니 그 안에서 싸우면 하나씩 상대할 수 있습니다. 둥근 방에서는 둘러싸입니다."},
+	"wild_silver": {kind = "hunt", who = "hagen", beast = "wild_silver", many = 7, days = 12, pay = 165, fame = 26, rank = 3, title = "꺼진 은광의 등불", text = "북쪽 광산 마을에서 쇠를 받아 쓴다. 그 건너 은광에 고블린이 들어앉아 등기름을 훔쳐 간다더군. 맨 안쪽에는 돌트롤도 있다. 갱도가 좁으니 하나씩 상대할 것."},
+	"wild_fort": {kind = "hunt", who = "lothar", beast = "wild_fort", many = 8, days = 12, pay = 190, fame = 30, rank = 3, title = "산마루의 깃발", text = "카르둔을 막으려고 쌓은 산성에 산적 여덟이 들어앉았다. 북쪽에서 오는 쇠 수레를 세 번 털었다. 두목은 큰 칼을 쓴다. 정문으로만 들어가라는 법은 없다. 무너진 벽을 찾아라."},
+	"wild_den": {kind = "hunt", who = "gerda", beast = "wild_den", many = 6, days = 10, pay = 140, fame = 24, rank = 2, title = "늑대 골짜기", text = "구름 목장의 산양이 이번 달에만 일곱 마리 사라졌습니다. 바위 셋이 기댄 굴에 산늑대 여섯. 한 마리가 눈을 끄는 사이에 옆에서 뭅니다. 우두머리를 먼저 쓰러뜨리면 나머지는 흩어집니다."},
 	"creeper": {kind = "hunt", who = "konrad", beast = "creeper", many = 1, days = 9, pay = 110, fame = 20, rank = 2, title = "호수 밑의 그림자", text = "얼음 굴 끝에 언 호수가 있소. 같이 들어간 셋 중에 나만 나왔소. 얼음 밑에 사는 것이오. 불을 넉넉히 챙기고, 발밑이 빛나거든 뛰시오."},
 }
 const RANKS := [["나무패", 0], ["구리패", 6], ["쇠패", 20], ["은패", 45]]       ## 이름, 그때까지 쌓인 이름값

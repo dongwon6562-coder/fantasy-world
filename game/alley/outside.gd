@@ -97,7 +97,7 @@ func _show_parts() -> void:
 	town.get_node("BreadStand").visible = outside and not away
 	town.get_node("Forest").visible = outside and _where not in ["deep", "wild"]
 	var lairs := town.get_node("Forest/Apart/Lairs")
-	var below := VillageRoom.within in Lairs.ROOMS                   # 굴 안에는 몬스터가 있어 함께 깨어 있다
+	var below := VillageRoom.within in VillageRoom.DENS                   # 굴 안에는 몬스터가 있어 함께 깨어 있다
 	lairs.visible = below or outside and _where != "deep"
 	lairs.process_mode = Node.PROCESS_MODE_PAUSABLE if below else Node.PROCESS_MODE_INHERIT
 	town.get_node("Wilds").visible = outside and _where != "deep"

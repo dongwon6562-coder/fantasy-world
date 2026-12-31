@@ -20,6 +20,10 @@ const HOARD := {
 	"chapel": {coins = 60, stuff = {"blue": 5}, site = "", text = "제단 밑의 궤짝이다. 종을 치던 줄이 곱게 감겨 있다. 언젠가 다시 매달 생각이었나 보다."},
 	"kilns": {coins = 22, stuff = {"scrap": 6, "leather": 2}, site = "", text = "숯장이의 궤짝이다. 뚜껑에 손자국이 까맣게 찍혀 있다."},
 	"fisher": {coins = 24, stuff = {"fang": 2, "leather": 3}, site = "", text = "그물 더미 밑에 작은 궤짝이 있다. 안에 \"큰 물고기를 잡으면 배를 새로 산다\"고 적혀 있다."},
+	"silver": {coins = 150, stuff = {"blue": 7, "scrap": 14, "charm": 3}, site = "wild_silver", text = "마지막 날 올라오지 못한 궤짝이다. 은 덩이는 광부들의 이름을 새긴 자루에 하나씩 나뉘어 있다. 자루가 하나 남는다."},
+	"fort": {coins = 170, stuff = {"scrap": 16, "leather": 8, "blue": 6}, site = "wild_fort", text = "산성의 군량 궤짝에 훔친 쇳덩이가 들어 있다. 볼프람의 도장이 찍혀 있다."},
+	"den": {coins = 35, stuff = {"leather": 3, "fang": 5}, site = "wild_den", text = "뼈 무더기 밑에서 여행자의 가방이 나왔다. 카르둔 글씨로 쓴 편지는 젖어서 읽을 수 없다."},
+	"henge": {coins = 55, stuff = {"blue": 6}, site = "", text = "선돌 밑에 묻힌 작은 돌상자다. 푸른 쇠 조각을 누가 별자리 모양으로 늘어놓았다."},
 	"shepherd": {coins = 18, stuff = {"pelt": 4, "leather": 2}, site = "", text = "양털 사이에 묻어 둔 궤짝이다. 양치기는 겨울을 날 돈을 남겨 두고 떠났다."},
 }
 
@@ -56,6 +60,10 @@ func _ready() -> void:
 	_lay("kilns", _ground(Vector2(569.5, 806.0), 2.0), mesh)
 	_lay("fisher", _ground(Vector2(1080.5, 180.5), -0.8), mesh)
 	_lay("shepherd", _ground(Vector2(649.0, -566.0), 1.0), mesh)
+	_lay("silver", Transform3D(Basis(), Indoors.spot("silvermine", 1.9, 45.6, -2.62)), mesh)
+	_lay("fort", _ground(Vector2(851.5, -1314.0), -2.2), mesh)
+	_lay("den", _ground(Vector2(985.6, -919.6), 3.05), mesh)
+	_lay("henge", _ground(Vector2(1953.6, -1449.4), 0.4), mesh)
 
 
 func _ground(at: Vector2, way: float) -> Transform3D:

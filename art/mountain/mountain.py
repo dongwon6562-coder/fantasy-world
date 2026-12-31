@@ -222,7 +222,7 @@ def far_height(x, z):
     west = .5 - .5 * np.cos(np.arctan2(-(z + 60), x + 60) - np.radians(-35))
     range_ = np.maximum(R.smooth(1000, 2100, away) * (.22 + .78 * west), R.smooth(2020, 2500, x) * .85)
     # 동쪽 땅 둘레의 산은 물러선다
-    gap = np.hypot(np.maximum(np.maximum(64 - x, x - 2144), 0), np.maximum(np.maximum(-770 - z, z - 1310), 0))
+    gap = np.hypot(np.maximum(np.maximum(64 - x, x - 2144), 0), np.maximum(np.maximum(-1810 - z, z - 1310), 0))
     range_ = range_ * np.where(x > 0, R.smooth(0, 520, gap), 1)
     # 남쪽 땅(art/wilds/wide.py)을 두른 숲의 언덕. 큰 강이 빠져나가는 골짜기는 낮다
     comb = np.clip(1 - np.abs(fbm(x * .0052 + 3, z * .0052, 263, 4)) * 2.1, 0, 1)
@@ -232,19 +232,53 @@ def far_height(x, z):
     h = h * (1 - valley) - 3.5 * valley
     ridge = (1 - np.abs(fbm(x * .0016 + 7, z * .0016, 262, 5)) * 2.3)
     h = h + range_ * (90 + 330 * np.clip(ridge, 0, 1) ** 1.6) * R.smooth(3600, 2900, away)
+    # 북쪽 산지(art/wilds/north.py)를 두른 눈 덮인 산. 카르둔으로 넘어가는 고개만 낮다
+    outer = np.maximum.reduce([R.smooth(190, -40, x), R.smooth(2020, 2230, x), R.smooth(-1610, -1800, z)]) * R.smooth(-770, -1060, z) * R.smooth(-1500, -500, x)
+    peak = np.clip(1 - np.abs(fbm(x * .0019 + 5, z * .0019, 264, 3)) * 2.3, 0, 1)
+    peak = .74 * peak ** 1.25 + .26 * peak * np.clip(1 - np.abs(fbm(x * .0088 + 2, z * .0088, 265, 4)) * 2.2, 0, 1)
+    pass_ = np.exp(-((x - 872 - 40 * np.sin(z * .006)) / 80) ** 2) * R.smooth(-1600, -1760, z)
+    h = h + outer * (84 + 185 * peak) * (1 - .72 * pass_) * R.smooth(3600, 2900, away)
     return h + 190 * R.smooth(3250, 3600, away)          # 산 위에서도 땅끝이 지평선보다 낮아 보이지 않게
+
+
+WORN = (-900., -3700., 5., 781, 561)          # 북쪽 먼 산을 빗물로 깎은 격자: 서쪽 끝, 북쪽 끝, 칸, 가로, 세로
+
+
+def worn(x, z):
+    """북쪽 먼 산이 빗물에 깎인 만큼(far_height에 더한다)"""
+    import relief as R
+    from geo import fbm
+    from scipy.ndimage import gaussian_filter, map_coordinates
+    X0, Z0, C, W, D = WORN
+    path = os.path.join(os.environ.get("OUT_DIR", "/root/build"), "wilds/worn.npz")
+    if not os.path.exists(path):
+        X, Z = np.meshgrid(X0 + C * np.arange(W), Z0 + C * np.arange(D))
+        H = far_height(X, Z) / C
+        E = H.copy()
+        steep = (.72 + .40 * fbm(X * .006, Z * .006, 266, 3)).clip(.42, 1.1)          # 이보다 가파른 비탈은 무너져 내린다
+        for _ in range(90):
+            for dy, dx, l in ((0, 1, 1), (0, -1, 1), (1, 0, 1), (-1, 0, 1), (1, 1, 1.414), (1, -1, 1.414), (-1, 1, 1.414), (-1, -1, 1.414)):
+                E = np.minimum(E, np.roll(E, (dy, dx), (0, 1)) + steep * l)
+        E += .9 * np.clip(1 - np.abs(fbm(X * .02, Z * .02, 267, 4)) * 2.2, 0, 1) * R.smooth(120 / C, 200 / C, E)
+        R.rain(E, 70000, 23); E = gaussian_filter(E, .8)
+        w = R.smooth(0, 300, np.minimum.reduce([X - X0, X0 + C * (W - 1) - X, Z - Z0, Z0 + C * (D - 1) - Z]))
+        np.savez_compressed(path, d=((E - H) * C * w).astype(np.float32))
+    d = np.load(path)["d"].astype(float)
+    return map_coordinates(d, [(np.asarray(z, float) - Z0) / C, (np.asarray(x, float) - X0) / C], order=1, mode="constant")
 
 
 def meet(x, z):
     """남쪽 땅(art/wilds/wide.py)의 끝과 먼 땅의 높이가 다른 만큼. 멀어지면서 사라진다"""
     from scipy.ndimage import gaussian_filter1d
     import relief as R
-    H = np.load(os.path.join(os.environ.get("OUT_DIR", "/root/build"), "wilds/wide.npz"))["H"]
-    q = np.arange(64, 2145.)
-    south = gaussian_filter1d(H[2080] - far_height(q, np.full(q.shape, 1310.)), 6, mode="nearest")
-    w = np.arange(-770, 1311.)
-    east = gaussian_filter1d(H[:, 2080] - far_height(np.full(w.shape, 2144.), w), 6, mode="nearest") * R.smooth(230, 300, w)
-    return (np.interp(x, q, south, 0, 0) * R.smooth(360, 0, np.abs(z - 1310)) * (z > 1290) + np.interp(z, w, east, 0, 0) * R.smooth(260, 0, np.abs(x - 2144)) * (x > 2124))
+    H = np.load(os.path.join(os.environ.get("OUT_DIR", "/root/build"), "wilds/whole.npz"))["H"]
+    q, w = np.arange(64, 2145.), np.arange(-1810, 1311.)
+    line = lambda a, x, z: gaussian_filter1d(a - far_height(x, z) - worn(x, z), 6, mode="nearest")
+    south, north = line(H[-1], q, np.full(q.shape, 1310.)), line(H[0], q, np.full(q.shape, -1810.))
+    east = line(H[:, 2080], np.full(w.shape, 2144.), w) * np.maximum(R.smooth(230, 300, w), R.smooth(-700, -800, w))
+    west = line(H[:, 0], np.full(w.shape, 64.), w) * R.smooth(-700, -800, w)
+    return (np.interp(x, q, south, 0, 0) * R.smooth(360, 0, np.abs(z - 1310)) * (z > 1290) + np.interp(z, w, east, 0, 0) * R.smooth(260, 0, np.abs(x - 2144)) * (x > 2124)
+            + np.interp(x, q, north, 0, 0) * R.smooth(260, 0, np.abs(z + 1810)) * (z < -1796) + np.interp(z, w, west, 0, 0) * R.smooth(260, 0, np.abs(x - 64)) * (x < 78))
 
 
 def far():
@@ -255,12 +289,12 @@ def far():
     a = np.arange(n) * 2 * np.pi / n
     r, a = np.meshgrid(rings, a, indexing="ij")
     x, z = mid[0] + r * np.cos(a) * 1.0, mid[1] + r * np.sin(a)
-    h = far_height(x, z) + meet(x, z)
+    h = far_height(x, z) + worn(x, z) + meet(x, z)
     # 이미 땅이 있는 데서는 그 밑으로 내려간다
     inside = np.maximum(np.minimum.reduce([x + 252, 252 - x, z + 340, 132 - z]), np.minimum.reduce([x - R.X0 - 6, R.X1 - x, z - R.Z0 - 6, R.Z1 - 6 - z]))
-    inside = np.maximum(inside, np.minimum.reduce([x - 90, 2144 - x, z + 770, 1310 - z]))          # 동쪽 벌판(art/wilds)
+    inside = np.maximum(inside, np.maximum(np.minimum.reduce([x - 90, 2144 - x, z + 770, 1310 - z]), np.minimum.reduce([x - 64, 2144 - x, z + 1810, -700 - z])))          # 동쪽 벌판과 북쪽 산지(art/wilds)
     h = h - 9 * R.smooth(-1, 14, inside)
-    around = np.minimum.reduce([x - 300, 2844 - x, z + 1470, 2010 - z])          # 동쪽 벌판의 둘레에는 아래에서 촘촘한 띠를 따로 덮는다
+    around = np.maximum(np.minimum.reduce([x - 300, 2844 - x, z + 2510, 2010 - z]), np.minimum.reduce([x + 640, 2844 - x, z + 2510, -760 - z]))          # 동쪽 벌판의 둘레에는 아래에서 촘촘한 띠를 따로 덮는다
     h = h - 26 * R.smooth(20, 140, around)
     v = np.stack([x, h, z], -1)
     dr, da = np.gradient(v, axis=0), np.roll(v, -1, 1) - np.roll(v, 1, 1)
@@ -276,24 +310,34 @@ def far():
     m = glb.Model()
     m.add("far", v.reshape(-1, 3), t[~gone], v[..., [0, 2]].reshape(-1, 2), N.reshape(-1, 3))
     out = np.array([13., 32, 60, 100, 160, 240, 340, 460, 580, 699])
-    xs = np.concatenate([np.arange(301, 2130, 24.), [2130, 2144], 2144 + out])
-    zs = np.concatenate([-770 - out[::-1], [-770, -756], np.arange(-730, 1290, 26.), [1296, 1310], 1310 + out])
+    xs = np.concatenate([np.arange(301, 2130, 18.), [2130, 2144], 2144 + out])
+    zs = np.concatenate([-1810 - np.r_[out[-1], np.arange(682, 20, -18.), 13], [-1810, -1796], np.arange(-1770, 1290, 26.), [1296, 1310], 1310 + out])
+    west_ = np.concatenate([64 - np.r_[out[-1], np.arange(676, 20, -20.), 13], [64, 78], np.arange(102, 292, 24.)])
+    xs = np.concatenate([west_, xs])
     X, Z = np.meshgrid(xs, zs)
-    Y = far_height(X, Z) + meet(X, Z)
+    Y = far_height(X, Z) + worn(X, Z) + meet(X, Z)
     e = 4.
-    f = lambda x, z: far_height(x, z) + meet(x, z)
+    f = lambda x, z: far_height(x, z) + worn(x, z) + meet(x, z)
     N2 = np.stack([(f(X - e, Z) - f(X + e, Z)) / (2 * e), np.ones(X.shape), (f(X, Z - e) - f(X, Z + e)) / (2 * e)], -1)
     N2 /= np.linalg.norm(N2, axis=-1, keepdims=True)
-    within = np.minimum.reduce([2144 - X, Z + 770, 1310 - Z])
+    within = np.minimum.reduce([2144 - X, Z + 1810, 1310 - Z, np.where(Z < -760, X - 64, 999)])
     Y = Y - 9 * R.smooth(.5, 13, within)
-    rim_ = (X < 302) | (X > 2840) | (Z < -1466) | (Z > 2006)
+    rim_ = (X < -630) | ((X < 302) & (Z > -790)) | (X > 2840) | (Z < -2506) | (Z > 2006)
     Y = np.where(rim_, Y - 45, Y)
     k = np.arange(X.size).reshape(X.shape)
     q = np.concatenate([np.stack([k[:-1, :-1], k[1:, 1:], k[:-1, 1:]], -1).reshape(-1, 3), np.stack([k[:-1, :-1], k[1:, :-1], k[1:, 1:]], -1).reshape(-1, 3)])
-    q = q[~(within.ravel()[q] > 10).all(1)]
+    q = q[~(within.ravel()[q] > 10).all(1) & ~((X.ravel()[q] < 301) & (Z.ravel()[q] > -760)).any(1)]
     m.add("near", np.stack([X, Y, Z], -1).reshape(-1, 3), q, np.stack([X, Z], -1).reshape(-1, 2), N2.reshape(-1, 3))
     m.save(f"{GAME}/models/far.glb")
     print("띠", len(q))
+    # 북쪽 산의 결: 성긴 모형 위에 입히는 촘촘한 기울기와 패인 정도
+    from PIL import Image
+    from scipy.ndimage import gaussian_filter
+    X0, Z0, C, W, D = WORN
+    A, B = np.meshgrid(X0 + C * np.arange(W), Z0 + C * np.arange(D))
+    h_ = f(A, B); gz, gx = np.gradient(h_, C); l = np.sqrt(1 + gx ** 2 + gz ** 2)
+    dip = np.clip(.5 + (h_ - gaussian_filter(h_, 5)) / 26, 0, 1)
+    Image.fromarray(np.clip(np.dstack([-gx / l * .5 + .5, -gz / l * .5 + .5, dip]) * 255 + .5, 0, 255).astype(np.uint8)).save(f"{GAME}/textures/far_relief.png")
     print("far", (~gone).sum(), h.max().round())
 
 

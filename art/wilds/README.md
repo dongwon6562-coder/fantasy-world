@@ -49,3 +49,15 @@
 5. `../mountain/mountain.py far`, `../notebook/chart_wilds.py`
 
 게임 쪽: 들어가는 방은 `village_room.gd`(만드는 법은 `../southrooms`), 사슴 숲은 `game/hunt/south_herd.gd`, 멧돼지는 `game/hunt/boars.gd`, 나룻배 `ferry.gd`, 더운 샘 `hot_spring.gd`, 호수 낚시 `mere_fishing.gd`. 방 안의 몬스터는 `lairs.gd`의 자리에 `room`을 적는다.
+
+## 북쪽 산지 (0.1.62)
+
+북쪽으로 1,040m를 더했다(z -1,810부터). 이제 동서 2,080m, 남북 3,120m이다.
+
+- `north_concept.py` 지도 초안, `north.py land` 땅의 높이와 물길과 길(whole.npz), `north_sow.py veil|sow|paint|plan` 숲과 풀과 땅의 빛깔, `north_places.py` 마을 둘과 장소의 모형(game/wilds/models/north.glb).
+- 한 번에 다 하면 5~6분. 높이를 바꾸면 심기부터 다시 해야 한다.
+- 게임의 산양은 `../beasts/ibex.py`, 늑대 무리는 `game/hunt/wolf_pack.gd`, 짐수레와 선돌과 탑은 `game/wilds/north_land.gd`.
+- 수첩의 지도는 이제 세 장(`../notebook/chart_wilds.py peaks|north|south`)이다.
+
+
+북쪽 산지의 숫자(0.1.62): 광산 마을 589k 삼각형, 구름 목장 450k, 폭포 106k. 한 장면의 계산은 7.5~8.0ms로 골목(7.6ms)과 비슷함(개발 컴퓨터).

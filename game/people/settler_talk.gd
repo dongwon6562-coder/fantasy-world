@@ -15,10 +15,13 @@ const LETTER := 6
 const RIDES := {
 	"kornau": ["밀밭 마을", Vector2(846, -299), Vector2(872, -300), 3], "inn": ["길가 여관", Vector2(1474, -209), Vector2(1482, -221), 3],
 	"lake": ["호숫가 마을", Vector2(783, 646), Vector2(810, 640), 4], "vine": ["포도 언덕 마을", Vector2(1527, 711), Vector2(1510, 722), 4],
+	"mine": ["광산 마을", Vector2(474, -1140), Vector2(455, -1165), 5], "alp": ["구름 목장", Vector2(1640, -1140), Vector2(1660, -1170), 5],
 	"gate": ["동쪽 관문", Vector2(2041, -283), Vector2(2068, -284), 3], "city": ["아우렌부르크 성문 앞", Vector2(96, -152), Vector2(60, -152), 5],
 }
 const MEAL := 3                  ## 그물 주막의 송어 수프
 const CATCH_SOUP := ["trout", "onion", "turnip", "thyme"]
+const BEANS := ["venison", "onion", "turnip", "thyme"]       ## 요한나의 콩과 훈제 고기
+const INGOT := 6                 ## 볼프람의 쇳덩이. 고철로 쳐서 여덟
 const WINE := 3
 const FERRY := 2
 const NOT_TODAY := ["keep", "다음에 할게요."]
@@ -61,7 +64,7 @@ static func meal() -> int:
 
 ## 짐수레를 태워 주는 사람이 갈 수 있는 곳
 func _roads() -> Array:
-	return ["kornau", "lake", "vine", "gate", "city"] if _who == "vinzenz" else ["inn", "lake", "city"]
+	return ["kornau", "lake", "vine", "mine", "alp", "gate", "city"] if _who == "vinzenz" else ["inn", "lake", "city"]
 
 
 func _topics() -> Array:
@@ -75,6 +78,14 @@ func _topics() -> Array:
 			now.append(["ale", "맥주 한 잔 주세요. (동전 %s 닢)" % Purse.words(ALE)])
 			now.append(["meal", "송어 수프 한 그릇 주세요. (동전 %s 닢)" % Purse.words(MEAL)])
 			now.append(["fish", "송어를 팔게요."])
+		"johanna" when Indoors.now() == "minehall":
+			now.append(["ale", "맥주 한 잔 주세요. (동전 %s 닢)" % Purse.words(ALE)])
+			now.append(["meal", "콩과 고기 한 그릇 주세요. (동전 %s 닢)" % Purse.words(MEAL)])
+		"odilia" when Indoors.now() == "dairy":
+			now.append(["meal", "치즈 녹인 빵을 주세요. (동전 %s 닢)" % Purse.words(MEAL)])
+			now.append(["ale", "산양 젖 술도 있어요? (동전 %s 닢)" % Purse.words(ALE)])
+		"wolfram" when Indoors.now() == "":
+			now.append(["ingot", "쇳덩이를 살게요. (고철 여덟 몫에 동전 %s 닢)" % Purse.words(INGOT)])
 		"richard" when Indoors.now() == "cellar":
 			now.append(["wine", "포도주 한 잔 맛볼게요. (동전 %s 닢)" % Purse.words(WINE)])
 		"ruben" when Indoors.now() == "":
@@ -129,7 +140,7 @@ func _answer(topic: String) -> void:
 			if _player.is_holding():
 				_full_hands()
 			elif Purse.pay(ALE):
-				_player.hold_bread(Ale.new())
+				_player.hold_bread(GoatWine.new() if _who == "odilia" else Ale.new())
 				_trade("ale")
 			else:
 				_say("broke", _offer_topics)
@@ -138,9 +149,15 @@ func _answer(topic: String) -> void:
 				_full_hands()
 			elif _player.hunger.full > 0.94:
 				_say("full", _offer_topics)
-			elif Purse.pay(MEAL if _who == "mathilde" else meal()):
-				_player.hold_bread(Soup.new(CATCH_SOUP if _who == "mathilde" else STEW))
+			elif Purse.pay(MEAL if _who in ["mathilde", "johanna", "odilia"] else meal()):
+				_player.hold_bread(CheeseBread.new() if _who == "odilia" else Soup.new(CATCH_SOUP if _who == "mathilde" else BEANS if _who == "johanna" else STEW))
 				_trade("meal")
+			else:
+				_say("broke", _offer_topics)
+		"ingot":
+			if Purse.pay(INGOT):
+				Gear.gain({"scrap": 8})
+				_trade("trade")
 			else:
 				_say("broke", _offer_topics)
 		"wine":

@@ -5,7 +5,6 @@ extends Node3D
 
 const COME := 62.0               ## 이 안에 들어오면 꺼낸다
 const LEAVE := 85.0
-const ROOMS := ["tomb", "cave"]   ## 몬스터가 사는 방
 const SITES := {
 	"meadow": {at = Vector3(-8.0, 0, -84.0), quest = "goblin_few", again = 3, who = [
 		["goblin", "club", 0.37, Vector2(0, 0), 0.4], ["goblin", "cleaver", 0.62, Vector2(1.9, -1.1), -0.6], ["goblin", "club", 0.04, Vector2(-1.7, -1.6), 1.2]]},
@@ -41,6 +40,13 @@ const SITES := {
 		["husk", "blade", 0.18, Vector2(-1.9, 0.6), 0.6], ["husk", "blade", 0.44, Vector2(2.2, -1.4), -0.8], ["husk", "blade", 0.68, Vector2(-5.0, -0.2), 1.5], ["husk", "blade", 0.30, Vector2(0.0, -5.2), 0.0], ["husk", "blade", 0.83, Vector2(-1.7, -8.6), 0.4], ["husk", "blade", 0.96, Vector2(1.7, -8.6), -0.4]]},
 	"wild_grotto": {room = "cave", at = Vector3(330, 0, 944), quest = "wild_grotto", again = 9, hard = 2.0, models = ["goblin", "troll"], who = [
 		["goblin", "cleaver", 0.34, Vector2(0.6, 3.6), 0.4], ["goblin", "club", 0.57, Vector2(3.6, 2.2), -0.9], ["goblin", "club", 0.11, Vector2(1.8, -0.4), 0.2], ["goblin", "cleaver", 0.79, Vector2(-2.3, -5.6), 0.5], ["goblin", "club", 0.91, Vector2(-5.4, -14.0), 0.3], ["troll", "log", 0.48, Vector2(-7.0, -16.4), 0.5]]},
+	# 북쪽 산지. 은광은 room이라 자리가 방의 도면에서 온다. 늑대굴의 무리는 WolfPack이 따로 맡는다
+	"wild_silver": {room = "silvermine", at = Vector3(290, 0, -1337), quest = "wild_silver", again = 11, hard = 2.4, models = ["goblin", "troll"], who = [
+		["goblin", "cleaver", 0.35, Vector2(-3.0, -14.2), 0.4], ["goblin", "club", 0.59, Vector2(-5.4, -17.8), 1.2], ["goblin", "club", 0.14, Vector2(-1.4, -19.4), -0.6], ["goblin", "cleaver", 0.82, Vector2(2.8, -28.0), 0.2],
+		["goblin", "club", 0.47, Vector2(0.6, -38.0), 0.6], ["goblin", "cleaver", 0.94, Vector2(7.2, -38.4), -0.7], ["troll", "log", 0.41, Vector2(3.6, -43.2), 0.1]]},
+	"wild_fort": {at = Vector3(845, 0, -1322), quest = "wild_fort", again = 14, hard = 2.7, models = ["bandit1", "bandit2", "bandit3", "bandit4"], who = [
+		["chief", "great", 0.62, Vector2(3.4, 0.4), -1.57], ["bandit", "sword", 0.22, Vector2(-9.0, 2.6), -1.6], ["bandit", "sword", 0.57, Vector2(-4.6, 7.4), -2.2], ["pike", "spear", 0.31, Vector2(-10.4, -3.8), -1.4], ["pike", "spear", 0.77, Vector2(0.4, -7.8), -0.6],
+		["archer", "bow", 0.44, Vector2(-2.0, -10.4), -1.0], ["archer", "bow", 0.69, Vector2(4.6, 9.6), -2.4], ["bandit", "sword", 0.88, Vector2(-1.2, 1.6), -1.6]]},
 	"wild_cave": {at = Vector3(481.5, 0, -161), quest = "wild_cave", again = 30, hard = 7.0, who = [["troll", "log", 0.02, Vector2(0, 0), -1.35]]},
 }
 

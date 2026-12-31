@@ -142,7 +142,7 @@ func _plant(kind: String) -> void:
 		for piece: String in layers[level]:
 			var node := _many(piece, MOST)
 			node.multimesh.visible_instance_count = 0
-			node.custom_aabb = AABB(Vector3(area.position.x - 20.0, -20, area.position.y - 20.0), Vector3(area.size.x + 40.0, 110, area.size.y + 40.0))
+			node.custom_aabb = AABB(Vector3(area.position.x - 20.0, -20, area.position.y - 20.0), Vector3(area.size.x + 40.0, 340, area.size.y + 40.0))
 			if level < 2 and (piece.contains("wood") or piece.contains("trunk") or piece.contains("leaf") or piece.contains("rail") or kind in ["block", "boulder", "rick", "stook"]):
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			nodes.append(node)

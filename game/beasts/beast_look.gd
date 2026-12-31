@@ -3,7 +3,7 @@ extends RefCounted
 ## 마을과 숲에 사는 동물의 재질
 
 ## 촘촘한 털을 그리는 거리(미터)
-const NEAR := {cat = 3.5, chick = 2.0, dog = 6.0, doe = 9.0, stag = 9.0}
+const NEAR := {cat = 3.5, chick = 2.0, dog = 6.0, doe = 9.0, stag = 9.0, ibex = 9.0, nanny = 9.0}
 const MANE := 4.0                ## 갈기를 올올이 그리는 거리
 const EYES := {
 	cat = {inner = Vector3(0.34, 0.30, 0.05), outer = Vector3(0.20, 0.27, 0.07), pupil = Vector2(2.6, 0.62), pupil_size = 0.42, iris_size = 1.05},
@@ -17,6 +17,8 @@ const COLORS := {
 	"black": [1.0, Vector3(0.20, 0.21, 0.24)],
 	"grey": [1.0, Vector3(0.80, 0.80, 0.84)],
 	"bay": [0.55, Vector3(0.62, 0.42, 0.30)],
+	"ibex": [1.0, Vector3(0.88, 0.66, 0.47)],
+	"horn": [0.95, Vector3(0.40, 0.33, 0.255)],
 	"": [0.0, Vector3.ONE],
 }
 
@@ -26,8 +28,11 @@ static var _materials := {}
 static func dress(model: Node, who: String, color := "") -> void:
 	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		var key := String(node.name)
+		if key == ("antler_small" if who == "ibex" else "antler" if who == "nanny" else "-") or key == "mane" and who == "nanny":      # 큰 뿔과 수염은 숫양만 있다
+			node.visible = false
+			continue
 		node.material_override = material(who, key, color)
-		var is_body := key.begins_with("coat") or key == "skin" or key == "antler"
+		var is_body := key.begins_with("coat") or key == "skin" or key.begins_with("antler")
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if is_body else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if key == "mane_near":           # 곁에 섰거나 올라탔을 때만 올올이 그린다
 			node.visibility_range_end = MANE
@@ -62,15 +67,16 @@ static func material(who: String, key: String, color := "") -> ShaderMaterial:
 		var eye: Dictionary = EYES.get(who, DARK_EYE)
 		for value: String in eye:
 			made.set_shader_parameter(value, eye[value])
-	elif key == "antler" or key.begins_with("coat"):
+	elif key.begins_with("antler") or key.begins_with("coat"):
 		made.shader = load("res://beasts/shaders/%s.gdshader" % ("feather" if who == "cock" else "coat"))
-		var picture := key if key == "antler" else who + key.trim_prefix("coat")
+		var picture := "antler" if key.begins_with("antler") else ("doe" if who in ["ibex", "nanny"] else who) + key.trim_prefix("coat")
 		made.set_shader_parameter("color_tex", load("res://beasts/textures/%s.webp" % picture))
 		if ResourceLoader.exists("res://beasts/textures/%s_n.webp" % picture):
 			made.set_shader_parameter("normal_tex", load("res://beasts/textures/%s_n.webp" % picture))
 		made.set_shader_parameter("gloss", 0.55 if who == "horse" else 0.12)
-		made.set_shader_parameter("wash", COLORS[color][0])
-		made.set_shader_parameter("tint", COLORS[color][1])
+		var wash: Array = COLORS["horn" if key.begins_with("antler") else "ibex"] if who in ["ibex", "nanny"] else COLORS[color]
+		made.set_shader_parameter("wash", wash[0])
+		made.set_shader_parameter("tint", wash[1])
 	else:
 		made.shader = load("res://beasts/shaders/hide.gdshader")
 	return made

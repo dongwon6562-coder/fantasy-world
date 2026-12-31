@@ -8,7 +8,8 @@ const PEOPLE := {"baker": "오토", "neighbor": "마르타", "innkeeper": "브�
 	"rosa": "로자", "ambros": "암브로스", "mila": "밀라", "egon": "에곤", "oskar": "오스카",
 	"adelheid": "아델하이트", "lorenz": "로렌츠", "anni": "아니", "gustav": "구스타프", "luise": "루이제", "joachim": "요아힘", "viola": "비올라", "dorothea": "도로테아", "vinzenz": "빈첸츠", "marco": "마르코", "clemens": "클레멘스", "heinrich": "하인리히", "katharina": "카타리나", "emil": "에밀",
 	"izrik": "이즈릭", "pelka": "펠카", "dorg": "도르그", "bernhard": "베른하르트",
-	"mathilde": "마틸데", "ruben": "루벤", "richard": "리하르트", "frida": "프리다"}
+	"mathilde": "마틸데", "ruben": "루벤", "richard": "리하르트", "frida": "프리다",
+	"johanna": "요한나", "wolfram": "볼프람", "odilia": "오딜리아 할머니", "florian": "플로리안"}
 const BLEED := 90.0              ## 쓰러진 뒤 숨이 붙어 있는 시간
 const BEG := 13.0                ## 도움을 부르는 사이
 const BIND := 2.6                ## 상처를 묶는 시간

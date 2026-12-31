@@ -110,7 +110,8 @@ def bake(kind, size, samples, albedo):
     print(kind, "mean", a.reshape(-1, 4)[:, :3].mean(0))
 
 
-def pack(size, lamplight=3.2):
+def pack(size, lamplight=3.2, dim=1.0, least=0.0):
+    # dim: 어두운 굴의 밝기를 키우는 배수, least: 가장 어두운 곳의 밝기
     import importlib.util
     spec = importlib.util.spec_from_file_location("bakery_light", os.path.join(HERE, "../bakery/light.py"))
     bakery = importlib.util.module_from_spec(spec)
@@ -119,6 +120,11 @@ def pack(size, lamplight=3.2):
     from lightmap import denoise
     bakery.GAME = GAME
     sky, sun, lamp, fire = (np.load(f"{OUT}/lm_{k}_{size}.npy").astype(np.float32) for k in ("sky", "sun", "lamp", "fire"))
+    # 조각 사이의 빈 점을 가장 가까운 점으로 메운다. 비워 두면 멀리서 볼 때 조각의 가장자리에 검은 줄이 생긴다
+    from scipy.ndimage import distance_transform_edt
+    far, near = distance_transform_edt((sky + sun + lamp).max(-1) <= 0, return_indices=True)
+    sky, sun, lamp, fire = (np.where(far[..., None] < 12, a[near[0], near[1]], np.median(a[far == 0], 0)) for a in (sky, sun, lamp, fire))
+    sky, lamp = sky * dim + least, lamp * dim
     k = size / 2048
     sky = denoise(calm(sky), 1.8 * k).mean(-1, keepdims=True)
     lamp = denoise(np.minimum(lamp, 8), 1.4 * k).mean(-1, keepdims=True)
