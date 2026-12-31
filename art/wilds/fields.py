@@ -147,6 +147,48 @@ def hedge():
         m.add(f"hedge_leaf__{level}", *[np.concatenate(a) for a in (V, T, U, N, C)])
 
 
-stook(), rick(), rail(), hedge()
+def vine():
+    """포도 덩굴 한 도막(3m): 말뚝과 뒤틀린 줄기, 위로 뻗은 잎, 그 밑에 늘어진 송이"""
+    for level in range(2):
+        g = np.random.default_rng(31)
+        parts = [H.beam((-1.5, -.5, 0), (-1.48, 1.72, .01), .075, .075, 4, wear=.006 if level == 0 else 0)]
+        for x in (-.75, .75):
+            parts.append(H.log((x, -.2, 0), (x + g.normal(0, .06), .72, g.normal(0, .04)), .038, 6, sides=6 if level == 0 else 4)[0])
+            if level == 0:
+                parts.append(H.log((x, .68, 0), (x + .72, .84, .02), .02, 7, sides=5)[0]); parts.append(H.log((x, .68, 0), (x - .72, .82, -.02), .02, 8, sides=5)[0])
+        m.add(f"vine_wood__{level}", *join(parts))
+    for level, (count, size) in enumerate(((130, .52), (40, .95), (12, 1.6))):
+        g = np.random.default_rng(32)
+        V, T, U, N, C = [], [], [], [], []
+        for i in range(count):
+            p = np.array([g.uniform(-1.5, 1.5), g.uniform(.72, 1.78), 0])
+            top = 1 - abs(p[1] - 1.2) / 1.1
+            p[2] = g.normal(0, .17) * top
+            o = norm(np.array([g.normal(0, .25), .35 + .5 * (p[1] - .9), np.sign(p[2] + 1e-6)]))
+            face = norm(o * .7 + g.normal(0, .45, 3))
+            s = norm(np.cross(face, g.normal(0, 1, 3))); u = np.cross(face, s)
+            z = size * g.uniform(.7, 1.15) / 2
+            v = p + np.array([-s - u, s - u, s + u, -s + u]) * z
+            k = g.integers(4); b = len(V) * 4
+            V.append(v); T.append([[b, b + 1, b + 2], [b, b + 2, b + 3]]); U.append((np.array([[0, 1], [1, 1], [1, 0], [0, 0]]) + [k % 2, k // 2]) / 2)
+            N.append(norm(o + (v - p) / z * .28))
+            C.append(np.tile([np.clip(.40 + .4 * (p[1] - .7), .3, 1), .25 * p[1] / 1.8, g.random(), 1], (4, 1)))
+        m.add(f"vine_leaf__{level}", *[np.concatenate(a) for a in (V, T, U, N, C)])
+    g = np.random.default_rng(33)
+    V, T, U, N, C = [], [], [], [], []
+    ball = np.array([[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]], float)
+    tri = np.array([[0, 4, 2], [0, 2, 5], [0, 5, 3], [0, 3, 4], [1, 2, 4], [1, 5, 2], [1, 3, 5], [1, 4, 3]])
+    for i in range(15):                  # 송이: 알 열여덟
+        at = np.array([g.uniform(-1.4, 1.4), g.uniform(.66, .98), g.choice([-1, 1]) * g.uniform(.06, .17)])
+        for j in range(18):
+            t = j / 18
+            r = .055 * (1 - t) ** .7 + .008
+            q = at + [r * np.cos(j * 2.4), -.17 * t, r * np.sin(j * 2.4)]
+            b = len(V) * 6
+            V.append(q + ball * .0145); T.append(tri + b); U.append(np.zeros((6, 2))); N.append(ball); C.append(np.tile([.75 - .3 * t, g.random(), 0, 1], (6, 1)))
+    m.add("vine_grape__0", *[np.concatenate(a) for a in (V, T, U, N, C)])
+
+
+stook(), rick(), rail(), hedge(), vine()
 m.save(os.path.join(HERE, "../../game/wilds/models/fields.glb"))
 print("fields")

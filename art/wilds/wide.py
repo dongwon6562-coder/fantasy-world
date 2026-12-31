@@ -26,6 +26,28 @@ ISLE = (1002, 622, 24)
 SEE, VINE = (786, 640), (1520, 706)      # 호숫가 마을, 포도 언덕 마을
 SPOT = dict(deer=(392, 560), boar=(1836, 560), char=(560, 800), cave=(330, 960), tomb=(1930, 940), mill=(1002, 902), spring=(1720, 1130), bandit=(1290, 1110), pass_=(790, 1296))
 BRIDGE = (936, 796)
+# 남쪽의 장소마다 [조각, x, z, 앞이 바라보는 쪽(0은 남쪽)]. 집은 터를 고르고(PAD), 게임은 plan.json의 laid에서 읽는다
+SOUTH_LAID = {
+    "lakeside": [SEE, [["lakehigh", 767, 634, 1.45], ["lakehouse", 762, 607, 1.3], ["lakehouse", 782, 674, 1.2], ["cottage", 748, 578, 1.35], ["lakehouse", 747, 648, 1.55], ["barn", 736, 622, 1.45], ["store", 753, 664, 1.3], ["cottage", 790, 706, 1.3],
+                       ["lakehigh", 803, 618, -1.45], ["lakehouse", 808, 645, -1.35], ["smokehouse", 808, 662, -1.2], ["lakehouse", 809, 566, -1.3], ["cottage", 797, 588, -1.4], ["store", 817, 604, -1.0],
+                       ["well", 786, 650, .4], ["wagon", 776, 655, .3], ["cart", 795, 662, 2.0], ["netrack", 815, 632, 1.5], ["netrack", 811, 677, 1.2], ["netrack", 823, 595, 1.4], ["shrine", 794, 634, -1.2], ["trough", 779, 622, 1.4]]],
+    "vinehill": [VINE, [["stonehigh", 1501, 684, .45], ["stonehouse", 1525, 687, -.05], ["stonehigh", 1549, 698, -.35], ["press", 1506, 725, 2.75], ["stonehouse", 1532, 732, 3.4], ["stonehouse", 1553, 743, 2.55], ["stonehigh", 1575, 716, -.75], ["stonehouse", 1470, 663, .85],
+                       ["stonehouse", 1478, 711, 2.3], ["barn", 1527, 664, .1], ["stonehouse", 1597, 738, -.7], ["store", 1484, 668, .5], ["stonehouse", 1573, 758, 2.6],
+                       ["well", 1524, 703, .4], ["barrels", 1494, 716, 2.75], ["vat", 1517, 718, .3], ["barrels", 1520, 724, 1.2], ["wagon", 1541, 714, 1.9], ["cart", 1490, 697, .6], ["trough", 1534, 705, .4], ["shrine", 1512, 698, .5]]],
+    "isle": [ISLE[:2], [["chapel", 1001, 620, .35]]],
+    "watermill": [SPOT["mill"], [["watermill", 1009, 899, .05], ["wagon", 1003, 908, .4], ["store", 996, 899, .5]]],
+    "charcoal": [SPOT["char"], [["kiln", 563, 795, .4], ["kiln", 553, 803, 1.7], ["hut", 566, 811, 2.8], ["cart", 556, 812, .5]]],
+    "bandit": [(1306, 1122), [["lookout", 1306, 1122, 0.], ["tent", 1301, 1126, .6], ["tent", 1311, 1127, 2.2], ["barrels", 1306, 1115.5, .1]]],
+    "tomb": [SPOT["tomb"], [["barrow", 1932, 941, -1.75]]],
+    "flooded": [SPOT["cave"], [["cave", 329, 959, 2.75]]],
+    "spring": [SPOT["spring"], [["spring", 1722, 1137, .3]]],
+    "pass": [SPOT["pass_"], [["passcairn", 799, 1283, .3], ["border", 809, 1276, .3], ["border", 797, 1273, .3], ["wagon", 803, 1267, .9]]],
+}
+PAD = {"lakehigh": 6.5, "lakehouse": 6, "cottage": 5.5, "stonehigh": 6.5, "stonehouse": 6, "press": 9, "barn": 8.5, "store": 4, "smokehouse": 4, "watermill": 6, "chapel": 6.5, "lookout": 11.5, "hut": 4, "kiln": 4.5, "spring": 5.5, "netrack": 3.5, "barrels": 2.5, "vat": 3, "wagon": 2.5, "border": 2, "passcairn": 2.5, "cave": 7, "tent": 2.5}
+FRONT = {"lakehigh": 5.2, "lakehouse": 4.8, "cottage": 3.6, "stonehigh": 4.2, "stonehouse": 3.8, "press": 5, "barn": 5, "store": 2.5, "smokehouse": 2.5, "watermill": 3.8, "chapel": 5.4, "hut": 2.5}
+SOUTH_HOMES = [(x, z, yaw, FRONT[k], PAD[k] + 2) for _, q in SOUTH_LAID.values() for k, x, z, yaw in q if k in FRONT]
+SOUTH_GARDENS = [(755, 594, 6, 5, .2), (740, 662, 7, 5, 0.), (792, 720, 6, 4.5, .2), (735, 590, 6, 5, .3), (756, 684, 6, 5, -.2), (1486, 648, 6, 5, .8), (1546, 682, 5.5, 4.5, -.3), (1463, 700, 6, 4.5, .7), (1590, 722, 5, 4.5, -.7), (1560, 768, 6, 5, .9)]
+SOUTH_SHADE = [(774, 647, .95), (757, 621, .8), (797, 652, .7), (797, 603, .9), (775, 594, .75), (812, 700, .8), (739, 640, .7), (1513, 706, 1.05), (1539, 688, .75), (1489, 676, .8), (1562, 726, .8), (1461, 678, .9), (1586, 750, .7), (992, 636, .5), (1016, 628, .45)]
 LAIRS = [(222, 112), (520, 62), (298, -124), (330, 112), (948, -505), (1345, -175), (1606, 78), (1500, -560), (481.5, -161), (1213, -322)]
 C = 8
 
@@ -154,6 +176,11 @@ def land():
                                      ("run", [(985, 690)] + OUTF, [MERE_WATER] + list(np.linspace(MERE_WATER, MERE_WATER - 2.6, len(OUTF))), 9.0, 1.9)):
         D, w, p = B0.dig(Hs, xs, zs, ln, lv, half, deep, ms)
         hold = K[box]
+        # 땅이 이미 바닥보다 낮던 데는 물길의 둥근 바닥까지 돋운다. 안 그러면 둑이 칼로 자른 벼랑이 된다
+        q, i = cKDTree(p[:, [0, 2]]).query(np.stack([xs.ravel(), zs.ravel()], -1), distance_upper_bound=half + 6, workers=-1)
+        y = p[np.minimum(i, len(p) - 1), 1].reshape(xs.shape); q = q.reshape(xs.shape) + 1.6 * ms
+        round_ = y - deep * (1 - smooth(half * .3, half, q)) + smooth(half * .8, half + 1.6, q) * .7
+        D = np.where((q < half + 1.7) & (dl[box] > 6), np.maximum(D, round_), D)
         Hs = D * (1 - hold) + Hs * hold
         ls = np.where(np.isnan(ls) & ~np.isnan(w), w, ls)
         waters["water_" + name] = p
@@ -234,13 +261,32 @@ def land():
     walk("tomb", VINE, (1740, 860), SPOT["tomb"]); walk("spring", (1740, 860), SPOT["spring"]); walk("bandit", (1200, 836), SPOT["bandit"]); walk("watermill", (1010, 822), (1024, 872), (1016, 900))
     lines["lakeroad"] = lines["lakeroad"] + [BRIDGE, (956, 795)]
     deck = MERE_WATER + 4.4
-    H, near, ways2 = grade(H, near, level, X, Z, lines, {"lakeroad": [(BRIDGE, deck, 20, 34)], "vineroad": [((956, 795), deck, 6, 10)]}, K)
+    H, near, ways2 = grade(H, near, level, X, Z, lines, {"lakeroad": [(BRIDGE, deck, 25, 40)], "vineroad": [((956, 795), deck, 6, 10)]}, K)
     ways.update(ways2)
-    for at_, r in ((SEE, 62), (VINE, 58), (SPOT["char"], 13), (SPOT["mill"], 9), (SPOT["bandit"], 13), (SPOT["spring"], 10)):          # 사람이 사는 터는 고르다
+    for at_, r in ((SEE, 62), (VINE, 50), (SPOT["char"], 13)):          # 사람이 사는 터는 고르다
         d = np.hypot(X - at_[0], Z - at_[1])
         w = smooth(r * 1.5, r * .6, d) * .8 * smooth(1.5, 7, near) * smooth(4, 16, np.maximum(dl, 0) + 40 * (d < 0))
         here = nd.gaussian_filter(H, 14) if r > 30 else np.full(H.shape, H[d < r * .7].mean())
         H = H * (1 - w) + here * w
+    d = np.hypot((X - 1940) * .8, Z - 943)          # 옛 무덤의 둔덕. 서쪽 면은 돌문이 서도록 깎였다
+    a_, b_ = np.sin(-1.75), np.cos(-1.75)
+    ahead = (X - 1932) * a_ + (Z - 941) * b_
+    H += 4.6 * smooth(13, 4, d) * smooth(.4, -.6, ahead + .8 * smooth(1.2, 5, np.abs((X - 1932) * b_ - (Z - 941) * a_)))
+    corridor = (np.abs((X - 1932) * b_ - (Z - 941) * a_) < 1.6) & (ahead > -5) & (ahead < 6)
+    H[corridor] = H[(np.abs(X - 1927) < 1.5) & (np.abs(Z - 940) < 1.5)].mean()
+    for _, q in SOUTH_LAID.values():          # 집터를 고른다. 길은 그대로 둔다
+        for k, hx, hz, yaw in q:
+            if k not in PAD or k == "barrow":
+                continue
+            r = PAD[k]
+            s_ = (slice(int(hz - BZ - 3 * r), int(hz - BZ + 3 * r) + 1), slice(int(hx - BX - 3 * r), int(hx - BX + 3 * r) + 1))
+            d = np.hypot(X[s_] - hx, Z[s_] - hz) + 1.0 * low[s_]
+            h = H[s_]
+            y = np.median(h[d < r * .8]) if k not in ("chapel",) else MERE_WATER + 2.6
+            w = smooth(r * 1.9, r * .85, d) * smooth(.3, 2.5, near[s_])
+            H[s_] = h * (1 - w) + y * w
+    q = (np.hypot(X - 1722, Z - 1137) < 3.4)
+    H[q] -= .9                                     # 더운 샘의 바닥
     np.savez_compressed(f"{OUT}/wide.npz", H=H.astype(np.float32), near=near.astype(np.float32), laid=laid.astype(np.float32), level=level.astype(np.float32), keep=K.astype(np.float32), **waters, **ways)
     print("높이", H.min().round(1), H.max().round(1), {k: round(float(H[int(p[1] - BZ), int(p[0] - BX)]), 1) for k, p in dict(SPOT, see=SEE, vine=VINE, isle=ISLE).items()})
     for k, v in ways2.items():

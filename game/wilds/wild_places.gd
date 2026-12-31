@@ -4,6 +4,7 @@ extends Node3D
 ## 장소마다 다가가면 세우고 멀어지면 치운다.
 
 const MODEL := "res://wilds/models/places.glb"
+const SOUTH := "res://wilds/models/south.glb"        ## 남쪽 땅의 것(art/wilds/south_places.py)
 const KORNAU := Vector2(856, -300)
 const MILL := Vector2(746, -434)
 const SHEPHERD := Vector2(642, -560)
@@ -15,6 +16,8 @@ const QUARRY := Vector2(1500, -560)
 const MARSH := Vector2(1720, 176)
 const GATE := Vector2(2068, -284.5)
 const SPOTS := [["밀밭 마을", KORNAU, 70.0], ["풍차 언덕", MILL, 26.0], ["양치기의 오두막", SHEPHERD, 22.0], ["과수원", ORCHARD, 42.0], ["낚시꾼의 집", FISHER, 20.0], ["길가 여관", INN, 30.0],
+	["호숫가 마을", Vector2(786, 640), 66.0], ["포도 언덕 마을", Vector2(1520, 706), 74.0], ["섬의 예배당", Vector2(1002, 622), 30.0], ["물레방앗간", Vector2(1004, 900), 24.0], ["숯 굽는 집", Vector2(560, 802), 22.0], ["산적의 망대", Vector2(1306, 1122), 20.0],
+	["옛 무덤", Vector2(1932, 941), 20.0], ["물에 잠긴 동굴", Vector2(330, 958), 18.0], ["더운 샘", Vector2(1722, 1137), 18.0], ["벨마레로 가는 고개", Vector2(800, 1280), 30.0], ["호수의 다리", Vector2(936, 796), 28.0],
 	["허물어진 수도원", ABBEY, 36.0], ["버려진 채석장", QUARRY, 34.0], ["안개 늪", MARSH, 84.0], ["동쪽 관문", GATE, 34.0], ["아우렌 다리", Vector2(1243, -254), 28.0], ["왕의 다리", Vector2(386, -311), 14.0]]
 const LOOKS := {
 	"plaster": ["res://alley/textures/plaster", {tint = Color(0.98, 0.87, 0.69), saturation = 0.8, moss = 0.05, grime = 1.0}],
@@ -27,6 +30,7 @@ const LOOKS := {
 	"wall": ["res://alley/textures/stone", {tint = Color(1.12, 1.04, 0.92), saturation = 0.7, moss = 0.40, age = 1.0}],
 	"rock": ["res://alley/textures/rock", {tint = Color(0.92, 0.86, 0.76), saturation = 0.6, moss = 0.35, age = 0.7}],
 	"canvas": ["res://inn/textures/linen", {tint = Color(0.86, 0.79, 0.66)}],
+	"grape": ["res://alley/textures/plaster", {tint = Color(0.17, 0.055, 0.20), saturation = 1.2, roughness_scale = 0.45}],
 	"gold": ["res://alley/textures/rock", {tint = Color(1.5, 0.98, 0.32), metal = 0.7, roughness_scale = 0.5, saturation = 0.2}],
 	"iron": ["res://alley/textures/rock", {tint = Color(0.15, 0.14, 0.135), metal = 0.5, roughness_scale = 0.75, saturation = 0.15}],
 }
@@ -34,9 +38,11 @@ const SMALL := ["pane", "iron", "gold", "logend", "bark", "dark", "sack", "paint
 const NEAR := 620.0              ## 이 안에 들면 세운다
 const RIVER := -0.84             ## 낚시꾼의 집 앞을 흐르는 물의 높이
 const SAIL_AT := Vector3(0, 10.1, 3.25)
+const WHEEL_AT := Vector3(4.55, 0.35, 0)
+const PUFFS := {"kiln": Vector3(0, 2.3, 0), "smokehouse": Vector3(0, 4.0, 0), "spring": Vector3(0, 0.2, 0)}      ## 연기나 김이 오르는 자리
 
 ## 조각을 놓는 자리: [조각, 자리, 앞이 바라보는 쪽(0은 남쪽), 크기, 높이]
-const LAID := {
+static var LAID := {
 	"kornau": [KORNAU, [["farmhouse", Vector2(809, -327), -0.10], ["cottage", Vector2(832, -322), -0.12], ["longhouse", Vector2(884, -317), -0.18], ["barn", Vector2(906, -330), 1.35], ["cottage", Vector2(924, -302), -0.2],
 		["cottage", Vector2(813, -288), 3.02], ["store", Vector2(830, -279), 2.9], ["longhouse", Vector2(893, -272), 2.95], ["farmhouse", Vector2(872, -254), -1.35], ["barn", Vector2(826, -254), 1.75], ["cottage", Vector2(869, -231), -1.40],
 		["store", Vector2(913, -279), 3.0], ["store", Vector2(789, -329), 0.1],
@@ -54,22 +60,35 @@ const LAID := {
 	"gate": [GATE, [["gate", GATE, 0.0], ["wagon", Vector2(2046, -290), 0.1], ["milestone", Vector2(2050, -280.5), 0.0]]],
 	"fields": [Vector2(960, -100), [["scarecrow", Vector2(792, -120), 0.6], ["scarecrow", Vector2(905, -190), 2.2], ["scarecrow", Vector2(985, -330), 1.0], ["scarecrow", Vector2(940, 20), 0.2], ["scarecrow", Vector2(1010, -170), 3.0], ["scarecrow", Vector2(720, 60), 1.4]]],
 }
-const FAR := {"mill": 2200.0, "sails": 1600.0, "gate": 1500.0, "belfry": 1300.0, "nave": 900.0, "span": 800.0, "inn": 700.0, "barn": 600.0, "farmhouse": 560.0, "longhouse": 560.0, "cottage": 520.0, "store": 420.0, "arch": 420.0, "stable": 380.0, "cabin": 360.0, "cloister": 360.0, "crane": 260.0, "fold": 260.0, "hut": 320.0, "wagon": 150.0, "scarecrow": 190.0, "boat": 160.0, "jetty": 260.0, "blocks": 180.0}
+const FAR := {"chapel": 1300.0, "lookout": 900.0, "press": 700.0, "stonehigh": 620.0, "stonehouse": 560.0, "lakehigh": 620.0, "lakehouse": 560.0, "watermill": 620.0, "waterwheel": 420.0, "boathouse": 420.0, "smokehouse": 380.0, "kiln": 300.0, "barrow": 300.0, "cave": 300.0, "border": 200.0, "passcairn": 260.0, "netrack": 170.0, "spring": 200.0, "tent": 200.0, "mill": 2200.0, "sails": 1600.0, "gate": 1500.0, "belfry": 1300.0, "nave": 900.0, "span": 800.0, "inn": 700.0, "barn": 600.0, "farmhouse": 560.0, "longhouse": 560.0, "cottage": 520.0, "store": 420.0, "arch": 420.0, "stable": 380.0, "cabin": 360.0, "cloister": 360.0, "crane": 260.0, "fold": 260.0, "hut": 320.0, "wagon": 150.0, "scarecrow": 190.0, "boat": 160.0, "jetty": 260.0, "blocks": 180.0}
 
 static var pieces := {}          ## 조각: {재질: 모형}
 static var solids := {}
 static var _looks := {}
+static var _soft: Texture2D      ## 연기 한 덩이의 그림
 
 var _set := {}                   # 세운 장소
 var _sails: Node3D
+var _wheel: Node3D
+var _puffs: Array[CPUParticles3D] = []       # 숯가마와 생선 굽는 집의 연기, 더운 샘의 김
 var _spin := 0.6
 var _look_wait := 0.0
+
+
+func _init() -> void:
+	for name: String in Wilds.here.plan.laid:      # 남쪽의 장소는 plan.json에 적혀 있다
+		var from: Array = Wilds.here.plan.laid[name]
+		var some := []
+		for one: Array in from[1]:
+			some.append([one[0], Vector2(one[1], one[2]), one[3]] + one.slice(4))
+		LAID[name] = [Vector2(from[0][0], from[0][1]), some]
+	LAID["lake_bridge"] = [Vector2(936, 796), [["span", Vector2(936, 796), 0.0]]]
 
 
 static func gather() -> void:
 	if not pieces.is_empty():
 		return
-	for file: String in [MODEL, WildThings.MODEL, MountainThings.MODEL]:
+	for file: String in [MODEL, SOUTH, WildThings.MODEL, MountainThings.MODEL]:
 		var all: Node = load(file).instantiate()
 		for node: MeshInstance3D in all.find_children("*", "MeshInstance3D", true, false):
 			var name := String(node.name).split("__")
@@ -86,7 +105,10 @@ static func look(stuff: String) -> Material:
 	if _looks.has(stuff):
 		return _looks[stuff]
 	var made: ShaderMaterial
-	if stuff in ["pane", "flag"]:
+	if stuff == "pool":
+		made = ShaderMaterial.new()
+		made.shader = load(Wilds.FOLDER + "shaders/lake.gdshader")
+	elif stuff in ["pane", "flag"]:
 		made = ShaderMaterial.new()
 		made.shader = load(Wilds.FOLDER + "shaders/%s.gdshader" % {"pane": "pane", "flag": "cloth"}[stuff])
 		if stuff == "flag":
@@ -118,6 +140,8 @@ func _raise(name: String) -> void:
 		var at := Transform3D(Basis(Vector3.UP, one[2]), Wilds.on(spot.x, spot.y))
 		if one[0] in ["span", "arch"]:
 			at = _bridge(one[0], spot)
+		elif one.size() > 3:                 # 물가의 것은 물에서 높이를 잰다
+			at.origin.y = Wilds.here.plan.mere[3] + {"boat": -0.12, "jetty": 0.0}.get(one[0], 0.0)
 		elif one[0] == "jetty":
 			at.origin.y = RIVER
 		elif one[0] == "boat":
@@ -126,19 +150,68 @@ func _raise(name: String) -> void:
 		if one[0] == "mill":
 			_sails = _piece("sails", at * Transform3D(Basis(), SAIL_AT), body)
 			root.add_child(_sails)
+		if one[0] == "watermill":
+			_wheel = _piece("waterwheel", at * Transform3D(Basis(), WHEEL_AT), body)
+			root.add_child(_wheel)
+		if PUFFS.has(one[0]):
+			var puff := _puff(one[0] == "spring")
+			puff.position = at * (PUFFS[one[0]] as Vector3)
+			root.add_child(puff)
+			puff.set_meta("color", puff.color)
+			_puffs.append(puff)
 	add_child(root)
 	_set[name] = root
 
 
 ## 다리는 길의 방향과 높이에 맞춘다
 static func _bridge(piece: String, spot: Vector2) -> Transform3D:
-	var line: Array = Wilds.here.plan.ways.king
+	var line: Array = Wilds.here.plan.ways.lakeroad if spot.y > 300.0 else Wilds.here.plan.ways.king
 	var best := 0
 	for i in range(0, line.size(), 3):
 		if Vector2(line[i] - spot.x, line[i + 2] - spot.y).length() < Vector2(line[best] - spot.x, line[best + 2] - spot.y).length():
 			best = i
 	var way := Vector2(line[best + 9] - line[best - 9], line[best + 11] - line[best - 7])
 	return Transform3D(Basis(Vector3.UP, -way.angle()), Vector3(line[best], line[best + 1] + 0.02, line[best + 2]))
+
+
+## 숯가마와 생선 굽는 집의 연기, 더운 샘의 김
+static func _puff(steam: bool) -> CPUParticles3D:
+	var puff := CPUParticles3D.new()
+	puff.amount = 16
+	puff.lifetime = 5.0 if steam else 9.0
+	puff.preprocess = 9.0
+	puff.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	puff.emission_sphere_radius = 2.4 if steam else 0.25
+	puff.direction = Vector3(0.25, 1, 0.1)
+	puff.spread = 12.0
+	puff.gravity = Vector3(0.10, 0.05, 0.03)
+	puff.initial_velocity_min = 0.25 if steam else 0.6
+	puff.initial_velocity_max = 0.5 if steam else 0.9
+	puff.scale_amount_min = 1.4
+	puff.scale_amount_max = 2.6
+	var grow := Curve.new()
+	grow.add_point(Vector2(0, 0.35))
+	grow.add_point(Vector2(1, 1.6))
+	puff.scale_amount_curve = grow
+	var fade := Gradient.new()
+	fade.offsets = [0.0, 0.2, 1.0]
+	fade.colors = [Color(1, 1, 1, 0), Color(1, 1, 1, 0.20 if steam else 0.30), Color(1, 1, 1, 0)]
+	puff.color_ramp = fade
+	puff.color = Color(0.92, 0.95, 0.97) if steam else Color(0.50, 0.50, 0.52)
+	var card := QuadMesh.new()
+	card.size = Vector2(1.5, 1.5)
+	var look_ := StandardMaterial3D.new()
+	look_.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	look_.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	look_.vertex_color_use_as_albedo = true
+	look_.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	if _soft == null:
+		_soft = EnvoyLand._puff()
+	look_.albedo_texture = _soft
+	card.material = look_
+	puff.mesh = card
+	puff.visibility_range_end = 260.0
+	return puff
 
 
 func _piece(piece: String, at: Transform3D, body: StaticBody3D) -> Node3D:
@@ -168,10 +241,17 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_sails):
 		_spin = move_toward(_spin, 0.55 + 0.5 * Weather.rain, delta * 0.1)
 		_sails.rotate_object_local(Vector3.BACK, -_spin * delta)
+	if is_instance_valid(_wheel):
+		_wheel.rotate_object_local(Vector3.RIGHT, delta * 0.42)
 	_look_wait -= delta
 	if _look_wait > 0.0:
 		return
 	_look_wait = 0.4
+	_puffs = _puffs.filter(func(one: Variant) -> bool: return is_instance_valid(one))
+	for puff in _puffs:              # 밤에는 연기도 어둡다
+		var plain: Color = puff.get_meta("color")
+		puff.color = plain * Color(1, 1, 1) * lerpf(1.0, 0.10, Day.night)
+		puff.color.a = 1.0
 	var flat := Vector2(camera.global_position.x, camera.global_position.z)
 	var names := LAID.keys()
 	names.sort_custom(func(a: String, b: String) -> bool: return flat.distance_squared_to(LAID[a][0]) < flat.distance_squared_to(LAID[b][0]))

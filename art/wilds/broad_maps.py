@@ -14,6 +14,7 @@ from scipy.spatial import cKDTree
 from region import *          # noqa: F403
 import glb
 
+BALD = []                     # 넓힌 땅의 맨땅(wide_sow.py가 채운다)
 WHEAT_, STUBBLE, PLOUGH, GREENS, PASTURE = 1, 2, 3, 4, 5
 
 
@@ -211,7 +212,7 @@ def paint():
     d = load("fields", "plants")
     H, near, level = d["H"].astype(float), d["near"].astype(float), d["level"]
     x, z = broad()
-    F = np.where((x < 91) & (z > -60), village(x, z), H)
+    F = np.where((x < 91) & (z > -60) & (z < 270), village(x, z), H)
     N = np.stack([-np.gradient(F, 1., axis=1), np.ones_like(F), -np.gradient(F, 1., axis=0)], -1)
     N /= np.linalg.norm(N, axis=-1, keepdims=True)
     fine = nd.zoom(F, (2 * np.array(F.shape) - 1) / np.array(F.shape), order=1, grid_mode=False)
@@ -224,7 +225,7 @@ def paint():
     ways.update({"old_" + k[4:]: first_[k] for k in first_ if k.startswith("way_")})
     rough = .35 * fbm(fx * .3, fz * .3, 441, 2)
     for k, w in ways.items():
-        half = {"king": 2.1, "wheat": 1.7, "old_road": 1.7}.get(k, .75)
+        half = {"king": 2.1, "wheat": 1.7, "old_road": 1.7}.get(k, 1.5 if k.endswith("road") else .75)
         p = w[:, [0, 2]]
         lo, hi = p.min(0) - 6, p.max(0) + 6
         c0, r0 = np.maximum(((lo - [BX, BZ]) * 2).astype(int), 0)
@@ -233,21 +234,27 @@ def paint():
         q, _ = cKDTree(p).query(np.stack([fx[box].ravel(), fz[box].ravel()], -1), distance_upper_bound=5, workers=-1)
         q = q.reshape(fx[box].shape) + rough[box]
         path[box] = np.maximum(path[box], np.where(np.isfinite(q), smooth(half + .5, half - .5, q), 0) * (1 if half > 1 else .8))
-    bald = [(TOWER, 5.4, .31), (STONES, 2.6, .31), (FARM, 5.6, .31), ((FARM[0] - 6.5, FARM[1] - 7.5), 1.6, .31), (LAIR, 9, .31), (MILL, 7.5, .5), (SHEPHERD, 6.5, .31), (FISHER, 6, .31), (INN, 15, .55), (KORNAU, 11, .8), (GATE, 11, .5), (QUARRY, 17, .28)]
+    def around(at, r):
+        a, b = max(int((at[0] - r - BX) * 2), 0), max(int((at[1] - r - BZ) * 2), 0)
+        return slice(b, b + int(4 * r) + 2), slice(a, a + int(4 * r) + 2)
+    bald = [(TOWER, 5.4, .31), (STONES, 2.6, .31), (FARM, 5.6, .31), ((FARM[0] - 6.5, FARM[1] - 7.5), 1.6, .31), (LAIR, 9, .31), (MILL, 7.5, .5), (SHEPHERD, 6.5, .31), (FISHER, 6, .31), (INN, 15, .55), (KORNAU, 11, .8), (GATE, 11, .5), (QUARRY, 17, .28)] + BALD
     for at, r, much in bald:
-        path = np.maximum(path, much * smooth(r + 1.2, r - .6, np.hypot(fx - at[0], fz - at[1]) + 5 * rough))
+        b_ = around(at, r + 8)
+        path[b_] = np.maximum(path[b_], much * smooth(r + 1.2, r - .6, np.hypot(fx[b_] - at[0], fz[b_] - at[1]) + 5 * rough[b_]))
     # 마당: 풀은 짧게 밟혀 있고, 벽 둘레와 문 앞은 흙이 드러났다
     roads = np.vstack([w[:, [0, 2]] for k, w in ways.items() if not k.startswith("old_")])
     lawn = .8 * fbm(fx * .05, fz * .05, 445, 2)
     path = np.maximum(path, .215 * smooth(92, 70, np.hypot(fx - 862, fz + 285) + 14 * lawn))
     path = np.maximum(path, .215 * smooth(44, 30, np.hypot(fx - 1486, fz + 222) + 10 * lawn))
     for hx, hz, yaw, front, r in HOMES:
-        q = np.hypot(fx - hx, fz - hz)
-        path = np.maximum(path, .42 * smooth(r * .85, r * .5, q + 7 * rough))
         a = np.array([hx + np.sin(yaw) * front, hz + np.cos(yaw) * front])
         b = roads[np.hypot(*(roads - a).T).argmin()]
-        t = np.clip(((fx - a[0]) * (b - a)[0] + (fz - a[1]) * (b - a)[1]) / ((b - a) @ (b - a) + 1e-6), 0, 1)
-        path = np.maximum(path, .72 * smooth(1.15, .35, np.hypot(fx - a[0] - t * (b - a)[0], fz - a[1] - t * (b - a)[1]) + 1.6 * rough))
+        b_ = around((hx, hz), r + 6 + np.hypot(*(b - a)))
+        X, Z, some = fx[b_], fz[b_], rough[b_]
+        q = np.hypot(X - hx, Z - hz)
+        path[b_] = np.maximum(path[b_], .42 * smooth(r * .85, r * .5, q + 7 * some))
+        t = np.clip(((X - a[0]) * (b - a)[0] + (Z - a[1]) * (b - a)[1]) / ((b - a) @ (b - a) + 1e-6), 0, 1)
+        path[b_] = np.maximum(path[b_], .72 * smooth(1.15, .35, np.hypot(X - a[0] - t * (b - a)[0], Z - a[1] - t * (b - a)[1]) + 1.6 * some))
     path = np.where(in_garden(fx, fz) > .2, 0, path)
     path = np.maximum(path, .19 * smooth(17, 11, np.hypot(fx - BATTLE[0], fz - BATTLE[1])))
     n1, n2 = fbm(x * .06, z * .06, 442, 3), fbm(x * .24, z * .24, 443, 3)
@@ -263,7 +270,7 @@ def paint():
         np.add.at(one, ((a[:, 2] - BZ).round().astype(int), (a[:, 0] - BX).round().astype(int)), a[:, 4] ** 2)
         crown += nd.gaussian_filter(one, r * .55) * (r * r * 1.9)
     s = old_share(x, z)
-    wood = woods(x, z) * s + groves(x, z) * open_(x, z) * (1 - s)
+    wood = d["wood"] if "wood" in d else woods(x, z) * s + groves(x, z) * open_(x, z) * (1 - s)
     litter = np.maximum(smooth(.62, .30, np.exp(-crown * 1.05)), smooth(.35, .75, wood + .25 * fbm(x * .07, z * .07, 455, 2)))
     shade = np.minimum(np.exp(-crown * 1.05), 1 - .62 * smooth(.3, .8, wood))
     d["room"] = d["room"] * 1.0

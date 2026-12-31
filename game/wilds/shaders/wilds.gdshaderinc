@@ -7,7 +7,7 @@ uniform sampler2D path_tex : filter_linear_mipmap, repeat_disable;       // 길(
 uniform sampler2D crop_tex : filter_linear, repeat_disable;              // 밭: 밭둑에서 안쪽으로 들어온 정도, 무엇을 심었나(여덟로 나눈 값), 이랑의 방향
 uniform sampler2D cover_tex : filter_linear_mipmap, repeat_disable;      // 낙엽, 맨바위, 젖은 바닥, 나무 사이로 트인 정도
 uniform sampler2D sunny_tex : filter_linear, repeat_disable;             // 볕이 드는 때의 처음과 끝
-const vec4 AREA = vec4(64.0, -770.0, 2080.0, 1040.0);                    // art/wilds/region.py의 네모와 같다
+const vec4 AREA = vec4(64.0, -770.0, 2080.0, 2080.0);                    // art/wilds/region.py의 네모와 같다
 
 const vec3 MARSH = vec3(1720.0, 176.0, 128.0);                         // 안개 늪의 가운데와 둘레
 
