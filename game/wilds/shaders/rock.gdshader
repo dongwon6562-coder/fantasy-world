@@ -27,7 +27,9 @@ void fragment() {
 	float fine = value_noise(vec2(at.x + at.z, at.y) * 1.6);
 	float mid = value_noise(vec2(at.x - at.z, at.y * 1.2) * 0.31);
 	a *= mix(vec3(0.80, 0.80, 0.82), vec3(1.14, 1.09, 1.0), kind * 0.6 + mid * 0.4);
-	float lichen = smoothstep(0.55, 0.78, fine * 0.55 + mid * 0.45) * smoothstep(-0.2, 0.5, up_normal.y);
+	float pale = tone_at(area_uv(at.xz), 0.0).x;
+	a = mix(a, CHALK * (0.62 + 1.7 * dot(a, vec3(0.33))), pale);
+	float lichen = (1.0 - 0.6 * pale) * smoothstep(0.55, 0.78, fine * 0.55 + mid * 0.45) * smoothstep(-0.2, 0.5, up_normal.y);
 	a = mix(a, vec3(0.30, 0.29, 0.16) * (0.4 + 1.6 * a.g), lichen * 0.5);
 	float turf = smoothstep(0.72, 0.92, up_normal.y + (fine - 0.5) * 0.4) * smoothstep(105.0, 60.0, at.y);
 	a = mix(a, vec3(0.115, 0.115, 0.042) * (0.6 + 0.8 * fine), turf * 0.7);

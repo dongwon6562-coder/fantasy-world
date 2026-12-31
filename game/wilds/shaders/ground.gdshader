@@ -43,6 +43,7 @@ void fragment() {
 	vec3 crop = crop_at(at.xz);
 	float field = smoothstep(0.25, 0.75, crop.x + (fine - 0.5) * 0.5) * step(0.5, crop.y) * (1.0 - step(4.5, crop.y)) * (1.0 - path);
 	float litter = smoothstep(0.30, 0.66, cover.r + (fine - 0.5) * 0.45 + (mid - 0.5) * 0.25) * (1.0 - bare) * (1.0 - path) * (1.0 - wetland);
+	vec2 tone = tone_at(uv, 0.0);
 	vec2 alp = alpine(at);
 	bare *= 1.0 - field;
 	wetland *= 1.0 - field;
@@ -61,7 +62,7 @@ void fragment() {
 		vec3 t = texture(turf_tex, at.xz * 0.42).rgb;
 		vec4 d = texture(turf_detail, at.xz * 0.42);
 		float g = dot(t, vec3(0.33));
-		a += meadow(at.xz) * mix(0.30 + 2.7 * g, 1.0, fade * 0.7) * mix(vec3(0.36, 0.40, 0.33), vec3(1.0), smoothstep(10.0, 56.0, away) * 0.86 + 0.14 * smoothstep(0.35, 0.7, mid)) * turf;      // 풀이 서 있는 가까운 땅은 그늘져 있다
+		a += mix(meadow(at.xz), heather(at.xz), tone.y * smoothstep(0.25, 0.60, mid * 0.6 + fine * 0.4) * 0.85) * mix(0.30 + 2.7 * g, 1.0, fade * 0.7) * mix(vec3(0.36, 0.40, 0.33), vec3(1.0), smoothstep(10.0, 56.0, away) * 0.86 + 0.14 * smoothstep(0.35, 0.7, mid)) * turf;      // 풀이 서 있는 가까운 땅은 그늘져 있다
 		vec2 dn = d.xy * 2.0 - 1.0;
 		bump += vec3(dn.x, 0.0, -dn.y) * turf * mix(0.9, 0.25, fade);
 		rough += turf;
@@ -99,7 +100,14 @@ void fragment() {
 		bump += (along * dn.x + updir * dn.y) * bare;
 		c *= mix(vec3(0.74, 0.73, 0.74), vec3(1.16, 1.10, 1.0), value_noise(vec2(at.y * 0.7 + at.x * 0.09, broad * 2.0)));
 		c = pow(c, vec3(1.35)) * 0.95;
-		float green = smoothstep(0.45, 0.75, fine * 0.5 + mid * 0.5) * smoothstep(0.0, 0.7, wn.y);
+		if (tone.x > 0.0) {          // 백악: 희고 켜가 얇으며 군데군데 누런 줄과 풀이 붙었다
+			float grain = dot(c, vec3(0.33));
+			float band = value_noise(vec2(at.y * 1.9 + broad * 1.4, 3.0));
+			vec3 pale = CHALK * (0.55 + 2.3 * grain) * (0.78 + 0.34 * d.a) * mix(vec3(0.86, 0.84, 0.78), vec3(1.06, 1.05, 1.02), band);
+			pale = mix(pale, vec3(0.36, 0.32, 0.22), smoothstep(0.62, 0.85, value_noise(vec2((at.x + at.z) * 0.35, at.y * 0.09))) * 0.45);
+			c = mix(c, min(pale, vec3(0.70, 0.69, 0.65)), tone.x);
+		}
+		float green = (1.0 - 0.6 * tone.x) * smoothstep(0.45, 0.75, fine * 0.5 + mid * 0.5) * smoothstep(0.0, 0.7, wn.y);
 		c = mix(c, vec3(0.16, 0.18, 0.06) * (0.4 + 1.6 * c.g), green * 0.6);
 		a += c * bare;
 		rough += mix(0.7, 1.0, d.b) * bare;
@@ -127,6 +135,7 @@ void fragment() {
 		vec3 c = texture(gravel_tex, at.xz * 0.48).rgb;
 		c = mix(c, texture(gravel_tex, at.xz * 0.093 + 0.3).rgb, 0.5 * scree) * mix(vec3(0.60, 0.535, 0.44), vec3(0.56, 0.55, 0.54), scree);
 		vec4 d = texture(gravel_detail, at.xz * 0.48);
+		c = mix(c, CHALK * (0.45 + 1.2 * dot(c, vec3(0.33))), tone.x * 0.85);
 		a += c * (0.72 + 0.5 * mid) * path;
 		vec2 dn = d.xy * 2.0 - 1.0;
 		bump += vec3(dn.x, 0.0, -dn.y) * path;
