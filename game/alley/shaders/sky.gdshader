@@ -24,7 +24,7 @@ float crater(vec2 p) {
 
 void sky() {
 	float u = atan(EYEDIR.x, -EYEDIR.z) / TAU;
-	float v = min(acos(clamp(EYEDIR.y, -1.0, 1.0)) / PI / coverage, 0.995);
+	float v = min(acos(clamp(EYEDIR.y, -1.0, 1.0)) / PI / coverage, 0.938);          // 지평선 아래는 지평선의 빛깔로 잇는다
 	vec3 to_sunset = dawn > 0.5 ? vec3(-sunset.x, sunset.y, -sunset.z) : sunset;
 	// 해가 뜨기 전에는 그림 속의 해를 지평선 밑으로 가라앉힌다
 	float low = min(v + dawn * 0.075 * (1.0 - v), 0.995);

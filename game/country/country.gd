@@ -12,6 +12,7 @@ const FAR := 16.0                ## 먼 그림의 높이 간격
 const FIRM := 64.0               ## 부딪히는 면 한 장의 폭
 const REACH := 110.0
 
+const SEA := -30.0
 const SHOWN := {"h": "height_tex", "r": "relief_tex", "m": "cover_tex", "c": "tint_tex"}
 
 static var here: Country
@@ -24,6 +25,7 @@ var ground: ShaderMaterial
 var corner := Vector2i(-99, -99)         ## 창의 왼쪽 위 칸
 
 var _index: Resource
+var _water: ShaderMaterial
 var _looks: Array[ShaderMaterial] = []   # 땅의 그림을 읽는 재질들
 var _have := {}
 var _far: Image
@@ -36,6 +38,8 @@ var _coming := {}
 var _next := Vector2i.ZERO
 var _firm := {}
 var _trod := Vector2.INF
+var _air: Environment
+var _aired := false
 var _lock := Mutex.new()
 
 
@@ -65,9 +69,86 @@ func _ready() -> void:
 	ground.set_shader_parameter("country", Vector4(origin.x, origin.y, cells.x * CELL, cells.y * CELL))
 	_looks.append(ground)
 	add_child(CountryTiles.new(Rect2(origin, Vector2(cells) * CELL), ground))
+	_lay_sea()
 	add_child(WildGrass.new(false, true))
 	add_child(WildGrass.new(true, true))
 	add_child(CountryTrees.new())
+	add_child(CountryBridges.new(_index.get_meta("bridges")))
+
+
+## 바다는 나라보다 넓은 판 하나다. 뭍은 저절로 그 위로 솟는다
+func _lay_sea() -> void:
+	_water = ShaderMaterial.new()
+	_water.shader = load(FOLDER + "shaders/water.gdshader")
+	dress(_water)
+	var look := _water.duplicate() as ShaderMaterial
+	look.set_shader_parameter("sea", 1.0)
+	dress(look)
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(cells) * CELL + Vector2(24000, 24000)
+	plane.subdivide_width = 24
+	plane.subdivide_depth = 24
+	var node := MeshInstance3D.new()
+	node.mesh = plane
+	node.material_override = look
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.position = Vector3(origin.x + cells.x * CELL * 0.5, SEA, origin.y + cells.y * CELL * 0.5)
+	add_child(node)
+
+
+## 칸의 강과 호수의 물판(8m 격자). 물가는 땅의 높이가 자르므로 물길보다 조금 넓게 편다. 바다는 여기서 빼고 _lay_sea가 맡는다
+func _sheet(water: PackedByteArray) -> ArrayMesh:
+	var m := N / 2
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var t := PackedInt32Array()
+	var at := PackedInt32Array()
+	at.resize((m + 1) * (m + 1))
+	at.fill(-1)
+	for r in m:
+		for c in m:
+			var quad := [Vector2i(c, r), Vector2i(c + 1, r), Vector2i(c + 1, r + 1), Vector2i(c, r + 1)]
+			var most := 0
+			var shown_ := false
+			for q: Vector2i in quad:
+				var k := mini(q.y, m - 1) * m + mini(q.x, m - 1)
+				var level := water.decode_u16(k * 2)
+				most = maxi(most, level)
+				shown_ = shown_ or level > 0 and level * 0.02 - 80.0 > SEA + 0.03
+			if not shown_:
+				continue
+			for q: Vector2i in quad:
+				var i := q.y * (m + 1) + q.x
+				if at[i] < 0:
+					var k := mini(q.y, m - 1) * m + mini(q.x, m - 1)
+					var level := water.decode_u16(k * 2)
+					at[i] = v.size()
+					v.append(Vector3(q.x * 8.0, (level if level > 0 else most) * 0.02 - 80.0, q.y * 8.0))
+					uv.append(Vector2(water.decode_s8(m * m * 2 + k * 2), water.decode_s8(m * m * 2 + k * 2 + 1)) / 127.0)
+			var i := r * (m + 1) + c
+			for k: int in [i, i + 1, i + m + 2, i, i + m + 2, i + m + 1]:
+				t.append(at[k])
+	if v.is_empty():
+		return null
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = v
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_INDEX] = t
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+## 물의 높이. 물이 없는 곳이면 -INF
+static func water_at(at: Vector3) -> float:
+	var key := here._cell(at.x, at.z)
+	if not here._cells.has(key):
+		return SEA if height(at.x, at.z) < SEA else -INF
+	var p := Vector2i(((Vector2(at.x, at.z) - here.origin - Vector2(key) * CELL) / 8.0).round()).clamp(Vector2i.ZERO, Vector2i(N / 2 - 1, N / 2 - 1))
+	var level: int = here._cells[key].w.decode_u16((p.y * N / 2 + p.x) * 2)
+	var up := level * 0.02 - 80.0
+	return up if level > 0 and up > height(at.x, at.z) else -INF
 
 
 ## 풀처럼 땅의 그림을 함께 읽는 것에 그림을 입힌다. 창이 옮겨 가면 함께 옮긴다
@@ -129,6 +210,22 @@ func _physics_process(_delta: float) -> void:
 	var player: Node3D = get_tree().get_first_node_in_group("player")
 	if player != null:
 		follow(player.global_position)
+		_sink_fog(player.global_position, _delta)
+
+
+## 골짜기에 까는 안개는 둘레에서 가장 낮은 땅에 맞춰 가라앉힌다. 그러지 않으면 바닷가의 낮은 땅이 온통 뿌옇다
+func _sink_fog(at: Vector3, delta: float) -> void:
+	if _air == null:
+		var world := get_viewport().get_world_3d()
+		_air = world.environment
+		if _air == null:
+			return
+	var least := -2.0
+	for i in 9:
+		var away := Vector2.from_angle(i * TAU / 8.0) * (700.0 if i < 8 else 0.0)
+		least = minf(least, _high(at.x + away.x, at.z + away.y))
+	_air.fog_height = lerpf(_air.fog_height, least - 4.0, 1.0 - exp(-delta * 0.5) if _aired else 1.0)
+	_aired = true
 
 
 ## 둘레의 칸을 읽고 밟을 땅을 깐다
@@ -200,6 +297,8 @@ func _read(i: int, wanted: Array[Vector2i]) -> void:
 	var one := {"h": Image.create_from_data(N, N, false, Image.FORMAT_RF, h.to_byte_array()), "r": Image.create_from_data(N, N, false, Image.FORMAT_RGBA8, relief)}
 	for part: String in ["m", "c"]:
 		one[part] = Image.create_from_data(N, N, false, Image.FORMAT_RGBA8, cell.get_meta(part))
+	one.w = cell.get_meta("w")
+	one.sheet = _sheet(one.w)
 	one.k = Image.create_from_data(32, 32, false, Image.FORMAT_RG8, cell.get_meta("k"))
 	_lock.lock()
 	_coming[wanted[i]] = one
@@ -213,7 +312,18 @@ func _show() -> void:
 	_coming = {}
 	for key: Vector2i in _cells.keys():
 		if key.x < corner.x or key.y < corner.y or key.x >= corner.x + WIN or key.y >= corner.y + WIN:
+			if _cells[key].has("water"):
+				_cells[key].water.queue_free()
 			_cells.erase(key)
+		elif _cells[key].sheet != null:          # 새로 온 칸의 물
+			var node := MeshInstance3D.new()
+			node.mesh = _cells[key].sheet
+			node.material_override = _water
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			node.position = Vector3(origin.x + key.x * CELL, 0, origin.y + key.y * CELL)
+			add_child(node)
+			_cells[key].water = node
+			_cells[key].sheet = null
 	var size := N * WIN
 	var kinds := Image.create_empty(32 * WIN, 32 * WIN, false, Image.FORMAT_RG8)
 	for key: Vector2i in _cells:

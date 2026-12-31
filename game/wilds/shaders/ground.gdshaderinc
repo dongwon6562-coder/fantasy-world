@@ -138,6 +138,9 @@ void fragment() {
 		c = mix(c, texture(gravel_tex, at.xz * 0.093 + 0.3).rgb, 0.5 * scree) * mix(vec3(0.60, 0.535, 0.44), vec3(0.56, 0.55, 0.54), scree);
 		vec4 d = texture(gravel_detail, at.xz * 0.48);
 		c = mix(c, CHALK * (0.45 + 1.2 * dot(c, vec3(0.33))), tone.x * 0.85);
+#ifdef COUNTRY
+		c = mix(c, vec3(0.46, 0.40, 0.29) * (0.55 + 1.1 * dot(c, vec3(0.33))), smoothstep(-26.0, -28.6, at.y + fine));          // 바닷가의 모래
+#endif
 		a += c * (0.72 + 0.5 * mid) * path;
 		vec2 dn = d.xy * 2.0 - 1.0;
 		bump += vec3(dn.x, 0.0, -dn.y) * path;
@@ -170,6 +173,12 @@ void fragment() {
 		hole += mix(1.0, d.a, still) * field;
 	}
 #ifdef COUNTRY
+	float pool = smoothstep(0.62, 0.90, raw_cover(at.xz).b) * (1.0 - inside(at.xz));          // 물판이 없는 먼 강과 호수는 땅에 물빛으로 칠한다
+	if (pool > 0.003) {
+		a = mix(a, vec3(0.045, 0.075, 0.090), pool);
+		bump *= 1.0 - pool;
+		wn = normalize(mix(wn, vec3(0.0, 1.0, 0.0), pool));
+	}
 	float crown = canopy(at.xz, away);
 	if (crown > 0.003) {
 		float leafy = value_noise(at.xz * 0.16) * 0.55 + value_noise(at.xz * 0.43 + 7.0) * 0.45;

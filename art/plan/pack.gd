@@ -26,6 +26,7 @@ func _initialize() -> void:
 		cell.set_meta("m", raw.slice(n * 2, n * 6))
 		cell.set_meta("c", raw.slice(n * 6, n * 10))
 		cell.set_meta("k", raw.slice(n * 10, n * 10 + 2048))
+		cell.set_meta("w", raw.slice(n * 10 + 2048, n * 10 + 2048 + 128 * 128 * 4))
 		ResourceSaver.save(cell, to + file.get_basename() + ".res", ResourceSaver.FLAG_COMPRESS)
 		have.append(at)
 		for r in 64:
@@ -45,6 +46,7 @@ func _initialize() -> void:
 	for line: Array in base.lines:
 		lines.append(PackedFloat32Array(line))
 	index.set_meta("lines", lines)
+	index.set_meta("bridges", base.bridges)
 	ResourceSaver.save(index, "res://country/index.res", ResourceSaver.FLAG_COMPRESS)
 	print("칸 ", have.size())
 	quit()
