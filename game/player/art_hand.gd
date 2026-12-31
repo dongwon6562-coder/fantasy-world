@@ -64,6 +64,8 @@ func make_room(on: bool) -> void:
 	for i in 2:
 		_slots[i].visible = on and i < _shown.size() and not _player.riding.is_on() and _player.perch == null
 	_pips.visible = _slots[0].visible
+	if _player.bow != null:
+		_player.bow.step_aside(_slots[1].visible)
 
 
 func _refresh() -> void:

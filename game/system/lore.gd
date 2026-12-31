@@ -79,6 +79,7 @@ const NOTES := {
 	"katharina kardun_king": "침략할 때 날짜를 적은 편지를 먼저 보낸다고 한다.",
 	"mathilde emperor_rumors": "황제가 쓰러지던 달, 등불을 끈 큰 배가 거울 호수를 지나갔다.",
 	"richard emperor_rumors": "궁에서 마지막으로 시킨 것은 술이 아니라 봉한 물이었다.",
+	"griselda emperor_rumors": "황제의 죽음이 알려지기 사흘 전, 수도에서 온 사람이 검은 천을 찾았다.",
 	"wolfram emperor_rumors": "황제가 죽던 해, 수도는 안에서만 잠기는 자물쇠 열두 개를 주문했다.",
 	"odilia emperor_rumors": "마지막 생신의 치즈는 칼자국 하나 없이 돌아왔다. 남이 만든 것은 드시지 않는다고.",
 	"emil aurenfeld_king": "문지기보다 네 살 어린 왕.",

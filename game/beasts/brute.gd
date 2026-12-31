@@ -269,6 +269,8 @@ func _process(delta: float) -> void:
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
 		return
+	if _walk() == null:          # 몸이 아직 다 만들어지지 않았다
+		return
 	_time += delta
 	_strain = maxf(_strain - delta * 0.6, 0.0)
 	_limp = maxf(_limp - delta, 0.0)

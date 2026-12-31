@@ -88,6 +88,8 @@ func _on_gained(kind: String, book: Node) -> void:
 	_words.text = "%s  Lv.%d" % [key, book.level(kind)]
 	_goal = book.toward(kind)
 	_left = STAYS
+	var guide: Guide = get_tree().get_first_node_in_group("guide")
+	_slip.offset_top = 56 if guide != null and guide.is_on() else 14      # 길잡이의 글씨 밑으로
 
 
 func _on_risen(kind: String, level: int, book: Node) -> void:

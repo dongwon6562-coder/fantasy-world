@@ -155,6 +155,12 @@ func make_room(choosing: bool) -> void:
 		put_away()
 
 
+## 둘째 기술의 단추가 떠 있으면 활 단추를 그 위로 비켜 놓는다
+func step_aside(on: bool) -> void:
+	if _button != null:
+		UiStyle.place_corner(_button, 272 if on else 292, 200 if on else 220, 232 if on else 146, 176 if on else 90)
+
+
 ## 활을 지녀 꺼내는 단추가 떠 있는가
 func is_ready() -> bool:
 	return _button != null and _button.visible

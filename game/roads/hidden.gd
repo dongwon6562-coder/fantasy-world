@@ -18,7 +18,7 @@ const PLACES := {
 		text = "뱃전에 긁힌 자국이 넷, 나란히 났다. 손가락 사이가 한 뼘씩이다. 호수에 이런 손을 가진 것이 산다는 말은 듣지 못했다.", again = "부서진 자리로 물새가 드나든다. 둥지가 있는 모양이다."},
 	"hermitage": {name = "은둔자의 바위", at = Vector3(1.35, 0.8, -1.0), far = 2.6, verb = "펼쳐진 책 읽기", coins = 0, stuff = {"blue": 2}, bag = {"root": 2, "thyme": 2},
 		text = "\"나는 궁의 시종이었다. 그날 밤 찻잔을 나른 사람이 나다. 의원은 병이라고 적었다. 나는 병을 여러 번 보았다. 그것은 병이 아니었다.\"", again = "벽의 금은 예순까지 그어져 있다. 마지막 금은 끝까지 긋지 못했다."},
-	"hunterstand": {name = "사냥꾼의 망대", at = Vector3(0.6, 3.6, -0.4), far = 2.4, verb = "화살통 챙기기", coins = 6, stuff = {"fang": 2}, arrows = 14,
+	"hunterstand": {name = "사냥꾼의 망대", at = Vector3(0.6, 4.5, -0.4), far = 2.4, verb = "화살통 챙기기", coins = 6, stuff = {"fang": 2}, arrows = 14,
 		text = "통에 깃을 새로 단 화살이 들어 있다. 난간에 칼로 새긴 말. \"숨을 반만 내쉬고 쏠 것. 나머지 반은 네 것이 아니다.\"", again = "골짜기가 한눈에 보인다. 바람이 이쪽으로 불면 사슴은 모른다."},
 	"fairyring": {name = "버섯 고리", at = Vector3(0, 0.6, 0), far = 2.8, verb = "가운데 돌에 앉기", coins = 0, stuff = {}, bag = {"flyagaric": 2, "chanterelle": 2},
 		text = "고리 안에서는 새소리가 들리지 않는다. 일어서니 해가 조금 움직여 있다. 주머니에 버섯이 들어 있는데 딴 기억이 없다.", again = "앉자마자 졸음이 온다. 얼른 일어섰다."},
@@ -75,13 +75,13 @@ func _ready() -> void:
 	_light_up()
 	for key: String in PLACES:
 		var one: Dictionary = PLACES[key]
-		_spot(key, one.at, one.far, func() -> String: return one.verb if not found.has(key) else "살펴보기" if one.again else "", _look.bind(key))
+		_spot(key, one.at, one.far, func() -> String: return one.verb if not found.has(key) else "살펴보기" if one.again and not (key == "barrowsword" and _can(key)) else "", _look.bind(key))
 	_spot("hollowlog", Vector3(1.1, 0.5, 0.2), 2.6, func() -> String: return "통나무 속에서 쉬기" if _can("hollowlog") else "", _rest)
 	_spot("barrowsword", Vector3(0.4, 0.5, 0.4), 2.4, func() -> String: return "들꽃 한 줌 놓기" if found.has("barrowsword") and _can("barrowsword") else "", _honour)
 	_spot("drywell", Vector3(0, 1.1, 0), 2.8, func() -> String: return "동전 던지기" if found.has("drywell") else "", _wish)
 	_spot("fairyring", Vector3(0, 0.3, 0.8), 2.6, func() -> String: return "빛나는 고리 안에 서기" if Day.night > 0.5 and _can("fairyring") else "", _ring)
 	_spot("hunterstand", Vector3(0, 1.2, 2.1), 2.4, func() -> String: return "사다리 오르기", _climb.bind(true))
-	_spot("hunterstand", Vector3(0, 3.7, 0.95), 1.7, func() -> String: return "내려가기", _climb.bind(false))
+	_spot("hunterstand", Vector3(0, 4.5, 1.05), 1.9, func() -> String: return "내려가기", _climb.bind(false))
 
 
 func remember() -> Dictionary:
