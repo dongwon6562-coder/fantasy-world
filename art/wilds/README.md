@@ -37,3 +37,15 @@
 
 게임 쪽: `wild_places.gd`(620m 안의 곳만 가까운 것부터 세움), `wild_trees.gd`(185m 밖의 나무는 칸 아홉을 한 덩이로 묶어 그려, 밀밭 마을에서 그리는 횟수가 1,342에서 864로 줄었다. 그림은 같다), `wilds.gd`의 `_lay_join`.
 아직 없는 것: 새 마을과 여관의 사람, 열리는 문, 새 땅의 몬스터와 채집.
+
+# 두 배로 넓힌 땅 (0.1.61)
+
+남쪽으로 1,040m를 더해 2,080m 사방이 되었다. 물이 골짜기를 깎은 모양으로 새 땅을 만들고, 이미 있던 땅의 언덕과 밭도 같은 방법으로 고쳤다. 마을, 길, 다리, 집은 제자리에 있다.
+
+1. `wide.py land` 높이, 강과 개울, 거울 호수, 길 (`carve.py`는 물이 깎는 셈) → `wide.npz`
+2. `wide_sow.py veil`, `sow`, `paint`, `plan` 숲과 밭과 포도밭, 땅의 색, 심을 자리와 장소
+3. `pack.gd`로 묶고 다시 가져오기
+4. `south_places.py`(bpy) 호숫가 집, 돌집, 예배당, 물레방앗간, 숯가마, 무덤, 굴, 망대, 샘의 모형
+5. `../mountain/mountain.py far`, `../notebook/chart_wilds.py`
+
+게임 쪽: 들어가는 방은 `village_room.gd`(만드는 법은 `../southrooms`), 사슴 숲은 `game/hunt/south_herd.gd`, 멧돼지는 `game/hunt/boars.gd`, 나룻배 `ferry.gd`, 더운 샘 `hot_spring.gd`, 호수 낚시 `mere_fishing.gd`. 방 안의 몬스터는 `lairs.gd`의 자리에 `room`을 적는다.

@@ -4,8 +4,8 @@
 		"sex": "woman",
 		"stand": "woman",
 		"face": {
-			"27": 0.92,
-			"16": 0.12
+			"27": 0.62,
+			"14": 0.36
 		},
 		"body": [
 			0.85,
@@ -43,9 +43,9 @@
 			"grey": 0.55,
 			"thin": 0.45,
 			"brow": [
-				1.25,
-				1.2,
-				0.1
+				1.0,
+				1.0,
+				0.3
 			]
 		},
 		"wear": [
@@ -65,10 +65,12 @@
 			"speed": 1.03
 		},
 		"bones": {
-			"jaw_wide": 2.5,
-			"nose_wide": 1.5,
+			"jaw_wide": 0.5,
+			"nose_wide": 1,
 			"cheek_wide": 1.5,
-			"mouth_wide": 1.5
+			"mouth_wide": 1.5,
+			"lips_full": 1.2,
+			"eye_big": 1.2
 		},
 		"vary": false
 	},

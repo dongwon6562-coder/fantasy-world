@@ -260,6 +260,18 @@ def land():
     walk("deer", (806, 470), SPOT["deer"]); walk("char", SEE, SPOT["char"], SPOT["cave"]); walk("boar", (1570, 480), SPOT["boar"])
     walk("tomb", VINE, (1740, 860), SPOT["tomb"]); walk("spring", (1740, 860), SPOT["spring"]); walk("bandit", (1200, 836), SPOT["bandit"]); walk("watermill", (1010, 822), (1024, 872), (1016, 900))
     lines["lakeroad"] = lines["lakeroad"] + [BRIDGE, (956, 795)]
+    for i, name in enumerate(["southroad", "deer", "char", "boar", "tomb", "spring", "bandit", "watermill"]):      # 갈라지는 길의 첫 점을 큰길 위에 붙인다. 길을 매끈하게 하면서 떨어진 만큼
+        start, best = np.array(lines[name][0]), None
+        for other in ["lakeroad", "vineroad", "hillroad", "tomb"]:
+            if other == name:
+                continue
+            q = np.array(lines[other]); a, v = q[:-1], np.diff(q, axis=0)
+            t = np.clip(((start - a) * v).sum(1) / np.maximum((v * v).sum(1), 1e-6), 0, 1); on = a + v * t[:, None]; far_ = np.hypot(*(on - start).T)
+            if best is None or far_.min() < best[0]:
+                best = (far_.min(), on[far_.argmin()])
+        if best[0] > 1.0:
+            print("길을 붙임", name, round(best[0], 1))
+            lines[name] = [tuple(best[1])] + lines[name][1 if best[0] < 12 else 0:]
     deck = MERE_WATER + 4.4
     H, near, ways2 = grade(H, near, level, X, Z, lines, {"lakeroad": [(BRIDGE, deck, 25, 40)], "vineroad": [((956, 795), deck, 6, 10)]}, K)
     ways.update(ways2)

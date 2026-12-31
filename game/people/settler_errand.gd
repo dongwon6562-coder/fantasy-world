@@ -206,6 +206,13 @@ func _visit(index: int) -> void:
 	_go(way, _spot(day[index].look))
 
 
+func _wait_for_floor(index: int) -> void:
+	_set_present(false)
+	await get_tree().create_timer(0.5).timeout
+	if _index == index and doing == "day" and not _going:
+		_stand(index)
+
+
 ## 그 자리에 벌써 와 있는 것으로 한다
 func _stand(index: int) -> void:
 	_index = index
@@ -218,6 +225,8 @@ func _stand(index: int) -> void:
 	_body.walk.stop()
 	_body.walk.speed = _usual
 	_body.walk.stand_at(at + Vector3.UP * 0.4, atan2(_look_at.x - at.x, _look_at.z - at.z))
+	if day[index].has("y") and owner.global_position.y < at.y - 0.6:      # 나루가 아직 서지 않아 물 밑을 디뎠다. 선 다음에 다시 올라선다
+		_wait_for_floor(index)
 	_sit_down(day[index], _spot, true)
 	_stay = randf_range(day[index].stay[0], day[index].stay[1]) * randf_range(0.2, 1.0)
 

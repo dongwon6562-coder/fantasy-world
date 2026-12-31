@@ -5,6 +5,7 @@ extends Node3D
 
 const COME := 62.0               ## 이 안에 들어오면 꺼낸다
 const LEAVE := 85.0
+const ROOMS := ["tomb", "cave"]   ## 몬스터가 사는 방
 const SITES := {
 	"meadow": {at = Vector3(-8.0, 0, -84.0), quest = "goblin_few", again = 3, who = [
 		["goblin", "club", 0.37, Vector2(0, 0), 0.4], ["goblin", "cleaver", 0.62, Vector2(1.9, -1.1), -0.6], ["goblin", "club", 0.04, Vector2(-1.7, -1.6), 1.2]]},

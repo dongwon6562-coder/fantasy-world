@@ -207,6 +207,9 @@ func _step_through(quiet: bool, then: Callable) -> void:
 func put_player(at: Vector3, look: Vector3) -> void:
 	var health: float = _player.wounds.health
 	_player.release(at, look)
+	if of(at) != "":                 # 천장이 낮은 굴에서는 눈높이 아래에서 바닥을 찾는다
+		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3(0, 1.4, 0), at - Vector3(0, 3, 0), 0xffffffff, [_player.get_rid()]))
+		_player.global_position = (hit.position if hit else at) + Vector3(0, 0.05, 0)
 	_player.wounds.health = health
 
 
@@ -249,6 +252,7 @@ func _build(room: String) -> void:
 	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		node.material_override = _material(String(node.name).get_slice("__", 0), parts.slice(2))
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shut(model)
 	var walls: Node = parts[1].instantiate()
 	var shape: ConcavePolygonShape3D = walls.find_children("*", "MeshInstance3D", true, false)[0].mesh.create_trimesh_shape()
 	shape.backface_collision = true
@@ -280,6 +284,27 @@ func _build(room: String) -> void:
 
 
 ## 천장의 구멍에서 내려오는 빛줄기
+## 돌 사이의 실금으로 바깥 하늘이 새지 않게 방 전체를 어두운 상자로 싼다
+func _shut(model: Node3D) -> void:
+	var all := AABB(Vector3(0, 1, -1), Vector3.ZERO)
+	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		all = all.merge(node.transform * node.get_aabb())
+	all = all.grow(0.4)
+	var skin := StandardMaterial3D.new()
+	skin.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	skin.albedo_color = Color(0.012, 0.010, 0.008)
+	skin.disable_fog = true
+	var box := BoxMesh.new()
+	box.size = all.size
+	box.flip_faces = true
+	box.material = skin
+	var shell := MeshInstance3D.new()
+	shell.mesh = box
+	shell.position = all.get_center()
+	shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	hall.add_child(shell)
+
+
 func _beam(top: Vector3, wide: float, long: float) -> void:
 	var made := SurfaceTool.new()
 	made.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -333,7 +358,7 @@ func _material(key: String, lights: Array) -> ShaderMaterial:
 	if key in ["ember", "lampglass"]:
 		made.shader = load("res://bakery/shaders/%s.gdshader" % key)
 		return made
-	made.shader = load("res://bakery/shaders/room.gdshader")
+	made.shader = load("res://wilds/shaders/cavewall.gdshader" if _built == "cave" and key == "rock" else "res://bakery/shaders/room.gdshader")
 	var look: Array = LOOKS[key] if LOOKS.has(key) else Inn.SURFACES.get(key, Castle.LOOKS.get(key, [key, {}]))
 	var texture: String = look[0]
 	if texture == key:

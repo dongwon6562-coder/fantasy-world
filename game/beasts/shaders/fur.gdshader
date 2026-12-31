@@ -5,6 +5,7 @@ render_mode cull_disabled, ambient_light_disabled, depth_draw_always, alpha_to_c
 
 uniform sampler2D strand_tex : filter_linear_mipmap_anisotropic;
 uniform float ambient = 1.0;
+uniform float mossless = 0.0;    // 털에 밴 이끼 빛을 뺀다
 uniform float coarse = 0.0;      // 큰 짐승의 넓은 띠에 굵은 센털의 결을 더 새긴다
 
 varying vec3 strand_dir;
@@ -19,7 +20,8 @@ void fragment() {
 	}
 	ALPHA = a;
 	float out_ = 1.0 - UV.y;                                   // 뿌리 0, 털끝 1
-	vec3 c = COLOR.rgb * mix(0.70, 1.30, mix(t.r, 0.5, thin * 0.85));
+	vec3 own = mix(COLOR.rgb, vec3(COLOR.r, min(COLOR.g, COLOR.r * 0.76), min(COLOR.b, COLOR.r * 0.58)), mossless);
+	vec3 c = own * mix(0.70, 1.30, mix(t.r, 0.5, thin * 0.85));
 	if (coarse > 0.0) {
 		float hair = value_noise(vec2(UV.x * 190.0, UV.y * 3.0 + COLOR.r * 90.0));
 		float lock = value_noise(vec2(UV.x * 52.0 + 7.0, UV.y * 1.5 + COLOR.g * 70.0));

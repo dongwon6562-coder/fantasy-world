@@ -5,14 +5,14 @@ IN = os.path.join(HERE, "../roadinn")
 src = open(os.path.join(IN, "folk_look.py")).read().split("put('adelheid'")[0].replace("__file__", repr(os.path.join(IN, "folk_look.py")))
 exec(src)
 if sys.argv[1:] == ["look"]:
-    put('mathilde','그물 주막 주인 마틸데','woman','woman',{27:.92,16:.12},[.85,1.2,.75],4201,1.05,'woman_middle',1.45,[.84,.74,.655],[.55,.35,.8,.6],[.92,.75,.65],'braid','none',.55,[1.25,1.2,.1],'gown skirt shawl shoes',N,'grey',('F3',.94,1.03),BL,
-        dict(gown=W(.06,.10,.125,s=.35),skirt=W(.10,.085,.07,s=.5),shawl=W(.36,.33,.27,s=.35),waistapron=L(.46,.42,.33,s=.5)),dict(jaw_wide=2.5,nose_wide=1.5,cheek_wide=1.5,mouth_wide=1.5),moles=2,freckles=.5)
+    put('mathilde','그물 주막 주인 마틸데','woman','woman',{27:.62,14:.36},[.85,1.2,.75],4201,1.05,'woman_middle',1.45,[.84,.74,.655],[.55,.35,.8,.6],[.92,.75,.65],'braid','none',.55,[1.0,1.0,.3],'gown skirt shawl shoes',N,'grey',('F3',.94,1.03),BL,
+        dict(gown=W(.06,.10,.125,s=.35),skirt=W(.10,.085,.07,s=.5),shawl=W(.36,.33,.27,s=.35),waistapron=L(.46,.42,.33,s=.5)),dict(jaw_wide=.5,nose_wide=1,cheek_wide=1.5,mouth_wide=1.5,lips_full=1.2,eye_big=1.2),moles=2,freckles=.5)
     put('ruben','뱃사공 루벤','man','old',{25:.92,33:.12},[-.15,-.85,.55],4202,.8,'man_old',1.35,[.72,.60,.50],[1.0,.8,1.0,.8],[.86,.67,.55],'back','whiskers',.92,[1.5,1.5,.2],'trousers shirt tunic sash hood shoes',{**M,"TUNIC":".05"},'green',('M5',.88,.92),GY,
-        dict(shirt=L(.52,.47,.37,s=.5),tunic=W(.085,.11,.10,s=.5),trousers=W(.07,.06,.05,s=.6),hood=W(.16,.075,.045,s=.4),leather__sash=LE(.12,.07,.04)),dict(nose_hump=2,nose_long=1.5,chin_long=2,hollow=2),spots=35,moles=2,tired=.4)
+        dict(shirt=L(.52,.47,.37,s=.5),tunic=W(.085,.11,.10,s=.5),trousers=W(.07,.06,.05,s=.6),hood=W(.055,.085,.11,s=.4),leather__sash=LE(.12,.07,.04)),dict(nose_hump=2,nose_long=1.5,chin_long=2,hollow=2),spots=35,moles=2,tired=.4)
     put('richard','포도주 장인 리하르트','man','man',{9:.90,28:.16},[1.15,-1.0,-.35],4203,1.0,'man_middle',1.6,[.90,.785,.70],[.6,.25,.85,.5],[1.0,.80,.70],'back','full',.62,[1.1,1.2,.25],'trousers shirt vest apron shoes',M,'brown',('M3',.92,.98),DK,
         dict(shirt=L(.70,.64,.53,s=.35),trousers=W(.085,.06,.055,s=.5),vest=W(.13,.035,.055,s=.3),apron=LE(.13,.06,.045)),dict(nose_wide=3,nose_out=1,cheek_wide=2.5,jaw_wide=1),moles=2)
-    put('frida','포도밭 일꾼 프리다','woman','woman',{19:.92,7:.12},[-.45,1.05,.6],4204,1.1,'woman_young',1.25,[.83,.725,.63],[.05,.05,.2,.05],[.93,.76,.65],'crown','none',0,[1.2,1.25,.2],'gown skirt pouch shoes',M,'brown',('F1',.97,1.05),BR,
-        dict(gown=L(.56,.50,.38,s=.45),skirt=W(.19,.06,.075,s=.5)),dict(jaw_wide=-1,cheek_wide=1,eye_big=1,nose_up=1.5),['cloth__waistapron'],freckles=1.1)
+    put('frida','포도밭 일꾼 프리다','woman','woman',{22:.52,17:.44},[-.45,1.05,.6],4204,.8,'woman_young',1.15,[.85,.745,.65],[.05,.05,.2,.05],[.93,.76,.65],'veiled','none',0,[.7,.85,.3],'gown skirt veil pouch shoes',M,'brown',('F1',.97,1.05),BR,
+        dict(gown=L(.56,.50,.38,s=.45),skirt=W(.19,.06,.075,s=.5),veil=L(.62,.34,.24,s=.3)),dict(jaw_wide=-1.5,cheek_wide=1,eye_big=2,nose_up=1,lips_full=1.5,brow_low=-1,mouth_wide=-1.5),['cloth__waistapron'],freckles=1.1)
     sys.exit()
 W, H, O, D, SE = {}, {}, {}, {}, {}
 W['mathilde'] = dict(

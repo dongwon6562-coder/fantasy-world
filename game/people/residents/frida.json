@@ -4,8 +4,8 @@
 		"sex": "woman",
 		"stand": "woman",
 		"face": {
-			"19": 0.92,
-			"7": 0.12
+			"22": 0.52,
+			"17": 0.44
 		},
 		"body": [
 			-0.45,
@@ -13,14 +13,14 @@
 			0.6
 		],
 		"seed": 4204,
-		"smile": 1.1,
+		"smile": 0.8,
 		"skin": {
 			"kind": "woman_young",
-			"red": 1.25,
+			"red": 1.15,
 			"tone": [
-				0.83,
-				0.725,
-				0.63
+				0.85,
+				0.745,
+				0.65
 			],
 			"freckles": 1.1,
 			"lines": [
@@ -31,25 +31,26 @@
 			],
 			"seed": 4204,
 			"hand": [
-				0.93,
-				0.76,
-				0.65
+				0.96,
+				0.813,
+				0.734
 			]
 		},
 		"hair": {
-			"head": "crown",
+			"head": "veiled",
 			"beard": "none",
 			"grey": 0,
 			"thin": 0.45,
 			"brow": [
-				1.2,
-				1.25,
-				0.2
+				0.7,
+				0.85,
+				0.3
 			]
 		},
 		"wear": [
 			"gown",
 			"skirt",
+			"veil",
 			"pouch",
 			"shoes"
 		],
@@ -66,10 +67,13 @@
 			"speed": 1.05
 		},
 		"bones": {
-			"jaw_wide": -1,
+			"jaw_wide": -1.5,
 			"cheek_wide": 1,
-			"eye_big": 1,
-			"nose_up": 1.5
+			"eye_big": 2,
+			"nose_up": 1,
+			"lips_full": 1.5,
+			"brow_low": -1,
+			"mouth_wide": -1.5
 		},
 		"vary": false
 	},
@@ -123,6 +127,23 @@
 				],
 				"stain_amount": 0.5,
 				"sheen": 0.45
+			}
+		],
+		"cloth__veil": [
+			"linen",
+			{
+				"tint": [
+					0.62,
+					0.34,
+					0.24
+				],
+				"stain": [
+					0.33,
+					0.26,
+					0.17
+				],
+				"stain_amount": 0.3,
+				"through": 0.08
 			}
 		]
 	},

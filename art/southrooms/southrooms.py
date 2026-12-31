@@ -276,7 +276,7 @@ def cellar():
         nrm = np.stack([-cross[:, 0] / X1, np.zeros(len(cross)), -np.maximum(cross[:, 1] - C, 0) / (TOP - C)], -1)
         uv = np.stack(np.broadcast_arrays(ys[:, None], s_[None]), -1)
         P_ += nrm[None] * (.03 * hm(uv[..., 0] * 1.7, uv[..., 1] * 1.7, 5) * np.minimum(1, np.minimum(s_, s_[::-1]) / .3)[None])[..., None]
-        b.grid(STONE, P_, uv / 1.7, uv, shade((.98, .92, .84)), flip=True, **KW)
+        b.grid(STONE, P_, uv / 1.7, uv, shade((.98, .92, .84)), flip=False, **KW)
         # 두 끝의 벽. 남쪽에는 문, 북쪽에는 높은 창
         for side, y, U in (("S", 0, -1), ("N", Y1, 1)):
             o, UU = np.array([-U * X1, y, 0.]), np.array([U, 0, 0.])

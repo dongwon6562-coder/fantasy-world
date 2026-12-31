@@ -56,7 +56,9 @@ func _ready() -> void:
 	add_child(WildTrees.new())
 	add_child(WildThings.new())
 	add_child(WildPlaces.new())
-	add_child(WildHoard.new())
+	var apart := Node.new()           # 궤짝은 굴 안에도 있다. 바깥을 가리는 동안에도 보이게 떼어 둔다
+	apart.add_child(WildHoard.new())
+	add_child(apart)
 	add_child(WildGather.new())
 	add_child(Toad.new())
 	add_child(SouthHerd.new())

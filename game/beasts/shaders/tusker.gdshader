@@ -6,6 +6,7 @@ render_mode ambient_light_disabled;
 uniform sampler2D detail_tex : filter_linear_mipmap_anisotropic, repeat_enable;   // 법선 XY, 거칠기, 가림
 uniform sampler2D wood_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool wood = false;
+uniform float mossless = 0.0;    // 털에 밴 이끼 빛을 뺀다
 instance uniform vec3 sink = vec3(0.0);     // 큰 창이 밀려 들어간 만큼
 instance uniform float scorch = 0.0;     // 방금 불에 덴 정도
 
@@ -19,7 +20,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 a = COLOR.rgb;
+	vec3 a = mix(COLOR.rgb, vec3(COLOR.r, min(COLOR.g, COLOR.r * 0.76), min(COLOR.b, COLOR.r * 0.58)), mossless);
 	vec3 n = normalize(NORMAL);
 	float ao = 1.0;
 	if (wood) {
