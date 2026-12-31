@@ -1,0 +1,108 @@
+// 나라 전체의 밑땅이 읽는 그림. 창(window) 안은 4m마다, 그 밖은 나라 전체를 담은 먼 그림(far_)에서 읽는다.
+uniform sampler2D height_tex : filter_nearest, repeat_disable;
+uniform sampler2D relief_tex : filter_linear, repeat_disable;         // 법선 XZ, 움푹한 정도
+uniform sampler2D cover_tex : filter_linear, repeat_disable;          // 낙엽, 맨바위, 젖은 바닥, 길
+uniform sampler2D tint_tex : filter_linear, repeat_disable;           // 고장마다의 풀빛, 밭
+uniform sampler2D far_height : filter_nearest, repeat_disable;        // 16m
+uniform sampler2D far_cover : filter_linear_mipmap, repeat_disable;   // 32m
+uniform sampler2D far_tint : filter_linear_mipmap, repeat_disable;
+uniform vec4 window = vec4(0.0, 0.0, 1.0, 1.0);
+uniform vec4 country = vec4(0.0, 0.0, 1.0, 1.0);
+
+// 창 안쪽으로 들어온 정도. 가장자리 200m에서 먼 그림으로 넘어간다
+float inside(vec2 xz) {
+	vec2 q = min(xz - window.xy, window.xy + window.zw - xz);
+	return smoothstep(20.0, 220.0, min(q.x, q.y));
+}
+
+float lean(sampler2D tex, vec2 p) {
+	p = clamp(p, vec2(0.0), vec2(textureSize(tex, 0)) - 1.001);
+	ivec2 i = ivec2(floor(p));
+	vec2 f = p - vec2(i);
+	return mix(mix(texelFetch(tex, i, 0).r, texelFetch(tex, i + ivec2(1, 0), 0).r, f.x), mix(texelFetch(tex, i + ivec2(0, 1), 0).r, texelFetch(tex, i + ivec2(1, 1), 0).r, f.x), f.y);
+}
+
+float height_at(vec2 xz) {
+	float k = inside(xz);
+	float near = k > 0.0 ? lean(height_tex, (xz - window.xy) / 4.0) : 0.0;
+	return k < 1.0 ? mix(lean(far_height, (xz - country.xy) / 16.0), near, k) : near;
+}
+
+vec2 area_uv(vec2 xz) {
+	return (xz - window.xy + 2.0) / window.zw;
+}
+
+vec2 far_uv(vec2 xz) {
+	return (xz - country.xy + 2.0) / country.zw;
+}
+
+vec4 form_at(vec2 xz) {
+	float k = inside(xz);
+	vec4 near = texture(relief_tex, area_uv(xz));
+	if (k >= 1.0) {
+		return near;
+	}
+	vec2 g = vec2(lean(far_height, (xz + vec2(16.0, 0.0) - country.xy) / 16.0) - lean(far_height, (xz - vec2(16.0, 0.0) - country.xy) / 16.0), lean(far_height, (xz + vec2(0.0, 16.0) - country.xy) / 16.0) - lean(far_height, (xz - vec2(0.0, 16.0) - country.xy) / 16.0)) / 32.0;
+	return mix(vec4(0.5 - 0.5 * g / sqrt(1.0 + dot(g, g)), 0.9, 1.0), near, k);
+}
+
+vec4 raw_cover(vec2 xz) {
+	return mix(texture(far_cover, far_uv(xz)), texture(cover_tex, area_uv(xz)), inside(xz));
+}
+
+vec4 cover_at(vec2 xz) {
+	return vec4(raw_cover(xz).rgb, 1.0);
+}
+
+float path_at(vec2 xz) {
+	return raw_cover(xz).a;
+}
+
+vec4 raw_tint(vec2 xz) {
+	return mix(textureLod(far_tint, far_uv(xz), 0.0), textureLod(tint_tex, area_uv(xz), 0.0), inside(xz));
+}
+
+vec3 tint_at(vec2 xz) {
+	return pow(raw_tint(xz).rgb / vec3(0.698, 0.690, 0.439), vec3(2.0));
+}
+
+// 밭은 고장의 그림에서 밭이 드는 데마다 모양이 저마다 다른 뙈기로 나뉜다. x 밭둑에서 들어온 정도, y 심은 것, z 이랑의 방향
+vec3 crop_at(vec2 xz) {
+	if (raw_tint(xz).a < 0.06) {
+		return vec3(0.0);
+	}
+	vec2 q = (xz + 22.0 * (vec2(value_noise(xz * 0.013), value_noise(xz * 0.013 + 31.0)) - 0.5)) / 92.0;
+	vec2 i = floor(q), f = q - i, own = vec2(0.0), first = vec2(9.0);
+	for (int k = 0; k < 9; k++) {
+		vec2 g = vec2(float(k % 3), float(k / 3)) - 1.0;
+		vec2 p = g + 0.12 + 0.76 * vec2(hash12(i + g + 7.0), hash12((i + g).yx + 53.0)) - f;
+		float d = length(p);
+		if (d < first.x) {
+			first = vec2(d, first.x);
+			own = i + g;
+		} else {
+			first.y = min(first.y, d);
+		}
+	}
+	float dice = hash12(own + 91.0);
+	float has = step(0.35, raw_tint((own + 0.5) * 92.0).a);
+	return vec3(smoothstep(0.03, 0.09, first.y - first.x) * has, dice < 0.46 ? 1.0 : dice < 0.60 ? 2.0 : dice < 0.72 ? 3.0 : dice < 0.86 ? 4.0 : 5.0, hash12(own + 17.0) * 3.14159);
+}
+
+// 지은 북쪽 산지에서는 눈이 126m부터 덮이고, 거기서 멀어지면 훨씬 높은 데서야 덮인다
+float treeline(vec2 xz) {
+	return 190.0 * smoothstep(700.0, 3600.0, distance(xz, vec2(1000.0, -1700.0)));
+}
+
+// 멀리 있는 숲은 나무를 하나씩 그리지 않고, 땅을 나무 높이만큼 들어 올려 우듬지로 칠한다
+float canopy(vec2 xz, float away) {
+	return smoothstep(0.30, 0.55, raw_cover(xz).r) * smoothstep(540.0, 760.0, away);
+}
+
+float in_sun(vec2 uv, float time) {
+	return 1.0;
+}
+
+vec2 tone_at(vec2 uv, float lod) {
+	return vec2(0.0);
+}

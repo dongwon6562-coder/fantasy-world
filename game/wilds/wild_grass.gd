@@ -15,24 +15,29 @@ const SOWN := [[[26, 10, 0], 3, 0.40, 0.0062], [[20, 6, 0], 2, 0.46, 0.0105], [[
 static var cells: Image         ## 4m마다 밭이 들었는가: 0 없음, 100 섞임, 200 가득
 
 var _sown := false
+var _country := false            # 나라의 밑땅(Country)에 심는 것인가
 var _rings := []                 # [{nodes, look, many, count}]
 var _grow := 1.0
 var _pressed := false            # 갈대등이 풀을 눕혀 두었는가
 var _player: Node3D
 
 
-func _init(sown := false) -> void:
+func _init(sown := false, country := false) -> void:
 	_sown = sown
+	_country = country
 
 
 func _ready() -> void:
 	add_to_group("quality")
-	if cells == null:
+	if cells == null and not _country:
 		cells = (load(Wilds.FOLDER + "textures/cells.png") as Texture2D).get_image()
 	for i in RINGS.size():
 		var look := ShaderMaterial.new()
-		look.shader = load(Wilds.FOLDER + "shaders/grass.gdshader")
-		Wilds.here.dress(look)
+		look.shader = load((Country.FOLDER if _country else Wilds.FOLDER) + "shaders/grass.gdshader")
+		if _country:
+			Country.here.dress(look)
+		else:
+			Wilds.here.dress(look)
 		var many := MultiMesh.new()
 		many.transform_format = MultiMesh.TRANSFORM_3D
 		look.set_shader_parameter("crop", 1.0 if _sown else 0.0)
@@ -138,7 +143,7 @@ func _process(_delta: float) -> void:
 		return
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
-	elif _player.global_position.x > Wilds.WEST:
+	elif _country or _player.global_position.x > Wilds.WEST:
 		for ring: Dictionary in _rings:
 			ring.look.set_shader_parameter("walker", _player.global_position)
 	if is_instance_valid(Toad.here) and (Toad.here.is_near() or _pressed):
@@ -156,6 +161,8 @@ func _process(_delta: float) -> void:
 
 ## 이 칸에 그릴 것이 있는가. 밭이 가득한 칸에는 들풀이, 밭이 없는 칸에는 밀이 없다
 func _grows(corner: Vector3, wide: float) -> bool:
+	if _country:
+		return Country.here.grows(corner.x, corner.z, wide, _sown)
 	var a := Vector2i(((Vector2(corner.x, corner.z) - Wilds.AREA.position) / 4.0).floor())
 	var b := Vector2i(((Vector2(corner.x + wide - 0.01, corner.z + wide - 0.01) - Wilds.AREA.position) / 4.0).floor())
 	for r in range(a.y, b.y + 1):
@@ -177,7 +184,7 @@ func _spread(ring: Dictionary, cell: Vector2i, from: float, upto: float) -> void
 			if away > upto + wide * 1.42 + 1.0 or away < from - wide * 1.42 - 1.0:
 				continue
 			var corner := Vector3((cell.x + c) * wide, 0, (cell.y + r) * wide)
-			if corner.x < Wilds.AREA.position.x or corner.z < Wilds.AREA.position.y or corner.x + wide > Wilds.AREA.end.x or corner.z + wide > Wilds.AREA.end.y:
+			if not _country and (corner.x < Wilds.AREA.position.x or corner.z < Wilds.AREA.position.y or corner.x + wide > Wilds.AREA.end.x or corner.z + wide > Wilds.AREA.end.y):
 				continue
 			if not _grows(corner, wide):
 				continue
@@ -190,7 +197,7 @@ func _spread(ring: Dictionary, cell: Vector2i, from: float, upto: float) -> void
 				ring.nodes.append(fresh)
 			var node: MultiMeshInstance3D = ring.nodes[used]
 			node.position = corner
-			var middle := Wilds.height(corner.x + wide * 0.5, corner.z + wide * 0.5)
+			var middle := Country.height(corner.x + wide * 0.5, corner.z + wide * 0.5) if _country else Wilds.height(corner.x + wide * 0.5, corner.z + wide * 0.5)
 			node.custom_aabb = AABB(Vector3(-1, middle - 7.0, -1), Vector3(wide + 2.0, 15.0, wide + 2.0))
 			node.visible = true
 			used += 1
