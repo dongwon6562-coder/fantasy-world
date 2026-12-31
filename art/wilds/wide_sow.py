@@ -362,6 +362,9 @@ def shore(H):
     return out
 
 
+POND = None                   # 북쪽의 하늘 호수(north_sow.py): [(가운데), 둘레, 물높이, 물가까지의 거리를 재는 함수]
+
+
 def pour(H, waters, small):
     """물. broad_maps.pour와 같은 셈을 물마다 둘레의 네모에서만 한다. 거울 호수는 "mere"라는 이름의 호수다"""
     import glb, maps
@@ -370,20 +373,21 @@ def pour(H, waters, small):
     whole = {}
     ends = cKDTree(np.vstack([waters["auren"][1], waters["run"][1]])[:, [0, 2]])
     dl0 = {}
-    for name, (half, line) in list(waters.items()) + [("marsh", (0, None)), ("lake", (0, None)), ("mere", (0, None))]:
+    for name, (half, line) in list(waters.items()) + [("marsh", (0, None)), ("lake", (0, None)), ("mere", (0, None))] + ([("tarn", (0, None))] if POND else []):
         if line is not None:
             lo, hi = line[:, [0, 2]].min(0) - 24, line[:, [0, 2]].max(0) + 24
         else:
-            c, r = {"marsh": (MARSH[:2], MARSH[2] + 40), "lake": (LAKE[:2], LAKE[2] + 14), "mere": ((985, 622), 190)}[name]
+            c, r = {"marsh": (MARSH[:2], MARSH[2] + 40), "lake": (LAKE[:2], LAKE[2] + 14), "mere": ((985, 622), 190), "tarn": POND and POND[:2]}[name]
             lo, hi = np.array(c) - r, np.array(c) + r
         a = np.maximum(((lo - [BX, BZ]) // 2 * 2).astype(int), 0); b = np.minimum((hi - [BX, BZ]).astype(int), [BW, DEEP])
         box = (slice(a[1], b[1] + 1), slice(a[0], b[0] + 1))
         x, z, h = X0_[box], Z0_[box], H[box]
         flat = np.stack([x.ravel(), z.ravel()], -1)
-        step = 2 if name in ("auren", "run", "mere") else 1
+        step = 2 if name in ("auren", "run", "mere", "tarn") else 1
         lake = np.hypot(x - LAKE[0], z - LAKE[1])
         calm_lake = smooth(LAKE[2] - 4, LAKE[2] + 14, lake)
-        dm = mere(x, z)
+        dm = POND[3](x, z) if POND and box[0].start + BZ < -770 else mere(x, z)
+        flows = name in ("auren", "run", "feed") or name.startswith(("creek", "beck"))
         if line is not None:
             xy = line[:, [0, 2]]
             run = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(xy, axis=0).T))])
@@ -397,24 +401,26 @@ def pour(H, waters, small):
             if name in ("river", "outlet"):
                 on &= ~((lake < LAKE[2] + 14) & (calm_lake < .5))
                 calm = np.where(lake < LAKE[2] + 14, calm_lake, 1.); Y = np.where(lake < LAKE[2] + 14, WATER, Y)
-            if name in ("auren", "run") or name.startswith("creek"):          # 거울 호수로 드나드는 데
+            if flows:          # 거울 호수로 드나드는 데
                 k = smooth(-8, 26, dm)
                 on &= dm > -4
-                calm = calm * k; Y = MERE_WATER * (1 - k) + Y * k
-            if name == "outlet" or name.startswith("creek"):
-                on &= ends.query(flat, distance_upper_bound=9, workers=-1)[0].reshape(x.shape) > 8.5
+                calm = calm * k; Y = (POND[2] if POND and box[0].start + BZ < -770 else MERE_WATER) * (1 - k) + Y * k
+            if name == "outlet" or name.startswith(("creek", "beck")):
+                on &= (cKDTree(np.vstack([waters[k_][1][::2] for k_ in ("auren", "feed", "river")])[:, [0, 2]]) if name.startswith("beck") else ends).query(flat, distance_upper_bound=9, workers=-1)[0].reshape(x.shape) > (4 if name.startswith("beck") else 8.5)
         else:
-            Y = np.full(x.shape, {"marsh": B.MARSH_WATER, "lake": WATER, "mere": MERE_WATER}[name])
+            Y = np.full(x.shape, {"marsh": B.MARSH_WATER, "lake": WATER, "mere": MERE_WATER, "tarn": POND and POND[2]}[name])
             dm0 = dm < 4
-            on = {"marsh": np.hypot(x - MARSH[0], z - MARSH[1]) < MARSH[2] + 40, "lake": (lake < LAKE[2] + 14) & (calm_lake < .5), "mere": dm0}[name] & (h < Y + .4)
-            uv, calm = np.stack([x, z], -1), {"marsh": np.zeros(x.shape), "lake": calm_lake, "mere": smooth(-60, 10, dm) * .5}[name]
+            on = {"marsh": np.hypot(x - MARSH[0], z - MARSH[1]) < MARSH[2] + 40, "lake": (lake < LAKE[2] + 14) & (calm_lake < .5), "mere": dm0, "tarn": dm0}[name] & (h < Y + .4)
+            uv, calm = np.stack([x, z], -1), {"marsh": np.zeros(x.shape), "lake": calm_lake, "mere": smooth(-60, 10, dm) * .5, "tarn": smooth(-50, 10, dm) * .4}[name]
         o, X, Z, Y, h, u2, ca = (v[::step, ::step] for v in (on, x, z, Y, h, uv, calm))
         cells = (o[:-1, :-1] & o[1:, :-1] & o[:-1, 1:] & o[1:, 1:]) if step == 1 else (o[:-1, :-1] | o[1:, :-1] | o[:-1, 1:] | o[1:, 1:])
         edge = dm[::step, ::step]; edge = (edge[:-1, :-1] + edge[1:, 1:] + edge[1:, :-1] + edge[:-1, 1:]) / 4
-        if name == "mere":                 # 강과 호수는 칸을 나누어 가진다. 겹치면 두 번 비쳐 톱니가 보인다
+        if name in ("mere", "tarn"):                 # 강과 호수는 칸을 나누어 가진다. 겹치면 두 번 비쳐 톱니가 보인다
             cells &= edge <= 0
-        elif name in ("auren", "run") or name.startswith("creek"):
+        elif flows:
             cells &= edge > 0
+        if name == "auren":                # 폭포가 떨어지는 데는 비운다. 물줄기는 따로 만든다(north_places.py)
+            cells &= np.max([Y[:-1, :-1], Y[1:, :-1], Y[:-1, 1:], Y[1:, 1:]], 0) - np.min([Y[:-1, :-1], Y[1:, :-1], Y[:-1, 1:], Y[1:, 1:]], 0) < 1.2
         wide = o.shape[1]
         part = "river" if line is not None else "marsh" if name == "marsh" else "lake"
         big = 80 // step

@@ -7,7 +7,7 @@ uniform sampler2D path_tex : filter_linear_mipmap, repeat_disable;       // 길(
 uniform sampler2D crop_tex : filter_linear, repeat_disable;              // 밭: 밭둑에서 안쪽으로 들어온 정도, 무엇을 심었나(여덟로 나눈 값), 이랑의 방향
 uniform sampler2D cover_tex : filter_linear_mipmap, repeat_disable;      // 낙엽, 맨바위, 젖은 바닥, 나무 사이로 트인 정도
 uniform sampler2D sunny_tex : filter_linear, repeat_disable;             // 볕이 드는 때의 처음과 끝
-const vec4 AREA = vec4(64.0, -770.0, 2080.0, 2080.0);                    // art/wilds/region.py의 네모와 같다
+const vec4 AREA = vec4(64.0, -1810.0, 2080.0, 3120.0);                    // art/wilds/region.py의 네모와 같다
 
 const vec3 MARSH = vec3(1720.0, 176.0, 128.0);                         // 안개 늪의 가운데와 둘레
 
@@ -51,6 +51,12 @@ float height_at(vec2 xz) {
 	float a = texelFetch(height_tex, i, 0).r, b = texelFetch(height_tex, i + ivec2(1, 0), 0).r;
 	float c = texelFetch(height_tex, i + ivec2(0, 1), 0).r, d = texelFetch(height_tex, i + ivec2(1, 1), 0).r;
 	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+// 북쪽 산지: 풀이 끊기고 돌밭이 되는 정도(x), 여름에도 녹지 않는 눈이 덮인 정도(y)
+vec2 alpine(vec3 at) {
+	float high = at.y + 26.0 * (value_noise(at.xz * 0.019) - 0.5) + 12.0 * (value_noise(at.xz * 0.11) - 0.5);
+	return vec2(smoothstep(94.0, 126.0, high), smoothstep(126.0, 150.0, high));
 }
 
 // 해가 하늘의 길에서 어디쯤인가: 0은 동틀 녘, 1은 노을과 달

@@ -4,14 +4,14 @@ extends Node3D
 ## 땅은 평평한 격자 하나를 조각마다 놓고 셰이더가 높이만큼 들어 올린다. 부딪히는 면도 같은 높이를 읽는다.
 
 const FOLDER := "res://wilds/"
-const AREA := Rect2(64, -770, 2080, 2080)
+const AREA := Rect2(64, -1810, 2080, 3120)
 const WEST := 86.5                       ## 아랫마을의 밭이 끝나는 곳
 const CITY_SIDE := Rect2(71, -156, 16, 20)      ## 왕의 길이 큰 도시의 땅에서 넘어오는 곳
 const BLOCK := 104                       ## 부딪히는 면 한 장의 폭
 const FIRM := 170.0                      ## 이 안의 땅에 부딪히는 면을 깐다
 const SPOTS := [["무너진 망루", WildThings.TOWER, 22.0], ["선돌 언덕", WildThings.STONES, 20.0], ["불탄 농가", WildThings.FARM, 22.0], ["옛 싸움터", WildThings.BATTLE, 26.0], ["천 년 나무", WildThings.GLADE, 16.0], ["바위굴", WildThings.CAVE, 20.0], ["강 위의 돌다리", Vector2(407, 11), 14.0]] + WildPlaces.SPOTS
 ## 넓은 고장의 이름. 위에 적은 자리에 들지 않을 때 쓴다
-const REGIONS := [["거울 호수", Rect2(836, 470, 300, 290)], ["포도 언덕", Rect2(1200, 520, 480, 400)], ["깊은 골짜기", Rect2(64, 270, 480, 1040)], ["호숫가 들", Rect2(544, 270, 600, 1040)], ["붉은 바위 언덕", Rect2(1144, 270, 1000, 1040)], ["왕의 길 고갯목", Rect2(64, -300, 200, 170)], ["북쪽 언덕", Rect2(64, -770, 546, 420)], ["아우렌 강가", Rect2(1186, -770, 110, 1040)], ["황금 들", Rect2(604, -560, 582, 830)], ["북쪽 숲", Rect2(604, -770, 582, 210)], ["카르둔 산기슭", Rect2(1880, -770, 264, 1040)], ["강 건너 황무지", Rect2(1296, -770, 584, 1040)]]
+const REGIONS := [["거울 호수", Rect2(836, 470, 300, 290)], ["포도 언덕", Rect2(1200, 520, 480, 400)], ["깊은 골짜기", Rect2(64, 270, 480, 1040)], ["호숫가 들", Rect2(544, 270, 600, 1040)], ["붉은 바위 언덕", Rect2(1144, 270, 1000, 1040)], ["하늘 호수", Rect2(1040, -1370, 250, 230)], ["카르둔 고갯길", Rect2(820, -1810, 260, 460)], ["구름 목장", Rect2(1330, -1480, 814, 520)], ["은빛 골짜기", Rect2(64, -1500, 560, 730)], ["늑대 숲", Rect2(624, -1130, 640, 360)], ["눈 덮인 산", Rect2(64, -1810, 2080, 330)], ["높은 등성이", Rect2(64, -1810, 2080, 1040)], ["왕의 길 고갯목", Rect2(64, -300, 200, 170)], ["북쪽 언덕", Rect2(64, -770, 546, 420)], ["아우렌 강가", Rect2(1186, -770, 110, 1040)], ["황금 들", Rect2(604, -560, 582, 830)], ["북쪽 숲", Rect2(604, -770, 582, 210)], ["카르둔 산기슭", Rect2(1880, -770, 264, 1040)], ["강 건너 황무지", Rect2(1296, -770, 584, 1040)]]
 const RIM := 14.0                        ## 가장자리에서 이만큼 안쪽까지만 다닐 수 있다
 
 static var here: Wilds
@@ -44,7 +44,7 @@ func _ready() -> void:
 	shade = (maps.cover_tex as Texture2D).get_image()
 	if shade.is_compressed():
 		shade.decompress()
-	shade.resize(520, 520)
+	shade.resize(520, 780)
 	var bed: Resource = load(FOLDER + "plants.res")
 	for kind: String in bed.get_meta_list():
 		plants[kind] = bed.get_meta(kind)
@@ -65,6 +65,7 @@ func _ready() -> void:
 	add_child(Boars.new())
 	add_child(Ferry.new())
 	add_child(HotSpring.new())
+	add_child(Waterfall.new())
 	add_child(MereFishing.new())
 
 
@@ -220,6 +221,9 @@ static func water_at(at: Vector3) -> float:
 	var marsh: Array = here.plan.marsh
 	if Vector2(at.x - marsh[0], at.z - marsh[1]).length() < marsh[2] + 40.0:
 		return marsh[3] if height(at.x, at.z) < marsh[3] else -INF
+	var tarn: Array = here.plan.tarn
+	if Vector2(at.x - tarn[0], at.z - tarn[1]).length() < tarn[2] and height(at.x, at.z) < tarn[3]:
+		return tarn[3]
 	var mere: Array = here.plan.mere
 	if Vector2(at.x - mere[0], at.z - mere[1]).length() < mere[2] and height(at.x, at.z) < mere[3]:
 		return mere[3]
