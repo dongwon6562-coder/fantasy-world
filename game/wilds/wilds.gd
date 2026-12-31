@@ -4,14 +4,14 @@ extends Node3D
 ## 땅은 평평한 격자 하나를 조각마다 놓고 셰이더가 높이만큼 들어 올린다. 부딪히는 면도 같은 높이를 읽는다.
 
 const FOLDER := "res://wilds/"
-const AREA := Rect2(64, -1810, 2080, 4680)
+const AREA := Rect2(64, -1810, 2080, 6032)
 const WEST := 86.5                       ## 아랫마을의 밭이 끝나는 곳
 const CITY_SIDE := Rect2(71, -156, 16, 20)      ## 왕의 길이 큰 도시의 땅에서 넘어오는 곳
 const BLOCK := 104                       ## 부딪히는 면 한 장의 폭
 const FIRM := 170.0                      ## 이 안의 땅에 부딪히는 면을 깐다
 const SPOTS := [["무너진 망루", WildThings.TOWER, 22.0], ["선돌 언덕", WildThings.STONES, 20.0], ["불탄 농가", WildThings.FARM, 22.0], ["옛 싸움터", WildThings.BATTLE, 26.0], ["천 년 나무", WildThings.GLADE, 16.0], ["바위굴", WildThings.CAVE, 20.0], ["강 위의 돌다리", Vector2(407, 11), 14.0]] + WildPlaces.SPOTS
 ## 넓은 고장의 이름. 위에 적은 자리에 들지 않을 때 쓴다
-const REGIONS := [["보랏빛 꽃 언덕", Rect2(180, 1840, 600, 470)], ["늙은 숲", Rect2(64, 1310, 560, 530)], ["버들 못", Rect2(930, 2470, 260, 200)], ["하얀 절벽", Rect2(1330, 1840, 814, 720)], ["실폭포 골짜기", Rect2(1230, 1560, 300, 280)], ["하얀 언덕", Rect2(1330, 1310, 814, 1560)], ["나루 들", Rect2(780, 1310, 550, 900)], ["강 건너 풀밭", Rect2(64, 1310, 2080, 1560)], ["거울 호수", Rect2(836, 470, 300, 290)], ["포도 언덕", Rect2(1200, 520, 480, 400)], ["깊은 골짜기", Rect2(64, 270, 480, 1040)], ["호숫가 들", Rect2(544, 270, 600, 1040)], ["붉은 바위 언덕", Rect2(1144, 270, 1000, 1040)], ["하늘 호수", Rect2(1040, -1370, 250, 230)], ["카르둔 고갯길", Rect2(820, -1810, 260, 460)], ["구름 목장", Rect2(1330, -1480, 814, 520)], ["은빛 골짜기", Rect2(64, -1500, 560, 730)], ["늑대 숲", Rect2(624, -1130, 640, 360)], ["눈 덮인 산", Rect2(64, -1810, 2080, 330)], ["높은 등성이", Rect2(64, -1810, 2080, 1040)], ["왕의 길 고갯목", Rect2(64, -300, 200, 170)], ["북쪽 언덕", Rect2(64, -770, 546, 420)], ["아우렌 강가", Rect2(1186, -770, 110, 1040)], ["황금 들", Rect2(604, -560, 582, 830)], ["북쪽 숲", Rect2(604, -770, 582, 210)], ["카르둔 산기슭", Rect2(1880, -770, 264, 1040)], ["강 건너 황무지", Rect2(1296, -770, 584, 1040)]]
+const REGIONS := [["붉은 꽃 언덕", Rect2(440, 3650, 400, 290)], ["창이 꽂힌 들", Rect2(330, 3160, 560, 500)], ["성채 밑의 바위산", Rect2(1560, 3240, 300, 300)], ["나무꾼 없는 숲", Rect2(1330, 2860, 814, 380)], ["오우거의 산", Rect2(1700, 3600, 444, 622)], ["옛 전쟁의 들", Rect2(64, 2900, 1240, 1322)], ["성채 너머", Rect2(1304, 2900, 840, 1322)], ["보랏빛 꽃 언덕", Rect2(180, 1840, 600, 470)], ["늙은 숲", Rect2(64, 1310, 560, 530)], ["버들 못", Rect2(930, 2470, 260, 200)], ["하얀 절벽", Rect2(1330, 1840, 814, 720)], ["실폭포 골짜기", Rect2(1230, 1560, 300, 280)], ["하얀 언덕", Rect2(1330, 1310, 814, 1560)], ["나루 들", Rect2(780, 1310, 550, 900)], ["강 건너 풀밭", Rect2(64, 1310, 2080, 1560)], ["거울 호수", Rect2(836, 470, 300, 290)], ["포도 언덕", Rect2(1200, 520, 480, 400)], ["깊은 골짜기", Rect2(64, 270, 480, 1040)], ["호숫가 들", Rect2(544, 270, 600, 1040)], ["붉은 바위 언덕", Rect2(1144, 270, 1000, 1040)], ["하늘 호수", Rect2(1040, -1370, 250, 230)], ["카르둔 고갯길", Rect2(820, -1810, 260, 460)], ["구름 목장", Rect2(1330, -1480, 814, 520)], ["은빛 골짜기", Rect2(64, -1500, 560, 730)], ["늑대 숲", Rect2(624, -1130, 640, 360)], ["눈 덮인 산", Rect2(64, -1810, 2080, 330)], ["높은 등성이", Rect2(64, -1810, 2080, 1040)], ["왕의 길 고갯목", Rect2(64, -300, 200, 170)], ["북쪽 언덕", Rect2(64, -770, 546, 420)], ["아우렌 강가", Rect2(1186, -770, 110, 1040)], ["황금 들", Rect2(604, -560, 582, 830)], ["북쪽 숲", Rect2(604, -770, 582, 210)], ["카르둔 산기슭", Rect2(1880, -770, 264, 1040)], ["강 건너 황무지", Rect2(1296, -770, 584, 1040)]]
 const RIM := 14.0                        ## 가장자리에서 이만큼 안쪽까지만 다닐 수 있다
 
 static var here: Wilds
@@ -44,7 +44,7 @@ func _ready() -> void:
 	shade = (maps.cover_tex as Texture2D).get_image()
 	if shade.is_compressed():
 		shade.decompress()
-	shade.resize(520, 1170)
+	shade.resize(520, 1508)
 	var bed: Resource = load(FOLDER + "plants.res")
 	for kind: String in bed.get_meta_list():
 		plants[kind] = bed.get_meta(kind)
@@ -72,6 +72,7 @@ func _ready() -> void:
 	add_child(HotSpring.new())
 	add_child(Waterfall.new())
 	add_child(WhiteLand.new())
+	add_child(WarLand.new())
 	add_child(MereFishing.new())
 
 
@@ -205,7 +206,7 @@ func _lay_join() -> void:
 
 func _lay_water() -> void:
 	var sheets: Array[Node] = []
-	for file: String in ["water", "water_white"]:          # 뒤의 것은 하얀 절벽과 나루의 물(art/wilds/white_sow.py)
+	for file: String in ["water", "water_white", "water_war"]:          # 뒤의 둘은 하얀 절벽과 나루, 옛 전쟁의 들의 물(art/wilds/white_sow.py, war_sow.py)
 		var model: Node = load(FOLDER + "models/%s.glb" % file).instantiate()
 		add_child(model)
 		sheets.append_array(model.find_children("*", "MeshInstance3D", true, false))

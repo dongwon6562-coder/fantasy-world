@@ -10,10 +10,10 @@ from skimage.graph import route_through_array
 from carve import carve
 from concept import *          # noqa: F403
 
-LEFT, RIGHT, TOP, SEAM, END = 64, 2144, 2480, 2660, 4170; C, S = 8, 2
+LEFT, RIGHT, TOP, SEAM, END = 64, 2144, 2480, 2660, 4222; C, S = 8, 2
 HERE = __file__.rsplit("/", 1)[0]
 AURE = [(872, 2530, -7.65), (862, 2620, -7.85), (806, 2720, -8.05), (782, 2820, -8.25), (800, 2910, -8.4), (905, 2985, -8.8), (1040, 3050, -9.3), (1165, 3140, -9.9), (1250, 3260, -10.5), (1292, 3400, -11.1), (1262, 3560, -11.7), (1160, 3700, -12.3), (1092, 3830, -12.8), (1088, 3950, -13.2), (1140, 4060, -13.6), (1175, 4200, -14.1)]
-SPOT = dict(field=(560, 3420), blue=(262, 3300), black=(890, 3560), bridge=(1270, 3318), keep=(1690, 3370), engines=(1478, 3500), mine=(1600, 3585), poppy=(640, 3790), grave=(1400, 3930), quarry=(1880, 3850), crow=(985, 3215), lost=(1520, 3015), beacon=(330, 3965))
+SPOT = dict(field=(560, 3420), blue=(262, 3300), black=(890, 3560), bridge=(1270, 3318), keep=(1690, 3370), engines=(1478, 3500), mine=(1586, 3398), poppy=(640, 3790), grave=(1400, 3930), quarry=(1880, 3850), crow=(985, 3215), lost=(1520, 3015), beacon=(330, 3965))
 TOWN = (960, 3905)
 
 
@@ -25,7 +25,7 @@ def full(l):
 
 def seam(x, z):
     """옛 땅의 남쪽 끝에는 세상의 끝을 가리던 산벽이 곧게 서 있다. 강과 골을 따라 굽은 줄에서 그 벽을 헐고 새 땅으로 잇는다(줄의 남쪽이 양수)"""
-    return z - (2690 + 95 * fbm(x * .0038, x * 0 + 3.3, 1120, 3) - 40 * bell(x - 800, 200) - 85 * bell(x - 1880, 260) + 25 * fbm(x * .015, z * .015, 1121, 3))
+    return z - (2690 + 95 * fbm(x * .0038, x * 0 + 3.3, 1120, 3) + 95 * bell(x - 735, 150) - 85 * bell(x - 1880, 260) + 25 * fbm(x * .015, z * .015, 1121, 3))
 
 
 def line(*l, x, z, r): return bell(far(full(list(l)), x, z), r)
@@ -111,4 +111,5 @@ def main(to):
     q = H[new]; print("높이", q.min().round(), np.percentile(q, [10, 50, 90]).round(), q.max().round(), "숲", F[new].mean().round(2), "가파름", (tilt[new] > .8).mean().round(2), "이음 턱", float(np.abs(np.diff(H, axis=0)).max().round(1))); [print(k_, H[at(p)].round(1), tilt[at(p)].round(2), "물" if wet[at(p)] else "") for k_, p in list(SPOT.items()) + [("town", TOWN)]]
 
 
-main(sys.argv[1])
+if __name__ == "__main__":
+    main(sys.argv[1])

@@ -20,6 +20,7 @@ from white import *           # noqa: F403
 from white_town import LAID, HOMES_, SHADE_, PENS, RICKS
 
 NOW = f"{OUT}/now"
+UNTIL = 9999.                            # 큰 강을 여기까지만 붓는다(그 아래는 war_sow.py)
 KEEP = OLD - NZ - 76                     # 옛 그림을 그대로 두는 줄의 수
 CLEAR = [(TOWN, 92), ((1240, 1945), 78), (SPOT["beacon"], 24), (SPOT["lime"], 34), (SPOT["heath"], 26), (SPOT["bees"], 34), (ISLE, 40), (SPOT["moss"], 26), (SPOT["landing"], 20), (SPOT["dragon"], 120), (SPOT["coombe"], 12), (SPOT["wreck"], 16), (WB, 26), (EB, 26)]
 CLEAR += [((1300, 2186), 20), ((1270, 2213), 10)] + [((q[0], q[1]), q[4] + 2) for q in HOMES_]
@@ -205,7 +206,7 @@ def pour(w, waters):
         line = waters[name]; half = spline(wide[name])[1][1] if name in wide else np.full(len(line), 2.4); lo, hi = line[:, [0, 2]].min(0) - 26, line[:, [0, 2]].max(0) + 26; step = 2 if name in wide else 1
         a = np.maximum(((lo - [BX, Z0]) // 2 * 2).astype(int), 0); b = np.minimum((hi - [BX, Z0]).astype(int), [BW, DEEP]); b_ = (slice(a[1], b[1] + 1), slice(a[0], b[0] + 1)); x, z, h = x0[b_], z0[b_], H[b_]; xy = line[:, [0, 2]]; run = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(xy, axis=0).T))]); q, i = cKDTree(xy).query(np.stack([x.ravel(), z.ravel()], -1), distance_upper_bound=40, workers=-1); i = np.minimum(i, len(line) - 1).reshape(x.shape); q = q.reshape(x.shape); Y = line[i, 1]; hf = half[np.minimum(i, len(half) - 1)]
         ahead = np.gradient(xy, axis=0); ahead /= np.linalg.norm(ahead, axis=1, keepdims=True) + 1e-9; side = (x - xy[i, 0]) * -ahead[i, 1] + (z - xy[i, 1]) * ahead[i, 0]; on = (q < hf + (4 if name in wide else 1.6)) & (h < Y + .5)
-        if name == "auren": on &= z > SEAM - 6
+        if name == "auren": on &= (z > SEAM - 6) & (z < UNTIL)
         o, X, Z, Y, h, u2 = (t[::step, ::step] for t in (on, x, z, Y, h, np.stack([run[i], side], -1))); cells = (o[:-1, :-1] | o[1:, :-1] | o[:-1, 1:] | o[1:, 1:]) if step > 1 else (o[:-1, :-1] & o[1:, :-1] & o[:-1, 1:] & o[1:, 1:]); dn = done[b_][::step, ::step]; dn = dn[:-1, :-1] & dn[1:, 1:] & dn[1:, :-1] & dn[:-1, 1:]; cells &= ~dn; full = np.zeros(on.shape, bool); k_ = np.repeat(np.repeat(cells, step, 0), step, 1); full[:k_.shape[0], :k_.shape[1]] = k_[:full.shape[0], :full.shape[1]]; done[b_] |= nd.binary_dilation(full, iterations=1) if step > 1 else full; wd, bg = o.shape[1], 80 // step
         for r in range(0, o.shape[0], bg):
             for c in range(0, wd, bg):

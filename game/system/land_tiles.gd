@@ -26,8 +26,8 @@ func _init(area: Rect2, heights: Image, look: Material) -> void:
 	_look = look
 	while _biggest < maxf(area.size.x, area.size.y) and _biggest < LEAST * 16:
 		_biggest *= 2
-	for r in int(area.size.y) / LEAST:
-		for c in int(area.size.x) / LEAST:
+	for r in ceili(area.size.y / LEAST):          # 땅의 끝이 조각에 딱 맞지 않으면 마지막 조각은 조금 넘쳐도 둔다(셰이더가 끝의 높이를 이어 쓴다)
+		for c in ceili(area.size.x / LEAST):
 			var low := INF
 			var high := -INF
 			for z in range(r * LEAST, (r + 1) * LEAST + 1, 4):

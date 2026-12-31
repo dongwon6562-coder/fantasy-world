@@ -7,7 +7,7 @@ uniform sampler2D path_tex : filter_linear_mipmap, repeat_disable;       // 길(
 uniform sampler2D crop_tex : filter_linear, repeat_disable;              // 밭: 밭둑에서 안쪽으로 들어온 정도, 무엇을 심었나(여덟로 나눈 값), 이랑의 방향
 uniform sampler2D cover_tex : filter_linear_mipmap, repeat_disable;      // 낙엽, 맨바위, 젖은 바닥, 나무 사이로 트인 정도
 uniform sampler2D sunny_tex : filter_linear, repeat_disable;             // 볕이 드는 때의 처음과 끝, 땅의 빛깔(0.5보다 밝으면 하얀 백악, 어두우면 보랏빛 꽃)
-const vec4 AREA = vec4(64.0, -1810.0, 2080.0, 4680.0);                    // art/wilds/region.py의 네모와 같다
+const vec4 AREA = vec4(64.0, -1810.0, 2080.0, 6032.0);                    // art/wilds/region.py의 네모와 같다
 
 const vec3 MARSH = vec3(1720.0, 176.0, 128.0);                         // 안개 늪의 가운데와 둘레
 
@@ -78,9 +78,13 @@ vec2 tone_at(vec2 uv, float lod) {
 
 const vec3 CHALK = vec3(0.60, 0.58, 0.52);
 
-// 보랏빛 꽃의 빛깔
+// 보랏빛 꽃의 빛깔. 옛 전쟁의 들(남쪽)에서는 붉은 양귀비가 풀 사이에 핀다
 vec3 heather(vec2 at) {
 	float mid = value_noise(at * 0.13 + 3.0);
+	if (at.y > 2760.0) {
+		float dots = smoothstep(0.30, 0.62, value_noise(at * 3.1) * 0.6 + mid * 0.45);
+		return mix(vec3(0.120, 0.125, 0.036), mix(vec3(0.330, 0.028, 0.012), vec3(0.460, 0.060, 0.018), mid), dots) * (0.8 + 0.4 * value_noise(at * 0.9)) * (1.0 - 0.75 * season.w);
+	}
 	return mix(vec3(0.185, 0.085, 0.235), vec3(0.270, 0.120, 0.250), mid) * (0.75 + 0.5 * value_noise(at * 0.9)) * (1.0 - 0.75 * season.w);
 }
 

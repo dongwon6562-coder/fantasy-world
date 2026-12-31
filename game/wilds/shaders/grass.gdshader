@@ -97,7 +97,7 @@ void fragment() {
 	a = mix(a * vec3(0.72, 0.86, 0.62), a * vec3(1.34, 1.30, 1.16), smoothstep(0.0, 0.8, tall));
 	a = mix(a, a * vec3(1.35, 1.12, 0.72), vary_color * 0.55);
 	a = mix(a, dot(a, vec3(0.33)) * vec3(1.95, 1.52, 0.86), head);
-	a = mix(a, heather(spot) * (0.8 + 0.7 * tall), bloom * smoothstep(0.32, 0.62, tall) * smoothstep(0.12, 0.30, vary_color));
+	a = mix(a, heather(spot) * (0.8 + 0.7 * tall), bloom * smoothstep(0.32, 0.62, tall) * smoothstep(0.12, 0.30, vary_color) * (spot.y > 2760.0 ? 0.80 * smoothstep(16.0, 40.0, length(VERTEX)) : 1.0));          // 붉은 꽃은 가까이에서는 꽃송이(poppy.gdshader)가 따로 핀다
 	float bog = marsh_at(spot);
 	a = mix(a, mix(vec3(0.070, 0.092, 0.030), vec3(0.170, 0.150, 0.066), smoothstep(0.2, 1.0, tall)) * (0.7 + 0.6 * vary_color), bog * 0.75);
 	if (crop > 0.5) {

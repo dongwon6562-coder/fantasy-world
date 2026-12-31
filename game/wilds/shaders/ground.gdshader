@@ -62,7 +62,7 @@ void fragment() {
 		vec3 t = texture(turf_tex, at.xz * 0.42).rgb;
 		vec4 d = texture(turf_detail, at.xz * 0.42);
 		float g = dot(t, vec3(0.33));
-		a += mix(meadow(at.xz), heather(at.xz), tone.y * smoothstep(0.25, 0.60, mid * 0.6 + fine * 0.4) * 0.85) * mix(0.30 + 2.7 * g, 1.0, fade * 0.7) * mix(vec3(0.36, 0.40, 0.33), vec3(1.0), smoothstep(10.0, 56.0, away) * 0.86 + 0.14 * smoothstep(0.35, 0.7, mid)) * turf;      // 풀이 서 있는 가까운 땅은 그늘져 있다
+		a += mix(meadow(at.xz), heather(at.xz), tone.y * smoothstep(0.25, 0.60, mid * 0.6 + fine * 0.4) * (at.z > 2760.0 ? 0.80 * smoothstep(14.0, 46.0, away) : 0.85)) * mix(0.30 + 2.7 * g, 1.0, fade * 0.7) * mix(vec3(0.36, 0.40, 0.33), vec3(1.0), smoothstep(10.0, 56.0, away) * 0.86 + 0.14 * smoothstep(0.35, 0.7, mid)) * turf;      // 풀이 서 있는 가까운 땅은 그늘져 있다
 		vec2 dn = d.xy * 2.0 - 1.0;
 		bump += vec3(dn.x, 0.0, -dn.y) * turf * mix(0.9, 0.25, fade);
 		rough += turf;
