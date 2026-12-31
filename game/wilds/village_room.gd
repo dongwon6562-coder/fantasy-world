@@ -25,6 +25,7 @@ const LOOKS := {
 	"jar": ["res://home/textures/glaze", {tint = Color(0.62, 0.46, 0.34)}],
 	"rock": ["res://alley/textures/rock", {tint = Color(0.80, 0.74, 0.66), saturation = 0.6, shine = 1.2}],
 	"cheese": ["res://alley/textures/plaster", {tint = Color(1.12, 1.04, 0.90), shine = 1.4}],
+	"copper": ["res://alley/textures/clay", {tint = Color(1.0, 0.46, 0.27), saturation = 0.5, metal = 0.8, roughness_scale = 0.5}],
 }
 
 static var here: VillageRoom

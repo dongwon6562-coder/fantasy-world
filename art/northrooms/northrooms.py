@@ -140,6 +140,7 @@ def minehall():
     return dict(box=(X0, X1, Y1, C), make=make)
 
 
+R.ALBEDO["copper"] = (.45, .20, .10)
 R.ALBEDO["cheese"] = (.60, .52, .40)          # 치즈, 훈제 고기, 순무. 빛깔은 정점의 색으로 넣는다
 
 
@@ -205,7 +206,7 @@ def dairy():
         fy = 3.7; fire = I.hearth(b, types.SimpleNamespace(D=-X0 + I.W, L=9.9, H1=TOP - .5), fy); b.solid.append((X0 + .36, fy, .85, 1.95, 2.0))
         # 돌림대에 건 구리 솥
         c = np.array([X0 + 1.18, fy + .15, .50])
-        R.lathe(b, "iron", c, [(.001, 0), (.20, .015), (.33, .13), (.375, .30), (.37, .46), (.405, .49), (.395, .50), (.355, .46), (.36, .36), (.001, .355)], n=28, tile=.5, group="room", color=(1.35, .62, .34, 1))
+        R.lathe(b, "copper", c, [(.001, 0), (.20, .015), (.33, .13), (.375, .30), (.37, .46), (.405, .49), (.395, .50), (.355, .46), (.36, .36), (.001, .355)], n=28, tile=.5, group="room", color=(1, 1, 1, 1))
         R.lathe(b, "cheese", c + [0, 0, .362], [(.355, 0), (.18, .006), (.001, .007)], n=24, tile=.4, group="room", color=(.93, .89, .78, 1))
         a = np.linspace(0, np.pi, 15); b.sweep("iron", np.stack([c[0] + 0 * a, c[1] + .385 * np.cos(a), c[2] + .47 + .36 * np.sin(a)], -1), .016, .016, [1, 0, 0], tile=.3, chamfer=.004, wob=0, **KW)
         b.beam(TIMBER, [X0 + 1.18, fy + .15, 1.38], [X0 + .15, fy + 1.12, 1.62], .09, .10, Z, seed=3, tile=.8, chamfer=.015, wob=.004, color=shade(.8), **KW); b.beam(TIMBER, [X0 + .15, fy + 1.14, 0], [X0 + .15, fy + 1.14, C], .13, .13, [1, 0, 0], seed=4, tile=.8, chamfer=.02, wob=.004, color=shade(.8), **KW)
@@ -355,7 +356,7 @@ def silvermine():
         # 은맥: 벽에 박힌 희게 빛나는 돌
         for i in range(70):
             k = int(rng.integers(along(13), along(22))) if i < 34 else int(rng.integers(along(34), along(50))); j = int((rng.uniform(.02, .20) if rng.random() < .5 else rng.uniform(.30, .48)) * M); p = Q[k, j]; r = rng.uniform(.06, .20)
-            b.rock(ROCK, p, [r, r * .8, r * 1.1], n=5, rough=.22, tile=.7, seed=i, color=(1.25, 1.28, 1.38, 1), **KW)
+            b.rock(ROCK, p, [r, r * .8, r * 1.1], n=5, rough=.22, tile=.7, seed=i, color=(.62, .66, .74, 1), **KW)
         # 무너진 돌더미: 저쪽에서 뚫고 나온 자리
         for i in range(150):
             v = rng.normal(35.0, 1.2) if i < 60 else rng.uniform(13, 51); k = min(along(v), N - 12); off = wide[k] * rng.choice([-1, 1]) * rng.uniform(.55, .95)
@@ -399,4 +400,4 @@ if __name__ == "__main__":
     elif kind == "bake":
         light.bake(sys.argv[3], int(sys.argv[4]), int(sys.argv[5]), R.ALBEDO)
     elif kind == "light":
-        light.pack(int(sys.argv[3]), **(dict(dim=1.9, least=.006) if name == "silvermine" else {}))
+        light.pack(int(sys.argv[3]), **(dict(dim=3.0, least=.018) if name == "silvermine" else {}))

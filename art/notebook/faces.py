@@ -31,6 +31,7 @@ def sketch(path):
     body = np.clip(blur((a.min(-1) < .985).astype(np.float32), 1.2) * 1.6 - .3, 0, 1)
     g = a @ np.array([.3, .59, .11], np.float32)
     lo, hi = np.percentile(g[body > .5], [2, 97])
+    hi = min(hi, np.percentile(g[body > .5], 60) * 1.35)          # 흰 머릿수건 때문에 얼굴이 검게 뭉치지 않게 한다
     g = np.where(body > .5, np.clip((g - lo) / (hi - lo), 0, 1), 1)
     g = np.clip(g, 0, 1) ** .8
     flat = cv2.bilateralFilter(g.astype(np.float32), 9, .16, 7)
