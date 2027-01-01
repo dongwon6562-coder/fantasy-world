@@ -128,6 +128,8 @@ func _swim(delta: float) -> void:
 		strength = 0.0
 	var hard := smoothstep(0.7, 1.0, strength)
 	air = clampf(air + delta * (-hard / LAST if strength > 0.0 else 1.0 / 20.0), 0.0, 1.0)
+	if Gear.worth("relic", "swim", 0.0) > 0.0:       # 강의 심장
+		air = 1.0
 	var tired := lerpf(0.55, 1.0, smoothstep(0.0, 0.25, air))
 	# 팔은 앞으로 뻗고(느리게) 옆으로 당긴다(힘이 실린다)
 	var was := _beat
@@ -144,7 +146,7 @@ func _swim(delta: float) -> void:
 	if input.y > 0.0:
 		pace *= 0.6
 	var way := Basis(Vector3.UP, _player._yaw) * Vector3(input.x, 0, input.y).normalized()
-	var flow := Country.flow_at(at) * DRIFT * smoothstep(0.6, 2.0, deep)
+	var flow := Country.flow_at(at) * DRIFT * smoothstep(0.6, 2.0, deep) * (1.0 - Gear.worth("relic", "swim", 0.0))
 	var target := way * pace + Vector3(flow.x, 0, flow.y)
 	var v := _player.velocity
 	v.x = lerpf(v.x, target.x, 1.0 - exp(-2.6 * delta))

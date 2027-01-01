@@ -4,6 +4,7 @@ extends Object
 ## 나보다 훨씬 높은 상대는 내 칼이 얕게 들어가고 더 아프게 때린다. 10레벨 위까지는 솜씨로 이길 만하고, 30레벨 위면 달아나야 한다.
 
 const NAMES := {
+	"drowned": "물에 빠져 죽은 이", "croc": "강악어", "rockcrab": "바위집게", "riverserpent": "강의 큰 뱀",
 	"bladebird": "칼깃새", "griffin": "그리핀", "hillgiant": "언덕 거인", "barrowgiant": "무덤의 거인",
 	"woodspider": "숲거미", "woodbear": "검은 멧곰", "stump": "걷는 그루터기", "spidermother": "거미 어미",
 	"risen_shield": "묻힌 방패병", "risen_spear": "묻힌 창병", "risen_bow": "묻힌 활잡이", "risen_horn": "묻힌 나팔수", "ogre": "오우거", "lancer": "말 탄 빈 기사", "gatekeeper": "성문의 문지기",
@@ -11,6 +12,7 @@ const NAMES := {
 	"wolf": "늑대", "rock": "바위등", "gaunt": "서리귀", "creeper": "서리지네", "wyvern": "비룡", "tusker": "이끼엄니", "toad": "갈대등", "boar": "멧돼지", "wildwolf": "산늑대", "alpha": "늑대 우두머리",
 }
 const LEVELS := {
+	"drowned": 16, "croc": 22, "rockcrab": 28, "riverserpent": 48,
 	"bladebird": 14, "griffin": 28, "hillgiant": 36, "barrowgiant": 46,
 	"woodspider": 12, "woodbear": 18, "stump": 24, "spidermother": 34,
 	"risen_bow": 24, "risen_spear": 25, "risen_shield": 26, "risen_horn": 30, "ogre": 34, "lancer": 38, "gatekeeper": 48,
@@ -19,7 +21,7 @@ const LEVELS := {
 const HARD := 10.0               ## 여느 것보다 두 배 단단한 놈은 이만큼 레벨이 높다
 const FAIR := 4                  ## 이만큼 높은 상대까지는 차이가 싸움에 드러나지 않는다
 const STEEP := 1.03              ## 그 위로 한 레벨 높을 때마다 덜 베이고 더 아픈 만큼
-const ASLEEP := ["still", "stone", "sleep", "lurk", "hang", "warn", "gone", "away", "dead"]      ## 숨어 있거나 잠든 것은 알려 주지 않는다
+const ASLEEP := ["still", "deep", "float", "stone", "sleep", "lurk", "hang", "warn", "gone", "away", "dead"]      ## 숨어 있거나 잠든 것은 알려 주지 않는다
 
 const BIG := 20                  ## 이 레벨부터 큰 적이다
 const SHARE := 0.13

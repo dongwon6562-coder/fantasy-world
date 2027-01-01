@@ -12,7 +12,7 @@ const STOCK := [
 const SHOWN := 4
 ## 장수가 사는 것. 도시까지 지고 가는 값을 빼고도 하겐보다 후하다
 const MORE := 1.25
-const BUYS := ["fang", "charm", "scale", "hide", "boarhide", "wolfpelt", "ibexhorn", "pelt", "antler", "claw", "bristle", "toadskin", "silk", "bearskin", "livewood", "bladefeather", "griffinfeather", "giantbone", "drake", "talon"]
+const BUYS := ["fang", "charm", "scale", "hide", "boarhide", "wolfpelt", "ibexhorn", "pelt", "antler", "claw", "bristle", "toadskin", "silk", "bearskin", "livewood", "bladefeather", "griffinfeather", "giantbone", "crocskin", "crabshell", "serpentscale", "drake", "talon"]
 
 
 static func topics(who: String) -> Array:

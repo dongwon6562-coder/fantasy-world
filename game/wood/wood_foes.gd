@@ -183,7 +183,7 @@ func stir(who: WoodFoe) -> void:
 	for one: WoodFoe in band_of(who):
 		if one == who:
 			one.rouse()
-		elif not one.is_hunting() and (who is WoodSpider or who is BladeBird or one.global_position.distance_to(who.global_position) < 9.0) and one.global_position.distance_to(who.global_position) < 26.0:
+		elif not one.is_hunting() and (who is WoodSpider or who is BladeBird or who is Drowned or one.global_position.distance_to(who.global_position) < 9.0) and one.global_position.distance_to(who.global_position) < 26.0:
 			get_tree().create_timer(randf_range(0.3, 1.6)).timeout.connect(func() -> void:
 				if is_instance_valid(one) and not one.is_out() and not one.is_hunting():
 					one.rouse())
@@ -197,7 +197,7 @@ func seat_of(who: WoodFoe) -> float:
 
 ## 한꺼번에 덤비는 것은 most까지다
 func may_strike(who: WoodFoe, most: int) -> bool:
-	return living().filter(func(one: WoodFoe) -> bool: return one != who and one.state in ["crouch", "leap", "bite", "root", "smash", "sweep", "dash", "peck", "kick"]).size() < most
+	return living().filter(func(one: WoodFoe) -> bool: return one != who and one.state in ["crouch", "leap", "bite", "root", "smash", "sweep", "dash", "peck", "kick", "claw", "grab", "hold", "coil", "burst", "roll", "whip", "pinch", "slam", "rush"]).size() < most
 
 
 ## 어미가 부른 새끼들. 알 무더기에서 기어 나온다

@@ -8,6 +8,7 @@ const PARTS := {
 	"mail": ["city20", {"cloth__shirt": "steel__mail"}],
 	"bristle": ["fritz", {"cloth__shirt": "cloth__padded", "cloth__vest": "cloth__bristle", "leather__buttons": "steel__buckle"}],
 	"bear": ["fritz", {"cloth__shirt": "cloth__padded", "cloth__vest": "cloth__bear", "leather__buttons": "steel__buckle"}],
+	"croc": ["fritz", {"cloth__shirt": "cloth__padded", "cloth__vest": "leather__croc", "leather__buttons": "steel__buckle"}],
 	"mire": ["fritz", {"cloth__shirt": "cloth__padded", "cloth__vest": "leather__mire", "leather__buttons": "steel__buckle"}],
 }
 
