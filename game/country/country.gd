@@ -31,6 +31,7 @@ var corner := Vector2i(-99, -99)         ## 창의 왼쪽 위 칸
 var _index: Resource
 var _water: ShaderMaterial
 var _trees: CountryTrees
+var _tiles: CountryTiles
 var _looks: Array[ShaderMaterial] = []   # 땅의 그림을 읽는 재질들
 var _have := {}                          # 걸어 다닐 수 있는 칸
 var _land := {}                          # 그림이 있는 칸
@@ -76,7 +77,8 @@ func _ready() -> void:
 		ground.set_shader_parameter({"m": "far_cover", "c": "far_tint"}[part], ImageTexture.create_from_image(image))
 	ground.set_shader_parameter("country", Vector4(origin.x, origin.y, cells.x * CELL, cells.y * CELL))
 	_looks.append(ground)
-	add_child(CountryTiles.new(Rect2(origin, Vector2(cells) * CELL).grow(4096.0), ground))
+	_tiles = CountryTiles.new(Rect2(origin, Vector2(cells) * CELL).grow(4096.0), ground)
+	add_child(_tiles)
 	_lay_sea()
 	add_child(WildGrass.new(false, true))
 	add_child(WildGrass.new(true, true))
@@ -442,6 +444,31 @@ func limit(at: Vector3) -> Vector3:
 	return out
 
 
+## 시험용: 새 땅의 볼 만한 곳으로 차례로 옮겨 준다. 출시 전에 지운다
+const TOUR := [["서쪽 큰 들의 밀밭", -5410, 1464, 200], ["일곱 호수", -7560, -3148, 20], ["이끼 샘 숲", -10910, -1648, 120], ["남쪽 큰 강의 돌다리", 2392, 9306, 20], ["남쪽 바닷가", 1496, 10340, 250], ["용의 등뼈", 9890, 7152, 60]]
+static var _toured := -1
+
+
+static func call_up() -> String:
+	var player: Node3D = here.get_tree().get_first_node_in_group("player")
+	if Place.is_indoors(player.global_position):
+		return "집 밖에서 눌러 주세요"
+	if player.riding.horse != null:
+		return "말에서 내린 다음 눌러 주세요"
+	_toured = (_toured + 1) % (TOUR.size() + 1)
+	if _toured == TOUR.size():
+		player.recall({"x": 0.0, "y": 0.0, "z": 3.0, "yaw": 0.0})
+		return "마을로 돌아왔어요"
+	var to: Array = TOUR[_toured]
+	var at := Vector3(to[1], 0, to[2])
+	here.arrive(at)
+	at.y = Wilds.height(at.x, at.z) + 0.3
+	player.velocity = Vector3.ZERO
+	player.global_position = at
+	player._yaw = deg_to_rad(to[3])
+	return "%s (%d/%d)" % [to[0], _toured + 1, TOUR.size()]
+
+
 static func name_at(_at: Vector3) -> String:
 	return "아우렌펠트"
 
@@ -449,4 +476,5 @@ static func name_at(_at: Vector3) -> String:
 ## 마을 안에서는 먼 산의 나무를 하나씩 그리지 않고 숲의 빛깔로만 칠한다
 func near_trees(on: bool) -> void:
 	_trees.visible = on
+	_tiles.ease(not on)
 	ground.set_shader_parameter("crowd", Vector2(540, 760) if on else Vector2(90, 160))

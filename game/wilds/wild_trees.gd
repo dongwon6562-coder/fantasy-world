@@ -107,6 +107,7 @@ func _look(piece: String) -> Material:
 		look.set_shader_parameter("twig_tex", load("res://weather/textures/twigs.webp"))
 		look.set_shader_parameter("far", 0.0 if key.ends_with("_leaf") else 1.0)
 		look.set_shader_parameter("tint", Vector3(3.6, 3.35, 1.9) if key == "vine_leaf" else Vector3(2.6, 2.6, 1.9) if key.ends_with("_leaf") else Vector3(2.4, 2.4, 1.8))      # 그림이 어두워 대낮에도 검게 보이던 잎을 밝힌다
+		look.set_shader_parameter("ambient", 2.7 if key.ends_with("_leaf") else 1.7)          # 그늘진 쪽 잎에도 하늘빛이 돈다
 	elif key == "block":
 		look.shader = load(Wilds.FOLDER + "shaders/rock.gdshader")
 		look.set_shader_parameter("tint", Vector3(1.75, 1.66, 1.52))
@@ -114,6 +115,9 @@ func _look(piece: String) -> Material:
 		look.set_shader_parameter("detail_tex", load("res://mountain/textures/block_n.webp"))
 	else:
 		look = (Wilds.here.get_node("../Forest") as Forest)._look(piece)
+		if key.begins_with("needle") or key.begins_with("far_") or key == "sapling":          # 트인 벌판에서는 깊은 숲보다 하늘빛을 더 받는다
+			look = look.duplicate()
+			look.set_shader_parameter("ambient", 2.4 if key != "sapling" else 1.8)
 	_looks[key] = look
 	return look
 

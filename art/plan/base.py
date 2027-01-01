@@ -87,7 +87,7 @@ def ways():
             if d[e] > w[e, 3] * .45: continue                   # 물가를 스치기만 한다
             u = max(c[0] - 3, 0), min(c[-1] + 3, len(q) - 1); g_ = q[u[1]] - q[u[0]]; long_ = float(np.hypot(*g_)); lv = float(w[e, 2]); hw = float(w[e, 3])
             if long_ > 5 * hw + 45: continue
-            deck = lv + (.9 if hw < 4 else 1.5 + .03 * hw); held_.append((u[0], u[1], deck)); over.append([*(q[u[0]] + q[u[1]]) / 2, deck, float(np.arctan2(g_[1], g_[0])), long_, half, lv, hw]); mid = (u[0] + u[1]) / 2; far_ = np.maximum(np.abs(np.arange(len(q)) - mid) - (u[1] - u[0]) / 2, 0) * 4; y = np.where(far_ < 60, deck + (y - deck) * smooth(0, 60, far_), y)
+            deck = lv + (.9 if hw < 4 else 2.7 + .04 * hw); held_.append((u[0], u[1], deck)); over.append([*(q[u[0]] + q[u[1]]) / 2, deck, float(np.arctan2(g_[1], g_[0])), long_, half, lv, hw]); mid = (u[0] + u[1]) / 2; far_ = np.maximum(np.abs(np.arange(len(q)) - mid) - (u[1] - u[0]) / 2, 0) * 4; y = np.where(far_ < 60, deck + (y - deck) * smooth(0, 60, far_), y)
         idx = np.arange(len(q)); c_ = q.copy()                     # 다리 위에서는 길도 곧게
         for a_, b_, _ in held_: c_[a_:b_ + 1] = q[a_] + (q[b_] - q[a_]) * np.linspace(0, 1, b_ - a_ + 1)[:, None]
         if held_: away = np.min([np.maximum(np.maximum(a_ - idx, idx - b_), 0) for a_, b_, _ in held_], axis=0); q = c_ + (nd.gaussian_filter1d(c_, 2.5, axis=0, mode="nearest") - c_) * np.clip((away - 1) / 4, 0, 1)[:, None]; d, k = bank(q, p, tree); w = p[k]

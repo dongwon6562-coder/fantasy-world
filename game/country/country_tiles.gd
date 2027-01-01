@@ -14,6 +14,8 @@ var _mesh: ArrayMesh
 var _shown := {}
 var _spare: Array[MeshInstance3D] = []
 var _eye := Vector2.INF
+var _least := LEAST
+var _near := NEAR
 
 
 func _init(area: Rect2, look: Material) -> void:
@@ -22,6 +24,15 @@ func _init(area: Rect2, look: Material) -> void:
 	while _root < 4096.0:
 		_root *= 2.0
 	_mesh = _grid()
+
+
+## 마을과 도시 안에서는 나라의 땅이 집들 너머로만 보인다. 조각을 덜 잘게 나눈다
+func ease(on: bool) -> void:
+	var least := LEAST * 2.0 if on else LEAST
+	if least != _least:
+		_least = least
+		_near = 1.2 if on else NEAR
+		_eye = Vector2.INF
 
 
 func count() -> int:
@@ -53,7 +64,7 @@ func _process(_delta: float) -> void:
 func _choose(at: Vector2, wide: float, wanted: Dictionary) -> void:
 	if at.x >= _area.end.x or at.y >= _area.end.y:
 		return
-	if wide > LEAST and _eye.distance_to(_eye.clamp(at, at + Vector2(wide, wide))) < wide * NEAR:
+	if wide > _least and _eye.distance_to(_eye.clamp(at, at + Vector2(wide, wide))) < wide * _near:
 		for k in 4:
 			_choose(at + Vector2(k & 1, k >> 1) * wide * 0.5, wide * 0.5, wanted)
 		return

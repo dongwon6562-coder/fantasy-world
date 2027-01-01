@@ -6,6 +6,7 @@ signal picked(key: String)
 
 ## 종이들. 아주 큰 그림이라 수첩을 펼친 동안에만 읽어 둔다(warm, forget)
 const SHEETS := {
+	"country": "res://notebook/chart_country.webp",       # 모두의 밑에 까는 나라 전체의 지도. 1픽셀이 8m(art/notebook/chart_country.py)
 	"village": "res://notebook/chart.webp",
 	"ruin": "res://notebook/chart_ruin.webp",
 	"city": "res://notebook/chart_city.webp",              # 위쪽에 이어 붙인 종이. 큰 도시
@@ -34,6 +35,11 @@ const WAR_AT := Vector2(2448, 42480)
 const WAR_SIZE := Vector2(37224, 18720)
 const NORTH_AT := Vector2(2448, -25560)
 const NORTH_SIZE := Vector2(37224, 15552)
+const COUNTRY_AT := Vector2(-13536.0 * 18.0, PICTURE_SIZE.y * 0.5 + (-9751.5 * sin(TILT) * 18.0) - (88.0 - 30.0 * 0.92349 / 8.0) * 144.0)
+const COUNTRY_SIZE := Vector2(3200, 2302) * 144.0
+const COUNTRY_CLOSE := 0.012     ## 나라의 지도는 성겨서 이보다 키우지 않는다
+const FADE := Vector2(0.0065, 0.016)       ## 멀리서 볼 때 자세한 종이들이 스며 사라지는 배율
+const TOWNS := ["citygate", "kornau", "lakeside", "vinehill", "minetown", "cloudfarm", "naru", "irontown"]     ## 나라를 한눈에 볼 때도 이름을 적는 곳
 const RUIN_AT := Vector2(403, 206)
 const X0 := -64.0
 const Z_MID := -48.5             ## 그림에 담은 z의 가운데
@@ -97,7 +103,15 @@ func _process(_delta: float) -> void:
 
 ## 이어 붙인 종이 전체. 큰 도시는 마을 지도의 위쪽, 산은 두 장의 왼쪽이라 0보다 작다
 static func _whole() -> Rect2:
-	return Rect2(-MOUNTAIN_SIZE.x, -CITY_SIZE.y, PICTURE_SIZE.x + MOUNTAIN_SIZE.x, MOUNTAIN_SIZE.y).merge(Rect2(WILDS_AT, WILDS_SIZE)).merge(Rect2(SOUTH_AT, SOUTH_SIZE)).merge(Rect2(NORTH_AT, NORTH_SIZE)).merge(Rect2(WHITE_AT, WHITE_SIZE)).merge(Rect2(WAR_AT, WAR_SIZE))
+	return Rect2(-MOUNTAIN_SIZE.x, -CITY_SIZE.y, PICTURE_SIZE.x + MOUNTAIN_SIZE.x, MOUNTAIN_SIZE.y).merge(Rect2(WILDS_AT, WILDS_SIZE)).merge(Rect2(SOUTH_AT, SOUTH_SIZE)).merge(Rect2(NORTH_AT, NORTH_SIZE)).merge(Rect2(WHITE_AT, WHITE_SIZE)).merge(Rect2(WAR_AT, WAR_SIZE)).merge(Rect2(COUNTRY_AT, COUNTRY_SIZE))
+
+
+## 자세히 그린 종이가 있는 자리인가
+static func _drawn(at: Vector2) -> bool:
+	for sheet: Rect2 in [Rect2(-MOUNTAIN_SIZE.x, -CITY_SIZE.y, PICTURE_SIZE.x + MOUNTAIN_SIZE.x, MOUNTAIN_SIZE.y), Rect2(WILDS_AT, WILDS_SIZE), Rect2(SOUTH_AT, SOUTH_SIZE), Rect2(NORTH_AT, NORTH_SIZE), Rect2(WHITE_AT, WHITE_SIZE), Rect2(WAR_AT, WAR_SIZE)]:
+		if sheet.has_point(at):
+			return true
+	return false
 
 
 static func spot(at: Vector3) -> Vector2:
@@ -126,14 +140,14 @@ func _notification(what: int) -> void:
 
 
 func show_at(at: Vector3, zoom := START) -> void:
-	_scale = zoom * (0.36 if Wilds.holds(at) else 1.0)      # 벌판은 넓어서 멀리서 본다
+	_scale = COUNTRY_CLOSE * 0.6 if not _drawn(spot(at)) else zoom * (0.36 if Wilds.holds(at) else 1.0)      # 벌판은 넓어서 멀리서 본다
 	_middle = spot(at) + Vector2(size.x * 0.22 / _scale, 0)      # 두 쪽 사이의 접힌 곳에 놓이지 않게 한다
 	_settle()
 
 
 func zoom_by(much: float, at := size * 0.5) -> void:
 	var under := _middle + (at - size * 0.5) / _scale
-	_scale = clampf(_scale * much, _far, CLOSE)
+	_scale = clampf(_scale * much, _far, CLOSE if _drawn(under) else maxf(COUNTRY_CLOSE, _scale))
 	_middle = under - (at - size * 0.5) / _scale
 	_settle()
 
@@ -199,33 +213,41 @@ func _tap(at: Vector2) -> void:
 
 func _draw() -> void:
 	# 아직 읽는 중인 종이는 비워 둔다. 읽는 대로 하나씩 나타난다
+	if _sheets.has("country"):
+		draw_texture_rect(_sheets.country, Rect2(_on_page(COUNTRY_AT), COUNTRY_SIZE * _scale), false, Color(1, 1, 1, 1.0 - 0.8 * smoothstep(0.016, 0.035, _scale)))      # 크게 키우면 번져 보이니 옅게 남긴다
+	var clear := smoothstep(FADE.x, FADE.y, _scale)
+	if clear > 0.0:
+		_draw_near(Color(1, 1, 1, clear))
+	_draw_way()
+	_draw_names()
+
+
+func _draw_near(near: Color) -> void:
 	if _sheets.has("village"):
-		draw_texture_rect(_sheets.village, Rect2(_on_page(Vector2.ZERO), PICTURE_SIZE * _scale), false)
+		draw_texture_rect(_sheets.village, Rect2(_on_page(Vector2.ZERO), PICTURE_SIZE * _scale), false, near)
 	if _sheets.has("city"):
-		draw_texture_rect(_sheets.city, Rect2(_on_page(Vector2(0, -CITY_SIZE.y)), CITY_SIZE * _scale), false)
+		draw_texture_rect(_sheets.city, Rect2(_on_page(Vector2(0, -CITY_SIZE.y)), CITY_SIZE * _scale), false, near)
 	if _sheets.has("mountain"):
-		draw_texture_rect(_sheets.mountain, Rect2(_on_page(Vector2(-MOUNTAIN_SIZE.x, -CITY_SIZE.y)), MOUNTAIN_SIZE * _scale), false)
+		draw_texture_rect(_sheets.mountain, Rect2(_on_page(Vector2(-MOUNTAIN_SIZE.x, -CITY_SIZE.y)), MOUNTAIN_SIZE * _scale), false, near)
 	if _sheets.has("wilds"):
-		draw_texture_rect(_sheets.wilds, Rect2(_on_page(WILDS_AT), WILDS_SIZE * Vector2(0.5, 1.0) * _scale), false)
+		draw_texture_rect(_sheets.wilds, Rect2(_on_page(WILDS_AT), WILDS_SIZE * Vector2(0.5, 1.0) * _scale), false, near)
 	if _sheets.has("east"):
-		draw_texture_rect(_sheets.east, Rect2(_on_page(WILDS_AT + WILDS_SIZE * Vector2(0.5, 0.0)), WILDS_SIZE * Vector2(0.5, 1.0) * _scale), false)
+		draw_texture_rect(_sheets.east, Rect2(_on_page(WILDS_AT + WILDS_SIZE * Vector2(0.5, 0.0)), WILDS_SIZE * Vector2(0.5, 1.0) * _scale), false, near)
 	for half in 2:
 		var top: String = ["peaks", "snow"][half]
 		if _sheets.has(top):
-			draw_texture_rect(_sheets[top], Rect2(_on_page(NORTH_AT + NORTH_SIZE * Vector2(0.5 * half, 0.0)), NORTH_SIZE * Vector2(0.5, 1.0) * _scale), false)
+			draw_texture_rect(_sheets[top], Rect2(_on_page(NORTH_AT + NORTH_SIZE * Vector2(0.5 * half, 0.0)), NORTH_SIZE * Vector2(0.5, 1.0) * _scale), false, near)
 		var key: String = ["south", "far"][half]
 		if _sheets.has(key):
-			draw_texture_rect(_sheets[key], Rect2(_on_page(SOUTH_AT + SOUTH_SIZE * Vector2(0.5 * half, 0.0)), SOUTH_SIZE * Vector2(0.5, 1.0) * _scale), false)
+			draw_texture_rect(_sheets[key], Rect2(_on_page(SOUTH_AT + SOUTH_SIZE * Vector2(0.5 * half, 0.0)), SOUTH_SIZE * Vector2(0.5, 1.0) * _scale), false, near)
 		var low: String = ["white", "cliff"][half]
 		if _sheets.has(low):
-			draw_texture_rect(_sheets[low], Rect2(_on_page(WHITE_AT + WHITE_SIZE * Vector2(0.5 * half, 0.0)), WHITE_SIZE * Vector2(0.5, 1.0) * _scale), false)
+			draw_texture_rect(_sheets[low], Rect2(_on_page(WHITE_AT + WHITE_SIZE * Vector2(0.5 * half, 0.0)), WHITE_SIZE * Vector2(0.5, 1.0) * _scale), false, near)
 		var last: String = ["war", "keep"][half]
 		if _sheets.has(last):
-			draw_texture_rect(_sheets[last], Rect2(_on_page(WAR_AT + WAR_SIZE * Vector2(0.5 * half, 0.0)), WAR_SIZE * Vector2(0.5, 1.0) * _scale), false)
+			draw_texture_rect(_sheets[last], Rect2(_on_page(WAR_AT + WAR_SIZE * Vector2(0.5 * half, 0.0)), WAR_SIZE * Vector2(0.5, 1.0) * _scale), false, near)
 	if "ruin" in found and _sheets.has("ruin"):
-		draw_texture_rect(_sheets.ruin, Rect2(_on_page(RUIN_AT), _sheets.ruin.get_size() * _scale), false)
-	_draw_way()
-	_draw_names()
+		draw_texture_rect(_sheets.ruin, Rect2(_on_page(RUIN_AT), _sheets.ruin.get_size() * _scale), false, near)
 
 
 func _draw_marks() -> void:
@@ -275,6 +297,8 @@ func _draw_names() -> void:
 		keys.erase(chosen)
 		keys.push_front(chosen)
 	for key: String in keys:
+		if _scale < FADE.y and key not in TOWNS and key != chosen:
+			continue
 		var one: Array = Landmarks.PLACES[key]
 		if key in Landmarks.FOUND and key not in found or one[3] > _scale and key != chosen:
 			continue
