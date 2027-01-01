@@ -15,6 +15,10 @@ const REACH := 110.0
 const SEA := -30.0
 const SHOWN := {"h": "height_tex", "r": "relief_tex", "m": "cover_tex", "c": "tint_tex"}
 
+const TOWN := Rect2(-62, -306, 134, 418)         ## 마을, 숲, 유적, 큰 도시(art/plan/old_land.npz)
+const MOUNT := Rect2(-442, -272, 388, 424)       ## 바람 부는 산
+const EDGE := 40.0
+
 static var here: Country
 
 signal shown                     ## 창의 그림이 바뀌었다
@@ -26,8 +30,10 @@ var corner := Vector2i(-99, -99)         ## 창의 왼쪽 위 칸
 
 var _index: Resource
 var _water: ShaderMaterial
+var _trees: CountryTrees
 var _looks: Array[ShaderMaterial] = []   # 땅의 그림을 읽는 재질들
-var _have := {}
+var _have := {}                          # 걸어 다닐 수 있는 칸
+var _land := {}                          # 그림이 있는 칸
 var _far: Image
 var _heights: Image                      # 창의 높이
 var _maps := {}                          # 창의 그림들
@@ -54,6 +60,8 @@ func _ready() -> void:
 	cells = _index.get_meta("cells")
 	for at: Vector2i in _index.get_meta("have"):
 		_have[at] = true
+	for i in cells.x * cells.y:
+		_land[Vector2i(i % cells.x, i / cells.x)] = true
 	_far = _index.get_meta("h")
 	ground = ShaderMaterial.new()
 	ground.shader = load(FOLDER + "shaders/ground.gdshader")
@@ -68,11 +76,12 @@ func _ready() -> void:
 		ground.set_shader_parameter({"m": "far_cover", "c": "far_tint"}[part], ImageTexture.create_from_image(image))
 	ground.set_shader_parameter("country", Vector4(origin.x, origin.y, cells.x * CELL, cells.y * CELL))
 	_looks.append(ground)
-	add_child(CountryTiles.new(Rect2(origin, Vector2(cells) * CELL), ground))
+	add_child(CountryTiles.new(Rect2(origin, Vector2(cells) * CELL).grow(4096.0), ground))
 	_lay_sea()
 	add_child(WildGrass.new(false, true))
 	add_child(WildGrass.new(true, true))
-	add_child(CountryTrees.new())
+	_trees = CountryTrees.new()
+	add_child(_trees)
 	add_child(CountryBridges.new(_index.get_meta("bridges")))
 
 
@@ -169,7 +178,7 @@ func look_at_map(part: String, x: float, z: float) -> Color:
 
 ## 풀(또는 밭에 심은 것)이 자랄 수 있는 칸인가
 func grows(x: float, z: float, wide: float, sown: bool) -> bool:
-	if _maps.is_empty() or not holds(Vector3(x, 0, z)):
+	if _maps.is_empty() or Wilds.AREA.encloses(Rect2(x, z, wide, wide)) or not wild(x, z):
 		return false
 	var middle := Vector2(x, z) + Vector2(wide, wide) * 0.5
 	var cover := look_at_map("m", middle.x, middle.y)
@@ -210,7 +219,8 @@ func _physics_process(_delta: float) -> void:
 	var player: Node3D = get_tree().get_first_node_in_group("player")
 	if player != null:
 		follow(player.global_position)
-		_sink_fog(player.global_position, _delta)
+		if open(player.global_position) or Wilds.holds(player.global_position):
+			_sink_fog(player.global_position, _delta)
 
 
 ## 골짜기에 까는 안개는 둘레에서 가장 낮은 땅에 맞춰 가라앉힌다. 그러지 않으면 바닷가의 낮은 땅이 온통 뿌옇다
@@ -235,6 +245,9 @@ func follow(at: Vector3) -> void:
 		_task = -1
 		_show()
 	var middle := (Vector2(at.x, at.z) - origin) / CELL
+	if (Vector2(corner) + Vector2(WIN, WIN) * 0.5 - middle).length() > 1.8:          # 멀리 옮겨 왔다
+		arrive(at)
+		return
 	if _task < 0 and (Vector2(corner) + Vector2(WIN, WIN) * 0.5 - middle).abs() > Vector2(0.75, 0.0) or _task < 0 and absf(corner.y + WIN * 0.5 - middle.y) > 0.75:
 		_fetch(Vector2i((middle - Vector2(WIN, WIN) * 0.5).round()))
 	if _heights != null:
@@ -359,7 +372,7 @@ func _lay(at: Vector2) -> void:
 	for r in range(from.y, upto.y + 1):
 		for c in range(from.x, upto.x + 1):
 			var key := Vector2i(c, r)
-			if not _firm.has(key) and holds(Vector3((c + 0.5) * FIRM, 0, (r + 0.5) * FIRM)):
+			if not _firm.has(key) and holds(Vector3((c + 0.5) * FIRM, 0, (r + 0.5) * FIRM)) and not _built(Rect2(Vector2(key) * FIRM, Vector2(FIRM, FIRM))):
 				_firm[key] = _floor(Vector2(key) * FIRM)
 	for key: Vector2i in _firm.keys():
 		if (Vector2(key) * FIRM + Vector2(FIRM, FIRM) * 0.5).distance_to(at) > REACH * 2.2:
@@ -367,12 +380,19 @@ func _lay(at: Vector2) -> void:
 			_firm.erase(key)
 
 
+## 제 땅을 따로 가진 네모 안에 통째로 들었는가
+static func _built(box: Rect2) -> bool:
+	return Wilds.AREA.encloses(box) or TOWN.encloses(box) or MOUNT.encloses(box)
+
+
 func _floor(at: Vector2) -> StaticBody3D:
 	var n := int(FIRM / 2.0)
 	var v := PackedVector3Array()
 	for r in n + 1:
 		for c in n + 1:
-			v.append(Vector3(c * 2.0, _high(at.x + c * 2.0, at.y + r * 2.0), r * 2.0))
+			var p := at + Vector2(c, r) * 2.0
+			var deep := minf(minf(p.x - Wilds.AREA.position.x, Wilds.AREA.end.x - p.x), minf(p.y - Wilds.AREA.position.y, Wilds.AREA.end.y - p.y))
+			v.append(Vector3(c * 2.0, _high(p.x, p.y) if deep < 0.0 else Wilds.height(p.x, p.y) - minf(deep * 0.5, 1.5), r * 2.0))      # 촘촘한 벌판과는 가장자리에서 꼭 맞고, 그 안에서는 밑으로 숨는다
 	var t := PackedVector3Array()
 	for r in n:
 		for c in n:
@@ -391,6 +411,42 @@ func _floor(at: Vector2) -> StaticBody3D:
 	return body
 
 
-## 이미 지은 땅이 아닌, 밑땅이 드러나는 자리인가
+## 나무를 심을 수 있는 자리인가. 옛 마을의 터만 뺀다. 촘촘한 벌판 안은 땅의 그림이 막는다
 static func wild(x: float, z: float) -> bool:
-	return holds(Vector3(x, 0, z))
+	return here._land.has(here._cell(x, z)) and not old(x, z)
+
+
+## 마을과 숲, 도시, 산이 선 옛 땅. 저마다 제 땅을 따로 갖고 있다
+static func old(x: float, z: float) -> bool:
+	return TOWN.has_point(Vector2(x, z)) or MOUNT.has_point(Vector2(x, z))
+
+
+## 밑땅이 드러나 있어 걸어 다니는 자리인가
+static func open(at: Vector3) -> bool:
+	return not Wilds.fine(at.x, at.z) and not old(at.x, at.z) and holds(at)
+
+
+## 더 갈 수 없는 쪽. 나라의 끝과, 아직 길을 내지 않은 옛 땅의 뒤쪽
+func limit(at: Vector3) -> Vector3:
+	var out := Vector3.ZERO
+	var flat := Vector2(at.x, at.z)
+	for way: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+		var to := flat + way * EDGE
+		if not _have.has(_cell(to.x, to.y)):
+			out += Vector3(way.x, 0, way.y)
+	if open(at):
+		for rect: Rect2 in [TOWN, MOUNT]:
+			var near := flat.clamp(rect.position, rect.end)
+			if near.distance_to(flat) < 9.0:
+				out += Vector3(near.x - flat.x, 0, near.y - flat.y).normalized()
+	return out
+
+
+static func name_at(_at: Vector3) -> String:
+	return "아우렌펠트"
+
+
+## 마을 안에서는 먼 산의 나무를 하나씩 그리지 않고 숲의 빛깔로만 칠한다
+func near_trees(on: bool) -> void:
+	_trees.visible = on
+	ground.set_shader_parameter("crowd", Vector2(540, 760) if on else Vector2(90, 160))

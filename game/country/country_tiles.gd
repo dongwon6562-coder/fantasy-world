@@ -57,7 +57,8 @@ func _choose(at: Vector2, wide: float, wanted: Dictionary) -> void:
 		for k in 4:
 			_choose(at + Vector2(k & 1, k >> 1) * wide * 0.5, wide * 0.5, wanted)
 		return
-	wanted[Vector3(at.x, at.y, wide)] = true
+	if not Wilds.AREA.encloses(Rect2(at, Vector2(wide, wide))):          # 벌판은 제 땅을 그린다
+		wanted[Vector3(at.x, at.y, wide)] = true
 
 
 func _place(key: Vector3) -> MeshInstance3D:

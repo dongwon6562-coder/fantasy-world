@@ -16,6 +16,9 @@ func _initialize() -> void:
 	far.m.fill(Color(0, 0, 0.9, 0))
 	far.c.fill(Color(0.7, 0.7, 0.45, 0))
 	var have := []
+	var near := {}
+	for at: Array in base.have:
+		near[Vector2i(at[0], at[1])] = true
 	for file: String in DirAccess.get_files_at(from):
 		if not file.ends_with(".bin"):
 			continue
@@ -27,8 +30,9 @@ func _initialize() -> void:
 		cell.set_meta("c", raw.slice(n * 6, n * 10))
 		cell.set_meta("k", raw.slice(n * 10, n * 10 + 2048))
 		cell.set_meta("w", raw.slice(n * 10 + 2048, n * 10 + 2048 + 128 * 128 * 4))
-		ResourceSaver.save(cell, to + file.get_basename() + ".res", ResourceSaver.FLAG_COMPRESS)
-		have.append(at)
+		if near.has(at):              # 나라 밖의 칸은 먼 그림에만 담는다
+			ResourceSaver.save(cell, to + file.get_basename() + ".res", ResourceSaver.FLAG_COMPRESS)
+			have.append(at)
 		for r in 64:
 			for c in 64:
 				far.h.set_pixel(at.x * 64 + c, at.y * 64 + r, Color(raw.decode_u16((r * 4 * 256 + c * 4) * 2) * 0.02 - 80.0, 0, 0))

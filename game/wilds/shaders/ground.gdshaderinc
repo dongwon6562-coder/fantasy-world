@@ -18,6 +18,7 @@ void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 #ifdef COUNTRY
 	at.y = height_at(at.xz) - UV.y * (0.3 + 0.02 * MODEL_MATRIX[0].x);
+	at.y -= sunk(at.xz, MODEL_MATRIX[0].x / 32.0, distance(at.xz, CAMERA_POSITION_WORLD.xz));
 	at.y += canopy(at.xz, distance(at.xz, CAMERA_POSITION_WORLD.xz)) * (7.0 + 6.0 * hash12(at.xz * 0.37));
 #else
 	at.y = texelFetch(height_tex, ivec2(clamp(floor(at.xz - AREA.xy + 0.5), vec2(0.0), AREA.zw)), 0).r - UV.y * UV.x;

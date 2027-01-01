@@ -24,16 +24,21 @@ func _process(_delta: float) -> void:
 	var eye := Vector2(camera.global_position.x, camera.global_position.z)
 	if eye.distance_to(_eye) < 20.0:
 		return
-	_eye = eye
+	var near := SEEN          # 한 번에 하나씩, 가까운 것부터 짓는다
+	var next := -1
 	for i in _all.size():
 		var away := eye.distance_to(Vector2(_all[i][0], _all[i][1]))
-		if away < SEEN and not _built.has(i):
-			_built[i] = _build(_all[i])
-			add_child(_built[i])
-			return
+		if away < near and not _built.has(i):
+			near = away
+			next = i
 		elif away > SEEN + 100.0 and _built.has(i):
 			_built[i].queue_free()
 			_built.erase(i)
+	if next < 0:
+		_eye = eye
+		return
+	_built[next] = _build(_all[next])
+	add_child(_built[next])
 
 
 func _build(one: Array) -> StaticBody3D:
@@ -77,6 +82,12 @@ func _build(one: Array) -> StaticBody3D:
 		_quad(tool, Vector3(a, top[i], -half), Vector3(b, top[i + 1], -half), Vector3(b, top[i + 1], half), Vector3(a, top[i], half), Vector3.UP, 1.0)
 		var tilt := Vector3(low[i + 1] - low[i], -(b - a), 0).normalized()
 		_quad(tool, Vector3(a, low[i], -half - 0.34), Vector3(b, low[i + 1], -half - 0.34), Vector3(b, low[i + 1], half + 0.34), Vector3(a, low[i], half + 0.34), tilt, 0.55)
+	for end: float in [-1.0, 1.0]:          # 땅이 조금 낮아도 걸려 넘어지지 않게, 다리 끝의 돌바닥을 땅속까지 비스듬히 잇는다
+		var x := end * long * 0.5
+		var far := x + end * 4.5
+		_quad(tool, Vector3(x, 0, -half), Vector3(far, -1.5, -half), Vector3(far, -1.5, half), Vector3(x, 0, half), Vector3(end * 0.3, 1, 0).normalized(), 0.95)
+		for side: float in [-1.0, 1.0]:
+			_quad(tool, Vector3(x, 0, side * half), Vector3(far, -1.5, side * half), Vector3(far, -3.0, side * half), Vector3(x, -3.0, side * half), Vector3(0, 0, side), 0.8)
 	for k in range(1, arches):              # 물살을 가르는 뾰족한 기둥
 		var x := -long * 0.5 + bay * k
 		for side: float in [-1.0, 1.0]:

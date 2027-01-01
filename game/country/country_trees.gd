@@ -5,6 +5,10 @@ extends WildTrees
 const GAP := 6.5                 ## 숲에서 나무 사이(m)
 
 
+## 홀로 선 것이 받는 하늘빛. 숲속에서는 더 어둡다
+const OPEN := {"fir_a": 0.46, "fir_b": 0.46, "elder_a": 0.45, "elder_b": 0.45}
+
+
 func _init() -> void:
 	_low = -60.0
 	_top = 800.0
@@ -68,5 +72,5 @@ func _grown(key: Vector2i) -> Dictionary:
 			continue
 		if not grown.has(kind):
 			grown[kind] = []
-		grown[kind].append(row(Vector3(x, Country.height(x, z) - (0.12 * size if kind == "block" else 0.10), z), dice.randf() * TAU, size, 1.0 - 0.75 * wood, dice.randf()))
+		grown[kind].append(row(Vector3(x, Country.height(x, z) - (0.12 * size if kind == "block" else 0.10), z), dice.randf() * TAU, size, lerpf(OPEN.get(kind, 0.9), OPEN.get(kind, 0.9) * 0.7, wood), dice.randf()))
 	return grown
