@@ -3,9 +3,10 @@ extends RefCounted
 ## 마을과 숲에 사는 동물의 재질
 
 ## 촘촘한 털을 그리는 거리(미터)
-const NEAR := {cat = 3.5, chick = 2.0, dog = 6.0, doe = 9.0, stag = 9.0, ibex = 9.0, nanny = 9.0}
+const NEAR := {bear = 11.0, cat = 3.5, chick = 2.0, dog = 6.0, doe = 9.0, stag = 9.0, ibex = 9.0, nanny = 9.0}
 const MANE := 4.0                ## 갈기를 올올이 그리는 거리
 const EYES := {
+	bear = {inner = Vector3(0.030, 0.012, 0.006), outer = Vector3(0.060, 0.026, 0.010), pupil = Vector2.ONE, pupil_size = 0.40, iris_size = 1.05},
 	cat = {inner = Vector3(0.34, 0.30, 0.05), outer = Vector3(0.20, 0.27, 0.07), pupil = Vector2(2.6, 0.62), pupil_size = 0.42, iris_size = 1.05},
 	dog = {inner = Vector3(0.040, 0.018, 0.008), outer = Vector3(0.075, 0.033, 0.013), pupil = Vector2.ONE, pupil_size = 0.42, iris_size = 1.04},
 	chick = {inner = Vector3(0.008, 0.005, 0.004), outer = Vector3(0.02, 0.012, 0.008), pupil = Vector2.ONE, pupil_size = 0.5, iris_size = 1.05},

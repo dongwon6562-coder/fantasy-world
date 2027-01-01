@@ -85,10 +85,14 @@ def motherwood():
             for i in range(11): a = i * 2.4 + .8; y = self.g.uniform(19, 31); self.branch(np.array([np.sin(a), 0, np.cos(a)]) * (girth(y) - .3) + UP * y, oak.norm(np.array([np.sin(a), .25, np.cos(a)])), self.g.uniform(7, 12), self.g.uniform(.5, .9), 2)
     t = Crown(97, wild=.15, rise=.10, depth=3)
     for tag, sides, keep, step, share, size in (("@near", 14, .16, 2, .62, 4.4), ("@far", 7, .4, 4, .26, 6.8)):
-        w = t.wood(sides, keep, step); w[4][:, 2] = .9; RAW(n + tag, "oldbark", *w); l = t.leaves(share, size); RAW(n + tag, "bigleaf", *l); print("  어미 나무의 가지", tag, len(w[1]), "잎", len(l[1]), "꼭대기", l[0][:, 1].max().round(1))
+        w = t.wood(sides, keep, step); w = list(w); w[4][:, 2] = .9; w[1] = w[1][~inroom(w[0][w[1]].mean(1), 1.0)]; RAW(n + tag, "oldbark", *w); l = list(t.leaves(share, size)); l[1] = l[1][~inroom(l[0][l[1]].mean(1), 2.6)]; RAW(n + tag, "bigleaf", *l)          # 꼭대기 방에 들어온 잎은 뺀다; print("  어미 나무의 가지", tag, len(w[1]), "잎", len(l[1]), "꼭대기", l[0][:, 1].max().round(1))
     for i in range(70):          # 밑동의 이끼와 선반 버섯
         a = g.uniform(.3, TAU - .3); y = g.uniform(.5, 13) ** 1.0; r = girth(y) + outer(np.array(a), y) - .15; s = g.uniform(.35, 1.1); q = np.linspace(-1.5, 1.5, 9); f = np.linspace(0, 1, 4)[:, None]; c = V(np.sin(a) * r, y, np.cos(a) * r); o, sd = V(np.sin(a), 0, np.cos(a)), V(np.cos(a), 0, -np.sin(a)); P = c + (np.cos(q)[None] * f * s * .8)[..., None] * o + (np.sin(q)[None] * f * s)[..., None] * sd
         skin(n, "mushcap", P + UP * (.14 * s * (1 - f ** 2))[..., None], .8, out=UP, tone=.9); skin(n, "mushstem", P - UP * .05 * s, .8, out=-UP, tone=.7)
+    q = np.linspace(0, TAU, 97)          # 지붕: 오그라든 나무가 덮고, 가운데의 구멍으로 빛이 든다
+    for tag, m in (("", 12), ("@far", 5)):
+        f = np.linspace(1, 0, m)[:, None]; r = 2.5 + .7 * np.cos(3 * q + 1)[None] * (1 - f) + .4 * np.cos(7 * q)[None] * (1 - f) + (inner(HIGH) + .9 - 2.5) * f; fold = .22 * np.abs(np.cos(q * 13 + f * 5)) + .25 * fbm(np.sin(q)[None] * r * .8, np.cos(q)[None] * r * .8, 957, 3); y = dome(r)
+        P = np.stack(np.broadcast_arrays(np.sin(q)[None] * r, y + fold, np.cos(q)[None] * r), -1); skin(n + tag, "oldbark", P, 2.4, out=-UP, tone=.5, uv=P[..., [0, 2]] / 2.4); sheet_(n + tag, "oldbark", P + UP * .7, 2.4, UP, tone=.9); sheet_(n + tag, "oldbark", np.stack([P[-1], P[-1] + UP * .35, P[-1] + UP * .7], 0), 2.4, -np.stack([np.sin(q), 0 * q, np.cos(q)], -1), tone=.7)
     # 부딪히는 면: 겉과 속의 벽
     for R, m in ((lambda y: girth(y) + .3, 26), (inner, 26)):
         ys = np.array([-1.5, DOOR[1] - .3, 14., 24., 31., 36.5]); a = np.linspace(np.arcsin(DOOR[0] / 9.5), TAU - np.arcsin(DOOR[0] / 9.5), m); P = np.array([[(np.sin(q) * R(y), y, np.cos(q) * R(y)) for q in a] for y in ys]); skin(n, "solid", P, 1)
@@ -100,9 +104,15 @@ def motherwood():
 def spiral(f): a = A0 + (A1 - A0) * f; return a, .12 + (FLOOR - .12) * f
 
 
+def dome(r): return HIGH - .5 + 5.2 * np.sqrt(np.clip(1 - (r / (inner(HIGH) + .9)) ** 2, 0, 1))          # 꼭대기 방의 지붕
+
+
+def inroom(p, more): r = np.hypot(p[:, 0], p[:, 2]); return (p[:, 1] > FLOOR - 1) & (r < np.where(p[:, 1] < HIGH, inner(np.minimum(p[:, 1], HIGH)), 99) + more) & (p[:, 1] < dome(r) + more)
+
+
 def motherin():
     """어미 나무의 속"""
-    n = "motherin"; g = rng(960); a = np.linspace(0, TAU, 41); f = np.linspace(0, 1, 9)[:, None]; r = f * 9.6; skin(n, "litter", np.stack(np.broadcast_arrays(np.sin(a)[None] * r, .05 + .10 * fbm(np.sin(a)[None] * r * .6, np.cos(a)[None] * r * .6, 961, 3), np.cos(a)[None] * r), -1), 2.0, out=UP, tone=.8)          # 바닥
+    n = "motherin"; g = rng(960); a = np.linspace(0, TAU, 41); f = np.linspace(0, 1, 9)[:, None]; r = f * 9.6; skin(n, "litter", np.stack(np.broadcast_arrays(np.sin(a)[None] * r, .05 + .10 * fbm(np.sin(a)[None] * r * .6, np.cos(a)[None] * r * .6, 961, 3), np.cos(a)[None] * r), -1), 2.0, out=UP, tone=.8, uv=np.stack([np.sin(a)[None] * r, np.cos(a)[None] * r], -1) / 2.0)          # 바닥
     N = 300; W_ = 2.7
     for i in range(N):          # 벽에서 돋은 널과 버섯의 턱
         (p, h), (q, k) = spiral(i / N), spiral((i + 1) / N); R = inner(h) + .25; r0 = R - W_ + g.uniform(-.12, .08); w = (q - p) * (R - W_ / 2) + .03; put(n, "driftwood", beam(V(np.sin(p) * r0, h - .05, np.cos(p) * r0), V(np.sin(p) * R, h - .05 + .03, np.cos(p) * R), w, .09, i, up=UP), tone=g.uniform(.4, .85))
@@ -117,7 +127,7 @@ def motherin():
     hole = (A1 - 1.15, A1 + .02); m = 72; b = np.linspace(hole[1], hole[0] + TAU, m + 1); RR = inner(FLOOR) + .25; inner_r = RR - W_ - .15
     for tag, a_, r0, r1 in (("ring", b, inner_r, RR), ("disc", np.linspace(0, TAU, m + 1), .0, inner_r)):
         f = np.linspace(0, 1, 4 if tag == "ring" else 8)[:, None]; rr = r0 + (r1 - r0) * f; yy = lambda a_, rr: FLOOR - .02 + .07 * fbm(np.sin(a_)[None] * rr * .7, np.cos(a_)[None] * rr * .7, 963, 3)
-        P = np.stack(np.broadcast_arrays(np.sin(a_)[None] * rr, yy(a_, rr), np.cos(a_)[None] * rr), -1); skin(n, "litter", P, 2.2, out=UP, tone=1.0); skin(n, "heartwood", P - UP * .45, 2.5, out=-UP, tone=.5)
+        P = np.stack(np.broadcast_arrays(np.sin(a_)[None] * rr, yy(a_, rr), np.cos(a_)[None] * rr), -1); skin(n, "litter", P, 2.2, out=UP, tone=.8, uv=P[..., [0, 2]] / 2.2); skin(n, "heartwood", P - UP * .45, 2.5, out=-UP, tone=.5)
         Q = np.array([[(np.sin(q) * r_, FLOOR, np.cos(q) * r_) for r_ in (r0, r1)] for q in a_[::4]]); skin(n, "solid", Q, 1)
     c = np.linspace(hole[0], hole[1], 9); skin(n, "heartwood", np.array([[(np.sin(q) * inner_r, FLOOR + yy, np.cos(q) * inner_r) for yy in (.06, -.45)] for q in c]), 1.5, out=np.stack([np.sin(c), 0 * c, np.cos(c)], -1)[:, None], tone=.6); skin(n, "heartwood", np.array([[(np.sin(hole[0]) * r_, FLOOR + yy, np.cos(hole[0]) * r_) for yy in (.06, -.45)] for r_ in (inner_r, RR)]), 1.5, out=V(np.cos(hole[0]), 0, -np.sin(hole[0])), tone=.6)
     for i in range(13): q0, q1 = [hole[0] + (hole[1] - .25 - hole[0]) * k / 12 for k in (i, i + 1)]; i < 12 and [rod(n, "driftwood", V(np.sin(q0) * (inner_r - .15), FLOOR + yy, np.cos(q0) * (inner_r - .15)), V(np.sin(q1) * (inner_r - .15), FLOOR + yy, np.cos(q1) * (inner_r - .15)), .05, 6, .6) for yy in (.95, .5)]; i % 3 == 0 and rod(n, "driftwood", V(np.sin(q0) * (inner_r - .15), FLOOR - .1, np.cos(q0) * (inner_r - .15)), V(np.sin(q0) * (inner_r - .15), FLOOR + 1.1, np.cos(q0) * (inner_r - .15)), .07, 6, .6)
@@ -132,7 +142,7 @@ def motherin():
     for i, (y, s) in enumerate(((9.5, 8.5), (17.5, 9.5), (25.5, 9.0))): web(n, (g.uniform(-1, 1), y, g.uniform(-1, 1)), (.15 * (i - 1), 1, .12), s, V(1, 0, .3 * i), i, -.10)          # 가운데를 가로지르는 줄
     for i in range(9): q = i / 9 * TAU + .3; y = FLOOR + g.uniform(2.5, 4.3); R = inner(y) - .9; web(n, V(np.sin(q) * R, y, np.cos(q) * R), (-np.sin(q), g.uniform(-.5, .1), -np.cos(q)), g.uniform(4, 5.5), UP, i)
     for i in range(44):          # 알 무더기
-        k = i % 4; q = (A1 + 1.3, A1 + 2.6, A1 + 3.7, A1 + 4.7)[k] + g.normal(0, .14); R = inner(FLOOR) - .6 - abs(g.normal(0, .55)); s = g.uniform(.34, .7); put(n, "silk", turn(stone((s, s * 1.25, s), i % 7, sub=3), i, (np.sin(q) * R, FLOOR + s * .45 + .35 * (i % 3 == 0), np.cos(q) * R)), tone=g.uniform(.7, 1.05))
+        k = i % 4; q = (A1 + 1.3, A1 + 2.6, A1 + 3.7, A1 + 4.7)[k] + g.normal(0, .14); R = inner(FLOOR) - .6 - abs(g.normal(0, .55)); s = g.uniform(.34, .7); put(n, "silk", turn(stone((s, s * 1.25, s), i % 7, sub=3), i, (np.sin(q) * R, FLOOR + s * .45 + .35 * (i % 3 == 0), np.cos(q) * R)), tone=g.uniform(.4, .7))
     for i in range(12): cocoon(n, *(lambda q, y, L: ((np.sin(q) * (inner(y) - 1.5), y, np.cos(q) * (inner(y) - 1.5)), L))(g.uniform(0, TAU), g.uniform(FLOOR + 3.2, FLOOR + 4.6), g.uniform(.8, 1.7)), 980 + i)
     for i in range(6): p, h = spiral(.12 + i * .14); cocoon(n, (np.sin(p + .2) * (inner(h) - 2.9), h + 4.2, np.cos(p + .2) * (inner(h) - 2.9)), 1.5, 990 + i)
 
@@ -336,15 +346,12 @@ def loghaul():
 def rottree():
     """검게 썩어 죽은 나무. 가지는 비틀렸고 검은 진이 흐른다"""
     n = "rottree"; g = rng(1220)
-    def grow(p, d, L, r, k):
-        m = max(4, int(L / .62)); q = p
-        for i in range(m):
-            d = d + g.normal(0, .20, 3) + V(0, .05 if k < 1 else -.03, 0); d /= np.linalg.norm(d); e = q + d * L / m; r0, r1 = r * (1 - .9 * i / m), r * (1 - .9 * (i + 1) / m); (rod if r0 < .12 else lambda n_, s, a, b, rr, sd, t: put(n_, s, log(tuple(a), tuple(b), rr, i, sides=sd, ends=False)[0], tone=t))(n, "rotwood", q, e + d * .05, (r0 + r1) / 2, 6 if r0 < .12 else 11, g.uniform(.6, 1))
-            if k < 3 and i >= (4 if k == 0 else 1) and g.random() < (.8 if k < 2 else .45): s = g.normal(0, 1, 3); s -= s @ d * d; s /= np.linalg.norm(s); dd = d * .3 + s + V(0, .1, 0); grow(e, dd / np.linalg.norm(dd), L * g.uniform(.38, .58), r1 * .55, k + 1)
-            q = e
-    grow(V(0, -.4, 0), V(.05, 1, .02), 11., .72, 0); solid(n, (0, 3, 0), (1.2, 7, 1.2))
-    for i in range(8): q = i / 8 * TAU; put(n, "rotwood", log((np.cos(q) * .3, 1.0, np.sin(q) * .3), (np.cos(q) * 2.1, -.25, np.sin(q) * 2.1), .22, i, sides=8)[0], tone=.8)
-    for i in range(26): q = g.uniform(0, TAU); y = g.uniform(.4, 6); r = .62 - .03 * y; L = g.uniform(.3, 1.5); rod(n, "ooze", (np.cos(q) * r, y, np.sin(q) * r), (np.cos(q) * (r + .03), y - L, np.sin(q) * (r + .03)), g.uniform(.02, .06), 6, 1)
+    import giant
+    class Rot(giant.Giant):
+        def walk(self, at, way, long, r0, r1, wild, rise, step=.5): return oak.Tree.walk(self, at, way, long, r0, r1, wild, rise, step)          # 줄기도 비틀린다
+    t = Rot(seed=61, high=17., r=1.45, fork=6, spread=1.15, limb=12., rise=.0, wild=.34, flare=1.6, lean=.05, low=0); w = t.wood(14, .12, 1); w = list(w); K = .40; w[0] = w[0] * K; w[2] = w[2] * 1.0; w[4][:, 2] = .8; RAW(n, "rotwood", *w); print("  썩은 나무", len(w[1]), w[0].max(0).round(1)); solid(n, (0, 3, 0), (1.3, 7, 1.3))
+    b = w[0]; low = b[(b[:, 1] > .8) & (b[:, 1] < 7)]
+    for i in range(22): p = low[g.integers(len(low))]; o = np.array([p[0], 0, p[2]]); o /= np.linalg.norm(o) + 1e-6; L = g.uniform(.25, .9); rod(n, "ooze", p - o * .03, p - o * .035 - UP * L, g.uniform(.02, .05), 6, 1)          # 검은 진
 
 
 def rotpool():

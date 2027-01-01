@@ -46,6 +46,11 @@ func _ready() -> void:
 		var lamp := _lamp(MOTHER + Vector3(sin(a) * 5.0, high, cos(a) * 5.0), BLUE, 13.0)
 		lamp.set_meta("always", true)
 		_glows.append(lamp)
+	for i in 4:          # 꼭대기 방: 알 무더기와 버섯의 빛
+		var a := i * TAU / 4.0 + 0.5
+		var lamp := _lamp(MOTHER + Vector3(sin(a) * 6.2, TOP + 2.6, cos(a) * 6.2), BLUE, 13.0)
+		lamp.set_meta("always", true)
+		_glows.append(lamp)
 	_kettle = HearthFire.new()
 	_kettle.setup(Vector3.ZERO, 0.5, 8.0)
 	_kettle.position = Wilds.on(KETTLE.x, KETTLE.y, 0.12)
