@@ -1,0 +1,172 @@
+{
+	"title": "온천지기 헤트비히",
+	"make": {
+		"sex": "woman",
+		"stand": "woman",
+		"face": {
+			"30": 0.5,
+			"7": 0.42
+		},
+		"body": [
+			1.15,
+			1.2,
+			0.1
+		],
+		"seed": 4803,
+		"smile": 1.0,
+		"skin": {
+			"kind": "woman_middle",
+			"red": 1.25,
+			"tone": [
+				0.93,
+				0.845,
+				0.785
+			],
+			"freckles": 0.4,
+			"lines": [
+				0.45,
+				0.25,
+				0.6,
+				0.5
+			],
+			"seed": 4803,
+			"moles": 3,
+			"tired": 0.15,
+			"hand": [
+				1.0,
+				0.84,
+				0.77
+			]
+		},
+		"hair": {
+			"head": "bun",
+			"beard": "none",
+			"grey": 0.3,
+			"thin": 0.45,
+			"brow": [
+				0.9,
+				1.0,
+				0.2
+			]
+		},
+		"wear": [
+			"gown",
+			"skirt",
+			"pouch",
+			"shoes"
+		],
+		"leave_out": [],
+		"settings": {
+			"NECK": ".070"
+		},
+		"eye": "blue",
+		"voice": {
+			"name": "F4",
+			"pitch": 0.97,
+			"speed": 0.97
+		},
+		"bones": {
+			"jaw_wide": -1,
+			"eye_big": 1.5,
+			"lips_full": 2,
+			"cheek_wide": 1.5,
+			"nose_up": 0.5
+		},
+		"vary": false
+	},
+	"hair": [
+		[
+			0.2,
+			0.115,
+			0.045
+		],
+		[
+			0.52,
+			0.35,
+			0.165
+		],
+		[
+			0.55,
+			0.46,
+			0.36
+		]
+	],
+	"clothes": {
+		"cloth__gown": [
+			"linen",
+			{
+				"tint": [
+					0.44,
+					0.52,
+					0.5
+				],
+				"stain": [
+					0.33,
+					0.26,
+					0.17
+				],
+				"stain_amount": 0.3,
+				"through": 0.08
+			}
+		],
+		"cloth__skirt": [
+			"wool",
+			{
+				"tint": [
+					0.1,
+					0.15,
+					0.155
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.4,
+				"sheen": 0.45
+			}
+		],
+		"cloth__waistapron": [
+			"linen",
+			{
+				"tint": [
+					0.68,
+					0.63,
+					0.53
+				],
+				"stain": [
+					0.33,
+					0.26,
+					0.17
+				],
+				"stain_amount": 0.3,
+				"through": 0.08
+			}
+		],
+		"leather__shoes": [
+			"leather",
+			{
+				"tint": [
+					0.07,
+					0.048,
+					0.03
+				],
+				"stain": [
+					0.05,
+					0.03,
+					0.02
+				],
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		]
+	},
+	"day": [],
+	"home": {},
+	"topics": [],
+	"lines": {},
+	"moods": {},
+	"chats": []
+}

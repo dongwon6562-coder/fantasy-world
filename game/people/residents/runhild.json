@@ -1,0 +1,194 @@
+{
+	"title": "무덤 지키는 룬힐트",
+	"make": {
+		"sex": "woman",
+		"stand": "woman",
+		"face": {
+			"28": 0.48,
+			"20": 0.4
+		},
+		"body": [
+			-0.6,
+			1.1,
+			1.0
+		],
+		"seed": 4804,
+		"smile": 0.5,
+		"skin": {
+			"kind": "woman_middle",
+			"red": 0.95,
+			"tone": [
+				0.87,
+				0.785,
+				0.71
+			],
+			"freckles": 0,
+			"lines": [
+				0.3,
+				0.35,
+				0.4,
+				0.35
+			],
+			"seed": 4804,
+			"moles": 1,
+			"tired": 0.35,
+			"hand": [
+				0.97,
+				0.82,
+				0.74
+			]
+		},
+		"hair": {
+			"head": "braid",
+			"beard": "none",
+			"grey": 0.22,
+			"thin": 0.45,
+			"brow": [
+				0.7,
+				0.95,
+				0.5
+			]
+		},
+		"wear": [
+			"gown",
+			"skirt",
+			"hood",
+			"sash",
+			"pouch",
+			"shoes"
+		],
+		"leave_out": [
+			"cloth__waistapron"
+		],
+		"settings": {
+			"NECK": ".066"
+		},
+		"eye": "grey",
+		"voice": {
+			"name": "F2",
+			"pitch": 0.91,
+			"speed": 0.9
+		},
+		"bones": {
+			"jaw_wide": -1.5,
+			"eye_big": 2,
+			"lips_full": 2,
+			"nose_long": 0.5
+		},
+		"vary": false
+	},
+	"hair": [
+		[
+			0.022,
+			0.017,
+			0.015
+		],
+		[
+			0.065,
+			0.05,
+			0.042
+		],
+		[
+			0.32,
+			0.31,
+			0.3
+		]
+	],
+	"clothes": {
+		"cloth__gown": [
+			"wool",
+			{
+				"tint": [
+					0.06,
+					0.072,
+					0.082
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.4,
+				"sheen": 0.45
+			}
+		],
+		"cloth__skirt": [
+			"wool",
+			{
+				"tint": [
+					0.052,
+					0.058,
+					0.066
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.55,
+				"sheen": 0.45
+			}
+		],
+		"cloth__hood": [
+			"wool",
+			{
+				"tint": [
+					0.1,
+					0.095,
+					0.085
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.4,
+				"sheen": 0.45
+			}
+		],
+		"leather__belt": [
+			"leather",
+			{
+				"tint": [
+					0.1,
+					0.065,
+					0.04
+				],
+				"stain": [
+					0.05,
+					0.03,
+					0.02
+				],
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		],
+		"leather__shoes": [
+			"leather",
+			{
+				"tint": [
+					0.05,
+					0.037,
+					0.028
+				],
+				"stain": [
+					0.05,
+					0.03,
+					0.02
+				],
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		]
+	},
+	"day": [],
+	"home": {},
+	"topics": [],
+	"lines": {},
+	"moods": {},
+	"chats": []
+}

@@ -126,4 +126,6 @@ func _ground(point: Vector3) -> float:
 	var query := PhysicsRayQueryParameters3D.create(Vector3(at.x, high + climb * big * 0.7, at.z), Vector3(at.x, high - 8.0, at.z))
 	query.exclude = _own_bodies()
 	var hit := _host.get_world_3d().direct_space_state.intersect_ray(query)
-	return hit.position.y / big if hit and hit.normal.y > 0.4 else _root.global_position.y
+	if hit and hit.normal.y > 0.4:
+		return hit.position.y / big
+	return Wilds.height(at.x, at.z) / big if hit.is_empty() and Wilds.holds(at) else _root.global_position.y        # 먼 땅에는 아직 부딪힐 것이 없다

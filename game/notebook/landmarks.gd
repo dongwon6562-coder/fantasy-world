@@ -131,9 +131,23 @@ const PLACES := {
 	"blackrot": ["검게 썩은 숲", Vector3(-340.0, 20.1, 1816.0), "나무가 검게 썩어 가는 데. 그루터기가 어제와 다른 자리에 있다.", 0.0],
 	"fireflies": ["반딧불 웅덩이", Vector3(-1010.0, 8.8, 1800.0), "여름밤이면 반딧불이 별처럼 내려앉는 웅덩이.", 0.0],
 	"bearden": ["곰의 굴", Vector3(-960.0, 19.6, 304.0), "뼈가 흩어진 굴. 주인은 먼저 일어서서 경고한다.", 0.0],
+	"woolvillage": ["양털 마을", Vector3(-545.0, 90.4, 2625.0), "층층이 쌓은 밭둑 위의 마을. 어디서나 물레 도는 소리가 난다.", 0.0],
+	"griffinnest": ["그리핀 둥지", Vector3(-748.0, 156.7, 2612.0), "통나무로 엮은 둥지. 아래에서 올려다보기만 하는 편이 좋다.", 0.0],
+	"windgate": ["바람의 문", Vector3(-452.0, 122.8, 2288.0), "바위 사이로 언제나 바람이 드나드는 문. 종 여럿이 저마다 다른 소리를 낸다.", 0.0],
+	"singstones": ["노래하는 돌", Vector3(-625.0, 108.3, 2810.0), "구멍 난 돌들. 바람이 불면 낮은 소리로 함께 운다.", 0.0],
+	"wingcliff": ["날개 벼랑", Vector3(-500.0, 110.9, 3076.0), "날개를 메고 뛰어내리는 벼랑. 아래의 풀밭까지 바람이 받쳐 준다.", 0.0],
+	"gianttomb": ["거인의 무덤", Vector3(-190.0, 49.8, 3350.0), "배를 엎어 놓은 것 같은 긴 봉분. 문이 사람의 것보다 네 배 높다.", 0.0],
+	"steamvale": ["김 나는 골짜기", Vector3(-855.0, 7.8, 3852.0), "땅에서 더운물이 솟는 골짜기. 눈이 와도 여기는 쌓이지 않는다.", 0.0],
+	"tornmill": ["찢긴 풍차", Vector3(-235.0, 26.7, 2690.0), "날개가 뜯겨 나간 풍차. 벽에 커다란 손자국이 남아 있다.", 0.0],
+	"giantsteps": ["거인의 발자국", Vector3(-1180.0, 45.9, 3310.0), "물이 고인 발자국들. 한 걸음이 사람의 여덟 걸음이다.", 0.0],
+	"highpasture": ["여름 목장", Vector3(-1340.0, 25.7, 2560.0), "여름이면 양 떼가 올라오는 높은 풀밭.", 0.0],
+	"kitehill": ["연 날리는 언덕", Vector3(-300.0, 55.2, 2975.0), "하늘에 연이 떠 있으면 바람이 좋은 날이다.", 0.0],
+	"giantkitchen": ["거인의 부엌", Vector3(-590.0, 17.2, 3560.0), "집만 한 솥이 걸린 자리. 재가 따뜻하면 돌아서는 것이 좋다.", 0.0],
+	"stillwood": ["바람 없는 숲", Vector3(-1080.0, 41.6, 3030.0), "언덕에서 여기만 바람이 멎는다. 까닭은 아무도 모른다.", 0.0],
+	"echocave": ["메아리 동굴", Vector3(-961.0, 88.0, 2418.0), "한 번 부르면 네 번 대답하는 굴.", 0.0],
 	"top": ["산꼭대기", Vector3(-237.0, 136.1, -66.0), "마을과 숲과 도시가 모두 내려다보인다.", 0.0],
 }
-const FOUND := ["ruin", "camp", "den", "hollow", "hut", "rope", "nest", "top", "burnt", "battle", "stones", "lake", "stonebridge", "watch", "grove", "wildcave", "kornau", "windmill", "shepherd", "orchard", "aurenbridge", "fisher", "wayinn", "abbey", "quarry", "marsh", "eastgate", "envoycamp", "burntrick", "lakeside", "vinehill", "flooded", "barrow", "deerwood", "boarvale", "islechapel", "kilns", "watermill", "hotspring", "lookout", "southpass", "minetown", "cloudfarm", "bigfalls", "skylake", "silvermine", "ruinfort", "henge", "wolfden", "ibexrock", "lonetower", "swaybridge", "kpass", "naru", "lighthouse", "landing", "whitearch", "wreck", "riverfort", "heathtop", "beeyard", "mossring", "chalkdragon", "limepit", "threadfall", "irontown", "warfield", "warkeep", "soldierbridge", "bluecamp", "blackcamp", "engines", "minemouth", "nameless", "ogrepit", "crowtree", "lostvillage", "coldbeacon", "poppyhill", "hightown", "mothertree", "drowned", "witchhut", "loggers", "fallen", "spidervale", "glowwood", "stagglade", "stoneface", "treewatch", "blackrot", "fireflies", "bearden"]          ## 가 보아야 지도에 적히는 곳
+const FOUND := ["ruin", "camp", "den", "hollow", "hut", "rope", "nest", "top", "burnt", "battle", "stones", "lake", "stonebridge", "watch", "grove", "wildcave", "kornau", "windmill", "shepherd", "orchard", "aurenbridge", "fisher", "wayinn", "abbey", "quarry", "marsh", "eastgate", "envoycamp", "burntrick", "lakeside", "vinehill", "flooded", "barrow", "deerwood", "boarvale", "islechapel", "kilns", "watermill", "hotspring", "lookout", "southpass", "minetown", "cloudfarm", "bigfalls", "skylake", "silvermine", "ruinfort", "henge", "wolfden", "ibexrock", "lonetower", "swaybridge", "kpass", "naru", "lighthouse", "landing", "whitearch", "wreck", "riverfort", "heathtop", "beeyard", "mossring", "chalkdragon", "limepit", "threadfall", "irontown", "warfield", "warkeep", "soldierbridge", "bluecamp", "blackcamp", "engines", "minemouth", "nameless", "ogrepit", "crowtree", "lostvillage", "coldbeacon", "poppyhill", "hightown", "mothertree", "drowned", "witchhut", "loggers", "fallen", "spidervale", "glowwood", "stagglade", "stoneface", "treewatch", "blackrot", "fireflies", "bearden", "woolvillage", "griffinnest", "windgate", "singstones", "wingcliff", "gianttomb", "steamvale", "tornmill", "giantsteps", "highpasture", "kitehill", "giantkitchen", "stillwood", "echocave"]          ## 가 보아야 지도에 적히는 곳
 const NEAR := 9.0
 
 

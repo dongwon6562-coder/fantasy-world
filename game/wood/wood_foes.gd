@@ -20,6 +20,11 @@ const CRY := {"web": "머리 위에서 줄이 흔들린다. 하나가 아니다.
 
 static var here: WoodFoes
 
+var bands: Dictionary = BANDS         ## 이 땅의 무리. 다른 땅(WindFoes)은 제 것을 넣는다
+var files: Dictionary = FILES
+var cries: Dictionary = CRY
+var lasting := ["mother"]        ## 길드에 들지 않았어도 있는 것
+
 var killed := {}                 ## "무리 번호": 잡힌 날
 var mother_taken := false        ## 어미가 품은 것을 거두었는가
 var _out := {}                   # "무리 번호": 적
@@ -53,17 +58,17 @@ func recall(kept: Dictionary) -> void:
 		killed[key] = int(kept.killed[key])
 	mother_taken = kept.get("taken", false)
 	_lies = kept.get("at", [])
-	for band: String in BANDS:
+	for band: String in bands:
 		_put_away(band)
 
 
 ## 의뢰가 붙을 만한가
 func is_back(band: String) -> bool:
-	return range(BANDS[band].who.size()).all(func(i: int) -> bool: return _is_ripe("%s %d" % [band, i]))
+	return range(bands[band].who.size()).all(func(i: int) -> bool: return _is_ripe("%s %d" % [band, i]))
 
 
 func _is_ripe(key: String) -> bool:
-	return not killed.has(key) or Day.count - killed[key] >= BANDS[key.get_slice(" ", 0)].again
+	return not killed.has(key) or Day.count - killed[key] >= bands[key.get_slice(" ", 0)].again
 
 
 func all_of(band: String) -> Array:
@@ -86,7 +91,7 @@ func band_of(who: WoodFoe) -> Array:
 func _put_away(band: String) -> void:
 	for one: Node in all_of(band):
 		one.queue_free()
-	for i in BANDS[band].who.size():
+	for i in bands[band].who.size():
 		_out.erase("%s %d" % [band, i])
 	if band == "mother":
 		call_off()
@@ -109,21 +114,22 @@ func _process(delta: float) -> void:
 		_fell.clear()
 		Memory.risky = false
 	var flat := Vector2(player.global_position.x, player.global_position.z)
-	for band: String in BANDS:
-		var away: float = flat.distance_to(BANDS[band].at)
-		if away > GONE or Indoors.now() != "":
+	for band: String in bands:
+		var away: float = flat.distance_to(bands[band].at)
+		var come: float = bands[band].get("come", COME)
+		if away > come + GONE - COME or Indoors.now() != "":
 			if _ahead.has(band) and not all_of(band).any(func(one: WoodFoe) -> bool: return one.is_hunting()):
 				_put_away(band)
-		elif away < COME and (Requests.joined or band == "mother"):
+		elif away < come and (Requests.joined or band in lasting):
 			if not _ahead.has(band):
-				_ahead[band] = Ahead.new(PackedStringArray(FILES[BANDS[band].who[0][0]]))
+				_ahead[band] = Ahead.new(PackedStringArray(files[bands[band].who[0][0]]))
 			if _ahead[band].is_ready() and _bring(band):
 				return
 
 
 ## 한 번에 하나씩 꺼낸다
 func _bring(band: String) -> bool:
-	for i in BANDS[band].who.size():
+	for i in bands[band].who.size():
 		var key := "%s %d" % [band, i]
 		if _out.has(key):
 			continue
@@ -141,7 +147,7 @@ func _bring(band: String) -> bool:
 
 
 func _make(key: String) -> WoodFoe:
-	var who: Array = BANDS[key.get_slice(" ", 0)].who[int(key.get_slice(" ", 1))]
+	var who: Array = bands[key.get_slice(" ", 0)].who[int(key.get_slice(" ", 1))]
 	var one: WoodFoe
 	match who[0]:
 		"spider":
@@ -154,7 +160,7 @@ func _make(key: String) -> WoodFoe:
 		"mother": one = SpiderMother.new()
 	one.id = key
 	one.lv = who[3]
-	one.hp = HP[who[0]] * (1.0 + 0.06 * (who[3] - BANDS[key.get_slice(" ", 0)].who[0][3]))
+	one.hp = HP[who[0]] * (1.0 + 0.06 * (who[3] - bands[key.get_slice(" ", 0)].who[0][3]))
 	one.home = Wilds.on(who[1], who[2])
 	one.way = who[4] if who[0] != "spider" else randf() * TAU
 	one.den = self
@@ -171,13 +177,13 @@ func stir(who: WoodFoe) -> void:
 			Memory.save()
 		Memory.risky = true
 		_hot[band] = true
-		if CRY.has(band):
-			get_tree().call_group("notice", "tell", CRY[band])
-			get_tree().call_group("notebook", "learn", "woodspider")
+		if cries.has(band):
+			get_tree().call_group("notice", "tell", cries[band])
+			get_tree().call_group("notebook", "learn", who.title())
 	for one: WoodFoe in band_of(who):
 		if one == who:
 			one.rouse()
-		elif not one.is_hunting() and (who is WoodSpider or one.global_position.distance_to(who.global_position) < 9.0) and one.global_position.distance_to(who.global_position) < 26.0:
+		elif not one.is_hunting() and (who is WoodSpider or who is BladeBird or one.global_position.distance_to(who.global_position) < 9.0) and one.global_position.distance_to(who.global_position) < 26.0:
 			get_tree().create_timer(randf_range(0.3, 1.6)).timeout.connect(func() -> void:
 				if is_instance_valid(one) and not one.is_out() and not one.is_hunting():
 					one.rouse())
@@ -191,7 +197,7 @@ func seat_of(who: WoodFoe) -> float:
 
 ## 한꺼번에 덤비는 것은 most까지다
 func may_strike(who: WoodFoe, most: int) -> bool:
-	return living().filter(func(one: WoodFoe) -> bool: return one != who and one.state in ["crouch", "leap", "bite", "root", "smash", "sweep"]).size() < most
+	return living().filter(func(one: WoodFoe) -> bool: return one != who and one.state in ["crouch", "leap", "bite", "root", "smash", "sweep", "dash", "peck", "kick"]).size() < most
 
 
 ## 어미가 부른 새끼들. 알 무더기에서 기어 나온다
@@ -230,7 +236,7 @@ func lost(who: WoodFoe) -> void:
 		for one: Variant in _brood.duplicate():      # 새끼들도 함께 오그라든다
 			if is_instance_valid(one) and one.state != "dead":
 				one.slain_by(one.global_position)
-	elif who is WoodSpider and who.state == "dead" and _fell[band] >= BANDS[band].who.size() - 2:
+	elif (who is WoodSpider or who is BladeBird) and who.state == "dead" and _fell[band] >= bands[band].who.size() - 2:
 		for one: WoodFoe in band_of(who):
 			if one != who and randf() < 0.7:
 				one.run_away()

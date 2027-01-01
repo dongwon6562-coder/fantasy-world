@@ -153,7 +153,11 @@ func _process(delta: float) -> void:
 
 func lean() -> void:
 	super()
-	body._rest_pose.neck += Vector3(13.0 * guard, 0, 0)        # 작은 사람을 내려다본다
+	var rest: Dictionary = body._rest_pose
+	rest.neck += Vector3(13.0 * guard, 0, 0)        # 작은 사람을 내려다본다
+	body.walk.low += 0.30 * _knelt                  # 무릎이 꺾이면 머리가 사람의 칼이 닿는 데까지 내려온다
+	rest.spine_1 += Vector3(34.0 * _knelt, 0, 0)
+	rest.neck -= Vector3(20.0 * _knelt, 0, 0)
 
 
 func study(kind: String, time: float, ready := 1.0) -> void:
