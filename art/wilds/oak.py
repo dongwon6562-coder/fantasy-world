@@ -218,14 +218,15 @@ def trees():
     m.save(f"{GAME}/models/trees.glb")
 
 
-def far():
+def far(sheet_="far", model="far_trees"):
     """멀리서는 그림 두 장을 엇갈려 세운 나무로 그린다: textures/far.webp와 models/far_trees.glb"""
+    cols = len(KINDS)
     from PIL import Image, ImageDraw
     import textures as T
     card = Image.open(f"{OUT}/canopy.png")
     tiles = [card.crop((x, y, x + 512, y + 512)).resize((128, 128), Image.LANCZOS) for y in (0, 512) for x in (0, 512)]
     side = 512
-    sheet = np.zeros((side * 2, side * 4, 4), np.float32)
+    sheet = np.zeros((side * 2, side * cols, 4), np.float32)
     m = glb.Model()
     for k, name in enumerate(KINDS):
         d = np.load(f"{OUT}/{name}.npz")
@@ -273,9 +274,9 @@ def far():
             s = np.array([1., 0, 0]) if turn == 0 else np.array([0, 0, -1.])
             h = size / 2
             v.append(np.array([-s * h, s * h, s * h + [0, size, 0], -s * h + [0, size, 0]]))
-            x0, y0 = k / 4, turn / 2
+            x0, y0 = k / cols, turn / 2
             g = .0045                    # 옆 그림이 번져 들어오지 않게 가장자리를 조금 들인다
-            u.append([[x0 + g, y0 + .5], [x0 + .25 - g, y0 + .5], [x0 + .25 - g, y0 + g], [x0 + g, y0 + g]])
+            u.append([[x0 + g, y0 + .5], [x0 + 1 / cols - g, y0 + .5], [x0 + 1 / cols - g, y0 + g], [x0 + g, y0 + g]])
             t.append([[b, b + 1, b + 2], [b, b + 2, b + 3]])
             n.append(norm(np.array([-s * .8 + [0, .15, 0], s * .8 + [0, .15, 0], s * .6 + [0, .9, 0], -s * .6 + [0, .9, 0]])))
             c.append(np.tile([1, 0, .5, 1], (4, 1)))
@@ -283,10 +284,10 @@ def far():
     T.T = f"{GAME}/textures"
     a = sheet[..., 3]
     rgb = np.where(a[..., None] > 0, sheet[..., :3], 0)
-    full = np.hstack([np.asarray(T.bleed(rgb[:, i:i + 1024].astype(np.float32), a[:, i:i + 1024]))[..., :3] for i in (0, 1024)])
-    T.save("far", np.dstack([full, a]).astype(np.uint8), 88)
-    Image.fromarray(np.dstack([rgb, a]).astype(np.uint8)).save(f"{OUT}/far.png")
-    m.save(f"{GAME}/models/far_trees.glb")
+    full = np.vstack([np.hstack([np.asarray(T.bleed(rgb[j:j + side, i:i + side].astype(np.float32), a[j:j + side, i:i + side]))[..., :3] for i in range(0, side * cols, side)]) for j in (0, side)])
+    T.save(sheet_, np.dstack([full, a]).astype(np.uint8), 88)
+    Image.fromarray(np.dstack([rgb, a]).astype(np.uint8)).save(f"{OUT}/{sheet_}.png")
+    m.save(f"{GAME}/models/{model}.glb")
 
 
 if __name__ == "__main__":

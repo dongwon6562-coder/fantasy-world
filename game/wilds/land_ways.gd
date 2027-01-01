@@ -5,6 +5,8 @@ extends RefCounted
 
 const MARGIN := 34.0             ## 놓인 것들에서 이만큼 바깥까지 다닌다
 const BODY := 0.45               ## 벽에서 떨어져 걷는 거리
+const SQUARE := Vector2(-453, 1047)     ## 높은가지 마을의 광장 나무
+const TRUNK := 2.7
 const ROOM_CELL := 0.2
 
 static var _grids := {}
@@ -28,11 +30,27 @@ static func _area(name: String) -> Rect2i:
 ## 걸어갈 길. 한 장소 안이면 벽을 피하고, 아니면 곧장 간다
 static func path(from: Vector3, to: Vector3) -> Array[Vector3]:
 	var way: Array[Vector3] = []
+	if from.y > Wilds.on(from.x, from.z).y + 5.0 and absf(from.y - to.y) < 2.5:      # 나무 위 마루. 가운데의 줄기만 돌아간다
+		return _round_trunk(from, to)
 	var name := place_at(from)
 	if name and _area(name).has_point(Vector2i(roundi(to.x), roundi(to.z))):
 		var grid := _grid(name)
 		for point in _through(grid, Vector2(from.x, from.z), Vector2(to.x, to.z), 1.0, Vector2.ZERO):
 			way.append(Wilds.on(point.x, point.y))
+	way.append(to)
+	return way
+
+
+## 광장의 마루에서 줄기를 비켜 가는 길
+static func _round_trunk(from: Vector3, to: Vector3) -> Array[Vector3]:
+	var way: Array[Vector3] = []
+	var a := Vector2(from.x, from.z) - SQUARE
+	var b := Vector2(to.x, to.z) - SQUARE
+	if Geometry2D.get_closest_point_to_segment(Vector2.ZERO, a, b).length() < TRUNK:
+		var turn := a.angle_to(b)
+		for i in range(1, 4):
+			var at := SQUARE + Vector2.from_angle(a.angle() + turn * i / 4.0) * maxf(lerpf(a.length(), b.length(), i / 4.0), TRUNK + 1.2)
+			way.append(Vector3(at.x, to.y, at.y))
 	way.append(to)
 	return way
 

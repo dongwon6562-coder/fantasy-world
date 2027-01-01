@@ -83,6 +83,8 @@ const NOTES := {
 	"wolfram emperor_rumors": "황제가 죽던 해, 수도는 안에서만 잠기는 자물쇠 열두 개를 주문했다.",
 	"brunhild emperor_rumors": "부고가 오기 사흘 전, 황실의 배가 불을 끄고 강을 내려갔다.",
 	"oswald emperor_rumors": "황제의 의사가 여관에서 말했다. 아픈 데가 없는 분이셨다고. 그러고는 새벽에 떠났다.",
+	"ignaz emperor_rumors": "황제가 떠난 밤, 바람도 없는데 물속의 종이 열두 번 울렸다.",
+	"alrune emperor_rumors": "숲의 마녀도 황제의 병을 모른다. 서른 해 적은 공책에 없는 병이라고 한다.",
 	"walburga emperor_rumors": "부고를 받은 카르둔의 왕은 기뻐하지 않았다. 사흘 동안 화로를 껐다.",
 	"benno emperor_rumors": "수도에서 온 답장 세 통에 병 이름이 셋 다 달랐다. 그 자리는 비워 두었다.",
 	"odilia emperor_rumors": "마지막 생신의 치즈는 칼자국 하나 없이 돌아왔다. 남이 만든 것은 드시지 않는다고.",

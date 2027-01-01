@@ -330,6 +330,7 @@ for name, p, f, fuv, n, c, src in parts:
                 if h[0] is not None:
                     hit += 1 - (h[3] / .35) ** .5 * .6
             ao[a] = 1 - hit / k
+    if name == "hair__head": ao = np.maximum(ao, .55)       # 옷 위로 늘어진 머리가 새까맣게 뭉치지 않게 한다
     me = bpy.data.meshes.new(name)
     P = np.stack([p[:, 0], -p[:, 2], p[:, 1]], -1) * TALL
     me.from_pydata(P.tolist(), [], [list(dict.fromkeys(x)) for x in f.tolist()])

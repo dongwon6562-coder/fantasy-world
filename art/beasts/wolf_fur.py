@@ -9,22 +9,26 @@ import cv2
 import numpy as np
 from PIL import Image
 from scipy.spatial import cKDTree
+if sys.argv[-1] == "bear":          # 곰은 늑대와 같은 이름의 값을 제 것으로 준다
+    import bear_body; sys.modules["wolf_body"] = bear_body
+import wolf_body as BODY
 from wolf_body import DOG, EX, EY, EYE, EYE_R, HEAD_SCALE, JOINTS, LOOK, P, grow, lipline, small
 
+BEAR = getattr(BODY, "BEAR", False); NECK, CUT = getattr(BODY, "NECK", (.50, .56)), getattr(BODY, "CUT", (.455 if not DOG else .52, .415))
 B, TEX = sys.argv[1:3]; rng = np.random.default_rng(5); d = np.load(f"{B}/mesh.npz")
 norm = lambda a: a / (np.linalg.norm(a, axis=-1, keepdims=True) + 1e-12)
 step = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 NAMES = [n for n, _, _ in JOINTS] + ["ear_l", "ear_r"]; ID = {n: i for i, n in enumerate(NAMES)}
 SEG = []   # 뼈마다 살이 따라갈 선분과 굵기
 KID = {"root": "spine_1", "spine_1": "spine_2", "spine_2": "chest", "chest": "neck_1", "neck_1": "neck_2", "neck_2": "head"}
-END = {"head": grow((0, .835, .74)), "tail_4": np.array([0, .25, -.67])}
+END = {"head": grow((0, .835, .74)), "tail_4": getattr(BODY, "TAIL_END", np.array([0, .25, -.67]))}
 for n, _, up in JOINTS:
     if n == "jaw" or n.startswith("scapula"): continue
     e = END.get(n)
     if e is None:
         k = KID.get(n) or next((c for c, _, u in JOINTS if u == n), None); e = P[k] if k else P[n] + [0, 0, .03]
     SEG.append((n, P[n], e))
-THICK = {"root": .10, "spine_1": .10, "spine_2": .12, "chest": .13, "neck_1": .095, "neck_2": .08, "head": .06, "thigh": .065, "arm": .05}
+THICK = {"root": .10, "spine_1": .10, "spine_2": .12, "chest": .13, "neck_1": .095, "neck_2": .08, "head": .06, "thigh": .065, "arm": .05}; THICK.update(getattr(BODY, "THICK", {}))
 
 
 def weights(q):
@@ -38,7 +42,7 @@ def weights(q):
         D.append(1 / w ** 4)
     W = np.zeros((len(q), len(NAMES))); D = np.stack(D, 1); D /= D.sum(1, keepdims=True)
     for (n, _, _), c in zip(SEG, D.T): W[:, ID[n]] = c
-    s = step(.50, .56, q[:, 2]); W[:, ID["head"]] += s * (W.sum(1) - W[:, ID["head"]]); m = np.arange(len(NAMES)) != ID["head"]; W[:, m] *= (1 - s)[:, None]
+    s = step(*NECK, q[:, 2]); W[:, ID["head"]] += s * (W.sum(1) - W[:, ID["head"]]); m = np.arange(len(NAMES)) != ID["head"]; W[:, m] *= (1 - s)[:, None]
     return W / W.sum(1, keepdims=True)
 
 
@@ -73,8 +77,19 @@ def dogcoat(q, n, head):
     return np.clip(c * (1 + w[:, None] * .12), .004, .9), tip
 
 
+def bearcoat(q, n, head):
+    """검은 멧곰: 온몸이 검고, 주둥이는 누렇고, 가슴에 흰 반달이 있다"""
+    x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; k = len(q); w = noise(q, 9) * .5 + noise(q, 26) * .35; BLACK, BROWN, TAWNY = C(.0100, .0086, .0082), C(.026, .0165, .011), C(.110, .068, .040)
+    c = mix(np.tile(BLACK, (k, 1)), BROWN, np.clip(.30 * step(.60, .80, y) + .22 * step(.2, 1, w), 0, 1)); tip = np.full(k, .25)
+    moon = np.abs(y - .545 - .9 * (x / .13) ** 2 * .10 + w * .006); c = mix(c, C(.58, .52, .42), step(.030, .014, moon) * step(.15, .11, x) * step(.1, .5, n[:, 2]) * step(.28, .34, z))
+    if head:
+        s = small(q); sx, sy, sz = np.abs(s[:, 0]), s[:, 1], s[:, 2]; muz = step(.655, .690, sz + w * .003); c = mix(c, TAWNY, muz * (1 - .45 * step(.845, .865, sy))); c = mix(c, TAWNY * .7, .8 * np.exp(-((sx - .029) / .007) ** 2 - ((sy - .8715) / .005) ** 2) * step(.625, .64, sz)); tip = tip * (1 - muz)
+    return np.clip(c * (1 + w[:, None] * .16), .004, .9), tip
+
+
 def coat(q, n, head):
     if DOG: return dogcoat(q, n, head)
+    if BEAR: return bearcoat(q, n, head)
     return wolfcoat(q, n, head)
 
 
@@ -111,7 +126,7 @@ def groom(q, n, head):
     f = np.tile(C(0, -.32, -1.), (k, 1)); f[:, 1] -= .35 * step(.62, .45, y); f[:, 0] += sg * .12
     neck = step(.24, .38, z); f = mix(f, np.stack([sg * .25, np.full(k, -.75), np.full(k, -.75)], -1), neck)
     leg = step(.46, .37, y) * (np.abs(x) > .02); f = mix(f, np.tile(C(0, -1., -.18), (k, 1)), leg)
-    tail = (z < -.55) & (np.abs(x) < .06) & (y < .70); f[tail] = C(0, -1, -.25)
+    tail = (z < (-.55 if not BEAR else -.63)) & (np.abs(x) < .06) & (y < .70); f[tail] = C(0, -1, -.25)
     back = step(-.40, -.52, z) * ~tail; f = mix(f, np.tile(C(0, -1., -.25), (k, 1)), back)
     L = np.full(k, .058); L += .018 * step(.62, .72, y) + .022 * neck + .020 * step(.02, .2, z) * step(.66, .74, y); L = mix(L[:, None], np.full((k, 1), .052), step(.50, .42, y))[:, 0]
     L = mix(L[:, None], np.full((k, 1), .024), leg)[:, 0]; L = mix(L[:, None], np.full((k, 1), .014), step(.12, .06, y))[:, 0]; L[tail] = .075 - .02 * step(.35, .25, y[tail]); L += back * .012 * (y > .4)
@@ -120,6 +135,7 @@ def groom(q, n, head):
         s = small(q); sx, sy, sz = np.abs(s[:, 0]), s[:, 1], s[:, 2]; h = step(.53, .59, sz)
         g = np.stack([sg * (.22 + .5 * step(.68, .62, sz)), np.where(sy > .845, .30, -.45) * step(.72, .66, sz), np.full(k, -1.)], -1); f = mix(f, g, h)
         cheek = step(.655, .60, sz) * step(.862, .840, sy); hl = np.interp(sz, [.58, .63, .665, .70, .775], [.030, .020, .0125, .0090, .0060]); hl = hl + .026 * cheek * step(.012, .035, sx); L = L * (1 - h) + hl * h; lift = lift * (1 - h) + h * (.19 + .16 * cheek)
+    if BEAR: L = L * (1.25 if not head else 1 - .45 * step(.60, .54, small(q)[:, 2]) * step(.84, .87, small(q)[:, 1]))
     return norm(f), L, lift
 
 
@@ -171,15 +187,16 @@ c = mix(c, C(.018, .016, .016), np.maximum(nose, lips * .95)); c = mix(c, C(.014
 # 귀: 앞바깥을 보는 오목한 잔
 EARS = {}
 for sd, sg in (("l", 1), ("r", -1)):
-    b = grow((.0425 * sg, .884, .563)); up = norm(C(.36 * sg, 1, -.08)); fwd = norm(C(.38 * sg, .12, .92)); fwd = norm(fwd - up * (fwd @ up)); across = np.cross(up, fwd); H, Wd = .100, .041
-    P["ear_" + sd] = b; u, t = np.meshgrid(np.linspace(-1, 1, 17), np.linspace(-.22, 1, 17)); wd = Wd * np.clip(1 - np.clip(t, 0, 1) ** 1.75, 0.02, 1) ** .80 * (1 + .12 * np.sin(np.clip(t, 0, 1) * 3)); deep = .034 * (1 - np.clip(t, 0, 1)) ** .7 + .005
+    b = grow((.0425 * sg, .884, .563)) if not BEAR else grow((.058 * sg, .886, .560)); up = norm(C(.36 * sg, 1, -.08)); fwd = norm(C(.38 * sg, .12, .92)); fwd = norm(fwd - up * (fwd @ up)); across = np.cross(up, fwd); H, Wd = (.100, .041) if not BEAR else (.078, .052)
+    P["ear_" + sd] = b; u, t = np.meshgrid(np.linspace(-1, 1, 17), np.linspace(-.22, 1, 17)); wd = Wd * np.clip(1 - np.clip(t, 0, 1) ** (1.75 if not BEAR else 3.2), 0.02, 1) ** (.80 if not BEAR else .5) * (1 + .12 * np.sin(np.clip(t, 0, 1) * 3)); deep = .034 * (1 - np.clip(t, 0, 1)) ** .7 + .005
     if DOG:      # 위쪽 절반이 앞으로 접힌다
         up = norm(C(.55 * sg, 1, -.10)); fwd = norm(fwd - up * (fwd @ up)); across = np.cross(up, fwd); H = .098; Wd = .043; wd = Wd * np.clip(1 - np.clip(t, 0, 1) ** 2.6, .02, 1) ** .7; line = np.linspace(-.22, 1, 120); bend = np.radians(150) * step(.36, .66, line); a = np.cumsum(np.cos(bend)) * (line[1] - line[0]); e = np.cumsum(np.sin(bend)) * (line[1] - line[0]); a = np.interp(t, line, a) - .22; e = np.interp(t, line, e); base = b + up * (a * H)[..., None] + fwd * (e * H * 1.15)[..., None] + across * (u * wd)[..., None] - fwd * ((1 - u ** 2) * deep * (1 - step(.3, .6, t)))[..., None]
     else: base = b + up * (t[..., None] * H) + across * (u * wd)[..., None] - fwd * ((1 - u ** 2) * deep)[..., None]
     du = np.gradient(base, axis=1); dt = np.gradient(base, axis=0); nn = norm(np.cross(du, dt)); nn *= np.sign((nn * fwd).sum(-1).mean())
     q = np.arange(17 * 17).reshape(17, 17); fa = np.concatenate([np.stack([q[:-1, :-1], q[:-1, 1:], q[1:, 1:]], -1).reshape(-1, 3), np.stack([q[:-1, :-1], q[1:, 1:], q[1:, :-1]], -1).reshape(-1, 3)])
     vi, vo = base.reshape(-1, 3), (base - nn * .0032 * (1 - u[..., None] ** 8)).reshape(-1, 3); nn = nn.reshape(-1, 3); T = np.clip(t.ravel(), 0, 1); w = one(289, "ear_" + sd) * step(-.15, .12, t.ravel())[:, None]; w += one(289, "head") * (1 - w.sum(1, keepdims=True))
-    ci = mix(np.tile(C(.075, .048, .040), (289, 1)), CREAM * .3, np.abs(u.ravel()) ** 2) * (.35 + .65 * np.maximum(T, np.abs(u.ravel())))[:, None]; co = mix(np.tile(mix(RUST[None], GREY, C(.4)[:1]) * .7, (289, 1)), DARK * 1.3, T ** 2 * .8 + (np.abs(u.ravel()) > .85) * .4) if not DOG else np.tile(C(.013, .011, .010), (289, 1))
+    ci = mix(np.tile(C(.075, .048, .040), (289, 1)), CREAM * .3, np.abs(u.ravel()) ** 2) * (.35 + .65 * np.maximum(T, np.abs(u.ravel())))[:, None]; co = mix(np.tile(mix(RUST[None], GREY, C(.4)[:1]) * .7, (289, 1)), DARK * 1.3, T ** 2 * .8 + (np.abs(u.ravel()) > .85) * .4) if not DOG and not BEAR else np.tile(C(.013, .011, .010), (289, 1))
+    if BEAR: ci = ci * .22
     flip = fa[:, ::-1]; solid("skin", vi, fa, nn, np.c_[ci, np.zeros(289)], w); solid("skin", vo, flip, -nn, np.c_[co, np.zeros(289)], w)
     for side_, dens, vv, fc, n0, cl in (("out", 26, vo, flip, -nn, co * 1.5), ("in", 13, vi, fa, nn, None)):
         keep = (t.ravel()[fc] > -.12).all(1) & ((np.abs(u.ravel())[fc] > (.35 if side_ == "in" else -1)).any(1)); p, n = scatter(vv, fc[keep], n0, lambda m: np.full(len(m), dens)); k = len(p); i = cKDTree(vv).query(p)[1]
@@ -188,15 +205,15 @@ for sd, sg in (("l", 1), ("r", -1)):
 
 # 몸의 털. 뿌리가 겹치지 않게 머리와 목이 이어지는 곳은 한쪽만 심는다
 bw = weights
-for layer, share, wide in (("fur_far", .24, 1.75), ("fur_near", .30, 1.3)) if not DOG else (("fur_far", .09, 2.6), ("fur_near", .17, 1.55)):   # 멀리서는 앞의 것만 그린다
-    dens = lambda m: share * np.interp(groom(m, np.tile(C(0, 1., 0), (len(m), 1)), False)[1], [.010, .017, .035, .06, .08], [9.5, 5.2, 1.9, 1.05, .95]) * (m[:, 2] < (.455 if not DOG else .52)) * (m[:, 1] > .012)
+for layer, share, wide in (("fur_far", .24, 1.75), ("fur_near", .30, 1.3)) if not DOG and not BEAR else (("fur_far", .09, 2.6), ("fur_near", .17, 1.55)) if DOG else (("fur_far", .17, 2.1), ("fur_near", .24, 1.55)):   # 멀리서는 앞의 것만 그린다
+    dens = lambda m: share * np.interp(groom(m, np.tile(C(0, 1., 0), (len(m), 1)), False)[1], [.010, .017, .035, .06, .08], [9.5, 5.2, 1.9, 1.05, .95]) * (m[:, 2] < CUT[0]) * (m[:, 1] > .012)
     p, n = scatter(bv, bf, bn, dens); k = len(p); fl, L, li = groom(p, n, False); c, tip = coat(p, n, False); L *= rng.uniform(.65, 1.25, k); occ = np.clip(.72 + .28 * n[:, 1] + .2 * (p[:, 1] < .3), .5, 1)
     for lo, hi, seg in ((0, .030, 2), (.030, 1, 3)):
         m = (L >= lo) & (L < hi); ribbons(layer, p[m], n[m], fl[m], L[m], np.interp(L, [.008, .02, .05, .08], [.0062, .0085, .0165, .021])[m] * wide, li[m], c[m], tip[m], bw(p[m]), seg, occ=occ[m])
     eye2 = lambda q: np.linalg.norm(np.stack([np.abs(q[:, 0]) - EYE[0], q[:, 1] - EYE[1], q[:, 2] - EYE[2]], -1), axis=1)
     def dens(m):
         q = small(m); sz = q[:, 2]; bare = (step(.7625, .7665, sz + (q[:, 1] - .840) * .18) > .3) & (q[:, 1] > .824); mouth = (np.abs(q[:, 1] - lipline(sz)) < .0030) & (sz > .638); cav = (np.abs(q[:, 1] - .8165) < .011) & (np.abs(q[:, 0]) < .013) & (sz > .645) & (sz < .757)
-        return share * np.interp(sz, [.45, .55, .62, .68, .76], [3.2, 5.0, 12, 21, 32]) * ~bare * ~mouth * ~cav * (eye2(q) > .0152) * (m[:, 2] > .415)
+        return share * np.interp(sz, [.45, .55, .62, .68, .76], [3.2, 5.0, 12, 21, 32]) * ~bare * ~mouth * ~cav * (eye2(q) > .0152) * (m[:, 2] > CUT[1])
     p, n = scatter(hv, hf, hn, dens); k = len(p); fl, L, li = groom(p, n, True); c, tip = coat(p, n, True); L *= rng.uniform(.7, 1.25, k); near = eye2(small(p)); L *= np.interp(near, [.014, .030], [.42, 1]); occ = np.clip(.78 + .22 * n[:, 1], .6, 1)
     for lo, hi, seg in ((0, .016, 1), (.016, 1, 3)):
         m = (L >= lo) & (L < hi); ribbons(layer, p[m], n[m], fl[m], L[m], np.interp(L, [.003, .008, .02, .05], [.0024, .0036, .0080, .0155])[m] * wide, li[m] * np.interp(L[m], [.004, .02], [.85, 1]), c[m], tip[m], headweights(p[m]), seg, .22, .1, occ[m])
@@ -229,8 +246,10 @@ v, f = sphere(14, 20); t = v * C(.0118, .0035, .044) + C(0, .8105, .700); t[:, 1
 for s, sg in (("l", 1), ("r", -1)):
     for a, k in (("paw", "ftoe"), ("foot", "htoe")):
         pw = P[f"{a}_{s}"]; z = 1.06 if a == "paw" else .96
-        for dx, dz in ((-.020, .040), (-.0075, .053), (.0075, .053), (.020, .040)):
-            at, L = pw * C(1, 0, 1) + C(dx * z, .017, dz + .008), .013; ax = norm(C(0, -.62, 1)); T, A = np.meshgrid(np.linspace(0, 1, 5), np.linspace(0, 2 * np.pi, 8), indexing="ij"); rr = .0036 * (1 - T ** 1.5) + .0003; n = np.stack([np.cos(A), np.sin(A), 0 * A + .3], -1); v = at + ax * (T * L)[..., None] + np.stack([np.cos(A) * rr * .75, np.sin(A) * rr, 0 * A], -1)
+        for dx, dz in ((-.020, .040), (-.0075, .053), (.0075, .053), (.020, .040)) if not BEAR else BODY.toes(1.):
+            at, L = pw * C(1, 0, 1) + C(dx * z, .017, dz + .008), .013
+            if BEAR: at, L = at + C(0, .008, 0), .042 if a == "paw" else .026
+            ax = norm(C(0, -.62, 1)); T, A = np.meshgrid(np.linspace(0, 1, 5), np.linspace(0, 2 * np.pi, 8), indexing="ij"); rr = (.0036 if not BEAR else .0074) * (1 - T ** 1.5) + .0003; n = np.stack([np.cos(A), np.sin(A), 0 * A + .3], -1); v = at + ax * (T * L)[..., None] + np.stack([np.cos(A) * rr * .75, np.sin(A) * rr, 0 * A], -1)
             q = np.arange(40).reshape(5, 8); f = np.concatenate([np.stack([q[:-1, :-1], q[:-1, 1:], q[1:, 1:]], -1).reshape(-1, 3), np.stack([q[:-1, :-1], q[1:, 1:], q[1:, :-1]], -1).reshape(-1, 3)]); solid("mouth", v.reshape(-1, 3), f, norm(n).reshape(-1, 3), np.c_[np.tile(C(.05, .042, .036), (40, 1)), np.full(40, .4)], one(40, f"{k}_{s}"))
 out = {}
 for k, o in parts.items():

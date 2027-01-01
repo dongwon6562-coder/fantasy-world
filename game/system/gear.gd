@@ -5,7 +5,7 @@ extends Node
 signal changed
 
 ## 재료: [이름, 팔 때 하나의 값]
-const STUFF := {"scrap": ["고철", 0.5], "leather": ["가죽 조각", 1.0], "fang": ["늑대 송곳니", 2.0], "scale": ["돌비늘", 4.0], "hide": ["트롤 가죽", 9.0], "charm": ["고블린 목걸이", 3.0], "blue": ["푸른 쇠", 12.0], "drake": ["비룡 비늘", 11.0], "talon": ["비룡 송곳니", 16.0], "pelt": ["사슴 가죽", 4.0], "antler": ["사슴 뿔", 5.0], "ivory": ["이끼엄니의 엄니", 18.0], "bristle": ["이끼엄니 가죽", 7.0], "claw": ["서리귀 발톱", 3.0], "rime": ["서리 껍질", 13.0], "hook": ["서리지네의 독턱", 30.0], "toadskin": ["갈대등 가죽", 9.0], "boarhide": ["멧돼지 가죽", 5.0], "wolfpelt": ["산늑대 가죽", 7.0], "ibexhorn": ["산양 뿔", 8.0]}
+const STUFF := {"scrap": ["고철", 0.5], "leather": ["가죽 조각", 1.0], "fang": ["늑대 송곳니", 2.0], "scale": ["돌비늘", 4.0], "hide": ["트롤 가죽", 9.0], "charm": ["고블린 목걸이", 3.0], "blue": ["푸른 쇠", 12.0], "drake": ["비룡 비늘", 11.0], "talon": ["비룡 송곳니", 16.0], "pelt": ["사슴 가죽", 4.0], "antler": ["사슴 뿔", 5.0], "ivory": ["이끼엄니의 엄니", 18.0], "bristle": ["이끼엄니 가죽", 7.0], "claw": ["서리귀 발톱", 3.0], "rime": ["서리 껍질", 13.0], "hook": ["서리지네의 독턱", 30.0], "toadskin": ["갈대등 가죽", 9.0], "boarhide": ["멧돼지 가죽", 5.0], "wolfpelt": ["산늑대 가죽", 7.0], "ibexhorn": ["산양 뿔", 8.0], "silk": ["거미줄 타래", 4.0], "bearskin": ["검은 곰 가죽", 10.0], "livewood": ["산 나무심", 9.0]}
 const SLOTS := {"sword": "무기", "shield": "방패", "armor": "갑옷", "bow": "활", "shoes": "신", "cloak": "겉옷", "relic": "유물"}
 ## power 베는 힘, quick 휘두르는 빠르기, reach 더 닿는 거리, tire 숨이 차는 정도, stop 방패가 받아 내는 힘, ward 덜 다치는 만큼, pace 걸음, long 칼의 길이,
 ## fast 화살의 빠르기, ease 당기는 빠르기, hush 발소리가 줄어드는 만큼, warm 추위를 막는 만큼, chill 벤 쪽이나 막은 쪽에 스미는 냉기, way 무기를 다루는 손놀림(handling.gd). 유물은 하나만 지닌다: brace 막을 때 덜 밀리는 만큼, wind 숨이 돌아오는 빠르기, feast 하나 물리칠 때마다 낫는 만큼, might 벤 힘. by가 있는 것은 하겐이 아니라 그 사람이 만들어 준다
@@ -33,8 +33,10 @@ const KINDS := {
 	"mail": {slot = "armor", name = "사슬 갑옷", ward = 0.38, pace = 0.95, needs = {"scrap": 12, "leather": 3}, price = 22, text = "쇠고리 수천 개를 엮었다. 잘 막아 주지만 조금 무겁다."},
 	"bristle": {slot = "armor", name = "이끼엄니 갑옷", ward = 0.46, pace = 0.97, needs = {"bristle": 4, "leather": 3, "scrap": 6}, price = 40, text = "털이 붙은 채 말린 가죽을 세 겹으로 겹쳤다. 비에 젖으면 숲 냄새가 난다."},
 	"mire": {slot = "armor", name = "갈대등 갑옷", ward = 0.42, needs = {"toadskin": 4, "leather": 2, "scrap": 6}, price = 38, text = "돌기가 돋은 두꺼운 가죽. 젖어도 무거워지지 않고, 걸음이 조금도 느려지지 않는다."},
+	"bear": {slot = "armor", name = "검은 곰 갑옷", ward = 0.36, needs = {"bearskin": 2, "silk": 3, "scrap": 4}, price = 26, text = "곰 가죽을 거미줄로 누벼 지었다. 사슬만큼 막아 주면서도 걸음이 느려지지 않는다."},
 	"ash": {slot = "bow", name = "물푸레나무 활", text = "이졸데가 길에서 쓰던 활. 손때가 묻어 손잡이가 반들반들하다."},
 	"horn": {slot = "bow", name = "뿔활", power = 1.35, fast = 1.16, ease = 0.88, by = "isolde", needs = {"antler": 1, "pelt": 1}, price = 8, text = "나무에 사슴뿔을 덧대 다시 휘었다. 당기기는 뻑뻑해도 화살이 곧게 멀리 간다."},
+	"silk": {slot = "bow", name = "거미줄 활", power = 1.52, fast = 1.28, ease = 0.96, by = "roswitha", needs = {"livewood": 2, "silk": 5}, price = 20, text = "베어도 죽지 않는 나무심에 거미줄을 꼬아 걸었다. 놓는 소리가 거의 나지 않는다."},
 	"soft": {slot = "shoes", name = "사슴 가죽 신", hush = 0.45, by = "sophie", needs = {"pelt": 2}, price = 5, text = "소피가 바닥까지 가죽으로 꿰맨 신. 마른 잎을 밟아도 소리가 작다."},
 	"ring": {slot = "relic", name = "파수꾼의 반지", brace = 0.42, boon = "막을 때 숨이 훨씬 덜 찬다.", text = "무너진 망루를 끝까지 지킨 사람의 것. 안쪽에 '비켜서지 않는다'고 새겨져 있다."},
 	"plume": {slot = "relic", name = "바람 깃털 목걸이", wind = 1.45, pace = 1.06, boon = "숨이 빨리 돌아오고 걸음이 가볍다.", text = "바람이 없는 날에도 깃이 흔들린다. 숲의 제단에 누가 언제 걸어 두었는지는 아무도 모른다."},
@@ -42,6 +44,7 @@ const KINDS := {
 	"core": {slot = "relic", name = "산의 심장", might = 1.22, tire = 1.14, boon = "베는 힘이 크게 세진다. 대신 숨이 조금 빨리 찬다.", text = "굴의 주인이 품고 자던 돌. 틈새의 빛이 사람의 맥박보다 느리게 뛴다."},
 	"vow": {slot = "relic", name = "맹세의 못", brace = 0.26, feast = 0.08, wind = 1.18, boon = "막을 때 덜 지치고, 숨이 빨리 돌아오고, 하나를 물리칠 때마다 상처가 조금 낫는다.", text = "맹세의 깃발을 깃대에 박았던 못. 푸른 실과 검은 실이 아직 한 가닥씩 감겨 있다."},
 	"bell": {slot = "relic", name = "늪지기의 방울", wade = 1.0, might = 1.08, boon = "물속에서도 땅처럼 걷고, 베는 힘이 조금 세진다.", text = "갈대등이 삼킨 늪지기의 것. 물에 잠겨도 소리가 먹먹해지지 않는다. 안쪽에 돌아오는 길이 작게 새겨져 있다."},
+	"tear": {slot = "relic", name = "어미 나무의 눈물", wind = 1.26, feast = 0.06, boon = "숨이 빨리 돌아오고, 하나를 물리칠 때마다 상처가 조금 낫는다.", text = "거미 어미가 품고 있던 호박. 천 년 전의 꽃잎 하나가 안에 갇혀 있다. 나무가 아직 꽃을 피우던 때의 것이다."},
 	"wool": {slot = "cloak", name = "양모 망토", warm = 0.62, by = "linet", price = 7, text = "두 번 두드려 짠 두꺼운 양모. 눈이 와도 겉에서만 녹는다."},
 	"wolfcloak": {slot = "cloak", name = "늑대털 외투", warm = 0.94, by = "sophie", needs = {"wolfpelt": 3, "ibexhorn": 1}, price = 14, text = "산늑대 세 마리의 등가죽. 산양 뿔을 깎아 단추를 달았다. 눈 덮인 고개에서도 춥지 않다."},
 	"fur": {slot = "cloak", name = "사슴털 외투", warm = 0.85, by = "sophie", needs = {"pelt": 3}, price = 6, text = "털을 안쪽으로 넣어 지은 외투. 눈보라 속에서도 등이 따뜻하다."},

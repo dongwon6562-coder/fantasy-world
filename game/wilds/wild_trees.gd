@@ -9,6 +9,9 @@ const OWN := ["elder_a", "elder_b", "oak_a", "oak_b"]
 const KINDS := {
 	"elder_a": [[["elder_a_wood__0", "elder_a_leaf__0"], ["elder_a_wood__1", "elder_a_leaf__1"], ["elder_a_far__2"]], [26.0, 74.0]],
 	"elder_b": [[["elder_b_wood__0", "elder_b_leaf__0"], ["elder_b_wood__1", "elder_b_leaf__1"], ["elder_b_far__2"]], [26.0, 74.0]],
+	"giant_a": [[["giant_a_wood__0", "giant_a_leaf__0"], ["giant_a_wood__1", "giant_a_leaf__1"], ["giant_a_far__2"]], [34.0, 100.0]],
+	"giant_b": [[["giant_b_wood__0", "giant_b_leaf__0"], ["giant_b_wood__1", "giant_b_leaf__1"], ["giant_b_far__2"]], [34.0, 100.0]],
+	"giant_c": [[["giant_c_wood__0", "giant_c_leaf__0"], ["giant_c_wood__1", "giant_c_leaf__1"], ["giant_c_far__2"]], [34.0, 100.0]],
 	"oak_a": [[["oak_a_wood__0", "oak_a_leaf__0"], ["oak_a_wood__1", "oak_a_leaf__1"], ["oak_a_far__2"]], [24.0, 82.0]],
 	"oak_b": [[["oak_b_wood__0", "oak_b_leaf__0"], ["oak_b_wood__1", "oak_b_leaf__1"], ["oak_b_far__2"]], [24.0, 82.0]],
 	"fir_a": [[["trunk_a__0", "needle_a__0"], ["trunk_a__1", "needle_a__1"], ["far_a__2"]], [15.0, 46.0]],
@@ -58,15 +61,21 @@ var _bound := Vector2.INF        # 덩이를 마지막으로 살핀 자리
 
 func _ready() -> void:
 	add_to_group("quality")
-	for file: String in ["res://wilds/models/trees.glb", "res://wilds/models/far_trees.glb", "res://forest/models/plants.glb", "res://mountain/models/plants.glb", "res://wilds/models/fields.glb"]:
+	for file: String in ["res://wilds/models/trees.glb", "res://wilds/models/far_trees.glb"] + _more() + [ "res://forest/models/plants.glb", "res://mountain/models/plants.glb", "res://wilds/models/fields.glb"]:
 		var models: Node = load(file).instantiate()
 		for node: MeshInstance3D in models.find_children("*", "MeshInstance3D", true, false):
 			_meshes[String(node.name)] = node.mesh
 		models.free()
 	_gather_plants()
 	for kind: String in KINDS:
-		_plant(kind)
+		if not kind.begins_with("giant") or _more():
+			_plant(kind)
 	set_quality(Quality.LEVELS[Quality.level])
+
+
+## 여기에만 서는 나무의 모형
+func _more() -> Array:
+	return []
 
 
 func _gather_plants() -> void:
@@ -99,11 +108,11 @@ func _look(piece: String) -> Material:
 		look.shader = load("res://forest/shaders/solid.gdshader")
 		look.set_shader_parameter("albedo_tex", load(folder + "oak.webp"))
 		look.set_shader_parameter("detail_tex", load(folder + "oak_n.webp"))
-		look.set_shader_parameter("moss", 0.62 if key.begins_with("elder") else 0.30)
-		look.set_shader_parameter("tall", 16.0 if key.begins_with("elder") else 6.0)
-	elif key.ends_with("_leaf") or key.get_slice("_", 0) in ["elder", "oak"]:
+		look.set_shader_parameter("moss", 0.30 if key.begins_with("oak") else 0.62)
+		look.set_shader_parameter("tall", 30.0 if key.begins_with("giant") else 16.0 if key.begins_with("elder") else 6.0)
+	elif key.ends_with("_leaf") or key.get_slice("_", 0) in ["elder", "oak", "giant"]:
 		look.shader = load(Wilds.FOLDER + "shaders/leaf.gdshader")
-		look.set_shader_parameter("albedo_tex", load(folder + ("canopy.webp" if key.ends_with("_leaf") else "far.webp")))
+		look.set_shader_parameter("albedo_tex", load(folder + ("canopy.webp" if key.ends_with("_leaf") else "far_giant.webp" if key.begins_with("giant") else "far.webp")))
 		look.set_shader_parameter("twig_tex", load("res://weather/textures/twigs.webp"))
 		look.set_shader_parameter("far", 0.0 if key.ends_with("_leaf") else 1.0)
 		look.set_shader_parameter("tint", Vector3(3.6, 3.35, 1.9) if key == "vine_leaf" else Vector3(2.6, 2.6, 1.9) if key.ends_with("_leaf") else Vector3(2.4, 2.4, 1.8))      # 그림이 어두워 대낮에도 검게 보이던 잎을 밝힌다
@@ -312,7 +321,9 @@ func _harden(cell: Dictionary) -> void:
 		for row: Array in cell.get(kind, []):
 			var at: Transform3D = row[0]
 			var size := at.basis.get_scale().x
-			if POSTS.has(kind):
+			if kind.begins_with("giant"):
+				_harden_giant(body, kind, at)
+			elif POSTS.has(kind):
 				var post := CylinderShape3D.new()
 				post.radius = POSTS[kind] * size
 				post.height = 5.0
@@ -330,6 +341,10 @@ func _harden(cell: Dictionary) -> void:
 				_block(body, scaled, Transform3D(Basis(), at.origin))
 	cell.body = body
 	add_child(body)
+
+
+func _harden_giant(_body: StaticBody3D, _kind: String, _at_: Transform3D) -> void:
+	pass
 
 
 func _block(body: StaticBody3D, shape: Shape3D, at: Transform3D) -> void:
@@ -402,7 +417,7 @@ func _process(_delta: float) -> void:
 				node.visible = not near
 		if near:
 			close.append(cell)
-	for kind: String in KINDS:
+	for kind: String in _near:
 		_sort(kind, close)
 
 

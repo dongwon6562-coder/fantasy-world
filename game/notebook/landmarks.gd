@@ -117,9 +117,23 @@ const PLACES := {
 	"lostvillage": ["버려진 마을", Vector3(1519.0, 27.1, 3018.0), "하룻밤에 떠난 마을. 우물의 두레박이 아직 젖어 있다.", 0.0],
 	"coldbeacon": ["꺼진 봉화대", Vector3(338.0, 56.6, 3966.0), "전쟁을 알리던 불. 끝났다는 불은 올리지 못했다.", 0.0],
 	"poppyhill": ["붉은 꽃 언덕", Vector3(636.0, 13.5, 3792.0), "붉은 꽃이 덮은 언덕. 꽃밭 가운데에 칼 하나가 서 있다.", 0.0],
+	"hightown": ["높은가지 마을", Vector3(-455.0, 40.0, 1052.0), "나무 아홉 그루에 나뉘어 사는 마을. 못 하나 없이 밧줄로만 엮었다.", 0.0],
+	"mothertree": ["어미 나무", Vector3(-138.0, 37.8, 1302.0), "숲보다 더 높은 나무. 속이 비어 안으로 올라갈 수 있다. 꼭대기에 무언가 산다.", 0.0],
+	"drowned": ["잠긴 마을", Vector3(-930.0, 13.7, 1300.0), "쉰 해 전에 물에 잠긴 마을. 바람이 세게 불면 물속에서 종이 운다.", 0.0],
+	"witchhut": ["마녀의 오두막", Vector3(-127.0, 44.1, 1607.0), "나무뿌리가 떠받친 집. 솥은 하루도 식은 적이 없다.", 0.0],
+	"loggers": ["벌목장", Vector3(-64.0, 50.9, 472.0), "스무 명이 둘러앉는 그루터기가 있는 일터. 큰 나무는 더 베지 않는다.", 0.0],
+	"fallen": ["쓰러진 거목", Vector3(-545.0, 16.2, 1330.0), "언제 쓰러졌는지 아무도 모르는 나무. 등 위로 길이 나 있다.", 0.0],
+	"spidervale": ["거미 골짜기", Vector3(-636.0, 14.4, 480.0), "바위 사이마다 돛만 한 거미줄이 걸렸다. 위를 보며 걸을 것.", 0.0],
+	"glowwood": ["빛나는 버섯 숲", Vector3(-1150.0, 20.1, 1010.0), "밤이면 푸르게 빛나는 버섯들. 땅 밑에서는 모두 한 몸이라고 한다.", 0.0],
+	"stagglade": ["하얀 사슴의 빈터", Vector3(-1190.0, 69.7, 610.0), "새벽이면 하얀 사슴이 물을 마시러 온다는 빈터.", 0.0],
+	"stoneface": ["돌 얼굴", Vector3(-826.0, 78.1, 868.0), "이끼 덮인 커다란 얼굴. 숲이 자기보다 어리다는 듯이 내려다본다.", 0.0],
+	"treewatch": ["숲지기의 망대", Vector3(-392.0, 117.2, 776.0), "숲 전체가 내려다보이는 망대. 숲지기들이 대대로 불을 살폈다.", 0.0],
+	"blackrot": ["검게 썩은 숲", Vector3(-340.0, 20.1, 1816.0), "나무가 검게 썩어 가는 데. 그루터기가 어제와 다른 자리에 있다.", 0.0],
+	"fireflies": ["반딧불 웅덩이", Vector3(-1010.0, 8.8, 1800.0), "여름밤이면 반딧불이 별처럼 내려앉는 웅덩이.", 0.0],
+	"bearden": ["곰의 굴", Vector3(-960.0, 19.6, 304.0), "뼈가 흩어진 굴. 주인은 먼저 일어서서 경고한다.", 0.0],
 	"top": ["산꼭대기", Vector3(-237.0, 136.1, -66.0), "마을과 숲과 도시가 모두 내려다보인다.", 0.0],
 }
-const FOUND := ["ruin", "camp", "den", "hollow", "hut", "rope", "nest", "top", "burnt", "battle", "stones", "lake", "stonebridge", "watch", "grove", "wildcave", "kornau", "windmill", "shepherd", "orchard", "aurenbridge", "fisher", "wayinn", "abbey", "quarry", "marsh", "eastgate", "envoycamp", "burntrick", "lakeside", "vinehill", "flooded", "barrow", "deerwood", "boarvale", "islechapel", "kilns", "watermill", "hotspring", "lookout", "southpass", "minetown", "cloudfarm", "bigfalls", "skylake", "silvermine", "ruinfort", "henge", "wolfden", "ibexrock", "lonetower", "swaybridge", "kpass", "naru", "lighthouse", "landing", "whitearch", "wreck", "riverfort", "heathtop", "beeyard", "mossring", "chalkdragon", "limepit", "threadfall", "irontown", "warfield", "warkeep", "soldierbridge", "bluecamp", "blackcamp", "engines", "minemouth", "nameless", "ogrepit", "crowtree", "lostvillage", "coldbeacon", "poppyhill"]          ## 가 보아야 지도에 적히는 곳
+const FOUND := ["ruin", "camp", "den", "hollow", "hut", "rope", "nest", "top", "burnt", "battle", "stones", "lake", "stonebridge", "watch", "grove", "wildcave", "kornau", "windmill", "shepherd", "orchard", "aurenbridge", "fisher", "wayinn", "abbey", "quarry", "marsh", "eastgate", "envoycamp", "burntrick", "lakeside", "vinehill", "flooded", "barrow", "deerwood", "boarvale", "islechapel", "kilns", "watermill", "hotspring", "lookout", "southpass", "minetown", "cloudfarm", "bigfalls", "skylake", "silvermine", "ruinfort", "henge", "wolfden", "ibexrock", "lonetower", "swaybridge", "kpass", "naru", "lighthouse", "landing", "whitearch", "wreck", "riverfort", "heathtop", "beeyard", "mossring", "chalkdragon", "limepit", "threadfall", "irontown", "warfield", "warkeep", "soldierbridge", "bluecamp", "blackcamp", "engines", "minemouth", "nameless", "ogrepit", "crowtree", "lostvillage", "coldbeacon", "poppyhill", "hightown", "mothertree", "drowned", "witchhut", "loggers", "fallen", "spidervale", "glowwood", "stagglade", "stoneface", "treewatch", "blackrot", "fireflies", "bearden"]          ## 가 보아야 지도에 적히는 곳
 const NEAR := 9.0
 
 

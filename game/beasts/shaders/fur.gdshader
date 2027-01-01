@@ -8,6 +8,8 @@ uniform float ambient = 1.0;
 uniform float mossless = 0.0;    // 털에 밴 이끼 빛을 뺀다
 uniform float coarse = 0.0;      // 큰 짐승의 넓은 띠에 굵은 센털의 결을 더 새긴다
 
+uniform float snow = 0.0;        // 온몸의 털이 흰 짐승
+
 varying vec3 strand_dir;
 
 void fragment() {
@@ -21,6 +23,7 @@ void fragment() {
 	ALPHA = a;
 	float out_ = 1.0 - UV.y;                                   // 뿌리 0, 털끝 1
 	vec3 own = mix(COLOR.rgb, vec3(COLOR.r, min(COLOR.g, COLOR.r * 0.76), min(COLOR.b, COLOR.r * 0.58)), mossless);
+	own = mix(own, vec3(0.62, 0.60, 0.55) * (0.8 + 0.8 * COLOR.r), snow);
 	vec3 c = own * mix(0.70, 1.30, mix(t.r, 0.5, thin * 0.85));
 	if (coarse > 0.0) {
 		float hair = value_noise(vec2(UV.x * 190.0, UV.y * 3.0 + COLOR.r * 90.0));
@@ -29,7 +32,7 @@ void fragment() {
 	}
 	c *= mix(mix(0.50, 1.10, smoothstep(0.0, 0.55, out_)), 0.92, thin * 0.6);           // 뿌리 쪽은 그늘지고 속털이 어둡다
 	c = mix(c, c * 1.35 + vec3(0.02, 0.016, 0.012), smoothstep(0.35, 0.60, out_) * (1.0 - smoothstep(0.60, 0.85, out_)) * COLOR.a);   // 검은 끝 바로 밑의 밝은 띠
-	c = mix(c, vec3(0.022, 0.018, 0.016), smoothstep(0.55, 0.95, out_ + (t.r - 0.5) * 0.35) * COLOR.a * 0.9);
+	c = mix(c, vec3(0.022, 0.018, 0.016), smoothstep(0.55, 0.95, out_ + (t.r - 0.5) * 0.35) * COLOR.a * 0.9 * (1.0 - snow));
 	vec3 n = normalize(NORMAL);
 	NORMAL = n;
 	LIGHT_VERTEX += n * 0.012;

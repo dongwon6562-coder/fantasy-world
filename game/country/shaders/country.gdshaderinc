@@ -58,7 +58,8 @@ vec4 raw_cover(vec2 xz) {
 }
 
 vec4 cover_at(vec2 xz) {
-	return vec4(raw_cover(xz).rgb, 1.0);
+	vec3 c = raw_cover(xz).rgb;
+	return vec4(c, 1.0 - 0.76 * smoothstep(0.42, 0.80, c.r));          // 우거진 데의 바닥에는 잎 사이로 새는 볕만 든다
 }
 
 float path_at(vec2 xz) {
@@ -93,7 +94,7 @@ vec3 crop_at(vec2 xz) {
 	}
 	float dice = hash12(own + 91.0);
 	float has = step(0.35, raw_tint((own + 0.5) * 92.0).a);
-	return vec3(smoothstep(0.03, 0.09, first.y - first.x) * has, dice < 0.46 ? 1.0 : dice < 0.60 ? 2.0 : dice < 0.72 ? 3.0 : dice < 0.86 ? 4.0 : 5.0, hash12(own + 17.0) * 3.14159);
+	return vec3(smoothstep(0.03, 0.09, first.y - first.x) * has, dice < 0.46 ? 1.0 : dice < 0.60 ? 2.0 : dice < 0.72 ? 3.0 : dice < 0.76 ? 4.0 : 5.0, hash12(own + 17.0) * 3.14159);
 }
 
 // 지은 북쪽 산지에서는 눈이 126m부터 덮이고, 거기서 멀어지면 훨씬 높은 데서야 덮인다

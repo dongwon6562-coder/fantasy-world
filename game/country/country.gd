@@ -15,7 +15,8 @@ const REACH := 110.0
 const SEA := -30.0
 const SHOWN := {"h": "height_tex", "r": "relief_tex", "m": "cover_tex", "c": "tint_tex"}
 
-const TOWN := Rect2(-62, -306, 134, 418)         ## 마을, 숲, 유적, 큰 도시(art/plan/old_land.npz)
+const TOWN := Rect2(-62, -306, 134, 372)         ## 마을, 숲, 유적, 큰 도시(art/plan/old_land.npz)
+const GATE := Vector2(26, 46)                    ## 마을의 밭 끝에 낸 남쪽 문(x의 처음과 끝)
 const MOUNT := Rect2(-442, -272, 388, 424)       ## 바람 부는 산
 const EDGE := 40.0
 
@@ -439,13 +440,13 @@ func limit(at: Vector3) -> Vector3:
 	if open(at):
 		for rect: Rect2 in [TOWN, MOUNT]:
 			var near := flat.clamp(rect.position, rect.end)
-			if near.distance_to(flat) < 9.0:
+			if near.distance_to(flat) < 9.0 and not (flat.x > GATE.x and flat.x < GATE.y and flat.y > 50.0):
 				out += Vector3(near.x - flat.x, 0, near.y - flat.y).normalized()
 	return out
 
 
 ## 시험용: 새 땅의 볼 만한 곳으로 차례로 옮겨 준다. 출시 전에 지운다
-const TOUR := [["서쪽 큰 들의 밀밭", -5410, 1464, 200], ["일곱 호수", -7560, -3148, 20], ["이끼 샘 숲", -10910, -1648, 120], ["남쪽 큰 강의 돌다리", 2392, 9306, 20], ["남쪽 바닷가", 1496, 10340, 250], ["용의 등뼈", 9890, 7152, 60]]
+const TOUR := [["높은가지 마을의 다리", -479, 996, 242], ["벌목장", -54, 458, 150], ["마녀의 오두막", -136, 1613, 280], ["잠긴 마을의 물가", -925, 1292, 145], ["거미 골짜기", -632, 446, 190], ["검게 썩은 숲", -340, 1846, 0], ["서쪽 큰 들의 밀밭", -5410, 1464, 200], ["일곱 호수", -7560, -3148, 20], ["남쪽 바닷가", 1496, 10340, 250], ["용의 등뼈", 9890, 7152, 60]]
 static var _toured := -1
 
 
@@ -469,8 +470,9 @@ static func call_up() -> String:
 	return "%s (%d/%d)" % [to[0], _toured + 1, TOUR.size()]
 
 
-static func name_at(_at: Vector3) -> String:
-	return "아우렌펠트"
+static func name_at(at: Vector3) -> String:
+	var wood := WoodLand.name_at(at)
+	return wood if wood else "아우렌펠트"
 
 
 ## 마을 안에서는 먼 산의 나무를 하나씩 그리지 않고 숲의 빛깔로만 칠한다

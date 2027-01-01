@@ -212,6 +212,9 @@ void fragment() {
 	float sky = form.b * mix(0.55, 1.0, open);
 	float ao = mix(0.35, 1.0, hole);
 	float sun = in_sun(uv, time) * mix(sunbeams(at, open), 1.0, smoothstep(0.75, 0.98, open));
+#ifdef COUNTRY
+	sun = max(sun, 0.85 * night);          // 밤에는 등불과 버섯의 빛이 숲 바닥에 떨어진다
+#endif
 	ALBEDO = a * (1.0 - SNOW_CALM * white) * sun * mix(0.7, 1.0, ao);
 	ROUGHNESS = rough;
 	SPECULAR = 0.15 * sun;

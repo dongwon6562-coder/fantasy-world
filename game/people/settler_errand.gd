@@ -5,10 +5,10 @@ extends PersonErrand
 ## seat, sit, table, mug 앉는 자리, y 땅이 아닌 데 설 때의 높이(나루), way 거기까지 가는 길목, wet 비가 와도 한다, only 그럴 때만 가는 자리(Settlers.is_so), post 손님을 맞는 자리.
 ## home은 밤에 들어가는 문 앞이다.
 
-const SETTLERS := ["adelheid", "lorenz", "anni", "gustav", "luise", "joachim", "viola", "dorothea", "vinzenz", "marco", "clemens", "heinrich", "katharina", "emil", "izrik", "pelka", "dorg", "bernhard", "mathilde", "ruben", "richard", "frida", "johanna", "wolfram", "odilia", "florian", "griselda", "valeska", "anselm", "brunhild", "alban", "tamina", "oswald", "hartwig", "benno", "gudrun", "walburga"]
+const SETTLERS := ["adelheid", "lorenz", "anni", "gustav", "luise", "joachim", "viola", "dorothea", "vinzenz", "marco", "clemens", "heinrich", "katharina", "emil", "izrik", "pelka", "dorg", "bernhard", "mathilde", "ruben", "richard", "frida", "johanna", "wolfram", "odilia", "florian", "griselda", "valeska", "anselm", "brunhild", "alban", "tamina", "oswald", "hartwig", "benno", "gudrun", "walburga", "roswitha", "eckhart", "alrune", "ignaz"]
 ## 한마을 사람들. 소문은 이 안에서 먼저 돈다
-const LANDS := {"kornau": ["adelheid", "lorenz", "anni", "gustav", "luise", "joachim", "viola"], "inn": ["dorothea", "vinzenz", "marco", "clemens"], "river": ["heinrich"], "gate": ["katharina", "emil"], "camp": ["izrik", "pelka", "dorg"], "order": ["bernhard"], "lake": ["mathilde", "ruben"], "vine": ["richard", "frida"], "mine": ["johanna", "wolfram"], "alp": ["odilia", "florian"], "road": ["griselda", "valeska", "anselm"], "naru": ["oswald", "tamina", "brunhild"], "heath": ["alban"], "iron": ["hartwig", "gudrun"], "graves": ["benno"], "blackcamp": ["walburga"]}
-const LIVES := {"adelheid": "kornau", "lorenz": "kornau", "anni": "kornau", "gustav": "kornau", "luise": "kornau", "joachim": "windmill", "viola": "shepherd", "dorothea": "wayinn", "vinzenz": "wayinn", "marco": "wayinn", "clemens": "wayinn", "heinrich": "fisher", "katharina": "eastgate", "emil": "eastgate", "izrik": "envoycamp", "pelka": "envoycamp", "dorg": "envoycamp", "bernhard": "burntrick", "mathilde": "lakeside", "ruben": "lakeside", "richard": "vinehill", "frida": "vinehill", "johanna": "minetown", "wolfram": "minetown", "odilia": "cloudfarm", "florian": "cloudfarm", "brunhild": "lighthouse", "alban": "beeyard", "tamina": "naru", "oswald": "naru", "hartwig": "irontown", "gudrun": "irontown", "benno": "nameless", "walburga": "blackcamp"}
+const LANDS := {"kornau": ["adelheid", "lorenz", "anni", "gustav", "luise", "joachim", "viola"], "inn": ["dorothea", "vinzenz", "marco", "clemens"], "river": ["heinrich"], "gate": ["katharina", "emil"], "camp": ["izrik", "pelka", "dorg"], "order": ["bernhard"], "lake": ["mathilde", "ruben"], "vine": ["richard", "frida"], "mine": ["johanna", "wolfram"], "alp": ["odilia", "florian"], "road": ["griselda", "valeska", "anselm"], "naru": ["oswald", "tamina", "brunhild"], "heath": ["alban"], "iron": ["hartwig", "gudrun"], "graves": ["benno"], "blackcamp": ["walburga"], "high": ["roswitha"], "logging": ["eckhart"], "witch": ["alrune"], "bell": ["ignaz"]}
+const LIVES := {"adelheid": "kornau", "lorenz": "kornau", "anni": "kornau", "gustav": "kornau", "luise": "kornau", "joachim": "windmill", "viola": "shepherd", "dorothea": "wayinn", "vinzenz": "wayinn", "marco": "wayinn", "clemens": "wayinn", "heinrich": "fisher", "katharina": "eastgate", "emil": "eastgate", "izrik": "envoycamp", "pelka": "envoycamp", "dorg": "envoycamp", "bernhard": "burntrick", "mathilde": "lakeside", "ruben": "lakeside", "richard": "vinehill", "frida": "vinehill", "johanna": "minetown", "wolfram": "minetown", "odilia": "cloudfarm", "florian": "cloudfarm", "brunhild": "lighthouse", "alban": "beeyard", "tamina": "naru", "oswald": "naru", "hartwig": "irontown", "gudrun": "irontown", "benno": "nameless", "walburga": "blackcamp", "roswitha": "hightown", "eckhart": "loggers", "alrune": "witchhut", "ignaz": "drowned"}
 const COME := 92.0               ## 플레이어가 이만큼 다가오면 나와 있다
 const GONE := 116.0
 const FAR := 44.0                ## 이보다 멀면 보이지 않는 것으로 친다
@@ -23,6 +23,7 @@ var work_tool: WorkTool          ## 손에 쥐는 연장. 없으면 비어 있�
 var _index := 0
 var _fidget := 4.0
 var _here := false
+var _perch := -INF                ## 집이 나무 위에 있으면 그 마루의 높이
 var _frames := 0
 var _model: Node3D
 
@@ -43,6 +44,7 @@ func setup(body: PersonBody, talk: PersonTalk) -> void:
 	var me := Resident.spec(owner.who)
 	day = me.day
 	home = me.home.at
+	_perch = me.home.get("y", -INF)
 	_usual = me.get("speed", 1.0)
 	_body.walk.speed = _usual
 	_model = owner.get_node("Model")
@@ -253,7 +255,7 @@ func _set_present(on: bool) -> void:
 
 
 func _door() -> Vector3:
-	return Wilds.on(home[0], home[1])
+	return Vector3(home[0], _perch, home[1]) if _perch > -INF else Wilds.on(home[0], home[1])
 
 
 ## 집으로 들어간다. 여관 안에 있으면 바깥문으로 나간다
