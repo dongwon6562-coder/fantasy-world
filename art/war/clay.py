@@ -98,11 +98,12 @@ class Figure:
         S = np.concatenate([b[2] for b in self.bits]); solid = np.concatenate([np.full(len(b[1]), not b[8]) for b in self.bits]); bvh = BVHTree.FromPolygons([Vector(p) for p in V], F[solid].tolist())
         out = []
         for (v, f, s, J, W, r, w, sm, two) in self.bits:
-            v2, f2, k = split(v, f, s, 38 if sm else 1); n = normals(v2, f2); t = np.zeros(len(v2)); t[f2.ravel()] = np.repeat(s, 3)
-            out.append([v2, n, f2, t, J[k], W[k], r[k], w[k], np.full(len(v2), two)])
-        off = np.cumsum([0] + [len(o[0]) for o in out]); F = np.concatenate([o[2] + k for o, k in zip(out, off)]); V, N, T, J, W, R, B, two = (np.concatenate([o[k] for o in out]) for k in (0, 1, 3, 4, 5, 6, 7, 8))
+            v2, f2, k = (v, f, np.arange(len(v))) if sm == "locks" else split(v, f, s, 38 if sm else 1); n = normals(v2, f2); t = np.zeros(len(v2)); t[f2.ravel()] = np.repeat(s, 3)
+            out.append([v2, n, f2, t, J[k], W[k], r[k], w[k], np.full(len(v2), two), .42 + .58 * (np.arange(len(v2)) % 12 // 3) / 3 if sm == "locks" else np.full(len(v2), -1.)])
+        off = np.cumsum([0] + [len(o[0]) for o in out]); F = np.concatenate([o[2] + k for o, k in zip(out, off)]); V, N, T, J, W, R, B, two, known = (np.concatenate([o[k] for o in out]) for k in (0, 1, 3, 4, 5, 6, 7, 8, 9))
         i = np.arange(rays) + .5; ph = np.arccos(np.sqrt(1 - i / rays)); th = np.pi * (1 + 5 ** .5) * i; H = np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1); ao = np.ones(len(V))
         for a in range(len(V)):
+            if known[a] >= 0: ao[a] = known[a]; continue          # 털 타래는 뿌리 쪽이 어둡다
             m = N[a]; x = np.cross(m, [0, 0, 1.] if abs(m[2]) < .9 else [1., 0, 0]); x /= np.linalg.norm(x) + 1e-9; D = H @ np.stack([x, np.cross(m, x), m]); p = Vector(V[a] + m * .003); ao[a] = 1 - np.mean([bvh.ray_cast(p, Vector(q), far)[0] is not None for q in D])
         lone = self.rng.random(4096)[(np.arange(len(V)) // 64) % 4096]
         return dict(v=V, n=N, f=F, uv=np.c_[(T + .5) / 32, lone], c=np.c_[ao, np.clip(R, 0, 1), np.clip(B, 0, 1), np.ones(len(V))], j=J, w=W)

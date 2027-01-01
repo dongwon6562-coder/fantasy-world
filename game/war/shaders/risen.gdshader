@@ -13,6 +13,7 @@ uniform vec3 fire = vec3(0.30, 0.62, 1.00);      // 눈 속의 불씨
 uniform float awake = 0.0;             // 일어난 정도 0~1
 uniform float hurt = 0.0;              // 맞은 순간
 uniform float sunk = 0.0;              // 흙으로 되돌아가는 정도 0~1
+uniform vec3 pelt = vec3(1.0);             // 털가죽의 빛깔을 곱한다
 uniform vec3 hide = vec3(0.30, 0.225, 0.155);   // 살갗의 빛깔
 instance uniform float lie = 0.0;      // 나뭇결이 z쪽으로 뻗은 것(통나무, 빗장)
 uniform float scale = 1.0;             // 몸집이 큰 것은 무늬도 키운다
@@ -121,7 +122,7 @@ void fragment() {
 		rough = 0.25;
 	} else if (stuff == 19.0) {        // 털가죽
 		float hair = value_noise(vec2(at.x * 130.0 + at.z * 110.0, at.y * 9.0)) * 0.6 + value_noise(vec2(at.x * 290.0 - at.z * 240.0, at.y * 17.0)) * 0.4;
-		c = mix(vec3(0.030, 0.021, 0.014), vec3(0.150, 0.108, 0.068), smoothstep(0.2, 0.8, hair)) * (0.7 + 0.6 * mid);
+		c = mix(vec3(0.030, 0.021, 0.014), vec3(0.150, 0.108, 0.068), smoothstep(0.2, 0.8, hair)) * (0.7 + 0.6 * mid) * pelt;
 		bump = hair * 2.0;
 		caked *= 0.5;
 	} else if (stuff == 6.0) {

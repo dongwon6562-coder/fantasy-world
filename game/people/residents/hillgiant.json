@@ -52,11 +52,13 @@
 		},
 		"wear": [
 			"trousers",
+			"shirt",
 			"vest"
 		],
 		"leave_out": [],
 		"settings": {
-			"NECK": ".066"
+			"NECK": ".066",
+			"SLEEVES": "short"
 		},
 		"eye": "grey",
 		"voice": {
@@ -94,6 +96,23 @@
 		]
 	],
 	"clothes": {
+		"cloth__shirt": [
+			"linen",
+			{
+				"tint": [
+					0.36,
+					0.3,
+					0.2
+				],
+				"stain": [
+					0.33,
+					0.26,
+					0.17
+				],
+				"stain_amount": 0.7,
+				"through": 0.08
+			}
+		],
 		"cloth__vest": [
 			"leather",
 			{
