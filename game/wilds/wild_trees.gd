@@ -38,6 +38,9 @@ const BOXES := {"vine": Vector3(3.0, 1.7, 0.3), "rail": Vector3(3.2, 1.6, 0.25),
 var plants: Dictionary           ## 종류마다의 숫자: 자리 x y z, 돌림, 크기, 하늘이 트인 정도
 var area := Wilds.AREA
 
+var _low := -20.0                # 심은 것이 서는 높이의 처음과 폭
+var _top := 340.0
+
 var _index := {}                 # 칸: {kind: 숫자가 시작되는 자리들}
 var _cells := {}                 # 만들어 둔 칸: {kind: [[자리, 값], ...], "far": [먼 그림들], "near": 가까운가, "body": 부딪히는 것}
 var _wide := {}                  # 묶은 덩이: {덩이: [먼 그림들]}
@@ -60,11 +63,15 @@ func _ready() -> void:
 		for node: MeshInstance3D in models.find_children("*", "MeshInstance3D", true, false):
 			_meshes[String(node.name)] = node.mesh
 		models.free()
-	if plants.is_empty():
-		plants = Wilds.here.plants
+	_gather_plants()
 	for kind: String in KINDS:
 		_plant(kind)
 	set_quality(Quality.LEVELS[Quality.level])
+
+
+func _gather_plants() -> void:
+	if plants.is_empty():
+		plants = Wilds.here.plants
 
 
 func set_quality(now: Dictionary) -> void:
@@ -100,13 +107,17 @@ func _look(piece: String) -> Material:
 		look.set_shader_parameter("twig_tex", load("res://weather/textures/twigs.webp"))
 		look.set_shader_parameter("far", 0.0 if key.ends_with("_leaf") else 1.0)
 		look.set_shader_parameter("tint", Vector3(3.6, 3.35, 1.9) if key == "vine_leaf" else Vector3(2.6, 2.6, 1.9) if key.ends_with("_leaf") else Vector3(2.4, 2.4, 1.8))      # 그림이 어두워 대낮에도 검게 보이던 잎을 밝힌다
+		look.set_shader_parameter("ambient", 2.7 if key.ends_with("_leaf") else 1.7)          # 그늘진 쪽 잎에도 하늘빛이 돈다
 	elif key == "block":
 		look.shader = load(Wilds.FOLDER + "shaders/rock.gdshader")
 		look.set_shader_parameter("tint", Vector3(1.75, 1.66, 1.52))
 		look.set_shader_parameter("albedo_tex", load("res://mountain/textures/block.webp"))
 		look.set_shader_parameter("detail_tex", load("res://mountain/textures/block_n.webp"))
 	else:
-		look = (get_node("../../Forest") as Forest)._look(piece)
+		look = (Wilds.here.get_node("../Forest") as Forest)._look(piece)
+		if key.begins_with("needle") or key.begins_with("far_") or key == "sapling":          # 트인 벌판에서는 깊은 숲보다 하늘빛을 더 받는다
+			look = look.duplicate()
+			look.set_shader_parameter("ambient", 2.4 if key != "sapling" else 1.8)
 	_looks[key] = look
 	return look
 
@@ -142,7 +153,7 @@ func _plant(kind: String) -> void:
 		for piece: String in layers[level]:
 			var node := _many(piece, MOST)
 			node.multimesh.visible_instance_count = 0
-			node.custom_aabb = AABB(Vector3(area.position.x - 20.0, -20, area.position.y - 20.0), Vector3(area.size.x + 40.0, 340, area.size.y + 40.0))
+			node.custom_aabb = AABB(Vector3(area.position.x - 20.0, _low, area.position.y - 20.0), Vector3(area.size.x + 40.0, _top, area.size.y + 40.0))
 			if level < 2 and (piece.contains("wood") or piece.contains("trunk") or piece.contains("leaf") or piece.contains("rail") or kind in ["block", "boulder", "rick", "stook"]):
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			nodes.append(node)
@@ -154,15 +165,33 @@ static func _middle(key: Vector2i) -> Vector2:
 	return (Vector2(key) + Vector2(0.5, 0.5)) * CELL
 
 
-## 칸 하나를 세운다: 나무들의 자리와 먼 그림
-func _raise(key: Vector2i) -> void:
-	var cell := {"far": [], "near": false, "body": null}
+## 이 둘레에서 무엇이 자라는 칸들
+func _around(_flat: Vector2) -> Array:
+	return _index.keys()
+
+
+## 칸에서 자라는 것: {종류: [[자리, 값], ...]}
+func _grown(key: Vector2i) -> Dictionary:
+	var grown := {}
 	for kind: String in _index[key]:
 		var numbers: PackedFloat32Array = plants[kind]
 		var rows := []
 		for i: int in _index[key][kind]:
-			var turned := Basis(Vector3.UP, numbers[i + 3]).scaled(Vector3.ONE * float(numbers[i + 4]))
-			rows.append([Transform3D(turned, Vector3(numbers[i], numbers[i + 1], numbers[i + 2])), Color(numbers[i + 5], fmod(i * 0.1031 + numbers[i + 3], 1.0), 0, 0)])
+			rows.append(row(Vector3(numbers[i], numbers[i + 1], numbers[i + 2]), numbers[i + 3], numbers[i + 4], numbers[i + 5], fmod(i * 0.1031 + numbers[i + 3], 1.0)))
+		grown[kind] = rows
+	return grown
+
+
+static func row(at: Vector3, turn: float, size: float, open: float, tone: float) -> Array:
+	return [Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), at), Color(open, tone, 0, 0)]
+
+
+## 칸 하나를 세운다: 나무들의 자리와 먼 그림
+func _raise(key: Vector2i) -> void:
+	var cell := {"far": [], "near": false, "body": null}
+	var grown := _grown(key)
+	for kind: String in grown:
+		var rows: Array = grown[kind]
 		cell[kind] = rows
 		var last: Array = KINDS[kind][0][-1]
 		if last and kind == "block":     # 작은 돌은 멀리서 점으로만 보이므로 일찍 뺀다
@@ -316,7 +345,7 @@ func _follow(eye: Vector3) -> void:
 	if at != _at:
 		_at = at
 		_queue.clear()
-		for key: Vector2i in _index:
+		for key: Vector2i in _around(flat):
 			if not _cells.has(key) and flat.distance_to(_middle(key)) < SEEN:
 				_queue.append(key)
 		_queue.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return flat.distance_squared_to(_middle(a)) > flat.distance_squared_to(_middle(b)))

@@ -67,13 +67,18 @@ def fold(a, n):
 def border(z): return 2640 + 60 * fbm(z * .004, z * 0 + 1.7, 951, 3)
 
 
-def shape(b):
-    x, z = np.meshgrid(np.arange(L - 120, R + 121, C, float), np.arange(T - 120, B + 121, C, float)); n = fbm(x * .0026, z * .0026, 952, 4); wx, wz = x + 150 * n, z + 150 * fbm(x * .0026, z * .0026, 953, 4); blob = lambda a, c, r, e=1.: bell(np.hypot((wx - a) / e, wz - c), r); ridge = lambda *l, r: bell(far(full(list(l)), wx, wz), r)
+def uplift(x, z):
+    """솟는 세기. 나라 전체의 지도(aurenfeld_land.py)도 이것을 읽는다"""
+    n = fbm(x * .0026, z * .0026, 952, 4); wx, wz = x + 150 * n, z + 150 * fbm(x * .0026, z * .0026, 953, 4); blob = lambda a, c, r, e=1.: bell(np.hypot((wx - a) / e, wz - c), r); ridge = lambda *l, r: bell(far(full(list(l)), wx, wz), r)
     grey = ridge((-250, -70), (-420, -480), (-640, -900), (-560, -1400), (-760, -1950), r=230) + .7 * ridge((-560, -1400), (-150, -1650), (150, -1900), r=170) + 1.5 * ridge((700, -1800), (150, -1720), (-450, -1800), (-1050, -2050), r=300)          # 이미 만든 설산이 서쪽으로 낮아지며 이어진다
     maple = ridge((-2500, -1950), (-2750, -1500), (-3250, -1330), (-3700, -1400), (-4150, -1150), r=260) + .5 * ridge((-3250, -1330), (-3300, -800), (-3700, -450), r=170)
     chalk = ridge((1420, 1500), (1640, 1900), (1900, 2350), (1850, 2800), r=170) + .7 * ridge((2250, 1300), (2200, 2300), (2260, 3300), r=170); fort = ridge((1700, 3150), (1650, 3500), (1980, 3900), r=190)
     old = ridge((-150, 500), (-350, 1050), (-120, 1700), (-420, 2150), r=190); wind = ridge((-900, 2150), (-560, 2900), (-240, 3400), (-500, 4100), r=230); moor = ridge((-3950, 3300), (-3400, 3700), (-2900, 4200), r=260) + .6 * ridge((-3100, 2600), (-3550, 2950), r=140) + .9 * smooth(.25, .6, blob(-3500, 3450, 760)); lord = .8 * ridge((-3950, 250), (-3500, 850), (-3900, 1400), r=240)
-    up = (.30 + .24 * n + 1.75 * grey + 1.5 * maple + .8 * chalk + .85 * fort + .62 * old + .6 * wind + .75 * moor + .6 * lord) * (.24 + .08 * fbm(x * .012, z * .012, 954, 3)); up *= 1 - .6 * bell(np.minimum(river(BIG, x, z)[0], river(AUREN2, x, z)[0]), 210); up *= 1 - .8 * bell(river(REED, x, z)[0], 420)
+    up = (.30 + .24 * n + 1.75 * grey + 1.5 * maple + .8 * chalk + .85 * fort + .62 * old + .6 * wind + .75 * moor + .6 * lord) * (.24 + .08 * fbm(x * .012, z * .012, 954, 3)); up *= 1 - .6 * bell(np.minimum(river(BIG, x, z)[0], river(AUREN2, x, z)[0]), 210); up *= 1 - .8 * bell(river(REED, x, z)[0], 420); return up, n
+
+
+def shape(b):
+    x, z = np.meshgrid(np.arange(L - 120, R + 121, C, float), np.arange(T - 120, B + 121, C, float)); up, n = uplift(x, z)
     up = np.maximum(up + .03, .012); H = 6 + 40 * up; fix = np.zeros(x.shape, np.uint8)
     for l in (BIG, AUREN2, REED): d, y, _ = river(l, x, z); m = (d < C * .8) & ((l is not AUREN2) | (z > 2560)) & ~((l is REED) & (fix > 0)); H[m] = y[m]; fix[m] = 1
     m = mere(x, z) < 0; H[m] = MEREW; fix[m] = 1
@@ -135,4 +140,4 @@ def main(to):
     u = 1000 / S * K; d.rounded_rectangle((im.width - u - 60, 14 + z1, im.width - 14, 84 + z1), 8, fill=(250, 240, 212, 230)) if 0 else None; im.save(to, quality=88); print(im.size, "높이", H.min().round(), np.percentile(H, [10, 50, 90]).round(), H.max().round(), "숲", F.mean().round(2))
 
 
-main(sys.argv[1])
+if __name__ == "__main__": main(sys.argv[1])

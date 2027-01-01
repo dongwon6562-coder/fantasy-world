@@ -554,7 +554,7 @@ func _physics_process(delta: float) -> void:
 func _keep_above() -> void:
 	if perch != null:
 		return
-	if global_position.y < ABYSS:
+	if global_position.y < ABYSS and not (Country.open(global_position) and global_position.y > Country.height(global_position.x, global_position.z) - 6.0):
 		velocity = Vector3.ZERO
 		global_position = _firm if _firm.is_finite() else START
 	elif is_on_floor() and not (_firm.is_finite() and _firm.distance_squared_to(global_position) < 1.0):

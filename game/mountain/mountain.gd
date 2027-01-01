@@ -30,7 +30,6 @@ func _ready() -> void:
 	add_child(IceCave.new())
 	for part: Node3D in [MountainHut.new(), Gale.new(), MountainEdge.new(), Wyvern.new()]:
 		add_child(part)
-	_lay_horizon()
 
 
 static func holds(at: Vector3) -> bool:
@@ -101,16 +100,3 @@ func _lay_ground() -> void:
 			var shape := CollisionShape3D.new()
 			shape.shape = (layers[levels[0]] as MeshInstance3D).mesh.create_trimesh_shape()
 			_body.add_child(shape)
-
-
-## 들판 너머 지평선까지의 먼 땅
-func _lay_horizon() -> void:
-	var model: Node = load(FOLDER + "models/far.glb").instantiate()
-	add_child(model)
-	var look := ShaderMaterial.new()
-	look.shader = load(FOLDER + "shaders/far.gdshader")
-	look.set_shader_parameter("relief", load(FOLDER + "textures/far_relief.png"))
-	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		node.material_override = look
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.lod_bias = 100.0

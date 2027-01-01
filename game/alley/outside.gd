@@ -64,7 +64,7 @@ func _rest_village(eye: Vector3) -> void:
 			_stow.finish()
 	elif not Deep.holds(eye):
 		if _where == "wild":
-			_stow.out = eye.x > (WILD_BACK if _stow.out else WILD_REST)
+			_stow.out = eye.x > (WILD_BACK if _stow.out else WILD_REST) or Country.open(eye) and not Country.TOWN.grow(230.0).has_point(Vector2(eye.x, eye.z))
 		else:
 			_stow.out = eye.z < (CITY_BACK if _stow.out else CITY_REST)
 
@@ -76,7 +76,7 @@ func _process(_delta: float) -> void:
 	if absf(_hush - (Weather.snow * 0.6 + Weather.snowfall * 0.4)) > 0.021:
 		_set_sound()
 	var eye := camera.global_position
-	var where := "wild" if eye.x > RIDGE else "city" if eye.x > 46.0 and eye.z < CITY_ROAD else "slope" if eye.x > SLOPE else "hill" if eye.x > 92.0 else "high" if eye.x < Mountain.WEST and eye.y > HIGH else "deep" if eye.z < GATE_SEEN and not Wilds.holds(eye) else "city" if eye.z < CITY_FROM else "far" if eye.z < SQUARE_GONE else "lower" if eye.x > Homes.EDGE and eye.z > 0.0 else "near"
+	var where := "wild" if eye.x > RIDGE or Country.open(eye) else "city" if eye.x > 46.0 and eye.z < CITY_ROAD else "slope" if eye.x > SLOPE else "hill" if eye.x > 92.0 else "high" if eye.x < Mountain.WEST and eye.y > HIGH else "deep" if eye.z < GATE_SEEN and not Wilds.holds(eye) else "city" if eye.z < CITY_FROM else "far" if eye.z < SQUARE_GONE else "lower" if eye.x > Homes.EDGE and eye.z > 0.0 else "near"
 	var through := Homes.sees_through(eye) if where == "lower" or where == "near" and eye.z > SquareRoute.GATE_Z else false
 	if where != _where or through != _through:
 		_where = where
@@ -101,6 +101,7 @@ func _show_parts() -> void:
 	lairs.visible = below or outside and _where != "deep"
 	lairs.process_mode = Node.PROCESS_MODE_PAUSABLE if below else Node.PROCESS_MODE_INHERIT
 	town.get_node("Wilds").visible = outside and _where != "deep"
+	Country.here.near_trees(_where in ["wild", "high", "slope", "hill"])
 	if _where in ["high", "slope"]:                  # 사람과 짐승은 너무 멀어 보이지 않는다
 		away = true
 	for path: String in ["Life", "Animals"]:

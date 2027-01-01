@@ -57,3 +57,59 @@ def heap_pop(h):
             if h[i][0] <= h[j][0]: break
             h[i], h[j] = h[j], h[i]; i = j
     return top
+
+
+@njit(cache=True)
+def carve_wide(h, up, fixed, k, rain, steps, dt, dx, soft, steep, every):
+    """넓은 땅의 carve. 흐르는 쪽은 every 걸음마다만 다시 정하고, k는 자리마다의 무른 정도, rain은 자리마다의 물, 비탈은 steep보다 가팔라지지 않는다"""
+    n, w = h.shape; N = n * w; H = h.copy().ravel(); U = up.ravel(); K = k.ravel(); R = rain.ravel(); F = fixed.ravel(); rec = np.arange(N); dist = np.ones(N); area = np.ones(N); order = np.empty(N, np.int64); cnt = 0; key = np.empty(N + 2); who = np.empty(N + 2, np.int64); done = np.zeros(N, np.uint8)
+    for it in range(steps):
+        if it % every == 0:
+            done[:] = 0; cnt = 0; m = 0
+            for i in range(N):
+                if F[i]:
+                    done[i] = 1; rec[i] = i; edge = False; r, c = i // w, i % w          # 둘레가 모두 정해진 칸은 넣지 않는다
+                    for a in range(-1, 2):
+                        for d in range(-1, 2):
+                            y, x = r + a, c + d
+                            if 0 <= y < n and 0 <= x < w and not F[y * w + x]: edge = True
+                    if edge: m = push(key, who, m, H[i], i)
+            while m > 0:
+                v, i = key[1], who[1]; m = pop(key, who, m); order[cnt] = i; cnt += 1; r, c = i // w, i % w
+                for a in range(-1, 2):
+                    for d in range(-1, 2):
+                        y, x = r + a, c + d
+                        if (a or d) and 0 <= y < n and 0 <= x < w:
+                            j = y * w + x
+                            if not done[j]: done[j] = 1; rec[j] = i; dist[j] = dx * (1.41421 if a and d else 1.0); H[j] = max(H[j], v + 1e-3); m = push(key, who, m, H[j], j)
+            area[:] = R
+            for q in range(cnt - 1, -1, -1):
+                i = order[q]
+                if rec[i] != i: area[rec[i]] += area[i]
+        for q in range(cnt):
+            i = order[q]
+            if not F[i]: g = K[i] * area[i] ** .5 * dt / dist[i]; b = H[rec[i]]; H[i] = min((H[i] + U[i] * dt + g * b) / (1 + g), b + steep * dist[i])
+        G = H.reshape(n, w).copy()
+        for r in range(1, n - 1):
+            for c in range(1, w - 1):
+                i = r * w + c
+                if not F[i]: H[i] += soft * (G[r - 1, c] + G[r + 1, c] + G[r, c - 1] + G[r, c + 1] - 4 * G[r, c])
+    return H.reshape(n, w), area.reshape(n, w), rec.reshape(n, w)
+
+
+@njit(cache=True)
+def push(key, who, m, v, j):
+    m += 1; i = m
+    while i > 1 and key[i // 2] > v: key[i] = key[i // 2]; who[i] = who[i // 2]; i //= 2
+    key[i] = v; who[i] = j; return m
+
+
+@njit(cache=True)
+def pop(key, who, m):
+    v, j = key[m], who[m]; m -= 1; i = 1
+    while 2 * i <= m:
+        c = 2 * i
+        if c < m and key[c + 1] < key[c]: c += 1
+        if v <= key[c]: break
+        key[i] = key[c]; who[i] = who[c]; i = c
+    key[i] = v; who[i] = j; return m

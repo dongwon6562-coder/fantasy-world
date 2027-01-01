@@ -12,7 +12,6 @@ const FIRM := 170.0                      ## 이 안의 땅에 부딪히는 면�
 const SPOTS := [["무너진 망루", WildThings.TOWER, 22.0], ["선돌 언덕", WildThings.STONES, 20.0], ["불탄 농가", WildThings.FARM, 22.0], ["옛 싸움터", WildThings.BATTLE, 26.0], ["천 년 나무", WildThings.GLADE, 16.0], ["바위굴", WildThings.CAVE, 20.0], ["강 위의 돌다리", Vector2(407, 11), 14.0]] + WildPlaces.SPOTS
 ## 넓은 고장의 이름. 위에 적은 자리에 들지 않을 때 쓴다
 const REGIONS := [["붉은 꽃 언덕", Rect2(440, 3650, 400, 290)], ["창이 꽂힌 들", Rect2(330, 3160, 560, 500)], ["성채 밑의 바위산", Rect2(1560, 3240, 300, 300)], ["나무꾼 없는 숲", Rect2(1330, 2860, 814, 380)], ["오우거의 산", Rect2(1700, 3600, 444, 622)], ["옛 전쟁의 들", Rect2(64, 2900, 1240, 1322)], ["성채 너머", Rect2(1304, 2900, 840, 1322)], ["보랏빛 꽃 언덕", Rect2(180, 1840, 600, 470)], ["늙은 숲", Rect2(64, 1310, 560, 530)], ["버들 못", Rect2(930, 2470, 260, 200)], ["하얀 절벽", Rect2(1330, 1840, 814, 720)], ["실폭포 골짜기", Rect2(1230, 1560, 300, 280)], ["하얀 언덕", Rect2(1330, 1310, 814, 1560)], ["나루 들", Rect2(780, 1310, 550, 900)], ["강 건너 풀밭", Rect2(64, 1310, 2080, 1560)], ["거울 호수", Rect2(836, 470, 300, 290)], ["포도 언덕", Rect2(1200, 520, 480, 400)], ["깊은 골짜기", Rect2(64, 270, 480, 1040)], ["호숫가 들", Rect2(544, 270, 600, 1040)], ["붉은 바위 언덕", Rect2(1144, 270, 1000, 1040)], ["하늘 호수", Rect2(1040, -1370, 250, 230)], ["카르둔 고갯길", Rect2(820, -1810, 260, 460)], ["구름 목장", Rect2(1330, -1480, 814, 520)], ["은빛 골짜기", Rect2(64, -1500, 560, 730)], ["늑대 숲", Rect2(624, -1130, 640, 360)], ["눈 덮인 산", Rect2(64, -1810, 2080, 330)], ["높은 등성이", Rect2(64, -1810, 2080, 1040)], ["왕의 길 고갯목", Rect2(64, -300, 200, 170)], ["북쪽 언덕", Rect2(64, -770, 546, 420)], ["아우렌 강가", Rect2(1186, -770, 110, 1040)], ["황금 들", Rect2(604, -560, 582, 830)], ["북쪽 숲", Rect2(604, -770, 582, 210)], ["카르둔 산기슭", Rect2(1880, -770, 264, 1040)], ["강 건너 황무지", Rect2(1296, -770, 584, 1040)]]
-const RIM := 14.0                        ## 가장자리에서 이만큼 안쪽까지만 다닐 수 있다
 
 static var here: Wilds
 static var heights: Image
@@ -51,6 +50,7 @@ func _ready() -> void:
 	_lay_ground()
 	_lay_water()
 	_lay_join()
+	add_child(Country.new())
 	add_child(WildGrass.new())
 	add_child(WildGrass.new(true))
 	add_child(WildTrees.new())
@@ -79,10 +79,19 @@ func _ready() -> void:
 
 ## 이 땅에 들어섰는가. 마을 쪽 비탈도 들어간다
 static func holds(at: Vector3) -> bool:
-	return (at.x > WEST or at.x > CITY_SIDE.position.x and at.z < CITY_SIDE.end.y and at.z > CITY_SIDE.position.y) and at.x < AREA.end.x and at.z > AREA.position.y and at.z < AREA.end.y
+	if at.x > AREA.position.x and at.x < AREA.end.x and at.z > AREA.position.y and at.z < AREA.end.y:
+		return at.x > WEST or at.x > CITY_SIDE.position.x and at.z < CITY_SIDE.end.y and at.z > CITY_SIDE.position.y or not Country.TOWN.has_point(Vector2(at.x, at.z))
+	return Country.open(at)
+
+
+## 나라의 밑땅이 아니라 촘촘하게 지은 네모 안인가
+static func fine(x: float, z: float) -> bool:
+	return x >= AREA.position.x and x <= AREA.end.x and z >= AREA.position.y and z <= AREA.end.y
 
 
 static func height(x: float, z: float) -> float:
+	if not fine(x, z) and Country.open(Vector3(x, 0, z)):
+		return Country.height(x, z)
 	var p := Vector2(clampf(x - AREA.position.x, 0.0, AREA.size.x - 0.001), clampf(z - AREA.position.y, 0.0, AREA.size.y - 0.001))
 	var c := int(p.x)
 	var r := int(p.y)
@@ -105,6 +114,8 @@ static func in_woods(at: Vector3) -> bool:
 
 
 static func shade_at(at: Vector3) -> float:
+	if not fine(at.x, at.z):
+		return Country.here.look_at_map("m", at.x, at.z).r
 	var c := clampi(int((at.x - AREA.position.x) / AREA.size.x * shade.get_width()), 0, shade.get_width() - 1)
 	var r := clampi(int((at.z - AREA.position.y) / AREA.size.y * shade.get_height()), 0, shade.get_height() - 1)
 	return shade.get_pixel(c, r).r
@@ -117,6 +128,8 @@ static func floor_at(at: Vector3) -> String:
 
 ## 어디쯤인지 읽는 이름
 static func name_at(at: Vector3) -> String:
+	if not fine(at.x, at.z):
+		return Country.name_at(at)
 	var flat := Vector2(at.x, at.z)
 	for one: Array in SPOTS:
 		if flat.distance_to(one[1]) < one[2]:
@@ -229,6 +242,9 @@ func _lay_water() -> void:
 
 ## 물의 높이. 물이 없는 곳이면 -INF
 static func water_at(at: Vector3) -> float:
+	var level := Country.water_at(at)
+	if level > -INF or not fine(at.x, at.z):
+		return level
 	var lake: Array = here.plan.lake
 	if Vector2(at.x - lake[0], at.z - lake[1]).length() < lake[2] + 14.0:
 		return lake[3] if height(at.x, at.z) < lake[3] else -INF
@@ -317,18 +333,13 @@ func _physics_process(delta: float) -> void:
 		if at.x > 40.0:
 			firm(at)
 		return
-	firm(at)
+	if AREA.grow(FIRM).has_point(Vector2(at.x, at.z)):
+		firm(at)
 	if not _crossed and at.x > 168.0:
 		_crossed = true
 		get_tree().call_group("notebook", "learn", "wilds")
-	var out := Vector3.ZERO
-	if at.x > AREA.end.x - RIM:
-		out.x = 1.0
-	if at.z < AREA.position.y + RIM:
-		out.z = -1.0
-	elif at.z > AREA.end.y - RIM:
-		out.z = 1.0
-	if at.x < 100.0 and (at.z < 0.0 or at.z > 70.0) and not (at.z < CITY_SIDE.end.y - 4.0 and at.z > CITY_SIDE.position.y + 2.0):
+	var out := Country.here.limit(at)
+	if at.x > AREA.position.x and at.x < 100.0 and (at.z < 0.0 or at.z > 70.0) and Country.TOWN.has_point(Vector2(at.x, at.z)) and not (at.z < CITY_SIDE.end.y - 4.0 and at.z > CITY_SIDE.position.y + 2.0):
 		out.x = -1.0
 	var deep := depth(at)
 	if deep > 1.0:                     # 헤엄은 못 친다. 더 깊은 쪽으로는 가지 않는다

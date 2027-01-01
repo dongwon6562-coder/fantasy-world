@@ -6,7 +6,7 @@
 
 1. `relief.py`(gv): 능선을 세우고 비와 돌사태로 깎은 다음 길을 낸다. 길이 지나는 자리(`STOPS`), 골짜기, 둥지와 산막의 터가 여기 있다
 2. `mountain.py land`(gv): 0.5m로 늘려 바위의 켜를 새기고 32m씩 나눈 땅(`land.glb`, 거리마다 네 단계), 볕과 바닥의 그림, 길(`way.json`)
-3. `mountain.py far`(gv): 산 너머 먼 땅(`far.glb`)
+3. `mountain.py far`(gv): 산 너머 먼 땅. 0.1.66부터 나라의 진짜 땅(game/country)이 보여서 게임에서는 쓰지 않는다
 4. `mountain.py sow`(gv): 바위와 풀을 놓을 자리(`plan.json`)
 5. `mountain.py cut`(gv): 산에 묻힌 숲의 나무를 `game/alley/models/nature.glb`에서 걷어 낸다. 처음 것은 `nature_before.glb`로 남겨 둔다
 6. `mountain.py plants`, `mountain.py textures`(bv): 바위와 풀의 모형, 재질의 그림. 재질은 Poly Haven(`art/CREDITS.md`)

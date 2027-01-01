@@ -22,13 +22,28 @@ float crater(vec2 p) {
 	return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
 }
 
+// 높은 산에서는 그림 속 지평선보다 아래까지 보인다. 거기는 옆으로 번진 안개 빛깔로 이어 세로줄이 서지 않게 한다
+vec3 skyline(sampler2D map, vec2 at, float under) {
+	vec3 c = textureLod(map, at, 0.0).rgb;
+	if (under > 0.0) {
+		vec3 sum = vec3(0.0);
+		for (int i = -4; i < 4; i++) {
+			sum += textureLod(map, vec2(at.x + (float(i) + 0.5) * 0.012, at.y), 0.0).rgb;
+		}
+		c = mix(c, sum / 8.0, under);
+	}
+	return c;
+}
+
 void sky() {
 	float u = atan(EYEDIR.x, -EYEDIR.z) / TAU;
-	float v = min(acos(clamp(EYEDIR.y, -1.0, 1.0)) / PI / coverage, 0.995);
+	float v = acos(clamp(EYEDIR.y, -1.0, 1.0)) / PI / coverage;
+	float under = smoothstep(0.915, 0.942, v);
+	v = min(v, 0.938);          // 지평선 아래는 지평선의 빛깔로 잇는다
 	vec3 to_sunset = dawn > 0.5 ? vec3(-sunset.x, sunset.y, -sunset.z) : sunset;
 	// 해가 뜨기 전에는 그림 속의 해를 지평선 밑으로 가라앉힌다
 	float low = min(v + dawn * 0.075 * (1.0 - v), 0.995);
-	vec3 c = daylight < 1.0 ? textureLod(panorama, vec2(u + 0.5 * dawn, low), 0.0).rgb * energy : vec3(0.0);
+	vec3 c = daylight < 1.0 ? skyline(panorama, vec2(u + 0.5 * dawn, low), under) * energy : vec3(0.0);
 	if (night > 0.0) {
 		float glow = pow(clamp(dot(EYEDIR, to_sunset) * 0.5 + 0.5, 0.0, 1.0), 3.0) * (1.0 - clamp(EYEDIR.y, 0.0, 1.0));
 		float k = smoothstep(0.0, 1.0, night * 1.9 - 0.9 * glow);
@@ -51,7 +66,7 @@ void sky() {
 	}
 	if (daylight > 0.0) {
 		// 구름은 아침저녁으로 해 쪽부터 붉게 물든다
-		vec3 blue = textureLod(clouds, vec2(u, v), 0.0).rgb;
+		vec3 blue = skyline(clouds, vec2(u, v), under);
 		float toward = clamp(dot(EYEDIR, sun_direction) * 0.5 + 0.5, 0.0, 1.0);
 		vec3 lit = blue * mix(day_tint, vec3(1.0), 0.35 * (1.0 - pow(toward, 2.0)));
 		float ang = acos(clamp(dot(EYEDIR, sun_direction), -1.0, 1.0));
@@ -61,7 +76,7 @@ void sky() {
 		c = mix(c, lit, smoothstep(0.0, 1.0, daylight));
 	}
 	if (overcast > 0.0) {
-		vec3 cloud = textureLod(rainclouds, vec2(u, v), 0.0).rgb;
+		vec3 cloud = skyline(rainclouds, vec2(u, v), under);
 		float toward = pow(clamp(dot(EYEDIR, sun_direction) * 0.5 + 0.5, 0.0, 1.0), 3.0);
 		vec3 tone = mix(mix(vec3(0.58, 0.55, 0.60) * (1.0 + 0.35 * toward), vec3(0.034, 0.040, 0.056), smoothstep(0.0, 0.9, night)), mix(day_tint, vec3(dot(day_tint, vec3(0.3, 0.59, 0.11))), 0.6), daylight);
 		// 구름은 옅은 자리부터 덮인다
