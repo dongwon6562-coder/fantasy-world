@@ -7,7 +7,7 @@ TREES = [("hall", -446, 1013, .4, 40.0, 10.2, "highhall"), ("rim", -428, 1040, 1
 AT = {t[0]: t for t in TREES}
 GATES = {"gate_e": (-474.5, 1000.5, 38.45), "gate_w": (-487.5, 1001.5, 38.9)}          # 다리가 큰길에서 떠나는 데
 BRIDGES = [("gate_e", "hall"), ("gate_w", "west"), ("hall", "square"), ("hall", "far"), ("hall", "rim"), ("rim", "far"), ("square", "rim"), ("rim", "east"), ("square", "low"), ("west", "nest"), ("west", "low"), ("nest", "edge"), ("edge", "low")]
-STAIR = (75, -200, 26.3)          # 광장의 계단: 마루와 만나는 쪽(도), 도는 각, 땅의 높이
+STAIR = (75, -161, 29.3)          # 광장의 계단: 마루와 만나는 쪽(도), 도는 각, 땅의 높이
 
 
 def ends(a, b):

@@ -190,6 +190,10 @@ def highbridges():
     n = "highbridges"
     for i, (a, b) in enumerate(T.BRIDGES):
         A, B = [np.array([p[0] - T.CX, p[1] - T.CY, p[2] - T.CZ]) for p in T.ends(a, b)]; d, s = sling(n, A, B, 920 + i)
+        for k, E, e, o in ((a, A, 1, B), (b, B, -1, A)):          # 마루에 턱 없이 오르는 짧은 비탈
+            if k in T.GATES: continue
+            L = np.hypot(*(B - A)[[0, 2]]); t = 1.1 / L; low = E[1] + (o[1] - E[1]) * t - L * .055 * 4 * t * (1 - t); p, q, r = E + d * e * 1.1, E + d * e * .25, E - d * e * .3; p[1] = low; q[1] = E[1] + .015; r[1] = E[1] + .015
+            for p, q in ((p, q), (q, r)): v = np.array([p - s * .8, q - s * .8, q + s * .8, p + s * .8]); put(n, "solid", (v, np.array([(0, 1, 2), (0, 2, 3)]), v[:, [0, 2]], np.tile(UP, (4, 1)), np.ones(4)))
         if a in T.GATES:          # 큰길에서 오르는 어귀: 기둥 둘과 가로대, 흙에 닿는 널
             for e in (-1, 1): p = A + s * e * .95; rod(n, "timber", p - UP * 2.2, p + UP * 2.75, .17, 10, .6); solid(n, p, (.4, 5, .4)); lantern(n, p + UP * 1.75 - d * .30, .13)
             rod(n, "timber", A - s * 1.35 + UP * 2.55, A + s * 1.35 + UP * 2.62, .13, 9, .55)

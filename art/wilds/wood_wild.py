@@ -222,14 +222,19 @@ def treewatch():
     R = 5.0; c = [(R, R), (R, -R), (-R, -R), (-R, R)]; h = np.linspace(0, top, 6)
     for i in range(5):
         a, b = np.array(c[i % 4], float), np.array(c[(i + 1) % 4], float); d = (b - a) / np.linalg.norm(b - a); A, B = a + d * .9, b - d * .9
-        if i == 0: A = a - d * .2
-        if i == 4: B = a + d * 7.6
-        flight(n, (A[0], h[i], A[1]), (B[0], h[i + 1], B[1]), .85, g)
+        if i == 0: A = a - d * .9
+        if i == 4: B = a + d * 5.0
+        flight(n, (A[0], h[i] - (.5 if i == 0 else 0), A[1]), (B[0], h[i + 1], B[1]), .85, g)
         if i < 4:
             y = h[i + 1]
             for k in range(7): x = b[0] - .9 + .3 * k; put(n, "driftwood", beam((x, y - .03, b[1] - .95), (x, y - .03, b[1] + .95), .28, .06, k, up=UP), tone=g.uniform(.5, .9))
             solid(n, (b[0], y - .1, b[1]), (1.95, .2, 1.95)); o = np.sign(b); put(n, "timber", beam((b[0] - o[0] * 2.2, y - 2.6, b[1] - o[1] * 2.2), (b[0], y - .1, b[1]), .2, .2, i), tone=.5)
             for p, q in (((o[0] * .95, -.95 * o[1]), (o[0] * .95, .95 * o[1])), ((-.95 * o[0], o[1] * .95), (.95 * o[0], o[1] * .95))): rod(n, "driftwood", (b[0] + p[0], y + .95, b[1] + p[1]), (b[0] + q[0], y + .95, b[1] + q[1]), .045, 6, .7); skin(n, "solid", np.array([[(b[0] + p[0], y + e, b[1] + p[1]), (b[0] + q[0], y + e, b[1] + q[1])] for e in (0, 1.1)]), 1)
+    for k in range(7): z = -.13 - .28 * k; put(n, "driftwood", beam((4.05, top - .03, z), (R + .95, top - .03, z), .27, .06, k, up=UP), tone=g.uniform(.5, .9))          # 마지막 참
+    solid(n, (4.95, top - .15, -.99), (2.0, .2, 1.9)); put(n, "timber", beam((2.9, top - 2.4, -1), (R + .8, top - .12, -1), .2, .2, 3), tone=.5)
+    for p, q in (((R + .9, 0), (R + .9, -1.9)), ((R + .9, -1.9), (4.1, -1.9)), ((4.1, -1.9), (4.1, -4.1))):
+        for yy in (1.02, .55): rod(n, "driftwood", (p[0], top + yy, p[1]), (q[0], top + yy, q[1]), .05, 6, .7)
+        rod(n, "driftwood", (q[0], top - .1, q[1]), (q[0], top + 1.05, q[1]), .06, 6, .7); skin(n, "solid", np.array([[(p[0], top, p[1]), (p[0], top + 1.1, p[1])], [(q[0], top, q[1]), (q[0], top + 1.1, q[1])]]), 1)
     X = 4.1
     for k in range(34): x = -X + (k + .5) * 2 * X / 34; put(n, "driftwood", beam((x, top - .03, -X), (x, top - .03, X), 2 * X / 34 - .01, .07, k, up=UP), tone=g.uniform(.5, 1))
     for e in np.linspace(-X + .2, X - .2, 5): put(n, "timber", beam((-X, top - .2, e), (X, top - .2, e), .2, .24, 3, up=UP), tone=.45)
