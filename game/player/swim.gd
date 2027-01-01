@@ -30,6 +30,7 @@ var _splash := AudioStreamPlayer.new()
 var _stroke := AudioStreamPlayer.new()
 var _gauge := ColorRect.new()
 var _ring_in := 0.0
+var _push := 0.0                 # 둑을 밀며 걸은 시간
 @onready var _player: CharacterBody3D = get_parent()
 
 
@@ -80,6 +81,32 @@ func _physics_process(delta: float) -> void:
 		return
 	if Wilds.water_at(at) - at.y > IN:
 		_start()
+	else:
+		_wade(delta, at)
+
+
+## 발은 닿지만 둑이 허리보다 높은 얕은 물: 둑 쪽으로 계속 걸으면 짚고 올라선다
+func _wade(delta: float, at: Vector3) -> void:
+	var input: Vector2 = _player._stick_value + _player._keyboard()
+	var still := Vector2(_player.velocity.x, _player.velocity.z).length() < 0.6
+	if input.length() < 0.5 or not still or _player.wounds.fallen or not (Wilds.water_at(at) - at.y > 0.25 or RiverLand.in_basin(at)):
+		_push = 0.0
+		return
+	_push += delta
+	if _push < 0.3:
+		return
+	_push = 0.1
+	_reach(Basis(Vector3.UP, _player._yaw) * Vector3(input.x, 0, input.y).normalized(), at.y + OUT + 0.2)
+	if _rise >= 0.0:
+		if _to.y > at.y + 1.35:
+			_rise = -1.0
+			return
+		_push = 0.0
+		swimming = true
+		_player.blade.sheathe()
+		_player.perch = self
+		_eye = _player.get_global_transform_interpolated().origin + Vector3.UP * _player._height
+		_build()
 
 
 func _start() -> void:

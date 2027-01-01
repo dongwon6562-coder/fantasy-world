@@ -142,6 +142,11 @@ func _press_stand() -> void:
 	_look = 0.0
 
 
+## 도시 밑 저장고의 돌길 아래, 물이 발목에 오는 바닥인가
+static func in_basin(at: Vector3) -> bool:
+	return at.y < CISTERN.y - 0.1 and absf(at.x - CISTERN.x) < 42.0 and absf(at.z - CISTERN.z) < 24.0 and Indoors.now() == ""
+
+
 ## 가까이 왔을 때만 켜는 것: 저장고의 불, 강물의 등불
 func _scenery(camera: Camera3D) -> void:
 	if camera == null:
