@@ -126,7 +126,7 @@ def add(name, fn, lo, hi, step, count, kind, mother=False, wet=.35, color=None):
 along = lambda p, n: np.tile(V(1, 0, 0), (len(p), 1)); back = lambda p, n: np.tile(V(0, .05, -1), (len(p), 1))
 for m, t in ((False, ""), (True, "_b")):
     b = add("head" + t, head(m), (-.34, -.16, -.34), (.34, .34, .40), .0075, 5200, "head", m, .45); hair("head_hair" + t, *b, .22 if not m else .14, lambda p: .035 + .030 * ss(.1, -.2, p[:, 2]), back, "head", m, .55)
-    b = add("belly" + t, belly(m), (-.52, -.34, -1.18), (.52, .60, .10), .0125, 6500, "belly", m, .30 if not m else .55)
+    b = add("belly" + t, belly(m), (-.52, -.34, -1.18), (.52, .60, .10), .0125, 6500, "belly", m, .30 if not m else .08)
     hair("belly_hair" + t, *b, .17 if not m else .05, lambda p: .060 + .025 * ss(-.5, -.8, p[:, 2]), back, "belly", m, .50, 2, 1.25)
 add("jaw", jaw, (-.09, -.22, -.08), (.09, .08, .13), .0055, 800, "jaw", color=UMBER * .8, wet=.5)
 add("fang", fang, (-.05, -.34, -.03), (.05, -.10, .11), .0040, 420, "fang", color=V(.05, .012, .008), wet=1.)

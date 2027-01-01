@@ -96,4 +96,11 @@ for k in (0, 1):
     t = np.linspace(0, 1, 160); put("bell", "leather", tube(np.c_[.030 * np.sin(t * TAU) + .0034 * np.cos(t * 90 + k * np.pi), .088 + .085 * np.sin(t * np.pi) ** .8, .0034 * np.sin(t * 90 + k * np.pi)], .0042, 6), sharp=80)
 for i in range(5):                                                   # 감긴 물풀
     t = np.linspace(0, 1, 60); a = i * 1.3 + t * 5.5; y = .045 - t * (.085 + .012 * i); rr = np.interp(-y, [-.05, -.02, .02, .045, .07], [.045, .056, .063, .078, .086]); put("bell", "dark", tube(np.c_[np.cos(a) * rr, y - .010, np.sin(a) * rr], .0022 * (1 - .5 * t), 6, .5), sharp=80)
+# ── 어미 나무의 눈물: 나뭇가지 셋이 움켜쥔 호박. 거미줄이 감겼다 ─────────────────────────
+b = np.linspace(-np.pi / 2, np.pi / 2, 34); put("tear", "amber", turned([(max(np.cos(k), .004) * .066 * (1 - .22 * np.sin(k)), np.sin(k) * (.082 if k < 0 else .110)) for k in b[::-1]], 48, (0, -.012, 0)), sharp=120, worn=0)
+for i in range(3):
+    t = np.linspace(0, 1, 40); a = i * TAU / 3 + .9 * np.sin(t * 2.6 + i); y = -.104 + t * .225; rr = .070 * np.sqrt(np.clip(1 - ((y + .012) / .118) ** 2, 0, 1)) * (1 - .12 * y / .1) + .006; put("tear", "wood", tube(np.c_[np.cos(a) * rr, y, np.sin(a) * rr], .0105 * (1 - .45 * t) + .0015 * np.sin(t * 40), 8), sharp=80)
+for i in range(7):
+    q, _ = loop(1., 80); y = -.06 + i * .020 + .012 * np.sin(np.linspace(0, TAU, len(q)) + i * 2.1); rr = .072 * np.sqrt(np.clip(1 - ((y + .012) / .122) ** 2, 0, 1)) * (1 - .12 * y / .1) + .0085; put("tear", "feather", tube(np.c_[q[:, 0] * rr, y, q[:, 1] * rr], .0011, 5), sharp=80)
+t = np.linspace(0, 1, 120); put("tear", "leather", tube(np.c_[.032 * np.sin(t * TAU), .118 + .080 * np.sin(t * np.pi) ** .8, .004 * np.sin(t * 50)], .0042, 6), sharp=80)
 export(sys.argv[1] if len(sys.argv) > 1 else OUT)

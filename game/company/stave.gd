@@ -4,9 +4,9 @@ extends Node3D
 ## 모형은 art/company/gear.py가 만든다. kind는 ash 물푸레나무 활, horn 뿔을 덧댄 활.
 
 const BRACE := 0.165             ## 시위가 활에서 떨어진 거리
-const PARTS := {"ash": ["bow", "limb"], "horn": ["hornbow", "hornlimb"]}
+const PARTS := {"ash": ["bow", "limb"], "horn": ["hornbow", "hornlimb"], "silk": ["hornbow", "hornlimb"]}
 const ROOT := 0.16               ## 날개의 뿌리가 손에서 떨어진 거리
-const TIPS := {"ash": Vector3(0, 0.492, -0.083), "horn": Vector3(0, 0.478, -0.075)}      ## 날개의 뿌리에서 시위를 거는 곳까지
+const TIPS := {"ash": Vector3(0, 0.492, -0.083), "horn": Vector3(0, 0.478, -0.075), "silk": Vector3(0, 0.478, -0.075)}      ## 날개의 뿌리에서 시위를 거는 곳까지
 
 var kind := "ash"
 var pull := 0.47                 ## 다 당겼을 때 손과 활 사이
@@ -26,7 +26,7 @@ static func make(kind_ := "ash", pull_ := 0.47) -> Stave:
 func _build() -> void:
 	add_child(Arms.make(PARTS[kind][0]))
 	var flax := StandardMaterial3D.new()
-	flax.albedo_color = Color(0.55, 0.48, 0.36)
+	flax.albedo_color = Color(0.55, 0.48, 0.36) if kind != "silk" else Color(0.86, 0.88, 0.86)
 	flax.roughness = 0.9
 	for i in 2:
 		var root := Node3D.new()

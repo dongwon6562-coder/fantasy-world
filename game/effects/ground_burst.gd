@@ -141,7 +141,7 @@ func _rise(at: Vector3, nth: int) -> void:
 
 ## 솟는 것 하나. 얼음은 여섯모 결정, 돌은 모난 기둥이다
 static func shape(what: String, nth: int) -> Mesh:
-	var key := "%s%d" % ["ice" if what == "ice" else "stone", nth]
+	var key := "%s%d" % [what if what in ["ice", "root"] else "stone", nth]
 	if _shapes.has(key):
 		return _shapes[key]
 	var dice := RandomNumberGenerator.new()
@@ -149,6 +149,9 @@ static func shape(what: String, nth: int) -> Mesh:
 	var sharp := what == "ice"
 	var sides := 6 if sharp else 5
 	var rings := [[0.0, 0.17], [0.55, 0.135], [0.98, 0.05], [1.18, 0.0]] if sharp else [[0.0, 0.26], [0.42, 0.24], [0.86, 0.17], [1.02, 0.05], [1.04, 0.0]]
+	if what == "root":                # 땅을 뚫고 나온 뿌리: 가늘고 끝이 휘었다
+		sides = 7
+		rings = [[0.0, 0.20], [0.3, 0.17], [0.62, 0.135], [0.92, 0.095], [1.18, 0.058], [1.36, 0.022], [1.42, 0.0]]
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var last: Array[Vector3] = []
@@ -157,7 +160,7 @@ static func shape(what: String, nth: int) -> Mesh:
 		for k in sides:
 			var a := TAU * k / sides
 			var rough := dice.randf_range(0.82, 1.18)
-			now.append(Vector3(cos(a) * ring[1] * rough, ring[0] + (0.0 if ring[0] == 0.0 else dice.randf_range(-0.05, 0.05)), sin(a) * ring[1] * rough))
+			now.append(Vector3(cos(a) * ring[1] * rough, ring[0] + (0.0 if ring[0] == 0.0 else dice.randf_range(-0.05, 0.05)), sin(a) * ring[1] * rough) + (Vector3(sin(ring[0] * 2.4 + nth) - sin(float(nth)), 0, cos(ring[0] * 2.0 + nth * 2.0) - cos(nth * 2.0)) * 0.16 if what == "root" else Vector3.ZERO))
 		if last:
 			for k in sides:
 				var n := (k + 1) % sides
@@ -184,6 +187,10 @@ static func look(what: String) -> Material:
 		made.shader = load("res://effects/ice_spike.gdshader")
 	else:
 		made = ThrownStone.skin().duplicate()
+		if what == "root":
+			made.set_shader_parameter("color_tex", load("res://wilds/textures/oak.webp"))
+			made.set_shader_parameter("normal_tex", load("res://wilds/textures/oak_n.webp"))
+			made.set_shader_parameter("tint", Vector3(0.20, 0.155, 0.12))
 		if what == "blue":
 			made.set_shader_parameter("tint", Vector3(0.40, 0.52, 0.66))
 	_looks[what] = made

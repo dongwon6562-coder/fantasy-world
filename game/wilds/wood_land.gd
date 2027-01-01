@@ -51,6 +51,14 @@ func _ready() -> void:
 		var lamp := _lamp(MOTHER + Vector3(sin(a) * 6.2, TOP + 2.6, cos(a) * 6.2), BLUE, 13.0)
 		lamp.set_meta("always", true)
 		_glows.append(lamp)
+	var floor_ := StaticBody3D.new()      # 꼭대기 방의 바닥을 두껍게 받친다
+	var disc := CollisionShape3D.new()
+	disc.shape = CylinderShape3D.new()
+	disc.shape.radius = 6.45
+	disc.shape.height = 1.2
+	floor_.position = MOTHER + Vector3(0, TOP - 0.62, 0)
+	floor_.add_child(disc)
+	add_child(floor_)
 	_kettle = HearthFire.new()
 	_kettle.setup(Vector3.ZERO, 0.5, 8.0)
 	_kettle.position = Wilds.on(KETTLE.x, KETTLE.y, 0.12)

@@ -74,6 +74,7 @@ func _ready() -> void:
 	add_child(WhiteLand.new())
 	add_child(WarLand.new())
 	add_child(WoodLand.new())
+	add_child(WoodFoes.new())
 	add_child(OldWar.new())
 	add_child(MereFishing.new())
 

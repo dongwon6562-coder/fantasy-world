@@ -36,6 +36,7 @@ const LOOKS := {
 	"brass": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 1.6, 0.4],
 	"gold": [0.0, "res://alley/textures/rock", Color(1, 1, 1), 3.0, 0.22],
 	"garnet": [1.0, "res://people/textures/leather", Color(0.55, 0.03, 0.035), 1.0, 0.05],
+	"amber": [1.0, "res://people/textures/leather", Color(1.9, 0.62, 0.10), 0.8, 0.05],
 	"pearl": [1.0, "res://people/textures/leather", Color(3.6, 3.2, 2.7), 1.0, 0.05],
 	"velvet": [1.0, "res://bakery/textures/sack", Color(0.42, 0.045, 0.055), 5.0, 0.7],
 }
@@ -103,7 +104,7 @@ static func _material(name: String, stuff: String) -> ShaderMaterial:
 		material.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
 		material.set_shader_parameter("tiling", look[3])
 		material.set_shader_parameter("depth", look[4])
-		material.set_shader_parameter("polish", {"steel": 0.95, "azure": 0.95, "frost": 0.95, "brass": 0.7, "chitin": 0.5, "husk": 0.9, "gold": 0.9, "silver": 0.85, "darkhorn": 0.45, "garnet": 0.95, "pearl": 0.8}.get(stuff, 0.0))
+		material.set_shader_parameter("polish", {"steel": 0.95, "azure": 0.95, "frost": 0.95, "brass": 0.7, "chitin": 0.5, "husk": 0.9, "gold": 0.9, "silver": 0.85, "darkhorn": 0.45, "garnet": 0.95, "pearl": 0.8, "amber": 1.0}.get(stuff, 0.0))
 		material.set_shader_parameter("shade", 0.28 if name in ["tongs", "maul", "pull"] else 1.0)
 		if METALS.has(stuff):
 			material.set_shader_parameter("metal", Vector3(METALS[stuff].r, METALS[stuff].g, METALS[stuff].b))

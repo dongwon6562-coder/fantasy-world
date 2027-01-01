@@ -48,6 +48,10 @@ const ALL := {
 	"wild_silver": {kind = "hunt", who = "hagen", beast = "wild_silver", many = 7, days = 12, pay = 165, fame = 26, rank = 3, title = "꺼진 은광의 등불", text = "북쪽 광산 마을에서 쇠를 받아 쓴다. 그 건너 은광에 고블린이 들어앉아 등기름을 훔쳐 간다더군. 맨 안쪽에는 돌트롤도 있다. 갱도가 좁으니 하나씩 상대할 것."},
 	"wild_fort": {kind = "hunt", who = "lothar", beast = "wild_fort", many = 8, days = 12, pay = 190, fame = 30, rank = 3, title = "산마루의 깃발", text = "카르둔을 막으려고 쌓은 산성에 산적 여덟이 들어앉았다. 북쪽에서 오는 쇠 수레를 세 번 털었다. 두목은 큰 칼을 쓴다. 정문으로만 들어가라는 법은 없다. 무너진 벽을 찾아라."},
 	"wild_den": {kind = "hunt", who = "gerda", beast = "wild_den", many = 6, days = 10, pay = 140, fame = 24, rank = 2, title = "늑대 골짜기", text = "구름 목장의 산양이 이번 달에만 일곱 마리 사라졌습니다. 바위 셋이 기댄 굴에 산늑대 여섯. 한 마리가 눈을 끄는 사이에 옆에서 뭅니다. 우두머리를 먼저 쓰러뜨리면 나머지는 흩어집니다."},
+	"wild_web": {kind = "hunt", who = "gerda", beast = "wild_web", many = 6, days = 10, pay = 92, fame = 16, rank = 1, title = "거미 골짜기의 줄", text = "고목 숲 북쪽, 바위 사이마다 돛만 한 거미줄이 걸렸습니다. 여섯 마리입니다. 땅만 보고 걷지 마세요. 줄에 매달려 기다립니다. 몸을 낮추면 곧 뛰니 옆으로 비키세요."},
+	"wild_bear": {kind = "hunt", who = "jan", beast = "wild_bear", many = 1, days = 10, pay = 96, fame = 17, rank = 2, title = "벌목꾼의 도시락", text = "고목 숲 서쪽 굴에 검은 곰이 사는데, 벌목장까지 내려와 도시락을 털어 간다오. 사람만 한 게 아니라 문짝만 하오. 일어서서 으르렁거리면 겁을 주는 거요. 그때 물러나면 살려 줍디다. 잡을 거면 큰 나무 앞에 서시오."},
+	"wild_rot": {kind = "hunt", who = "berta", beast = "wild_rot", many = 5, days = 12, pay = 160, fame = 25, rank = 3, title = "걸어 다니는 그루터기", text = "고목 숲 남쪽에 검게 썩은 데가 있단다. 거기 그루터기 다섯은 밤마다 자리가 바뀌어. 가까이 가면 일어나 팔을 휘두른다는구나. 팔이 땅에 박혔을 때를 노리렴. 마른나무는 불을 무서워하지."},
+	"wild_mother": {kind = "hunt", who = "gerda", beast = "wild_mother", many = 1, days = 14, pay = 260, fame = 36, rank = 3, title = "나무 꼭대기의 어미", text = "고목 숲 한가운데의 어미 나무는 속이 비었습니다. 나선 길 끝의 방에 마차만 한 거미가 삽니다. 천장으로 올라가면 바닥의 그림자를 보세요. 떨어진 뒤에는 뒤로 돌아가 배를 치세요. 혼자 올라간 사람은 아무도 내려오지 않았습니다."},
 	"creeper": {kind = "hunt", who = "konrad", beast = "creeper", many = 1, days = 9, pay = 110, fame = 20, rank = 2, title = "호수 밑의 그림자", text = "얼음 굴 끝에 언 호수가 있소. 같이 들어간 셋 중에 나만 나왔소. 얼음 밑에 사는 것이오. 불을 넉넉히 챙기고, 발밑이 빛나거든 뛰시오."},
 }
 const RANKS := [["나무패", 0], ["구리패", 6], ["쇠패", 20], ["은패", 45]]       ## 이름, 그때까지 쌓인 이름값
@@ -126,6 +130,8 @@ func _can_be(name: String) -> bool:
 		return is_instance_valid(Wyvern.here) and Wyvern.here.slain < 0
 	if name == "wild_orchard" and Settlers.orchard >= 0:
 		return false
+	if name in ["wild_web", "wild_bear", "wild_rot", "wild_mother"]:
+		return is_instance_valid(WoodFoes.here) and WoodFoes.here.is_back(name.trim_prefix("wild_"))
 	if name == "toad":
 		return is_instance_valid(Toad.here) and Toad.here.is_back()
 	if name == "tusker":

@@ -6,6 +6,7 @@ extends Node3D
 ## 칼을 든 채 불, 바람, 얼음을 길게 누르면 칼에 실린다. 솜씨와 기술은 Skill이 기억한다.
 
 signal cut_through
+signal swung
 signal imbued(kind: String)      ## 칼에 불, 바람, 얼음을 실었다
 
 const ARM_LAYER := 4
@@ -418,6 +419,7 @@ func strike() -> void:
 		return
 	breath = maxf(breath - TIRE * power * Gear.worth("sword", "tire") * Gear.worth("relic", "tire"), 0.0)
 	_play(_swing_sound(power), -3.0)
+	swung.emit()
 	var turn: Vector2 = cut.turn if not charged else Vector2(0, -0.03)
 	owner.jolt(Vector3(turn.y, 0.024 if round else turn.x, 0), Vector3.ZERO)
 	if not charged and (dash or cut.has("leap")):
