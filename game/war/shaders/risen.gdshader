@@ -16,6 +16,7 @@ uniform float sunk = 0.0;              // 흙으로 되돌아가는 정도 0~1
 uniform vec3 pelt = vec3(1.0);             // 털가죽의 빛깔을 곱한다
 uniform vec3 hide = vec3(0.30, 0.225, 0.155);   // 살갗의 빛깔
 instance uniform float lie = 0.0;      // 나뭇결이 z쪽으로 뻗은 것(통나무, 빗장)
+uniform float wet = 0.0;               // 물에 젖어 번들거리는 정도(물에 빠져 죽은 이들)
 uniform float scale = 1.0;             // 몸집이 큰 것은 무늬도 키운다
 
 varying vec3 at;
@@ -169,6 +170,8 @@ void fragment() {
 		if (gone < sunk * 1.05 - 0.02) discard;
 		c = mix(c, soil * 0.6, smoothstep(0.12, 0.0, gone - sunk * 1.05) + smoothstep(0.0, 0.35, sunk) * 0.6);
 	}
+	float slick = wet * (stuff == 8.0 || stuff == 10.0 ? 0.0 : mix(0.45, 1.0, smoothstep(0.35, 0.65, big * 0.6 + mid * 0.4)));
+	c *= 1.0 - 0.38 * wet * float(stuff != 17.0);
 	ALBEDO = c * mix(0.40, 1.0, ao);
 	ROUGHNESS = rough;
 	SPECULAR = shine;
@@ -184,6 +187,10 @@ void fragment() {
 	vec3 to = orb.xyz - here;
 	vec3 glow = cave * vec3(1.0, 0.90, 0.74) * orb.w * 0.16 / (1.6 + dot(to, to) * 0.16) * (0.75 + 0.25 * wn.y);
 	EMISSION = (c * (soft * 0.52 + bounce) * (1.0 - shine * 0.6) + c * mirror * shine * 1.5 + c * glow) * o;
+	if (wet > 0.0) {                   // 젖은 살과 천에 하늘과 불빛이 비친다
+		float edge = 0.04 + 0.60 * pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 4.0);
+		EMISSION += sky_color(normalize(r + vec3(0.0, 0.15, 0.0))) * smoothstep(-0.25, 0.5, r.y) * edge * slick * o * vec3(0.52, 0.50, 0.42);
+	}
 	// 밤에는 갈라진 틈으로 불씨의 빛이 새어 나온다
 	float seam = stuff == 0.0 ? crack * smoothstep(0.52, 0.75, big) : 0.0;
 	float beat = 0.75 + 0.25 * sin(TIME * 2.2 + big * 6.0);
@@ -194,6 +201,10 @@ void fragment() {
 		float face = pow(clamp(dot(flat_n, VIEW), 0.0, 1.0), 1.5);
 		ALBEDO = vec3(0.02);
 		EMISSION = mix(fire, vec3(1.0), face * 0.45) * awake * beat * 3.2 * (1.0 + 2.0 * hurt);
+		if (wet > 0.0) {               // 흐려진 눈동자. 밤에만 희미하게 빛난다
+			ALBEDO = vec3(0.17, 0.19, 0.16);
+			EMISSION = (ALBEDO * soft * 0.6 + fire * (0.15 + 3.0 * night) * (0.5 + face)) * (1.0 + 2.0 * hurt);
+		}
 	}
 }
 
@@ -207,5 +218,9 @@ void light() {
 	float nh = clamp(dot(NORMAL, h), 0.0, 1.0);
 	float a = ROUGHNESS * ROUGHNESS;
 	float q = nh * nh * (a * a - 1.0) + 1.0;
+	if (wet > 0.0) {
+		float s2 = nh * nh * (0.012 - 1.0) + 1.0;
+		SPECULAR_LIGHT += vec3(0.035) * wet * 0.012 / (PI * s2 * s2) * d * lit * 0.28;
+	}
 	SPECULAR_LIGHT += mix(vec3(0.010), ALBEDO * 0.8 + 0.02, shiny) * a * a / (PI * q * q) * d * lit;
 }

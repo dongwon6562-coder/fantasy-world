@@ -75,8 +75,11 @@ func _ready() -> void:
 	add_child(WarLand.new())
 	add_child(WoodLand.new())
 	add_child(WindLand.new())
+	add_child(RiverLand.new())
+	add_child(RiverJobs.new())
 	add_child(WoodFoes.new())
 	add_child(WindFoes.new())
+	add_child(RiverFoes.new())
 	add_child(Flock.new())
 	add_child(OldWar.new())
 	add_child(MereFishing.new())
@@ -355,11 +358,11 @@ func _physics_process(delta: float) -> void:
 	if at.x > AREA.position.x and at.x < 100.0 and (at.z < 0.0 or at.z > 70.0) and Country.TOWN.has_point(Vector2(at.x, at.z)) and not (at.z < CITY_SIDE.end.y - 4.0 and at.z > CITY_SIDE.position.y + 2.0):
 		out.x = -1.0
 	var deep := depth(at)
-	if deep > 1.0:                     # 헤엄은 못 친다. 더 깊은 쪽으로는 가지 않는다
+	if deep > 1.0 and not _player.swim.able():                     # 말을 탔거나 짐을 들었으면 더 깊은 쪽으로는 가지 않는다
 		out += Vector3(height(at.x - 1.0, at.z) - height(at.x + 1.0, at.z), 0, height(at.x, at.z - 1.0) - height(at.x, at.z + 1.0)).normalized()
 		if _told < 0.0:
 			_told = 20.0
-			get_tree().call_group("notice", "tell", "물이 가슴까지 찬다. 더 들어가면 휩쓸린다.")
+			get_tree().call_group("notice", "tell", "말이 깊은 물을 겁낸다." if _player.riding.is_on() else "이대로는 헤엄칠 수 없다.")
 		_player.bound = out.normalized()
 		return
 	_player.bound = out.normalized()

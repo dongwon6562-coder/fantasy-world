@@ -3,12 +3,14 @@ extends Node3D
 ## 넓은 땅의 새 장소들: 밀밭 마을, 풍차, 큰 돌다리, 길가 여관, 수도원 터, 채석장, 동쪽 관문. 모형은 art/wilds/places.py가 만든다.
 ## 장소마다 다가가면 세우고 멀어지면 치운다.
 
+const PLAIN_SHADE := ["quaywalls", "islekeep", "spanarch", "marketfloat"]          ## 가까이서도 멀리서 볼 모형으로 그림자를 드리우는 것
 const MODEL := "res://wilds/models/places.glb"
 const SOUTH := "res://wilds/models/south.glb"        ## 남쪽 땅의 것(art/wilds/south_places.py)
 const NORTH := "res://wilds/models/north.glb"        ## 북쪽 산지의 것(art/wilds/north_places.py)
 const WHITE := "res://wilds/models/white.glb"        ## 하얀 절벽과 나루의 것(art/wilds/white_places.py)
 const WAR := "res://wilds/models/war.glb"            ## 옛 전쟁의 들의 것(art/wilds/war_places.py)
 const WOOD := "res://wilds/models/wood.glb"          ## 고목 숲의 것(art/wilds/wood_places.py)
+const RIVERSIDE := "res://wilds/models/river.glb"     ## 큰 강과 다리 도시의 것(art/wilds/river_places.py)
 const WIND := "res://wilds/models/wind.glb"          ## 바람 언덕의 것(art/wilds/wind_places.py)
 const HIDDEN := "res://roads/models/hidden.glb"    ## 길가에 숨은 곳(art/roads/places.py)
 const KORNAU := Vector2(856, -300)
@@ -21,7 +23,7 @@ const ABBEY := Vector2(1606, 78)
 const QUARRY := Vector2(1500, -560)
 const MARSH := Vector2(1720, 176)
 const GATE := Vector2(2068, -284.5)
-const SPOTS := [["양털 마을", Vector2(-535, 2630), 84.0], ["그리핀 둥지", Vector2(-758, 2598), 34.0], ["바람의 문", Vector2(-452, 2290), 34.0], ["노래하는 돌", Vector2(-625, 2810), 30.0], ["날개 벼랑", Vector2(-500, 3072), 44.0], ["거인의 무덤", Vector2(-250, 3350), 78.0], ["김 나는 골짜기", Vector2(-855, 3845), 84.0], ["찢긴 풍차", Vector2(-235, 2690), 28.0], ["거인의 발자국", Vector2(-1180, 3310), 190.0], ["여름 목장", Vector2(-1340, 2558), 50.0], ["연 날리는 언덕", Vector2(-300, 2975), 40.0], ["거인의 부엌", Vector2(-590, 3560), 36.0], ["바람 없는 숲", Vector2(-1080, 3030), 60.0], ["메아리 동굴", Vector2(-965, 2414), 24.0],
+const SPOTS := [["물 위의 시장", Vector2(-1690, -101), 34.0], ["도시 밑의 물길", Vector2(-1552, -330), 46.0], ["집이 늘어선 다리", Vector2(-1702, -236), 78.0], ["다리 도시", Vector2(-1640, -190), 190.0], ["일곱 물레방아", Vector2(-1385, -345), 92.0], ["뗏목꾼의 나루", Vector2(-1750, -690), 46.0], ["두 물길의 섬", Vector2(-1985, -1440), 70.0], ["거북 여울", Vector2(-1947, -880), 60.0], ["도적의 숨은 나루", Vector2(-1852, -520), 38.0], ["등불 띄우는 강가", Vector2(-1870, 196), 50.0], ["노란 꽃밭", Vector2(-2290, -130), 110.0], ["무너진 물길다리", Vector2(-1873, 475), 175.0], ["버들 물굽이", Vector2(-2160, 300), 90.0], ["가라앉은 배", Vector2(-2240, 690), 48.0], ["소용돌이 못", Vector2(-2440, 985), 90.0], ["양털 마을", Vector2(-535, 2630), 84.0], ["그리핀 둥지", Vector2(-758, 2598), 34.0], ["바람의 문", Vector2(-452, 2290), 34.0], ["노래하는 돌", Vector2(-625, 2810), 30.0], ["날개 벼랑", Vector2(-500, 3072), 44.0], ["거인의 무덤", Vector2(-250, 3350), 78.0], ["김 나는 골짜기", Vector2(-855, 3845), 84.0], ["찢긴 풍차", Vector2(-235, 2690), 28.0], ["거인의 발자국", Vector2(-1180, 3310), 190.0], ["여름 목장", Vector2(-1340, 2558), 50.0], ["연 날리는 언덕", Vector2(-300, 2975), 40.0], ["거인의 부엌", Vector2(-590, 3560), 36.0], ["바람 없는 숲", Vector2(-1080, 3030), 60.0], ["메아리 동굴", Vector2(-965, 2414), 24.0],
 	["높은가지 마을", Vector2(-470, 1036), 72.0], ["어미 나무", Vector2(-150, 1290), 34.0], ["잠긴 마을", Vector2(-930, 1440), 64.0], ["마녀의 오두막", Vector2(-120, 1610), 22.0], ["벌목장", Vector2(-70, 470), 48.0], ["쓰러진 거목", Vector2(-545, 1330), 26.0], ["거미 골짜기", Vector2(-634, 480), 40.0], ["빛나는 버섯 숲", Vector2(-1150, 1010), 42.0], ["하얀 사슴의 빈터", Vector2(-1190, 610), 26.0], ["돌 얼굴", Vector2(-826, 866), 22.0], ["숲지기의 망대", Vector2(-390, 770), 16.0], ["검게 썩은 숲", Vector2(-340, 1810), 46.0], ["반딧불 웅덩이", Vector2(-1010, 1800), 26.0], ["곰의 굴", Vector2(-960, 300), 16.0], ["쇠쟁기 마을", Vector2(960, 3905), 84.0], ["무너진 대성채", Vector2(1690, 3370), 62.0], ["병사들의 다리", Vector2(1270, 3318), 34.0], ["맹세의 돌", Vector2(560, 3420), 16.0], ["푸른 깃발 진지", Vector2(262, 3300), 36.0], ["검은 깃발 진지", Vector2(890, 3560), 34.0], ["부서진 투석기", Vector2(1478, 3500), 40.0], ["성 밑의 땅굴", Vector2(1586, 3398), 16.0], ["이름 없는 무덤", Vector2(1400, 3930), 30.0], ["오우거의 채석장", Vector2(1880, 3850), 36.0], ["까마귀 나무", Vector2(985, 3215), 22.0], ["버려진 마을", Vector2(1520, 3015), 44.0], ["꺼진 봉화대", Vector2(330, 3965), 20.0],
 	["나루 읍", Vector2(1192, 1945), 110.0], ["하얀 절벽 등대", Vector2(1446, 1952), 34.0], ["석회 굽는 골짜기", Vector2(1530, 2215), 34.0], ["벌치기의 집", Vector2(640, 1950), 34.0], ["꽃 언덕의 그네", Vector2(430, 2080), 22.0], ["강 속의 요새", Vector2(911, 2447), 46.0], ["늙은 숲의 돌문", Vector2(250, 1610), 22.0],
 	["광산 마을", Vector2(490, -1150), 70.0], ["구름 목장", Vector2(1645, -1150), 74.0], ["흔들다리", Vector2(1284, -950), 30.0], ["버려진 은광", Vector2(296, -1334), 24.0], ["무너진 산성", Vector2(845, -1322), 34.0], ["선돌 언덕", Vector2(1953, -1447), 24.0],
@@ -45,6 +47,7 @@ const LOOKS := {
 	"grape": ["res://alley/textures/plaster", {tint = Color(0.17, 0.055, 0.20), saturation = 1.2, roughness_scale = 0.45}],
 	"gold": ["res://alley/textures/rock", {tint = Color(1.5, 0.98, 0.32), metal = 0.7, roughness_scale = 0.5, saturation = 0.2}],
 	"chalet": ["res://alley/textures/timber", {tint = Color(1.02, 0.66, 0.40), saturation = 0.75, grime = 0.35}],
+	"bluetile": ["res://alley/textures/clay", {tint = Color(0.17, 0.27, 0.36), saturation = 0.12, moss = 0.12, age = 0.5}],
 	"slate": ["res://alley/textures/rock", {tint = Color(0.36, 0.40, 0.47), saturation = 0.3, moss = 0.12, age = 0.6}],
 	"rope": ["res://inn/textures/linen", {tint = Color(0.50, 0.40, 0.27)}],
 	"rug": ["res://inn/textures/linen", {tint = Color(0.46, 0.10, 0.075), saturation = 1.0}],
@@ -88,6 +91,9 @@ const LOOKS := {
 	"wool_green": ["res://inn/textures/linen", {tint = Color(0.13, 0.24, 0.10), saturation = 0.9, sway = 1.0}],
 	"wool_white": ["res://inn/textures/linen", {tint = Color(0.60, 0.57, 0.50), saturation = 0.5, sway = 1.0}],
 	"wool_plum": ["res://inn/textures/linen", {tint = Color(0.24, 0.08, 0.20), saturation = 0.9, sway = 1.0}],
+	"sod": ["res://mountain/textures/turf", {tint = Color(0.50, 0.58, 0.24), saturation = 1.0, age = 0.4, moss = 0.4}],
+	"roofturf": ["res://mountain/textures/turf", {tint = Color(0.23, 0.30, 0.045), saturation = 1.0, age = 0.0, moss = 0.0}],          # 저장고의 지붕이 된 언덕
+	"roofgrass": ["res://mountain/textures/turf", {tint = Color(0.37, 0.40, 0.085), saturation = 1.0, age = 0.0, moss = 0.0}],
 	"turf": ["res://mountain/textures/turf", {tint = Color(0.86, 0.80, 0.38), saturation = 0.9, age = 0.5, moss = 0.3}],
 	"hay": ["res://alley/textures/plaster", {tint = Color(0.46, 0.44, 0.17), saturation = 1.0, sway = 1.0}],
 	"songstone": ["res://alley/textures/rock", {tint = Color(1.05, 0.98, 0.86), saturation = 0.55, moss = 0.45, age = 0.9}],
@@ -131,8 +137,9 @@ static var LAID := {
 	"gate": [GATE, [["gate", GATE, 0.0], ["wagon", Vector2(2046, -290), 0.1], ["milestone", Vector2(2050, -280.5), 0.0]]],
 	"fields": [Vector2(960, -100), [["scarecrow", Vector2(792, -120), 0.6], ["scarecrow", Vector2(905, -190), 2.2], ["scarecrow", Vector2(985, -330), 1.0], ["scarecrow", Vector2(940, 20), 0.2], ["scarecrow", Vector2(1010, -170), 3.0], ["scarecrow", Vector2(720, 60), 1.4]]],
 }
+const LITE := 66.0          ## 이보다 먼 집은 면 몇 장짜리로 한꺼번에 그린다(MultiMesh)
 const SWAP := 27.0          ## 이보다 멀면 단순한 모형으로 바꾼다(모형의 반지름을 더한다)
-const FAR := {"cliffwing": 2600.0, "cliffnest": 2600.0, "cliffgate": 2600.0, "windarch": 2600.0, "gianttomb": 1500.0, "giantribs": 1500.0, "terracewalls": 900.0, "griffinnest": 1100.0, "woolhouse": 900.0, "woolhouse_b": 900.0, "woolhigh": 1000.0, "weavehall": 1100.0, "dyerack": 420.0, "dyevats": 160.0, "shearbench": 160.0, "windmast": 420.0, "singstone_a": 700.0, "singstone_b": 700.0, "singstone_c": 700.0, "springrims": 420.0, "bathhouse": 620.0, "wingdeck": 420.0, "giantkitchen": 700.0, "stillbells": 320.0, "echocave": 700.0, "tornmill": 1500.0, "tornsails": 1500.0, "millruin": 200.0, "kitepost": 200.0, "kite_a": 900.0, "kite_b": 900.0, "kite_c": 900.0, "giantbier": 140.0, "pinwheel": 160.0, "motherwood": 2600.0, "motherin": 120.0, "fallen": 420.0, "webgate_a": 260.0, "webgate_b": 260.0, "cocoons": 90.0, "shroom_a": 260.0, "shroom_b": 170.0, "shroom_c": 70.0, "stoneface": 700.0, "treewatch": 1600.0, "witchhut": 380.0, "cauldron": 90.0, "logpile": 300.0, "sawpit": 420.0, "giantstump": 200.0, "loghaul": 220.0, "rottree": 420.0, "rotpool": 120.0, "drownhouse": 700.0, "drownbell": 1500.0, "bloomring": 130.0, "bearbones": 90.0, "mother": 2600.0, "drowned": 1500.0, "highdecks": 620.0, "highbridges": 420.0, "ringhouse": 620.0, "ringhouse_b": 620.0, "ringhouse_c": 620.0, "highhall": 700.0, "keepnorth": 1500.0, "keepwest": 1500.0, "keepsouth": 1500.0, "keepeast": 1300.0, "keepgate": 1500.0, "keepdonjon": 2200.0, "keepchapel": 700.0, "keepyard": 420.0, "soldierbridge": 900.0, "pavilion": 520.0, "warbanner": 420.0, "stakes": 300.0, "mantlet": 260.0, "ballista": 320.0, "trebuchet": 900.0, "shotpile": 220.0, "siegetower": 1200.0, "weaponrack": 140.0, "coldfire": 140.0, "warmine": 380.0, "scraphouse": 560.0, "scraphigh": 620.0, "ironforge": 620.0, "scrapheap": 300.0, "spearfence": 280.0, "swordcairn": 420.0, "oathstone": 420.0, "lonesword": 320.0, "graves": 320.0, "ribs": 240.0, "ogreden": 560.0, "ogrefire": 300.0, "crowtree": 900.0, "shell": 560.0, "coldbeacon": 1100.0, "pave": 420.0, "square": 420.0, "crates": 130.0, "lamp": 220.0, "laundry": 150.0, "stall": 260.0, "townhouse": 620.0, "townhigh": 760.0, "shipinn": 760.0, "netloft": 560.0, "warehouse": 700.0, "customs": 1100.0, "quay": 620.0, "harbourcrane": 760.0, "halls": 560.0, "slipway": 420.0, "riverboat": 420.0, "ferryboat": 260.0, "beacon": 1800.0, "beehouse": 520.0, "hives": 150.0, "swingtree": 260.0, "riverfort": 1100.0, "oldspan": 700.0, "mossring": 300.0, "whitearch": 1100.0, "stack": 1100.0, "limekiln": 520.0, "colossus": 700.0, "greatribs": 560.0, "hunterstand": 420.0, "hermitage": 420.0, "starfall": 320.0, "brokenwain": 320.0, "wreck": 320.0, "hollowlog": 220.0, "coldcamp": 200.0, "waycamp": 260.0, "barrowsword": 180.0, "drywell": 180.0, "fairyring": 120.0, "minehigh": 620.0, "minehouse": 560.0, "smelter": 620.0, "headframe": 620.0, "orecart": 130.0, "adit": 380.0, "chalethigh": 620.0, "chalet": 560.0, "cheesehut": 420.0, "sway": 620.0, "fort": 900.0, "keep": 1100.0, "henge": 560.0, "spire": 1500.0, "den": 300.0, "chapel": 1300.0, "lookout": 900.0, "press": 700.0, "stonehigh": 620.0, "stonehouse": 560.0, "lakehigh": 620.0, "lakehouse": 560.0, "watermill": 620.0, "waterwheel": 420.0, "boathouse": 420.0, "smokehouse": 380.0, "kiln": 300.0, "barrow": 300.0, "cave": 300.0, "border": 200.0, "passcairn": 260.0, "netrack": 170.0, "spring": 200.0, "tent": 200.0, "mill": 2200.0, "sails": 1600.0, "gate": 1500.0, "belfry": 1300.0, "nave": 900.0, "span": 800.0, "inn": 700.0, "barn": 600.0, "farmhouse": 560.0, "longhouse": 560.0, "cottage": 520.0, "store": 420.0, "arch": 420.0, "stable": 380.0, "cabin": 360.0, "cloister": 360.0, "crane": 260.0, "fold": 260.0, "hut": 320.0, "wagon": 150.0, "scarecrow": 190.0, "boat": 160.0, "jetty": 260.0, "blocks": 180.0}
+const FAR := {"marketboat_a": 320.0, "marketboat_b": 320.0, "marketboat_c": 320.0, "marketfloat": 320.0, "cistern": 420.0, "turtles": 320.0, "lampracks": 220.0, "oldduct": 2200.0, "bigwillow": 420.0, "lograft": 320.0, "poolrocks": 900.0, "deadship": 700.0, "bigspan": 900.0, "islekeep": 1600.0, "quaywalls": 700.0, "townpave": 420.0, "canalspan": 320.0, "cliffwing": 2600.0, "cliffnest": 2600.0, "cliffgate": 2600.0, "windarch": 2600.0, "gianttomb": 1500.0, "giantribs": 1500.0, "terracewalls": 900.0, "griffinnest": 1100.0, "woolhouse": 900.0, "woolhouse_b": 900.0, "woolhigh": 1000.0, "weavehall": 1100.0, "dyerack": 420.0, "dyevats": 160.0, "shearbench": 160.0, "windmast": 420.0, "singstone_a": 700.0, "singstone_b": 700.0, "singstone_c": 700.0, "springrims": 420.0, "bathhouse": 620.0, "wingdeck": 420.0, "giantkitchen": 700.0, "stillbells": 320.0, "echocave": 700.0, "tornmill": 1500.0, "tornsails": 1500.0, "millruin": 200.0, "kitepost": 200.0, "kite_a": 900.0, "kite_b": 900.0, "kite_c": 900.0, "giantbier": 140.0, "pinwheel": 160.0, "motherwood": 2600.0, "motherin": 120.0, "fallen": 420.0, "webgate_a": 260.0, "webgate_b": 260.0, "cocoons": 90.0, "shroom_a": 260.0, "shroom_b": 170.0, "shroom_c": 70.0, "stoneface": 700.0, "treewatch": 1600.0, "witchhut": 380.0, "cauldron": 90.0, "logpile": 300.0, "sawpit": 420.0, "giantstump": 200.0, "loghaul": 220.0, "rottree": 420.0, "rotpool": 120.0, "drownhouse": 700.0, "drownbell": 1500.0, "bloomring": 130.0, "bearbones": 90.0, "mother": 2600.0, "drowned": 1500.0, "highdecks": 620.0, "highbridges": 420.0, "ringhouse": 620.0, "ringhouse_b": 620.0, "ringhouse_c": 620.0, "highhall": 700.0, "keepnorth": 1500.0, "keepwest": 1500.0, "keepsouth": 1500.0, "keepeast": 1300.0, "keepgate": 1500.0, "keepdonjon": 2200.0, "keepchapel": 700.0, "keepyard": 420.0, "soldierbridge": 900.0, "pavilion": 520.0, "warbanner": 420.0, "stakes": 300.0, "mantlet": 260.0, "ballista": 320.0, "trebuchet": 900.0, "shotpile": 220.0, "siegetower": 1200.0, "weaponrack": 140.0, "coldfire": 140.0, "warmine": 380.0, "scraphouse": 560.0, "scraphigh": 620.0, "ironforge": 620.0, "scrapheap": 300.0, "spearfence": 280.0, "swordcairn": 420.0, "oathstone": 420.0, "lonesword": 320.0, "graves": 320.0, "ribs": 240.0, "ogreden": 560.0, "ogrefire": 300.0, "crowtree": 900.0, "shell": 560.0, "coldbeacon": 1100.0, "pave": 420.0, "square": 420.0, "crates": 130.0, "lamp": 220.0, "laundry": 150.0, "stall": 260.0, "townhouse": 620.0, "townhigh": 760.0, "shipinn": 760.0, "netloft": 560.0, "warehouse": 700.0, "customs": 1100.0, "quay": 620.0, "harbourcrane": 760.0, "halls": 560.0, "slipway": 420.0, "riverboat": 420.0, "ferryboat": 260.0, "beacon": 1800.0, "beehouse": 520.0, "hives": 150.0, "swingtree": 260.0, "riverfort": 1100.0, "oldspan": 700.0, "mossring": 300.0, "whitearch": 1100.0, "stack": 1100.0, "limekiln": 520.0, "colossus": 700.0, "greatribs": 560.0, "hunterstand": 420.0, "hermitage": 420.0, "starfall": 320.0, "brokenwain": 320.0, "wreck": 320.0, "hollowlog": 220.0, "coldcamp": 200.0, "waycamp": 260.0, "barrowsword": 180.0, "drywell": 180.0, "fairyring": 120.0, "minehigh": 620.0, "minehouse": 560.0, "smelter": 620.0, "headframe": 620.0, "orecart": 130.0, "adit": 380.0, "chalethigh": 620.0, "chalet": 560.0, "cheesehut": 420.0, "sway": 620.0, "fort": 900.0, "keep": 1100.0, "henge": 560.0, "spire": 1500.0, "den": 300.0, "chapel": 1300.0, "lookout": 900.0, "press": 700.0, "stonehigh": 620.0, "stonehouse": 560.0, "lakehigh": 620.0, "lakehouse": 560.0, "watermill": 620.0, "waterwheel": 420.0, "boathouse": 420.0, "smokehouse": 380.0, "kiln": 300.0, "barrow": 300.0, "cave": 300.0, "border": 200.0, "passcairn": 260.0, "netrack": 170.0, "spring": 200.0, "tent": 200.0, "mill": 2200.0, "sails": 1600.0, "gate": 1500.0, "belfry": 1300.0, "nave": 900.0, "span": 800.0, "inn": 700.0, "barn": 600.0, "farmhouse": 560.0, "longhouse": 560.0, "cottage": 520.0, "store": 420.0, "arch": 420.0, "stable": 380.0, "cabin": 360.0, "cloister": 360.0, "crane": 260.0, "fold": 260.0, "hut": 320.0, "wagon": 150.0, "scarecrow": 190.0, "boat": 160.0, "jetty": 260.0, "blocks": 180.0}
 
 static var pieces := {}          ## 조각: {재질: 모형}
 static var solids := {}
@@ -141,7 +148,7 @@ static var _soft: Texture2D      ## 연기 한 덩이의 그림
 
 var _set := {}                   # 세운 장소
 var _sails: Node3D
-var _wheel: Node3D
+var _wheels: Array[Node3D] = []
 var _puffs: Array[CPUParticles3D] = []       # 숯가마와 생선 굽는 집의 연기, 더운 샘의 김
 var _spin := 0.6
 var _look_wait := 0.0
@@ -162,7 +169,7 @@ func _init() -> void:
 static func gather() -> void:
 	if not pieces.is_empty():
 		return
-	for file: String in [MODEL, SOUTH, NORTH, WHITE, WAR, WOOD, WIND, HIDDEN, WildThings.MODEL, MountainThings.MODEL]:
+	for file: String in [MODEL, SOUTH, NORTH, WHITE, WAR, WOOD, WIND, RIVERSIDE, HIDDEN, WildThings.MODEL, MountainThings.MODEL]:
 		var all: Node = load(file).instantiate()
 		for node: MeshInstance3D in all.find_children("*", "MeshInstance3D", true, false):
 			var name := String(node.name).split("__")
@@ -194,6 +201,19 @@ static func look(stuff: String) -> Material:
 		made.set_shader_parameter("twig_tex", load("res://weather/textures/twigs.webp"))
 		made.set_shader_parameter("tint", Vector3(2.6, 2.6, 1.9))
 		made.set_shader_parameter("ambient", 2.7)
+	elif stuff == "willow":          # 물가로 늘어진 버들잎
+		made = ShaderMaterial.new()
+		made.shader = load(Wilds.FOLDER + "shaders/leaf.gdshader")
+		made.set_shader_parameter("albedo_tex", load(Wilds.FOLDER + "textures/willow.webp"))
+		made.set_shader_parameter("twig_tex", load("res://weather/textures/twigs.webp"))
+		made.set_shader_parameter("tint", Vector3(0.92, 0.88, 0.80))
+		made.set_shader_parameter("ambient", 1.25)
+		made.set_shader_parameter("translucency", 0.35)
+		made.set_shader_parameter("sway", 0.16)
+		made.set_shader_parameter("card_fade", 0.10)
+	elif stuff in ["glowpaper", "stillwater"]:          # 종이 등불, 땅 밑의 고인 물
+		made = ShaderMaterial.new()
+		made.shader = load(Wilds.FOLDER + "shaders/%s.gdshader" % stuff)
 	elif stuff == "web":
 		made = ShaderMaterial.new()
 		made.shader = load(Wilds.FOLDER + "shaders/web.gdshader")
@@ -248,14 +268,16 @@ func _raise(name: String) -> void:
 			_sails = _piece("sails", at * Transform3D(Basis(), SAIL_AT), body)
 			root.add_child(_sails)
 		if one[0] == "watermill":
-			_wheel = _piece("waterwheel", at * Transform3D(Basis(), WHEEL_AT), body)
-			root.add_child(_wheel)
+			var wheel := _piece("waterwheel", at * Transform3D(Basis(), WHEEL_AT), body)
+			root.add_child(wheel)
+			_wheels.append(wheel)
 		if PUFFS.has(one[0]):
 			var puff := _puff(one[0] == "spring")
 			puff.position = at * (PUFFS[one[0]] as Vector3)
 			root.add_child(puff)
 			puff.set_meta("color", puff.color)
 			_puffs.append(puff)
+	_crowd(root, LAID[name][1])
 	add_child(root)
 	_set[name] = root
 
@@ -313,12 +335,42 @@ static func _puff(steam: bool) -> CPUParticles3D:
 	return puff
 
 
+## 이 장소의 집을 조각과 재질마다 모아 한 번에 그린다. 아주 단순한 모형이라 가까운 집의 속에 숨는다
+func _crowd(root: Node3D, laid: Array) -> void:
+	var some := {}
+	for one: Array in laid:
+		var piece: String = one[0].get_slice(":", 0)
+		if not pieces.has(piece + "~lite"):
+			continue
+		var at := Transform3D(Basis(Vector3.UP, one[2]).scaled(Vector3(0.985, 0.985, 0.985)), Wilds.on(one[1].x, one[1].y))
+		if one.size() > 4:
+			at.origin.y = one[4]
+		for stuff: String in pieces[piece + "~lite"]:
+			var paint: String = one[0].get_slice(":", 1) if ":" in one[0] and stuff in ["white", "plaster"] else stuff
+			some.get_or_add([piece, stuff, paint], []).append(at)
+	for key: Array in some:
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.mesh = pieces[key[0] + "~lite"][key[1]]
+		many.instance_count = some[key].size()
+		for i in some[key].size():
+			many.set_instance_transform(i, some[key][i])
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = many
+		node.material_override = look(key[2])
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.visibility_range_end = 900.0
+		root.add_child(node)
+
+
 func _piece(piece: String, at: Transform3D, body: StaticBody3D) -> Node3D:
 	var root := Node3D.new()
 	root.transform = at
 	var tint := piece.get_slice(":", 1) if ":" in piece else ""          # "townhouse:rose"는 같은 집을 다른 빛깔로 칠한 것
 	piece = piece.get_slice(":", 0)
 	var upto: float = FAR.get(piece, 110.0)
+	if pieces.has(piece + "~lite"):          # 더 멀어지면 _crowd가 한꺼번에 그린다
+		upto = LITE
 	for far: bool in ([false, true] if pieces.has(piece + "~far") else [false]):          # 멀리서는 모서리와 기왓골을 접은 모형으로 바꾼다(white_places.py의 afar)
 		var parts: Dictionary = pieces[piece + "~far"] if far else pieces[piece]
 		for name_: String in parts:
@@ -329,15 +381,25 @@ func _piece(piece: String, at: Transform3D, body: StaticBody3D) -> Node3D:
 			node.visibility_range_end = minf(upto, 130.0) if stuff in SMALL and stuff != "pane" else upto
 			if pieces.has(piece + "~far"):
 				var box: AABB = node.mesh.get_aabb()
-				var turn_ := SWAP + 0.5 * maxf(box.size.x, box.size.z)
+				var turn_ := SWAP + 0.5 * maxf(box.size.x, box.size.z) if not pieces.has(piece + "~lite") else 25.0
 				if far:
 					node.visibility_range_begin = turn_
 					if stuff in ["iron", "rope", "logend", "bark", "flower", "leafy", "bloom", "dark"] and piece not in ["harbourcrane", "quay"]:
 						node.visibility_range_end = turn_ + 55.0
 				else:
 					node.visibility_range_end = turn_
-			if stuff in ["pane", "gold", "iron", "logend", "dark", "ground", "sack", "web", "glint", "petal", "gold_f"] or piece == "motherin":
+			if stuff in ["pane", "gold", "iron", "logend", "dark", "ground", "sack", "web", "glint", "petal", "gold_f", "glowpaper", "stillwater"] or piece == "motherin":
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			elif piece in PLAIN_SHADE or pieces.has(piece + "~lite"):          # 가까운 집의 그림자는 접은 모형으로 드리운다(삼각형이 다섯 배 적다)
+				if far:
+					var shade := MeshInstance3D.new()
+					shade.mesh = node.mesh
+					shade.material_override = node.material_override
+					shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+					shade.visibility_range_end = node.visibility_range_begin
+					root.add_child(shade)
+				else:
+					node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(node)
 	if solids.has(piece):
 		var shape := CollisionShape3D.new()
@@ -354,12 +416,14 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_sails):
 		_spin = move_toward(_spin, 0.55 + 0.5 * Weather.rain, delta * 0.1)
 		_sails.rotate_object_local(Vector3.BACK, -_spin * delta)
-	if is_instance_valid(_wheel):
-		_wheel.rotate_object_local(Vector3.RIGHT, delta * 0.42)
+	for wheel in _wheels:
+		if is_instance_valid(wheel):
+			wheel.rotate_object_local(Vector3.RIGHT, delta * 0.42)
 	_look_wait -= delta
 	if _look_wait > 0.0:
 		return
 	_look_wait = 0.4
+	_wheels = _wheels.filter(func(one: Variant) -> bool: return is_instance_valid(one))
 	_puffs = _puffs.filter(func(one: Variant) -> bool: return is_instance_valid(one))
 	for puff in _puffs:              # 밤에는 연기도 어둡다
 		var plain: Color = puff.get_meta("color")

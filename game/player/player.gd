@@ -87,6 +87,7 @@ var warmth := Warmth.new()
 @onready var riding: Riding = $Riding
 ## 천 날개
 @onready var glide: Glide = $Glide
+@onready var swim: Swim = $Swim
 ## 옆으로 비키기
 @onready var sidestep: Sidestep = $Sidestep
 

@@ -13,9 +13,11 @@ var lines := {}                  ## 길: PackedVector2Array
 var _decks := {}                 # 칸: [[점, 높이, 점, 높이], …]
 
 
-func _init() -> void:
+func _init(wild := true) -> void:
 	super(false)
 	plan = {rings = [], stalls = [], benches = [], doors = []}
+	if not wild:
+		return
 	for road: String in ROADS:
 		var from: Array = Wilds.here.plan.ways[road]
 		var line := PackedVector2Array()
@@ -86,7 +88,7 @@ func path(_from: Vector2, to: Vector2, _lane := 0.0) -> PackedVector2Array:
 ## 그 자리에서 가장 가까운 길 위의 점: {road, i, away}
 func nearest(at: Vector2, only := []) -> Dictionary:
 	var best := {road = "", i = 0, away = INF}
-	for road: String in only if only else ROADS:
+	for road: String in only if only else lines:
 		var line: PackedVector2Array = lines[road]
 		var i := 0
 		while i < line.size():          # 멀면 성큼성큼 건너뛴다
@@ -100,7 +102,7 @@ func nearest(at: Vector2, only := []) -> Dictionary:
 ## 길 위에서 나에게서 near~far만큼 떨어진 점들: [길, 번호]
 func ring(at: Vector2, near: float, far: float) -> Array:
 	var out := []
-	for road: String in ROADS:
+	for road: String in lines:
 		var line: PackedVector2Array = lines[road]
 		var i := 0
 		while i < line.size():

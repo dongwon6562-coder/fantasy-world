@@ -93,7 +93,7 @@ func _process(delta: float) -> void:
 	if not _folk.is_open_for_business() or _folk._player == null:
 		return
 	if kind == "":
-		if _folk.is_outdoors() and not _folk.hunting and not Village.locking and not Memory.risky:       # 다른 싸움이 벌어지는 동안에는 일이 생기지 않는다
+		if _folk.is_outdoors() and not _folk.in_town and not _folk.hunting and not Village.locking and not Memory.risky:       # 다른 싸움이 벌어지는 동안에는 일이 생기지 않는다
 			wait -= delta
 			if wait < 0.0:
 				wait = 6.0

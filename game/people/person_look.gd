@@ -76,6 +76,7 @@ const CLOTHES := {
 	"leather__bracer": ["leather", {tint = Color(0.085, 0.046, 0.028), stain = Color(0.04, 0.025, 0.018), stain_amount = 0.5, tiling = 7.0, depth = 1.6, rough = 0.5, sheen = 0.05}],
 	"cloth__bristle": ["wool", {tint = Color(0.052, 0.036, 0.024), stain = Color(0.040, 0.050, 0.018), stain_amount = 0.6, tiling = 9.0, depth = 2.4, sheen = 0.55}],
 	"cloth__bear": ["wool", {tint = Color(0.030, 0.024, 0.020), stain = Color(0.16, 0.12, 0.08), stain_amount = 0.35, tiling = 9.0, depth = 2.6, sheen = 0.6}],
+	"leather__croc": ["crochide", {tint = Color(0.105, 0.098, 0.058), stain = Color(0.045, 0.040, 0.024), stain_amount = 0.5, tiling = 5.0, depth = 1.6, rough = 0.42, sheen = 0.03}],
 	"leather__mire": ["leather", {tint = Color(0.050, 0.056, 0.026), stain = Color(0.095, 0.055, 0.024), stain_amount = 0.6, tiling = 5.0, depth = 2.2, rough = 0.34, sheen = 0.05}],
 	"leather__plate": ["leather", {tint = Color(0.19, 0.092, 0.045), stain = Color(0.07, 0.036, 0.02), stain_amount = 0.6, tiling = 6.0, depth = 1.8, rough = 0.46, sheen = 0.05}],
 	"cloth__stitch": ["linen", {tint = Color(0.45, 0.36, 0.24), stain_amount = 0.2}],

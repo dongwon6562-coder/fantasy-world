@@ -30,5 +30,13 @@
 	"hurt_thanks_0": {
 		"shape": "aaaaaaaaaaaeeeeeeeeeeeeeeeeeeeeeoooooooeeeeeeeeeaaaeeeeeaaaaeeeeiiiaaaiiiiiiieeeaaaaeeeeeeeeeiiiiiiiiiiiiiiiiieeeeaaaaoooeeeeeeeeooooeeeeeeeee",
 		"open": "0222889845433321100000000000012199985889999458203575202881334777987679984476764579852442222232110000000000025638998972664587987313313652110000"
+	},
+	"town_0": {
+		"shape": "aaaaaeeeeiiieeeeeeiiiiaaaaaaaaaaaiiiiooooeeeiiiiiiiiiieeeeeeeeeeeeeooooooiiiieeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiiiiaaaaiiiiiiiaaaaooooeeeeeeeee",
+		"open": "059998896997211997777664310000000247977875567990034241676798405712407101465544322221110000000000002466499887503335588895799664550378643111000"
+	},
+	"town_1": {
+		"shape": "aaaaaiiiieeeiiiiiiiaaaaaaaiiiieeeiiiieeeiiiiiiiiiiiaaaaaaaaooooooooooooooooooiiiiiieeeeeeeoooaaaaeeeeeeeeee",
+		"open": "02596789806899999974342779957966664984489764886235531013233211100000000000179547311489679634865533332100000"
 	}
 }

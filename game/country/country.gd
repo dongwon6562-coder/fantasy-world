@@ -163,6 +163,16 @@ static func water_at(at: Vector3) -> float:
 	return up if level > 0 and up > height(at.x, at.z) else -INF
 
 
+## 물이 흐르는 쪽과 세기(0~1). 호수와 바다, 물이 없는 곳은 0
+static func flow_at(at: Vector3) -> Vector2:
+	var key := here._cell(at.x, at.z)
+	if Wilds.fine(at.x, at.z) or not here._cells.has(key):
+		return Vector2.ZERO
+	var p := Vector2i(((Vector2(at.x, at.z) - here.origin - Vector2(key) * CELL) / 8.0).round()).clamp(Vector2i.ZERO, Vector2i(N / 2 - 1, N / 2 - 1))
+	var k := (p.y * N / 2 + p.x) * 2 + N * N / 2
+	return Vector2(here._cells[key].w.decode_s8(k), here._cells[key].w.decode_s8(k + 1)) / 127.0
+
+
 ## 풀처럼 땅의 그림을 함께 읽는 것에 그림을 입힌다. 창이 옮겨 가면 함께 옮긴다
 func dress(look: ShaderMaterial) -> void:
 	_looks.append(look)
@@ -446,7 +456,7 @@ func limit(at: Vector3) -> Vector3:
 
 
 ## 시험용: 새 땅의 볼 만한 곳으로 차례로 옮겨 준다. 출시 전에 지운다
-const TOUR := [["양털 마을", -470, 2664, 20], ["그리핀 둥지 아래", -700, 2640, 50], ["날개 벼랑", -494, 3062, 30], ["거인의 무덤", -160, 3350, 90], ["김 나는 골짜기", -846, 3796, 0], ["거인의 발자국", -1150, 3310, 90], ["높은가지 마을의 다리", -479, 996, 242], ["벌목장", -54, 458, 150], ["마녀의 오두막", -136, 1613, 280], ["잠긴 마을의 물가", -925, 1292, 145], ["거미 골짜기", -632, 446, 190], ["검게 썩은 숲", -340, 1846, 0], ["서쪽 큰 들의 밀밭", -5410, 1464, 200], ["일곱 호수", -7560, -3148, 20], ["남쪽 바닷가", 1496, 10340, 250], ["용의 등뼈", 9890, 7152, 60]]
+const TOUR := [["다리 도시의 광장", -1552, -165, 60], ["물 위의 시장 앞", -1641, -112, 90, 1.4], ["뗏목꾼의 나루", -1752, -676, 60], ["도적의 숨은 나루", -1838, -512, 60], ["등불 띄우는 강가", -1866, 198, 90], ["노란 꽃밭", -2262, -118, 90], ["소용돌이 못", -2374, 1030, 55], ["양털 마을", -470, 2664, 20], ["날개 벼랑", -494, 3062, 30], ["거인의 무덤", -160, 3350, 90], ["거인의 발자국", -1150, 3310, 90], ["높은가지 마을의 다리", -479, 996, 242], ["검게 썩은 숲", -340, 1846, 0], ["서쪽 큰 들의 밀밭", -5410, 1464, 200], ["일곱 호수", -7560, -3148, 20], ["남쪽 바닷가", 1496, 10340, 250], ["용의 등뼈", 9890, 7152, 60]]
 static var _toured := -1
 
 
@@ -463,7 +473,7 @@ static func call_up() -> String:
 	var to: Array = TOUR[_toured]
 	var at := Vector3(to[1], 0, to[2])
 	here.arrive(at)
-	at.y = Wilds.height(at.x, at.z) + 0.3
+	at.y = to[4] if to.size() > 4 else Wilds.height(at.x, at.z) + 0.3
 	player.velocity = Vector3.ZERO
 	player.global_position = at
 	player._yaw = deg_to_rad(to[3])
@@ -474,6 +484,8 @@ static func name_at(at: Vector3) -> String:
 	var wood := WoodLand.name_at(at)
 	if wood == "":
 		wood = WindLand.name_at(at)
+	if wood == "":
+		wood = RiverLand.name_at(at)
 	return wood if wood else "아우렌펠트"
 
 
