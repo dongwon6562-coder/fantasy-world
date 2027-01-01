@@ -70,13 +70,20 @@ def call(token, method, path, body=None):
         data=json.dumps(body).encode() if body else None,
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
     )
-    try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            return json.load(response)
-    except urllib.error.HTTPError as error:
-        if error.code == 401:
-            fail("Apple이 키를 거부했습니다. ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY가 같은 키의 값인지 확인하세요.")
-        fail(f"App Store Connect 오류 {error.code}: {error.read().decode(errors='replace')}")
+    for wait in (10, 20, 40, 80, None):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            if error.code == 401:
+                fail("Apple이 키를 거부했습니다. ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY가 같은 키의 값인지 확인하세요.")
+            fail(f"App Store Connect 오류 {error.code}: {error.read().decode(errors='replace')}")
+        except OSError as error:
+            # 클라우드 Mac의 네트워크가 잠깐 끊기는 일이 있다(빌드 111). 한 시간짜리 빌드를 버리지 않게 다시 해 본다.
+            if wait is None:
+                fail(f"App Store Connect에 연결하지 못했습니다: {error}")
+            print(f"연결이 끊겨 {wait}초 뒤에 다시 해 봅니다: {error}", file=sys.stderr, flush=True)
+            time.sleep(wait)
 
 
 def find(token, kind, field, bundle_id):
