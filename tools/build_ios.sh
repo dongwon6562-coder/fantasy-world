@@ -26,6 +26,7 @@ boot() { (cd "$(dirname "$WHOLE")" && limited Godot --headless --main-pack "$1" 
 boot "$WHOLE" > build/boot_before.txt
 boot "$PCK" > build/boot_after.txt
 echo "켜 본 기록의 오류: 담기 전 $(wc -l < build/boot_before.txt)줄, 담은 뒤 $(wc -l < build/boot_after.txt)줄"
+head -20 build/boot_after.txt | cut -c1-200
 NEW_ERRORS="$(comm -13 build/boot_before.txt build/boot_after.txt)"
 if [[ -n "$NEW_ERRORS" ]]; then echo "::error::다시 담은 데이터에서 새 오류가 나옵니다"; echo "$NEW_ERRORS" | head -40; exit 1; fi
 rm -f "$WHOLE"
