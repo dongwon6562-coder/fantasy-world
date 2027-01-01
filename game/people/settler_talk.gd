@@ -26,6 +26,7 @@ const WINE := 3
 const FERRY := 2
 const HONEY := 3
 const BREW := 4                  ## 알루네의 쓴 약
+const FEATHERS := 3              ## 바르톨로의 날개에 드는 칼깃
 const SPEARS := 14               ## 하르트비히가 들에서 뽑아 온 창 두 자루
 const SCRAP := 8                 ## 고철 한 묶음. 볼프람보다 싸게 팔고, 더 싸게 사 간다
 const SCRAP_PAY := 5
@@ -34,12 +35,13 @@ const NOT_TODAY := ["keep", "다음에 할게요."]
 
 var _slept := -1                 # 도로테아의 객실에서 자고 일어난 날
 var _gave := -1                  # 루이제가 사과를 준 날
+var _flew := false               # 바르톨로에게 날아 본 이야기를 했다
 var _scolded := false            # 하르트비히가 없어진 창 이야기를 했다
 
 
 func remember() -> Dictionary:
 	var kept := super()
-	kept.merge({slept = _slept, gave = _gave, scolded = _scolded})
+	kept.merge({slept = _slept, gave = _gave, scolded = _scolded, flew = _flew})
 	return kept
 
 
@@ -48,6 +50,7 @@ func recall(kept: Dictionary) -> void:
 	_slept = int(kept.get("slept", -1))
 	_gave = int(kept.get("gave", -1))
 	_scolded = kept.get("scolded", false)
+	_flew = kept.get("flew", false)
 
 
 ## 이 고장의 사람은 숲 너머 마을에서 우는 늑대를 모른다
@@ -88,6 +91,21 @@ func _war_topics() -> Array:
 	return []
 
 
+## 날개의 마지막 깃을 꿰매 어깨에 메어 준다
+func _sew_wing() -> void:
+	if not Gear.take("bladefeather", FEATHERS):
+		_offer_topics()
+		return
+	Bonds.add(_who, "work")
+	Village.black_out("바르톨로가 깃 세 장을 날개 끝에 꿰매고, 천을 손등으로 쓸어 보았다. 그리고 어깨끈의 길이를 내 몸에 맞췄다.", func() -> void:
+		Glide.owned = true
+		get_tree().call_group("notebook", "learn", "glide"))
+	while Village.locking:
+		await get_tree().process_frame
+	_tell("천 날개를 얻었다. 높은 데서 발밑이 비면 '날개 펴기' 단추가 뜬다.")
+	_say("wing_done", _offer_topics)
+
+
 static func meal() -> int:
 	return {"duke": 4, "village": 2}.get(Settlers.end, 3)
 
@@ -124,6 +142,22 @@ func _topics() -> Array:
 			now.append(["meal", "콩과 고기 한 그릇 주세요. (동전 %s 닢)" % Purse.words(MEAL)])
 		"alrune" when Day.PARTS[Day.part][0] not in ["nightfall", "night"]:
 			now.append(["brew", "상처에 좋은 약을 주세요. (동전 %s 닢)" % Purse.words(BREW)])
+		"velten" when Flock.can_herd() and Flock.here.paid != Day.count:
+			if Flock.here.job == Day.count:
+				now.append(["herd_done", "양을 모두 우리에 넣었어요."] if Flock.here.left() == 0 else ["herd_wait", "아직 밖에 남은 양이 있죠?"])
+			elif Flock.here.left() > 2:
+				now.append(["herd_ask", "양 모는 걸 도와드릴까요?"])
+		"bartolo":
+			if not Glide.owned:
+				now.append(["wing_make", "칼깃 세 장을 가져왔어요."] if Gear.count("bladefeather") >= FEATHERS else ["wing_tell", "저도 날개를 가질 수 있어요?"])
+			elif Glide.total > 60.0 and not _flew:
+				now.append(["flown", "날아 봤어요!"])
+			if not Gear.owned.has("griffincloak") and Gear.lacks("griffincloak").is_empty():
+				now.append(["cloak_make", "이 깃으로 망토를 지어 주세요. (동전 %s 닢)" % Purse.words(Gear.KINDS.griffincloak.price)])
+		"hedwig":
+			now.append(["bath", "몸을 담가도 돼요?"])
+		"runhild" when is_instance_valid(WindFoes.wind) and WindFoes.wind.killed.has("barrow"):
+			now.append(["beaten", "이제 안이 조용해요."])
 		"alban" when Indoors.now() == "":
 			now.append(["honey", "꿀을 조금 살게요. (동전 %s 닢)" % Purse.words(HONEY)])
 		"tamina" when WhiteLand.is_at_quay(_player.global_position):
@@ -217,6 +251,22 @@ func _answer(topic: String) -> void:
 				_trade("brew")
 			else:
 				_say("broke", _offer_topics)
+		"herd_ask":
+			Flock.here.take_job()
+			_say("herd_ask", _offer_topics)
+		"herd_done":
+			Flock.here.finish()
+			Purse.gain(Flock.PAY)
+			Bonds.add(_who, "work")
+			_say("herd_done", _offer_topics)
+		"wing_make":
+			_say("wing_make", _sew_wing)
+		"flown":
+			_flew = true
+			Bonds.add(_who, "story")
+			_say("flown", _offer_topics)
+		"cloak_make":
+			_say("cloak_make", func() -> void: HuntTalk._make(self, "griffincloak", "바르톨로가 깃을 하나씩 물에 적셔 겹치고, 결을 따라 꿰맸다. 바람이 불 때마다 손을 멈추고 들었다.", "cloak_done", "broke"))
 		"silk_make":
 			_say("silk_make", func() -> void:
 				if Gear.arrows == 0:

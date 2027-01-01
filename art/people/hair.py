@@ -220,7 +220,10 @@ def flowing(layers, length, swell):
         dirs.append(dirs[-1]); pts, dirs, ns = np.stack(pts, 1), np.stack(dirs, 1), np.stack(ns, 1)
         if MANE:       # 얼굴 앞을 지나는 가닥은 뺀다
             keep = ~((np.abs(pts[..., 0] - hc[0]) < .066) & (pts[..., 2] > eyefront - .034) & (pts[..., 1] < eyes + .045) & (pts[..., 1] > eyes - .15)).any(1) & ~((np.abs(pts[..., 0] - hc[0]) < .050) & (pts[..., 2] > hc[2] - .005) & (pts[..., 1] < eyes - .09)).any(1); pts, dirs, ns, p, L, sg = pts[keep], dirs[keep], ns[keep], p[keep], L[keep], sg[keep]; k = len(p)
-        pts = lock(pts, ns, p, *(LOCKS[HEAD])); dirs = norm(np.gradient(pts, axis=1))
+        pts = lock(pts, ns, p, *(LOCKS[HEAD]))
+        if MANE:       # 뭉치면서 목 앞으로 넘어온 가닥도 뺀다
+            keep = ~((np.abs(pts[..., 0] - hc[0]) < .064) & (pts[..., 2] > hc[2] - .012) & (pts[..., 1] < eyes - .085)).any(1); pts, ns, p, L, sg = pts[keep], ns[keep], p[keep], L[keep], sg[keep]; k = len(p)
+        dirs = norm(np.gradient(pts, axis=1))
         side = norm(np.cross(dirs, ns)); w = R(k, wid / THIN ** .7, wid * .2)[:, None, None] * np.interp(np.linspace(0, 1, seg + 1), [0, .3, .8, 1], [.75, 1, .85, .30])[None, :, None] / 2
         V = np.stack([pts - side * w, pts + side * w], 2).reshape(-1, 3); base = np.arange(k)[:, None] * (seg + 1) * 2 + np.arange(seg)[None] * 2; F = np.stack([base, base + 1, base + 3, base + 2], -1).reshape(-1, 4)
         cc = rng.integers(0, 4, k); u0, u1, yy = cc / 4 + .01, (cc + 1) / 4 - .01, np.linspace(1, .06, seg + 1); UV = np.stack([np.stack([np.stack([a, np.full(k, yy[b])], -1) for a, b in ((u0, s), (u1, s), (u1, s + 1), (u0, s + 1))], 1) for s in range(seg)], 1)

@@ -421,6 +421,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -932, 14, 1302)
 visible = false
 who = "ignaz"
 
+[node name="Velten" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -453, 64, 2633)
+visible = false
+who = "velten"
+
+[node name="Bartolo" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -487, 70, 3067)
+visible = false
+who = "bartolo"
+
+[node name="Hedwig" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -849, 14, 3777)
+visible = false
+who = "hedwig"
+
+[node name="Runhild" parent="." instance=ExtResource("30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -184, 46, 3345)
+visible = false
+who = "runhild"
+
 [node name="Valeska" parent="." instance=ExtResource("30")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 856, 12, -300)
 visible = false

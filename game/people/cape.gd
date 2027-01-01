@@ -10,6 +10,9 @@ const DYES := [Color(0.150, 0.098, 0.062), Color(0.092, 0.096, 0.102), Color(0.1
 ## 입은 옷과 어울리게 고른 사람들
 const CHOSEN := {"baker": 5, "neighbor": 2, "innkeeper": 1, "lothar": 3, "gerda": 2, "linet": 7, "finn": 4, "berta": 0, "mina": 2, "niko": 3, "lotti": 6, "till": 4, "irma": 1}
 
+## 플레이어의 겉옷: [몸판, 깃]
+const FURS := {"wool": [Color(0.115, 0.085, 0.060), Color(0.52, 0.46, 0.36)], "wolfcloak": [Color(0.105, 0.100, 0.095), Color(0.40, 0.39, 0.37)], "fur": [Color(0.155, 0.088, 0.048), Color(0.52, 0.46, 0.36)], "griffincloak": [Color(0.185, 0.118, 0.055), Color(0.58, 0.50, 0.36)]}
+
 var _wait := 0.0
 var _who := ""
 var _body: Node3D
@@ -51,8 +54,11 @@ static func display(what: String) -> Node3D:
 	for part: String in ["long", "long_collar"]:
 		var piece := MeshInstance3D.new()
 		piece.mesh = load(FILE % part)
-		piece.material_override = _wool(Color(0.115, 0.085, 0.060) if what == "wool" else (Color(0.105, 0.100, 0.095) if what == "wolfcloak" else Color(0.155, 0.088, 0.048)) if part == "long" else Color(0.40, 0.39, 0.37) if what == "wolfcloak" else Color(0.52, 0.46, 0.36))
+		piece.material_override = _wool(FURS.get(what, FURS.fur)[0 if part == "long" else 1])
 		piece.material_override.set_shader_parameter("over", 0.0)
+		if what == "griffincloak" and part == "long":
+			piece.material_override = ShaderMaterial.new()
+			piece.material_override.shader = load("res://wind/shaders/feather_cloak.gdshader")
 		all.add_child(piece)
 	return all
 

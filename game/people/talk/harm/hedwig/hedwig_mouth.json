@@ -1,0 +1,50 @@
+{
+	"pain_0": {
+		"shape": "aaaaaaaaaaaaaaaiiiiieeeeeeeeoooooooo",
+		"open": "098899971100026050430532888889410000"
+	},
+	"beg_0": {
+		"shape": "ooooooeeeeeeeeiiiiaaaaaaeeeeiiiieeeeaaaaaiiiioooooooeeeeaaaaaaaaaaaaeeeeeeeeeeeeee",
+		"open": "0008899712328209832610266789666705665699776655301318928908323000028952354344200000"
+	},
+	"saved_0": {
+		"shape": "ooooooiiiiaaaaaaiiiiiiooooiiiieeeeeooooaaaaoooooooooooaaaaiiiiooooooooooooo",
+		"open": "000969968886982246108909938754445523554444303101256775456652565655356410000"
+	},
+	"witness_0": {
+		"shape": "iiiiiiaaaaaeeeeoooooeeeeiiiiiiiiiiiiiiiiieeeeiiiiiaaaaoooooooooaaaaaaaaaoooooooooeeeeeeeeeeeeeeeeeeeeeeeeeeeooooaaaaaiiiieeeeeeeeeeeeeeeee",
+		"open": "036988077578987778888876641000000000004975373676575777066774999778643999999987876541000000000002387775865318846986456576996222145445410000"
+	},
+	"murder_0": {
+		"shape": "eeeeeeeeeeeeeeoooooeeeeiiiiieeeeeiiiiaaaaoooooooooaaaaooooooooeeeeeeeeeeooooaaaaaeeeeooooooooooooo",
+		"open": "03588969877269939999983583256666556686766098655564365586111144444342332227888888706487754444200000"
+	},
+	"fear_0": {
+		"shape": "ooooooooeeeeeeeeeeiiiieeeeeeeeeeeoooooeeeeeiiiiieeeeeeeeee",
+		"open": "0223176399868689897588416999999888723697366764655544200000"
+	},
+	"victim_0": {
+		"shape": "iiiiieeeeoooooooeeeeeooooiiiiaaaiiiiiiiieeeeeoooiiiieeeeoooooooo",
+		"open": "0652997655669098299224738976756666359724513334569876676544300000"
+	},
+	"sorry_0": {
+		"shape": "ooooooeeeeeiiiiieeeeeiiiiaaaaaaaaaaaaaaaaaaoooooooooooaaaaaaaaaaaaaaaaaaaaooooooiiiiiooooooiiiiioooooooiiiieeeeeiiiiiieeeeeeeaaaaaaiiiiiiiii",
+		"open": "05688759865676689743996336823352002899988887774122998853666677566656677766654221577877730369826985113994797896258720795116988323555666200000"
+	},
+	"unforgiven_0": {
+		"shape": "aaaaiiioooiiiiaaaaaaeeeooooooooo",
+		"open": "07874640795932351226998755100000"
+	},
+	"wounded_0": {
+		"shape": "eeeeeiiioooeeeeeiiiiiieeeeeeeeoooeeeeoooaaaaaaaaa",
+		"open": "0348848987372998888889213786570599874444665200000"
+	},
+	"hero_0": {
+		"shape": "oooooooiiiiiiiiiiiiooooooooeeeeeeeaaaaiiiieeeeiiiiaaaeeeeooooeeeeooooooooooooooooooooeeeeaaaaiiiooooeeeeiiiiiiiaaaaaaaaaooooooooo",
+		"open": "021878878906768789908633797799399334789855899998380688656654434340200000000000267200156775235745877778698662027651555555456200000"
+	},
+	"mourn_other_0": {
+		"shape": "iiiiiaaaaaaaaiiiiaaaaaaeeeeaaaaiiiiiiiiiiiiiiooooooooooooeeeeoooooooooooooiiiiaaaaaaaiiiiiiiiaaaaiiiiaaaaeeeeeeee",
+		"open": "02793898987708877650199896368857767666232099993995212155434434100003680998788733510068721750224666648666666310000"
+	}
+}

@@ -8,6 +8,7 @@ const RUN_SPEED := 3.4
 const ACCELERATION := 9.0
 const ABYSS := -40.0               ## 가장 깊은 지하(-20)보다도 한참 아래
 const START := Vector3(0, 0.3, 12)
+const STEP := 0.3                  ## 걸려 멈췄을 때 발을 들어 넘는 높이(m)
 const GRAVITY := 18.0
 const STICK_RADIUS := 64.0
 const LOOK_SPEED := 0.0052        ## 화면 1포인트를 끌 때 도는 각도(라디안)
@@ -56,6 +57,7 @@ var _drive_left := 0.0
 var _halt := false
 var _ghosts: Array[Node] = []    # 달려 나가는 동안 뚫고 지나가는 몸
 var _hop := 0.0
+var _stalled := 0.0                ## 걸으려는데 몸이 멈춰 있던 시간(초)
 var _rush := Vector3.ZERO         # 몸을 던져 옮겨 가는 빠르기
 var _dip := Vector2.ZERO          # 몸을 던질 때 기우는 고개(기울기, 낮춤)
 var _swing := 0.0                 # 춤추며 좌우로 기우는 고개
@@ -83,6 +85,8 @@ var warmth := Warmth.new()
 @onready var bow: Bow = $Camera/Bow
 ## 말타기
 @onready var riding: Riding = $Riding
+## 천 날개
+@onready var glide: Glide = $Glide
 ## 옆으로 비키기
 @onready var sidestep: Sidestep = $Sidestep
 
@@ -547,7 +551,32 @@ func _physics_process(delta: float) -> void:
 	_hop = 0.0
 	if bound:
 		velocity -= bound * maxf(velocity.dot(bound), 0.0)
+	# 가운데에서 멀수록 자리의 숫자가 거칠어져(10km에서 1mm) 몸이 땅에 낀 것으로 셈한다. 그만큼 틈을 넓힌다
+	safe_margin = maxf(0.001, maxf(absf(global_position.x), absf(global_position.z)) * 1e-6)
 	move_and_slide()
+	_step_over(target, delta)
+
+
+## 걷는데 몸이 멈추면 발을 조금 들어 넘는다. 가파른 땅의 이음매나 낮은 턱에 걸리지 않게 한다. 벽과 나무는 넘지 못한다
+func _step_over(target: Vector3, delta: float) -> void:
+	var way := Vector3(target.x, 0, target.z)
+	way -= bound * maxf(way.dot(bound), 0.0)      # 세상의 끝과 깊은 물에서 멈춘 것은 턱에 걸린 것이 아니다
+	var gone := get_real_velocity()
+	if way.length() < 0.5 or _drive_left > 0.0 or not is_on_floor() or Vector2(gone.x, gone.z).length() > way.length() * 0.12:
+		_stalled = 0.0
+		return
+	_stalled += delta
+	if _stalled < 0.07:
+		return
+	var from := global_transform
+	var ahead := way.normalized() * 0.16
+	var hit := KinematicCollision3D.new()
+	if test_move(from, Vector3.UP * STEP, hit) and hit.get_normal().y < 0.1 or test_move(from.translated(Vector3.UP * STEP), ahead):
+		return
+	var over := from.translated(Vector3.UP * STEP + ahead)
+	if test_move(over, Vector3.DOWN * (STEP + 0.3), hit) and hit.get_normal().y > 0.72:
+		global_position = over.origin + hit.get_travel()
+		velocity = Vector3(way.x, 0, way.z)
 
 
 ## 틈으로 빠져 땅 밑으로 끝없이 떨어지면, 마지막으로 딛고 선 자리로 돌려놓는다
@@ -568,7 +597,7 @@ func _process(delta: float) -> void:
 	_dip = _dip.lerp(Vector2.ZERO, 1.0 - exp(-7.0 * delta))
 	_punch = lerpf(_punch, 0.0, 1.0 - exp(-11.0 * delta))
 	_zoom = lerpf(_zoom, zoom, 1.0 - exp(-4.0 * delta))
-	_camera.fov = _wide * _zoom * (1.0 - 0.045 * _punch + riding.wide() + 0.05 * clampf(_rush.length() / 7.0, 0.0, 1.0))
+	_camera.fov = _wide * _zoom * (1.0 - 0.045 * _punch + riding.wide() + glide.wide() + 0.05 * clampf(_rush.length() / 7.0, 0.0, 1.0))
 	var follow := 1.0 - exp(-_follow * delta)
 	rotation.y = lerp_angle(rotation.y, _yaw, follow)
 	_nod = lerp_angle(_nod, _pitch, follow)

@@ -52,6 +52,10 @@ const ALL := {
 	"wild_bear": {kind = "hunt", who = "jan", beast = "wild_bear", many = 1, days = 10, pay = 96, fame = 17, rank = 2, title = "벌목꾼의 도시락", text = "고목 숲 서쪽 굴에 검은 곰이 사는데, 벌목장까지 내려와 도시락을 털어 간다오. 사람만 한 게 아니라 문짝만 하오. 일어서서 으르렁거리면 겁을 주는 거요. 그때 물러나면 살려 줍디다. 잡을 거면 큰 나무 앞에 서시오."},
 	"wild_rot": {kind = "hunt", who = "berta", beast = "wild_rot", many = 5, days = 12, pay = 160, fame = 25, rank = 3, title = "걸어 다니는 그루터기", text = "고목 숲 남쪽에 검게 썩은 데가 있단다. 거기 그루터기 다섯은 밤마다 자리가 바뀌어. 가까이 가면 일어나 팔을 휘두른다는구나. 팔이 땅에 박혔을 때를 노리렴. 마른나무는 불을 무서워하지."},
 	"wild_mother": {kind = "hunt", who = "gerda", beast = "wild_mother", many = 1, days = 14, pay = 260, fame = 36, rank = 3, title = "나무 꼭대기의 어미", text = "고목 숲 한가운데의 어미 나무는 속이 비었습니다. 나선 길 끝의 방에 마차만 한 거미가 삽니다. 천장으로 올라가면 바닥의 그림자를 보세요. 떨어진 뒤에는 뒤로 돌아가 배를 치세요. 혼자 올라간 사람은 아무도 내려오지 않았습니다."},
+	"bladebird": {kind = "hunt", who = "gerda", beast = "bladebird", many = 6, days = 12, pay = 118, fame = 19, rank = 2, title = "풀숲의 칼날", text = "바람 언덕의 목동들이 다리를 베여 옵니다. 날개깃이 쇠처럼 굳은 새입니다. 여섯 마리만 줄여 주세요. 깃 부딪치는 소리가 나면 먼저 겁을 주는 겁니다. 고개를 숙이면 그때부터는 겁이 아니라 칼입니다."},
+	"wild_griffin": {kind = "hunt", who = "lothar", beast = "wild_griffin", many = 1, days = 14, pay = 210, fame = 31, rank = 3, title = "둥지의 주인", text = "바람 언덕의 그리핀이 이번 달에만 양 열한 마리를 채 갔네. 둥지는 벼랑 꼭대기야. 날개를 접거든 방패를 들게. 쳐 내면 땅에 구르지. 둥지 밖까지 쫓아오지는 않으니, 안 되겠거든 내려오게. 부끄러운 일이 아니야."},
+	"hillgiant": {kind = "hunt", who = "gerda", beast = "hillgiant", many = 1, days = 16, pay = 290, fame = 38, rank = 3, title = "걸어 다니는 언덕", text = "바람 언덕의 풍차가 찢긴 것은 바람 때문이 아닙니다. 사람 네 길이 되는 거인이 둘 있습니다. 통나무를 피해 발밑으로 들어가 다리를 치세요. 무릎이 꺾이면 머리가 내려옵니다. 평평한 데서 싸우고, 혼자라면 한 번 더 생각하세요."},
+	"barrowgiant": {kind = "hunt", who = "gerda", beast = "barrowgiant", many = 1, days = 20, pay = 420, fame = 50, rank = 3, title = "무덤에서 들리는 숨소리", text = "바람 언덕의 거인 무덤에서 밤마다 숨소리가 난답니다. 죽은 거인이 숨을 쉴 리 없지요. 그래서 이 의뢰를 씁니다. 안에는 푸른 불이 켜져 있고 널 위에 뼈가 누워 있습니다. 눕혀 주세요. 이번에는 아주요. 길드에서 가장 비싼 종이입니다."},
 	"creeper": {kind = "hunt", who = "konrad", beast = "creeper", many = 1, days = 9, pay = 110, fame = 20, rank = 2, title = "호수 밑의 그림자", text = "얼음 굴 끝에 언 호수가 있소. 같이 들어간 셋 중에 나만 나왔소. 얼음 밑에 사는 것이오. 불을 넉넉히 챙기고, 발밑이 빛나거든 뛰시오."},
 }
 const RANKS := [["나무패", 0], ["구리패", 6], ["쇠패", 20], ["은패", 45]]       ## 이름, 그때까지 쌓인 이름값
@@ -132,6 +136,8 @@ func _can_be(name: String) -> bool:
 		return false
 	if name in ["wild_web", "wild_bear", "wild_rot", "wild_mother"]:
 		return is_instance_valid(WoodFoes.here) and WoodFoes.here.is_back(name.trim_prefix("wild_"))
+	if name in ["bladebird", "wild_griffin", "hillgiant", "barrowgiant"]:
+		return is_instance_valid(WindFoes.wind) and {"bladebird": ["blade", "blade2", "blade3"], "wild_griffin": ["griffin"], "hillgiant": ["hill", "hill2"], "barrowgiant": ["barrow"]}[name].any(func(band: String) -> bool: return WindFoes.wind.is_back(band))
 	if name == "toad":
 		return is_instance_valid(Toad.here) and Toad.here.is_back()
 	if name == "tusker":

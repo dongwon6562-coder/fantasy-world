@@ -15,6 +15,8 @@ const TRAITS := {
 	"doe": {walk = 1.0, run = 9.0, turn = 2.6, nose = 0.75, head = 1.25, girth = 0.24, solid = true},
 	"ibex": {walk = 0.95, run = 7.4, turn = 3.0, nose = 0.75, head = 1.10, girth = 0.32, solid = true},
 	"nanny": {walk = 0.95, run = 7.8, turn = 3.2, nose = 0.65, head = 0.95, girth = 0.27, solid = true},
+	"ewe": {walk = 0.80, run = 5.2, turn = 2.6, nose = 0.62, head = 0.80, girth = 0.27, solid = true},
+	"ram": {walk = 0.80, run = 5.4, turn = 2.4, nose = 0.66, head = 0.88, girth = 0.29, solid = true},
 	"stag": {walk = 1.05, run = 8.6, turn = 2.2, nose = 0.85, head = 1.45, girth = 0.28, solid = true},
 }
 

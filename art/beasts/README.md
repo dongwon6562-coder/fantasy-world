@@ -101,3 +101,10 @@
     python wolf_build.py <폴더> ../../game/beasts/models/ibex.glb
 
 수컷은 큰 뿔(antler)과 수염(mane), 암컷은 작은 뿔(antler_small)만 보인다(`game/beasts/beast_look.gd`).
+
+## 양 (0.1.68)
+
+`sheep.py`는 암사슴의 모형(doe.glb)의 얼굴과 다리를 쓰고, 몸은 뭉게뭉게한 양털로 새로 빚는다. 숫양에게만 말린 뿔이 보인다. `wool_tile.py`는 양털의 무늬를, `bleat.py`는 울음소리를 계산해 만든다.
+
+    python sheep.py ../../game/beasts/models/doe.glb <폴더>          (gv)
+    python wolf_build.py <폴더> ../../game/beasts/models/sheep.glb   (bv)

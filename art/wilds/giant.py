@@ -57,7 +57,7 @@ def sow():
         gap = 21 + 26 * (1 - deep) + g.uniform(0, 8)
         if min(np.hypot(x - q[1], z - q[2]) for q in rows) < gap: continue
         rows.append([("giant_a", "giant_b", "giant_b", "giant_a", "giant_c")[g.integers(5)], round(x, 1), round(z, 1), round(g.uniform(0, 6.28), 2), round(float(np.exp(g.normal(-.06, .13))), 2)])
-    json.dump(dict(spine={k: [[y, *[round(q, 2) for q in spine(t, y)]] for y in range(0, 21, 4)] for k, (t, _) in kinds.items()}, trees=rows, bare=W.BARE), open(f"{GAME}/../country/giants.json", "w"), separators=(",", ":")); print("큰 나무", len(rows), "그루, 마을", n0)
+    json.dump(dict(spine={k: [[y, *[round(q, 2) for q in spine(t, y)]] for y in range(0, 21, 4)] for k, (t, _) in kinds.items()}, trees=rows, bare=W.BARE + __import__("wind_town").BARE), open(f"{GAME}/../country/giants.json", "w"), separators=(",", ":")); print("큰 나무", len(rows), "그루, 마을", n0)
 
 
 if __name__ == "__main__":

@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://ui/coach.gd" id="12"]
 
 [ext_resource type="Script" path="res://player/riding.gd" id="13"]
+[ext_resource type="Script" path="res://player/glide.gd" id="glide"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.28
@@ -100,3 +101,6 @@ script = ExtResource("12")
 
 [node name="Riding" type="Node" parent="."]
 script = ExtResource("13")
+
+[node name="Glide" type="Node3D" parent="."]
+script = ExtResource("glide")

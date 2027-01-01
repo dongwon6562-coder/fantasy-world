@@ -50,6 +50,15 @@ const FOLK := [
 	["city14", {when = ["morning", "day"], at = [1683.5, -1149.5], look = [1687, -1152], do = ["loosen", "nod"], dye = Color(0.15, 0.13, 0.09)}],
 	["city15", {when = ["day", "dusk"], at = [1655.4, -1110.0], look = [1652, -1112], do = ["loosen", "nod"], dye = Color(0.18, 0.08, 0.07)}],
 	["city13", {when = ["day", "dusk"], at = [1660.5, -1175.5], look = [1664, -1178], do = ["nod", "loosen"], dye = Color(0.09, 0.12, 0.10)}],
+	# 바람 언덕: 양털 마을, 온천, 연 날리는 언덕, 여름 목장
+	["city12", {when = ["morning", "day", "dusk"], at = [-487.0, 2609.6], look = [-484.6, 2606.4], do = ["loosen", "nod"], dye = Color(0.20, 0.07, 0.06)}],
+	["city22", {when = ["morning", "day"], at = [-480.6, 2625.6], look = [-478, 2622], do = ["loosen", "wipe"], dye = Color(0.08, 0.11, 0.17)}],
+	["city14", {when = ["morning", "day", "dusk"], at = [-548.6, 2642.4], look = [-549.8, 2643.6], chat = true, dye = Color(0.17, 0.12, 0.05)}],
+	["city15", {when = ["morning", "day", "dusk"], at = [-549.8, 2643.6], look = [-548.6, 2642.4], chat = true, dye = Color(0.09, 0.12, 0.08)}],
+	["city13", {when = ["day", "dusk"], at = [-536.0, 2608.4], look = [-533, 2612], do = ["nod"], dye = Color(0.13, 0.10, 0.08)}],
+	["city16", {when = ["dusk", "nightfall"], at = [-512.0, 2626.0], look = [-500, 2622], do = ["nod", "loosen"], dye = Color(0.16, 0.06, 0.10)}],
+	["city17", {when = ["day", "dusk"], at = [-298.0, 2979.0], look = [-304, 2970], do = ["nod", "loosen"], dye = Color(0.09, 0.10, 0.16)}],
+	["city22", {when = ["morning", "day"], at = [-1327.6, 2544.4], look = [-1326, 2540], do = ["loosen", "wipe"], dye = Color(0.15, 0.12, 0.08)}],
 	# 높은가지 마을(나무 위)과 벌목장
 	["city12", {when = ["morning", "day", "dusk"], at = [-458.6, 1049.8], look = [-459.6, 1051.2], y = 40.0, chat = true, dye = Color(0.07, 0.1, 0.06)}],
 	["city15", {when = ["morning", "day", "dusk"], at = [-459.6, 1051.2], look = [-458.6, 1049.8], y = 40.0, chat = true, dye = Color(0.15, 0.11, 0.06)}],
