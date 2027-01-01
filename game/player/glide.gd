@@ -29,6 +29,9 @@ var _spread := 0.0               # 날개가 펴진 정도
 var _wing: Node3D
 var _button := UiStyle.button("날개 펴기")
 var _air := AudioStreamPlayer.new()
+var _flap := AudioStreamPlayer.new()
+var _flaps := []
+var _flap_in := 0.0
 var _check := 0.0
 @onready var _player: CharacterBody3D = get_parent()
 
@@ -50,6 +53,39 @@ func _ready() -> void:
 	_air.stream = load("res://mountain/sounds/air.ogg")
 	_air.volume_db = -60.0
 	add_child(_air)
+	_flap.volume_db = -11.0
+	add_child(_flap)
+
+
+## 날개의 모형. 처음 펼 때 한 번 만든다(art/wilds/wind_places.py의 wingworn)
+func _spread_wing() -> void:
+	if _wing != null:
+		return
+	WildPlaces.gather()
+	_wing = Node3D.new()
+	add_child(_wing)
+	for stuff: String in WildPlaces.pieces.wingworn:
+		var node := MeshInstance3D.new()
+		node.mesh = WildPlaces.pieces.wingworn[stuff]
+		node.material_override = WildPlaces.look(stuff)
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		_wing.add_child(node)
+	for s: float in [-1.0, 1.0]:          # 가로대를 쥔 두 손. 팔은 아래 바깥에서 온다
+		var hand := Node3D.new()
+		var arm: Node3D = load("res://people/models/arm_grip.glb").instantiate()
+		PersonLook.dress(arm)
+		Gear.keep_dressed(arm, "grip")
+		arm.position = -Kitchen.GRIP
+		hand.add_child(arm)
+		var at := Vector3(0.19 * s, -0.28, -0.52)
+		var back := (Vector3(0.34 * s, -0.66, 0.12) - at).normalized()
+		var x := (Vector3.RIGHT - back * back.x).normalized()
+		hand.transform = Transform3D(Basis(x, back.cross(x), back) * Basis.from_scale(Vector3(s, 1, 1)), at)
+		_wing.add_child(hand)
+		for mesh: GeometryInstance3D in hand.find_children("*", "MeshInstance3D", true, false):
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for i in 3:
+		_flaps.append(load("res://wilds/sounds/sail_%d.ogg" % (i + 1)))
 
 
 func press() -> void:
@@ -86,7 +122,9 @@ func open() -> void:
 	flown = 0.0
 	_time = 0.0
 	_spread = 0.0
+	_flap_in = 0.0
 	_player.perch = self
+	_spread_wing()
 	Spot.hushed = true
 	_button.text = "날개 접기"
 	_air.play()
@@ -199,4 +237,14 @@ func _process(delta: float) -> void:
 	var high: float = lerpf(1.62, 1.35, _spread)
 	_eye = _player.get_global_transform_interpolated().origin + Vector3(0, high, 0) + Vector3(0, sin(_time * 2.1) * 0.012, 0)
 	_player._swing = -bank * 0.62
+	var open_ := smoothstep(0.0, 1.0, _spread)          # 접혀 있던 살이 좌우로 펴지고, 바람을 먹어 천이 부푼다
+	_wing.scale = Vector3(lerpf(0.16, 1.0, open_), 1.0 + 0.05 * sin(_time * 7.0) * open_, lerpf(0.7, 1.0, open_))
+	_wing.position = Vector3(0, lerpf(-0.5, 0.0, open_) + 0.012 * sin(_time * 5.3), 0)
+	_flap_in -= delta
+	if _flap_in <= 0.0:          # 펼 때 한 번 크게, 나는 동안에는 이따금 펄럭인다. 몸이 기울수록 잦다
+		_flap.stream = _flaps[randi() % _flaps.size()]
+		_flap.volume_db = -4.0 if _time < 0.1 else -17.0 + 8.0 * absf(bank) / LEAN
+		_flap.pitch_scale = randf_range(0.8, 1.15)
+		_flap.play()
+		_flap_in = randf_range(0.5, 2.4) * (1.0 - 0.6 * absf(bank) / LEAN) if _time > 0.1 else 0.45
 	global_transform = Transform3D(Basis(Vector3.UP, heading) * Basis(Vector3.FORWARD, bank) * Basis(Vector3.RIGHT, -0.10 + clampf((EASY - speed) * 0.018, -0.14, 0.1)), _eye)

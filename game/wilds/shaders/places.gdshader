@@ -15,11 +15,19 @@ uniform float grime = 0.0;             // 밑동에 흙이 튀고 빗물이 흐�
 uniform float age = 0.0;               // 돌벽의 얼룩. 넓은 벽이 한 그림의 되풀이로 보이지 않게 한다
 uniform float reed = 0.0;              // 짚을 엮은 지붕이면 1. UV.y는 처마에서 용마루로 잰 길이
 
+uniform float sway = 0.0;              // 바람에 나부끼는 천과 지붕의 풀. 정점 색 G가 흔들리는 정도다
+
 varying vec3 here;
 varying vec3 at;
 
 void vertex() {
 	here = VERTEX;
+	if (sway > 0.0) {
+		vec3 from = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		float t = TIME * 2.3 + from.x * 0.55 + from.z * 0.4;
+		vec3 blow = vec3(0.26 + 0.20 * sin(t) + 0.09 * sin(t * 2.7 + from.y * 2.0), 0.07 * sin(t * 1.9 + from.y), 0.14 * cos(t * 1.3 + from.y * 1.7));
+		VERTEX += transpose(mat3(MODEL_MATRIX)) * blow * COLOR.g * sway;
+	}
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
@@ -91,4 +99,8 @@ void fragment() {
 	METALLIC = metal * 0.6;
 	SPECULAR = 0.25 * (1.0 - reed);
 	EMISSION = a * light * ao + sky_reflection(wv, wn, rough, ao) * (1.0 - reed);
+	if (sway > 0.0) {          // 얇은 천과 풀은 뒤에서 드는 볕이 비친다
+		BACKLIGHT = a * 0.9;
+		EMISSION += a * sky_color(vec3(0.0, 1.0, 0.0)) * 0.35;
+	}
 }

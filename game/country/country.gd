@@ -472,6 +472,8 @@ static func call_up() -> String:
 
 static func name_at(at: Vector3) -> String:
 	var wood := WoodLand.name_at(at)
+	if wood == "":
+		wood = WindLand.name_at(at)
 	return wood if wood else "아우렌펠트"
 
 

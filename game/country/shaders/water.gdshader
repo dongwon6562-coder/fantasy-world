@@ -6,6 +6,7 @@ render_mode ambient_light_disabled, depth_draw_never, shadows_disabled;
 #include "res://weather/shaders/ripples.gdshaderinc"
 
 uniform float sea = 0.0;
+const vec3 SPRING = vec3(-855.0, 3852.0, 92.0);          // 김 나는 골짜기: 물이 뿌옇고 푸르다
 varying vec3 at;
 
 void vertex() {
@@ -61,6 +62,7 @@ void fragment() {
 	vec2 q = at.xz * 1.1 + w * 2.4 - vec2(t * 1.2, 0.0);
 	float strands = (1.0 - abs(value_noise(q) * 2.0 - 1.0)) * (1.0 - abs(value_noise(q * vec2(2.3, 2.9) + 7.0) * 2.0 - 1.0));
 	float foam = smoothstep(0.70 - 0.32 * shore, 0.96 - 0.2 * shore, strands) * smoothstep(0.0, 0.08, depth) * (0.16 * rush + 0.38 * shore);
+
 	if (sea > 0.5) {          // 뭍으로 밀려와 하얗게 부서지는 물결
 		float swell = fract(deep_ * 0.55 + TIME * 0.11 + 0.5 * value_noise(at.xz * 0.03));
 		foam = max(foam, smoothstep(0.80, 0.97, swell) * smoothstep(2.4, 0.3, deep_) * (0.35 + 0.65 * strands) * smoothstep(500.0, 200.0, away));
@@ -69,7 +71,9 @@ void fragment() {
 	foam = mix(foam, 0.62 + 0.25 * value_noise(at.xz * 7.0), ice);
 	vec3 light = under_canopy(vec3(0.0, 1.0, 0.0), 1.0);
 	vec3 deep = light * mix(vec3(0.026, 0.046, 0.036), mix(vec3(0.050, 0.135, 0.130), vec3(0.012, 0.040, 0.062), smoothstep(0.2, 1.0, depth)), sea);
-	float body = mix(0.72, 0.96, sea) * sqrt(depth);
+	float milk = smoothstep(SPRING.z, SPRING.z - 8.0, distance(at.xz, SPRING.xy)) * (1.0 - sea);
+	deep = mix(deep, light * mix(vec3(0.36, 0.60, 0.54), vec3(0.085, 0.40, 0.43), smoothstep(0.05, 0.75, depth)) * (0.92 + 0.16 * value_noise(at.xz * 0.35 + w * 3.0)), milk);
+	float body = mix(mix(0.72, 0.96, sea) * sqrt(depth), 0.95, milk);
 	body = mix(body, 0.97, smoothstep(1.2, 3.2, deep_));
 	float cover = clamp(max(body, f) + foam, 0.0, 1.0);
 	ALBEDO = vec3(0.0);
