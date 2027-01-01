@@ -1,0 +1,140 @@
+{
+	"title": "언덕 거인",
+	"make": {
+		"sex": "man",
+		"stand": "man",
+		"face": {
+			"18": 0.5,
+			"20": 0.42
+		},
+		"body": [
+			1.75,
+			-1.25,
+			0.9
+		],
+		"seed": 5201,
+		"smile": 0.25,
+		"skin": {
+			"kind": "man_middle",
+			"red": 1.6,
+			"tone": [
+				0.74,
+				0.63,
+				0.52
+			],
+			"freckles": 0,
+			"lines": [
+				0.95,
+				0.9,
+				0.9,
+				0.8
+			],
+			"seed": 5201,
+			"spots": 40,
+			"moles": 5,
+			"tired": 0.5,
+			"hand": [
+				0.84,
+				0.68,
+				0.55
+			]
+		},
+		"hair": {
+			"head": "long",
+			"beard": "full",
+			"grey": 0.3,
+			"thin": 0.45,
+			"brow": [
+				1.9,
+				1.9,
+				-0.6
+			]
+		},
+		"wear": [
+			"trousers",
+			"vest"
+		],
+		"leave_out": [],
+		"settings": {
+			"NECK": ".066"
+		},
+		"eye": "grey",
+		"voice": {
+			"name": "M1",
+			"pitch": 0.7,
+			"speed": 0.8
+		},
+		"bones": {
+			"nose_wide": 4,
+			"nose_out": 2,
+			"brow_out": 3,
+			"brow_low": 2,
+			"cheek_wide": 3,
+			"jaw_wide": 3,
+			"chin_out": 2,
+			"eye_big": -2
+		},
+		"vary": false
+	},
+	"hair": [
+		[
+			0.1,
+			0.055,
+			0.025
+		],
+		[
+			0.28,
+			0.16,
+			0.075
+		],
+		[
+			0.42,
+			0.3,
+			0.19
+		]
+	],
+	"clothes": {
+		"cloth__vest": [
+			"leather",
+			{
+				"tint": [
+					0.17,
+					0.115,
+					0.07
+				],
+				"stain": [
+					0.05,
+					0.03,
+					0.02
+				],
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		],
+		"cloth__trousers": [
+			"wool",
+			{
+				"tint": [
+					0.12,
+					0.095,
+					0.065
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.7,
+				"sheen": 0.45
+			}
+		]
+	},
+	"day": [],
+	"home": {},
+	"topics": [],
+	"lines": {},
+	"moods": {},
+	"chats": []
+}
