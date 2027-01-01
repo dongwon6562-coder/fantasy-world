@@ -36,7 +36,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	name = "Wilds"
-	heights = load(FOLDER + "height.res")
+	heights = HeightPack.open(FOLDER + "height.res")
 	maps = {"height_tex": ImageTexture.create_from_image(heights)}
 	for part: String in ["relief", "cover", "sunny", "path", "crop"]:
 		maps[part + "_tex"] = load(FOLDER + "textures/%s.png" % part)

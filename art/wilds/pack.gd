@@ -5,7 +5,7 @@ extends SceneTree
 func _initialize() -> void:
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://wilds/plan.json"))
 	var image := Image.create_from_data(int(plan.area[2]) + 1, int(plan.area[3]) + 1, false, Image.FORMAT_RF, FileAccess.get_file_as_bytes("res://wilds/height.bin"))
-	print(image.get_size(), " ", error_string(ResourceSaver.save(image, "res://wilds/height.res", ResourceSaver.FLAG_COMPRESS)))
+	print(image.get_size(), " ", error_string(load("res://system/height_pack.gd").close(image, "res://wilds/height.res")))
 	var numbers := FileAccess.get_file_as_bytes("res://wilds/plants.bin").to_float32_array()
 	var bed := Resource.new()
 	var from := 0

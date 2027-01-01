@@ -5,7 +5,7 @@ extends SceneTree
 
 func _initialize() -> void:
 	var to := OS.get_environment("OUT")
-	var image: Image = load("res://wilds/height.res")
+	var image: Image = load("res://system/height_pack.gd").open("res://wilds/height.res")
 	FileAccess.open(to + "/height.bin", FileAccess.WRITE).store_buffer(image.get_data())
 	var bed: Resource = load("res://wilds/plants.res")
 	for kind: String in bed.get_meta_list():

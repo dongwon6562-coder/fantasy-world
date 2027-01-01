@@ -5,6 +5,7 @@ extends EditorScenePostImport
 ## 엔진이 만든 것은 모서리의 결(법선)이 달라지는 것까지 어긋남으로 세어, 각진 나무 기둥은 실제로 2cm 어긋나는 모양을 27cm 어긋난다고 적는다.
 ## 그러면 수십 미터 밖에서도 가장 자세한 모양을 그린다. 여기서는 실제로 어긋나는 거리만 재서 적는다.
 
+const LeanMesh := preload("res://system/lean_mesh.gd")
 const FaceBook := preload("res://people/face_book.gd")
 const STEPS: Array[float] = [0.0005, 0.001, 0.002, 0.004, 0.008, 0.015, 0.03, 0.06, 0.12, 0.25, 0.5]     ## 어긋나도 되는 거리(미터)
 const CARE := 1.3            ## 결이 달라지는 몫으로 조금 넉넉히 적는다
@@ -24,6 +25,7 @@ func _post_import(scene: Node) -> Object:
 		if kind not in PATTERNED and String(node.name) not in FACE and kind not in FACE:
 			node.mesh = again(node.mesh, kind in FLAT, LAYERED if kind in ["cloth", "leather"] else CARE)
 	FaceBook.press(scene)
+	LeanMesh.dress(scene)          # 표정을 적은 다음에. 점의 번호가 바뀌기 때문이다
 	return scene
 
 

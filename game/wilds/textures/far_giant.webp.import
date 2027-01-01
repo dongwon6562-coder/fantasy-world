@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8jpvnwxfmpad"
-path.s3tc="res://.godot/imported/far_giant.webp-56977629b33ba379580fe1d3cfbd7fa1.s3tc.ctex"
-path.etc2="res://.godot/imported/far_giant.webp-56977629b33ba379580fe1d3cfbd7fa1.etc2.ctex"
+path.bptc="res://.godot/imported/far_giant.webp-56977629b33ba379580fe1d3cfbd7fa1.bptc.ctex"
+path.astc="res://.godot/imported/far_giant.webp-56977629b33ba379580fe1d3cfbd7fa1.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,13 +13,13 @@ metadata={
 [deps]
 
 source_file="res://wilds/textures/far_giant.webp"
-dest_files=["res://.godot/imported/far_giant.webp-56977629b33ba379580fe1d3cfbd7fa1.s3tc.ctex", "res://.godot/imported/far_giant.webp-56977629b33ba379580fe1d3cfbd7fa1.etc2.ctex"]
+dest_files=["res://.godot/imported/far_giant.webp-56977629b33ba379580fe1d3cfbd7fa1.bptc.ctex", "res://.godot/imported/far_giant.webp-56977629b33ba379580fe1d3cfbd7fa1.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
-compress/high_quality_mode=0
+compress/high_quality=true
+compress/high_quality_mode=1
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

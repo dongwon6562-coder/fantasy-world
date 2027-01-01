@@ -19,7 +19,7 @@ func at(image: Image, x: float, z: float) -> float:
 func _initialize() -> void:
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://wilds/plan.json"))
 	corner = Vector2(plan.area[0], plan.area[1])
-	heights = load("res://wilds/height.res").duplicate()
+	heights = load("res://system/height_pack.gd").open("res://wilds/height.res")
 	var old: Image = heights.duplicate()
 	for z in range(int(MIDDLE.y - REACH), int(MIDDLE.y + REACH) + 1):
 		for x in range(int(MIDDLE.x - REACH), int(MIDDLE.x + REACH) + 1):
@@ -51,5 +51,5 @@ func _initialize() -> void:
 	for z in range(-566, -544, 2):
 		print(z, " ", range(1500, 1520, 3).map(func(x: int) -> float: return snappedf(at(heights, x, z), 0.1)))
 	if not OS.has_environment("LOOK"):
-		print(error_string(ResourceSaver.save(heights, "res://wilds/height.res", ResourceSaver.FLAG_COMPRESS)), error_string(ResourceSaver.save(bed, "res://wilds/plants.res", ResourceSaver.FLAG_COMPRESS)))
+		print(error_string(load("res://system/height_pack.gd").close(heights, "res://wilds/height.res")), error_string(ResourceSaver.save(bed, "res://wilds/plants.res", ResourceSaver.FLAG_COMPRESS)))
 	quit()
