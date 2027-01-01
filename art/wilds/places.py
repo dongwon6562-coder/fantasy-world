@@ -51,12 +51,15 @@ def block(size, seed, sub=2, edge=.035):
     return v, H.fix(v, np.array(t), n), uv, n, np.clip(.72 + .28 * n[:, 1], .5, 1)
 
 
+FACE = .35          # 벽면을 나누는 칸(m). 멀리서 볼 모형을 지을 때 크게 바꾼다
+
+
 def face(piece, surface, a, b, y0, y1, out, size=1.6, tone=.92, seed=0, top=None, dark=True, rough=.012, cut=()):
     """두 점 사이에 선 벽면. top(t)이 있으면 윗선이 그 높이까지 간다. cut: 뚫을 네모 (처음, 끝, 아래, 위)"""
     a, b, out = np.array(a, float), np.array(b, float), np.array(out, float)
     L = np.linalg.norm(b - a)
-    xs = np.unique(np.concatenate([np.linspace(0, L, max(int(L / .35), 2) + 1)] + [np.array(c[:2]) for c in cut]))
-    ys = np.unique(np.concatenate([np.linspace(0, 1, max(int((y1 - y0) / .35), 2) + 1)] + ([np.clip((np.array(c[2:]) - y0) / (y1 - y0), 0, 1) for c in cut] if top is None else [])))
+    xs = np.unique(np.concatenate([np.linspace(0, L, max(int(L / FACE), 1 if FACE > 1 else 2) + 1)] + [np.array(c[:2]) for c in cut]))
+    ys = np.unique(np.concatenate([np.linspace(0, 1, max(int((y1 - y0) / FACE), 1 if FACE > 1 else 2) + 1)] + ([np.clip((np.array(c[2:]) - y0) / (y1 - y0), 0, 1) for c in cut] if top is None else [])))
     hi = np.full(len(xs), y1, float) if top is None else np.array([top(x / L) for x in xs])
     y = y0 + (hi[:, None] - y0) * ys[None]
     base = a + (b - a) * (xs / L)[:, None]

@@ -87,10 +87,25 @@ static func _near_way(at: Vector2) -> bool:
 
 ## 카메라를 따라다니는 양귀비 꽃밭. 붉은 데에서만 핀다(poppy.gdshader)
 func _bloom() -> void:
+	_poppies = MultiMeshInstance3D.new()
+	_poppies.multimesh = flowers()
+	var look := ShaderMaterial.new()
+	look.shader = load("res://wilds/shaders/poppy.gdshader")
+	Wilds.here.dress(look)
+	_poppies.material_override = look
+	_poppies.custom_aabb = AABB(Vector3(-4000, -500, -4000), Vector3(9000, 1200, 10000))
+	_poppies.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_poppies)
+
+
+## 꽃 한 송이를 네모나게 늘어놓은 것. 노란 꽃밭(river_land.gd)도 쓴다
+static func flowers(heads := 1) -> MultiMesh:
 	const SIDE := 56
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for k in 4:          # 꽃잎 넷: 오목한 잔
+	for k in 4 * heads:          # 꽃잎 넷: 오목한 잔. 송이가 여럿이면 둘레로 흩어 놓는다
+		var head := k / 4
+		var off := Vector3(cos(head * 2.4), 0, sin(head * 2.4)) * 0.085 * sqrt(head)
 		var a := k * TAU / 4.0
 		var rows := []
 		for i in 3:
@@ -101,9 +116,9 @@ func _bloom() -> void:
 		for i in 2:
 			for j in 2:
 				for corner: Array in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]:
-					tool.set_color(Color(1, rows[corner[0]][3], 0))
+					tool.set_color(Color(1, rows[corner[0]][3], head / 8.0))
 					tool.set_normal(Vector3(cos(a) * 0.4, 1, sin(a) * 0.4).normalized())
-					tool.add_vertex(rows[corner[0]][corner[1]])
+					tool.add_vertex(rows[corner[0]][corner[1]] + off)
 	for v: Vector3 in [Vector3(-0.0055, 0, 0), Vector3(0.0055, 0, 0), Vector3(0.0035, 1, 0), Vector3(-0.0055, 0, 0), Vector3(0.0035, 1, 0), Vector3(-0.0035, 1, 0)]:          # 줄기. 셰이더가 늘 보는 쪽으로 돌린다
 		tool.set_color(Color(0, 0, 0))
 		tool.set_normal(Vector3.UP)
@@ -115,15 +130,7 @@ func _bloom() -> void:
 	many.instance_count = SIDE * SIDE
 	for i in SIDE * SIDE:
 		many.set_instance_transform(i, Transform3D(Basis(), Vector3(i % SIDE, 0, i / SIDE)))
-	_poppies = MultiMeshInstance3D.new()
-	_poppies.multimesh = many
-	var look := ShaderMaterial.new()
-	look.shader = load("res://wilds/shaders/poppy.gdshader")
-	Wilds.here.dress(look)
-	_poppies.material_override = look
-	_poppies.custom_aabb = AABB(Vector3(-4000, -500, -4000), Vector3(9000, 1200, 10000))
-	_poppies.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_poppies)
+	return many
 
 
 func _process(_delta: float) -> void:

@@ -2,7 +2,13 @@ class_name RiverLand
 extends Node3D
 ## 큰 강에서 살아 움직이는 것들: 매어 둔 배와 배에 오르고 내리는 단추.
 
-const MOORED := {"rafters": [Vector2(-1786, -640), PI]}      ## 배를 매어 둔 자리와 뱃머리의 방향
+## 배를 매어 둔 자리와 뱃머리의 방향
+const MOORED := {"rafters": [Vector2(-1786, -640), PI], "market": [Vector2(-1697, -121), 0.4], "canal": [Vector2(-1618, -212), 1.6], "thieves": [Vector2(-1833, -512), PI], "lampbank": [Vector2(-1892, 190), 0.1], "willows": [Vector2(-2158, 312), 0.3], "pool": [Vector2(-2398, 1012), 2.3], "twins": [Vector2(-2004, -1440), 0.0]}
+const CISTERN := Vector3(-1545, -1.6, -330)          ## 도시 밑의 물 저장고(river_places.py의 CIST)
+const BOWLS := [[-12, 1.78, -4.6], [-12, 1.78, 4.6], [9, 1.78, -12.2], [9, 1.78, 12.2], [20, 2.13, -4.4], [20, 2.13, 4.4], [-9, 1.78, 12.2], [-9, 1.78, -12.2], [-33.5, 2.6, 2.3], [-43.0, 3.6, -2.3]]
+const POOL := Vector3(-2440, -7.18, 985)
+const LAMPS := 112               ## 밤에 강물에 떠내려가는 종이 등불
+const FROM := Vector2(-1910, 150)
 
 static var here: RiverLand
 
@@ -12,6 +18,11 @@ var _stand := UiStyle.button("일어서기")
 var _left := {}                  # 두고 온 배의 자리
 var _look := 0.0
 var _player: CharacterBody3D
+var _fires: Array[WarFire] = []
+var _whirl: MeshInstance3D
+var _gold: MultiMeshInstance3D          # 노란 꽃밭의 꽃
+var _lamps: MultiMeshInstance3D
+var _paths: Array[PackedVector3Array] = []          # 등불이 떠내려가는 길. 물살을 따라 한 번만 잰다
 
 
 func _ready() -> void:
@@ -33,6 +44,25 @@ func _ready() -> void:
 		button.pressed.connect(one[2])
 		layer.add_child(button)
 	add_child(layer)
+	_whirl = MeshInstance3D.new()
+	_whirl.mesh = PlaneMesh.new()
+	_whirl.mesh.size = Vector2(66, 66)
+	_whirl.material_override = ShaderMaterial.new()
+	_whirl.material_override.shader = load(Wilds.FOLDER + "shaders/whirl.gdshader")
+	_whirl.material_override.render_priority = 1
+	_whirl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_whirl.position = POOL + Vector3.UP * 0.04
+	_whirl.visibility_range_end = 620.0
+	add_child(_whirl)
+	_gold = MultiMeshInstance3D.new()
+	_gold.multimesh = WarLand.flowers(6)
+	_gold.material_override = ShaderMaterial.new()
+	_gold.material_override.shader = load(Wilds.FOLDER + "shaders/goldbloom.gdshader")
+	Country.here.dress(_gold.material_override)
+	_gold.custom_aabb = AABB(Vector3(-4000, -500, -4000), Vector3(9000, 1200, 10000))
+	_gold.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_gold.visible = false
+	add_child(_gold)
 
 
 func remember() -> Dictionary:
@@ -54,10 +84,13 @@ func _process(delta: float) -> void:
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
 		return
+	if _lamps != null and _lamps.visible:
+		_drift()
 	_look -= delta
 	if _look > 0.0:
 		return
 	_look = 0.15
+	_scenery(_player.get_viewport().get_camera_3d())
 	var at := Vector2(_player.global_position.x, _player.global_position.z)
 	for key: String in MOORED:
 		var kept: Array = _left.get(key, [MOORED[key][0].x, MOORED[key][0].y, MOORED[key][1]])
@@ -107,3 +140,91 @@ func _press_stand() -> void:
 	else:
 		boat.leave()
 	_look = 0.0
+
+
+## 가까이 왔을 때만 켜는 것: 저장고의 불, 강물의 등불
+func _scenery(camera: Camera3D) -> void:
+	if camera == null:
+		return
+	var eye := camera.global_position
+	_gold.visible = Vector2(eye.x, eye.z).distance_to(Vector2(-2290, -130)) < 420.0
+	var under := Vector2(eye.x, eye.z).distance_to(Vector2(CISTERN.x, CISTERN.z)) < 80.0
+	if under and _fires.is_empty():
+		for one: Array in BOWLS:
+			var fire := WarFire.new(false, 0.0)
+			fire.scale = Vector3.ONE * (0.34 if one[0] < -30 else 0.5)
+			fire.position = CISTERN + Vector3(one[0], one[1], one[2])
+			add_child(fire)
+			_fires.append(fire)
+	for fire in _fires:
+		fire.visible = under
+		fire.process_mode = Node.PROCESS_MODE_INHERIT if under else Node.PROCESS_MODE_DISABLED
+	var lit := Day.night > 0.35 and Vector2(eye.x, eye.z).distance_to(FROM) < 420.0 and Indoors.now() == ""
+	if lit and _lamps == null:
+		_float()
+		for at: Vector2 in [Vector2(-1877, 193), Vector2(-1876, 202)]:          # 시렁에 건 등불의 빛
+			var glow := OmniLight3D.new()
+			glow.light_color = Color(1.0, 0.56, 0.20)
+			glow.omni_range = 11.0
+			glow.light_energy = 2.2
+			glow.position = Wilds.on(at.x, at.y, 2.1)
+			_lamps.add_child(glow)
+	if _lamps != null:
+		_lamps.visible = lit
+
+
+func _float() -> void:
+	WildPlaces.gather()
+	for start: Vector2 in [Vector2(-1921, 150), Vector2(-1906, 150), Vector2(-1893, 158), Vector2(-1889, 170), Vector2(-1889, 182), Vector2(-1890, 194), Vector2(-1896, 206)]:
+		var at := start
+		var path := PackedVector3Array()
+		for i in 260:
+			var level := Wilds.water_at(Vector3(at.x, 0, at.y))
+			var flow := Country.flow_at(Vector3(at.x, 0, at.y))
+			if level == -INF or flow.length() < 0.02:
+				break
+			path.append(Vector3(at.x, level, at.y))
+			at += flow.normalized() * 1.2
+		if path.size() > 40:
+			_paths.append(path)
+	_lamps = MultiMeshInstance3D.new()
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	var whole := ArrayMesh.new()
+	for stuff: String in WildPlaces.pieces["floatlamp"]:
+		whole.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, WildPlaces.pieces["floatlamp"][stuff].surface_get_arrays(0))
+		whole.surface_set_material(whole.get_surface_count() - 1, WildPlaces.look(stuff))
+	var shine := PlaneMesh.new()
+	shine.size = Vector2.ONE
+	whole.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, shine.surface_get_arrays(0))
+	var halo := ShaderMaterial.new()
+	halo.shader = load(Wilds.FOLDER + "shaders/halo.gdshader")
+	halo.render_priority = 2
+	whole.surface_set_material(whole.get_surface_count() - 1, halo)
+	many.mesh = whole
+	many.instance_count = LAMPS if not _paths.is_empty() else 0
+	many.custom_aabb = AABB(Vector3(-2120, -12, 100), Vector3(300, 12, 420))
+	_lamps.multimesh = many
+	_lamps.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_lamps)
+
+
+func _drift() -> void:
+	var now := Time.get_ticks_msec() * 0.001
+	for i in _lamps.multimesh.instance_count:
+		var path := _paths[i % _paths.size()]
+		var go := fposmod(now * 0.28 + i * 31.7, path.size() - 2.0)
+		var at := path[int(go)].lerp(path[int(go) + 1], fmod(go, 1.0))
+		at += Vector3(1.6 * sin(i * 2.1 + now * 0.05), 0.02 * sin(now * 1.3 + i), 1.6 * cos(i * 1.7))
+		var small := smoothstep(0.0, 6.0, go) * smoothstep(0.0, 12.0, path.size() - 2.0 - go)
+		_lamps.multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, i * 1.3 + now * 0.07).scaled(Vector3.ONE * maxf(0.01, small * 1.5)), at))
+
+
+## 지금 선 곳의 이름
+static func name_at(at: Vector3) -> String:
+	if at.x < -2560.0 or at.x > -1060.0 or at.z < -1560.0 or at.z > 1260.0:
+		return ""
+	for one: Array in WildPlaces.SPOTS:
+		if Vector2(at.x, at.z).distance_to(one[1]) < one[2]:
+			return one[0]
+	return "큰 강가"
