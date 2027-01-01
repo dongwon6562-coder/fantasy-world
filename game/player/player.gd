@@ -560,6 +560,7 @@ func _physics_process(delta: float) -> void:
 ## 걷는데 몸이 멈추면 발을 조금 들어 넘는다. 가파른 땅의 이음매나 낮은 턱에 걸리지 않게 한다. 벽과 나무는 넘지 못한다
 func _step_over(target: Vector3, delta: float) -> void:
 	var way := Vector3(target.x, 0, target.z)
+	way -= bound * maxf(way.dot(bound), 0.0)      # 세상의 끝과 깊은 물에서 멈춘 것은 턱에 걸린 것이 아니다
 	var gone := get_real_velocity()
 	if way.length() < 0.5 or _drive_left > 0.0 or not is_on_floor() or Vector2(gone.x, gone.z).length() > way.length() * 0.12:
 		_stalled = 0.0
