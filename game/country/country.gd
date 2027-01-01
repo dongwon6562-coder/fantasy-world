@@ -15,7 +15,8 @@ const REACH := 110.0
 const SEA := -30.0
 const SHOWN := {"h": "height_tex", "r": "relief_tex", "m": "cover_tex", "c": "tint_tex"}
 
-const TOWN := Rect2(-62, -306, 134, 418)         ## 마을, 숲, 유적, 큰 도시(art/plan/old_land.npz)
+const TOWN := Rect2(-62, -306, 134, 372)         ## 마을, 숲, 유적, 큰 도시(art/plan/old_land.npz)
+const GATE := Vector2(26, 46)                    ## 마을의 밭 끝에 낸 남쪽 문(x의 처음과 끝)
 const MOUNT := Rect2(-442, -272, 388, 424)       ## 바람 부는 산
 const EDGE := 40.0
 
@@ -439,7 +440,7 @@ func limit(at: Vector3) -> Vector3:
 	if open(at):
 		for rect: Rect2 in [TOWN, MOUNT]:
 			var near := flat.clamp(rect.position, rect.end)
-			if near.distance_to(flat) < 9.0:
+			if near.distance_to(flat) < 9.0 and not (flat.x > GATE.x and flat.x < GATE.y and flat.y > 50.0):
 				out += Vector3(near.x - flat.x, 0, near.y - flat.y).normalized()
 	return out
 
@@ -469,8 +470,9 @@ static func call_up() -> String:
 	return "%s (%d/%d)" % [to[0], _toured + 1, TOUR.size()]
 
 
-static func name_at(_at: Vector3) -> String:
-	return "아우렌펠트"
+static func name_at(at: Vector3) -> String:
+	var wood := WoodLand.name_at(at)
+	return wood if wood else "아우렌펠트"
 
 
 ## 마을 안에서는 먼 산의 나무를 하나씩 그리지 않고 숲의 빛깔로만 칠한다

@@ -14,6 +14,7 @@ const DARK_EYE := {inner = Vector3(0.012, 0.006, 0.004), outer = Vector3(0.045, 
 ## 같은 모형에 다른 털빛: [물들이는 정도, 빛깔]
 const COLORS := {
 	"white": [1.0, Vector3(2.3, 2.15, 1.9)],
+	"snowy": [1.0, Vector3(1.0, 0.97, 0.90), 0.46],          ## 숲의 하얀 사슴
 	"black": [1.0, Vector3(0.20, 0.21, 0.24)],
 	"grey": [1.0, Vector3(0.80, 0.80, 0.84)],
 	"bay": [0.55, Vector3(0.62, 0.42, 0.30)],
@@ -62,6 +63,7 @@ static func material(who: String, key: String, color := "") -> ShaderMaterial:
 	if is_fur:
 		made.shader = load("res://beasts/shaders/fur.gdshader")
 		made.set_shader_parameter("strand_tex", load("res://beasts/textures/fur.webp"))
+		made.set_shader_parameter("snow", 1.0 if color == "snowy" else 0.0)
 	elif key == "eye":
 		made.shader = load("res://beasts/shaders/beast_eye.gdshader")
 		var eye: Dictionary = EYES.get(who, DARK_EYE)
@@ -77,6 +79,8 @@ static func material(who: String, key: String, color := "") -> ShaderMaterial:
 		var wash: Array = COLORS["horn" if key.begins_with("antler") else "ibex"] if who in ["ibex", "nanny"] else COLORS[color]
 		made.set_shader_parameter("wash", wash[0])
 		made.set_shader_parameter("tint", wash[1])
+		if wash.size() > 2:
+			made.set_shader_parameter("lift", wash[2])
 	else:
 		made.shader = load("res://beasts/shaders/hide.gdshader")
 	return made

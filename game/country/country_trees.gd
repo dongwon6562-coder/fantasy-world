@@ -9,9 +9,34 @@ const GAP := 6.5                 ## 숲에서 나무 사이(m)
 const OPEN := {"fir_a": 0.46, "fir_b": 0.46, "elder_a": 0.45, "elder_b": 0.45}
 
 
+var _spine := {}                 # 큰 나무 줄기의 자리와 굵기: {종류: [[높이, x, z, 반지름], ...]}
+var _bare := []                  # 나무를 심지 않는 자리: [x, z, 반지름]
+var _giants := {}                # 칸: [[종류, x, z, 돌림, 크기], ...](art/wilds/giant.py가 정한 자리)
+
+
 func _init() -> void:
 	_low = -60.0
 	_top = 800.0
+	var from: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://country/giants.json"))
+	_spine = from.spine
+	_bare = from.bare
+	for one: Array in from.trees:
+		_giants.get_or_add(Vector2i(floori(one[1] / CELL), floori(one[2] / CELL)), []).append(one)
+
+
+func _more() -> Array:
+	return ["res://wilds/models/giants.glb", "res://wilds/models/far_giants.glb"]
+
+
+## 줄기는 높은 데까지 막고, 밑동은 뿌리만큼 넓다
+func _harden_giant(body: StaticBody3D, kind: String, at: Transform3D) -> void:
+	var rows: Array = _spine[kind]
+	var size := at.basis.y.length()
+	for i in rows.size() - 1:
+		var post := CylinderShape3D.new()
+		post.radius = maxf(rows[i][3], rows[i + 1][3]) * size * (1.25 if i == 0 else 1.0)
+		post.height = (rows[i + 1][0] - rows[i][0]) * size + 0.4
+		_block(body, post, Transform3D(Basis(), at * Vector3((rows[i][1] + rows[i + 1][1]) * 0.5, (rows[i][0] + rows[i + 1][0]) * 0.5, (rows[i][2] + rows[i + 1][2]) * 0.5)))
 
 
 func _gather_plants() -> void:
@@ -36,6 +61,13 @@ func _grown(key: Vector2i) -> Dictionary:
 	var country := Country.here
 	var dice := RandomNumberGenerator.new()
 	dice.seed = hash(key)
+	var big := []
+	for c in range(-1, 2):
+		for r in range(-1, 2):
+			big.append_array(_giants.get(key + Vector2i(c, r), []))
+	var bare := _bare.filter(func(one: Array) -> bool: return _middle(key).distance_to(Vector2(one[0], one[1])) < one[2] + CELL)
+	for one: Array in _giants.get(key, []):
+		grown.get_or_add(one[0], []).append(row(Vector3(one[1], Country.height(one[1], one[2]) - 0.15, one[2]), one[3], one[4], 0.42, dice.randf()))
 	var side := int(CELL / GAP)
 	var wide := CELL / side
 	for i in side * side:
@@ -53,7 +85,12 @@ func _grown(key: Vector2i) -> Dictionary:
 			if country.look_at_map("c", x, z).a > 0.2:
 				continue
 			var sort := country.look_at_map("k", x, z)
-			if second < sort.r:
+			if sort.g > 0.62 and wood > 0.7:          # 아주 깊은 데에는 가지가 낮은 떡갈나무가 드물다. 줄기가 높은 나무만 서서 눈높이가 트인다
+				if second > 0.62:
+					continue
+				kind = ["elder_a", "elder_b", "elder_a", "elder_b", "fir_a", "fir_b", "oak_a"][mini(int(second / 0.62 * 7.0), 6)]
+				size = dice.randf_range(0.8, 1.35)
+			elif second < sort.r:
 				kind = "fir_a" if dice.randf() < 0.5 else "fir_b"
 				size = dice.randf_range(0.6, 1.2)
 			elif second > 1.0 - sort.g * 0.28 and wood > 0.7:
@@ -68,7 +105,21 @@ func _grown(key: Vector2i) -> Dictionary:
 		elif luck > 1.0 - 0.16 * smoothstep(0.25, 0.8, cover.g) - 0.003:
 			kind = "block"
 			size = 0.35 + 2.2 * second * second * (0.35 + cover.g)
+		var old := country.look_at_map("k", x, z).g if wood > 0.5 else 0.0
+		if old > 0.55 and dice.randf() < 0.5:          # 깊은 숲의 바닥은 무리 지은 고사리로 덮인다
+			var ferns: Array = grown.get_or_add("fern", [])
+			for k in dice.randi_range(2, 5):
+				var q := Vector2(x, z) + Vector2.from_angle(dice.randf() * TAU) * dice.randf_range(0.3, 2.4)
+				if country.look_at_map("m", q.x, q.y).a < 0.25 and not bare.any(func(one: Array) -> bool: return Vector2(one[0], one[1]).distance_to(q) < one[2] * 0.6):
+					ferns.append(row(Vector3(q.x, Country.height(q.x, q.y) - 0.08, q.y), dice.randf() * TAU, dice.randf_range(1.8, 4.2), 0.5, dice.randf()))
 		if kind == "":
+			continue
+		var near := 99.0
+		for one: Array in big:
+			near = minf(near, Vector2(one[1], one[2]).distance_to(Vector2(x, z)) / one[4])
+		if kind not in ["fern", "sapling"] and bare.any(func(one: Array) -> bool: return Vector2(one[0], one[1]).distance_to(Vector2(x, z)) < one[2]):
+			continue
+		if near < (2.6 if kind in ["fern", "sapling", "block"] else 9.0):          # 큰 나무 밑에는 빛이 적어 다른 나무가 서지 못한다
 			continue
 		if not grown.has(kind):
 			grown[kind] = []

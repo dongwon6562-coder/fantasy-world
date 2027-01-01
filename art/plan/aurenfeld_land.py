@@ -64,7 +64,7 @@ def nations(x, z):
 def made(x, z):
     """이미 지은 땅에서 그대로 두는 데(m 안쪽). 세상의 끝을 가리던 언덕 벽은 남쪽과 동쪽, 서쪽에서 헐어 낸다"""
     n = fbm(x * .003, z * .003, 978, 4) * 1.6; south, east = 4222 - 190 - 150 * n, 2144 - 170 - 150 * n
-    return np.maximum.reduce([np.minimum.reduce([np.where((x < 62) & (z > -312) & (z < 118), x - 74, x - F.west(z) + 60 * smooth(-360, -312, z) * smooth(165, 118, z)), east - x, south - z, z + 1700 - 130 * n]), *(np.minimum(r + 26 * n - np.hypot(x - a, z - b), 90) for a, b, r in KEEP)])
+    return np.maximum.reduce([np.minimum.reduce([np.where((x < 62) & (z > -312) & (z < 118), x - 74, x - F.west(z) + 60 * smooth(-360, -312, z) * smooth(165, 118, z)), east - x, south - z, z + 1700 - 130 * n]), *(np.minimum(r + 26 * n - np.hypot(x - a, z - b), 90) for a, b, r in KEEP)]).clip(None, np.where((z > 30) & (z < 400) & (x < 400), np.maximum.reduce([x - 90 + 5 * n, (66 - z) * 8, z - 150 + 20 * n]), 999))          # 마을의 밭 너머는 옛 벌판이 땅 밑에 묻어 둔 구덩이라 나라의 땅으로 덮는다
 
 
 KEEP = [(1932, 930, 130), (878, -1738, 80), (1953, -1449, 75), (1398, 3930, 65), (333, 3963, 65)]          # 벽 곁에 지어 둔 곳(동쪽 관문, 망루, 무덤들)은 둘레까지 그대로 둔다

@@ -6,6 +6,7 @@ uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic;
 uniform float relief = 1.0;
 uniform float gloss = 0.4;       // 말의 털처럼 매끄러운 정도
 uniform vec3 tint = vec3(1.0);
+uniform float lift = 0.0;        // 무늬의 어두운 데까지 밝힌다. 온몸이 흰 짐승
 uniform float wash = 0.0;        // 1이면 무늬의 밝기만 남기고 tint로 물들인다. 볏과 얼굴의 분홍빛은 남는다
 
 varying vec3 at;
@@ -28,6 +29,7 @@ void fragment() {
 	vec3 c = t.rgb;
 	float grey = pow(dot(c, vec3(0.30, 0.55, 0.15)), 0.72) * 0.75;
 	c = mix(c, min(grey * tint, vec3(0.85)), wash * (1.0 - smoothstep(-0.02, 0.06, c.b - c.g * 0.80) * smoothstep(0.10, 0.22, c.r - c.g)));
+	c = mix(c, tint * (lift + grey * 0.30), step(0.001, lift));
 	c *= 1.0 + g * 0.22;
 	float ao = COLOR.r;
 	ALBEDO = c * mix(0.55, 1.0, ao);

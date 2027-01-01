@@ -76,11 +76,19 @@ def meet(lines):
     return [np.concatenate([l[:, :2], y[cut[i]:cut[i + 1], None], l[:, 3:4]], -1) for i, l in enumerate(lines)]
 
 
+GATE = (36, 62)          # 아랫마을의 밭 끝에 낸 남쪽 문
+def leave(q):
+    """마을에서 나서는 두 길은 남쪽 문에서 시작해, 집과 바람 부는 산을 비켜 간다"""
+    if np.hypot(*(q[0] - [0, -96])) > 20: return q
+    south = q[-1, 1] > 3000; first = [(36, 62), (37, 90), (42, 150), (46, 230), (44, 320), (38, 420), (22, 540)] if south else [(36, 62), (35, 84), (22, 118), (-20, 158), (-90, 186), (-200, 196), (-320, 194), (-430, 178), (-520, 140)]
+    i = int(np.argmax((q[:, 1] > 640) if south else (q[:, 0] < -600))); return np.concatenate([np.array(first, float), q[i:]])
+
+
 def ways():
     """마을을 잇는 길. 4m마다 x, z, 높이, 반폭으로 적고, 강을 건너는 자리(다리)를 찾는다. 길은 물보다 늘 조금 높다"""
     A.settle(); G["f"] = dict(np.load(f"{OUT}/aurenfeld.npz")); G["lines"] = rivers(); p = np.concatenate(G["lines"]); tree = cKDTree(p[:, :2]); turn = np.concatenate([np.gradient(l[:, :2], axis=0) for l in G["lines"]]); turn /= np.maximum(np.hypot(*turn.T), 1e-6)[:, None]; f, x, z, H, g = A.read(12.); wet = (g("area") > 3e6) | (g("sea") < .02) | nd.maximum_filter(g("lake", 0) > 0, 5); rd = A.roads(H, wet, 12.); h = nd.gaussian_filter(f["H"], 1.5); at = lambda q: nd.map_coordinates(h, [(q[:, 1] - Z0 * 1000) / 16, (q[:, 0] - X0 * 1000) / 16], order=1, mode="nearest"); lines, over = [], []
     for big, q, *_ in rd:
-        q = q * 1000 - [10, 148]; s = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]; keep = np.r_[True, np.diff(s) > 1e-6]; t = np.arange(0, s[-1], 4.); q = np.stack([np.interp(t, s[keep], q[keep, i]) for i in (0, 1)], -1); a, b = q[0].copy(), q[-1].copy(); q = nd.gaussian_filter1d(q, 7, axis=0, mode="nearest"); q = ashore(q, p, tree, turn); y = nd.gaussian_filter1d(at(q), 9, mode="nearest"); half = 2.6 if big else 1.5
+        q = leave(q * 1000 - [10, 148]); s = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]; keep = np.r_[True, np.diff(s) > 1e-6]; t = np.arange(0, s[-1], 4.); q = np.stack([np.interp(t, s[keep], q[keep, i]) for i in (0, 1)], -1); a, b = q[0].copy(), q[-1].copy(); q = nd.gaussian_filter1d(q, 7, axis=0, mode="nearest"); q = ashore(q, p, tree, turn); y = nd.gaussian_filter1d(at(q), 9, mode="nearest"); y += (1.2 - y) * smooth(130, 15, np.hypot(*(q - GATE).T)); half = 2.6 if big else 1.5
         d, k = bank(q, p, tree); w = p[k]; held_ = []; near = d < w[:, 3] + 1.5; n, m = nd.label(near)
         for i in range(1, m + 1):
             c = np.flatnonzero(n == i); e = c[np.argmin(d[c] - w[c, 3])]
