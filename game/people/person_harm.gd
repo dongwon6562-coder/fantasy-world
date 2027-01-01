@@ -10,7 +10,7 @@ const PEOPLE := {"baker": "오토", "neighbor": "마르타", "innkeeper": "브�
 	"izrik": "이즈릭", "pelka": "펠카", "dorg": "도르그", "bernhard": "베른하르트",
 	"mathilde": "마틸데", "ruben": "루벤", "richard": "리하르트", "frida": "프리다",
 	"johanna": "요한나", "wolfram": "볼프람", "odilia": "오딜리아 할머니", "florian": "플로리안",
-	"brunhild": "브룬힐트", "alban": "알반", "tamina": "타미나", "oswald": "오스발트", "hartwig": "하르트비히", "benno": "벤노", "gudrun": "구드룬", "walburga": "발부르가",
+	"brunhild": "브룬힐트", "alban": "알반", "tamina": "타미나", "oswald": "오스발트", "hartwig": "하르트비히", "benno": "벤노", "gudrun": "구드룬", "walburga": "발부르가", "roswitha": "로스비타", "eckhart": "에크하르트", "alrune": "알루네", "ignaz": "이그나츠",
 	"griselda": "그리젤다", "valeska": "발레스카", "anselm": "안젤름 할아버지"}
 const BLEED := 90.0              ## 쓰러진 뒤 숨이 붙어 있는 시간
 const BEG := 13.0                ## 도움을 부르는 사이

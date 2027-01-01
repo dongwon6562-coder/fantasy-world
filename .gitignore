@@ -19,3 +19,7 @@ __pycache__/
 # 큰 도시의 빛은 .res만 올린다. .hdr는 art/city/README.md의 순서로 다시 만든다
 game/city/textures/*.hdr
 game/city/textures/*.hdr.import
+
+# art/plan/join.py가 잠깐 쓰는 것. pack.gd가 .res로 묶은 다음에는 필요 없다
+game/wilds/height.bin
+game/wilds/plants.bin

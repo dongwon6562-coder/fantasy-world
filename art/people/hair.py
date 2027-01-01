@@ -214,7 +214,7 @@ def flowing(layers, length, swell):
             f = np.where(free[:, None], f, norm(f - m * (f * m).sum(1, keepdims=True))); t = f; q = q + f * (L / seg)[:, None]
             j = near.query(q)[1]; m1 = sn[j]; lift = off * min(1, (i + 1) / 3); on = surf[j] + (q - surf[j]) - m1 * ((q - surf[j]) * m1).sum(1, keepdims=True) + m1 * lift
             s = np.clip((q[:, 1] - eyes - .005) / .03, 0, 1)[:, None]; q = on * s + q * (1 - s)
-            dist, j = all_.query(q); away = vn[j]; deep = ((q - v[j]) * away).sum(1); want = off + swell * np.clip((eyes + .03 - q[:, 1]) / .05, 0, 1) * np.clip((q[:, 1] - eyes + .19) / .10, .35, 1); want = want + (.022 * np.clip((eyes - .13 - q[:, 1]) / .05, 0, 1) if MANE else 0); short_ = np.clip(want - deep, 0, .03) * (dist < .05); q = q + away * short_[:, None]
+            dist, j = all_.query(q); away = vn[j]; deep = ((q - v[j]) * away).sum(1); want = off + swell * np.clip((eyes + .03 - q[:, 1]) / .05, 0, 1) * np.clip((q[:, 1] - eyes + .19) / .10, .35, 1); want = want + (.030 * np.clip((eyes - .13 - q[:, 1]) / .05, 0, 1) if MANE else 0); short_ = np.clip(want - deep, 0, .04 if MANE else .03) * (dist < .05); q = q + away * short_[:, None]
             out_ = norm(np.stack([q[:, 0] - hc[0], 0 * sg, q[:, 2] - hc[2] + .02], -1)); down = np.clip((eyes - q[:, 1]) / .10, 0, 1); q = q + out_ * (np.sin(ph + q[:, 1] * 95) * .0045 * down)[:, None]
             pts.append(q.copy()); dirs.append(norm(pts[-1] - pts[-2])); ns.append(norm(m1 * s + out_ * (1 - s)))
         dirs.append(dirs[-1]); pts, dirs, ns = np.stack(pts, 1), np.stack(dirs, 1), np.stack(ns, 1)

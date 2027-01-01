@@ -36,7 +36,7 @@ const KINDS := {
 	"bear": {slot = "armor", name = "검은 곰 갑옷", ward = 0.36, needs = {"bearskin": 2, "silk": 3, "scrap": 4}, price = 26, text = "곰 가죽을 거미줄로 누벼 지었다. 사슬만큼 막아 주면서도 걸음이 느려지지 않는다."},
 	"ash": {slot = "bow", name = "물푸레나무 활", text = "이졸데가 길에서 쓰던 활. 손때가 묻어 손잡이가 반들반들하다."},
 	"horn": {slot = "bow", name = "뿔활", power = 1.35, fast = 1.16, ease = 0.88, by = "isolde", needs = {"antler": 1, "pelt": 1}, price = 8, text = "나무에 사슴뿔을 덧대 다시 휘었다. 당기기는 뻑뻑해도 화살이 곧게 멀리 간다."},
-	"silk": {slot = "bow", name = "거미줄 활", power = 1.52, fast = 1.28, ease = 0.96, by = "isolde", needs = {"livewood": 2, "silk": 5}, price = 20, text = "베어도 죽지 않는 나무심에 거미줄을 꼬아 걸었다. 놓는 소리가 거의 나지 않는다."},
+	"silk": {slot = "bow", name = "거미줄 활", power = 1.52, fast = 1.28, ease = 0.96, by = "roswitha", needs = {"livewood": 2, "silk": 5}, price = 20, text = "베어도 죽지 않는 나무심에 거미줄을 꼬아 걸었다. 놓는 소리가 거의 나지 않는다."},
 	"soft": {slot = "shoes", name = "사슴 가죽 신", hush = 0.45, by = "sophie", needs = {"pelt": 2}, price = 5, text = "소피가 바닥까지 가죽으로 꿰맨 신. 마른 잎을 밟아도 소리가 작다."},
 	"ring": {slot = "relic", name = "파수꾼의 반지", brace = 0.42, boon = "막을 때 숨이 훨씬 덜 찬다.", text = "무너진 망루를 끝까지 지킨 사람의 것. 안쪽에 '비켜서지 않는다'고 새겨져 있다."},
 	"plume": {slot = "relic", name = "바람 깃털 목걸이", wind = 1.45, pace = 1.06, boon = "숨이 빨리 돌아오고 걸음이 가볍다.", text = "바람이 없는 날에도 깃이 흔들린다. 숲의 제단에 누가 언제 걸어 두었는지는 아무도 모른다."},

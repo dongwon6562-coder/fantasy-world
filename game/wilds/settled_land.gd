@@ -50,6 +50,17 @@ const FOLK := [
 	["city14", {when = ["morning", "day"], at = [1683.5, -1149.5], look = [1687, -1152], do = ["loosen", "nod"], dye = Color(0.15, 0.13, 0.09)}],
 	["city15", {when = ["day", "dusk"], at = [1655.4, -1110.0], look = [1652, -1112], do = ["loosen", "nod"], dye = Color(0.18, 0.08, 0.07)}],
 	["city13", {when = ["day", "dusk"], at = [1660.5, -1175.5], look = [1664, -1178], do = ["nod", "loosen"], dye = Color(0.09, 0.12, 0.10)}],
+	# 높은가지 마을(나무 위)과 벌목장
+	["city12", {when = ["morning", "day", "dusk"], at = [-458.6, 1049.8], look = [-459.6, 1051.2], y = 40.0, chat = true, dye = Color(0.07, 0.1, 0.06)}],
+	["city15", {when = ["morning", "day", "dusk"], at = [-459.6, 1051.2], look = [-458.6, 1049.8], y = 40.0, chat = true, dye = Color(0.15, 0.11, 0.06)}],
+	["city14", {when = ["morning", "day"], at = [-494.6, 1023.4], look = [-497, 1020], y = 40.0, do = ["loosen", "nod"], dye = Color(0.1, 0.12, 0.07)}],
+	["city22", {when = ["day", "dusk"], at = [-426.4, 1034.4], look = [-423, 1031], y = 39.4, do = ["loosen", "nod"], dye = Color(0.13, 0.09, 0.06)}],
+	["city13", {when = ["dusk", "nightfall"], at = [-455.4, 1054.0], look = [-453, 1060], y = 40.0, do = ["nod"], dye = Color(0.09, 0.08, 0.05)}],
+	["city14", {when = ["morning", "day"], at = [-67.6, 464.6], look = [-66, 462], do = ["loosen", "nod"], dye = Color(0.14, 0.06, 0.045)}],
+	["city16", {when = ["morning", "day"], at = [-52.6, 470.4], look = [-50, 474], do = ["loosen", "nod"], dye = Color(0.1, 0.09, 0.07)}],
+	["city22", {when = ["morning", "day", "dusk"], at = [-75.0, 484.2], look = [-76.4, 483.2], chat = true, dye = Color(0.16, 0.11, 0.05)}],
+	["city13", {when = ["morning", "day", "dusk"], at = [-76.4, 483.2], look = [-75.0, 484.2], chat = true, dye = Color(0.07, 0.08, 0.1)}],
+	["city17", {when = ["day", "dusk"], at = [-96.0, 464.4], look = [-98, 461], do = ["loosen", "nod"], dye = Color(0.13, 0.1, 0.06)}],
 ]
 ## 깃발을 거는 자리: [막대의 가운데(땅에서 잰 높이), 보는 쪽]
 const CLOTHS := [[Vector3(872.4, 4.4, -309.4), 0.0], [Vector3(885.6, 4.1, -311.8), -0.18]]

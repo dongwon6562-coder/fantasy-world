@@ -25,6 +25,7 @@ const INGOT := 6                 ## 볼프람의 쇳덩이. 고철로 쳐서 여
 const WINE := 3
 const FERRY := 2
 const HONEY := 3
+const BREW := 4                  ## 알루네의 쓴 약
 const SPEARS := 14               ## 하르트비히가 들에서 뽑아 온 창 두 자루
 const SCRAP := 8                 ## 고철 한 묶음. 볼프람보다 싸게 팔고, 더 싸게 사 간다
 const SCRAP_PAY := 5
@@ -117,6 +118,12 @@ func _topics() -> Array:
 			now.append(["ale", "맥주 한 잔 주세요. (동전 %s 닢)" % Purse.words(ALE)])
 			now.append(["meal", "강장어 한 그릇 주세요. (동전 %s 닢)" % Purse.words(MEAL)])
 			now.append(["room", "하룻밤 묵을 방 있어요? (동전 %s 닢)" % Purse.words(ROOM)])
+		"roswitha" when not Gear.owned.has("silk"):
+			now.append(["silk_make", "이 나무심과 거미줄로 활을 만들어 주세요. (동전 %s 닢)" % Purse.words(Gear.KINDS.silk.price)] if Gear.lacks("silk").is_empty() else ["silk_tell", "숲의 재료로 활을 만들 수 있어요?"])
+		"eckhart":
+			now.append(["meal", "콩과 고기 한 그릇 주세요. (동전 %s 닢)" % Purse.words(MEAL)])
+		"alrune" when Day.PARTS[Day.part][0] not in ["nightfall", "night"]:
+			now.append(["brew", "상처에 좋은 약을 주세요. (동전 %s 닢)" % Purse.words(BREW)])
 		"alban" when Indoors.now() == "":
 			now.append(["honey", "꿀을 조금 살게요. (동전 %s 닢)" % Purse.words(HONEY)])
 		"tamina" when WhiteLand.is_at_quay(_player.global_position):
@@ -166,6 +173,9 @@ func _topics() -> Array:
 	var usual := topics
 	if _who == "hartwig" and _war() != null and _war().end != "":
 		usual = topics.filter(func(topic: Array) -> bool: return topic[0] != "night")
+	if _who == "alrune":             # 자리가 모자라니 낮에는 버섯을, 해가 기울면 사슴을 묻는다
+		var hidden := "stag" if Day.PARTS[Day.part][0] in ["morning", "day"] else "mushrooms"
+		usual = topics.filter(func(topic: Array) -> bool: return topic[0] != hidden)
 	if Settlers.stage != "":         # 이미 알아챘으면 다시 묻지 않는다
 		usual = topics.filter(func(topic: Array) -> bool: return topic[0] not in ["granary", "nightcart"])
 	if _who == "luise" and Settlers.orchard >= 0:
@@ -196,11 +206,23 @@ func _answer(topic: String) -> void:
 				_full_hands()
 			elif _player.hunger.full > 0.94:
 				_say("full", _offer_topics)
-			elif Purse.pay(MEAL if _who in ["mathilde", "johanna", "odilia", "oswald"] else meal()):
-				_player.hold_bread(CheeseBread.new() if _who == "odilia" else Soup.new(CATCH_SOUP if _who in ["mathilde", "oswald"] else BEANS if _who == "johanna" else STEW))
+			elif Purse.pay(MEAL if _who in ["mathilde", "johanna", "odilia", "oswald", "eckhart"] else meal()):
+				_player.hold_bread(CheeseBread.new() if _who == "odilia" else Soup.new(CATCH_SOUP if _who in ["mathilde", "oswald"] else BEANS if _who in ["johanna", "eckhart"] else STEW))
 				_trade("meal")
 			else:
 				_say("broke", _offer_topics)
+		"brew":
+			if Purse.pay(BREW):
+				_player.wounds.health = minf(_player.wounds.health + 0.55, 1.0)
+				_trade("brew")
+			else:
+				_say("broke", _offer_topics)
+		"silk_make":
+			_say("silk_make", func() -> void:
+				if Gear.arrows == 0:
+					Gear.add_arrows(HuntTalk.FIRST)
+				get_tree().call_group("notebook", "learn", "hunt")
+				HuntTalk._make(self, "silk", "로스비타가 나무심을 얇게 깎고, 거미줄 다섯 타래를 한 가닥으로 꼬아 걸었다. 그동안 아무 말도 하지 않았다.", "silk_done", "broke"))
 		"ingot":
 			if Purse.pay(INGOT):
 				Gear.gain({"scrap": 8})
