@@ -223,9 +223,12 @@ func _lay_join() -> void:
 			node.queue_free()
 
 
+const WATER_SWAP := 900.0        ## 이보다 멀면 80m로 토막 난 물을 그리지 않는다
+
+
 func _lay_water() -> void:
 	var sheets: Array[Node] = []
-	for file: String in ["water", "water_white", "water_war"]:          # 뒤의 둘은 하얀 절벽과 나루, 옛 전쟁의 들의 물(art/wilds/white_sow.py, war_sow.py)
+	for file: String in ["water", "water_white", "water_war", "water_far"]:          # 뒤의 둘은 하얀 절벽과 나루, 옛 전쟁의 들의 물(art/wilds/white_sow.py, war_sow.py)
 		var model: Node = load(FOLDER + "models/%s.glb" % file).instantiate()
 		add_child(model)
 		sheets.append_array(model.find_children("*", "MeshInstance3D", true, false))
@@ -243,6 +246,11 @@ func _lay_water() -> void:
 		node.material_override = looks[String(node.name).get_slice("__", 0)]
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.lod_bias = 100.0
+		if String(node.name).contains("__far_"):      # 먼 데서는 이어 붙여 점을 던 것만 그린다(art/wilds/water_far.py). 덩이의 크기만큼 겹쳐 두어 틈이 없다
+			node.visibility_range_begin = WATER_SWAP - 300.0
+			node.position.y -= 0.03
+		else:
+			node.visibility_range_end = WATER_SWAP
 
 
 ## 물의 높이. 물이 없는 곳이면 -INF
