@@ -92,6 +92,8 @@ const LOOKS := {
 	"wool_white": ["res://inn/textures/linen", {tint = Color(0.60, 0.57, 0.50), saturation = 0.5, sway = 1.0}],
 	"wool_plum": ["res://inn/textures/linen", {tint = Color(0.24, 0.08, 0.20), saturation = 0.9, sway = 1.0}],
 	"sod": ["res://mountain/textures/turf", {tint = Color(0.50, 0.58, 0.24), saturation = 1.0, age = 0.4, moss = 0.4}],
+	"roofturf": ["res://mountain/textures/turf", {tint = Color(0.23, 0.30, 0.045), saturation = 1.0, age = 0.0, moss = 0.0}],          # 저장고의 지붕이 된 언덕
+	"roofgrass": ["res://mountain/textures/turf", {tint = Color(0.37, 0.40, 0.085), saturation = 1.0, age = 0.0, moss = 0.0}],
 	"turf": ["res://mountain/textures/turf", {tint = Color(0.86, 0.80, 0.38), saturation = 0.9, age = 0.5, moss = 0.3}],
 	"hay": ["res://alley/textures/plaster", {tint = Color(0.46, 0.44, 0.17), saturation = 1.0, sway = 1.0}],
 	"songstone": ["res://alley/textures/rock", {tint = Color(1.05, 0.98, 0.86), saturation = 0.55, moss = 0.45, age = 0.9}],

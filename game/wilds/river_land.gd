@@ -4,7 +4,7 @@ extends Node3D
 
 ## 배를 매어 둔 자리와 뱃머리의 방향
 const MOORED := {"rafters": [Vector2(-1786, -640), PI], "market": [Vector2(-1697, -121), 0.4], "canal": [Vector2(-1618, -212), 1.6], "thieves": [Vector2(-1833, -512), PI], "lampbank": [Vector2(-1892, 190), 0.1], "willows": [Vector2(-2158, 312), 0.3], "pool": [Vector2(-2398, 1012), 2.3], "twins": [Vector2(-2004, -1440), 0.0]}
-const CISTERN := Vector3(-1545, -1.6, -330)          ## 도시 밑의 물 저장고(river_places.py의 CIST)
+const CISTERN := Vector3(-1537, -1.6, -330)          ## 도시 밑의 물 저장고(river_places.py의 CIST)
 const BOWLS := [[-12, 1.78, -4.6], [-12, 1.78, 4.6], [9, 1.78, -12.2], [9, 1.78, 12.2], [20, 2.13, -4.4], [20, 2.13, 4.4], [-9, 1.78, 12.2], [-9, 1.78, -12.2], [-33.5, 2.6, 2.3], [-43.0, 3.6, -2.3]]
 const POOL := Vector3(-2440, -7.18, 985)
 const LAMPS := 112               ## 밤에 강물에 떠내려가는 종이 등불
@@ -16,6 +16,7 @@ var boats := {}
 var _board := UiStyle.button("배에 오르기")
 var _stand := UiStyle.button("일어서기")
 var _left := {}                  # 두고 온 배의 자리
+var _sod: Node3D          # 저장고의 지붕에 난 풀
 var _look := 0.0
 var _player: CharacterBody3D
 var _fires: Array[WarFire] = []
@@ -142,6 +143,51 @@ func _press_stand() -> void:
 	_look = 0.0
 
 
+## 저장고의 지붕이 된 언덕에 풀을 심는다. 벌판의 풀은 땅의 높이만 따라 서서 여기에는 나지 않는다
+func _sow() -> void:
+	if not WildPlaces.pieces.has("sodtuft"):
+		return
+	var space := get_world_3d().direct_space_state
+	if space.intersect_ray(PhysicsRayQueryParameters3D.create(CISTERN + Vector3(3, 30, 3), CISTERN + Vector3(3, 6, 3), 1)).is_empty():
+		return          # 언덕이 아직 서지 않았다
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 17
+	var spots: Array[Transform3D] = []
+	for i in 9000:
+		var at := Vector3(dice.randf_range(-47.0, 39.0), 0, dice.randf_range(-29.0, 29.0))
+		var out := minf(maxf(absf(at.x) - 32.5, absf(at.z) - 23.0), maxf(maxf(-46.6 - at.x, at.x + 22.0), absf(at.z) - 11.0))
+		if out > 6.0 * dice.randf() or at.x < -46.6:          # 둘레의 땅으로 성기게 번져 금이 보이지 않는다
+			continue
+		at += Vector3(CISTERN.x, 0, CISTERN.z)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, 30, at.z), Vector3(at.x, CISTERN.y + 2.0, at.z), 1))
+		if hit.is_empty():
+			continue
+		if hit.normal.y > 0.7 and hit.position.y > Country.height(at.x, at.z) - 0.05:
+			spots.append(Transform3D(Basis(Vector3.UP, dice.randf() * TAU).scaled(Vector3.ONE * dice.randf_range(1.2, 2.3)), hit.position))
+	if spots.size() < 200:
+		return
+	_sod = Node3D.new()
+	add_child(_sod)
+	var beds := {}          # 열두 걸음마다 나눠 담아 보이지 않는 쪽은 그리지 않는다
+	for spot in spots:
+		beds.get_or_add(Vector2i((Vector2(spot.origin.x, spot.origin.z) / 14.0).floor()), []).append(spot)
+	for key: Vector2i in beds:
+		var middle := Vector3((key.x + 0.5) * 14.0, 8, (key.y + 0.5) * 14.0)
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.mesh = WildPlaces.pieces.sodtuft.values()[0]
+		many.instance_count = beds[key].size()
+		for i in many.instance_count:
+			many.set_instance_transform(i, beds[key][i].translated(-middle))
+		var bed := MultiMeshInstance3D.new()
+		bed.multimesh = many
+		bed.material_override = WildPlaces.look("roofgrass")
+		bed.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bed.visibility_range_end = 62.0
+		bed.position = middle
+		_sod.add_child(bed)
+
+
 ## 도시 밑 저장고의 돌길 아래, 물이 발목에 오는 바닥인가
 static func in_basin(at: Vector3) -> bool:
 	return at.y < CISTERN.y - 0.1 and absf(at.x - CISTERN.x) < 42.0 and absf(at.z - CISTERN.z) < 24.0 and Indoors.now() == ""
@@ -161,6 +207,10 @@ func _scenery(camera: Camera3D) -> void:
 			fire.position = CISTERN + Vector3(one[0], one[1], one[2])
 			add_child(fire)
 			_fires.append(fire)
+	if under and _sod == null:
+		_sow()
+	if _sod != null:
+		_sod.visible = under
 	for fire in _fires:
 		fire.visible = under
 		fire.process_mode = Node.PROCESS_MODE_INHERIT if under else Node.PROCESS_MODE_DISABLED

@@ -392,7 +392,7 @@ def marketfloat():
     barrel(n, (0, .85, 0), seed=3); barrel(n, (.8, .85, .3), seed=4)
 
 
-CIST = V(-1545., -1.6, -330.)
+CIST = V(-1537., -1.6, -330.)
 
 
 def cistern():
@@ -449,11 +449,26 @@ def cistern():
     H_, o_ = LAND["H"].astype(float), LAND["at"]; x, z = np.meshgrid(np.arange(-52, 36.1, 2.), np.arange(-26, 26.1, 2.), indexing="ij"); y = GR["H"](x + CIST[0], z + CIST[2]) - CIST[1]; slot = np.minimum(np.maximum(np.abs(x) - 31.5, np.abs(z) - 22), np.maximum(np.maximum(-49 - x, x + 22), np.abs(z) - 10)); mask = slot < 0; fill = np.where(mask, y[~mask].max() * .8, y); from scipy import ndimage as nd
     for _ in range(900): fill = np.where(mask, nd.convolve(fill, np.array([[0, .25, 0], [.25, 0, .25], [0, .25, 0]]), mode="nearest"), y)
     fill = np.where(mask, fill + 1.0 * np.clip(-slot / 8, 0, 1), fill); need = np.where((np.abs(x) < 27.5) & (np.abs(z) < 17.5), 8.7, np.where((x < -20) & (x > -47.9) & (np.abs(z) < 5), 2.38 * 0 + np.interp(x, [-47.5, -29], [7.6, 6.5]), -9)); fill = np.maximum(fill, need); fill = np.where(mask, nd.gaussian_filter(fill, .7), fill - .25 * (slot < 3)); from scipy.interpolate import RegularGridInterpolator
-    P = np.stack([x, fill, z], -1); keep = slot < 2.1; idx = np.arange(x.size).reshape(x.shape); q = np.array([(idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]) for i in range(x.shape[0] - 1) for j in range(x.shape[1] - 1) if keep[i:i + 2, j:j + 2].all() and not (x[i, j] < -47.5 and np.abs(z[i, j] + 1) < 5.5)]); v = P.reshape(-1, 3); gy, gz_ = np.gradient(fill, 2.); nn = np.stack([-gy, np.ones_like(gy), -gz_], -1); nn /= np.linalg.norm(nn, axis=-1)[..., None]; t = H.fix(v, np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]), nn.reshape(-1, 3)); put(n, "sod", (v, t, v[:, [0, 2]] / 1.6, nn.reshape(-1, 3), np.ones(len(v))), tone=.9); put(n, "solid", (v, t, v[:, [0, 2]], nn.reshape(-1, 3), np.ones(len(v)))); put(n, "dark", (v - UP * .25, t[:, ::-1], v[:, [0, 2]], -nn.reshape(-1, 3), np.ones(len(v))), tone=.05)
+    P = np.stack([x, fill, z], -1); keep = slot < 2.1; idx = np.arange(x.size).reshape(x.shape); q = np.array([(idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]) for i in range(x.shape[0] - 1) for j in range(x.shape[1] - 1) if keep[i:i + 2, j:j + 2].all() and not (x[i, j] < -47.5 and np.abs(z[i, j] + 1) < 5.5)]); v = P.reshape(-1, 3); gy, gz_ = np.gradient(fill, 2.); nn = np.stack([-gy, np.ones_like(gy), -gz_], -1); nn /= np.linalg.norm(nn, axis=-1)[..., None]; t = H.fix(v, np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]), nn.reshape(-1, 3)); put(n, "roofturf", (v, t, v[:, [0, 2]] / 1.6, nn.reshape(-1, 3), np.ones(len(v))), tone=.42); put(n, "solid", (v, t, v[:, [0, 2]], nn.reshape(-1, 3), np.ones(len(v)))); put(n, "dark", (v - UP * .25, t[:, ::-1], v[:, [0, 2]], -nn.reshape(-1, 3), np.ones(len(v))), tone=.05)
+    lid = RegularGridInterpolator((x[:, 0], z[0]), fill, bounds_error=False, fill_value=None)
+    for e in (-1, 1):          # 어귀의 벽과 언덕의 지붕 사이를 막는 돌벽
+        for x_, in_ in ((-46.3, 4.2), (-45.7, 4.2)):
+            w, h = np.meshgrid(np.linspace(in_, 11.6, 9), np.linspace(0, 1, 5), indexing="ij"); top = lid(np.stack([np.full_like(w, -45.95), e * w], -1)) + .18
+            skin(n, "oldwall", np.stack([np.full_like(w, x_), y0 - .8 + (top - y0 + .8) * h, e * w], -1), 2., out=V(-1 if x_ < -46 else 1, 0, 0), tone=.75)
+        w = np.linspace(4.6, 11.6, 9); top = lid(np.stack([np.full(9, -45.95), e * w], -1)) + .18
+        for k in range(8): put(n, "slab", turn(block((.95, .18, .93), 40 + k, sub=2), 0, (-46.0, (top[k] + top[k + 1]) / 2, e * (w[k] + w[k + 1]) / 2)), tone=.85)
     for x_, z_ in ((-12, -4.6), (-12, 4.6), (9, -12.2), (9, 12.2), (20, -4.4), (20, 4.4), (-9, 12.2), (-9, -12.2)): ring(n, "bronze", (x_, .48 if abs(x_) != 20 else .83, z_), [(.26, 0), (.22, .05), (.05, .15), (.05, 1.0), (.16, 1.08), (.34, 1.30), (.30, 1.32), (.0, 1.16)], 14, .8)
     for (p, s), parts in H.S.items():          # 안으로 들수록 어둡다
-        if p.split("@")[0] == n and s not in ("solid", "sod", "ember", "stillwater"):
+        if p.split("@")[0] == n and s not in ("solid", "roofturf", "ember", "stillwater"):
             for q in parts: q[4][:, 0] *= np.where(q[0][:, 0] > -46.9, np.interp(q[0][:, 0], [-47, -40, -30, -20], [1., .55, .30, .22]), 1.)
+
+
+def sodtuft():
+    """언덕의 지붕에 심는 풀 한 포기(river_land.gd가 흩어 심는다). 땅의 풀은 땅의 높이만 따라 서기 때문에 지붕에는 따로 심는다. 수천 포기가 서니 잎 하나가 앞뒤 삼각형 둘뿐이다"""
+    g = rng(2619); m = 18; p = g.normal(0, .24, (m, 2)); a = g.uniform(0, TAU, m); hi = g.uniform(.16, .58, m); w = g.uniform(.010, .019, m); lean = g.normal(0, .3, (m, 2)) * hi[:, None]; side = np.stack([np.cos(a), np.zeros(m), np.sin(a)], -1) * w[:, None]
+    o = np.stack([p[:, 0], np.full(m, -.06), p[:, 1]], -1); tip = o + np.stack([lean[:, 0], hi, lean[:, 1]], -1)
+    v = np.stack([o - side, o + side, tip], 1).reshape(-1, 3); b = np.arange(m)[:, None] * 3; t = np.concatenate([b + q for q in ((0, 1, 2), (1, 0, 2))]); up = np.tile(V(0., 1., 0.), (len(v), 1))
+    put("sodtuft", "roofgrass", (v, t, v[:, [0, 2]] / 1.6, up, np.ones(len(v))), tone=1.); H.S[("sodtuft", "roofgrass")][-1][4][:] *= (np.repeat(g.uniform(.55, 1.15, m), 3) * np.tile([.5, .5, 1.1], m))[:, None]
 
 
 def turtles():
@@ -572,7 +587,7 @@ def deadship():
     for k in range(5): x = -8 + k * 4.; p = R(V(x, .45, 0)); solid(n, tuple(p + UP * .0), (4.1, .5, 3.2)); [solid(n, tuple(R(V(x, .2, e * 2.3))), (4.1, 2.0, .5)) for e in (-1, 1)]
 
 
-ALL = [skiff, oar, gabled_a, gabled_b, gabled_c, gabled_d, spanhouse_a, spanhouse_b, spanhouse_c, spanarch, bigspan, islekeep, canalspan, townpave, quaywalls, marketboat_a, marketboat_b, marketboat_c, marketfloat, cistern, turtles, lampracks, floatlamp, oldduct, bigwillow, lograft, poolrocks, deadship]
+ALL = [skiff, oar, gabled_a, gabled_b, gabled_c, gabled_d, spanhouse_a, spanhouse_b, spanhouse_c, spanarch, bigspan, islekeep, canalspan, townpave, quaywalls, marketboat_a, marketboat_b, marketboat_c, marketfloat, cistern, sodtuft, turtles, lampracks, floatlamp, oldduct, bigwillow, lograft, poolrocks, deadship]
 FARS = ["bigspan", "canalspan", "quaywalls", "marketboat_a", "marketboat_b", "marketboat_c", "marketfloat", "turtles", "lampracks", "oldduct", "lograft", "poolrocks", "deadship"]
 
 
