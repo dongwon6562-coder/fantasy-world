@@ -7,7 +7,7 @@ const COME := 44.0
 const GONE := 56.0
 
 var who := ""
-var place := {}                  ## at, look, 앉으면 seat, sit, table. inn이면 여관 안, room이면 그 방(VillageRoom) 안의 자리. dye 옷 빛깔, do 몸짓, chat 곁의 사람과 이야기한다
+var place := {}                  ## at, look, 앉으면 seat, sit, table. inn이면 여관 안, room이면 그 방(VillageRoom) 안의 자리. y 나무 위 마루처럼 땅이 아닌 데의 높이, dye 옷 빛깔, do 몸짓, chat 곁의 사람과 이야기한다
 
 var _body: PersonBody
 var _model: Node3D
@@ -25,7 +25,7 @@ func _init(name: String, where: Dictionary) -> void:
 
 func _spot(at: Array) -> Vector3:
 	var room := Indoors.key(place)
-	return Indoors.spot(room, at[0], at[1]) if room else Wilds.on(at[0], at[1])
+	return Indoors.spot(room, at[0], at[1]) if room else Vector3(at[0], place.y, at[1]) if place.has("y") else Wilds.on(at[0], at[1])
 
 
 func _ready() -> void:

@@ -1,0 +1,195 @@
+{
+	"title": "잠긴 마을의 종지기 이그나츠",
+	"make": {
+		"sex": "man",
+		"stand": "old",
+		"face": {
+			"10": 0.5,
+			"19": 0.42
+		},
+		"body": [
+			-0.75,
+			-0.9,
+			-0.5
+		],
+		"seed": 4704,
+		"smile": 0.55,
+		"skin": {
+			"kind": "man_old",
+			"red": 0.85,
+			"tone": [
+				0.84,
+				0.75,
+				0.67
+			],
+			"freckles": 0,
+			"lines": [
+				1.0,
+				0.6,
+				0.95,
+				1.0
+			],
+			"seed": 4704,
+			"spots": 40,
+			"moles": 4,
+			"tired": 0.65,
+			"hand": [
+				0.94,
+				0.79,
+				0.69
+			]
+		},
+		"hair": {
+			"head": "back",
+			"beard": "whiskers",
+			"grey": 0.97,
+			"thin": 0.45,
+			"brow": [
+				1.6,
+				1.6,
+				0.3
+			]
+		},
+		"wear": [
+			"trousers",
+			"shirt",
+			"tunic",
+			"sash",
+			"pouch",
+			"shoes"
+		],
+		"leave_out": [],
+		"settings": {
+			"NECK": ".066",
+			"SLEEVES": "long",
+			"TUNIC": ".10"
+		},
+		"eye": "blue",
+		"voice": {
+			"name": "M5",
+			"pitch": 0.86,
+			"speed": 0.86
+		},
+		"bones": {
+			"nose_long": 2.5,
+			"nose_wide": 1,
+			"hollow": 3,
+			"chin_out": 1.5
+		},
+		"vary": false
+	},
+	"hair": [
+		[
+			0.05,
+			0.045,
+			0.04
+		],
+		[
+			0.16,
+			0.145,
+			0.13
+		],
+		[
+			0.56,
+			0.54,
+			0.51
+		]
+	],
+	"clothes": {
+		"cloth__shirt": [
+			"wool",
+			{
+				"tint": [
+					0.05,
+					0.062,
+					0.085
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.55,
+				"sheen": 0.45
+			}
+		],
+		"cloth__tunic": [
+			"wool",
+			{
+				"tint": [
+					0.05,
+					0.062,
+					0.085
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.55,
+				"sheen": 0.45
+			}
+		],
+		"cloth__trousers": [
+			"wool",
+			{
+				"tint": [
+					0.07,
+					0.062,
+					0.05
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.6,
+				"sheen": 0.45
+			}
+		],
+		"leather__belt": [
+			"leather",
+			{
+				"tint": [
+					0.1,
+					0.06,
+					0.035
+				],
+				"stain": [
+					0.05,
+					0.03,
+					0.02
+				],
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		],
+		"leather__shoes": [
+			"leather",
+			{
+				"tint": [
+					0.05,
+					0.038,
+					0.028
+				],
+				"stain": [
+					0.05,
+					0.03,
+					0.02
+				],
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		]
+	},
+	"day": [],
+	"home": {},
+	"topics": [],
+	"lines": {},
+	"moods": {},
+	"chats": []
+}

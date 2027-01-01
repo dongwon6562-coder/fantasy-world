@@ -97,6 +97,41 @@ def highhall():
         u, w = np.meshgrid(np.linspace(0, 1, 9), np.linspace(-.42, .42, 5), indexing="ij"); both(n, "sage", np.stack([e * 2.6 + w, 2.55 - 1.75 * u - .12 * (1 - np.abs(w) / .42) * (u > .99), 6.42 + .03 * np.sin(w * 9 + u * 3)], -1), .6, 1)
 
 
+def bowbench():
+    """활 만드는 자리: 깎는 걸상, 깎다 만 활대, 기대 세운 활과 활대"""
+    n = "bowbench"; g = rng(931)
+    put(n, "timber", beam((-.75, .46, 0), (.75, .46, 0), .30, .09, 3, up=UP), tone=.95)
+    for x, z in ((-.62, -.16), (-.62, .16), (.62, -.16), (.62, .16)): rod(n, "driftwood", (x, .43, z * .7), (x * 1.08, 0, z * 1.5), .032, 7, .8)
+    put(n, "timber", beam((.10, .70, 0), (.66, .52, 0), .20, .05, 5, up=UP), tone=1.05); put(n, "timber", beam((.28, .30, 0), (.28, .86, 0), .05, .09, 6), tone=.8); put(n, "timber", beam((.28, .84, -.11), (.28, .84, .11), .09, .08, 7, up=UP), tone=.8)
+    rod(n, "driftwood", (-.55, .68, .03), (.95, .72, -.02), .019, 7, 1.15)          # 깎는 중인 활대
+    for i in range(46):          # 대팻밥
+        x, z = g.normal(.1, .5), g.normal(0, .38); a = g.uniform(0, 6.3); c, s_ = np.cos(a) * .05, np.sin(a) * .05; put(n, "driftwood", beam((x - c, .012 + .01 * (i % 3), z - s_), (x + c, .016, z + s_), .018, .004, i, up=UP), tone=g.uniform(1.0, 1.3))
+    for x in (-.95, .95): rod(n, "timber", (x, 0, -1.15), (x, 1.55, -1.25), .045, 7, .6)
+    for y in (.45, 1.45): rod(n, "timber", (-1.05, y, -1.18 - .06 * y), (1.05, y, -1.18 - .06 * y), .035, 7, .65)
+    for i, x in enumerate((-.72, -.42, -.12, .2, .5, .76)):
+        if i % 2:          # 다 된 활: 휘고 줄이 걸렸다
+            q = [(x + .16 * np.sin(np.pi * t) - .04, .04 + 1.62 * t, -1.02 - .17 * t) for t in np.linspace(0, 1, 11)]
+            for a, b in zip(q[:-1], q[1:]): t = (a[1] - .85) / .81; rod(n, "driftwood", a, b, .017 - .008 * abs(t), 7, .75)
+            rod(n, "rope", q[0], q[-1], .003, 4, 1.2)
+        else: rod(n, "driftwood", (x, .02, -.98), (x + g.uniform(-.04, .04), 1.72 + g.uniform(-.1, .12), -1.19), .020, 7, g.uniform(.95, 1.2))
+    solid(n, (0, .3, 0), (1.5, .6, .4), 0); solid(n, (0, .8, -1.15), (2.1, 1.6, .3), 0)
+
+
+def handbell():
+    """종지기가 뭍에 걸어 둔 작은 종과 걸상"""
+    n = "handbell"
+    for x in (-.55, .55): rod(n, "timber", (x * 1.15, -.2, 0), (x, 1.95, 0), .06, 8, .6); rod(n, "timber", (x * 1.1, .9, 0), (x * .35, 1.86, 0), .032, 7, .55)
+    put(n, "timber", beam((-.75, 1.98, 0), (.75, 1.98, 0), .12, .12, 2, up=UP), tone=.6)
+    m, k = 20, 9; r = np.interp(np.linspace(0, 1, k), [0, .12, .5, .85, 1], [.03, .085, .12, .17, .205]); y = 1.80 - np.linspace(0, 1, k) * .36
+    a = np.linspace(0, TAU, m + 1); V = np.array([(r[j] * np.cos(q), y[j], r[j] * np.sin(q)) for j in range(k) for q in a]); N = np.array([(np.cos(q), .3, np.sin(q)) for j in range(k) for q in a]); N /= np.linalg.norm(N, axis=1, keepdims=True)
+    F = np.array([t for j in range(k - 1) for i in range(m) for t in (((j * (m + 1) + i), (j * (m + 1) + i + 1), ((j + 1) * (m + 1) + i)), ((j * (m + 1) + i + 1), ((j + 1) * (m + 1) + i + 1), ((j + 1) * (m + 1) + i)))]); U = np.array([(q * .2, j * .06) for j in range(k) for q in a])
+    put(n, "bronze", (V, F, U, N, np.ones(len(V)))); put(n, "bronze", (V * [.96, 1, .96], F[:, ::-1], U, -N, np.full(len(V), .5)))
+    rod(n, "rope", (0, 1.50, 0), (0, .85, .02), .010, 6, .9); rod(n, "rope", (0, 1.95, 0), (0, 1.78, 0), .02, 6, .7)
+    put(n, "timber", beam((1.0, .44, .25), (1.95, .44, .25), .32, .07, 4, up=UP), tone=.8)
+    for x in (1.1, 1.85): put(n, "timber", beam((x, -.1, .25), (x, .42, .25), .28, .07, 5), tone=.6)
+    solid(n, (0, 1, 0), (1.3, 2, .25), 0); solid(n, (1.47, .25, .25), (1, .5, .35), 0)
+
+
 def highdecks():
     """나무마다 두른 마루와 난간, 받치는 빗기둥, 땅에서 올라오는 계단"""
     n = "highdecks"; g = rng(910); rail = {}; 
@@ -203,7 +238,7 @@ def highbridges():
                 u, w = np.meshgrid(np.linspace(0, 1, 5), np.linspace(-.12, .12, 3), indexing="ij"); both(n, col, (A + UP * 2.5)[None, None] + s[None, None] * (w + (k - 2) * .36)[..., None] - UP[None, None] * (u * .62)[..., None] + d[None, None] * (.05 * np.sin(u * 4 + k))[..., None], .5, 1)
 
 
-ALL = [highdecks, highbridges, ringhouse, ringhouse_b, ringhouse_c, highhall]
+ALL = [highdecks, highbridges, bowbench, handbell, ringhouse, ringhouse_b, ringhouse_c, highhall]
 
 
 def main():
