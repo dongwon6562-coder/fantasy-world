@@ -461,7 +461,7 @@ def turtles():
     n = "turtles"; g = rng(2621)
     for i in range(23):
         x = -37.4 + i * 3.4; z = 1.0 * np.sin(i * 1.9); w = g.uniform(1.5, 1.9); u, a = np.meshgrid(np.linspace(0, 1, 9), np.linspace(0, TAU, 25), indexing="ij"); r = u ** .8 * w * (1 + .05 * np.sin(a * 3 + i)); cell = np.abs(np.sin(a * 3)) * np.clip(u * 3 - .8, 0, 1) + np.abs(np.sin(u * 7.5)); y = .30 * (1 - u ** 3.2) - 1.0 * u ** 7 + .035 * np.minimum(cell, 1)
-        skin(n, "mossy" if i % 3 else "oldrock", np.stack([x + np.cos(a) * r * .86, y, z + np.sin(a) * r * 1.1], -1), 1.5, out=UP, tone=g.uniform(.75, 1), ao=np.clip(.55 + .45 * np.minimum(cell, 1), .5, 1)); put(n, "mossy", turn(stone((.5, .36, .62), i % 7, sub=3), 0, (x + g.uniform(-.3, .3), .05, z + w * 1.15 * (1 if i % 2 else -1))), tone=.85); solid(n, (x, -.45, z), (w * 1.5, 1.44, w * 1.9))
+        skin(n, "oldrock", np.stack([x + np.cos(a) * r * .86, y, z + np.sin(a) * r * 1.1], -1), 1.5, out=UP, tone=g.uniform(.6, .8), ao=np.clip(.55 + .45 * np.minimum(cell, 1), .5, 1)); put(n, "mossy", turn(stone((.5, .36, .62), i % 7, sub=3), 0, (x + g.uniform(-.3, .3), .05, z + w * 1.15 * (1 if i % 2 else -1))), tone=.85); solid(n, (x, -.45, z), (w * 1.5, 1.44, w * 1.9))
 
 
 def lampracks():
