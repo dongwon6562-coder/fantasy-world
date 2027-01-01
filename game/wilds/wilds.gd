@@ -77,6 +77,7 @@ func _ready() -> void:
 	add_child(WindLand.new())
 	add_child(WoodFoes.new())
 	add_child(WindFoes.new())
+	add_child(Flock.new())
 	add_child(OldWar.new())
 	add_child(MereFishing.new())
 

@@ -98,3 +98,15 @@ z 2558~4222의 땅(2번 땅). 1번 땅의 남쪽 산벽을 헐고 잇는다. 적
 - 나무 위의 사람은 자리에 `y`를 적는다. 광장의 줄기는 `game/wilds/land_ways.gd`의 _round_trunk가 비켜 간다.
 - 가슴까지 푸는 머리는 `hair.py`의 mane. 턱 아래는 머리뼈가 아니라 몸을 따라 움직인다.
 - 싸움은 `game/wood/`(WoodFoes가 무리를 다룬다).
+
+## 바람 언덕 (0.1.68)
+
+나라의 밑땅 위에 세운 4번 땅. 초안은 `wind_concept.py`.
+
+1. 땅: `wind.py <칸의 폴더>`(gv) → 벼랑과 둑: `wind_sculpt.py cliffs walls`(gv)
+2. 모형: `wind_places.py`(bv) → game/wilds/models/wind.glb
+3. 자리 적기: `wind_sow.py` → `../plan/pack.gd`
+4. 사람 넷: `../windfolk/folk.py look` → `../people/resident.py` → `../windfolk/folk.py`
+5. 장비(거인 뼈 대검, 칼깃 짝단검, 팔 고리): `../guild/wind_gear.py`
+- 싸움은 `game/wind/`(WindFoes), 양 떼는 같은 폴더의 Flock, 활공은 `game/player/glide.gd`, 온천은 `game/wilds/hot_spring.gd`.
+- 가까이 선 사람의 자리는 집의 벽과 겹치지 않는지 시험(t_spots)으로 재고, 마루 위의 사람은 `y`를 적는다.

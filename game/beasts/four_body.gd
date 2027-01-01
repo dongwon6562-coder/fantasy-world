@@ -8,6 +8,8 @@ const KINDS := {
 	doe = {size = 0.86, gaits = [[1.1, 0.98], [2.9, 0.58], [10.5, 0.44]], graze = [0.25, 1.30, 0.35, -0.80], dip = 0.2, low = 0.27, tail = 0.0, hoof = true, head_up = 0.05},
 	ibex = {size = 1.02, gaits = [[0.95, 0.92], [2.4, 0.54], [8.5, 0.42]], graze = [0.28, 1.05, 0.40, -0.75], dip = 0.2, low = 0.24, tail = 0.0, hoof = true, head_up = 0.05},
 	nanny = {size = 0.84, gaits = [[0.95, 0.86], [2.4, 0.50], [8.5, 0.40]], graze = [0.28, 1.05, 0.40, -0.75], dip = 0.2, low = 0.24, tail = 0.0, hoof = true, head_up = 0.05},
+	ewe = {size = 0.86, gaits = [[0.80, 0.84], [2.1, 0.50], [6.0, 0.40]], graze = [0.26, 0.95, 0.40, -0.70], dip = 0.18, low = 0.25, tail = 0.0, hoof = true, head_up = 0.05},
+	ram = {size = 0.94, gaits = [[0.80, 0.88], [2.1, 0.52], [6.0, 0.42]], graze = [0.26, 0.95, 0.40, -0.70], dip = 0.18, low = 0.25, tail = 0.0, hoof = true, head_up = 0.05},
 	stag = {size = 0.95, gaits = [[1.2, 1.05], [3.1, 0.62], [10.5, 0.46]], graze = [0.25, 1.30, 0.35, -0.85], dip = 0.22, low = 0.245, tail = 0.0, hoof = true, head_up = 0.05},
 	dog = {size = 0.66, gaits = [[0.95, 0.80], [2.2, 0.48], [6.5, 0.38]], graze = [0.20, 1.10, 0.35, -0.75], dip = 0.22, low = 0.33, tail = 0.9, hoof = false, head_up = 0.32},
 	cat = {size = 1.08, gaits = [[0.60, 0.74], [1.4, 0.44], [5.0, 0.33]], graze = [0.25, 0.95, 0.25, -0.75], dip = 0.3, low = 0.31, tail = 0.5, hoof = false, head_up = 0.10},
@@ -53,7 +55,7 @@ func _ready() -> void:
 
 
 func _model() -> Node3D:
-	var model: Node3D = load("res://beasts/models/%s.glb" % ("ibex" if who == "nanny" else who)).instantiate()
+	var model: Node3D = load("res://beasts/models/%s.glb" % ("ibex" if who == "nanny" else "sheep" if who in ["ewe", "ram"] else who)).instantiate()
 	BeastLook.dress(model, who, color)
 	return model
 

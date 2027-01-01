@@ -16,6 +16,7 @@ const WIND := Vector2(4.6, 1.9)  ## 언덕에 늘 부는 바람(x, z)
 const LIFT := 0.6                ## 바람을 타고 떠오를 수 있는 가장 큰 빠르기
 
 static var owned := false        ## 날개를 가졌는가
+static var total := 0.0          ## 지금까지 난 거리(m)
 
 var flying := false
 var speed := 0.0
@@ -36,7 +37,20 @@ var _check := 0.0
 @onready var _player: CharacterBody3D = get_parent()
 
 
+## 날개와 지금까지 난 거리를 저장한다
+func remember() -> Dictionary:
+	return {owned = owned, total = total}
+
+
+func recall(kept: Dictionary) -> void:
+	owned = kept.get("owned", false)
+	total = kept.get("total", 0.0)
+
+
 func _ready() -> void:
+	owned = false
+	total = 0.0
+	Memory.keep(self, "glide")
 	top_level = true
 	visible = false
 	var layer := CanvasLayer.new()
@@ -194,14 +208,16 @@ func _fly(delta: float, stick: Vector2) -> void:
 	base = base / pow(cos(bank), 1.5) + (speed - was) / delta * speed / 9.8 * 0.55
 	base -= _updraft(at, room) + 0.25 * sin(_time * 0.9) * sin(_time * 0.37 + 1.0)
 	base = lerpf(3.0, maxf(base, -LIFT if speed >= was else -3.0), smoothstep(0.0, 0.8, _spread))
-	sink = lerpf(sink, base, 1.0 - exp(-(2.6 + 4.0 * near) * delta))
+	sink = lerpf(sink, base * (Gear.worth("cloak", "loft", 1.0) if base > 0.0 else 1.0), 1.0 - exp(-(2.6 + 4.0 * near) * delta))
 	var ahead := Basis(Vector3.UP, heading) * Vector3.FORWARD
 	_player.velocity = ahead * speed + Vector3.DOWN * sink
 	if _player.bound:
 		_player.velocity -= _player.bound * maxf(_player.velocity.dot(_player.bound), 0.0)
 	_player.safe_margin = maxf(0.001, maxf(absf(at.x), absf(at.z)) * 1e-6)
 	_player.move_and_slide()
-	flown += Vector2(_player.global_position.x - at.x, _player.global_position.z - at.z).length()
+	var moved := Vector2(_player.global_position.x - at.x, _player.global_position.z - at.z).length()
+	flown += moved
+	total += moved
 	if _time < 0.5:                      # 땅을 박차고 나가는 중
 		return
 	var held: bool = _player.get_slide_collision_count() > 0

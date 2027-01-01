@@ -86,7 +86,7 @@ const LOOKS := {
 	"wool_blue": ["res://inn/textures/linen", {tint = Color(0.075, 0.17, 0.33), saturation = 0.9, sway = 1.0}],
 	"wool_gold": ["res://inn/textures/linen", {tint = Color(0.72, 0.43, 0.08), saturation = 1.0, sway = 1.0}],
 	"wool_green": ["res://inn/textures/linen", {tint = Color(0.13, 0.24, 0.10), saturation = 0.9, sway = 1.0}],
-	"wool_white": ["res://inn/textures/linen", {tint = Color(0.84, 0.80, 0.70), saturation = 0.5, sway = 1.0}],
+	"wool_white": ["res://inn/textures/linen", {tint = Color(0.60, 0.57, 0.50), saturation = 0.5, sway = 1.0}],
 	"wool_plum": ["res://inn/textures/linen", {tint = Color(0.24, 0.08, 0.20), saturation = 0.9, sway = 1.0}],
 	"turf": ["res://mountain/textures/turf", {tint = Color(0.86, 0.80, 0.38), saturation = 0.9, age = 0.5, moss = 0.3}],
 	"hay": ["res://alley/textures/plaster", {tint = Color(0.46, 0.44, 0.17), saturation = 1.0, sway = 1.0}],
