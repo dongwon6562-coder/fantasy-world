@@ -85,6 +85,8 @@ const NOTES := {
 	"oswald emperor_rumors": "황제의 의사가 여관에서 말했다. 아픈 데가 없는 분이셨다고. 그러고는 새벽에 떠났다.",
 	"hedwig emperor_rumors": "황제에게 온천물을 전한 심부름꾼이, 병이 아니면 물도 소용없다고 중얼거렸다.",
 	"runhild emperor_rumors": "무덤지기의 책에서 황제가 죽은 까닭을 적는 자리만 비어 있다.",
+	"leopold emperor_rumors": "황제의 관을 실은 배가 등불을 끄고 밤에 큰 다리 밑을 지나갔다. 다리지기의 책에 적혀 있다.",
+	"nadira emperor_rumors": "황제가 죽은 날, 궁에 약재를 대던 상인들이 모두 배를 타고 떠났다.",
 	"ignaz emperor_rumors": "황제가 떠난 밤, 바람도 없는데 물속의 종이 열두 번 울렸다.",
 	"alrune emperor_rumors": "숲의 마녀도 황제의 병을 모른다. 서른 해 적은 공책에 없는 병이라고 한다.",
 	"walburga emperor_rumors": "부고를 받은 카르둔의 왕은 기뻐하지 않았다. 사흘 동안 화로를 껐다.",
