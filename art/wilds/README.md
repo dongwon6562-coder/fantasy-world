@@ -84,3 +84,17 @@ z 2558~4222의 땅(2번 땅). 1번 땅의 남쪽 산벽을 헐고 잇는다. 적
 4. 사람 넷: `../warfolk/folk.py look` → `../people/resident.py` → `../warfolk/folk.py`
 5. 수첩의 지도: `../notebook/chart_wilds.py <폴더> war`(한 장에 5분, 메모리 8GB. 사진 서버와 함께 돌리지 않는다). white와 war는 이음매를 나누므로 한쪽의 가장자리를 바꾸면 둘 다 그린다.
 - 꽂힌 창과 양귀비는 `game/wilds/war_land.gd`. 양귀비의 줄기는 멀수록 굵어져서 꽃만 떠 보이지 않는다.
+
+## 고목 숲 (0.1.67)
+
+나라의 밑땅(`../plan`) 위에 세운 3번 땅. 땅을 1m 칸으로 바꾸지 않고, 높이만 조금 고치고 나무와 장소를 얹는다.
+
+1. 자리: `wood_town.py`(나무 위 마을의 나무와 다리, 장소마다의 조각 LAID, 큰 나무를 심지 않는 터 CLEAR, 작은 나무도 비우는 데 BARE)
+2. 땅: `wood.py <칸의 폴더>` → `../plan/pack.gd`
+3. 거대한 나무: `giant.py trees sow`(gv), `giant.py far`(bv) → game/country/giants.json
+4. 자리 적기: `wood_sow.py`(gv) → game/wilds/plan.json의 laid
+5. 모형: `wood_places.py`(bv. 마을, 활 만드는 자리, 종)와 `wood_wild.py`(나머지) → game/wilds/models/wood.glb
+6. 사람 넷: `../woodfolk/folk.py look` → `../people/resident.py` → `../woodfolk/folk.py`
+- 나무 위의 사람은 자리에 `y`를 적는다. 광장의 줄기는 `game/wilds/land_ways.gd`의 _round_trunk가 비켜 간다.
+- 가슴까지 푸는 머리는 `hair.py`의 mane. 턱 아래는 머리뼈가 아니라 몸을 따라 움직인다.
+- 싸움은 `game/wood/`(WoodFoes가 무리를 다룬다).
