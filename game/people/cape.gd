@@ -56,6 +56,9 @@ static func display(what: String) -> Node3D:
 		piece.mesh = load(FILE % part)
 		piece.material_override = _wool(FURS.get(what, FURS.fur)[0 if part == "long" else 1])
 		piece.material_override.set_shader_parameter("over", 0.0)
+		if what == "griffincloak" and part == "long":
+			piece.material_override = ShaderMaterial.new()
+			piece.material_override.shader = load("res://wind/shaders/feather_cloak.gdshader")
 		all.add_child(piece)
 	return all
 

@@ -91,7 +91,7 @@ const LOOKS := {
 	"turf": ["res://mountain/textures/turf", {tint = Color(0.86, 0.80, 0.38), saturation = 0.9, age = 0.5, moss = 0.3}],
 	"hay": ["res://alley/textures/plaster", {tint = Color(0.46, 0.44, 0.17), saturation = 1.0, sway = 1.0}],
 	"songstone": ["res://alley/textures/rock", {tint = Color(1.05, 0.98, 0.86), saturation = 0.55, moss = 0.45, age = 0.9}],
-	"travertine": ["res://alley/textures/rock", {tint = Color(1.55, 1.42, 1.18), saturation = 0.4, moss = 0.05, age = 0.5}],
+	"travertine": ["res://alley/textures/rock", {tint = Color(1.02, 0.93, 0.77), saturation = 0.4, moss = 0.05, age = 0.5}],
 	"egg": ["res://alley/textures/plaster", {tint = Color(0.92, 0.80, 0.58), saturation = 0.8, roughness_scale = 0.5, age = 0.95}],
 	"quill": ["res://alley/textures/plaster", {tint = Color(0.24, 0.15, 0.085), saturation = 0.9, roughness_scale = 0.6}],
 	"hide": ["res://alley/textures/plaster", {tint = Color(0.50, 0.36, 0.22), saturation = 0.9, age = 0.9}],

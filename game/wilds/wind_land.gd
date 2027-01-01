@@ -49,9 +49,12 @@ func _ready() -> void:
 			puff.position = Vector3(one[0].x + 9.0 * sin(k * 2.1 + one[1]), one[1] + 1.0, one[0].y + 9.0 * cos(k * 2.1 + one[1]))
 			var fade := Gradient.new()
 			fade.offsets = [0.0, 0.25, 0.6, 1.0]
-			fade.colors = [Color(1, 1, 1, 0), Color(1, 1, 1, 0.34), Color(1, 1, 1, 0.22), Color(1, 1, 1, 0)]
+			fade.colors = [Color(1, 1, 1, 0), Color(1, 1, 1, 0.50), Color(1, 1, 1, 0.34), Color(1, 1, 1, 0)]
 			puff.color_ramp = fade
 			puff.gravity = Vector3(0.16, 0.06, 0.06)
+			var mist := ShaderMaterial.new()
+			mist.shader = load("res://wilds/shaders/steam.gdshader")
+			puff.mesh.material = mist
 			puff.emitting = false
 			add_child(puff)
 			_steam.append(puff)
@@ -161,7 +164,8 @@ func _watch(eye: Vector3) -> void:
 	for puff in _steam:
 		puff.emitting = eye.distance_to(puff.position) < 260.0
 		puff.visible = puff.emitting
-		puff.color.a = lerpf(1.0, 0.55, smoothstep(0.1, 0.5, Day.night))
+		var light := lerpf(0.95, 0.17, Day.night)
+		puff.color = Color(0.96 * light, 0.98 * light, light, 1.0)
 	for key: String in _voices:
 		var voice: AudioStreamPlayer3D = _voices[key]
 		var heard := eye.distance_to(voice.position) < voice.max_distance
