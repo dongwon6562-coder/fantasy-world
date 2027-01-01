@@ -14,31 +14,42 @@ func _ready() -> void:
 
 
 func _lines_of(one: Crowd.Walker) -> Dictionary:
+	if one.stall >= 0:                # 장터의 장사꾼은 큰 도시의 가판과 같은 말로 흥정한다
+		return super(one)
 	var who := Crowd.LOOKS[one.look]
-	if not _lines.has(who):
-		_lines[who] = load(WORDS % [who, who + ".json"]).data
-		_mouths[who] = load(WORDS % [who, who + "_mouth.json"]).data
-	return _lines[who]
+	if not _lines.has(who + "@"):
+		_lines[who + "@"] = load(WORDS % [who, who + ".json"]).data
+		_mouths[who + "@"] = load(WORDS % [who, who + "_mouth.json"]).data
+	return _lines[who + "@"]
 
 
 func _utter(one: Crowd.Walker, key: String) -> void:
+	if one.stall >= 0:
+		super(one, key)
+		return
 	var who := Crowd.LOOKS[one.look]
 	var person := one.body.person
 	person.feel = {"stuck": "care", "ambush": "fear", "hurt": "pain", "trap": "fear", "purse": "sad"}.get(key.get_slice("_", 0), "joy") if not key.contains("thanks") else "joy"
 	person.cheer = -0.5 if person.feel in ["fear", "pain", "sad"] else 0.4
 	if not one.fallen and PersonActs.SUITS.has(person.feel):
 		person.act(PersonActs.SUITS[person.feel].pick_random())
-	person.talk(load(WORDS % [who, key + ".ogg"]), _mouths[who][key])
+	person.talk(load(WORDS % [who, key + ".ogg"]), _mouths[who + "@"][key])
 
 
 func _title(one: Crowd.Walker) -> String:
 	if Crowd.LOOKS[one.look] in Crowd.GUARD:
-		return "길을 도는 경비병"
+		return "거리를 도는 경비병" if (crowd as RoadFolk).in_town else "길을 도는 경비병"
+	if one.stall >= 0:
+		return super(one)
+	if (crowd as RoadFolk).in_town:
+		return "다리 도시 사람"
 	return {"led": "마부", "event": "길에서 만난 사람"}.get(one.doing, "나그네")
 
 
 func _word_for(one: Crowd.Walker) -> String:
 	var who := Crowd.LOOKS[one.look]
+	if (crowd as RoadFolk).in_town:
+		return "again" if one.spoken == 2 else "rain" if Weather.is_raining() and randf() < 0.3 else "town"
 	if one.spoken == 1 and int(_hinted.get(who, -9)) != Day.count:
 		_hinted[who] = Day.count
 		return "hint"

@@ -158,6 +158,25 @@ func _topics() -> Array:
 			now.append(["bath", "몸을 담가도 돼요?"])
 		"runhild" when is_instance_valid(WindFoes.wind) and WindFoes.wind.killed.has("barrow"):
 			now.append(["beaten", "이제 안이 조용해요."])
+		"leopold" when Deeds.has("riverserpent"):
+			now.append(["snake_dead", "소용돌이 못의 뱀은 이제 없어요."])
+		"erika" when RiverJobs.can_float() and not RiverJobs.here.holding:
+			if RiverJobs.here.floated == Day.count:
+				now.append(["lamp_gone", "등불을 띄웠어요."])
+			else:
+				now.append(["lamp_ask", "저도 등불을 하나 띄워도 돼요?"])
+		"nadira":
+			now.append(["meal", "생선 수프 한 그릇 주세요. (동전 %s 닢)" % Purse.words(MEAL)])
+			match RiverJobs.here.cargo:
+				"carry": now.append(["cargo_wait", "상자는 어디로 가져가면 돼요?"])
+				"done": now.append(["cargo_back", "상자를 잘 전했어요."])
+				_ when RiverJobs.here.carried != Day.count: now.append(["cargo_ask", "도울 일이 있어요?"])
+		"bruno":
+			if RiverJobs.here.is_landed():
+				now.append(["cargo_done", "나디라의 상자를 가져왔어요."])
+			if Deeds.has("riverserpent"):
+				now.append(["pool_free", "소용돌이 못의 뱀을 잡았어요."])
+			now.append(["ride", "뗏목을 얻어 탈 수 있어요? (도시까지 동전 %s 닢)" % Purse.words(RiverJobs.RAFT)])
 		"alban" when Indoors.now() == "":
 			now.append(["honey", "꿀을 조금 살게요. (동전 %s 닢)" % Purse.words(HONEY)])
 		"tamina" when WhiteLand.is_at_quay(_player.global_position):
@@ -240,8 +259,8 @@ func _answer(topic: String) -> void:
 				_full_hands()
 			elif _player.hunger.full > 0.94:
 				_say("full", _offer_topics)
-			elif Purse.pay(MEAL if _who in ["mathilde", "johanna", "odilia", "oswald", "eckhart"] else meal()):
-				_player.hold_bread(CheeseBread.new() if _who == "odilia" else Soup.new(CATCH_SOUP if _who in ["mathilde", "oswald"] else BEANS if _who in ["johanna", "eckhart"] else STEW))
+			elif Purse.pay(MEAL if _who in ["mathilde", "johanna", "odilia", "oswald", "eckhart", "nadira"] else meal()):
+				_player.hold_bread(CheeseBread.new() if _who == "odilia" else Soup.new(CATCH_SOUP if _who in ["mathilde", "oswald", "nadira"] else BEANS if _who in ["johanna", "eckhart"] else STEW))
 				_trade("meal")
 			else:
 				_say("broke", _offer_topics)
@@ -251,6 +270,38 @@ func _answer(topic: String) -> void:
 				_trade("brew")
 			else:
 				_say("broke", _offer_topics)
+		"lamp_ask":
+			var whom := [["lamp_home", "두고 온 세상의 사람들에게요."], ["lamp_river", "이 강에서 돌아오지 않은 이들에게요."]]
+			if Deeds.has("kill") or Deeds.has("road_killed"):
+				whom.append(["lamp_mine", "내 손에 죽은 사람에게요."])
+			_say("lamp_ask", _offer.bind(whom + [["keep", "역시 다음에 할게요."]]))
+		"lamp_home", "lamp_river", "lamp_mine":
+			RiverJobs.here.take_lamp()
+			Bonds.add(_who, "story")
+			_say(topic, _offer_topics)
+		"cargo_ask":
+			RiverJobs.here.load_boat()
+			_say("cargo_ask", _offer_topics)
+		"cargo_done":
+			RiverJobs.here.deliver()
+			Bonds.add(_who, "work")
+			_say("cargo_done", _offer_topics)
+		"cargo_back":
+			RiverJobs.here.cargo = ""
+			Bonds.add(_who, "work")
+			_say("cargo_back", _offer_topics)
+		"ride" when _who == "bruno":
+			if not Purse.pay(RiverJobs.RAFT):
+				_say("broke", _offer_topics)
+				return
+			Bonds.add(_who, "trade")
+			_say("ride", func() -> void:
+				_end_talk()
+				Village.black_out("통나무 사이로 물이 올라와 신이 다 젖었다. 굽이를 세 번 돌자 집이 늘어선 다리가 보였다.", func() -> void:
+					Day.pass_time(45.0)
+					var health: float = _player.wounds.health
+					_player.release(Wilds.on(-1640.0, -262.0, 0.4), Vector3(-1660.0, 3.0, -240.0))
+					_player.wounds.health = health))
 		"herd_ask":
 			Flock.here.take_job()
 			_say("herd_ask", _offer_topics)

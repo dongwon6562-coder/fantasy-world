@@ -22,5 +22,13 @@
 	"again_0": {
 		"shape": "oooooaaaaiiiiiiioooooeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaeeeiiiioooooooo",
 		"open": "099873887987899851777000000000005999717978986687257777755544210000"
+	},
+	"town_0": {
+		"shape": "ooooooeeeeeiiiiiiiiiiiaaaaiiiooooeeeeeeeiiiiaaaaaoooeeeeeooooaaaaaaaaaaaeeeeeeooooooooooooooooooooiiiiiiieeeeeeeeiiioooooiiiiiooooooooo",
+		"open": "023799062560748778786597769989998875767788778751566500398667623474665566456521433210000000000007999888886359878909890962404724754100000"
+	},
+	"town_1": {
+		"shape": "oooooooooooooooiiiiooooeeeeiiiiaaaaiiiiaaaaiiiiooooooooooooooooeeeeaaaaeeeeeeeeeeiiiiooooooooooooooooooiiiiiaaaaeeeeiiiieeeeooooaaaaaaaaeeeeoooooooooo",
+		"open": "023596767879869789806598777746776477776065646655310000000787976776600777651640653466654100000000089976862598887878799789999999778887864343777775100000"
 	}
 }

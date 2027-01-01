@@ -3,6 +3,7 @@ extends Node3D
 ## 넓은 땅의 새 장소들: 밀밭 마을, 풍차, 큰 돌다리, 길가 여관, 수도원 터, 채석장, 동쪽 관문. 모형은 art/wilds/places.py가 만든다.
 ## 장소마다 다가가면 세우고 멀어지면 치운다.
 
+const PLAIN_SHADE := ["quaywalls", "islekeep", "spanarch", "marketfloat"]          ## 가까이서도 멀리서 볼 모형으로 그림자를 드리우는 것
 const MODEL := "res://wilds/models/places.glb"
 const SOUTH := "res://wilds/models/south.glb"        ## 남쪽 땅의 것(art/wilds/south_places.py)
 const NORTH := "res://wilds/models/north.glb"        ## 북쪽 산지의 것(art/wilds/north_places.py)
@@ -387,6 +388,16 @@ func _piece(piece: String, at: Transform3D, body: StaticBody3D) -> Node3D:
 					node.visibility_range_end = turn_
 			if stuff in ["pane", "gold", "iron", "logend", "dark", "ground", "sack", "web", "glint", "petal", "gold_f", "glowpaper", "stillwater"] or piece == "motherin":
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			elif piece in PLAIN_SHADE or pieces.has(piece + "~lite"):          # 가까운 집의 그림자는 접은 모형으로 드리운다(삼각형이 다섯 배 적다)
+				if far:
+					var shade := MeshInstance3D.new()
+					shade.mesh = node.mesh
+					shade.material_override = node.material_override
+					shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+					shade.visibility_range_end = node.visibility_range_begin
+					root.add_child(shade)
+				else:
+					node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(node)
 	if solids.has(piece):
 		var shape := CollisionShape3D.new()

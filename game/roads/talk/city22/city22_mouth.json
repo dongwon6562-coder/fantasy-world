@@ -34,5 +34,13 @@
 	"stuck_thanks_0": {
 		"shape": "oooooaaaaeeeeeeeeeeeeeeeiiiooooeeeeoooooooeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaiiiiaaaaaaaiiiiaaaaaaaaaaaaaaooooaaaaiiiiiiieeeeeeeeeeeee",
 		"open": "05899999740000000000059729089538799849738968610553100000000000030977864310000001789887685306576531100000000299937988999089725660765100000"
+	},
+	"town_0": {
+		"shape": "eeeeeeeeeeeeeeeeeeeiiiiiiiiiiiiieeeeooooaaaaaiiiieeeeeeeeeaaaaaiiiiooooooooooooooooiiiiiieeeeeeeeeeeeeaaaaaaaaiiiieeeeeooooooooeeeeeiiiiooooooooooooooiiiiaaaaaaaaaa",
+		"open": "00067767559778999798995668098899836308998997888687458005568266676542100000000000688616887557876697888849877887989659889099807987876664348656857760303767655333100000"
+	},
+	"town_1": {
+		"shape": "ooooooeeeeaaaaaaaaiiiiooooooeeeeaaaaaaaaaeeeeeeeeeeeeoooooiiiiaaaaiiiiiaaaaiiiiaaaaiiiiiiiiiiiieeeeaaaaaaaaooooooooo",
+		"open": "00098899680767788898598310707377776456971598509788546999989877767751566078984343665442000000003889987667645555310000"
 	}
 }

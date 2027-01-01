@@ -107,6 +107,7 @@ func board() -> void:
 	standing = false
 	jolt(Vector2(0.06 * signf(to_local(_player.global_position).x), 0.02))
 	_player._steps.play()
+	get_tree().call_group("notebook", "learn", "row")
 	if _hands.is_empty():
 		_take_oars()
 
@@ -285,8 +286,11 @@ func _move(step: Vector2, turn: float) -> void:
 		if at.distance_to(_player.global_position) < 4.0 and into < -0.02:
 			jolt(Vector2(0.0, 0.03))
 	var goal := Vector3(step.x, 0, step.y)
+	var hit := KinematicCollision3D.new()
+	if test_move(before, Vector3.ZERO, hit) and hit.get_collider() != _player:          # 이미 닿아 낀 배는 조금씩 밀어 빼낸다
+		at += _off(hit)
+		before.origin = at
 	if goal:
-		var hit := KinematicCollision3D.new()
 		if test_move(before, goal, hit) and hit.get_collider() != _player:
 			var n := hit.get_normal()
 			n.y = 0.0
@@ -306,9 +310,13 @@ func _move(step: Vector2, turn: float) -> void:
 		goal = Vector3.ZERO
 		speed *= 0.5
 	var yaw := heading + turn
-	if turn and test_move(Transform3D(Basis(Vector3.UP, yaw), at + goal + Vector3.UP * 0.05), Vector3.ZERO):
-		yaw = heading
-		spin *= -0.3
+	if turn and test_move(Transform3D(Basis(Vector3.UP, yaw), at + goal + Vector3.UP * 0.05), Vector3.ZERO, hit):
+		var off := _off(hit)          # 돌다가 이물이나 고물이 닿으면 배가 밀려나며 마저 돈다
+		if test_move(Transform3D(Basis(Vector3.UP, yaw), at + goal + off + Vector3.UP * 0.05), Vector3.ZERO):
+			yaw = heading
+			spin *= -0.3
+		else:
+			goal += off
 	heading = wrapf(yaw, -PI, PI)
 	var to := at + goal
 	var level := Wilds.water_at(to)
@@ -323,6 +331,12 @@ func _move(step: Vector2, turn: float) -> void:
 		_player.global_position = to_global(SEAT + Vector3.DOWN * 0.3)
 		_player._yaw += wrapf(heading - before.basis.get_euler().y, -PI, PI)
 		_player.velocity = Vector3.ZERO
+
+
+func _off(hit: KinematicCollision3D) -> Vector3:
+	var n := hit.get_normal()
+	n.y = 0.0
+	return n.normalized() * clampf(hit.get_depth() + 0.01, 0.015, 0.05)
 
 
 func _shoal(at: Vector3) -> bool:

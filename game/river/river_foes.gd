@@ -59,6 +59,8 @@ func _is_night_band(band: String) -> bool:
 
 
 func _is_ripe(key: String) -> bool:
+	if RiverJobs.is_calm() and key.get_slice(" ", 0) == "bank":          # 등불을 띄운 밤
+		return false
 	return super(key) and (Day.night > 0.5 or not _is_night_band(key.get_slice(" ", 0)))
 
 

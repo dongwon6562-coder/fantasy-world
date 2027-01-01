@@ -30,5 +30,13 @@
 	"ambush_thanks_0": {
 		"shape": "ooooooaaaaoooooooeeeeeeeeeaaaaooooaaaaoooooooaaaaaaaaaaaaaaaaiiiiaaaooooooiiiieeeeeeeeeeeoooiiiieeeeaaaaaaeeeeeeeeoooooooooooiiiiieeeeeeeeeeeeeaaaaiiiiiiiaaaaaaaeeeeeaaaaoooooooo",
 		"open": "0279790999988887653000002407777432077776654544441000000000012776948942162886699799527758909989767637931116776666655300000001551898221499048999878974456887034855971666555555310000"
+	},
+	"town_0": {
+		"shape": "aaaaaaeeeeeaaaaaaaaaaaaaaaaaaaoooooooooooaaaaaaeeeeeaaaaaeeeeaaaaaiiiiieeeeoooooeeeeeeeeeeeiiiiiaaaaaaaaaaiiiiiiiieeeeeeeiiiiaaaaaaaaaaoooooooooo",
+		"open": "0006767984898866668800799889998776500047994159999873489660777523784459799998787766551000015774340653000555793102468931028038765555555666544200000"
+	},
+	"town_1": {
+		"shape": "iiiiioooooooiiiiooooiiiieeeeiiiiaaaaoooooooeeeeeeeeeeeeeeeeeeeooooeeeeiiiiaaaaeeeeeeeeaaaaaaaaoooooiiiiiiiiaaaaaaaaaeeeeeeaaaaaaaaaaiiiioooooooooooo",
+		"open": "0698800076216788787879977776349759850852117788875000000000012686876699573587700942347677888764005999799999863788860049812266773005899976554444400000"
 	}
 }

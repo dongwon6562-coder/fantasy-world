@@ -11,7 +11,7 @@ const FRIENDS := [
 	["dorothea", "vinzenz"], ["dorothea", "clemens"], ["marco", "dorothea"], ["vinzenz", "emil"], ["katharina", "emil"],
 	["mathilde", "ruben"], ["richard", "frida"], ["mathilde", "richard"], ["ruben", "heinrich"], ["dorothea", "richard"],
 	["brunhild", "oswald"], ["tamina", "oswald"], ["brunhild", "tamina"], ["alban", "brunhild"], ["tamina", "ruben"], ["johanna", "wolfram"], ["odilia", "florian"], ["wolfram", "hagen"], ["odilia", "viola"], ["johanna", "odilia"],
-	["hartwig", "gudrun"], ["benno", "gudrun"], ["benno", "walburga"], ["benno", "clemens"], ["gudrun", "wolfram"], ["hartwig", "griselda"], ["roswitha", "eckhart"], ["roswitha", "alrune"], ["roswitha", "ignaz"], ["alrune", "ignaz"], ["roswitha", "isolde"], ["velten", "bartolo"], ["bartolo", "hedwig"], ["hedwig", "runhild"], ["velten", "viola"],
+	["hartwig", "gudrun"], ["benno", "gudrun"], ["benno", "walburga"], ["benno", "clemens"], ["gudrun", "wolfram"], ["hartwig", "griselda"], ["roswitha", "eckhart"], ["roswitha", "alrune"], ["roswitha", "ignaz"], ["alrune", "ignaz"], ["roswitha", "isolde"], ["velten", "bartolo"], ["bartolo", "hedwig"], ["hedwig", "runhild"], ["velten", "viola"], ["leopold", "nadira"], ["erika", "bruno"], ["nadira", "bruno"], ["leopold", "erika"], ["nadira", "marco"],
 	["griselda", "anselm"], ["valeska", "anselm"], ["griselda", "dorothea"], ["anselm", "vinzenz"], ["valeska", "katharina"],
 ]
 const GOSSIP := "greta"          ## 이 사람이 알면 소문이 빨리 돈다

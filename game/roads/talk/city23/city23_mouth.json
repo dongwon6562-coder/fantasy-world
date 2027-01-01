@@ -34,5 +34,13 @@
 	"purse_lie_0": {
 		"shape": "iiiiieeeeaaaooooooooooooooooooooooooooiiiieeeeaaaaoooeeeeiiiiiiieeeeeeeeeeeeeeeeeeeeeeeeeoooeeeeeeeeoooaaaaeeeeeeeeeeeee",
 		"open": "079798888746004400000000000000000005984059004599998897440851013544311000000000000006788649785449687307775465555542100000"
+	},
+	"town_0": {
+		"shape": "ooooooeeeeeiiiioooooiiiiiiaaaaiiiiiiiiiiiiiiiiiiiaaaaaaaaaiiiiiiiiiiiiiiiiiiiiiiiooooaaaaaaaaaaeeeeeeeeeiiiiiiiiiiiiiiiioooooiiiiiaaaaiiiiieeeeeeiiiiiiiiieeeeeaaaaiiiiiiiiiiiiiii",
+		"open": "0008887763688880089872069886498689699963549999996337857770646456665421006986989006765577787560046655555543321000000000004896499999998547734723443787899888767660564454233543210000"
+	},
+	"town_1": {
+		"shape": "aaaaaaaaaaeeeeeeeeiiiiooooaaaaiiiieeeeeeeeeeeeooooiiiiiiiiiiiiiiiiiaaaaaaaaiiiiiiiiooooooooeeeeeaaaaaaaaiiiiiiiiiiaaaaaaaaaaaaaaaaaeeeeiiiieeeeiiiiaaaaiiiiiiiiieeeeeeeeeeeeeeeeee",
+		"open": "0476662599999549999999099999973986099536640002565443110000000000045749984606778858508888888897128888736743336863004444210000000000178757543777776344563376514366403365337753100000"
 	}
 }

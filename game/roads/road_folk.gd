@@ -2,6 +2,7 @@ class_name RoadFolk
 extends Crowd
 ## 길을 오가는 이름 없는 사람들. 혼자 걷는 나그네, 둘이나 셋이 함께 가는 사람들, 순찰하는 경비병, 말이 끄는 짐수레가 길을 따라 온다.
 ## 큰 도시의 인파(Crowd)와 같은 모형과 몸을 쓴다. 날마다 다섯 모습만 읽어 들이고, 플레이어가 넓은 땅을 떠나면 내려놓는다.
+## 다리 도시(RiverStreets) 안에서는 길 대신 거리를 채운다: 오가는 사람, 둘러서서 이야기하는 사람, 장터의 장사꾼.
 ## 멀리(100m 밖)에서 나타나 걸어오고, 멀어지면 사라진다. 갑작스러운 일은 RoadEvents가 이 사람들을 데려다 벌인다.
 
 const TOWNSFOLK: Array[String] = ["city13", "city26", "city19", "city22", "city14", "city29", "city20", "city23", "city28", "city11", "city24"]      ## 말이 있는 모습. 이웃한 넷이 같은 날 나온다
@@ -12,6 +13,9 @@ const FAR := 460.0               ## 한 번에 걷는 길이
 const OUT := 25.0                ## 넓은 땅을 떠나고 이만큼 지나면 내려놓는다
 const CART_SPEED := 1.25
 
+const TOWN_MORE := 3             ## 도시에서 더 읽는 모습의 수
+const TOWN := 36                 ## 낮에 거리를 오가는 사람
+
 static var here: RoadFolk
 
 var life := RoadLife.new()
@@ -20,6 +24,11 @@ var events := RoadEvents.new()
 var carts: Array[RoadCart] = []
 var parties := 0                 ## 지금 길에 있는 무리의 수
 
+var in_town := false
+var _thin := false               # 밤이나 비에 장사꾼이 들어갔는가
+var _filled := false             # 장터와 둘러선 사람들을 세웠는가
+var _roads: RoadWays
+var _streets: RiverStreets
 var _loading: Ahead
 var _wish: Array[int] = []       # 오늘의 모습
 var _wish_day := -1
@@ -40,7 +49,8 @@ func _find_ways() -> CityWays:
 
 
 func _ready() -> void:
-	ways = RoadWays.new()
+	_roads = RoadWays.new()
+	ways = _roads
 	super()
 	life.crowd = self
 	life.law = law
@@ -76,7 +86,7 @@ func player_at() -> Vector2:
 
 ## 넓은 땅의 바깥에 있는가
 func is_outdoors() -> bool:
-	return _player != null and Indoors.now() == "" and Wilds.holds(_player.global_position) and _player.global_position.x > 90.0 and not City.is_built() and not Deep.holds(_player.global_position)
+	return _player != null and Indoors.now() == "" and Wilds.holds(_player.global_position) and (in_town or _player.global_position.x > 90.0 and not City.is_built()) and not Deep.holds(_player.global_position)
 
 
 func line() -> RoadWays:
@@ -92,6 +102,21 @@ static func looks_of(day: int) -> Array[int]:
 	return out
 
 
+## 다리 도시에 들어서거나 떠날 때 거리와 길을 바꾼다
+func _mind_town() -> void:
+	var at := player_at()
+	var now := RiverStreets.holds(at, RiverStreets.LEFT if in_town else RiverStreets.NEAR) and _player.global_position.y > -30.0
+	if now == in_town:
+		return
+	_put_all_away()
+	in_town = now
+	_wish_day = -1
+	_next = 0.0
+	if now and _streets == null:
+		_streets = RiverStreets.new()
+	ways = _streets if now else _roads
+
+
 func _mind_looks(delta: float) -> void:
 	if not is_outdoors():
 		_away += delta
@@ -103,6 +128,9 @@ func _mind_looks(delta: float) -> void:
 		_put_all_away()
 		_wish_day = Day.count
 		_wish = looks_of(Day.count)
+		if in_town:
+			for i in TOWN_MORE:
+				_wish.insert(COMMON, LOOKS.find(TOWNSFOLK[posmod(Day.count * COMMON + COMMON + i, TOWNSFOLK.size())]))
 	if _ready_looks:
 		return
 	if _loading == null:
@@ -156,6 +184,8 @@ func clear() -> void:
 		if one.body != null:
 			one.body.rest()
 	walkers.clear()
+	_filled = false
+	_thin = false
 	for cart in carts:
 		cart.queue_free()
 	carts.clear()
@@ -174,6 +204,7 @@ func _process(delta: float) -> void:
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
 		return
+	_mind_town()
 	_mind_looks(delta)
 	if not _ready_looks:
 		return
@@ -183,7 +214,11 @@ func _process(delta: float) -> void:
 		for node in _nodes:
 			node.custom_aabb = AABB(Vector3(here_.x - 112.0, _player.global_position.y - 45.0, here_.y - 112.0), Vector3(224, 90, 224))
 	_next -= delta
-	if _next < 0.0:
+	if in_town:
+		if _next < 0.0:
+			_next = 1.5
+			_fill_town(here_)
+	elif _next < 0.0:
 		_next = randf_range(4.0, 11.0)
 		_sweep(here_)
 		if is_outdoors() and _making >= LOOKS.size() and parties < _wanted_parties() and not events.is_on():
@@ -197,6 +232,109 @@ func _process(delta: float) -> void:
 			node.multimesh.visible_instance_count = 0
 		return
 	super(delta)
+
+
+# ---------------------------------------------------------------- 다리 도시
+func _busy() -> float:
+	return BUSY.get(Day.PARTS[Day.part][0], 1.0) * (0.45 if Weather.rain > 0.3 else 1.0)
+
+
+## 거리를 채우거나 비운다. 눈앞에서 나타나거나 사라지지 않는다
+func _fill_town(at: Vector2) -> void:
+	for one in walkers.filter(func(who: Walker) -> bool: return who.hidden):
+		forget(one)
+	if _making < LOOKS.size():
+		return
+	var busy := _busy()
+	if _filled and _thin and busy > 0.6 and not _sees(RiverStreets.SQUARE, at):
+		for one in walkers.filter(func(who: Walker) -> bool: return who.doing in ["stand", "keep"]):
+			forget(one)
+		_open_market()
+		for group: Array in RiverStreets.GROUPS:
+			_gather(group)
+		_thin = false
+	if not _filled:
+		_filled = true
+		_open_market()
+		for group: Array in RiverStreets.GROUPS:
+			_gather(group)
+	for one in walkers:
+		if one.doing in ["stand", "keep"] and not one.fallen:
+			var out := busy > (0.55 if one.stall >= 0 else 0.3)
+			if not out and not _sees(one.at, at):
+				one.hidden = true
+				_thin = true
+	var many := walkers.filter(func(who: Walker) -> bool: return who.doing not in ["stand", "keep"]).size()
+	var wanted := maxi(roundi(TOWN * busy * share), 6)
+	if many > wanted + 3:
+		var spare := 4
+		for one in walkers:
+			if one.doing == "walk" and spare > 0 and not _sees(one.at, at):
+				one.hidden = true
+				spare -= 1
+		return
+	for i in mini(wanted - many, 8 if many > 4 else 60):
+		for tries in 5:
+			var street: String = "square" if _dice.randf() < 0.3 else _streets.lines.keys().pick_random()
+			var line: PackedVector2Array = _streets.lines[street]
+			var k := _dice.randi() % line.size()
+			if line[k].distance_to(at) < 9.0 or _sees(line[k], at):
+				continue
+			var path := _streets.walk(street, k, [1, -1].pick_random(), _dice.randf_range(70.0, 260.0))
+			if path.size() < 6:
+				continue
+			var guard := _dice.randf() < 0.10
+			var one := _new(_wish[-1] if guard else _plain())
+			one.lane = _dice.randf_range(-1.5, 1.5) if street != "square" else 0.3
+			_tag += 1
+			one.place = _tag
+			start(one, path)
+			break
+
+
+func _plain() -> int:
+	return _wish.slice(0, -1).pick_random()
+
+
+func _sees(where: Vector2, at: Vector2) -> bool:
+	return where.distance_to(at) < 95.0 and Seen.is_seen(Vector3(where.x, _streets.ground(where) + 1.0, where.y), 1.0, self)
+
+
+## 둘러서서 이야기하는 사람들
+func _gather(group: Array) -> void:
+	var middle := Vector2(group[0], group[1])
+	var turn := _dice.randf() * TAU
+	for i: int in group[2]:
+		var out := Vector2.from_angle(turn + TAU * i / group[2] + _dice.randf_range(-0.2, 0.2)) * (0.56 if group[2] == 2 else 0.72)
+		_post(_plain(), middle + out, middle, LISTEN if i else TALK)
+
+
+func _post(look: int, at: Vector2, face: Vector2, clip: int) -> Walker:
+	var one := _new(look)
+	_tag += 1
+	one.place = _tag
+	one.at = at
+	one.high = ways.ground(at)
+	one.doing = "stand"
+	one.face = atan2(face.x - at.x, face.y - at.y)
+	one.yaw = one.face
+	one.wait = _dice.randf_range(6.0, 16.0)
+	_play(one, clip)
+	one.mix = 1.0
+	return one
+
+
+## 장터의 장사꾼과 손님
+func _open_market() -> void:
+	for i in _streets.plan.stalls.size():
+		var stall: Dictionary = _streets.plan.stalls[i]
+		var back := Vector2(0, stall.back)
+		var keeper := _post(_plain(), stall.at + back * 1.0, stall.at - back * 3.0, STAND)
+		keeper.doing = "keep"
+		keeper.stall = i
+		for side: float in [-0.75, 0.55]:
+			if _dice.randf() < 0.7:
+				_post(_plain(), stall.at - back * 1.75 + Vector2(side + _dice.randf_range(-0.2, 0.2), 0), stall.at, BROWSE)
 
 
 ## 멀어진 사람과 빈 수레를 치운다
@@ -318,6 +456,9 @@ func start(one: Walker, path: PackedVector2Array, behind := 0) -> void:
 
 ## 길이 끝나거나 다른 데로 갈 때
 func _begin(one: Walker) -> void:
+	if in_town and one.next == "over":
+		_choose(one)
+		return
 	if one.next == "over":
 		if one.at.distance_to(player_at()) > LEVEL_TO[2]:
 			one.hidden = true
@@ -335,6 +476,13 @@ func _begin(one: Walker) -> void:
 func _choose(one: Walker) -> void:
 	one.face = NAN
 	var near := line().nearest(one.at)
+	if in_town:
+		one.path = line().walk(near.road, near.i, [1, -1].pick_random(), _dice.randf_range(70.0, 260.0))
+		one.step = 0
+		one.doing = "walk"
+		one.next = "over"
+		_asks += 1
+		return
 	var points: PackedVector2Array = line().lines[near.road]
 	var a := points[clampi(near.i + 6, 0, points.size() - 1)]
 	var b := points[clampi(near.i - 6, 0, points.size() - 1)]
@@ -368,11 +516,20 @@ func _live(one: Walker, delta: float, at: Vector2) -> void:
 			_turn_to_face(one, delta)
 			if one.chat <= 0.0 and one.doing in ["walk", "flee"]:
 				one.face = NAN
+			elif one.chat <= 0.0 and one.stall >= 0:
+				one.face = 0.0 if _streets.plan.stalls[one.stall].back < 0.0 else PI
 		_go_on(one, delta)
 		return
 	match one.doing:
 		"walk", "flee": _walk(one, delta, at)
 		"chase": _chase(one, delta, at)
+		"stand", "keep":
+			one.wait -= delta
+			if one.wait < 0.0:
+				one.wait = _dice.randf_range(6.0, 16.0)
+				_play(one, [STAND, TALK, LISTEN, BROWSE if one.stall >= 0 or one.clip == BROWSE else LISTEN][_dice.randi() % 4])
+			_give_way(one, delta, at)
+			_turn_to_face(one, delta)
 		"led": pass                          # 짐수레가 데리고 간다
 		_:
 			_give_way(one, delta, at)
@@ -386,6 +543,11 @@ func _walk(one: Walker, delta: float, at: Vector2) -> void:
 		_choose(one)
 		return
 	super(one, delta, at)
+	if in_town and one.at.distance_squared_to(at) < CLOSE * CLOSE:      # 거리에서는 서로 비켜 지나간다
+		for other in walkers:
+			var gap := one.at - other.at
+			if other != one and not other.hidden and gap.length_squared() < 0.6 and gap.length_squared() > 0.0001:
+				one.at += gap.normalized() * (0.78 - gap.length()) * minf(delta * 4.0, 1.0)
 
 
 ## 길을 따라, 무서운 것에서 멀어지는 쪽으로 달린다

@@ -1,0 +1,14 @@
+{
+	"brave_0": {
+		"shape": "iiiiiioooooooooiiiiaaaaaaaaaaaaaooooeeeeeeeeeeeiiiiiiiiiiaaaaeeeeeeeeiiiieeeeooooaaaaoooooooooo",
+		"open": "02697331689099999424678852887367877864000000228768077512266390000060088776887089733222653100000"
+	},
+	"dark_0": {
+		"shape": "aaaaaaiiiiiiiiaaaaiiiiiiaaaaaaaaaaiiiiiiiiieeeeeeeeeeeeeeeeeeeeooooooooooooooooooooooooooooeeeeeeeeeiiiiiiiiiiiiiiiaaaaiiiioooooooooo",
+		"open": "0398886439999888987336526652123367599689877066743662023667777876642222243210000000000069999996344899841034677766666065343256653100000"
+	},
+	"warm_0": {
+		"shape": "eeeeeeoooooaaaaiiiiiiaaaaaeeeeeiiiiiaaaaaaaaaaiiiiaaaaaaaaaaaaaaaeeeeeoooooooooooiiiiiiioooooaaaaaeeeeeeoooooeeeeeeeeeeeeeeeeeeeeeeeeeiiiiiiiiiiieeeeeaaaaiiiiioooooaaaaiiiiioooooooooo",
+		"open": "032899999975470003228782240077538999999987631566542100000000256777443677770000387851112998358999995232568882777314433210000000000001899799711267699986888777888627980877746665443100000"
+	}
+}
