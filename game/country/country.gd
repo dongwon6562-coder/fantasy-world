@@ -163,6 +163,16 @@ static func water_at(at: Vector3) -> float:
 	return up if level > 0 and up > height(at.x, at.z) else -INF
 
 
+## 물이 흐르는 쪽과 세기(0~1). 호수와 바다, 물이 없는 곳은 0
+static func flow_at(at: Vector3) -> Vector2:
+	var key := here._cell(at.x, at.z)
+	if Wilds.fine(at.x, at.z) or not here._cells.has(key):
+		return Vector2.ZERO
+	var p := Vector2i(((Vector2(at.x, at.z) - here.origin - Vector2(key) * CELL) / 8.0).round()).clamp(Vector2i.ZERO, Vector2i(N / 2 - 1, N / 2 - 1))
+	var k := (p.y * N / 2 + p.x) * 2 + N * N / 2
+	return Vector2(here._cells[key].w.decode_s8(k), here._cells[key].w.decode_s8(k + 1)) / 127.0
+
+
 ## 풀처럼 땅의 그림을 함께 읽는 것에 그림을 입힌다. 창이 옮겨 가면 함께 옮긴다
 func dress(look: ShaderMaterial) -> void:
 	_looks.append(look)

@@ -9,6 +9,7 @@ const NORTH := "res://wilds/models/north.glb"        ## 북쪽 산지의 것(art
 const WHITE := "res://wilds/models/white.glb"        ## 하얀 절벽과 나루의 것(art/wilds/white_places.py)
 const WAR := "res://wilds/models/war.glb"            ## 옛 전쟁의 들의 것(art/wilds/war_places.py)
 const WOOD := "res://wilds/models/wood.glb"          ## 고목 숲의 것(art/wilds/wood_places.py)
+const RIVERSIDE := "res://wilds/models/river.glb"     ## 큰 강과 다리 도시의 것(art/wilds/river_places.py)
 const WIND := "res://wilds/models/wind.glb"          ## 바람 언덕의 것(art/wilds/wind_places.py)
 const HIDDEN := "res://roads/models/hidden.glb"    ## 길가에 숨은 곳(art/roads/places.py)
 const KORNAU := Vector2(856, -300)
@@ -162,7 +163,7 @@ func _init() -> void:
 static func gather() -> void:
 	if not pieces.is_empty():
 		return
-	for file: String in [MODEL, SOUTH, NORTH, WHITE, WAR, WOOD, WIND, HIDDEN, WildThings.MODEL, MountainThings.MODEL]:
+	for file: String in [MODEL, SOUTH, NORTH, WHITE, WAR, WOOD, WIND, RIVERSIDE, HIDDEN, WildThings.MODEL, MountainThings.MODEL]:
 		var all: Node = load(file).instantiate()
 		for node: MeshInstance3D in all.find_children("*", "MeshInstance3D", true, false):
 			var name := String(node.name).split("__")
