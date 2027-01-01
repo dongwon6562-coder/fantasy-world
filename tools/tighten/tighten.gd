@@ -2,15 +2,17 @@ extends SceneTree
 ## 다 만든 게임 데이터(.pck)를 더 촘촘히 담는다. 내용은 한 글자도 바뀌지 않는다.
 ## 쓰는 법: godot --headless --path tools/tighten -s tighten.gd -- <파일.pck의 절대 경로>
 ##
-## Godot은 모형을 4KB씩 끊어 빠르게 압축한다. 여기서는 256KB씩 끊어 가장 세게 다시 압축한다.
+## Godot은 모형을 4KB씩 끊어 빠르게 압축한다. 여기서는 1MB씩 끊어 가장 세게 다시 압축한다.
+## 그래픽 칩이 읽는 그림(.ctex)은 압축하지 않고 담으므로, 같은 화소를 압축되는 그림 파일(.res)로 옮겨 담고 .import가 그것을 가리키게 한다.
 ## 읽는 쪽은 파일에 적힌 크기를 따르므로 게임은 고칠 것이 없다. 압축되지 않은 목소리도 압축해 담고,
 ## 내용이 똑같은 파일은 한 벌만 남긴다.
 
-const BLOCK := 256 * 1024
+const BLOCK := 1024 * 1024
 const ALIGN := 32
 const ENCRYPTED := 1
 
 var _jobs: Array[Dictionary] = []
+var _moved := {}          ## 옮겨 담은 그림: 옛 이름 -> 새 이름
 
 
 func _init() -> void:
@@ -42,6 +44,13 @@ func _tighten(path: String) -> String:
 		if one.flags & ENCRYPTED:
 			return "잠긴 파일이 있음"
 		_jobs.append(one)
+	for one in _jobs:
+		var name: String = one.name.get_string_from_utf8()
+		if name.ends_with(".ctex") and one.size > 72:
+			from.seek(one.at)
+			if _is_plain_picture(from.get_buffer(64)):
+				one.picture = true
+				_moved[name.get_file()] = name.get_file().trim_suffix("ctex") + "res"
 	from.seek(0)
 	var top := from.get_buffer(head)
 
@@ -58,6 +67,10 @@ func _tighten(path: String) -> String:
 			before += one.size
 			if one.name.get_string_from_utf8().ends_with(".oggvorbisstr"):
 				_press_sound(one)
+			elif one.has("picture"):
+				_press_picture(one)
+			elif one.name.get_string_from_utf8().ends_with(".import"):
+				_point(one)
 		var task := WorkerThreadPool.add_group_task(func(i: int) -> void: _press(part[i]), part.size())
 		WorkerThreadPool.wait_for_group_task_completion(task)
 		for one in part:
@@ -135,14 +148,62 @@ func _press_sound(one: Dictionary) -> void:
 	_keep(one, FileAccess.get_file_as_bytes("user://out.res"))
 
 
+## 머리글 뒤에 화소가 그대로 이어지는 그림인가. 짜임은 엔진의 CompressedTexture2D와 같다
+func _is_plain_picture(data: PackedByteArray) -> bool:
+	return data.slice(0, 4).get_string_from_ascii() == "GST2" and data.decode_u32(4) == 1 and data.decode_u32(36) == 0
+
+
+func _press_picture(one: Dictionary) -> void:
+	var data: PackedByteArray = one.data
+	var image := Image.create_from_data(data.decode_u16(40), data.decode_u16(42), data.decode_u32(44) > 0, data.decode_u32(48) as Image.Format, data.slice(52))
+	if image == null or image.is_empty() or image.get_data() != data.slice(52) or image.get_mipmap_count() != data.decode_u32(44):
+		one.bad = true
+		return
+	if ResourceSaver.save(ImageTexture.create_from_image(image), "user://out.res", ResourceSaver.FLAG_COMPRESS) != OK:
+		one.bad = true
+		return
+	var again := ResourceLoader.load("user://out.res", "", ResourceLoader.CACHE_MODE_IGNORE) as ImageTexture
+	if again == null or again.get_image().get_data() != image.get_data() or again.get_image().get_format() != image.get_format():
+		one.bad = true
+		return
+	_replace(one, FileAccess.get_file_as_bytes("user://out.res"))
+	var name: String = one.name.get_string_from_utf8()
+	one.name = _named(name.get_base_dir().path_join(_moved[name.get_file()]), one.name.size())
+
+
+## 그림의 .import가 옮겨 담은 파일을 가리키게 한다
+func _point(one: Dictionary) -> void:
+	var text: String = one.data.get_string_from_utf8()
+	var found := false
+	for line in text.split("\n"):
+		if line.begins_with("path") and line.contains(".ctex\""):
+			var file := line.get_slice("\"", 1).get_file()
+			if _moved.has(file):
+				text = text.replace(file, _moved[file])
+				found = true
+	if found:
+		_replace(one, text.replace("type=\"CompressedTexture2D\"", "type=\"ImageTexture\"").to_utf8_buffer())
+
+
+## 묶음의 목록은 이름을 네 바이트의 배수로 채워 적는다
+func _named(name: String, _before: int) -> PackedByteArray:
+	var out := name.to_utf8_buffer()
+	while out.size() % 4:
+		out.append(0)
+	return out
+
+
 func _notes(sound: AudioStreamOggVorbis) -> Array:
 	var lines := sound.packet_sequence
 	return [lines.packet_data, lines.granule_positions, lines.sampling_rate, sound.loop, sound.loop_offset, sound.bpm, sound.beat_count, sound.bar_beats]
 
 
 func _keep(one: Dictionary, data: PackedByteArray) -> void:
-	if data.size() >= one.data.size():
-		return
+	if data.size() < one.data.size():
+		_replace(one, data)
+
+
+func _replace(one: Dictionary, data: PackedByteArray) -> void:
 	one.data = data
 	var hash := HashingContext.new()
 	hash.start(HashingContext.HASH_MD5)

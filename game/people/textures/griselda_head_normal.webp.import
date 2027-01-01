@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/griselda_head_normal.webp-cbe9d83f2ff937b1793
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=2
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

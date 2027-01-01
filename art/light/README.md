@@ -76,3 +76,15 @@
 - 새 사람 스물셋의 얼굴 그림이 `compress/mode=0`으로 들어가 메모리를 네 배로 쓰고 멀리서 자글거렸다. 새 그림은 꼭 `compress/mode=2`와 `mipmaps/generate=true`로 담는다.
 - `tools/tighten` 다 만든 `.pck`의 모형과 소리를 256KB씩 끊어 가장 세게 다시 압축한다. 내용은 그대로이고 풀어서 같은지 확인한 다음 적는다. `tools/build_ios.sh`가 앱을 만들 때마다 돌리며 5분쯤 걸린다.
 - 벌판의 먼 바위도 덩이로 묶어 그린다(`wild_trees.gd`의 `_bind`). 밀밭 마을에서 서쪽을 볼 때 그리는 횟수가 1,094 → 896번이다.
+
+## 모습은 그대로, 담는 크기만 작게 (0.1.70)
+
+- `game/system/lean_mesh.gd` 모형을 가져올 때마다 저절로 돈다(`.glb.import`의 `import_script/path`. `honest_lod.gd`를 쓰는 모형은 그것이 부른다). 새 모형의 `.import`에도 이 둘 가운데 하나를 꼭 적고, `meshes/create_shadow_meshes=false`로 둔다. 그림자 모양은 벌판의 모형에서 크기의 3분의 1이 넘었다.
+  점을 삼각형이 쓰는 차례로 다시 세우고, 자리를 0.4mm(뼈로 움직이는 것은 0.12mm), 결을 반 도에서 자르고, 앞 단계와 삼각형 수가 비슷한 LOD를 뺀다. 표정을 짓는 조각은 셰이더가 점의 번호를 읽으므로 차례를 바꾸지 않는다.
+- `art/light/lean.gd` 따로 구워 둔 모형(`_light.res`, `_far.res`, 인파, 옷)에도 같은 일을 한다. `light.gd`나 `crowd.gd`를 돌린 다음에 돌린다.
+- `game/system/height_pack.gd` 벌판의 높이(`wilds/height.res`)를 손실 없는 webp로 담는다. 34 -> 14MB이고 값은 한 자리도 달라지지 않는다.
+- 부딪히는 모양이 되는 조각(`__solid`, `collision.glb`, 숲과 산의 땅)은 점을 건드리지 않는다. 0.4mm만 어긋나도 나무 위 마을의 계단에서 걸렸다.
+- 부딪히기만 하는 모형(`collision.glb`)은 `meshes/generate_lods=false`.
+- 재 보고 그만둔 것: 빛 지도를 ASTC 6x6이나 8x8로 담으면 90~130MB가 줄지만, 조각의 가장자리에서 빛이 평균 2~4%, 군데군데 10% 넘게 달라진다. 목소리를 낮은 음질로 다시 담으면 70MB가 준다(PESQ 4.4). 둘 다 지금은 그대로 둔다.
+- `tools/tighten` 이제 그래픽 칩이 읽는 그림도 압축한다. `.ctex`는 압축되지 않아서, 같은 화소를 `.res`(ImageTexture)로 옮겨 담고 `.import`가 그것을 가리키게 한다. ASTC 그림은 20%쯤 줄고 화소는 그대로다. 그래서 만든 앱에서는 이런 그림이 `CompressedTexture2D`가 아니고, 크기(`get_size`)도 블록에 맞춘 크기로 나온다. 코드에서 그림의 크기를 쓰지 않는다.
+- 벌판의 `relief.png`, `sunny.png`는 칩이 읽는 형식으로 담아 메모리 100MB를 아낀다. 자리를 숫자로 읽는 `cover`, `crop`, `path`는 그대로다.
