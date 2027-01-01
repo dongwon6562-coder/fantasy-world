@@ -292,6 +292,9 @@ def giantbier():
     for i in range(26): x, z = g.uniform(-7.5, 7.5), g.choice([-1, 1]) * g.uniform(3.6, 5.2); put(n, ("clay", "bronze", "gold", "clay")[i % 4], turn(stone((.5, .55, .5) if i % 4 in (0, 3) else (.34, .12, .34), i % 9, sub=3), i, (x, .22 if i % 4 in (0, 3) else .06, z)), tone=g.uniform(.6, 1))
     put(n, "driftwood", log((-7.6, .2, 4.9), (3.4, 3.1, 6.6), (.26, .52), 5, sides=12)[0], tone=.7)          # 벽에 기댄 거인의 몽둥이
     for i in range(9): f = .72 + .03 * i; p = V(-7.6, .2, 4.9) * (1 - f) + V(3.4, 3.1, 6.6) * f; q = i * 2.3; rod(n, "iron", p, p + V(.1, np.sin(q), np.cos(q)) * .85, .06, 6, .8)
+    for (p, q), parts in H.S.items():
+        if p == n and q not in ("solid", "ember"):
+            for v, t, uv, nn, c in parts: c[:, 0] *= .23
 
 
 def ribs_():
@@ -313,11 +316,18 @@ def springrims():
     n = "springrims"; g = rng(1921); d = np.load(OUT + "/wind.npz"); Hh, (ox, oz) = d["H"], d["at"]; gr = lambda x, z: bil(Hh, (x - ox) / 4, (z - oz) / 4); o = np.array([-855., 3852.])
     for i, (a, c, r) in enumerate(T.SPRINGS):
         y = T.LEVEL[i]
-        m = 72; rows = []
+        m = 160; rows = []; es = []
         for k in range(m + 1):
             q = (k % m) / m * TAU; w = V(np.cos(q) * 1.15, np.sin(q)); w = w / np.hypot(*w) * (1 / np.hypot(np.cos(q) / 1, np.sin(q))); e = r * .6
             while e < r * 1.5 + 9 and gr(a + w[0] * e, c + w[1] * e) < y - .02: e += .25
-            f = .5 * np.sin(q * 9 + i) + .35 * np.sin(q * 23 + 2 * i); prof = [(-2.6, -1.1), (-1.3 + .4 * f, -.34), (-.9 + .4 * f, -.05), (-.35 + .3 * f, .12), (.5 + .3 * f, .20), (1.5 + .5 * f, .17), (2.9 + .6 * f, -.35)]; rows.append([(a + w[0] * (e + u) - o[0], (y + h) if h > -.3 else max(y + h, gr(a + w[0] * (e + u), c + w[1] * (e + u)) - .25) if u < 0 else min(gr(a + w[0] * (e + u), c + w[1] * (e + u)) - .08, y + .1), c + w[1] * (e + u) - o[1]) for u, h in prof])
+            es.append((w, e))
+        from scipy.ndimage import gaussian_filter1d, maximum_filter1d
+        E_ = np.array([q[1] for q in es[:-1]]); E_ = gaussian_filter1d(.5 * E_ + .5 * maximum_filter1d(E_, 7, mode="wrap"), 3.2, mode="wrap"); E_ = np.append(E_, E_[0])
+        for k in range(m + 1):
+            q = (k % m) / m * TAU; w, e = es[k][0], E_[k]
+            f = .5 * np.sin(q * 9 + i) + .35 * np.sin(q * 23 + 2 * i); prof = [(-3.6, -1.4), (-1.3 + .4 * f, -.34), (-.9 + .4 * f, -.05), (-.35 + .3 * f, .12), (.5 + .3 * f, .20), (1.5 + .5 * f, .17), (2.9 + .6 * f, -.35)]; prof = [(-3.6, -1.4), (-1.3 + .3 * f, -.34), (-.9 + .3 * f, -.05), (-.35 + .3 * f, .12), (.5 + .3 * f, .20), (1.4 + .5 * f, .17), (2.2 + .7 * f, .08), (2.5 + .8 * f, -.4)]
+            at = lambda u: gr(a + w[0] * (e + u), c + w[1] * (e + u))
+            rows.append([(a + w[0] * (e + u) - o[0], y + h if j < 3 else (max(y + h, at(u) + (.13, .15, .13, .07)[j - 3]) if j < 7 else at(u) - .35), c + w[1] * (e + u) - o[1]) for j, (u, h) in enumerate(prof)])
         P = np.array(rows, float); P[..., 1] += .05 * fbm(P[..., 0] * .9, P[..., 2] * .9, 1925, 3); skin(n, "travertine", P, 1.5, out=UP, tone=1.0)
         for k in range(26): R_ = rows[g.integers(m)]; u = R_[g.integers(1, 6)]; s = g.uniform(.3, .9); put(n, "travertine", turn(stone((s * 1.5, s * .5, s), int(g.integers(20)), sub=3), g.uniform(0, 6), (u[0], u[1] + .04, u[2])), tone=g.uniform(.85, 1.08))
     for i in range(16): t = i / 15; x, z = -838 - 14 * t, 3812 + 34 * t + 2 * np.sin(i); put(n, "travertine", turn(block((1.1, .3, .8), i, sub=3), i * .7, (x - o[0], gr(x, z) + .03, z - o[1])), tone=.95)
@@ -474,7 +484,6 @@ def echocave():
     for (p, q), parts in H.S.items():          # 안으로 들수록 어둡다
         if p.split("@")[0] == n and q != "solid":
             for v, t, uv, nn, c in parts: c[:, 0] *= np.where((np.abs(v[:, 0]) < 3.9) & (v[:, 1] < 7.4), np.interp(v[:, 2], [-7, -3, 2.5], [.10, .28, 1.]), 1.)
-    for k in range(7): rod(n, "wool_red" if k % 2 else "wool_white", (-2.5, 1.2 + k * .16, -7.7 + .05 * k), (-1.2 + .1 * k, 1.3 + k * .15, -7.78), .03, 5, .7)
 
 
 ALL = [woolhouse, woolhouse_b, woolhigh, weavehall, dyerack, dyevats, shearbench, windmast, pinwheel, terracewalls, windarch, singstone_a, singstone_b, singstone_c, cliffwing, cliffnest, cliffgate, griffinnest, gianttomb, giantbier, ribs_, springrims, bathhouse, wingdeck, wingworn, kitepost, kite_a, kite_b, kite_c, tornsails, millruin, giantkitchen, stillbells, echocave]

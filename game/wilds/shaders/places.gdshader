@@ -95,6 +95,8 @@ void fragment() {
 	vec3 light = under_canopy(wn, 0.94) * mix(0.50, 1.0, clamp(here.y * 0.8 + 0.6, 0.0, 1.0));
 	vec3 wv = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
 	ALBEDO = a * mix(0.65, 1.0, ao) * (1.0 - metal * 0.6);
+	// 해의 그림자가 닿지 않는 먼 데서도, 깊은 안쪽이 볕을 받은 듯 환해지지 않게 한다
+	ALBEDO *= 1.0 - 0.94 * smoothstep(34.0, 46.0, -VERTEX.z) * (1.0 - smoothstep(0.24, 0.30, COLOR.r));
 	ROUGHNESS = rough;
 	METALLIC = metal * 0.6;
 	SPECULAR = 0.25 * (1.0 - reed);
