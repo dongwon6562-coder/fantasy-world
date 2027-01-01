@@ -22,6 +22,9 @@ static func dress(scene: Node) -> void:
 		var mesh := node.mesh as ArrayMesh
 		if mesh == null or mesh.get_blend_shape_count() > 0:
 			continue
+		if String(node.name).contains("solid"):          # 부딪히는 모양이 된다. 0.4mm만 어긋나도 계단에서 걸린다
+			mesh.shadow_mesh = null
+			continue
 		if not done.has(mesh):
 			done[mesh] = tidy(mesh, node.has_meta("face"))
 		node.mesh = done[mesh]
