@@ -486,6 +486,8 @@ static func name_at(at: Vector3) -> String:
 		wood = WindLand.name_at(at)
 	if wood == "":
 		wood = RiverLand.name_at(at)
+	if wood == "":
+		wood = LordLand.name_at(at)
 	return wood if wood else "아우렌펠트"
 
 

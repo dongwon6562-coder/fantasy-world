@@ -5,6 +5,7 @@ extends Node3D
 const TONGUES := [[0.0, 0.0, 1.00, 1.55], [0.22, 0.24, 0.72, 1.05], [-0.26, 0.16, 0.80, 1.20], [0.05, -0.28, 0.66, 0.95]]
 
 var _light := OmniLight3D.new()
+var glow := 1.0                  ## 등불의 밝기(불이 여럿인 방에서는 낮춘다)
 var _much := 0.0
 var _want := 1.0
 var _wait := 0.0
@@ -57,4 +58,4 @@ func _process(delta: float) -> void:
 	for flame in _flames:
 		flame.scale.y = maxf(flame.get_meta("tall") * smoothstep(0.0, 1.0, _much), 0.01)
 	var now := Time.get_ticks_msec() * 0.001
-	_light.light_energy = _much * 6.5 * (0.88 + 0.12 * sin(now * 9.0 + position.x) * sin(now * 4.3 + position.z))
+	_light.light_energy = _much * 6.5 * glow * (0.88 + 0.12 * sin(now * 9.0 + position.x) * sin(now * 4.3 + position.z))
