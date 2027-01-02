@@ -32,7 +32,7 @@ const LOOKS := {
 	"sapling": ["needles", "needles", {tint = Color(2.2, 2.0, 1.5), translucency = 0.25, tall = 100.0, sway = 0.02, card_fade = 0.12}],
 	"fern": ["needles", "res://alley/textures/fern_02", {grassy = true, bough = 0.28, tint = Color(0.95, 1.0, 0.80), tall = 100.0, sway = 0.025, card_fade = 0.0, translucency = 0.6}],
 	"tuft": ["needles", "res://alley/textures/grasscard", {grassy = true, bough = 0.28, tint = Color(0.95, 0.90, 0.55), tall = 100.0, sway = 0.07, card_fade = 0.2, normal_depth = 0.0, alpha_boost = 1.6, ambient = 1.3}],
-	"boulder": ["solid", "rock_moss_set_01", {moss = 0.55, grit = 1.0}], "stone": ["solid", "rock_moss_set_02", {moss = 0.25, water_line = 0.18}],
+	"boulder": ["solid", "rock_moss_set_01", {moss = 0.55, grit = 1.0}], "stone": ["solid", "rock_moss_set_02", {moss = 0.25, water_line = 0.18, grit = 0.5}],
 	"step": ["solid", "rock_moss_set_02", {moss = 0.0, water_line = -0.03}],
 	"bridge": ["solid", "res://alley/textures/plank", {tint = Color(0.62, 0.54, 0.46), moss = 0.35}], "rod": ["solid", "res://alley/textures/timber", {tint = Color(0.75, 0.55, 0.36), moss = 0.0, bough = 0.0}],
 	"bramble": ["needles", "res://alley/textures/nettle_plant", {grassy = true, bough = 0.28, tint = Color(0.80, 0.86, 0.62), tall = 100.0, sway = 0.02, card_fade = 0.0, translucency = 0.5}],
@@ -215,6 +215,9 @@ func _look(piece: String) -> ShaderMaterial:
 		for name: String in look[2]:
 			var value: Variant = look[2][name]
 			material.set_shader_parameter(name, Vector3(value.r, value.g, value.b) if value is Color else value)
+		if look[2].has("grit"):          # 가까이서 얹는 돌의 결
+			material.set_shader_parameter("grit_tex", load("res://mountain/textures/cliff.webp"))
+			material.set_shader_parameter("grit_detail", load("res://mountain/textures/cliff_n.webp"))
 		_materials[key] = material
 	return _materials[key]
 
