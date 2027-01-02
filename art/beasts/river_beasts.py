@@ -201,4 +201,5 @@ def serpent():
     M.save(os.path.join(OUT, "serpent.glb"))
 
 
-for name in WANT or ("croc", "crab", "serpent"): globals()[name]()
+if __name__ == "__main__":
+    for name in WANT or ("croc", "crab", "serpent"): globals()[name]()

@@ -17,6 +17,7 @@ uniform vec3 pelt = vec3(1.0);             // 털가죽의 빛깔을 곱한다
 uniform vec3 hide = vec3(0.30, 0.225, 0.155);   // 살갗의 빛깔
 instance uniform float lie = 0.0;      // 나뭇결이 z쪽으로 뻗은 것(통나무, 빗장)
 uniform float wet = 0.0;               // 물에 젖어 번들거리는 정도(물에 빠져 죽은 이들)
+uniform float oozing = 0.0;             // 갓 흘러내린 젖은 진흙(진흙 사람): 갈라지지 않고 아래로 흐른 결이 있다
 uniform float stone_all = 0.0;         // 1이면 불씨와 빈 속 말고는 모두 돌이다(돌 기사)
 uniform float black = 0.0;             // 검게 그을린 쇠(검은 기수)
 uniform float clean = 0.0;             // 잘 닦은 쇠와 새 천(마상 시합의 기사)
@@ -76,6 +77,14 @@ void fragment() {
 		c = mix(soil, vec3(0.018, 0.011, 0.007), crack * 0.85);
 		c = mix(c, vec3(0.034, 0.055, 0.014) * (0.5 + 1.4 * fine), smoothstep(0.60, 0.80, big * 0.7 + max(up, 0.0) * 0.32 + mid * 0.14));     // 이끼
 		bump = clay * 1.6 + mid * 0.7 + fine * 0.35 - crack * 1.2;
+		if (oozing > 0.0) {
+			float run = value_noise(vec2(at.x * 31.0 + at.z * 23.0 + big * 4.0, at.y * 5.0 + mid * 1.5)) * 0.6 + value_noise(vec2(at.x * 67.0 - at.z * 59.0, at.y * 7.0 + 3.0)) * 0.4;
+			float thick = smoothstep(0.35, 0.62, run * 0.7 + big * 0.35);
+			c = mix(vec3(0.020, 0.0145, 0.0095), vec3(0.066, 0.049, 0.032), thick) * (0.65 + 0.7 * clay);
+			bump = run * 1.1 + mid * 0.9 + clay * 1.1;
+			rough = 0.86;
+			crack = 0.0;
+		}
 		caked = 0.0;
 	} else if (cloth) {
 		vec3 w = wrapped(weave_tex, at * 5.5, rest);
