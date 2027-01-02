@@ -79,7 +79,7 @@ void fragment() {
 		white = snow * smoothstep(0.53, 0.66, clump + 0.16 * wn.y + 0.10 * (ao - 0.5) + 0.06 * (open - 0.5)) * mix(0.55, 0.80, open) * bough;
 		a = mix(a, SNOW, white);
 	}
-	float sun = sunbeams(world_pos, open) * mix(0.55, 1.0, ao);
+	float sun = cloud_shade(world_pos.xz, length(VERTEX)) * sunbeams(world_pos, open) * mix(0.55, 1.0, ao);
 	ALBEDO = a * (1.0 - SNOW_CALM * white) * sun;
 	ROUGHNESS = 1.0;
 	BACKLIGHT = a * vec3(0.95, 1.0, 0.40) * translucency * sun;

@@ -65,7 +65,12 @@ void fragment() {
 		vec3 t = texture(turf_tex, at.xz * 0.42).rgb;
 		vec4 d = texture(turf_detail, at.xz * 0.42);
 		float g = dot(t, vec3(0.33));
-		a += mix(meadow(at.xz), heather(at.xz), tone.y * smoothstep(0.25, 0.60, mid * 0.6 + fine * 0.4) * (at.z > 2760.0 ? 0.80 * smoothstep(14.0, 46.0, away) : 0.85)) * mix(0.30 + 2.7 * g, 1.0, fade * 0.7) * mix(vec3(0.20, 0.25, 0.16), vec3(1.0), smoothstep(10.0, 56.0, away) * 0.86 + 0.14 * smoothstep(0.35, 0.7, mid)) * turf;      // 풀이 서 있는 가까운 땅은 그늘져 있다
+		a += mix(meadow(at.xz), heather(at.xz), tone.y * smoothstep(0.25, 0.60, mid * 0.6 + fine * 0.4) * (at.z > 2760.0 ? 0.80 * smoothstep(14.0, 46.0, away) : 0.85)) * mix(0.04 + 3.6 * g, 1.0, fade * 0.7) * mix(vec3(0.20, 0.25, 0.16), vec3(1.0), smoothstep(10.0, 56.0, away) * 0.86 + 0.14 * smoothstep(0.35, 0.7, mid)) * turf;      // 풀이 서 있는 가까운 땅은 그늘져 있다
+		// 풀 포기를 그리지 않는 먼 풀밭도 포기마다 그늘이 지고 마른 이삭이 얼룩진다
+		float tuft = fine * 0.5 + mid * 0.3 + broad * 0.2;
+		float beyond = smoothstep(36.0, 110.0, away) * smoothstep(1100.0, 300.0, away) * turf;
+		a *= mix(1.0, 0.50 + 0.96 * smoothstep(0.22, 0.78, tuft), beyond);
+		a = mix(a, a * vec3(1.28, 1.10, 0.86), beyond * smoothstep(0.52, 0.74, mid * 0.5 + broad * 0.5));
 		vec2 dn = d.xy * 2.0 - 1.0;
 		bump += vec3(dn.x, 0.0, -dn.y) * turf * mix(0.9, 0.25, fade);
 		rough += turf;
@@ -217,7 +222,7 @@ void fragment() {
 	float open = cover.a;
 	float sky = form.b * mix(0.55, 1.0, open);
 	float ao = mix(0.35, 1.0, hole);
-	float sun = in_sun(uv, time) * mix(sunbeams(at, open), 1.0, smoothstep(0.75, 0.98, open));
+	float sun = cloud_shade(at.xz, away) * in_sun(uv, time) * mix(sunbeams(at, open), 1.0, smoothstep(0.75, 0.98, open));
 #ifdef COUNTRY
 	sun = max(sun, 0.85 * night);          // 밤에는 등불과 버섯의 빛이 숲 바닥에 떨어진다
 #endif

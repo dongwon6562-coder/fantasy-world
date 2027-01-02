@@ -6,9 +6,9 @@ import oak
 from oak import *          # noqa: F403
 
 KINDS = {
-    "giant_a": (dict(seed=52, high=23.5, r=1.62, fork=10, spread=1.10, limb=13.5, rise=.15, wild=.15, flare=1.55, lean=.012, low=0), [(28, .15, 2, .62, 3.1), (12, .26, 4, .26, 4.6)]),
-    "giant_b": (dict(seed=67, high=20.0, r=1.95, fork=10, spread=1.18, limb=13.5, rise=.14, wild=.16, flare=1.6, lean=.02, low=0), [(28, .15, 2, .62, 3.0), (12, .26, 4, .26, 4.5)]),
-    "giant_c": (dict(seed=83, high=29.0, r=1.85, fork=11, spread=1.14, limb=13.0, rise=.15, wild=.10, flare=1.5, lean=.006, low=0), [(28, .15, 2, .62, 3.1), (12, .26, 4, .26, 4.6)]),          # 사람이 집을 얹는 나무
+    "giant_a": (dict(seed=52, high=23.5, r=1.62, fork=10, spread=1.10, limb=13.5, rise=.15, wild=.15, flare=1.55, lean=.012, low=0), [(28, .15, 2, .92, 2.8), (12, .26, 4, .44, 4.2)]),
+    "giant_b": (dict(seed=67, high=20.0, r=1.95, fork=10, spread=1.18, limb=13.5, rise=.14, wild=.16, flare=1.6, lean=.02, low=0), [(28, .15, 2, .92, 2.7), (12, .26, 4, .44, 4.1)]),
+    "giant_c": (dict(seed=83, high=29.0, r=1.85, fork=11, spread=1.14, limb=13.0, rise=.15, wild=.10, flare=1.5, lean=.006, low=0), [(28, .15, 2, .92, 2.8), (12, .26, 4, .44, 4.2)]),          # 사람이 집을 얹는 나무
 }
 
 

@@ -92,6 +92,7 @@ void fragment() {
 	}
 	a = mix(a, grey * vec3(0.92, 1.28, 0.42) * 1.15, season.z * 0.6 * (1.0 - woody));
 
+	a = mix(a, vec3(dot(a, vec3(0.3, 0.59, 0.11))) * mix(vec3(1.06, 0.98, 0.72), vec3(0.50, 0.60, 0.66), night), (1.0 - daylight) * mix(0.38, 0.72, night));          // 어두우면 눈이 잎의 푸른빛을 잘 못 본다
 	a *= 1.0 - 0.22 * wet;
 
 	vec2 nxy = d.xy * 2.0 - 1.0;
@@ -107,9 +108,10 @@ void fragment() {
 	}
 	// 해를 등진 쪽에서 보면 잎을 뚫고 온 어두운 빛만 보인다
 	float facing = smoothstep(-0.6, 0.6, dot(n, VIEW));
-	ALBEDO = a * (1.0 - SNOW_CALM * white) * mix(0.6, 1.0, ao) * mix(vec3(0.95, 1.0, 0.48) * through, vec3(1.0), max(facing, white));
+	float shade = cloud_shade(world_pos.xz, length(VERTEX));
+	ALBEDO = a * shade * (1.0 - SNOW_CALM * white) * mix(0.6, 1.0, ao) * mix(vec3(0.95, 1.0, 0.48) * through, vec3(1.0), max(facing, white));
 	ROUGHNESS = clamp(d.b, 0.35, 1.0);
-	BACKLIGHT = a * vec3(1.02, 0.98, 0.40) * translucency * ao * (1.0 - twig);
+	BACKLIGHT = a * shade * vec3(1.02, 0.98, 0.40) * translucency * ao * (1.0 - twig);
 	vec3 amb = mix(sky_color(vec3(0.0, -1.0, 0.0)), sky_color(normalize(wn + vec3(0.0, 0.6, 0.0))), clamp(wn.y * 0.5 + 0.6, 0.0, 1.0));
 	EMISSION = a * amb * ao * ambient * 0.75;
 }

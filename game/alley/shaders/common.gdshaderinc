@@ -29,6 +29,17 @@ float value_noise(vec2 p) {
 	return textureLod(noise_tex, (i + f + 0.5) / 256.0, 0.0).r;
 }
 
+// 구름이 땅에 드리운 그늘. 바람을 따라 천천히 흐르고, 사람과 집이 밝은 채로 남지 않게 먼 데에만 든다
+float cloud_shade(vec2 at, float away) {
+	float far = smoothstep(45.0, 190.0, away) * (1.0 - overcast) * (1.0 - night);
+	if (far <= 0.0) {
+		return 1.0;
+	}
+	vec2 p = at - vec2(5.5, 2.5) * TIME;
+	float n = value_noise(p * vec2(0.0036, 0.0049)) * 0.60 + value_noise(p * vec2(0.0111, 0.0137) + 7.0) * 0.27 + value_noise(p * 0.037) * 0.13;
+	return 1.0 - 0.72 * far * smoothstep(0.50, 0.66, n);
+}
+
 // 노을 하늘을 대신하는 부드러운 색. 반사와 잎의 은은한 빛에 쓴다.
 vec3 open_sky(vec3 d) {
 	if (indoors > 2.5) {    // 성의 큰 방: 양쪽의 높은 창과 동쪽의 벽난로

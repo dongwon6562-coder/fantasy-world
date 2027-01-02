@@ -84,7 +84,7 @@ void fragment() {
 	NORMAL = n;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz;
 	float ao = mix(0.30, 1.0, smoothstep(0.0, 0.62, tall));
-	float sun = (0.90 + 0.35 * gleam) * sunbeams(vec3(spot.x, 0.0, spot.y), 1.0);
+	float sun = cloud_shade(spot, length(VERTEX)) * (0.90 + 0.35 * gleam) * sunbeams(vec3(spot.x, 0.0, spot.y), 1.0);
 	ALBEDO = a * ao * sun;
 	ROUGHNESS = 1.0;
 	BACKLIGHT = a * vec3(0.90, 0.84, 0.48) * ao * sun * (1.0 - 0.7 * smoothstep(0.7, 0.9, tip));
