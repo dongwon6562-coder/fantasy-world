@@ -115,7 +115,7 @@ static func meal() -> int:
 
 ## 방금 마친 시합을 아직 이야기하지 않았는가
 func _fresh_joust() -> bool:
-	return not _jousted and Joust.here.last != ""
+	return not _jousted and Joust.here.last not in ["", "drawn"]
 
 
 ## 매사냥을 마치면 페트라가 한마디 한다
