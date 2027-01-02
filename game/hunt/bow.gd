@@ -8,6 +8,8 @@ const ARM_LAYER := 4
 const PULL := 0.52               ## 다 당겼을 때 손과 활 사이
 const TIME := 0.95               ## 다 당기는 데 걸리는 시간
 const LEAST := 0.35              ## 이보다 덜 당기고 놓으면 쏘지 않고 되돌린다
+const GLINT := 0.24              ## 다 당기고 이 안에 놓으면 딱 맞은 것이다. 겨눈 점이 금빛으로 번쩍인다
+const TIMELY := 1.45
 const TIRES := 2.6               ## 이만큼 당기고 있으면 팔이 떨리기 시작한다
 const NOCK := 0.62               ## 새 화살을 먹이는 데 걸리는 시간
 const FAST := Vector2(20.0, 50.0)      ## 화살의 빠르기: 겨우 당겼을 때와 다 당겼을 때
@@ -27,6 +29,9 @@ const ABOVE := 0.056             ## 오늬를 먹이는 곳은 손보다 조금 
 var out := false                 ## 꺼내 들었다
 var pull := 0.0                  ## 당긴 정도 0~1
 var low := false                 ## 몸을 숙였다
+var driven := false              ## 기술이 시위를 당기고 있다
+var arts := BowArts.new()        ## 활로 내는 기술
+var timely := 0                  ## 딱 맞춰 놓은 횟수
 var shots := 0                   ## 지금까지 쏜 화살
 
 var _rig := Node3D.new()         # 활과 왼손
@@ -77,6 +82,7 @@ func _ready() -> void:
 	_creak.stream = load("res://company/sounds/bow_draw.ogg")
 	add_child(_creak)
 	_build_buttons()
+	add_child(arts)
 	make_room(false)
 
 
@@ -119,14 +125,14 @@ func _build_buttons() -> void:
 	UiStyle.place_corner(_button, 292, 220, 146, 90)
 	_button.pressed.connect(_switch)
 	_pull_button = UiStyle.button("")
-	UiStyle.place_corner(_pull_button, 100, 0, 170, 82)
+	UiStyle.place_corner(_pull_button, 92, 0, 170, 82)
 	_pull_button.button_down.connect(begin)
 	_pull_button.button_up.connect(release)
 	_pull_button.gui_input.connect(func(event: InputEvent) -> void:      # 당긴 손가락으로 겨눈다
 		if event is InputEventScreenDrag or event is InputEventMouseMotion and event.button_mask and not DisplayServer.is_touchscreen_available():
 			owner._look(event.relative * (TOUCH if pull > 0.0 else 1.0)))
 	_low_button = UiStyle.button("숙이기")
-	UiStyle.place_corner(_low_button, 208, 110, 170, 82)
+	UiStyle.place_corner(_low_button, 192, 100, 170, 82)
 	_low_button.pressed.connect(func() -> void: crouch(not low))
 	for made: Control in [_button, _pull_button, _low_button]:
 		layer.add_child(made)
@@ -151,6 +157,7 @@ func make_room(choosing: bool) -> void:
 	_button.visible = has
 	for made: Control in [_pull_button, _low_button]:
 		made.visible = has and out
+	arts.make_room(has and out)
 	if not has and out:
 		put_away()
 
@@ -226,7 +233,7 @@ func release() -> void:
 		return
 	_pulling = false
 	_creak.stop()
-	if pull >= LEAST and Gear.arrows > 0 and _ready_in <= 0.0:
+	if pull >= LEAST and Gear.arrows > 0 and _ready_in <= 0.0 and not arts.is_busy():
 		_loose()
 
 
@@ -239,18 +246,42 @@ func pace() -> float:
 	return lerpf(1.0, 0.45, pull)
 
 
+## 활과 솜씨와 별이 더해진 세기
+func force() -> float:
+	return Gear.worth("bow", "power") * Skill.power("bow") * (1.0 + Skill.gift("bow")) * (1.3 if Skill.has("pierce") else 1.0)
+
+
+## 화살촉의 자리(세상 좌표)
+func tip() -> Vector3:
+	return (_rig.global_transform * _arrow.transform) * Vector3(0, 0, 0.72)
+
+
+## 지금 놓으면 딱 맞는가
+func is_glinting() -> bool:
+	return pull >= 1.0 and _held < GLINT
+
+
 func _loose() -> void:
 	shots += 1
 	var camera: Camera3D = get_parent()
 	var power := smoothstep(LEAST * 0.6, 1.0, pull)
 	var fast: float = lerpf(FAST.x, FAST.y, power) * Gear.worth("bow", "fast")
 	var tip: Vector3 = (_rig.global_transform * _arrow.transform) * Vector3(0, 0, 0.72)
-	var way := _aim_way()
+	var timed := is_glinting()
+	var way := _aim_way() if not timed else -camera.global_basis.z      # 딱 맞춰 놓은 화살은 흔들리지 않는다
 	# 활은 눈보다 아래에 있다. 겨눈 점을 LEVEL 앞에서 지나도록 조금 띄워 보낸다
 	var goal := camera.global_position + way * LEVEL
 	var time := tip.distance_to(goal) / fast
 	var speed := (goal - tip) / time + Vector3(0, Shaft.DROP * time * 0.5, 0)
 	var strength: float = power * Gear.worth("bow", "power") * Skill.power("bow") * (1.0 + Skill.gift("bow")) * (1.3 if Skill.has("pierce") and pull >= 1.0 else 1.0)
+	if timed:
+		strength *= TIMELY
+		timely += 1
+		owner.punch(0.5)
+		_kick = 1.0
+		Arts.fill(0.10)
+		owner.blade._play("slay", -9.0)
+		Streak.line(owner.get_parent(), tip, tip + way * 9.0, 0.03, 0.22)
 	Gear.arrows -= 1
 	Gear.rub("bow", 0.004)
 	Gear.changed.emit()
@@ -294,7 +325,7 @@ func _process(delta: float) -> void:
 	_ready_in = maxf(_ready_in - delta, 0.0)
 	_twang = maxf(_twang - delta * 3.2, 0.0)
 	_kick = lerpf(_kick, 0.0, 1.0 - exp(-9.0 * delta))
-	var can := _pulling and out and Gear.arrows > 0 and _ready_in <= 0.0
+	var can := _pulling and out and not arts.is_busy() and Gear.arrows > 0 and _ready_in <= 0.0
 	if can:
 		if pull <= 0.0:
 			_creak.volume_db = -5.0
@@ -305,7 +336,7 @@ func _process(delta: float) -> void:
 			_held += delta
 			if before < 1.0:
 				Input.vibrate_handheld(18)
-	else:
+	elif not driven:
 		pull = move_toward(pull, 0.0, delta * 3.0)
 		_held = 0.0
 	_sway(delta)
@@ -370,6 +401,8 @@ func _paint_mark() -> void:
 	var wide := lerpf(22.0, 5.0, smoothstep(0.0, 1.0, pull))
 	_mark.draw_arc(at, wide, 0.0, TAU, 40, Color(0, 0, 0, 0.30 * shown), 2.6, true)
 	_mark.draw_arc(at, wide, 0.0, TAU, 40, Color(UiStyle.INK, 0.62 * shown), 1.2, true)
+	if is_glinting():
+		_mark.draw_arc(at, 11.0, 0.0, TAU, 40, Color(UiStyle.GOLD, 0.95), 3.0, true)
 	if pull >= 1.0:
 		_mark.draw_circle(at, 1.3, Color(UiStyle.GOLD, 0.95), true, -1.0, true)
 

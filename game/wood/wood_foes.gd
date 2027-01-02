@@ -231,6 +231,7 @@ func lost(who: WoodFoe) -> void:
 	killed[who.id] = Day.count
 	var band := who.id.get_slice(" ", 0)
 	Requests.count_deed("hunt", "wild_" + band)
+	Gear.feast()
 	_fell[band] = _fell.get(band, 0) + 1
 	if band == "mother":
 		for one: Variant in _brood.duplicate():      # 새끼들도 함께 오그라든다

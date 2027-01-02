@@ -64,7 +64,7 @@ func make_room(on: bool) -> void:
 	for i in 2:
 		_slots[i].visible = on and i < _shown.size() and not _player.riding.is_on() and _player.perch == null
 	_pips.visible = _slots[0].visible
-	if _player.bow != null:
+	if _player.bow != null and not _player.bow.out:
 		_player.bow.step_aside(_slots[1].visible)
 
 
@@ -111,7 +111,7 @@ func armor() -> float:
 	if active == "bear":
 		_borne += 1
 		_player.quake(0.02)
-	return _tough
+	return _tough * _blade.knack.tough()
 
 
 func _process(delta: float) -> void:
@@ -138,14 +138,18 @@ func _process(delta: float) -> void:
 
 ## 기세 눈금: 칸마다 하나씩, 다 찬 칸은 금빛으로 빛난다
 func _paint() -> void:
+	paint_pips(_pips, _flash)
+
+
+static func paint_pips(on: Control, flash: float) -> void:
 	var room := Arts.room()
-	var wide := (_pips.size.x - 4.0 * (room - 1)) / room
+	var wide := (on.size.x - 4.0 * (room - 1)) / room
 	for i in room:
 		var box := Rect2(i * (wide + 4.0), 0, wide, 6)
-		_pips.draw_rect(box, Color(0, 0, 0, 0.45))
+		on.draw_rect(box, Color(0, 0, 0, 0.45))
 		var much := clampf(Arts.spirit - i, 0.0, 1.0)
 		if much > 0.0:
-			_pips.draw_rect(Rect2(box.position, Vector2(wide * much, 6)), GOLD.lerp(Color.WHITE, 0.5 * _flash) if much >= 1.0 else Color(GOLD, 0.45))
+			on.draw_rect(Rect2(box.position, Vector2(wide * much, 6)), GOLD.lerp(Color.WHITE, 0.5 * flash) if much >= 1.0 else Color(GOLD, 0.45))
 
 
 ## 기술 하나를 펼친다

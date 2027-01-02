@@ -57,6 +57,16 @@ const KINDS := {
 	"griffincloak": {slot = "cloak", name = "그리핀 깃 망토", warm = 0.90, loft = 0.80, by = "bartolo", needs = {"griffinfeather": 5, "pelt": 1}, price = 22, text = "큰 깃을 기와처럼 겹쳐 꿰맸다. 바람을 머금어, 날개를 펴고 날 때 덜 가라앉는다."},
 	"fur": {slot = "cloak", name = "사슴털 외투", warm = 0.85, by = "sophie", needs = {"pelt": 3}, price = 6, text = "털을 안쪽으로 넣어 지은 외투. 눈보라 속에서도 등이 따뜻하다."},
 }
+const UP := 5                    ## 하겐이 키워 주는 것은 다섯 번까지
+const UP_MIGHT := 0.05           ## 한 번 키울 때마다 좋아지는 만큼
+## 키우는 데 드는 것: [{재료}, 동전]
+const UP_COST := [[{"scrap": 4, "leather": 1}, 10], [{"scrap": 6, "leather": 2, "blue": 1}, 20], [{"scrap": 8, "leather": 2, "blue": 2}, 35], [{"scrap": 10, "leather": 3, "blue": 3}, 55], [{"scrap": 12, "leather": 4, "blue": 5}, 80]]
+const UP_WORDS := ["손잡이를 내 손에 맞게 다시 감았다.", "날과 이음매를 다시 잡았다.", "푸른 쇠를 한 겹 입혔다.", "무게가 사라진 것처럼 손에 붙는다.", "더 손댈 데가 없다. 하겐이 밑동에 제 표를 새겼다."]
+## 갑옷마다 소매에 입힐 재질
+const SLEEVES := {
+	"croc": {"leather__plate": "leather__croc", "leather__bracer": "leather__croc"}, "mire": {"leather__plate": "leather__mire", "leather__bracer": "leather__mire"},
+	"bristle": {"leather__plate": "cloth__bristle"}, "bear": {"leather__plate": "cloth__bear"},
+}
 const FINE := ["쓸 만한", "잘 벼린", "빼어난"]     ## 벼린 솜씨
 const BETTER := 0.06             ## 솜씨가 한 단계 좋을 때마다 좋아지는 만큼
 const DULL := 0.24               ## 다 무뎌졌을 때 떨어지는 만큼
@@ -92,7 +102,7 @@ func recall(kept: Dictionary) -> void:
 			stuff[item] = int(kept.stuff[item])
 	for item: String in kept.get("owned", {}):
 		if KINDS.has(item):
-			owned[item] = {fine = clampi(int(kept.owned[item].get("fine", 0)), 0, 2), wear = clampf(float(kept.owned[item].get("wear", 0.0)), 0.0, 1.0)}
+			owned[item] = {fine = clampi(int(kept.owned[item].get("fine", 0)), 0, 2), wear = clampf(float(kept.owned[item].get("wear", 0.0)), 0.0, 1.0), up = clampi(int(kept.owned[item].get("up", 0)), 0, UP)}
 	for slot: String in kept.get("worn", {}):
 		if SLOTS.has(slot) and owned.has(kept.worn[slot]) and KINDS[kept.worn[slot]].slot == slot:
 			worn[slot] = String(kept.worn[slot])
@@ -189,7 +199,7 @@ func spend(what: String) -> bool:
 
 ## 새로 벼려 낸 것을 받아 바로 갖춘다. 이미 있으면 더 나은 솜씨로 바뀐다
 func receive(what: String, fine: int) -> void:
-	owned[what] = {fine = maxi(fine, owned.get(what, {fine = 0}).fine), wear = 0.0}
+	owned[what] = {fine = maxi(fine, owned.get(what, {fine = 0}).fine), wear = 0.0, up = up_of(what)}
 	worn[KINDS[what].slot] = what
 	changed.emit()
 
@@ -207,7 +217,8 @@ func take_off(slot: String) -> void:
 
 ## "잘 벼린 장검"처럼 솜씨까지 붙인 이름
 func title(what: String) -> String:
-	return KINDS[what].name if not KINDS[what].has("needs") or KINDS[what].has("by") else "%s %s" % [FINE[owned[what].fine], KINDS[what].name]
+	var plain: String = KINDS[what].name if not KINDS[what].has("needs") or KINDS[what].has("by") else "%s %s" % [FINE[owned[what].fine], KINDS[what].name]
+	return plain if up_of(what) < 1 else "%s +%d" % [plain, up_of(what)]
 
 
 ## 그 재료를 모두 팔 때 받는 동전
@@ -227,12 +238,47 @@ func worth(slot: String, what: String, plain := 1.0) -> float:
 	return plain if worn[slot] == "" else worth_of(worn[slot], what, plain)
 
 
+# ---------------------------------------------------------------- 키우기
+func up_of(what: String) -> int:
+	return int(owned.get(what, {}).get("up", 0))
+
+
+## 키워서 나아지는 것이 있는가
+func can_grow(what: String) -> bool:
+	return KINDS[what].slot in ["sword", "shield", "armor", "bow"]
+
+
+## 더 키우는 데 모자란 것들의 이름. 다 키웠으면 빈 배열이 아니라 그 말
+func lacks_up(what: String) -> Array[String]:
+	var out: Array[String] = []
+	if up_of(what) >= UP:
+		return out
+	var cost: Array = UP_COST[up_of(what)]
+	for item: String in cost[0]:
+		if count(item) < cost[0][item]:
+			out.append(STUFF[item][0])
+	if not Purse.has(cost[1]):
+		out.append("동전")
+	return out
+
+
+func grow(what: String) -> bool:
+	if not owned.has(what) or up_of(what) >= UP or lacks_up(what) or not Purse.pay(UP_COST[up_of(what)][1]):
+		return false
+	for item: String in UP_COST[up_of(what)][0]:
+		take(item, UP_COST[up_of(what)][0][item])
+	owned[what]["up"] = up_of(what) + 1
+	owned[what].wear = 0.0
+	changed.emit()
+	return true
+
+
 ## 그 장비의 값. 아직 없는 것은 쓸 만하게 벼렸을 때로 셈한다
 func worth_of(item: String, what: String, plain := 1.0) -> float:
 	var value := float(KINDS[item].get(what, plain))
 	var mine: Dictionary = owned.get(item, {fine = 0, wear = 0.0})
 	if what in ["power", "stop", "ward"]:
-		value *= (1.0 + BETTER * mine.fine) * (1.0 - DULL * smoothstep(0.35, 1.0, mine.wear))
+		value *= (1.0 + BETTER * mine.fine) * (1.0 + UP_MIGHT * up_of(item) * (0.5 if what == "ward" else 1.0)) * (1.0 - DULL * smoothstep(0.35, 1.0, mine.wear))
 	return value
 
 
@@ -287,7 +333,8 @@ func dress_arm(arm: Node3D, pose: String) -> void:
 	if armor == "":
 		return
 	var all: Node = load("res://people/models/arm_gear.glb").instantiate()
-	var suit: Node3D = all.get_node("%s_%s" % [pose, armor])
+	var like := "mail" if armor == "mail" else "leather"      # 소매의 모형은 둘뿐이다. 나머지는 재질만 바꿔 입는다
+	var suit: Node3D = all.get_node("%s_%s" % [pose, like])
 	suit.owner = null
 	all.remove_child(suit)
 	all.free()
@@ -295,7 +342,8 @@ func dress_arm(arm: Node3D, pose: String) -> void:
 	var layers: int = (arm.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).layers
 	for part: MeshInstance3D in suit.find_children("*", "MeshInstance3D", true, false):
 		part.owner = null
-		part.name = String(part.name).trim_prefix("%s_%s__" % [pose, armor])
+		part.name = String(part.name).trim_prefix("%s_%s__" % [pose, like])
+		part.name = SLEEVES.get(armor, {}).get(String(part.name), String(part.name))
 		part.layers = layers
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	arm.add_child(suit)

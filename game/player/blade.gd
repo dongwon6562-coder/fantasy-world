@@ -45,6 +45,7 @@ const SHIELD_UP := [Vector3(-0.15, -0.17, -0.55), Vector3(4, 8, 3)]
 const SHIELD_AWAY := [Vector3(-0.45, -0.85, -0.40), Vector3(-30, 50, 20)]
 
 var arts := ArtHand.new()        ## 기술을 내는 손
+var knack := Knack.new()         ## 무기마다 다른 싸움의 이치
 var stretch := 0.0               ## 기술을 쓰는 동안 더 닿는 거리
 var haste := 1.0                 ## 기술로 손이 빨라진 만큼
 var out := false                 ## 뽑아 들었다
@@ -226,6 +227,7 @@ func _build_buttons() -> void:
 		bar.offset_top = -78
 		bar.offset_bottom = -75
 		layer.add_child(bar)
+	layer.add_child(knack)
 	_gauge_back.color = Color(0, 0, 0, 0.45)
 	_gauge.color = UiStyle.GOLD
 	add_child(layer)
@@ -404,7 +406,7 @@ func strike() -> void:
 	await _move(path[0], cut.rise * weary, Tween.EASE_OUT, hand)
 	if _pressing and out and await _gather():
 		path = [way.gathered, way.finish[1], way.finish[2]]
-		power = lerpf(way.heavy[0], way.heavy[1], _charge) * (1.0 + Skill.gift("heavy"))
+		power = lerpf(way.heavy[0], way.heavy[1], _charge) * (1.0 + Skill.gift("heavy")) * knack.release()
 		heavy = true
 		charged = true
 		wide = 1.0
@@ -414,6 +416,7 @@ func strike() -> void:
 		struck_hard = true
 	var full := _charge
 	_charge = -1.0
+	knack.idle()
 	if not out or way != _way:
 		_busy = false
 		return
@@ -475,6 +478,7 @@ func _gather() -> bool:
 		if _charge >= 1.0 and before < 1.0:
 			Input.vibrate_handheld(35)
 			_play("ready", -7.0)
+			knack.full()
 	return _charge >= 0.0 and out
 
 
@@ -556,8 +560,12 @@ func _land(power: float, heavy: bool, wide: float, through: bool, shove: float) 
 	var raw := power
 	get_tree().call_group("animals", "dread", from + way * 0.9)
 	power = force(power)
-	for beast: Node3D in get_tree().get_nodes_in_group("beasts"):
-		if not beast.visible or not beast.has_method("cut"):
+	var near_by := get_tree().get_nodes_in_group("beasts").filter(func(one: Node3D) -> bool: return one.visible and one.has_method("cut") and one.chest().distance_to(from) < _reach() + one.girth() + 2.0)
+	if not sweeps:                   # 하나만 베는 때에는 눈길 한가운데에 가장 가까운 것을 벤다
+		var aside := func(one: Node3D) -> float: return -(one.chest() - from).normalized().dot(way) + 0.06 * from.distance_to(one.chest())
+		near_by.sort_custom(func(a: Node3D, b: Node3D) -> bool: return aside.call(a) < aside.call(b))
+	for beast: Node3D in near_by:
+		if not is_instance_valid(beast):
 			continue
 		var chest: Vector3 = beast.chest()
 		var gap := chest - from
@@ -661,8 +669,8 @@ func _find_prone() -> Node3D:
 
 func _show_prone() -> void:
 	var ready_ := _prone != null and is_instance_valid(_prone)
-	_cut_button.text = "마무리" if ready_ else "밀어 넣기" if owner.perch != null else _way.act
-	_cut_button.add_theme_color_override("font_color", UiStyle.GOLD if ready_ else UiStyle.INK)
+	_cut_button.text = "마무리" if ready_ else "지금!" if knack.is_glinting() else "밀어 넣기" if owner.perch != null else _way.act
+	_cut_button.add_theme_color_override("font_color", UiStyle.GOLD if ready_ or knack.is_glinting() else UiStyle.INK)
 
 
 ## 올라탄 짐승의 등에 무기를 곧게 내리꽂는다. 끝까지 들어간 순간에 돌아온다
@@ -767,6 +775,7 @@ func _bite(beast: Node3D, from: Vector3, power: float, heavy: bool) -> bool:
 		power += 0.55 * Magic.power("fire")
 		if beast.has_method("smoulder"):
 			beast.smoulder()
+	power *= knack.depth(beast, from)
 	power *= Settings.might() * Chill.crack(beast)      # 얼어붙은 것은 깨지며 깊이 베인다
 	var soft: bool = beast.cut(from, power, heavy)
 	if _frosty > 0.0 and Chill.touch(beast, FROST_BITE * Magic.ease_of("ice")):
@@ -776,8 +785,12 @@ func _bite(beast: Node3D, from: Vector3, power: float, heavy: bool) -> bool:
 		Chill.touch(beast, bitter * (1.6 if heavy else 1.0))
 	if beast.has_method("is_out") and beast.is_out():
 		_on_felled()
-	elif soft and knife and Skill.has("bleed"):
-		_bleed(beast, from)
+	elif soft and knife:
+		if Skill.has("bleed"):
+			_bleed(beast, from)
+		if knack.prick(beast, back or open):
+			beast.cut(from, force(Knack.BURST) * Foe.dealt(beast, Skill.level("knife")) * Settings.might(), true)
+			_mark(beast.chest(), true, 3.0, _stuff(beast))
 	Gear.rub("sword", 0.007 if soft else 0.016)      # 돌을 치면 날이 빨리 상한다
 	if soft:
 		Skill.practise(_way.art, (1.5 if heavy else 1.0) * (0.6 if knife else 1.0), beast)
@@ -982,12 +995,20 @@ func take(amount: float, from: Vector3, foe: Node = null) -> float:
 		return amount
 	_kick = 1.0
 	Input.vibrate_handheld(70)
+	if Menace.is_deadly(foe):        # 막을 수 없는 공격이다. 막은 팔이 튕겨 나간다
+		Menace.teach(get_tree())
+		_play("block_1", 4.0)
+		breath = 0.0
+		owner.jolt(Vector3(0.10, 0, 0.05), owner.global_position - from)
+		owner.quake(0.04)
+		return amount * 0.85
 	if _raised < PERFECT * (1.6 if Skill.has("keen") else 1.0) * (1.25 if _way.art == "knife" else 1.0):
 		_play("parry", 1.0)
 		owner.stop_short(0.09)
 		owner.slow(0.38, 0.30)
 		owner.punch(0.8)
 		Arts.fill(0.5)
+		knack.bore(1.0)
 		if foe != null:
 			Skill.practise("shield", 2.0, foe)
 		if Skill.has("riposte"):
@@ -1005,6 +1026,7 @@ func take(amount: float, from: Vector3, foe: Node = null) -> float:
 		get_tree().call_group("light_spell", "flash", foe)
 		return 0.0
 	_play("block_%d" % randi_range(1, 3))
+	knack.bore(0.5)
 	var shielded: bool = _way.hand == "shield"
 	Gear.rub("shield" if shielded else "sword", 0.03 * minf(amount, 1.0))
 	if Skill.has("brace") and _way.art == "spear" and foe != null and foe.has_method("cut") and foe.global_position.distance_to(owner.global_position) < 3.4:
@@ -1074,6 +1096,11 @@ func _process(delta: float) -> void:
 	_glow.ice = move_toward(_glow.ice, float(_frosty > 0.0) * smoothstep(0.0, 1.5, _frosty), delta * 3.0)
 	_glow.wind = move_toward(_glow.wind, float(_gusts > 0), delta * 3.0)
 	_show_breath()
+	if knack.is_glinting():
+		_show_prone()
+		_glow.art = 1.0
+	elif _charge >= 1.0:
+		_glow.art = 0.0
 	_seek -= delta
 	if _seek < 0.0 and not finishing:
 		_seek = 0.08
