@@ -15,6 +15,7 @@ const WORN := {
 	"dorg": [["dorg_rings", "head", Vector3.ZERO, Vector3.ZERO]],
 	"bernhard": [["bernhard_badge", "spine_3", Vector3.ZERO, Vector3.ZERO], ["bernhard_gorget", "spine_3", Vector3.ZERO, Vector3.ZERO], ["bernhard_plates_left_up", "left_arm", Vector3.ZERO, Vector3.ZERO], ["bernhard_plates_right_up", "right_arm", Vector3.ZERO, Vector3.ZERO],
 		["bernhard_plates_left_low", "left_elbow", Vector3.ZERO, Vector3.ZERO], ["bernhard_plates_right_low", "right_elbow", Vector3.ZERO, Vector3.ZERO]],
+	"agnes": [["agnes_circlet", "head", Vector3.ZERO, Vector3.ZERO]],
 	"roderik": [["roderik_gorget", "spine_3", Vector3.ZERO, Vector3.ZERO], ["roderik_plates_left_up", "left_arm", Vector3.ZERO, Vector3.ZERO], ["roderik_plates_right_up", "right_arm", Vector3.ZERO, Vector3.ZERO],
 		["roderik_plates_left_low", "left_elbow", Vector3.ZERO, Vector3.ZERO], ["roderik_plates_right_low", "right_elbow", Vector3.ZERO, Vector3.ZERO]],
 }

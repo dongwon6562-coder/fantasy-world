@@ -10,8 +10,8 @@ if sys.argv[1:] == ["look"]:
     ST = lambda d, **k: ["steel", dict(dict(tint=[.40, .405, .425], stain=[.20, .18, .16], stain_amount=.03, tiling=.9, depth=.06, dull=d), **k)]
     put('agnes','서쪽의 영주 아그네스','woman','woman',{28:.50,18:.44},[-.35,.95,.75],5001,.45,'woman_middle',.7,[.90,.82,.755],[.45,.35,.45,.45],[.97,.83,.76],'crown','none',.34,[1.05,1.0,-.1],'gown skirt sash shoes',N,'green',('F5',.90,.95),DK,
         dict(gown=BRO((.016,.050,.030),(.20,.135,.045)),skirt=BRO((.016,.050,.030),(.20,.135,.045)),leather__belt=GIRD,leather__shoes=LE(.030,.022,.018),chemise=L(.78,.76,.72,s=.03)),dict(nose_long=1,cheek_wide=1.5,jaw_wide=.5,brow_low=.6,hollow=1.2),['cloth__waistapron'],moles=1,tired=.1)
-    put('roderik','시합의 기사 로데리크','man','man',{20:.50,7:.42},[-.15,-1.25,.35],5002,1.1,'man_young',.9,[.94,.86,.79],[.2,.1,.25,.1],[.99,.86,.77],'long','stubble',.0,[1.1,1.15,.15],'trousers shirt tunic cuirass shoes',{**M,"SLEEVES":"long","FLUTE":".0065"},'blue',('M5',1.0,1.0),BL,
-        dict(shirt=["mail",dict(tint=[.27,.27,.275],tiling=3.5,gaps=1.0,depth=1.3,stain_amount=.05)],tunic=W(.26,.018,.016,s=.1,sh=.6),trousers=W(.05,.047,.045,s=.3),leather__belt=LE(.09,.05,.028),leather__shoes=LE(.05,.033,.023),steel__cuirass=ST(-.32),steel__buckle=ST(-.1,tint=[.75,.52,.20])),dict(jaw_wide=1.5,nose_long=.5,cheek_wide=.5),moles=1)
+    put('roderik','시합의 기사 로데리크','man','man',{20:.50,7:.42},[-.15,-1.25,.35],5002,.4,'man_young',.9,[.94,.86,.79],[.2,.1,.25,.1],[.99,.86,.77],'long','stubble',.0,[1.1,1.15,.15],'trousers shirt tunic cuirass shoes',{**M,"SLEEVES":"long","FLUTE":".0065"},'blue',('M5',1.0,1.0),BL,
+        dict(shirt=W(.33,.25,.155,s=.3),tunic=W(.26,.018,.016,s=.1,sh=.6),trousers=W(.05,.047,.045,s=.3),leather__belt=LE(.09,.05,.028),leather__shoes=LE(.05,.033,.023),steel__cuirass=ST(-.32),steel__buckle=ST(-.1,tint=[.75,.52,.20])),dict(jaw_wide=1.5,nose_long=.5,cheek_wide=.5),moles=1)
     put('petra','매잡이 페트라','woman','woman',{23:.50,5:.44},[-.55,1.0,.6],5003,.7,'woman_young',1.1,[.82,.715,.62],[.1,.15,.15,.05],[.92,.76,.65],'braid','none',.0,[1.05,1.15,.1],'trousers shirt vest sash satchel shoes',{**M,"TIP":".36"},'brown',('F1',.98,1.0),RD,
         dict(shirt=L(.52,.46,.35,s=.4),vest=LE(.12,.066,.032),trousers=W(.06,.075,.05,s=.45),leather__belt=LE(.10,.055,.03),leather__satchelstrap=LE(.14,.075,.035),leather__shoes=LE(.06,.038,.024)),dict(eye_big=1,nose_long=.8,jaw_wide=-.5,lips_full=1),freckles=1.1)
     put('barbara','호박밭의 바르바라','woman','old',{4:.50,21:.42},[1.0,1.15,-.55],5004,1.25,'woman_old',1.5,[.87,.775,.70],[1.0,.7,1.0,1.0],[.94,.77,.68],'veiled','none',1.0,[1.1,1.1,.4],'gown skirt shawl veil pouch shoes',N,'grey',('F5',1.06,.93),GY,
@@ -109,11 +109,11 @@ se('barbara',autumn="지금이 호박 철이다! 팔뚝 걷어!",snow="밭이 �
 MD = ["morning","day"]; DU = ["dusk"]; EV = ["nightfall","night"]; DN = ["dawn"]
 def s(when, at, look, stay, do, **k): return dict(when=when, at=at, look=look, stay=stay, do=do.split(), **k)
 DAY = dict(
- agnes=[s(DN+MD,[-3428,792],[-3424,800],[110,170],"nod loosen",post=True),s(MD+DU,[-3247,944],[-3245,936],[70,120],"nod loosen",post=True),s(EV,[-3436,786],[-3440,796],[150,240],"loosen nod",post=True)],
+ agnes=[s(DN+MD,[-3415,746],[-3400,744.5],[110,170],"nod loosen",post=True),s(MD+DU,[-3247,944],[-3245,936],[70,120],"nod loosen",post=True),s(EV,[-3417,742],[-3405,742.5],[150,240],"loosen nod",post=True)],
  roderik=[s(DN+MD,[-3073.4,925.2],[-3070,931],[110,170],"loosen laugh",post=True),s(MD+DU,[-3067,926],[-3071,932],[70,120],"laugh loosen",post=True),s(EV,[-3078,927.5],[-3074,932],[150,240],"loosen nod",post=True)],
  petra=[s(DN+MD,[-3628,1000],[-3620,1008],[110,170],"nod",post=True),s(MD+DU,[-3630,1003],[-3622,1010],[70,120],"nod",post=True),s(EV,[-3632.5,994],[-3624,1000],[150,240],"nod",post=True)],
- barbara=[s(DN+MD,[-2842,742],[-2848,748],[110,170],"wipe laugh",post=True),s(MD+DU,[-2846,744],[-2850,752],[70,120],"nod wipe",post=True),s(EV,[-2838,738],[-2844,744],[150,240],"laugh nod",post=True)])
-HOME = dict(agnes=[-3440,770],roderik=[-3054,926],petra=[-3637,990],barbara=[-2832,736])
+ barbara=[s(DN+MD,[-2842,742],[-2835,746],[110,170],"wipe laugh",post=True),s(MD+DU,[-2846,744],[-2850,752],[70,120],"nod wipe",post=True),s(EV,[-2838,738],[-2844,744],[150,240],"laugh nod",post=True)])
+HOME = dict(agnes=[-3426,744],roderik=[-3054,926],petra=[-3637,990],barbara=[-2832,736])
 T = dict(agnes=[("lord","영주는 무슨 일을 해요?"),("maze","정원의 미로는 누가 만들었어요?")],
  roderik=[("rules","마상 시합은 어떻게 해요?"),("knights","돌 기사들의 뜰에 가 봤어요?")],
  petra=[("falcon","그 매는 어떻게 길들였어요?"),("cock","들장미 골짜기에 뭐가 있어요?"),("star","별똥별이 떨어졌다면서요?")],

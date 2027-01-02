@@ -462,7 +462,7 @@ visible = false
 who = "bruno"
 
 [node name="Agnes" parent="." instance=ExtResource("30")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3428, 40, 792)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3415, 40, 746)
 visible = false
 who = "agnes"
 

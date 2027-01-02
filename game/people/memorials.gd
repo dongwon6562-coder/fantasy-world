@@ -16,7 +16,7 @@ const PLACES := {
 	"hartwig": Vector3(945.0, 0, 3903.5), "gudrun": Vector3(964.5, 0, 3893.0), "benno": Vector3(1396.5, 0, 3934.0), "walburga": Vector3(885.0, 0, 3564.5),
 	"velten": Vector3(-458.0, 0, 2628.0), "bartolo": Vector3(-489.0, 0, 3062.0), "hedwig": Vector3(-838.0, 0, 3778.0), "runhild": Vector3(-178.0, 0, 3352.0),
 	"leopold": Vector3(-1628.0, 0, -233.6), "erika": Vector3(-1866.0, 0, 190.0), "nadira": Vector3(-1640.0, 0, -108.0), "bruno": Vector3(-1754.0, 0, -686.0),
-	"agnes": Vector3(-3420.0, 0, 800.0), "roderik": Vector3(-3080.0, 0, 929.0), "petra": Vector3(-3616.0, 0, 1012.0), "barbara": Vector3(-2836.0, 0, 744.0),
+	"agnes": Vector3(-3419.0, 0, 750.5), "roderik": Vector3(-3080.0, 0, 929.0), "petra": Vector3(-3616.0, 0, 1012.0), "barbara": Vector3(-2836.0, 0, 744.0),
 	"roswitha": Vector3(-474.0, 0, 1040.0), "eckhart": Vector3(-64.5, 0, 474.0), "alrune": Vector3(-125.0, 0, 1600.5), "ignaz": Vector3(-936.5, 0, 1299.5),
 	"griselda": Vector3(1303.5, 0, 662.5), "valeska": Vector3(1305.0, 0, 664.5), "anselm": Vector3(1304.0, 0, 666.5),
 }
