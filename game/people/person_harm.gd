@@ -10,6 +10,7 @@ const PEOPLE := {"baker": "오토", "neighbor": "마르타", "innkeeper": "브�
 	"izrik": "이즈릭", "pelka": "펠카", "dorg": "도르그", "bernhard": "베른하르트",
 	"mathilde": "마틸데", "ruben": "루벤", "richard": "리하르트", "frida": "프리다",
 	"johanna": "요한나", "wolfram": "볼프람", "odilia": "오딜리아 할머니", "florian": "플로리안",
+	"hauke": "하우케", "jork": "요르크", "wiebke": "비프케", "gesa": "게자",
 	"agnes": "아그네스", "roderik": "로데리크", "petra": "페트라", "barbara": "바르바라", "brunhild": "브룬힐트", "alban": "알반", "tamina": "타미나", "oswald": "오스발트", "hartwig": "하르트비히", "benno": "벤노", "gudrun": "구드룬", "walburga": "발부르가", "roswitha": "로스비타", "eckhart": "에크하르트", "alrune": "알루네", "ignaz": "이그나츠", "velten": "벨텐", "bartolo": "바르톨로", "hedwig": "헤트비히", "runhild": "룬힐트", "leopold": "레오폴트", "erika": "에리카", "nadira": "나디라", "bruno": "브루노",
 	"griselda": "그리젤다", "valeska": "발레스카", "anselm": "안젤름 할아버지"}
 const BLEED := 90.0              ## 쓰러진 뒤 숨이 붙어 있는 시간

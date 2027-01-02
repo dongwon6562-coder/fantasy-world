@@ -10,6 +10,8 @@ const CLEARS := 26.0                                ## 등불 하나가 안개�
 static var here: FenLand
 static var mist := 0.0           ## 지금 보는 사람 둘레에 낀 안개(0~1). alley.gd가 하늘의 안개에 보탠다
 
+var stilted := ""                ## 깃대길을 막 마쳤다(done, best). 요르크가 한 번 말한다
+var full := ""                   ## 등불 길을 끝까지 켰다(lit). 비프케가 한 번 고마워한다(paid)
 var lit := {}                    ## 켜 둔 등불. 번호 -> 켠 날. 아침이 오면 꺼진다
 var lamps: Array[Dictionary] = []          ## at 불의 자리, road 등불 길의 것인가
 
@@ -80,6 +82,8 @@ func light(i: int) -> void:
 	if lit.size() == 1:
 		get_tree().call_group("notice", "tell", "등불 둘레의 안개가 물러난다. 길 끝까지 %d개다." % all)
 	elif lit.size() == all:
+		if full == "":
+			full = "lit"
 		get_tree().call_group("notice", "tell", "등불이 모두 켜졌다. 안개섬까지 길이 이어졌다.")
 
 
@@ -111,11 +115,13 @@ func _shine(eye: Vector3) -> void:
 
 
 func remember() -> Dictionary:
-	return {lit = lit.duplicate()}
+	return {lit = lit.duplicate(), full = full, stilted = stilted}
 
 
 func recall(kept: Dictionary) -> void:
 	lit = {}
+	full = kept.get("full", "")
+	stilted = kept.get("stilted", "")
 	for key: Variant in kept.get("lit", {}):
 		lit[int(key)] = int(kept.lit[key])
 

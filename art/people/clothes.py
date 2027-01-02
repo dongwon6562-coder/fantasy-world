@@ -133,14 +133,14 @@ def trim(o, field):
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); bm.to_mesh(o.data); bm.free(); o.data.update()
 
 
-def tuck(nm, t, gap, reach, outward):
+def tuck(nm, t, gap, reach, outward, slip=.008):
     """겉옷(t)에 눌리는 속옷을 그 밑으로 밀어 넣는다."""
     z = dict(np.load(f"{B}/part_{nm}.npz")); w = z["v"]; c = 0
     for i in range(len(w)):
         x = Vector((w[i, 0], -w[i, 2], w[i, 1])); q, n, _, dist = t.find_nearest(x, reach)
         if q is None: continue
         n = n if n.dot(outward(q)) > 0 else -n; h = (x - q).dot(n)
-        if h > -gap and (x - q - n * h).length < .008:
+        if h > -gap and (x - q - n * h).length < slip:
             y = q - n * gap; w[i] = (y.x, y.z, -y.y); c += 1
     np.savez(f"{B}/part_{nm}.npz", **z); print(nm, "tucked", c)
 
@@ -309,6 +309,7 @@ elif WHAT == "vest":   # 앞을 단추로 여민 소매 없는 모직 조끼
     smooth(o, .5, 14); push_out(o, V, F, .004); collider("under", V, F, .003); simulate(o, pin, 26, grow=.01, mass=.5, bend=5.0, tension=22); smooth(o, .6, 26)
     A = co(o); t = BVHTree.FromPolygons([Vector(x) for x in A], [tuple(p.vertices) for p in o.data.polygons]); mid = np.array([0, jn["hips"][1], 0])
     for nm in ("cloth__shirt", "cloth__trousers"): tuck(nm, t, .0045, .035, lambda q: q - Vector((0, mid[1], min(q.z, nk[2] - .15))))   # 어깨 위에서는 위쪽이 바깥이다
+    tuck("cloth__shirt", t, .0045, .075, lambda q: q - Vector((0, mid[1], min(q.z, nk[2] - .15))), .003)   # 어깨에서 높이 부푼 셔츠는 조끼 위로 비어져 나온다
     m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = .0035; m.offset = -1; m.use_rim_only = True; activate(o); bpy.ops.object.modifier_apply(modifier="t"); out = [chunk(o)]
     # 앞섶과 단추
     front = lambda x, z: t.ray_cast(Vector((x, -.6, z)), Vector((0, 1, 0)), .8)
