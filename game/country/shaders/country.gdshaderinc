@@ -131,3 +131,12 @@ float fen_at(vec2 xz) {
 	}
 	return texture(fen_tex, uv).g;
 }
+// 이탄을 캐는 밭과 진흙밭의 검고 젖은 흙
+float peat_at(vec2 xz) {
+	vec2 uv = (xz - vec2(-2982.0, 1598.0)) / vec2(1684.0, 1824.0);
+	if (min(uv.x, uv.y) < 0.0 || max(uv.x, uv.y) > 1.0) {
+		return 0.0;
+	}
+	vec3 m = texture(fen_tex, uv).rgb;
+	return max(m.b, m.g * 0.72);
+}

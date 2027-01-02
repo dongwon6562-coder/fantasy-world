@@ -79,7 +79,7 @@ def main(folder):
         open(f, "wb").write(np.clip((H[s_] - LOW) / UNIT, 0, 65535).astype(np.uint16).tobytes() + np.clip(M[s_] * 255, 0, 255).astype(np.uint8).tobytes() + np.clip(G[s_], 0, 255).astype(np.uint8).tobytes() + K[q].astype(np.uint8).tobytes() + np.clip(W[h], 0, 65535).astype(np.uint16).tobytes() + np.clip(V[h], -127, 127).astype(np.int8).tobytes()); open(f"{raw}/{i}_{j}.done", "w").write("1")
         for o in ("raw", "raw_wind", "raw_river", "raw_lord"):
             if os.path.exists(f"{folder}/{o}/{i}_{j}.done"): os.utime(f"{folder}/{o}/{i}_{j}.done")
-    u = np.s_[int((C.TOP - oz) / ST):int((C.END - oz) / ST) + 1, int((C.LEFT - ox) / ST):int((C.RIGHT - ox) / ST) + 1]; murk = nd.gaussian_filter(np.maximum(fen, slump), 2); Image.fromarray(np.clip(np.stack([reed, murk, np.zeros_like(reed)], -1)[u] * 255, 0, 255).astype(np.uint8)).save(HERE + "/../../game/fen/reeds.png"); print("갈대 그림", reed[u].shape, "처음", x[u][0, 0], z[u][0, 0])
+    u = np.s_[int((C.TOP - oz) / ST):int((C.END - oz) / ST) + 1, int((C.LEFT - ox) / ST):int((C.RIGHT - ox) / ST) + 1]; murk = nd.gaussian_filter(np.maximum(fen, slump), 2); Image.fromarray(np.clip(np.stack([reed, murk, nd.gaussian_filter(np.maximum(field, slump), 1)], -1)[u] * 255, 0, 255).astype(np.uint8)).save(HERE + "/../../game/fen/reeds.png"); print("갈대 그림", reed[u].shape, "처음", x[u][0, 0], z[u][0, 0])
     np.savez(OUT + "/reed.npz", H=H.astype(np.float32), at=(ox, oz), wood=M[..., 0].astype(np.float32), shore=shore.astype(np.float32), level=LV.astype(np.float32), reed=reed.astype(np.float32), fen=fen.astype(np.float32), trail=db.astype(np.float32), deep=deep, **{f"trail_{n}": l for n, l in enumerate(trails)})
 
 

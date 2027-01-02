@@ -15,6 +15,7 @@ uniform float grime = 0.0;             // 밑동에 흙이 튀고 빗물이 흐�
 uniform float age = 0.0;               // 돌벽의 얼룩. 넓은 벽이 한 그림의 되풀이로 보이지 않게 한다
 uniform float reed = 0.0;              // 짚을 엮은 지붕이면 1. UV.y는 처마에서 용마루로 잰 길이
 
+uniform float gloss = 1.0;             // 하늘이 비치는 정도. 검은 진흙은 낮춰야 희게 뜨지 않는다
 uniform float sway = 0.0;              // 바람에 나부끼는 천과 지붕의 풀. 정점 색 G가 흔들리는 정도다
 
 varying vec3 here;
@@ -99,8 +100,8 @@ void fragment() {
 	ALBEDO *= 1.0 - 0.94 * smoothstep(34.0, 46.0, -VERTEX.z) * (1.0 - smoothstep(0.24, 0.30, COLOR.r));
 	ROUGHNESS = rough;
 	METALLIC = metal * 0.6;
-	SPECULAR = 0.25 * (1.0 - reed);
-	EMISSION = a * light * ao + sky_reflection(wv, wn, rough, ao) * (1.0 - reed);
+	SPECULAR = 0.25 * (1.0 - reed) * gloss;
+	EMISSION = a * light * ao + sky_reflection(wv, wn, rough, ao) * (1.0 - reed) * gloss;
 	if (sway > 0.0) {          // 얇은 천과 풀은 뒤에서 드는 볕이 비친다
 		BACKLIGHT = a * 0.9;
 		EMISSION += a * sky_color(vec3(0.0, 1.0, 0.0)) * 0.35;
