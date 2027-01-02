@@ -83,6 +83,8 @@ var who := "goblin"
 var weapon := "club"
 ## 싸울 자세 0~1
 var guard := 0.0
+var warding := false             ## 무기를 몸 앞에 가로로 세워 막고 있다
+var _warded := 0.0
 ## 비틀거림 0~1. 스스로 잦아든다
 var shaken := 0.0
 var shaken_from := Vector3.BACK    ## 맞은 쪽(모형의 좌표)
@@ -193,6 +195,11 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree() or body.skeleton == null:
 		return
 	var spot: Array = [(_kind.relaxed[0] as Vector3).lerp(_kind.ready[0], guard), (_kind.relaxed[1] as Vector3).normalized().slerp((_kind.ready[1] as Vector3).normalized(), guard)]
+	_warded = move_toward(_warded, float(warding and _swing == ""), delta * 7.0)
+	if _warded > 0.0:
+		var high: Vector3 = _kind.ready[0]
+		var much := smoothstep(0.0, 1.0, _warded)
+		spot = [spot[0].lerp(Vector3(high.x * 0.85, high.y * 1.06, absf(high.x) * 0.75 + 0.12), much), spot[1].slerp(Vector3(0.93, 0.34, 0.14).normalized(), much)]
 	if _swing:
 		_time += delta
 		spot = _along(_kind.swings[_swing])
@@ -269,6 +276,16 @@ func swing(kind: String) -> void:
 	_swing = kind
 	_time = 0.0
 	_hit = false
+
+
+## 휘두르려던 것을 거둔다
+func hold_back() -> void:
+	_swing = ""
+
+
+## 뒤로 당기는 짬을 줄여 빨리 휘두른다
+func hasten(part: float) -> void:
+	_time = _kind.hits[_swing] * part
 
 
 func is_swinging() -> bool:

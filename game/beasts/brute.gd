@@ -52,6 +52,14 @@ const RAM_FAR := 1.9             ## 달려가는 가장 긴 시간
 const POUND := 3.5               ## 땅을 내리찍은 울림이 닿는 거리
 const THROW := [3.0, 11.0]       ## 차례를 기다리는 고블린이 돌을 던지는 거리
 const SPLIT := [5.2, 10.5]       ## 돌트롤이 이 사이의 거리에서는 가끔 땅을 내리쳐 돌기둥을 줄지어 보낸다
+## 막기: [이만큼 이어 맞으면 막는다, 막을 가능성, 막는 시간]. 힘껏 치거나 기술로 치면 무너지고, 옆이나 뒤는 막지 못한다
+const WARDS := {"goblin": [2.0, 0.40, 1.5], "troll": [4.0, 0.55, 1.8], "husk": [2.0, 0.80, 1.8], "pike": [2.0, 0.70, 1.5], "chief": [3.0, 0.85, 1.6], "risen_spear": [2.0, 0.60, 1.5]}
+const WARD_WIDE := 1.1           ## 막아 주는 쪽의 반 너비(라디안)
+const THROUGH := 0.12            ## 막혀도 스미는 만큼
+const BROKEN := 1.9              ## 막은 것이 무너져 비틀거리는 시간
+## 때리는 척할 가능성. 치켜들었다가 거두고, 한 박자 뒤에 빠르게 친다
+const FEINTS := {"goblin": 0.10, "troll": 0.16, "husk": 0.20, "bandit": 0.20, "pike": 0.24, "chief": 0.30, "warden": 0.20, "risen_shield": 0.16, "risen_spear": 0.20, "gatekeeper": 0.16}
+const FEINT_AT := 0.62
 const AGAIN := 0.4               ## 돌트롤이 내려친 다음 곧바로 한 번 더 휩쓸 가능성
 
 ## idle 제자리, alarm 알아채고 소리 지름, chase 쫓음, swing 휘두름, ram 들이받으러 달려옴, recover 숨 고름, daze 비틀거림, down 나가떨어짐, flee 달아남, back 돌아감, dead
@@ -92,6 +100,11 @@ var _split_wait := randf_range(3.0, 7.0)
 var _splitting := false          # 멀리까지 땅을 가르는 중
 var _ram_hit := false
 var _throw_wait := randf_range(2.0, 6.0)
+var _pestered := 0.0             # 가볍게 이어 맞은 횟수. 쌓이면 무기를 세워 막는다
+var _ward := 0.0                 # 막고 있을 남은 시간
+var _wards := 0                  # 이번에 막아 낸 횟수
+var _rung := false               # 방금 무기에 걸렸다
+var _feint := false              # 때리는 척만 하려 한다
 var hard := 1.0                  ## 여느 것보다 단단한 만큼
 var _spot: Spot
 var _searched := false
@@ -283,6 +296,10 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	_strain = maxf(_strain - delta * 0.6, 0.0)
+	_pestered = maxf(_pestered - delta * 0.45, 0.0)
+	if _ward > 0.0 and state != "chase":
+		_ward = 0.0
+	body.warding = _ward > 0.0
 	_limp = maxf(_limp - delta, 0.0)
 	_knee = maxf(_knee - delta * 0.12, 0.0)
 	var away := _player_gap().length()
@@ -447,9 +464,77 @@ func _chase(delta: float) -> void:
 	if _lost > LOSE or _flat(global_position - _post).length() > _leash() or _player.wounds.fallen or not _is_hunting_ground(_mark()) or Deep.holds(_mark()) != Deep.holds(global_position):
 		_give_up()
 		return
+	if _ward > 0.0:
+		_hold_ward(delta, way, away)
+		return
 	_dodge_blade(way, away)
 	_press(delta, way, away)
 	_chatter(delta)
+
+
+## 무기를 세운 채 마주 보고 버틴다. 다 버티면 곧바로 되친다
+func _hold_ward(delta: float, way: Vector3, away: float) -> void:
+	_walk().stop()
+	_walk().face(_mark())
+	_glide(way.normalized().cross(Vector3.UP) * _side * 0.35 + way.normalized() * clampf(away - _k.reach * 0.8, -0.6, 0.6), delta)
+	_ward -= delta
+	if _ward <= 0.0 and away < _k.reach + 0.6 and band.may_attack(self):
+		_strike_back()
+
+
+func _strike_back() -> void:
+	_ward = 0.0
+	_pestered = 0.0
+	body.warding = false
+	_attack()
+	_feint = false
+	body.hasten(0.30)
+
+
+## 이어 맞다가 막기로 마음먹는다
+func _think_ward() -> void:
+	var how: Array = WARDS.get(title(), [])
+	if how.is_empty() or _pestered < how[0] or _prey != null or state not in ["chase", "recover", "alarm", "daze"]:
+		return
+	_pestered = 0.0
+	if randf() > how[1] * (1.0 if hard > 1.0 or kind != "goblin" else 0.7):
+		return
+	_begin("chase")
+	_ward = how[2]
+	_wards = 0
+
+
+## 세운 무기에 걸리는가
+func _is_warded(from: Vector3) -> bool:
+	return _ward > 0.0 and state == "chase" and absf(_off(_flat(from - global_position))) < WARD_WIDE
+
+
+## 막는 중에 맞았다. 힘껏 친 것이면 무너지고 참을 돌려준다
+func _meet(from: Vector3, power: float, heavy: bool) -> bool:
+	if heavy:
+		_ward = 0.0
+		_feet.global_position = chest()
+		_feet.stream = load("res://guild/sounds/bash.ogg")
+		_feet.play()
+		_reel(from, BROKEN)
+		return true
+	_rung = true
+	_wards += 1
+	_ward = maxf(_ward, 0.5)
+	_walk().slide = _flat(global_position - from).normalized() * 0.9
+	hp = maxf(hp - Foe.bear(self, power * THROUGH, _k.hp), 0.05)
+	_teach_ward()
+	if _wards >= 2 and band.may_attack(self):
+		_strike_back()
+	return false
+
+
+func _teach_ward() -> void:
+	var book := get_tree().get_first_node_in_group("notebook")
+	if book == null or book.notes.learned.has("ward"):
+		return
+	get_tree().call_group("notebook", "learn", "ward")
+	get_tree().call_group("notice", "tell", "무기를 세워 막는다. 길게 눌러 힘껏 치거나, 옆으로 돌아가자.")
 
 
 ## 다가가고, 차례를 기다리고, 덤빌 때를 고른다
@@ -498,6 +583,13 @@ func _circle(delta: float, way: Vector3, away: float) -> void:
 			_attack("throw")
 			return
 	var out := way.normalized()
+	if _prey == null and band.has_method("may_flank") and band.may_flank(self):      # 한 명은 등 뒤로 돌아간다
+		var eye: Vector3 = -_player.global_basis.z * Vector3(1, 0, 1)
+		var back := eye.signed_angle_to(-out, Vector3.UP)
+		if absf(back) < 2.3:
+			_side = signf(back) if absf(back) > 0.05 else _side
+			_glide(out.cross(Vector3.UP) * _side * 2.7 + out * clampf(away - _k.ring, -1.0, 1.0) * 1.2, delta)
+			return
 	_glide(out.cross(Vector3.UP) * _side * 0.75 + out * clampf(away - _k.ring, -1.0, 1.0) * 1.2, delta)
 
 
@@ -524,6 +616,7 @@ func _attack(how := "") -> void:
 	_begin("swing")
 	body.swing(_swing)
 	_say("bark", 2.0)
+	_feint = how == "" and not _chained and _prey == null and randf() < FEINTS.get(title(), 0.0) * (1.0 if hard > 1.0 or kind != "goblin" else 0.0)
 
 
 func _pick_swing() -> String:
@@ -588,6 +681,14 @@ func _throw() -> void:
 
 func _swinging(delta: float) -> void:
 	var wound := body.windup()
+	if _feint and wound > FEINT_AT:      # 거두고 곧바로 다시 친다
+		_feint = false
+		_chained = true
+		body.hold_back()
+		_begin("chase")
+		_attack(_pick_swing())
+		body.hasten(0.22)
+		return
 	var planted := _swing in ["throw", "pound", "shot"]      # 선 자리에서 한다
 	if wound > 0.0 and wound < 0.8:       # 내려치기 바로 전에는 더 따라 돌지 못한다. 옆으로 비키면 빗나간다
 		_walk().face(_mark())
@@ -690,6 +791,7 @@ func _daze() -> void:
 			_run_away()
 		else:
 			_begin("chase")
+			_think_ward()
 
 
 ## 세게 맞아 나가떨어졌다
@@ -848,6 +950,9 @@ func cut(from: Vector3, power: float, heavy: bool) -> bool:
 		power *= 1.4
 	var part := _part
 	_part = "body"
+	_rung = false
+	if _is_warded(from) and not _meet(from, power, heavy):
+		return false
 	power *= PARTS[part][0]
 	if part == "legs" and kind != "goblin":
 		_knee += power * (1.4 if heavy else 1.0)
@@ -861,6 +966,10 @@ func cut(from: Vector3, power: float, heavy: bool) -> bool:
 		_drop_to_knee(from)
 	elif part == "head" and state == "daze":
 		_dazed += 0.25               # 머리를 맞으면 더 오래 비틀거린다
+	if not heavy and _flat(from - global_position).length() < 5.0:
+		_pestered += 1.0
+		if state in ["chase", "recover"]:
+			_think_ward()
 	return kind == "goblin" or state in ["daze", "dead"] or heavy
 
 

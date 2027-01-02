@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://player/skill_choice.gd" id="11"]
 [ext_resource type="Script" path="res://ui/level_slip.gd" id="slip"]
 [ext_resource type="Script" path="res://ui/foe_marks.gd" id="marks"]
+[ext_resource type="Script" path="res://ui/menace.gd" id="menace_1"]
 [ext_resource type="Script" path="res://ui/coach.gd" id="12"]
 
 [ext_resource type="Script" path="res://player/riding.gd" id="13"]
@@ -76,6 +77,9 @@ script = ExtResource("11")
 
 [node name="FoeMarks" type="CanvasLayer" parent="."]
 script = ExtResource("marks")
+
+[node name="Menace" type="CanvasLayer" parent="."]
+script = ExtResource("menace_1")
 
 [node name="LevelSlip" type="CanvasLayer" parent="."]
 script = ExtResource("slip")

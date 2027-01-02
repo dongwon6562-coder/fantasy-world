@@ -37,6 +37,9 @@
 - 싸울 상대는 "beasts" 그룹에 들고 `chest()`, `girth()`, `is_hunting()`, `cut()`에 답한다. 있으면 쓰는 것: `might()` 센 정도, `threat()` 곧 때릴 참인 정도, `is_open()` 빈틈, `shoved()`, `dazzled()`, `smoulder()`, `parried()`
 - `fight_sounds.py` 비키는 발, 힘껏 베기, 스쳐 지나간 순간 같은 소리
 - `soundlab.py` 소리를 셈해 만드는 연장(잡음, 울림, 휘두르는 바람, 둔탁한 소리). `impact_sounds.py`가 이것으로 무기마다 휘두르는 소리(`swing_`), 살을 베는 소리(`flesh_`), 쇠와 돌과 껍질에 부딪히는 소리(`iron_`, `stone_`, `shell_`), 몸이 울리는 소리(`body_`), 마무리(`slay`), 돌트롤과 던진 돌의 소리를 만든다. 어느 것을 쓸지는 `handling.gd`의 `sound`, `dull`, `heft`와 상대의 `made_of()`가 정한다
+- `menace_sound.py` 막을 수 없는 공격이 붉게 빛날 때의 낮은 울림(`menace.ogg`). 장비를 끝까지 키웠을 때도 쓴다
+- 무기마다 다른 싸움은 `game/player/knack.gd`(되갚기, 창끝, 번쩍임, 급소), 활의 기술 넷은 `game/hunt/bow_arts.gd`, 적이 막고 속이고 등 뒤로 도는 것은 `game/beasts/brute.gd`와 `lairs.gd`의 `Band.may_flank`, 붉은 표시는 `game/ui/menace.gd`
+- 장비 키우기는 `game/system/gear.gd`의 `grow`와 `UP_COST`, 화면은 `gear_page.gd`의 grow. 새 갑옷은 `Gear.SLEEVES`에 소매 재질을 적어야 팔에 제 빛깔로 보인다
 - 맞은 곳: 칼이 닿기 바로 앞에 `aimed(눈, 눈길, 미는 쪽)`을 부르고, `brute.gd`가 눈길이 지나는 높이로 머리, 몸, 다리를 가른다(`PARTS`). 몸이 휘는 모습은 `goblin_body.gd`의 `take_blow`
 - 마무리: `doomed()`가 참이면 베기 단추가 "마무리"로 바뀐다. `blade.gd`의 `_finish`가 뛰어들어 `slain_by()`를 부른다. 새 몬스터에 이 둘만 더하면 된다
 - 몬스터의 새 공격: 고블린의 돌(`game/beasts/thrown_stone.gd`)과 되돌려 치기, 돌트롤의 들이받기(`_ramming`)와 땅 내리찍기(`_pound`), 빈 갑옷의 찌르기

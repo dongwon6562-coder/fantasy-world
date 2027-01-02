@@ -75,6 +75,7 @@ class Band:
 	const MOST := 2
 	var site := ""
 	var total := 1
+	var _round: Variant = null       # 등 뒤로 도는 하나
 	var coming := 0                  ## 아직 세우지 않은 수
 	var swinging: Array = []
 	var leaderless := false          ## 두목을 잃었다
@@ -106,6 +107,14 @@ class Band:
 		var mine := who._gap().length()
 		var closer := living().filter(func(one: Brute) -> bool: return one != who and one._prey == who._prey and one.state in ["chase", "swing"] and one._gap().length() < mine)
 		return closer.size() < MOST
+
+	## 차례를 기다리는 것 가운데 등 뒤로 도는 하나. 한번 맡으면 덤빌 때까지 돈다
+	func may_flank(who: Brute) -> bool:
+		if not is_instance_valid(_round) or _round.is_out() or _round._prey != null or _round.state not in ["chase", "recover"]:
+			_round = null
+		if _round == null and living().size() > 1:
+			_round = who
+		return _round == who
 
 	func join_attack(who: Brute) -> void:
 		swinging.append(who)

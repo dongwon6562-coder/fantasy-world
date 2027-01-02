@@ -104,3 +104,8 @@ func _paint() -> void:
 		corner.y = box.position.y + size
 		_draw.draw_string_outline(UiStyle.BOLD, corner, words, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(0.05, 0.03, 0.02, 0.55 * _seen[beast]))
 		_draw.draw_string(UiStyle.BOLD, corner, words, HORIZONTAL_ALIGNMENT_LEFT, -1, size, ink)
+		var spots := Knack.spots_of(beast)
+		for i in spots:                  # 단검으로 찌른 급소의 표시
+			var dot := Vector2(at.x + (i - (Knack.SPOTS - 1) * 0.5) * 13.0, corner.y + 11.0)
+			_draw.draw_circle(dot, 5.2, Color(0.05, 0.03, 0.02, 0.5 * _seen[beast]), true, -1.0, true)
+			_draw.draw_circle(dot, 4.0, Color(1.0, 0.42, 0.26, _seen[beast]), true, -1.0, true)

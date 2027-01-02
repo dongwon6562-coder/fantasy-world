@@ -1,6 +1,6 @@
 class_name GearPage
 extends CanvasLayer
-## 장비를 보는 화면. 대장간에서는 만들 것을 고르고(make), 가방에서는 가진 것 가운데 쓸 것을 고른다(wear).
+## 장비를 보는 화면. 대장간에서는 만들 것을 고르고(make), 가진 것을 맡겨 키우고(grow), 가방에서는 가진 것 가운데 쓸 것을 고른다(wear).
 ## 가운데의 물건은 손가락으로 돌려 볼 수 있다. 보는 동안 세상은 멈춘다.
 
 signal chosen(what: String)
@@ -36,6 +36,8 @@ var _facts: VBoxContainer
 var _act: Button
 var _view: TextureRect
 var _stage: SubViewport
+var _turn: Button                # 만들기와 키우기를 오간다
+var _sound := AudioStreamPlayer.new()
 var _hold := Node3D.new()        # 돌아가는 받침
 var _camera := Camera3D.new()
 var _drag := 0.0
@@ -80,6 +82,18 @@ func _ready() -> void:
 			_refresh())
 		top.add_child(tab)
 		_tabs[slot] = tab
+	_turn = UiStyle.button("")
+	_turn.custom_minimum_size = Vector2(92, 38)
+	_turn.add_theme_color_override("font_color", UiStyle.GOLD)
+	_turn.pressed.connect(func() -> void:
+		_mode = "grow" if _mode == "make" else "make"
+		_picked = ""
+		_scroll.scroll_vertical = 0
+		if not _has_tab(_slot):
+			_slot = "sword"
+		_refresh())
+	top.add_child(_turn)
+	add_child(_sound)
 	_coins = UiStyle.label(UiStyle.REGULAR, 14, UiStyle.INK)
 	_coins.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_coins.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -111,13 +125,24 @@ func _ready() -> void:
 	body.add_child(sheet)
 	_name = UiStyle.label(UiStyle.BOLD, 19, UiStyle.INK)
 	sheet.add_child(_name)
+	var roll := ScrollContainer.new()      # 글이 길면 밀어 올려 본다. 단추는 늘 아래에 남는다
+	roll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	roll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	roll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	roll.scroll_deadzone = 8
+	sheet.add_child(roll)
+	var page := VBoxContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.mouse_filter = Control.MOUSE_FILTER_PASS
+	page.add_theme_constant_override("separation", 5)
+	roll.add_child(page)
 	_text = UiStyle.label(UiStyle.REGULAR, 14, Color(UiStyle.INK, 0.85))
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sheet.add_child(_text)
+	page.add_child(_text)
 	_facts = VBoxContainer.new()
 	_facts.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_facts.add_theme_constant_override("separation", 2)
-	sheet.add_child(_facts)
+	page.add_child(_facts)
 	_act = UiStyle.button("")
 	_act.custom_minimum_size.y = 44
 	_act.pressed.connect(_do)
@@ -192,15 +217,21 @@ func _process(delta: float) -> void:
 ## 이 쪽에 늘어놓을 장비
 func _items() -> Array:
 	return Gear.KINDS.keys().filter(func(item: String) -> bool:
-		return Gear.KINDS[item].slot == _slot and (Gear.KINDS[item].has("needs") and not Gear.KINDS[item].has("by") if _mode == "make" else Gear.owned.has(item)))
+		return Gear.KINDS[item].slot == _slot and (Gear.KINDS[item].has("needs") and not Gear.KINDS[item].has("by") if _mode == "make" else Gear.owned.has(item) and (_mode == "wear" or Gear.can_grow(item))))
+
+
+func _has_tab(slot: String) -> bool:
+	return _mode == "wear" or Gear.KINDS.keys().any(func(item: String) -> bool: return Gear.KINDS[item].slot == slot and (Gear.owned.has(item) and Gear.can_grow(item) if _mode == "grow" else Gear.KINDS[item].has("needs") and not Gear.KINDS[item].has("by")))
 
 
 func _refresh() -> void:
 	_title.text = "하겐의 대장간"
-	_title.visible = _mode == "make"      # 내 장비를 볼 때는 칸이 많아 제목을 둘 자리가 없다
+	_turn.visible = _mode != "wear"
+	_turn.text = "키우기" if _mode == "make" else "만들기"
+	_title.visible = _mode != "wear"      # 내 장비를 볼 때는 칸이 많아 제목을 둘 자리가 없다
 	_coins.text = "동전 %s 닢" % Purse.words(Purse.coins) if Purse.coins > 0 else "동전이 없다"
 	for slot: String in _tabs:
-		_tabs[slot].visible = _mode == "wear" or Gear.KINDS.values().any(func(one: Dictionary) -> bool: return one.slot == slot and one.has("needs") and not one.has("by"))
+		_tabs[slot].visible = _has_tab(slot)
 		_tabs[slot].add_theme_color_override("font_color", UiStyle.GOLD if slot == _slot else UiStyle.INK)
 		_tabs[slot].add_theme_stylebox_override("normal", UiStyle.panel(1.0 if slot == _slot else 0.5))
 	for row in _list.get_children():
@@ -210,7 +241,7 @@ func _refresh() -> void:
 	if _picked not in items:
 		_picked = Gear.worn[_slot] if Gear.worn[_slot] in items else items[0] if items else ""
 	for item: String in items:
-		var row := UiStyle.button(Gear.KINDS[item].name, HORIZONTAL_ALIGNMENT_LEFT)
+		var row := UiStyle.button(Gear.KINDS[item].name + (" +%d" % Gear.up_of(item) if Gear.up_of(item) > 0 else ""), HORIZONTAL_ALIGNMENT_LEFT)
 		row.custom_minimum_size.y = 44
 		row.mouse_filter = Control.MOUSE_FILTER_PASS
 		if item == _picked:
@@ -261,6 +292,9 @@ func _show() -> void:
 		_act.disabled = not lacks.is_empty()
 		_act.text = "%s 모자라다" % PersonHarm.with(lacks[0], "이", "가") if lacks else "두드려 만들기 (동전 %s 닢)" % Purse.words(one.price)
 		return
+	if _mode == "grow":
+		_show_growth()
+		return
 	var wear: float = Gear.owned[_picked].wear
 	if _slot == "relic":
 		_fact(one.boon, UiStyle.GOLD)
@@ -271,6 +305,24 @@ func _show() -> void:
 	var clothes := _slot in ["armor", "shoes", "cloak", "relic"]
 	_act.disabled = on and not clothes
 	_act.text = ("품에 넣어 두기" if on else "지니기") if _slot == "relic" else "벗기" if on and clothes else "쓰고 있다" if on else "신기" if _slot == "shoes" else "입기" if clothes else "이것을 들기"
+
+
+## 하겐에게 맡겨 키우는 쪽
+func _show_growth() -> void:
+	var up := Gear.up_of(_picked)
+	_fact("키운 횟수  %s%s" % ["◆".repeat(up), "◇".repeat(Gear.UP - up)], UiStyle.GOLD)
+	if up >= Gear.UP:
+		_fact(Gear.UP_WORDS[up - 1], Color(UiStyle.INK, 0.8))
+		_act.disabled = true
+		_act.text = "다 키웠다"
+		return
+	var cost: Array = Gear.UP_COST[up]
+	for item: String in cost[0]:
+		var enough: bool = Gear.count(item) >= cost[0][item]
+		_fact("%s %d / %d%s" % [Gear.STUFF[item][0], Gear.count(item), cost[0][item], "" if enough else "  (%s)" % FROM[item]], UiStyle.INK if enough else Color(0.93, 0.50, 0.36))
+	var lacks := Gear.lacks_up(_picked)
+	_act.disabled = not lacks.is_empty()
+	_act.text = "%s 모자라다" % PersonHarm.with(lacks[0], "이", "가") if lacks else "맡겨서 키우기 (동전 %s 닢)" % Purse.words(cost[1])
 
 
 func _fact(words: String, color: Color) -> void:
@@ -367,6 +419,14 @@ func _do() -> void:
 		var what := _picked
 		shut()
 		chosen.emit(what)
+		return
+	if _mode == "grow":
+		if Gear.grow(_picked):
+			_sound.stream = load("res://guild/sounds/quench.ogg" if Gear.up_of(_picked) < Gear.UP else "res://guild/sounds/menace.ogg")
+			_sound.play()
+			get_tree().call_group("notice", "tell", Gear.UP_WORDS[Gear.up_of(_picked) - 1])
+			get_tree().call_group("notebook", "learn", "grow")
+		_refresh()
 		return
 	if Gear.worn[_slot] == _picked:
 		Gear.take_off(_slot)

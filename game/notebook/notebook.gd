@@ -927,7 +927,12 @@ func _paths(box: Control) -> void:
 
 ## 지금 든 무기의 단추 둘에 얹을 기술을 고른다
 func _arts(box: Control) -> void:
-	var weapon: String = Handling.of(Gear.worn.sword).art
+	_arts_of(box, Handling.of(Gear.worn.sword).art)
+	if Gear.worn.bow != "":
+		_arts_of(box, "bow")
+
+
+func _arts_of(box: Control, weapon: String) -> void:
 	var known := Arts.known(weapon)
 	_write(box, "기술 (%s)" % Skill.NAMES[weapon], 23)
 	if known.is_empty():
@@ -951,6 +956,7 @@ func _arts(box: Control) -> void:
 				row.pressed.connect(func() -> void:
 					Arts.put(weapon, slot, id)
 					get_tree().call_group("blade", "make_room", false)
+					get_tree().call_group("bow", "make_room", false)
 					_show())
 				line.add_child(row)
 	for id: String in Arts.of_kind(weapon):
