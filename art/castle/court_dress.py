@@ -31,6 +31,7 @@ STYLE = {
     # 사신들(art/envoys). 이즈릭은 늑대 털 깃과 수놓은 앞섶, 베른하르트는 무릎 아래까지 오는 흰 망토
     "izrik": dict(fur=True, cape=None, front=.050, hem=.055, cuff="band", ruff=False),
     "bernhard": dict(fur=False, cape=.20, front=0, hem=0, cuff="", ruff=False),
+    "agnes": dict(fur=True, deep=.60, cape=None, front=.064, hem=.095, cuff="fur", ruff=False),          # 서쪽의 영주
 }
 out = []
 
@@ -178,6 +179,7 @@ def main():
     if st["fur"]:
         env = dict(os.environ)
         env.pop("LONG", None)
+        env["DEEP"] = str(st.get("deep", 1))
         subprocess.run([sys.executable, f"{HERE}/../people/cape.py", folder + "/cape", os.path.abspath(GLB % who)], check=True, env=env)
         q = json.load(open(f"{folder}/cape/{who}.json"))
         g = lambda k, n: np.array(q[k], float).reshape(-1, n)

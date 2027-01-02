@@ -2,6 +2,7 @@ class_name SettledLand
 extends Node3D
 ## 넓은 땅에 사람이 사는 티를 내는 것들: 이름 없는 일꾼과 손님, 밀밭 마을의 깃발과 공작의 병사, 허수아비의 이름표.
 
+const GREEN := Color(0.020, 0.066, 0.036)      ## 서쪽 영주의 병사가 입는 빛깔
 const REAPER := Color(0.30, 0.26, 0.19)
 ## 이름 없는 사람: [모형, 자리]
 const FOLK := [
@@ -83,6 +84,24 @@ const FOLK := [
 	["city22", {when = ["morning", "day", "dusk"], at = [-75.0, 484.2], look = [-76.4, 483.2], chat = true, dye = Color(0.16, 0.11, 0.05)}],
 	["city13", {when = ["morning", "day", "dusk"], at = [-76.4, 483.2], look = [-75.0, 484.2], chat = true, dye = Color(0.07, 0.08, 0.1)}],
 	["city17", {when = ["day", "dusk"], at = [-96.0, 464.4], look = [-98, 461], do = ["loosen", "nod"], dye = Color(0.13, 0.1, 0.06)}],
+	# 서쪽 영주의 땅: 시합장의 구경꾼, 성 아래 마을, 성의 안뜰
+	["city12", {when = ["morning", "day", "dusk"], at = [-3077.2, 889.9], look = [-3077.2, 894.1], y = 3.08, seat = [-3077.2, 890.15], sit = 0.455, dye = Color(0.16, 0.05, 0.05)}],
+	["city22", {when = ["morning", "day", "dusk"], at = [-3075.9, 889.9], look = [-3075.9, 894.1], y = 3.08, seat = [-3075.9, 890.15], sit = 0.455, dye = Color(0.06, 0.09, 0.15)}],
+	["city14", {when = ["morning", "day", "dusk"], at = [-3064.8, 889.9], look = [-3064.8, 894.1], y = 3.08, seat = [-3064.8, 890.15], sit = 0.455, dye = Color(0.14, 0.11, 0.05)}],
+	["city16", {when = ["morning", "day", "dusk"], at = [-3063.4, 888.5], look = [-3063.4, 892.8], y = 3.70, seat = [-3063.4, 888.80], sit = 0.455, dye = Color(0.20, 0.12, 0.04)}],
+	["city13", {when = ["morning", "day", "dusk"], at = [-3074.6, 888.5], look = [-3074.6, 892.8], y = 3.70, seat = [-3074.6, 888.80], sit = 0.455, dye = Color(0.07, 0.11, 0.06)}],
+	["city15", {when = ["morning", "day", "dusk"], at = [-3072.6, 919.0], look = [-3071.0, 918.4], chat = true, dye = Color(0.17, 0.12, 0.05)}],
+	["city17", {when = ["morning", "day", "dusk"], at = [-3071.0, 918.4], look = [-3072.6, 919.0], chat = true, dye = Color(0.10, 0.06, 0.11)}],
+	["city23", {when = ["morning", "day", "dusk"], at = [-3055.0, 918.6], look = [-3056.0, 912.0], do = ["laugh", "nod", "loosen"], dye = Color(0.08, 0.10, 0.13)}],
+	["city12", {when = ["morning", "day", "dusk"], at = [-3258.6, 684.2], look = [-3257.2, 685.2], chat = true, dye = Color(0.12, 0.13, 0.07)}],
+	["city16", {when = ["morning", "day", "dusk"], at = [-3257.2, 685.2], look = [-3258.6, 684.2], chat = true, dye = Color(0.17, 0.07, 0.07)}],
+	["city14", {when = ["morning", "day", "dusk"], at = [-3270.0, 695.0], look = [-3270.0, 698.0], do = ["explain", "nod", "loosen"], dye = Color(0.11, 0.09, 0.06)}],
+	["city22", {when = ["morning", "day"], at = [-3252.6, 692.4], look = [-3254.0, 695.0], do = ["loosen", "nod"], dye = Color(0.06, 0.10, 0.13)}],
+	["city13", {when = ["dusk", "nightfall"], at = [-3263.4, 681.6], look = [-3260.0, 680.0], do = ["nod"], dye = Color(0.15, 0.12, 0.07)}],
+	["city15", {when = ["morning", "day"], at = [-3434.0, 770.4], look = [-3430.0, 772.0], do = ["wipe", "loosen"], dye = Color(0.13, 0.10, 0.06)}],
+	["city17", {when = ["morning", "day"], at = [-3418.0, 733.2], look = [-3416.0, 731.0], do = ["loosen", "nod"], dye = Color(0.12, 0.06, 0.05)}],
+	["city13", {when = ["morning", "day"], at = [-2858.4, 738.6], look = [-2861.0, 741.0], do = ["loosen", "nod"], dye = Color(0.16, 0.10, 0.04)}],
+	["city22", {when = ["morning", "day", "dusk"], at = [-3367.6, 52.6], look = [-3367.0, 55.0], do = ["loosen", "nod"], dye = Color(0.09, 0.10, 0.05)}],
 ]
 ## 깃발을 거는 자리: [막대의 가운데(땅에서 잰 높이), 보는 쪽]
 const CLOTHS := [[Vector3(872.4, 4.4, -309.4), 0.0], [Vector3(885.6, 4.1, -311.8), -0.18]]
@@ -100,6 +119,10 @@ func _ready() -> void:
 		var spot := Spot.new(Wilds.on(at.x, at.y, 1.3), 2.8, func() -> String: return "허수아비 살펴보기")
 		spot.used.connect(Settlers.look_at_scare.bind(name))
 		add_child(spot)
+	for side: float in [-1.0, 1.0]:      # 영주의 성문을 지키는 둘
+		var guard := Sentry.new("city25" if side < 0.0 else "city27", Wilds.on(-3386.6, 744.0 + side * 2.7), Wilds.on(-3370.0, 744.0 + side * 3.5))
+		guard.coat = GREEN
+		add_child(guard)
 	add_child(EnvoyLand.new())
 	add_child(NorthLand.new())
 	Settlers.changed.connect(_dress)

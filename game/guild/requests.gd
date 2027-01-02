@@ -54,6 +54,10 @@ const ALL := {
 	"wild_mother": {kind = "hunt", who = "gerda", beast = "wild_mother", many = 1, days = 14, pay = 260, fame = 36, rank = 3, title = "나무 꼭대기의 어미", text = "고목 숲 한가운데의 어미 나무는 속이 비었습니다. 나선 길 끝의 방에 마차만 한 거미가 삽니다. 천장으로 올라가면 바닥의 그림자를 보세요. 떨어진 뒤에는 뒤로 돌아가 배를 치세요. 혼자 올라간 사람은 아무도 내려오지 않았습니다."},
 	"bladebird": {kind = "hunt", who = "gerda", beast = "bladebird", many = 6, days = 12, pay = 118, fame = 19, rank = 2, title = "풀숲의 칼날", text = "바람 언덕의 목동들이 다리를 베여 옵니다. 날개깃이 쇠처럼 굳은 새입니다. 여섯 마리만 줄여 주세요. 깃 부딪치는 소리가 나면 먼저 겁을 주는 겁니다. 고개를 숙이면 그때부터는 겁이 아니라 칼입니다."},
 	"wild_griffin": {kind = "hunt", who = "lothar", beast = "wild_griffin", many = 1, days = 14, pay = 210, fame = 31, rank = 3, title = "둥지의 주인", text = "바람 언덕의 그리핀이 이번 달에만 양 열한 마리를 채 갔네. 둥지는 벼랑 꼭대기야. 날개를 접거든 방패를 들게. 쳐 내면 땅에 구르지. 둥지 밖까지 쫓아오지는 않으니, 안 되겠거든 내려오게. 부끄러운 일이 아니야."},
+	"scarecrow": {kind = "hunt", who = "gerda", beast = "scarecrow", many = 4, days = 12, pay = 104, fame = 17, rank = 2, title = "허수아비가 너무 많다", text = "서쪽 영주의 땅 호박밭에서 온 의뢰입니다. 밤에 허수아비가 걸어 다닌답니다. 웃지 마세요. 저도 처음에는 웃었습니다. 보고 있으면 움직이지 않는다니 눈을 떼지 마시고, 불을 챙기세요. 호박은 태우지 말아 주세요."},
+	"cockatrice": {kind = "hunt", who = "lothar", beast = "cockatrice", many = 2, days = 14, pay = 178, fame = 26, rank = 2, title = "깎지 않은 석상", text = "들장미 골짜기에 석상이 하나 늘었네. 지난주에 꽃을 꺾으러 간 젊은이와 꼭 닮았더군. 두 마리만 잡아 주게. 눈이 타오르거든 절대로 마주 보지 말고 방패를 들게. 궁금해도 보지 말라는 말일세."},
+	"stoneknight": {kind = "hunt", who = "gerda", beast = "stoneknight", many = 2, days = 14, pay = 236, fame = 33, rank = 3, title = "셀 때마다 다른 수", text = "영주의 서기가 뜰의 석상을 세러 갔다가 스무 번을 셌답니다. 스무 번 다 달랐고요. 둘만 부수면 나머지는 얌전해질 거라고 합니다. 칼날이 상하니 숫돌을 챙기시고, 돌칼이 바닥에 박힐 때를 기다리세요."},
+	"blackrider": {kind = "hunt", who = "gerda", beast = "blackrider", many = 1, days = 20, pay = 440, fame = 52, rank = 3, title = "꺼지지 않는 불", text = "산꼭대기 옛 성에서 밤마다 말발굽 소리가 난답니다. 성에는 백 년째 아무도 살지 않습니다. 영주께서 직접 도장을 찍은 종이입니다. 지하의 방을 지나 마당으로 올라가야 하고, 말을 벽으로 끌어들이라고 적혀 있네요. 누가 적었는지는 안 적혀 있습니다."},
 	"drowned": {kind = "hunt", who = "gerda", beast = "drowned", many = 5, days = 12, pay = 112, fame = 18, rank = 2, title = "젖은 발자국", text = "다리 도시에서 온 의뢰입니다. 밤마다 강가에서 젖은 발자국이 올라온답니다. 아침이면 발자국이 도로 물로 들어가 있고요. 다섯만 다시 눕혀 주세요. 빛을 싫어하니 등불이나 빛 마법을 챙기세요. 불은 잘 붙지 않습니다."},
 	"croc": {kind = "hunt", who = "lothar", beast = "croc", many = 2, days = 12, pay = 150, fame = 23, rank = 2, title = "통나무가 아니었다", text = "거북 여울에서 뗏목꾼이 통나무를 밟았는데 통나무가 물었다더군. 웃을 일이 아니야. 두 마리만 잡아 주게. 물속에서 싸울 생각은 말고, 뭍으로 불러내게. 물면 구른다는 것만 기억하면 되네."},
 	"rockcrab": {kind = "hunt", who = "gerda", beast = "rockcrab", many = 1, days = 14, pay = 196, fame = 28, rank = 3, title = "걸어 다니는 바위", text = "측량사가 강가의 바위를 지도에 그렸는데, 이튿날 바위가 없어졌답니다. 그다음 날에는 측량사의 말이 없어졌고요. 앞에서 치면 칼만 상합니다. 집게가 땅에 박힐 때를 기다리세요."},
@@ -142,6 +146,8 @@ func _can_be(name: String) -> bool:
 		return is_instance_valid(WoodFoes.here) and WoodFoes.here.is_back(name.trim_prefix("wild_"))
 	if name in ["drowned", "croc", "rockcrab", "riverserpent"]:
 		return is_instance_valid(RiverFoes.river) and {"drowned": ["bank", "bank2", "ship"], "croc": ["croc", "croc2", "croc3"], "rockcrab": ["crab", "crab2", "crab3"], "riverserpent": ["serpent"]}[name].any(func(band: String) -> bool: return RiverFoes.river.is_back(band))
+	if name in ["scarecrow", "cockatrice", "stoneknight", "blackrider"]:
+		return is_instance_valid(LordFoes.lord) and {"scarecrow": ["field"], "cockatrice": ["rose"], "stoneknight": ["knights"], "blackrider": ["rider"]}[name].any(func(band: String) -> bool: return LordFoes.lord.is_back(band))
 	if name in ["bladebird", "wild_griffin", "hillgiant", "barrowgiant"]:
 		return is_instance_valid(WindFoes.wind) and {"bladebird": ["blade", "blade2", "blade3"], "wild_griffin": ["griffin"], "hillgiant": ["hill", "hill2"], "barrowgiant": ["barrow"]}[name].any(func(band: String) -> bool: return WindFoes.wind.is_back(band))
 	if name == "toad":

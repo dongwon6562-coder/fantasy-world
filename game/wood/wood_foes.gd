@@ -197,7 +197,7 @@ func seat_of(who: WoodFoe) -> float:
 
 ## 한꺼번에 덤비는 것은 most까지다
 func may_strike(who: WoodFoe, most: int) -> bool:
-	return living().filter(func(one: WoodFoe) -> bool: return one != who and one.state in ["crouch", "leap", "bite", "root", "smash", "sweep", "dash", "peck", "kick", "claw", "grab", "hold", "coil", "burst", "roll", "whip", "pinch", "slam", "rush"]).size() < most
+	return living().filter(func(one: WoodFoe) -> bool: return one != who and one.state in ["crouch", "leap", "bite", "root", "smash", "sweep", "swing", "dash", "peck", "kick", "claw", "grab", "hold", "coil", "burst", "roll", "whip", "pinch", "slam", "rush"]).size() < most
 
 
 ## 어미가 부른 새끼들. 알 무더기에서 기어 나온다

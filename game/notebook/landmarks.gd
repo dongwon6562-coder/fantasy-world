@@ -160,9 +160,24 @@ const PLACES := {
 	"giantkitchen": ["거인의 부엌", Vector3(-590.0, 17.2, 3560.0), "집만 한 솥이 걸린 자리. 재가 따뜻하면 돌아서는 것이 좋다.", 0.0],
 	"stillwood": ["바람 없는 숲", Vector3(-1080.0, 41.6, 3030.0), "언덕에서 여기만 바람이 멎는다. 까닭은 아무도 모른다.", 0.0],
 	"echocave": ["메아리 동굴", Vector3(-961.0, 88.0, 2418.0), "한 번 부르면 네 번 대답하는 굴.", 0.0],
+	"lordcastle": ["영주의 성", Vector3(-3384.0, 33.8, 745.0), "언덕 위의 열두 탑. 깃발이 오르면 영주가 안에 있다는 뜻이다.", 0.0],
+	"lordtown": ["성 아래 마을", Vector3(-3262.0, 7.4, 697.0), "성을 올려다보며 사는 마을. 장날이면 광장에 발 디딜 데가 없다.", 0.0],
+	"joust": ["마상 시합장", Vector3(-3070.0, 2.1, 925.0), "나무 울타리를 사이에 두고 말 두 마리가 마주 달리는 곳.", 0.0],
+	"maze": ["미로 정원", Vector3(-3245.0, 12.4, 1020.0), "영주의 할머니가 심은 울타리. 가운데까지 가 본 사람은 말수가 는다.", 0.0],
+	"hawktower": ["매사냥 탑", Vector3(-3632.0, 39.5, 994.0), "바람이 잘 드는 탑. 꼭대기의 횃대에 매가 앉아 있다.", 0.0],
+	"lordlodge": ["사슴 사냥터", Vector3(-3367.0, 9.8, 53.0), "뿔을 매단 문을 지나면 영주의 사냥 오두막이 나온다.", 0.0],
+	"rosevale": ["들장미 골짜기", Vector3(-2818.0, 21.7, -30.0), "장미가 돌 문을 삼켰다. 석상들의 표정이 너무 생생하다.", 0.0],
+	"swanpond": ["백조의 연못", Vector3(-3152.0, -5.4, 1387.0), "버드나무가 물에 머리를 감는다. 백조는 언제나 다섯이다.", 0.0],
+	"oldcastle": ["산꼭대기의 옛 성", Vector3(-3750.0, 87.6, 1420.0), "산허리의 문은 지하로 이어지고, 지하는 마당으로 오른다. 비가 와도 불이 꺼지지 않는다.", 0.0],
+	"knightyard": ["돌 기사들의 뜰", Vector3(-3745.0, 23.8, 436.0), "받침마다 기사가 서 있다. 석상은 세지 않는 것이 좋다.", 0.0],
+	"starpit": ["별똥별 구덩이", Vector3(-4035.0, 18.9, 272.0), "하늘에서 떨어진 것이 아직 빛난다. 밤에는 멀리서도 보인다.", 0.0],
+	"pumpkinfield": ["허수아비 호박밭", Vector3(-2848.0, -1.5, 745.0), "수레바퀴만 한 호박이 익는 밭. 해가 지면 허수아비를 등지지 말 것.", 0.0],
+	"lordbees": ["벌치기의 언덕", Vector3(-3440.0, -1.4, 1596.0), "언덕이 통째로 윙윙거린다. 꿀에서 들장미 맛이 난다.", 0.0],
+	"crowtower": ["까마귀 탑", Vector3(-3828.0, 22.3, -320.0), "반쯤 무너진 탑. 마른 나무에 까마귀가 열매처럼 앉았다.", 0.0],
+	"ropevale": ["줄다리 골짜기", Vector3(-3648.0, 61.9, 1214.0), "골짜기를 건너는 줄다리 하나. 한 사람씩 건너라고 적혀 있다.", 0.0],
 	"top": ["산꼭대기", Vector3(-237.0, 136.1, -66.0), "마을과 숲과 도시가 모두 내려다보인다.", 0.0],
 }
-const FOUND := ["ruin", "camp", "den", "hollow", "hut", "rope", "nest", "top", "burnt", "battle", "stones", "lake", "stonebridge", "watch", "grove", "wildcave", "kornau", "windmill", "shepherd", "orchard", "aurenbridge", "fisher", "wayinn", "abbey", "quarry", "marsh", "eastgate", "envoycamp", "burntrick", "lakeside", "vinehill", "flooded", "barrow", "deerwood", "boarvale", "islechapel", "kilns", "watermill", "hotspring", "lookout", "southpass", "minetown", "cloudfarm", "bigfalls", "skylake", "silvermine", "ruinfort", "henge", "wolfden", "ibexrock", "lonetower", "swaybridge", "kpass", "naru", "lighthouse", "landing", "whitearch", "wreck", "riverfort", "heathtop", "beeyard", "mossring", "chalkdragon", "limepit", "threadfall", "irontown", "warfield", "warkeep", "soldierbridge", "bluecamp", "blackcamp", "engines", "minemouth", "nameless", "ogrepit", "crowtree", "lostvillage", "coldbeacon", "poppyhill", "hightown", "mothertree", "drowned", "witchhut", "loggers", "fallen", "spidervale", "glowwood", "stagglade", "stoneface", "treewatch", "blackrot", "fireflies", "bearden", "woolvillage", "griffinnest", "windgate", "singstones", "wingcliff", "gianttomb", "steamvale", "tornmill", "giantsteps", "highpasture", "kitehill", "giantkitchen", "stillwood", "echocave", "bridgetown", "housebridge", "floatmarket", "cistern", "sevenmills", "rafters", "twinisle", "turtles", "thieves", "lampbank", "yellowfield", "oldduct", "willows", "sunkship", "whirlpool"]          ## 가 보아야 지도에 적히는 곳
+const FOUND := ["ruin", "camp", "den", "hollow", "hut", "rope", "nest", "top", "burnt", "battle", "stones", "lake", "stonebridge", "watch", "grove", "wildcave", "kornau", "windmill", "shepherd", "orchard", "aurenbridge", "fisher", "wayinn", "abbey", "quarry", "marsh", "eastgate", "envoycamp", "burntrick", "lakeside", "vinehill", "flooded", "barrow", "deerwood", "boarvale", "islechapel", "kilns", "watermill", "hotspring", "lookout", "southpass", "minetown", "cloudfarm", "bigfalls", "skylake", "silvermine", "ruinfort", "henge", "wolfden", "ibexrock", "lonetower", "swaybridge", "kpass", "naru", "lighthouse", "landing", "whitearch", "wreck", "riverfort", "heathtop", "beeyard", "mossring", "chalkdragon", "limepit", "threadfall", "irontown", "warfield", "warkeep", "soldierbridge", "bluecamp", "blackcamp", "engines", "minemouth", "nameless", "ogrepit", "crowtree", "lostvillage", "coldbeacon", "poppyhill", "hightown", "mothertree", "drowned", "witchhut", "loggers", "fallen", "spidervale", "glowwood", "stagglade", "stoneface", "treewatch", "blackrot", "fireflies", "bearden", "woolvillage", "griffinnest", "windgate", "singstones", "wingcliff", "gianttomb", "steamvale", "tornmill", "giantsteps", "highpasture", "kitehill", "giantkitchen", "stillwood", "echocave", "bridgetown", "housebridge", "floatmarket", "cistern", "sevenmills", "rafters", "twinisle", "turtles", "thieves", "lampbank", "yellowfield", "oldduct", "willows", "sunkship", "whirlpool", "lordcastle", "lordtown", "joust", "maze", "hawktower", "lordlodge", "rosevale", "swanpond", "oldcastle", "knightyard", "starpit", "pumpkinfield", "lordbees", "crowtower", "ropevale"]          ## 가 보아야 지도에 적히는 곳
 const NEAR := 9.0
 
 

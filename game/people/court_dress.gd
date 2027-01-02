@@ -14,6 +14,7 @@ const LOOKS := {
 	"ottilie": {cloth = Color(0.030, 0.016, 0.034)},
 	"siegrid": {cloth = Color(0.016, 0.030, 0.130), lining = Color(0.035, 0.036, 0.045), stand = "step"},
 	"izrik": {cloth = Color(0.090, 0.024, 0.018), gilt = Color(0.60, 0.40, 0.16), fur = Color(0.30, 0.27, 0.235), root = Color(0.085, 0.072, 0.060), spots = 0.0, afield = true},
+	"agnes": {cloth = Color(0.022, 0.062, 0.036), gilt = Color(0.86, 0.58, 0.19), fur = Color(0.120, 0.070, 0.040), root = Color(0.030, 0.018, 0.011), spots = 0.0, afield = true},
 	"bernhard": {cloth = Color(0.60, 0.57, 0.51), gilt = Color(0.022, 0.022, 0.026), lining = Color(0.022, 0.022, 0.026), stand = "camp", plain = true, afield = true},
 }
 

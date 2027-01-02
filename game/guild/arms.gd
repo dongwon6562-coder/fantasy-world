@@ -4,7 +4,7 @@ extends RefCounted
 ## 동료의 활과 도끼는 art/company/gear.py가 만든다.
 ## 손에 쥐는 자리가 원점이고 앞(+z)으로 뻗는다.
 
-const MODELS: Array[String] = ["res://guild/models/arms.glb", "res://guild/models/gear.glb", "res://guild/models/weapons.glb", "res://company/models/gear.glb", "res://guild/models/relics.glb", "res://castle/models/regalia.glb", "res://envoys/models/gear.glb", "res://wind/models/gear.glb", "res://river/models/gear.glb"]
+const MODELS: Array[String] = ["res://guild/models/arms.glb", "res://guild/models/gear.glb", "res://guild/models/weapons.glb", "res://company/models/gear.glb", "res://guild/models/relics.glb", "res://castle/models/regalia.glb", "res://envoys/models/gear.glb", "res://wind/models/gear.glb", "res://river/models/gear.glb", "res://lord/models/gear.glb"]
 const SHADER := "res://guild/shaders/arms.gdshader"
 const TEXTURES := "res://alley/textures/"
 ## 재질: [쇠가 아닌 정도, 그림, 물들이는 색, 그림의 촘촘함, 골의 깊이]

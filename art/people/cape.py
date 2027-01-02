@@ -16,6 +16,7 @@ NX, N1, KNOT = 84, 20, 14
 UNDER = ("cloth__shirt", "cloth__vest", "cloth__gown", "cloth__chemise", "cloth__tunic", "cloth__apron", "cloth__padded", "leather__straps", "leather__plate", "steel__cuirass", "steel__mail", "skin_arms")
 UP = np.array([0, 0, 1.])
 LONG = float(os.environ.get("LONG", 0))
+DEEP = float(os.environ.get("DEEP", 1))      # 자락이 내려오는 깊이. 1이면 가슴께, .6이면 어깨만 덮는다
 
 
 def smooth(a, b, x):
@@ -69,7 +70,7 @@ def cape(path):
     for j in range(NX): ok = ~np.isnan(R[:, j]); R[:, j] = np.interp(po, po[ok], R[ok, j])
     S = gaussian_filter(grey_dilation(R, (3, 3), mode=("nearest", "wrap")), (1.4, 2.2), mode=("nearest", "wrap")); S = np.maximum(S, R + .002); S = gaussian_filter(S, (.8, 1.0), mode=("nearest", "wrap")) + .013
     side, rear, front = np.abs(np.sin(g)), np.clip(-np.cos(g), 0, 1), np.clip(np.cos(g), 0, 1); wide = .008 + .008 * front ** 2
-    low = nk[2] - size * (.235 + .015 * side ** 2 + .075 * rear ** 1.5 + .020 * front ** 4) + .005 * np.sin(g * 5 + rng.uniform(0, 6))
+    low = nk[2] - size * DEEP * (.235 + .015 * side ** 2 + .075 * rear ** 1.5 + .020 * front ** 4) + .005 * np.sin(g * 5 + rng.uniform(0, 6))
     RH, Z = S * np.sin(po)[:, None], C[2] + S * np.cos(po)[:, None]
     for i in range(1, nz): RH[i] = np.where(Z[i] < nk[2] - .02, np.maximum(RH[i], RH[i - 1] - .12 * np.maximum(Z[i - 1] - Z[i], 0)), RH[i])
     A0, A1 = np.zeros(NX), np.zeros(NX)

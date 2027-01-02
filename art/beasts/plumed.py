@@ -1,6 +1,6 @@
 """깃털이 난 큰 짐승 둘: 그리핀과 칼깃새. 살은 늑대처럼 덩어리로 빚고, 깃은 한 장 한 장 얇은 판으로 심는다.
 
-gv python plumed.py griffin|bladebird <작업 폴더>        그다음 bv python wolf_build.py <작업 폴더> <출력.glb>
+gv python plumed.py griffin|bladebird|cockatrice <작업 폴더>        그다음 bv python wolf_build.py <작업 폴더> <출력.glb>
 그리핀은 어깨 높이 약 0.8m로 빚어 게임에서 키우고, 칼깃새는 제 크기(등 높이 1.5m, 머리 2.3m)로 빚는다.
 날개는 뼈마다 깃의 묶음(부채)을 따로 달아, 접으면 깃이 모두 뒤로 눕는다.
 """
@@ -173,19 +173,29 @@ def griffin():
     K.save(f"{B}/parts.npz")
 
 
-def bladebird():
+def cockatrice():
+    """돌닭: 수탉의 머리와 깃, 뱀의 꼬리. 칼깃새와 같은 뼈대에 꼬리뼈만 넷을 더한다"""
+    bladebird(True)
+
+
+def bladebird(cock=False):
     """칼깃새: 날지 못하고 달리는 큰 새. 날개와 꼬리의 깃이 쇠처럼 얇고 날카롭다"""
     BLUE, STEEL, BUFF, INK, RED = V(.022, .028, .038), V(.22, .245, .27), V(.30, .20, .105), V(.014, .015, .018), V(.19, .022, .016); BIG = 1.62; HORN, LEGC = V(.075, .065, .055), V(.16, .13, .10)
+    if cock: BLUE, STEEL, BUFF, INK, RED, HORN, LEGC = V(.010, .022, .018), V(.095, .070, .024), V(.120, .030, .010), V(.007, .010, .009), V(.105, .006, .005), V(.050, .036, .020), V(.120, .088, .034)
+    TAIL = [V(0, 1.20, -.50), V(0, 1.12, -.80), V(0, .92, -1.10), V(0, .68, -1.38), V(0, .50, -1.72), V(0, .46, -2.08), V(0, .52, -2.42)]
     N1, N2, N3, HEAD = V(0, 1.40, .30), V(0, 1.60, .47), V(0, 1.82, .53), V(0, 2.03, .60)
     J = [("root", V(0, 1.14, -.18), None), ("spine", V(0, 1.20, .06), "root"), ("neck_1", N1, "spine"), ("neck_2", N2, "neck_1"), ("neck_3", N3, "neck_2"), ("head", HEAD, "neck_3"), ("jaw", HEAD + V(0, -.045, .07) * BIG, "head"), ("tail_0", V(0, 1.20, -.50), "root"), ("tail_1", V(0, 1.23, -.66), "tail_0")]
+    if cock: J = J[:-2] + [(f"tail_{i}", TAIL[i], f"tail_{i - 1}" if i else "root") for i in range(6)]
     LEG = [V(.145, 1.05, -.10), V(.215, .80, .16), V(.190, .44, -.13), V(.190, .075, .02)]; S, X, Y = V(.235, 1.27, .16), V(.33, 1.17, -.10), V(.335, 1.19, -.28)
     for s, sg in (("l", 1), ("r", -1)):
         M = V(sg, 1, 1); J += [(f"thigh_{s}", LEG[0] * M, "root"), (f"shin_{s}", LEG[1] * M, f"thigh_{s}"), (f"hock_{s}", LEG[2] * M, f"shin_{s}"), (f"foot_{s}", LEG[3] * M, f"hock_{s}"), (f"htoe_{s}", (LEG[3] + [0, -.04, .11]) * M, f"foot_{s}"), (f"wing_a_{s}", S * M, "spine"), (f"wing_b_{s}", X * M, f"wing_a_{s}"), (f"fan_0_{s}", (X * .6 + Y * .4) * M, f"wing_b_{s}"), (f"fan_1_{s}", Y * M, f"wing_b_{s}"), (f"ear_{s}", HEAD + V(.05 * sg, .08, -.05) * BIG, "head")]
-    K = Kit(J, {"head": HEAD + [0, 0, .2], "tail_1": V(0, 1.25, -.75)}, {"root": .24, "spine": .25, "neck_1": .13, "neck_2": .09, "neck_3": .07, "head": .09, "thigh": .10, "shin": .06, "hock": .03, "*": .03}); ID = K.id; E = np.eye(len(K.names)); K.seg = [(n, a, (N1 if n == "spine" else b)) for n, a, b in K.seg if not n.startswith(("wing", "fan"))]
+    K = Kit(J, {"head": HEAD + [0, 0, .2], **({"tail_5": TAIL[6]} if cock else {"tail_1": V(0, 1.25, -.75)})}, {"root": .24, "spine": .25, "neck_1": .13, "neck_2": .09, "neck_3": .07, "head": .09, "thigh": .10, "shin": .06, "hock": .03, "*": .03}); ID = K.id; E = np.eye(len(K.names)); K.seg = [(n, a, (N1 if n == "spine" else b)) for n, a, b in K.seg if not n.startswith(("wing", "fan"))]
     H = lambda *p: HEAD + V(*p)
 
     def body(q):
         x = half(q); d = ball(x, (0, 1.17, .02), (.235, .255, .42)); d = join(d, ball(x, (0, 1.16, .22), (.185, .225, .22)), .10); d = join(d, ball(x, (0, 1.17, -.34), (.15, .16, .26)), .10); d = join(d, cone(x, (0, 1.19, -.45), (0, 1.235, -.70), .085, .035), .08)
+        if cock:
+            for i in range(6): d = join(d, cone(x, TAIL[i], TAIL[i + 1], (.125, .105, .086, .068, .050, .034)[i], (.105, .086, .068, .050, .034, .014)[i]), .05 if i else .10)
         d = join(d, cone(x, (0, 1.27, .20), N1, .20, .175, (.9, 1, 1)), .10); d = join(d, cone(x, N1, N2, .170, .138, (.9, 1, 1)), .05); d = join(d, cone(x, N2, N3, .136, .116, (.92, 1, 1)), .04); d = join(d, cone(x, N3, HEAD + [0, -.01, -.02], .114, .092), .03); return join(d, leg(x), .07)
 
     def leg(x):
@@ -201,8 +211,8 @@ def bladebird():
         x = half(q); d = cone(x, H(0, .004, .10), H(0, .006, .225), .058, .050, (.52, 1, 1)); d = join(d, cone(x, H(0, .006, .225), H(0, -.045, .315), .048, .026, (.46, 1, 1)), .02); d = join(d, cone(x, H(0, -.045, .315), H(0, -.120, .325), .024, .004, (.5, 1, 1)), .016); d = join(d, cone(x, H(0, .050, .09), H(0, .046, .22), .018, .010, (.7, 1, 1)), .02)
         d = np.maximum(d, -(x[..., 1] - (HEAD[1] - .038 - .10 * np.clip((x[..., 2] - HEAD[2] - .27) / .05, 0, 1)))); return cut(d, ball(x, H(.032, .018, .150), (.009, .007, .018)), .005)
     lower = lambda q: (lambda x: np.maximum(join(cone(x, H(.018, -.058, .06), H(.005, -.056, .23), .020, .013), cone(x, H(0, -.060, .08), H(0, -.052, .265), .020, .009), .015), x[..., 1] - (HEAD[1] - .0405)))(half(q))
-    v, f, n = skin(body, (-.36, -.01, -.80), (.36, 2.22, .68), .0155, 20000); none = lambda q, s=0: np.zeros(len(q)); w = K.weights(v, f, lambda q: q[:, 2] < -.42, none, none, 14); ao = hug(body, v, n); k = noise(v, 6.)
-    low = v[:, 1] < .62; lf = low[f].all(1); c = BLUE * 1.5 * (1 + .2 * k)[:, None]; K.solid("coat", v, f[~lf], n, np.c_[c, ao], w, np.stack([v[:, 2], v[:, 1]], 1)); m_ = step(.62, .52, v[:, 1])[:, None]; K.solid("scute", v, f[lf], n, np.c_[c * (1 - m_) + LEGC * (1 + .2 * k)[:, None] * m_, ao], w, np.stack([np.arctan2(v[:, 0] - np.sign(v[:, 0]) * .19, v[:, 2] + .05) * .5, v[:, 1] * 1.5], 1))
+    v, f, n = skin(body, (-.36, -.01, -2.55 if cock else -.80), (.36, 2.22, .68), .0155, 20000); none = lambda q, s=0: np.zeros(len(q)); w = K.weights(v, f, lambda q: q[:, 2] < -.42, none, none, 14); ao = hug(body, v, n); k = noise(v, 6.)
+    low = (v[:, 1] < .62) | (cock & (v[:, 2] < -.72)); lf = low[f].all(1); c = BLUE * 1.5 * (1 + .2 * k)[:, None]; K.solid("coat", v, f[~lf], n, np.c_[c, ao], w, np.stack([v[:, 2], v[:, 1]], 1)); m_ = np.maximum(step(.62, .52, v[:, 1]), cock * step(-.60, -.86, v[:, 2]))[:, None]; LEGC = np.where((v[:, 2] < -.5)[:, None], V(.085, .10, .035) + (V(.30, .25, .11) - V(.085, .10, .035)) * step(.1, -.6, n[:, 1])[:, None], LEGC); K.solid("scute", v, f[lf], n, np.c_[c * (1 - m_) + LEGC * (1 + .2 * k)[:, None] * m_, ao], w, np.where((cock & (v[:, 2] < -.6))[:, None], np.stack([np.arctan2(v[:, 0], v[:, 1] - np.interp(v[:, 2], [-2.4, -1.72, -1.1, -.5], [.52, .5, .92, 1.2])) * .32, v[:, 2] * 1.5], 1), np.stack([np.arctan2(v[:, 0] - np.sign(v[:, 0]) * .19, v[:, 2] + .05) * .5, v[:, 1] * 1.5], 1)))
     hv, hf, hn = skin(skull, (-.13, HEAD[1] - .16, .42), (.13, HEAD[1] + .14, .80), .0055, 5000); hw = K.weights(hv, hf, lambda q: np.zeros(len(q), bool), none, none, 6); face = step(.0, .05, hv[:, 2] - HEAD[2]) * step(.06, .03, hv[:, 1] - HEAD[1]); hc = BLUE * 1.5 + (RED - BLUE * 1.5) * face[:, None]; K.solid("coat", hv, hf, hn, np.c_[hc, hug(skull, hv, hn)], hw, hv[:, :2])
     for fn, lo, hi, b, cnt in ((upper, (-.06, -.16, .03), (.06, .09, .35), "head", 3000), (lower, (-.05, -.11, .03), (.05, -.02, .29), "jaw", 1200)):
         bv, bf, bn = skin(fn, HEAD + lo, HEAD + hi, .0040, cnt); z = bv[:, 2] - HEAD[2]; K.solid("horn", bv, bf, bn, np.c_[HORN * (1.6 - 2.6 * np.clip(z - .08, 0, .25))[:, None], np.full(len(bv), .9)], np.repeat(E[ID[b]][None], len(bv), 0), np.stack([z * 2.4, bv[:, 1] * 2], 1))
@@ -210,9 +220,15 @@ def bladebird():
     flow = lambda p, nn: np.stack([p[:, 0] * .3, np.interp(p[:, 2], [-.3, .1, .40], [-.10, -.45, -1.0]), np.interp(p[:, 1], [1.1, 1.5], [-1., -.45])], 1)
     def tone(p, nn):
         u = step(.10, -.6, nn[:, 1]) * step(1.55, 1.25, p[:, 1]); r = BLUE * 1.3 + (BUFF - BLUE * 1.3) * (u * .9)[:, None]; col = step(1.44, 1.52, p[:, 1]) * step(1.66, 1.56, p[:, 1]) * .8; r = r * (1 - col[:, None]) + BUFF * 1.25 * col[:, None]; return r * .7, r * 1.15 + STEEL * .16 * (1 - u)[:, None]
-    plumage(K, "plume", v, f, n, w, lambda p: step(.66, .74, p[:, 1]) * np.interp(p[:, 1], [.7, 1.2, 1.6, 2.], [.11, .070, .12, .20]), flow, lambda p: (np.interp(p[:, 1], [.7, 1.2, 1.6, 2.05], [.13, .21, .20, .15]), np.interp(p[:, 1], [.7, 1.2, 1.6, 2.05], [.060, .088, .058, .042])), tone, point=.8)
+    plumage(K, "plume", v, f, n, w, lambda p: step(.66, .74, p[:, 1]) * (step(-.80, -.66, p[:, 2]) if cock else 1) * np.interp(p[:, 1], [.7, 1.2, 1.6, 2.], [.11, .070, .12, .20]), flow, lambda p: (np.interp(p[:, 1], [.7, 1.2, 1.6, 2.05], [.13, .21, .20, .15]), np.interp(p[:, 1], [.7, 1.2, 1.6, 2.05], [.060, .088, .058, .042])), tone, point=.8)
     plumage(K, "plume", hv, hf, hn, hw, lambda p: .55 * step(.055, .02, p[:, 2] - HEAD[2] - .55 * np.clip(p[:, 1] - HEAD[1] - .03, 0, .1)), lambda p, nn: np.stack([p[:, 0], np.interp(p[:, 1] - HEAD[1], [-.06, .06], [-.6, .12]), np.full(len(p), -1.)], 1), lambda p: (np.full(len(p), .068), np.full(len(p), .030)), lambda p, nn: (np.tile(BLUE, (len(p), 1)), np.tile(BLUE * 2.4 + STEEL * .15, (len(p), 1))), lift=.10)
-    for i in range(9): a = (i - 4) / 4; feathers(K, "blade", (HEAD + V(.018 * a, .072 - .010 * abs(a), -.045 - .018 * abs(a)))[None], V(.28 * a, .85 - .25 * abs(a), -1.)[None], V(1., .1 * a, 0)[None] if i % 2 else V(-1., 0, 0)[None], .30 - .07 * abs(a), .030, BLUE[None], STEEL[None] * .9, E[ID["head"]][None], seg=5, droop=.0, cup=.08, point=1., root=.5)          # 볏
+    if cock:          # 붉은 볏과 턱볏
+        def comb(q):
+            x = half(q); d = cone(x, H(0, .060, -.095), H(0, .058, .100), .030, .024, (.55, 1, 1))
+            for i, (z, h) in enumerate(((.100, .060), (.055, .105), (.005, .140), (-.050, .150), (-.100, .120), (-.140, .070))): d = join(d, cone(x, H(0, .060, z * .9), H(0, .060 + h, z - .030), .027, .010, (.50, 1, 1)), .012)
+            e = join(ball(x, H(.026, -.105, .085), (.015, .050, .030)), ball(x, H(.030, -.155, .090), (.017, .036, .026)), .02); e = join(e, ball(x, H(.060, -.045, .005), (.014, .034, .028)), .01); return np.minimum(d, e)
+        cv, cf, cn = skin(comb, HEAD + (-.10, -.22, -.20), HEAD + (.10, .24, .16), .0050, 4200); bump = noise(cv, 70.); K.solid("coat", cv, cf, cn, np.c_[np.tile(RED, (len(cv), 1)) * (1 + .22 * bump)[:, None], np.full(len(cv), .9)], np.repeat(E[ID["head"]][None], len(cv), 0), cv[:, 1:] * 2)
+    for i in range(0 if cock else 9): a = (i - 4) / 4; feathers(K, "blade", (HEAD + V(.018 * a, .072 - .010 * abs(a), -.045 - .018 * abs(a)))[None], V(.28 * a, .85 - .25 * abs(a), -1.)[None], V(1., .1 * a, 0)[None] if i % 2 else V(-1., 0, 0)[None], .30 - .07 * abs(a), .030, BLUE[None], STEEL[None] * .9, E[ID["head"]][None], seg=5, droop=.0, cup=.08, point=1., root=.5)          # 볏
     for s, sg in (("l", 1), ("r", -1)):
         M = V(sg, 1, 1)
         for dx, dz in ((-.085, .165), (.0, .215), (.085, .165), (.0, -.085)): claw(K, "horn", V(LEG[3][0] + dx, .030, LEG[3][2] + dz) * M, (dx * sg * 2, .15, np.sign(dz)), .070, .016, E[ID[f"htoe_{s}"]], INK)
@@ -220,12 +236,87 @@ def bladebird():
         P, D, L_, F_ = [], [], [], []
         for i in range(13): t = i / 12; P.append(X * (1 - t) + Y * t + V(.012 * (i % 2), .055 - .11 * t * 0 - .012 * i, 0)); D.append(V(.10 + .05 * t, .06 - .32 * t, -1)); L_.append(.62 + .34 * np.sin(np.pi * (.10 + .6 * t))); F_.append("fan_0" if i < 6 else "fan_1")
         P, D, L_ = map(np.array, (P, D, L_)); m = len(P); nn = np.tile(V(1, .15, .1), (m, 1)); w_ = np.array([E[ID[f"{q}_{s}"]] for q in F_])
-        feathers(K, "blade", P * M, D * M, nn * M, L_, .082, np.tile(INK * 2, (m, 1)), np.tile(STEEL, (m, 1)), w_, seg=7, droop=-.06, cup=.07, point=1., root=.40)
+        feathers(K, "flight" if cock else "blade", P * M, D * M, nn * M, L_ * (1.12 if cock else 1), .165 if cock else .082, np.tile(INK * 2, (m, 1)), np.tile(STEEL, (m, 1)), w_, seg=7, droop=-.06, cup=.07, point=1., root=.40)
         m = 46; t = g.random(m); q = S + (X - S) * t[:, None] * 1.3 + V(.045, 0, 0); q[:, 1] += g.uniform(-.09, .08, m); feathers(K, "plume", q * M, np.tile(V(.06, -.30, -1), (m, 1)) * M, np.tile(V(1, .2, .1), (m, 1)) * M, .20, .085, np.tile(BLUE, (m, 1)), np.tile(BLUE * 2.2 + STEEL * .2, (m, 1)), np.repeat(E[ID[f"wing_a_{s}"]][None], m, 0), seg=3, droop=.05, cup=.12, point=.3, root=.7)
-    for i in range(13): a = (i - 6) / 6; feathers(K, "blade", (V(.045 * a, 1.245 - .035 * abs(a), -.66))[None], V(.62 * a, .30 - .18 * abs(a), -1)[None], V(-.25 * a, 1, .3)[None], .80 - .18 * abs(a), .096, INK[None] * 2, STEEL[None], E[ID["tail_1"]][None], seg=7, droop=-.06, cup=.07, point=1., root=.4)
+    if cock:
+        for i in range(15): a = (i - 7) / 7; feathers(K, "plume", V(.05 * a, 1.27 - .03 * abs(a), -.52)[None], V(.34 * a, 1.05 - .25 * abs(a), -1)[None], V(-.3 * a, .8, 1)[None], .98 - .30 * abs(a), .085, BLUE[None] * .8, (BLUE * 2.2 + STEEL * .45 if i % 3 else BUFF)[None], E[ID["tail_0"]][None], seg=8, droop=.62, cup=.10, point=.9, root=.5)          # 휘어 늘어진 꼬리깃
+        for i in range(26):          # 뱀 꼬리의 등가시
+            t = .9 + 5.0 * i / 25; k = int(t); q = TAIL[k] + (TAIL[min(k + 1, 6)] - TAIL[k]) * (t - k); rad = np.interp(t, [0, 6], [.12, .018]); claw(K, "horn", q + V(0, rad * .8, 0), (0, 1, -.9), .11 - .013 * t, .016 - .0018 * t, E[ID[f"tail_{min(k, 5)}"]], INK * 2, .15)
+        claw(K, "horn", TAIL[6] - V(0, 0, -.03), (0, .25, -1), .16, .020, E[ID["tail_5"]], INK, .1)
+    for i in range(0 if cock else 13): a = (i - 6) / 6; feathers(K, "blade", (V(.045 * a, 1.245 - .035 * abs(a), -.66))[None], V(.62 * a, .30 - .18 * abs(a), -1)[None], V(-.25 * a, 1, .3)[None], .80 - .18 * abs(a), .096, INK[None] * 2, STEEL[None], E[ID["tail_1"]][None], seg=7, droop=-.06, cup=.07, point=1., root=.4)
     for o in K.parts.values():
         for a, w_ in zip(o[0], o[5]): a += (BIG - 1) * w_[:, [ID[q] for q in ("head", "jaw", "ear_l", "ear_r")]].sum(1, keepdims=True) * (a - HEAD)
     K.save(f"{B}/parts.npz")
 
 
-{"griffin": griffin, "bladebird": bladebird}[WHAT]()
+def falcon(sit=False, quail=False):
+    """사냥매. 네 배로 크게 빚어 게임에서 4분의 1로 줄인다. falcon은 날개를 편 몸, falconsit은 장갑 위에 앉은 몸(발밑이 원점)"""
+    SLATE, PALE, INK, CREAM, GOLD_ = V(.060, .072, .092), V(.17, .195, .235), V(.014, .015, .019), V(.60, .53, .41), V(.55, .33, .035)
+    if quail: SLATE, PALE, INK, CREAM, GOLD_ = V(.115, .068, .034), V(.34, .235, .135), V(.050, .028, .014), V(.42, .32, .21), V(.33, .10, .045)          # 자고새: 갈빛, 짧은 날개와 꼬리
+    tilt = np.radians(-52.) if sit else 0.; c, s_ = np.cos(tilt), np.sin(tilt); R = np.array([[1, 0, 0], [0, c, -s_], [0, s_, c]]); O = V(0, .66, -.02) if sit else V(0, 0, 0); T = lambda *p: R @ V(*p) + O
+    HEAD = V(0, 1.30, .36) if sit else V(0, .07, .66); H = lambda *p: HEAD + V(*p)
+    J = [("root", T(0, 0, -.1), None), ("spine", T(0, .02, .18), "root"), ("head", HEAD, "spine"), ("tail", T(0, .02, -.50), "root"), ("jaw", HEAD + V(0, -.04, .08), "head"), ("ear_l", HEAD + V(.05, .1, 0), "head"), ("ear_r", HEAD + V(-.05, .1, 0), "head")]; S, X, Y, E_ = V(.17, .10, .24), V(.58, .13, .06), V(1.02, .13, .30), V(1.30, .13, .20)
+    if quail: X, Y, E_ = (S + (q - S) * .58 for q in (X, Y, E_))
+    short = .66 if quail else 1.
+    for s, sg in (("l", 1), ("r", -1)):
+        M = V(sg, 1, 1); J += [(f"leg_{s}", T(.12, -.12, -.14) * M, "root"), (f"wing_a_{s}", (T(.2, .1, .2) if sit else S) * M, "spine"), (f"wing_b_{s}", (T(.25, .1, .1) if sit else X) * M, f"wing_a_{s}"), (f"wing_c_{s}", (T(.3, .1, 0) if sit else Y) * M, f"wing_b_{s}")]
+    K = Kit(J, {"head": HEAD + [0, 0, .2], "tail": T(0, .02, -.9)}, {"root": .25, "spine": .25, "head": .12, "*": .05}); ID = K.id; E = np.eye(len(K.names)); K.seg = [(n, a, b) for n, a, b in K.seg if not n.startswith(("wing", "leg"))]; one = lambda n, k: np.repeat(E[ID[n]][None], k, 0)
+    back = lambda q: (q - O) @ R
+
+    def body(q):
+        x = half(back(q)); d = ball(x, (0, -.01, .12), (.235, .225, .34)); d = join(d, ball(x, (0, .0, -.22), (.170, .165, .36)), .12); d = join(d, cone(half(q), T(0, .03, .30), HEAD + [0, -.02, -.03], .175, .125), .10)
+        if sit: d = join(d, cone(half(q), T(.10, -.12, -.10), V(.115, .20, .03), .135, .055), .05)
+        return d
+
+    def skull(q):
+        x = half(q); d = ball(x, H(0, .015, .01), (.125, .120, .145)); d = join(d, cone(x, H(0, -.01, .08), H(0, -.022, .155), .075, .055), .05); d = join(d, cone(x, H(.085, .062, .02), H(.060, .058, .13), .028, .016), .025); return cut(d, ball(x, H(.100, .022, .078), (.030, .026, .034)), .014)
+
+    def beak(q):
+        x = half(q); d = cone(x, H(0, -.012, .13), H(0, -.018, .205), .048, .036, (.75, 1, 1)); d = join(d, cone(x, H(0, -.018, .205), H(0, -.058, .245), .034, .018, (.6, 1, 1)), .02); d = join(d, cone(x, H(0, -.058, .245), H(0, -.105, .238), .017, .003, (.7, 1, 1)), .012); return join(d, cone(x, H(0, -.050, .12), H(0, -.056, .20), .028, .012), .006)
+    none = lambda q, s=0: np.zeros(len(q)); no = lambda q: np.zeros(len(q), bool)
+    v, f, n = skin(body, (-.42, -.1 if sit else -.35, -.95), (.42, 1.5 if sit else .40, .80), .016, 5000); w = K.weights(v, f, no, none, none, 8); K.solid("coat", v, f, n, np.c_[np.tile(SLATE, (len(v), 1)), hug(body, v, n)], w, v[:, 1:])
+    hv, hf, hn = skin(skull, HEAD + (-.2, -.2, -.2), HEAD + (.2, .2, .26), .008, 3000); K.solid("coat", hv, hf, hn, np.c_[np.tile(INK * 1.6, (len(hv), 1)), hug(skull, hv, hn)], one("head", len(hv)), hv[:, :2])
+    bv, bf, bn = skin(beak, HEAD + (-.09, -.16, .05), HEAD + (.09, .07, .30), .0052, 1800); z = bv[:, 2] - HEAD[2]; k = step(.150, .175, z)[:, None]; K.solid("horn", bv, bf, bn, np.c_[GOLD_ * (1 - k) + V(.050, .055, .065) * k, np.full(len(bv), .9)], one("head", len(bv)), np.stack([z * 2, bv[:, 1] * 2], 1))
+    for sg in (-1, 1): a = np.linspace(0, 2 * np.pi, 15); rv, rf, rn, ruv = tube(np.stack([np.full(15, sg * .108), .022 + .034 * np.sin(a), .080 + .034 * np.cos(a)], 1) + HEAD, .0065, 6); K.solid("horn", rv, rf, rn, np.c_[np.tile(GOLD_, (len(rv), 1)), np.ones(len(rv))], one("head", len(rv)), ruv)
+    K.eye(H(.0930, .0220, .0780), .0290, (.90, .03, .42))
+
+    def tone(p, nn):
+        q = back(p); m = nn @ R; u = step(.15, -.35, m[:, 1]) if not sit else step(-.15, .25, nn[:, 2]); dark = g.random(len(p)) < .42; r = SLATE + (CREAM - SLATE) * u[:, None]; e = PALE * .9 + (CREAM * .95 - PALE * .9) * u[:, None]; e = np.where((dark & (u > .5))[:, None], V(.10, .075, .055), e); return r, e
+    flow = (lambda p, nn: np.tile(R @ V(0, 0, -1), (len(p), 1)))
+    plumage(K, "plume", v, f, n, w, lambda p: np.full(len(p), .030), flow, lambda p: (np.interp(back(p)[:, 2], [-.5, .1, .5], [.22, .16, .11]), np.interp(back(p)[:, 2], [-.5, .1, .5], [.090, .068, .050])), tone, lift=.10, point=.35)
+
+    def mask(p, nn):          # 검은 머리와 콧수염 무늬, 흰 뺨
+        q = np.abs(p - HEAD); z, y = p[:, 2] - HEAD[2], p[:, 1] - HEAD[1]; must = (np.abs(z - .065) < .030) & (y < .0); pale = (y < .010) & ~must; a = np.where(pale[:, None], CREAM, INK * 2); return a, np.where(pale[:, None], CREAM * 1.05, SLATE * .8)
+    plumage(K, "plume", hv, hf, hn, one("head", len(hv)), lambda p: .009 * step(.135, .115, p[:, 2] - HEAD[2]), lambda p, nn: np.stack([p[:, 0] * .3, -.35 + 0 * p[:, 0], np.full(len(p), -1.)], 1), lambda p: (np.full(len(p), .075), np.full(len(p), .032)), mask, lift=.06)
+    for s, sg in (("l", 1), ("r", -1)):
+        M = V(sg, 1, 1)
+        if sit:
+            for z, sz in ((.045, 1), (.0, 1)): pass
+            foot = V(.115, .03, .05); av, af, an, auv = tube([V(.115, .22, .03), V(.115, .10, .035), foot], [.040, .030, .034], 9); K.solid("scute", av * M, af[:, ::sg], an * M, np.c_[np.tile(GOLD_, (len(av), 1)), np.full(len(av), .9)], one(f"leg_{s}", len(av)), auv)
+            for dx, dz in ((-.06, .17), (.0, .20), (.06, .17), (.0, -.10)):
+                tip = foot + V(dx, -.035, dz); av, af, an, auv = tube([foot, (foot + tip) / 2 + [0, .022, 0], tip], [.026, .024, .018], 8); K.solid("scute", av * M, af[:, ::sg], an * M, np.c_[np.tile(GOLD_, (len(av), 1)), np.full(len(av), .9)], one(f"leg_{s}", len(av)), auv); claw(K, "horn", tip * M, (dx * sg, .1, np.sign(dz)), .060, .014, E[ID[f"leg_{s}"]], INK, .9)
+            sh = np.array([T(.245, .10, .20), T(.245, .13, -.02), T(.20, .15, -.22)]); way = norm(R @ V(-.10, .03, -1)); up = norm(V(.92, .15, -.25))          # 접은 날개: 긴 깃이 아래, 덮깃이 그 위에
+            def row(m, a, b, L0, L1, W, out, c0, c1, name="flight", pt=.5): t = np.linspace(0, 1, m); P = np.array([a * (1 - q) + b * q for q in t]) + up * out * np.linspace(1, 1.6, m)[:, None]; feathers(K, name, P * M, np.tile(way, (m, 1)) * M + np.c_[np.zeros(m), np.zeros(m), np.linspace(.0, .10, m)], np.tile(up, (m, 1)) * M, np.linspace(L0, L1, m), W, np.tile(c0, (m, 1)), np.tile(c1, (m, 1)), one(f"wing_a_{s}", m), seg=7, droop=.10, cup=.10, point=pt, root=.6)
+            row(8, sh[1] - up * .01, sh[2], 1.06, .92, .13, .0, INK * 1.6, INK * 2.2, pt=.8); row(11, sh[0] + R @ V(0, -.13, 0), sh[2], .66, .60, .14, .016, SLATE, PALE); row(11, sh[0] + R @ V(0, -.15, .02), sh[2] + R @ V(0, .02, .08), .42, .38, .12, .030, SLATE, PALE * 1.1, "plume")
+            m = 70; a, b = g.random(m), g.random(m); P = sh[0] + (sh[2] - sh[0]) * a[:, None] * .75 + (R @ V(.03, -.30, .05)) * (b[:, None] - .25) + up * .045; feathers(K, "plume", P * M, np.tile(way, (m, 1)) * M, np.tile(up, (m, 1)) * M, .20, .080, np.tile(SLATE, (m, 1)), np.tile(PALE, (m, 1)), one(f"wing_a_{s}", m), seg=3, droop=.14, cup=.12, point=.2, root=.7)
+            continue
+        for a, b, r0, r1, bone in ((S, X, .075, .050, "wing_a"), (X, Y, .050, .038, "wing_b"), (Y, E_, .036, .016, "wing_c")): av, af, an, auv = tube(np.linspace(a, b, 5), np.linspace(r0, r1, 5), 9, .8); K.solid("coat", av * M, af[:, ::sg], an * M, np.c_[np.tile(SLATE, (len(av), 1)), np.full(len(av), .8)], one(f"{bone}_{s}", len(av)), auv)
+        def fan(P, D, L_, W, bones, c0, c1, up=1., lift=0., name="flight", **more): P, D = np.array(P), np.array(D); m = len(P); feathers(K, name, (P + [0, lift, 0]) * M, D * M, np.tile(V(0, up, .05), (m, 1)) * M, np.array(L_), W, np.tile(c0, (m, 1)), np.tile(c1, (m, 1)), np.array([E[ID[f"{q}_{s}"]] for q in bones]), **{**dict(seg=7, droop=.04, cup=.05, point=.45, root=.6), **more})
+        t = np.linspace(0, 1, 10); ang = np.radians(np.interp(t, [0, 1], [82, 14])); P1 = Y + (E_ - Y) * t[:, None]; D1 = np.stack([np.cos(ang), 0 * ang, -np.sin(ang)], 1); L1 = np.interp(t, [0, .8, 1], [.62, 1.02, .98]) * short
+        u = np.linspace(0, 1, 13); P2 = np.where(u[:, None] < .55, Y + (X - Y) * (u[:, None] / .55), X + (S - X) * ((u[:, None] - .55) / .45)); D2 = np.stack([.10 - .16 * u, 0 * u - .02, -np.ones(13)], 1); b2 = ["wing_b" if q < .6 else "wing_a" for q in u]; L2 = np.interp(u, [0, 1], [.60, .50])
+        fan(P1, D1, L1, .135, ["wing_c"] * 10, INK * 1.8, INK * 2.4, point=.85); fan(P2, D2, L2, .150, b2, SLATE * .8, PALE * .8)
+        for L, lift, c1, W in ((.55, .020, PALE, .115), (.34, .036, PALE * 1.1, .095), (.20, .050, SLATE * 1.5, .080)): fan(P1, D1, L1 * L, W, ["wing_c"] * 10, SLATE * .8, c1 * .85, lift=lift, name="plume"); fan(P2, D2, L2 * L * 1.15, W * 1.15, b2, SLATE, c1, lift=lift, name="plume")
+        for L, lift, W in ((.62, -.018, .12), (.36, -.034, .10), (.20, -.048, .085)): dark = CREAM * .8; fan(P1, D1, L1 * L, W, ["wing_c"] * 10, CREAM, V(.22, .18, .14), up=-1., lift=lift, name="plume"); fan(P2, D2, L2 * L * 1.1, W * 1.15, b2, CREAM, V(.28, .23, .17), up=-1., lift=lift, name="plume")
+    for i in range(12): a = (i - 5.5) / 5.5; fanw = .10 if sit else .42; feathers(K, "flight", T(.055 * a, .03 - .02 * abs(a), -.48)[None], (R @ V(fanw * a, -.02, -1))[None], (R @ V(-.15 * a, 1, .0))[None], (.80 - .07 * abs(a)) * (.42 if quail else 1), .125, SLATE[None], (PALE if i % 2 else SLATE * 1.3)[None], one("tail", 1), seg=7, droop=.03, cup=.05, point=.1, root=.55)
+    K.save(f"{B}/parts.npz")
+
+
+def falconsit():
+    falcon(True)
+
+
+def partridge():
+    falcon(False, True)
+
+
+{"griffin": griffin, "falcon": falcon, "falconsit": falconsit, "partridge": partridge, "bladebird": bladebird, "cockatrice": cockatrice}[WHAT]()

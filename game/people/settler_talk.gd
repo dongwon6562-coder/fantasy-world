@@ -23,6 +23,7 @@ const CATCH_SOUP := ["trout", "onion", "turnip", "thyme"]
 const BEANS := ["venison", "onion", "turnip", "thyme"]       ## 요한나의 콩과 훈제 고기
 const INGOT := 6                 ## 볼프람의 쇳덩이. 고철로 쳐서 여덟
 const WINE := 3
+const PIE := 2                   ## 바르바라의 호박 파이 한 조각
 const FERRY := 2
 const HONEY := 3
 const BREW := 4                  ## 알루네의 쓴 약
@@ -36,12 +37,13 @@ const NOT_TODAY := ["keep", "다음에 할게요."]
 var _slept := -1                 # 도로테아의 객실에서 자고 일어난 날
 var _gave := -1                  # 루이제가 사과를 준 날
 var _flew := false               # 바르톨로에게 날아 본 이야기를 했다
+var _jousted := true             # 로데리크와 마지막 시합 이야기를 했다
 var _scolded := false            # 하르트비히가 없어진 창 이야기를 했다
 
 
 func remember() -> Dictionary:
 	var kept := super()
-	kept.merge({slept = _slept, gave = _gave, scolded = _scolded, flew = _flew})
+	kept.merge({slept = _slept, gave = _gave, scolded = _scolded, flew = _flew, jousted = _jousted})
 	return kept
 
 
@@ -51,6 +53,7 @@ func recall(kept: Dictionary) -> void:
 	_gave = int(kept.get("gave", -1))
 	_scolded = kept.get("scolded", false)
 	_flew = kept.get("flew", false)
+	_jousted = kept.get("jousted", true)
 
 
 ## 이 고장의 사람은 숲 너머 마을에서 우는 늑대를 모른다
@@ -108,6 +111,18 @@ func _sew_wing() -> void:
 
 static func meal() -> int:
 	return {"duke": 4, "village": 2}.get(Settlers.end, 3)
+
+
+## 방금 마친 시합을 아직 이야기하지 않았는가
+func _fresh_joust() -> bool:
+	return not _jousted and Joust.here.last not in ["", "drawn"]
+
+
+## 매사냥을 마치면 페트라가 한마디 한다
+func _hawked(caught: int) -> void:
+	if caught > 0:
+		Bonds.add(_who, "work")
+	remark_on("hawk_good" if caught > 0 else "hawk_miss")
 
 
 ## 짐수레를 태워 주는 사람이 갈 수 있는 곳
@@ -177,6 +192,19 @@ func _topics() -> Array:
 			if Deeds.has("riverserpent"):
 				now.append(["pool_free", "소용돌이 못의 뱀을 잡았어요."])
 			now.append(["ride", "뗏목을 얻어 탈 수 있어요? (도시까지 동전 %s 닢)" % Purse.words(RiverJobs.RAFT)])
+		"agnes" when Deeds.has("blackrider"):
+			now.append(["rider_dead", "옛 성의 검은 기수는 이제 없어요."])
+		"agnes":
+			now.append(["oldcastle", "산꼭대기의 옛 성은 누구 거예요?"])
+		"roderik":
+			if _fresh_joust():
+				now.append(["joust_won" if Joust.here.last in ["won", "felled"] else "joust_lost", "방금 시합 봤어요?"])
+			if Hawking.here.is_hour():
+				now.append(["joust_ask", "저도 달려 볼 수 있어요?"])
+		"petra" when Hawking.here.is_hour():
+			now.append(["hawk_done" if Hawking.here.day == Day.count else "hawk_ask", "저도 매를 날려 볼 수 있어요?"])
+		"barbara":
+			now.append(["pie", "호박 파이 한 조각 주세요. (동전 %s 닢)" % Purse.words(PIE)])
 		"alban" when Indoors.now() == "":
 			now.append(["honey", "꿀을 조금 살게요. (동전 %s 닢)" % Purse.words(HONEY)])
 		"tamina" when WhiteLand.is_at_quay(_player.global_position):
@@ -270,6 +298,43 @@ func _answer(topic: String) -> void:
 				_trade("brew")
 			else:
 				_say("broke", _offer_topics)
+		"pie":
+			if _player.is_holding():
+				_full_hands()
+			elif _player.hunger.full > 0.94:
+				_say("full", _offer_topics)
+			elif Purse.pay(PIE):
+				_player.hold_bread(PumpkinPie.new())
+				_trade("pie")
+			else:
+				_say("broke", _offer_topics)
+		"joust_ask":
+			var foes := [["joust_0", "종자 퀴린과 달릴게요."]]
+			if Joust.here.beaten >= 1:
+				foes.append(["joust_1", "이웃 땅의 기사와 달릴게요."])
+			if Joust.here.beaten >= 2:
+				foes.append(["joust_2", "로데리크, 당신과 달릴게요."])
+			_say("joust_best" if Joust.here.beaten >= 3 else "joust_ask", _offer.bind(foes + [["keep", "구경만 할게요."]]))
+		"joust_0", "joust_1", "joust_2":
+			_say("joust_me" if topic == "joust_2" else "joust_go", func() -> void:
+				_end_talk()
+				_jousted = false
+				Joust.here.begin(int(topic.right(1))))
+		"joust_won", "joust_lost":
+			_jousted = true
+			Bonds.add(_who, "story")
+			_say(topic, _offer_topics)
+		"hawk_ask":
+			_say("hawk_ask", _offer.bind([["hawk_go", "해 볼게요."], ["keep", "역시 다음에 할게요."]]))
+		"hawk_go":
+			_say("hawk_go", func() -> void:
+				_end_talk()
+				if not Hawking.here.finished.is_connected(_hawked):
+					Hawking.here.finished.connect(_hawked)
+				Hawking.here.begin())
+		"rider_dead":
+			Bonds.add(_who, "story")
+			_say("rider_dead", _offer_topics)
 		"lamp_ask":
 			var whom := [["lamp_home", "두고 온 세상의 사람들에게요."], ["lamp_river", "이 강에서 돌아오지 않은 이들에게요."]]
 			if Deeds.has("kill") or Deeds.has("road_killed"):
