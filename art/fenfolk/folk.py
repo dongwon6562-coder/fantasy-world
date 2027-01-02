@@ -9,10 +9,10 @@ if sys.argv[1:] == ["look"]:
         dict(shirt=L(.47,.45,.37,s=.6),trousers=W(.055,.07,.072,s=.6),vest=W(.045,.085,.095,s=.45),hat=L(.50,.44,.25,s=.55),leather__hatband=LE(.05,.06,.045),leather__belt=LE(.10,.06,.03),leather__shoes=LE(.05,.038,.027)),dict(nose_long=2,nose_hump=2,hollow=2.5,cheek_wide=1),spots=45,moles=4,tired=.35)
     put('jork','장대 다리 깎는 요르크','man','man',{8:.50,24:.43},[-1.5,-.95,1.3],5102,.7,'man_young',1.1,[.93,.845,.77],[.05,0,.15,.05],[1.0,.85,.75],'short','none',.0,[.9,.95,.6],'trousers shirt vest sash pouch shoes',M,'green',('M1',1.07,1.08),BL,
         dict(shirt=L(.58,.52,.38,s=.55),trousers=W(.125,.095,.06,s=.6),vest=W(.19,.115,.035,s=.35),leather__belt=LE(.12,.07,.035),leather__shoes=LE(.085,.055,.032)),dict(nose_long=1,chin_long=1,eye_big=1.4,jaw_wide=-2,cheek_wide=-1),freckles=1.3,moles=2)
-    put('wiebke','등불지기 비프케','woman','woman',{14:.50,3:.44},[-.6,1.05,.1],5103,.65,'woman_young',.85,[.895,.81,.735],[.05,.2,.1,.1],[.98,.83,.74],'braid','none',.0,[1.05,1.1,-.1],'gown skirt sash pouch shoes',N,'brown',('F1',.97,.95),RD,
-        dict(gown=W(.29,.175,.045,s=.35),skirt=W(.05,.06,.08,s=.55),leather__belt=LE(.10,.06,.032),leather__shoes=LE(.05,.036,.026)),dict(eye_big=1.3,nose_long=1,lips_full=.8,jaw_wide=-.8),['cloth__waistapron'],freckles=.8,tired=.55,moles=1)
-    put('gesa','물 위의 약초꾼 게자','woman','old',{20:.50,12:.42},[-1.0,1.35,-.5],5104,.7,'woman_old',1.0,[.84,.73,.64],[.8,.5,.9,.8],[.94,.76,.64],'bun','none',.90,[1.2,1.25,.25],'gown skirt satchel shoes',N,'brown',('F2',.93,.90),GY,
-        dict(gown=W(.065,.085,.045,s=.5),skirt=W(.055,.062,.045,s=.65),waistapron=L(.36,.37,.24,s=.7),leather__satchelstrap=LE(.13,.08,.04),leather__belt=LE(.10,.06,.032),leather__shoes=LE(.06,.042,.03)),dict(nose_long=1.5,hollow=2,jaw_wide=-1.5,eye_big=.8,lips_full=.6),spots=30,moles=3,tired=.3)
+    put('wiebke','등불지기 비프케','woman','woman',{25:.50,9:.42},[-1.35,1.6,.15],5103,.35,'woman_young',.85,[.895,.81,.735],[.05,.2,.1,.1],[.98,.83,.74],'braid','none',.0,[1.05,1.1,-.1],'gown skirt sash pouch shoes',N,'brown',('F1',.97,.95),RD,
+        dict(gown=W(.29,.175,.045,s=.35),skirt=W(.05,.06,.08,s=.55),leather__belt=LE(.10,.06,.032),leather__shoes=LE(.05,.036,.026)),dict(eye_big=1.8,nose_long=.5,lips_full=1.4,jaw_wide=-1.9),['cloth__waistapron'],freckles=.8,tired=.55,moles=1)
+    put('gesa','물 위의 약초꾼 게자','woman','old',{17:.50,4:.42},[-1.5,1.6,-.6],5104,.5,'woman_old',1.0,[.84,.73,.64],[.8,.5,.9,.8],[.94,.76,.64],'veiled','none',.90,[1.1,1.1,.25],'gown skirt veil satchel shoes',N,'brown',('F2',.93,.90),GY,
+        dict(veil=L(.46,.42,.27,s=.35),gown=W(.065,.085,.045,s=.5),skirt=W(.055,.062,.045,s=.65),waistapron=L(.36,.37,.24,s=.7),leather__satchelstrap=LE(.13,.08,.04),leather__belt=LE(.10,.06,.032),leather__shoes=LE(.06,.042,.03)),dict(nose_long=1.5,hollow=2,jaw_wide=-1.5,eye_big=.8,lips_full=.6),spots=30,moles=3,tired=.3)
     sys.exit()
 W, H, O, D, SE = {}, {}, {}, {}, {}
 W['hauke'] = dict(
