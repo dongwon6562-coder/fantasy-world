@@ -80,6 +80,7 @@ func _ready() -> void:
 	add_child(FenReeds.new())
 	add_child(FenLand.new())
 	add_child(LordFoes.new())
+	add_child(FenFoes.new())
 	add_child(Joust.new())
 	add_child(Hawking.new())
 	add_child(RiverJobs.new())
