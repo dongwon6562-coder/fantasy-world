@@ -6,6 +6,7 @@ const KINDS := {"coat": 0, "plume": 1, "flight": 1, "blade": 2, "scute": 3}
 const EYES := {
 	"griffin": {inner = Vector3(0.62, 0.20, 0.012), outer = Vector3(0.80, 0.42, 0.03), pupil = Vector2.ONE, pupil_size = 0.34, iris_size = 1.0},
 	"bladebird": {inner = Vector3(0.60, 0.10, 0.01), outer = Vector3(0.78, 0.26, 0.03), pupil = Vector2.ONE, pupil_size = 0.30, iris_size = 1.0},
+	"cockatrice": {inner = Vector3(0.95, 0.62, 0.02), outer = Vector3(0.85, 0.30, 0.01), pupil = Vector2(2.4, 0.85), pupil_size = 0.40, iris_size = 1.0},
 }
 
 static var _made := {}

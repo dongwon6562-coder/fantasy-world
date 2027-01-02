@@ -10,7 +10,7 @@ const STAR := Vector2(-4035, 250)
 const CROWS := Vector2(-3820, -321)              ## 까마귀 탑 옆의 마른 나무
 const BOWLS := [[20, 1.52, -3.1, 0.55], [20, 1.52, 3.1, 0.55], [32, 1.52, -3.1, 0.55], [32, 1.52, 3.1, 0.55], [44, 1.52, -3.1, 0.55], [44, 1.52, 3.1, 0.55], [60, 1.9, -3.0, 0.4], [54, 1.9, 3.0, 0.4]]
 ## 백조가 도는 길: [가운데에서, 가로 반지름, 세로 반지름, 처음 자리, 빠르기(m/s)]
-const SWIMS := [[Vector2(-22, 8), 15.0, 9.0, 0.0, 0.34], [Vector2(-20, 9), 15.0, 9.0, 0.5, 0.34], [Vector2(20, -2), 13.0, 11.0, 2.4, -0.28], [Vector2(6, 14), 22.0, 6.0, 4.0, 0.24], [Vector2(-4, -8), 18.0, 7.0, 1.2, -0.3]]
+const SWIMS := [[Vector2(-22, 8), 15.0, 9.0, 0.0, 0.34], [Vector2(-20, 9), 15.0, 9.0, 0.5, 0.34], [Vector2(25, 3), 11.0, 10.0, 2.4, -0.28], [Vector2(4, 25), 22.0, 5.5, 4.0, 0.24], [Vector2(-6, -24), 18.0, 6.0, 1.2, -0.3]]
 
 static var here: LordLand
 
@@ -112,7 +112,7 @@ func _watch(eye: Vector3) -> void:
 		crow.visible = near
 		crow.process_mode = Node.PROCESS_MODE_INHERIT if near else Node.PROCESS_MODE_DISABLED
 	_star.visible = flat.distance_to(STAR) < 120.0
-	_star.light_energy = lerpf(0.25, 2.4, Day.night)
+	_star.light_energy = lerpf(0.4, 8.0, Day.night)
 
 
 ## 지금 선 곳의 이름

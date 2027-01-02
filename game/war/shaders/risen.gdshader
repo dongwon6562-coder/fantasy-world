@@ -17,6 +17,8 @@ uniform vec3 pelt = vec3(1.0);             // 털가죽의 빛깔을 곱한다
 uniform vec3 hide = vec3(0.30, 0.225, 0.155);   // 살갗의 빛깔
 instance uniform float lie = 0.0;      // 나뭇결이 z쪽으로 뻗은 것(통나무, 빗장)
 uniform float wet = 0.0;               // 물에 젖어 번들거리는 정도(물에 빠져 죽은 이들)
+uniform float stone_all = 0.0;         // 1이면 불씨와 빈 속 말고는 모두 돌이다(돌 기사)
+uniform float black = 0.0;             // 검게 그을린 쇠(검은 기수)
 uniform float scale = 1.0;             // 몸집이 큰 것은 무늬도 키운다
 
 varying vec3 at;
@@ -27,6 +29,9 @@ void vertex() {
 	at = CUSTOM0.xyz / scale;
 	up = CUSTOM0.w;
 	stuff = floor(UV.x * 32.0);
+	if (stone_all > 0.5 && stuff != 8.0 && stuff != 10.0) {
+		stuff = 16.0;
+	}
 	if (stuff == 15.0) {               // 깃발
 		float loose = COLOR.g * COLOR.g;
 		VERTEX += loose * vec3(sin(TIME * 1.7 + at.y * 5.0) * 0.03, 0.0, sin(TIME * 2.3 + at.x * 8.0 + at.y * 6.0) * 0.07);
@@ -91,11 +96,13 @@ void fragment() {
 			bare = mix(bare * 0.30, bare * 0.95, mix(0.45, link, smoothstep(0.9, 0.3, fwidth(g.y))));
 		}
 		float streak = value_noise(vec2(at.x * 34.0 + at.z * 27.0, at.y * 5.0));
-		float rust = smoothstep(0.42, 0.74, COLOR.g * 0.62 + big * 0.45 + mid * 0.20 + (1.0 - ao) * 0.35 + streak * 0.18 - COLOR.b * 0.50);
+		float rust = smoothstep(0.42, 0.74, COLOR.g * 0.62 + big * 0.45 + mid * 0.20 + (1.0 - ao) * 0.35 + streak * 0.18 - COLOR.b * 0.50 - black * 0.30);
 		vec3 brown = mix(vec3(0.070, 0.030, 0.014), vec3(0.185, 0.078, 0.028), smoothstep(0.3, 0.8, mid * 0.6 + fine * 0.5)) * (0.55 + grain);
 		brown = stuff == 14.0 ? vec3(0.060, 0.105, 0.085) * (0.5 + grain) : brown;
 		float scratch = smoothstep(0.74, 0.82, value_noise(vec2(at.y * 37.0 + at.x * 170.0, at.x * 260.0 - at.y * 210.0 + at.z * 240.0))) * COLOR.b;
 		c = mix(bare * (0.60 + 0.5 * grain + 0.35 * COLOR.b) + scratch * 0.12, brown, rust);
+		c *= mix(1.0, stuff == 14.0 ? 0.55 : 0.24, black);
+		caked *= 1.0 - black;
 		bump = mix(0.12 * fine, grain * 1.1 + fine * 0.6, rust) + link * 1.2;
 		shine = (1.0 - rust) * (1.0 - caked);
 		rough = mix(0.94, 0.40 + 0.18 * fine, shine);
@@ -126,6 +133,19 @@ void fragment() {
 		c = mix(vec3(0.030, 0.021, 0.014), vec3(0.150, 0.108, 0.068), smoothstep(0.2, 0.8, hair)) * (0.7 + 0.6 * mid) * pelt;
 		bump = hair * 2.0;
 		caked *= 0.5;
+	} else if (stuff == 20.0) {        // 호박
+		float pit = smoothstep(0.55, 0.75, value_noise(at.xy * 60.0 + at.z * 47.0));
+		c = mix(vec3(0.46, 0.135, 0.012), vec3(0.58, 0.23, 0.030), mid) * (0.55 + 0.5 * COLOR.b + 0.25 * fine);
+		c = mix(c, vec3(0.10, 0.045, 0.016), smoothstep(0.55, 0.85, big * 0.75 + COLOR.g * 0.5 + (1.0 - ao) * 0.35) * 0.75);
+		c *= 1.0 - 0.25 * pit;
+		bump = mid * 0.5 + fine * 0.2 - pit * 0.3;
+		caked *= 0.3;
+		rough = 0.72;
+	} else if (stuff == 21.0) {        // 짚
+		float stalk = value_noise(vec2(at.x * 330.0 + at.z * 290.0, at.y * 14.0));
+		c = mix(vec3(0.150, 0.098, 0.036), vec3(0.47, 0.345, 0.135), stalk * 0.7 + UV.y * 0.3) * (0.7 + 0.5 * mid);
+		bump = stalk;
+		caked *= 0.3;
 	} else if (stuff == 6.0) {
 		c = mix(vec3(0.050, 0.085, 0.018), vec3(0.135, 0.150, 0.045), UV.y);
 		bump = 0.0;
@@ -200,7 +220,7 @@ void fragment() {
 	if (stuff == 8.0) {
 		float face = pow(clamp(dot(flat_n, VIEW), 0.0, 1.0), 1.5);
 		ALBEDO = vec3(0.02);
-		EMISSION = mix(fire, vec3(1.0), face * 0.45) * awake * beat * 3.2 * (1.0 + 2.0 * hurt);
+		EMISSION = mix(fire, vec3(1.0, 0.55, 0.20) * (black > 0.5 ? 1.0 : 0.0) + vec3(1.0) * (black > 0.5 ? 0.0 : 1.0), face * (black > 0.5 ? 0.12 : 0.45)) * awake * beat * (black > 0.5 ? 1.5 : 3.2) * (1.0 + 2.0 * hurt);
 		if (wet > 0.0) {               // 흐려진 눈동자. 밤에만 희미하게 빛난다
 			ALBEDO = vec3(0.17, 0.19, 0.16);
 			EMISSION = (ALBEDO * soft * 0.6 + fire * (0.15 + 3.0 * night) * (0.5 + face)) * (1.0 + 2.0 * hurt);

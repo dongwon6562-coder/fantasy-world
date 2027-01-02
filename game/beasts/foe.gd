@@ -4,6 +4,7 @@ extends Object
 ## 나보다 훨씬 높은 상대는 내 칼이 얕게 들어가고 더 아프게 때린다. 10레벨 위까지는 솜씨로 이길 만하고, 30레벨 위면 달아나야 한다.
 
 const NAMES := {
+	"scarecrow": "허수아비", "cockatrice": "돌닭", "stoneknight": "돌 기사", "blackrider": "검은 기수",
 	"drowned": "물에 빠져 죽은 이", "croc": "강악어", "rockcrab": "바위집게", "riverserpent": "강의 큰 뱀",
 	"bladebird": "칼깃새", "griffin": "그리핀", "hillgiant": "언덕 거인", "barrowgiant": "무덤의 거인",
 	"woodspider": "숲거미", "woodbear": "검은 멧곰", "stump": "걷는 그루터기", "spidermother": "거미 어미",
@@ -12,6 +13,7 @@ const NAMES := {
 	"wolf": "늑대", "rock": "바위등", "gaunt": "서리귀", "creeper": "서리지네", "wyvern": "비룡", "tusker": "이끼엄니", "toad": "갈대등", "boar": "멧돼지", "wildwolf": "산늑대", "alpha": "늑대 우두머리",
 }
 const LEVELS := {
+	"scarecrow": 15, "cockatrice": 24, "stoneknight": 32, "blackrider": 47,
 	"drowned": 16, "croc": 22, "rockcrab": 28, "riverserpent": 48,
 	"bladebird": 14, "griffin": 28, "hillgiant": 36, "barrowgiant": 46,
 	"woodspider": 12, "woodbear": 18, "stump": 24, "spidermother": 34,

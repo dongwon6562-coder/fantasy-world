@@ -83,6 +83,7 @@ func _process(delta: float) -> void:
 		"flinch", "reel": _stop(delta)
 		"home", "flee": _leave(delta)
 		"dead": _speed = 0.0
+		_: _more(delta)
 	_ease(delta)
 	_body.speed = maxf(_speed, 0.0)
 	_body.move(delta)
@@ -182,9 +183,20 @@ func _circle(delta: float) -> void:
 		_settle(delta)
 		_face(_player.global_position, 5.0 * delta)
 	if _wait < 0.0 and near > 3.4 and near < 13.0 and den.may_strike(self, 2):
+		if _tries_other(near):
+			return
 		_tell("dash", "고개를 숙인다. 곧장 내달려 베고 지나갈 것이다. 옆으로 비키거나 방패로 깃을 받아 내자.")
 		_say("wyvern_shriek", -4.0, 2.1)
 		_begin("aim", 0.62)
+
+
+## 다른 새(돌닭)가 더하는 공격과 상태
+func _tries_other(_near: float) -> bool:
+	return false
+
+
+func _more(_delta: float) -> void:
+	pass
 
 
 func _aim(delta: float) -> void:
@@ -208,7 +220,7 @@ func _dash(delta: float) -> void:
 	if not _struck and _gap().length() < 1.55 and absf(_player.global_position.y - global_position.y) < 1.6:
 		_struck = true
 		_play(_feet, "husk_hit_%d" % randi_range(1, 2), 0.0, 1.9)
-		_player.wounds.hurt(HURT.dash * randf_range(0.9, 1.1), chest(), "bladebird", self)
+		_player.wounds.hurt(HURT.dash * randf_range(0.9, 1.1), chest(), title(), self)
 		if state != "dash":
 			return
 	if _gone > 14.0 or _gone > 4.0 and _is_shut(1.4):
@@ -234,7 +246,7 @@ func _peck(delta: float) -> void:
 		_struck = true
 		if _gap().length() < 2.1 and absf(_off(_player.global_position)) < 0.6:
 			_say("bite", -2.0, 1.3)
-			_player.wounds.hurt(HURT.peck, chest(), "bladebird", self)
+			_player.wounds.hurt(HURT.peck, chest(), title(), self)
 			if state != "peck":
 				return
 	if _time > _until:
@@ -252,7 +264,7 @@ func _kick(delta: float) -> void:
 		_struck = true
 		if _gap().length() < 2.2 and absf(_off(_player.global_position)) < 0.7:
 			_play(_feet, "bite", -1.0, 0.8)
-			_player.wounds.hurt(HURT.kick, chest(), "bladebird", self)
+			_player.wounds.hurt(HURT.kick, chest(), title(), self)
 			if state != "kick":
 				return
 			_player.throw_self(_gap().normalized(), 2.6)
@@ -341,4 +353,8 @@ func _die(from: Vector3) -> void:
 	_body.position.y = 0.0
 	_say("yelp", -2.0, 0.62)
 	super(from)
+	_leave_feathers()
+
+
+func _leave_feathers() -> void:
 	_leave_spot(Vector3(0, 0.3, 0), 2.3, "칼깃 뽑기", "날개에서 쇠처럼 굳은 깃을 골라 뽑았다. 손을 베지 않게 천으로 감쌌다.", {"bladefeather": 1 + int(lv > 13)})

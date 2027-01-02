@@ -1,0 +1,207 @@
+{
+	"title": "호박밭의 바르바라",
+	"make": {
+		"sex": "woman",
+		"stand": "old",
+		"face": {
+			"4": 0.5,
+			"21": 0.42
+		},
+		"body": [
+			1.0,
+			1.15,
+			-0.55
+		],
+		"seed": 5004,
+		"smile": 1.25,
+		"skin": {
+			"kind": "woman_old",
+			"red": 1.5,
+			"tone": [
+				0.87,
+				0.775,
+				0.7
+			],
+			"freckles": 0,
+			"lines": [
+				1.0,
+				0.7,
+				1.0,
+				1.0
+			],
+			"seed": 5004,
+			"spots": 40,
+			"moles": 4,
+			"hand": [
+				0.94,
+				0.77,
+				0.68
+			]
+		},
+		"hair": {
+			"head": "veiled",
+			"beard": "none",
+			"grey": 1.0,
+			"thin": 0.45,
+			"brow": [
+				1.1,
+				1.1,
+				0.4
+			]
+		},
+		"wear": [
+			"gown",
+			"skirt",
+			"shawl",
+			"veil",
+			"pouch",
+			"shoes"
+		],
+		"leave_out": [],
+		"settings": {
+			"NECK": ".070"
+		},
+		"eye": "grey",
+		"voice": {
+			"name": "F5",
+			"pitch": 1.06,
+			"speed": 0.93
+		},
+		"bones": {
+			"nose_wide": 1.5,
+			"nose_out": 1,
+			"cheek_wide": 2,
+			"mouth_wide": 1.5
+		},
+		"vary": false
+	},
+	"hair": [
+		[
+			0.05,
+			0.045,
+			0.04
+		],
+		[
+			0.16,
+			0.145,
+			0.13
+		],
+		[
+			0.56,
+			0.54,
+			0.51
+		]
+	],
+	"clothes": {
+		"cloth__veil": [
+			"linen",
+			{
+				"tint": [
+					0.66,
+					0.33,
+					0.12
+				],
+				"stain": [
+					0.33,
+					0.26,
+					0.17
+				],
+				"stain_amount": 0.3,
+				"through": 0.08
+			}
+		],
+		"cloth__gown": [
+			"wool",
+			{
+				"tint": [
+					0.075,
+					0.06,
+					0.085
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.45,
+				"sheen": 0.45
+			}
+		],
+		"cloth__skirt": [
+			"wool",
+			{
+				"tint": [
+					0.1,
+					0.065,
+					0.05
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.6,
+				"sheen": 0.45
+			}
+		],
+		"cloth__shawl": [
+			"wool",
+			{
+				"tint": [
+					0.26,
+					0.085,
+					0.03
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.45,
+				"sheen": 0.45
+			}
+		],
+		"cloth__waistapron": [
+			"linen",
+			{
+				"tint": [
+					0.6,
+					0.54,
+					0.43
+				],
+				"stain": [
+					0.33,
+					0.26,
+					0.17
+				],
+				"stain_amount": 0.55,
+				"through": 0.08
+			}
+		],
+		"leather__shoes": [
+			"leather",
+			{
+				"tint": [
+					0.06,
+					0.04,
+					0.028
+				],
+				"stain": [
+					0.05,
+					0.03,
+					0.02
+				],
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		]
+	},
+	"day": [],
+	"home": {},
+	"topics": [],
+	"lines": {},
+	"moods": {},
+	"chats": []
+}

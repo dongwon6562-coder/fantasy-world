@@ -1,0 +1,189 @@
+{
+	"title": "서쪽의 영주 아그네스",
+	"make": {
+		"sex": "woman",
+		"stand": "woman",
+		"face": {
+			"28": 0.5,
+			"18": 0.44
+		},
+		"body": [
+			-0.35,
+			0.95,
+			0.75
+		],
+		"seed": 5001,
+		"smile": 0.45,
+		"skin": {
+			"kind": "woman_middle",
+			"red": 0.7,
+			"tone": [
+				0.9,
+				0.82,
+				0.755
+			],
+			"freckles": 0,
+			"lines": [
+				0.45,
+				0.35,
+				0.45,
+				0.45
+			],
+			"seed": 5001,
+			"moles": 1,
+			"tired": 0.1,
+			"hand": [
+				0.97,
+				0.83,
+				0.76
+			]
+		},
+		"hair": {
+			"head": "crown",
+			"beard": "none",
+			"grey": 0.34,
+			"thin": 0.45,
+			"brow": [
+				1.05,
+				1.0,
+				-0.1
+			]
+		},
+		"wear": [
+			"gown",
+			"skirt",
+			"sash",
+			"shoes"
+		],
+		"leave_out": [
+			"cloth__waistapron"
+		],
+		"settings": {
+			"NECK": ".070"
+		},
+		"eye": "green",
+		"voice": {
+			"name": "F5",
+			"pitch": 0.9,
+			"speed": 0.95
+		},
+		"bones": {
+			"nose_long": 1,
+			"cheek_wide": 1.5,
+			"jaw_wide": 0.5,
+			"brow_low": 0.6,
+			"hollow": 1.2
+		},
+		"vary": false
+	},
+	"hair": [
+		[
+			0.055,
+			0.028,
+			0.016
+		],
+		[
+			0.17,
+			0.085,
+			0.045
+		],
+		[
+			0.36,
+			0.3,
+			0.26
+		]
+	],
+	"clothes": {
+		"cloth__gown": [
+			"brocade",
+			{
+				"tint": [
+					0.016,
+					0.05,
+					0.03
+				],
+				"gilt": [
+					0.2,
+					0.135,
+					0.045
+				]
+			}
+		],
+		"cloth__skirt": [
+			"brocade",
+			{
+				"tint": [
+					0.016,
+					0.05,
+					0.03
+				],
+				"gilt": [
+					0.2,
+					0.135,
+					0.045
+				]
+			}
+		],
+		"leather__belt": [
+			"leather",
+			{
+				"tint": [
+					0.62,
+					0.42,
+					0.13
+				],
+				"stain": [
+					0.08,
+					0.05,
+					0.02
+				],
+				"stain_amount": 0.3,
+				"tiling": 12.0,
+				"rough": 0.3,
+				"sheen": 0.05
+			}
+		],
+		"leather__shoes": [
+			"leather",
+			{
+				"tint": [
+					0.03,
+					0.022,
+					0.018
+				],
+				"stain": [
+					0.05,
+					0.03,
+					0.02
+				],
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		],
+		"cloth__chemise": [
+			"linen",
+			{
+				"tint": [
+					0.78,
+					0.76,
+					0.72
+				],
+				"stain": [
+					0.33,
+					0.26,
+					0.17
+				],
+				"stain_amount": 0.03,
+				"through": 0.08
+			}
+		]
+	},
+	"day": [],
+	"home": {},
+	"topics": [],
+	"lines": {},
+	"moods": {},
+	"chats": []
+}

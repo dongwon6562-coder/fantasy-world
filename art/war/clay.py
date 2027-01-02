@@ -11,7 +11,7 @@ from mathutils import Vector, noise
 from mathutils.bvhtree import BVHTree
 from scipy.spatial import cKDTree
 
-STUFF = ["earth", "cloth", "linen", "iron", "leather", "root", "leaf", "petal", "ember", "bone", "hollow", "mail", "hide", "wood", "brass", "flag", "stone", "skin", "eye", "fur"]
+STUFF = ["earth", "cloth", "linen", "iron", "leather", "root", "leaf", "petal", "ember", "bone", "hollow", "mail", "hide", "wood", "brass", "flag", "stone", "skin", "eye", "fur", "gourd", "straw"]
 norm = lambda a: a / (np.linalg.norm(a, axis=-1, keepdims=True) + 1e-12)
 ease = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 fbm = lambda p, s, o=3: np.array([noise.fractal(Vector(q) * s, .8, 2.1, o) for q in np.asarray(p, float).reshape(-1, 3)])

@@ -1,0 +1,212 @@
+{
+	"title": "매잡이 페트라",
+	"make": {
+		"sex": "woman",
+		"stand": "woman",
+		"face": {
+			"23": 0.5,
+			"5": 0.44
+		},
+		"body": [
+			-0.55,
+			1.0,
+			0.6
+		],
+		"seed": 5003,
+		"smile": 0.7,
+		"skin": {
+			"kind": "woman_young",
+			"red": 1.1,
+			"tone": [
+				0.82,
+				0.715,
+				0.62
+			],
+			"freckles": 1.1,
+			"lines": [
+				0.1,
+				0.15,
+				0.15,
+				0.05
+			],
+			"seed": 5003,
+			"hand": [
+				0.92,
+				0.76,
+				0.65
+			]
+		},
+		"hair": {
+			"head": "braid",
+			"beard": "none",
+			"grey": 0.0,
+			"thin": 0.45,
+			"brow": [
+				1.05,
+				1.15,
+				0.1
+			]
+		},
+		"wear": [
+			"trousers",
+			"shirt",
+			"vest",
+			"sash",
+			"satchel",
+			"shoes"
+		],
+		"leave_out": [],
+		"settings": {
+			"NECK": ".066",
+			"TIP": ".36"
+		},
+		"eye": "brown",
+		"voice": {
+			"name": "F1",
+			"pitch": 0.98,
+			"speed": 1.0
+		},
+		"bones": {
+			"eye_big": 1,
+			"nose_long": 0.8,
+			"jaw_wide": -0.5,
+			"lips_full": 1
+		},
+		"vary": false
+	},
+	"hair": [
+		[
+			0.13,
+			0.045,
+			0.018
+		],
+		[
+			0.4,
+			0.155,
+			0.06
+		],
+		[
+			0.48,
+			0.36,
+			0.28
+		]
+	],
+	"clothes": {
+		"cloth__shirt": [
+			"linen",
+			{
+				"tint": [
+					0.52,
+					0.46,
+					0.35
+				],
+				"stain": [
+					0.33,
+					0.26,
+					0.17
+				],
+				"stain_amount": 0.4,
+				"through": 0.08
+			}
+		],
+		"cloth__vest": [
+			"leather",
+			{
+				"tint": [
+					0.12,
+					0.066,
+					0.032
+				],
+				"stain": [
+					0.05,
+					0.03,
+					0.02
+				],
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		],
+		"cloth__trousers": [
+			"wool",
+			{
+				"tint": [
+					0.06,
+					0.075,
+					0.05
+				],
+				"stain": [
+					0.1,
+					0.08,
+					0.06
+				],
+				"stain_amount": 0.45,
+				"sheen": 0.45
+			}
+		],
+		"leather__belt": [
+			"leather",
+			{
+				"tint": [
+					0.1,
+					0.055,
+					0.03
+				],
+				"stain": [
+					0.05,
+					0.03,
+					0.02
+				],
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		],
+		"leather__satchelstrap": [
+			"leather",
+			{
+				"tint": [
+					0.14,
+					0.075,
+					0.035
+				],
+				"stain": [
+					0.05,
+					0.03,
+					0.02
+				],
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		],
+		"leather__shoes": [
+			"leather",
+			{
+				"tint": [
+					0.06,
+					0.038,
+					0.024
+				],
+				"stain": [
+					0.05,
+					0.03,
+					0.02
+				],
+				"stain_amount": 0.5,
+				"tiling": 12.0,
+				"rough": 0.5,
+				"sheen": 0.05
+			}
+		]
+	},
+	"day": [],
+	"home": {},
+	"topics": [],
+	"lines": {},
+	"moods": {},
+	"chats": []
+}
