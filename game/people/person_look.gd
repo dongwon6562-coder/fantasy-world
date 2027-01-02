@@ -322,7 +322,7 @@ static func _make_material(key: String, person: Dictionary, cloth: Array) -> Sha
 		var values: Dictionary = cloth[1]
 		if weave == "brocade":                  # 성 사람들의 무늬 비단
 			return robe(0, values, over(key), CLOSE.get(key, 0.0))
-		material.shader = load(SHADERS + ("steel" if weave in ["steel", "mail"] else "cloth") + ".gdshader")
+		material.shader = load(SHADERS + ("steel" if weave in ["steel", "mail"] else "cloth_slab" if key == "cloth__apron" else "cloth") + ".gdshader")
 		var is_wood := weave == "plank"         # 나무는 골목의 널빤지 그림을 나눠 쓴다
 		material.set_shader_parameter("weave_tex", load("res://alley/textures/plank.webp" if is_wood else TEXTURES + weave + ".webp"))
 		material.set_shader_parameter("weave_normal", load("res://alley/textures/plank_n.webp" if is_wood else TEXTURES + weave + "_normal.webp"))
