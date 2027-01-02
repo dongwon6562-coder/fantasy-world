@@ -81,7 +81,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			_player.slow(0.65, 1.6)
 		_burst()
-	elif global_position.y < maxf(Wilds.height(global_position.x, global_position.z), Wilds.water_at(global_position)) or _time > 4.0:
+	elif global_position.y < (FenCrypt.AT.y + 0.3 if FenCrypt.inside else maxf(Wilds.height(global_position.x, global_position.z), Wilds.water_at(global_position))) or _time > 4.0:
 		_burst()
 
 

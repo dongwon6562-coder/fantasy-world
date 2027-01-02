@@ -32,6 +32,7 @@ const HOARD := {
 	"keep": {coins = 190, stuff = {"blue": 10, "scrap": 14}, site = "", text = "무너진 돌 사이에 남은 궤짝이다. 병사들이 받지 못한 품삯이 이름표를 단 주머니로 들어 있다. 주머니 셋은 이름이 같다."},
 	"crows": {coins = 31, stuff = {"charm": 3}, site = "", text = "까마귀 나무의 뿌리 사이에 작은 궤짝이 끼어 있다. 단추, 반지, 투구 못. 까마귀가 채워 넣었는지 반짝이는 것뿐이다."},
 	"den": {coins = 35, stuff = {"leather": 3, "fang": 5}, site = "wild_den", text = "뼈 무더기 밑에서 여행자의 가방이 나왔다. 카르둔 글씨로 쓴 편지는 젖어서 읽을 수 없다."},
+	"crypt": {coins = 175, stuff = {"blue": 7, "scrap": 10, "charm": 3}, site = "", text = "제단 뒤의 궤짝이다. 마을이 가라앉던 밤에 사람들이 맡긴 것들이다. 이름표는 다 젖었고, 뚜껑 안쪽에 \"종이 울리면 찾으러 오시오\"라고 새겨 있다."},
 	"henge": {coins = 55, stuff = {"blue": 6}, site = "", text = "선돌 밑에 묻힌 작은 돌상자다. 푸른 쇠 조각을 누가 별자리 모양으로 늘어놓았다."},
 	"shepherd": {coins = 18, stuff = {"pelt": 4, "leather": 2}, site = "", text = "양털 사이에 묻어 둔 궤짝이다. 양치기는 겨울을 날 돈을 남겨 두고 떠났다."},
 }
@@ -81,6 +82,7 @@ func _ready() -> void:
 	_lay("keep", _ground(Vector2(1681.4, 3388.0), 1.2), mesh)
 	_lay("crows", _ground(Vector2(987.2, 3214.4), 0.9), mesh)
 	_lay("den", _ground(Vector2(985.6, -919.6), 3.05), mesh)
+	_lay("crypt", Transform3D(Basis(Vector3.UP, -PI / 2), FenCrypt.AT + Vector3(13.6, 0.96, 0.0)), mesh)
 	_lay("henge", _ground(Vector2(1953.6, -1449.4), 0.4), mesh)
 
 
@@ -111,6 +113,8 @@ func _lay(key: String, at: Transform3D, mesh: Mesh) -> void:
 
 ## 지키는 것들이 덤비는 동안에는 열 수 없다
 func _is_guarded(key: String) -> bool:
+	if key == "crypt":
+		return is_instance_valid(FenFoes.fen) and FenFoes.fen.is_hunting()
 	var lairs: Lairs = get_tree().get_first_node_in_group("lairs")
 	var band: Lairs.Band = lairs.band_at(HOARD[key].site) if lairs else null
 	return band != null and band.is_hunting()

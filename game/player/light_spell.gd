@@ -156,7 +156,7 @@ func _process(delta: float) -> void:
 		if _lit_time > PRACTICE:
 			_lit_time = 0.0
 			Magic.practise("light")
-	_deep = move_toward(_deep, float(Ruin.is_under(goal) or IceCave.holds(goal)), delta * 1.5)
+	_deep = move_toward(_deep, float(Ruin.is_under(goal) or IceCave.holds(goal) or FenCrypt.holds(goal)), delta * 1.5)
 	_orb.global_position = _orb.global_position.lerp(goal, 1.0 - exp(-(4.5 if lit and not _busy else 14.0) * delta))
 	_burst = move_toward(_burst, 0.0, delta * 2.6)
 	var shimmer := 1.0 + 7.0 * _burst * _burst + sin(_time * 5.1) * 0.03 + sin(_time * 8.7) * 0.02

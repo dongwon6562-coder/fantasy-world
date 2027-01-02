@@ -5,7 +5,7 @@ extends RefCounted
 ## 여관이 놓인 자리. art/alley/inn.py의 place()와 같다
 const INN := Transform3D(Basis(Vector3(0.973579, 0, -0.228351), Vector3(0, 1, 0), Vector3(0.228351, 0, 0.973579)), Vector3(-3.64407, -1.20, -28.3))
 const UPSTAIRS := 2.4            ## 여관에서 이보다 높으면 2층이다
-const NAMES := {"bakery": "빵집 안", "hall": "여관 주점", "loft": "여관 2층", "room": "여관의 내 방", "cabin": "내 집", "guild": "모험가 길드", "ruin": "옛 유적의 지하", "deep": "유적의 깊은 곳", "hut": "목동의 산막", "hollow": "고목 속의 집", "icecave": "얼음 동굴", "castle": "왕좌의 방", "study": "왕의 서재", "roadinn": "길가 여관 안", "lakehall": "그물 주막 안", "cellar": "포도주 저장고", "tomb": "옛 무덤 굴", "cave": "물에 잠긴 동굴", "minehall": "광부 밥집 안", "dairy": "치즈 굽는 집", "silvermine": "버려진 은광"}
+const NAMES := {"bakery": "빵집 안", "hall": "여관 주점", "loft": "여관 2층", "room": "여관의 내 방", "cabin": "내 집", "crypt": "기운 종탑 아래", "guild": "모험가 길드", "ruin": "옛 유적의 지하", "deep": "유적의 깊은 곳", "hut": "목동의 산막", "hollow": "고목 속의 집", "icecave": "얼음 동굴", "castle": "왕좌의 방", "study": "왕의 서재", "roadinn": "길가 여관 안", "lakehall": "그물 주막 안", "cellar": "포도주 저장고", "tomb": "옛 무덤 굴", "cave": "물에 잠긴 동굴", "minehall": "광부 밥집 안", "dairy": "치즈 굽는 집", "silvermine": "버려진 은광"}
 
 
 static func of(at: Vector3) -> String:
@@ -16,6 +16,8 @@ static func of(at: Vector3) -> String:
 		return room
 	if Deep.holds(at):
 		return "deep"
+	if FenCrypt.holds(at):
+		return "crypt"
 	if City.holds(at):
 		var shop := CityRooms.of(at)
 		return "shop_" + shop if shop else "city"

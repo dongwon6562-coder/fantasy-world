@@ -389,6 +389,8 @@ func _area_now() -> String:
 		return "deep"
 	if Ruin.holds(at):
 		return "ruin"
+	if FenCrypt.holds(at):
+		return "deep"
 	if IceCave.holds(at):
 		return "icecave"
 	if City.holds(at):

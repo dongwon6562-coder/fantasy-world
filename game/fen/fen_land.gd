@@ -143,11 +143,11 @@ func _process(delta: float) -> void:
 		if BOX.grow(500.0).has_point(Vector2(eye.x, eye.z)):
 			_raise()
 	else:
-		_shine(eye)
+		_shine(eye + Vector3(0, 5000.0 * float(FenCrypt.inside), 0))
 	if Day.night < 0.1 and not lit.is_empty():          # 아침이 오면 꺼진다
 		lit.clear()
 	var want := 0.0
-	if BOX.grow(60.0).has_point(Vector2(eye.x, eye.z)):
+	if BOX.grow(60.0).has_point(Vector2(eye.x, eye.z)) and not FenCrypt.inside:
 		want = murk(eye) * lerpf(lerpf(0.50, 0.28, smoothstep(4.0, 30.0, Day.sun().y)), 0.62, maxf(1.0 - Day.light, Day.night)) * (1.0 - 0.82 * lamplight(eye))
 	mist = move_toward(mist, want, 0.02)
 

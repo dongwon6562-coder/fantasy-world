@@ -8,6 +8,7 @@ const DIVE := 5.2                ## 땅 밑으로 다가오는 빠르기
 const CLOD := 0.10
 
 ## Drowned의 상태에 throw 진흙 덩이 던짐, sink 꺼져 듦, under 땅 밑으로 다가옴
+var buried := false              ## 종탑 밑의 예배당에 있는 것
 var _baked := 0.0                ## 구워진 채로 남은 시간
 var _dived := 0.0
 var _goal := Vector3.ZERO
@@ -25,9 +26,33 @@ func title() -> String:
 func _ready() -> void:
 	super()
 	fights.append_array(["throw", "sink", "under"])
+	if buried:          # 종탑 밑의 진흙은 재와 석회가 섞여 희끄무레하다. 어둠 속에서도 보인다
+		body._skin.set_shader_parameter("dye", Vector3(0.155, 0.140, 0.112))
 	body.scale = Vector3.ONE * (1.16 + 0.02 * (lv - 28))
 	_room = 0.5
 	_draft = 0.9
+	_wakes = 8.0 if buried else 16.0
+
+
+func _ground(at: Vector3) -> float:
+	return FenCrypt.floor_at(at) - 1.95 * _low if buried else super(at)
+
+
+func _may_stand(to: Vector3) -> bool:
+	return (not buried or FenCrypt.is_floor(to)) and super(to)
+
+
+## 종이 울렸다. 누웠던 것은 깨고, 선 것은 비틀거리며 굳는다
+func ring(from: Vector3) -> void:
+	if state == "deep":
+		den.stir(self)
+		return
+	if state in ["rise", "sink", "under"]:
+		return
+	_baked = 9.0
+	_dress()
+	body.stagger(from, 1.0)
+	_begin("reel", 2.6)
 
 
 func made_of() -> String:
@@ -61,6 +86,8 @@ func _process(delta: float) -> void:
 	if _baked <= 0.0 and _baked > -1.0:
 		_baked = -2.0
 		_dress()
+	if buried and body.body.walk != null:          # 바닥 밑에서는 발이 바닥의 밑면을 찾지 않게 한다
+		body.body.walk.climb = 2.6 if global_position.y < FenCrypt.floor_at(global_position) - 0.25 else 0.5
 	super(delta)
 	if _baked > 0.0:
 		_speed *= 0.8

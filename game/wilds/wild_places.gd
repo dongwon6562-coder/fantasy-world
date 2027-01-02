@@ -397,7 +397,7 @@ func _crowd(root: Node3D, laid: Array) -> void:
 		root.add_child(node)
 
 
-func _piece(piece: String, at: Transform3D, body: StaticBody3D) -> Node3D:
+static func _piece(piece: String, at: Transform3D, body: StaticBody3D) -> Node3D:
 	var root := Node3D.new()
 	root.transform = at
 	var tint := piece.get_slice(":", 1) if ":" in piece else ""          # "townhouse:rose"는 같은 집을 다른 빛깔로 칠한 것

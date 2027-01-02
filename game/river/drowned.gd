@@ -64,6 +64,7 @@ func threat() -> float:
 
 
 var _low := 1.0                  # 물속이나 바닥에 잠긴 정도
+var _wakes := 16.0               # 이만큼 다가오면 일어난다
 
 func _sink(much: float) -> void:
 	_low = much
@@ -107,7 +108,7 @@ func _process(delta: float) -> void:
 			global_position.y = _ground(global_position)
 			if _look < 0.0:
 				_look = 0.3
-				if _gap().length() < 16.0 and _feels(26.0):
+				if _gap().length() < _wakes and _feels(26.0):
 					den.stir(self)
 		"rise": _rise(delta)
 		"shamble": _shamble(delta)
