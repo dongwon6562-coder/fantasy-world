@@ -75,6 +75,14 @@ dapple_tex={
 "type": "sampler2D",
 "value": "res://forest/textures/dapple.png"
 }
+mirror_tex={
+"type": "sampler2D",
+"value": "res://country/textures/mirror.png"
+}
+ripple_tex={
+"type": "sampler2D",
+"value": "res://country/textures/ripple.png"
+}
 sun_direction={
 "type": "vec3",
 "value": Vector3(0.397, 0.216, -0.892)

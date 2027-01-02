@@ -255,6 +255,7 @@ func _lay_water() -> void:
 		look.shader = load({"river": "res://forest/shaders/water.gdshader", "lake": FOLDER + "shaders/lake.gdshader", "marsh": FOLDER + "shaders/lake.gdshader", "lane": FOLDER + "shaders/lane.gdshader"}[kind])
 		if kind == "river":
 			look.set_shader_parameter("open", 0.9)
+			look.set_shader_parameter("broad", 1.0)
 		elif kind == "lane":
 			look.set_shader_parameter("gravel_tex", load("res://mountain/textures/gravel.webp"))
 			look.set_shader_parameter("gravel_detail", load("res://mountain/textures/gravel_n.webp"))

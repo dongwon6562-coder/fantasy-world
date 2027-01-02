@@ -116,7 +116,7 @@ const LOOKS := {
 	"reed": ["res://lower/textures/straw", {tint = Color(0.84, 0.70, 0.44), saturation = 0.75, moss = 0.05, age = 0.5}],
 	"peat": ["res://alley/textures/plaster", {tint = Color(0.085, 0.058, 0.038), saturation = 0.8, moss = 0.12, age = 0.9, roughness_scale = 1.1, gloss = 0.25}],
 	"mudwet": ["res://alley/textures/plaster", {tint = Color(0.050, 0.036, 0.024), saturation = 0.8, roughness_scale = 0.4, gloss = 0.30}],
-	"lilypad": ["res://alley/textures/plaster", {tint = Color(0.16, 0.30, 0.08), saturation = 1.0, roughness_scale = 0.42}],
+	"lilypad": ["res://wilds/textures/lily", {tint = Color(0.72, 0.80, 0.62), roughness_scale = 0.9}],
 	"lotuspetal": ["res://alley/textures/plaster", {tint = Color(1.05, 0.52, 0.66), saturation = 0.9, roughness_scale = 0.6}],
 	"husk": ["res://alley/textures/plaster", {tint = Color(0.62, 0.44, 0.22), saturation = 0.9, roughness_scale = 0.45}],
 	"swandown": ["res://alley/textures/plaster", {tint = Color(1.45, 1.43, 1.38), saturation = 0.05, roughness_scale = 0.9}],

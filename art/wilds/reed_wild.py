@@ -162,7 +162,7 @@ def lotusbed(n="lotusbed", seed=3471, big=5, small=16, blooms=6, R=4.6):
     """물 위의 연잎과 꽃. 원점은 물낯"""
     g = rng(seed); placed = []
     def pad(x, z, r):
-        a = np.linspace(.16, TAU - .16, 25) + g.uniform(0, TAU); q = np.array([0, .25, .55, .85, .965, 1.])[:, None]; rim = .085 * (r > .6) * np.clip((q - .93) / .07, 0, 1); rr = r * q * (1 + .03 * np.cos(a * 7)[None]); P = np.stack(np.broadcast_arrays(x + np.cos(a)[None] * rr, .025 + rim * r + .012 * np.cos(a * 11)[None] * q, z + np.sin(a)[None] * rr), -1); skin(n, "lilypad", P, 1.2, out=UP, tone=g.uniform(.75, 1.05), ao=np.broadcast_to(np.clip(.65 + .4 * q, .6, 1), (6, 25)) * (1 - .16 * (np.abs(np.sin(a * 6))[None] < .25)))
+        a0 = np.linspace(.16, TAU - .16, 37); a = a0 + g.uniform(0, TAU); q = np.array([0, .25, .55, .85, .965, 1.])[:, None]; rim = .085 * (r > .6) * np.clip((q - .93) / .07, 0, 1); rr = r * q * (1 + .018 * np.cos(a * 7)[None] + .012 * np.cos(a * 17 + 1)[None]); P = np.stack(np.broadcast_arrays(x + np.cos(a)[None] * rr, .025 + rim * r + .012 * np.cos(a * 11)[None] * q, z + np.sin(a)[None] * rr), -1); uv = np.stack([.5 + .485 * q * np.cos(a0)[None], .5 + .485 * q * np.sin(a0)[None]], -1); skin(n, "lilypad", P, 1.2, out=UP, uv=uv, tone=g.uniform(.75, 1.05), ao=np.broadcast_to(np.clip(.65 + .4 * q, .6, 1), (6, 37)))
         r > 1.1 and solid(n, (x, -.04, z), (r * 1.55, .14, r * 1.55))
     for i in range(big + small):
         for _ in range(60):
