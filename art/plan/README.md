@@ -16,5 +16,6 @@
 4. `pack.gd`(Godot) 칸을 `game/country/`에 담는다.
 5. `join.py <지은 땅의 원본> <칸>` 이미 지은 1m 땅의 가장자리를 나라의 땅에 맞춘다. 그다음 `../wilds/pack.gd`.
 6. `check.py <칸>` 물에 잠긴 길과 걸어 오를 수 없는 비탈을 찾는다. 잠긴 길은 0이어야 한다.
+7. `P=village godot --headless --path game -s ../art/plan/buried.gd` 밑땅이 옛 마을의 바닥보다 높은 데를 센다(city, wood, village, mount). 0이어야 한다(숲은 땅속 유적 때문에 71, 산은 벌판과 맞닿은 가장자리에서 7). 0.1.67~0.1.71에서 이것을 안 재서 첫 골목이 흙에 묻혔다.
 
 게임에서는 `game/country/country.gd`가 둘레의 4 x 4칸만 읽는다. 지은 땅(Wilds.AREA)과 옛 마을, 산(Country.TOWN, MOUNT) 안에서는 저마다의 땅이 보인다.
