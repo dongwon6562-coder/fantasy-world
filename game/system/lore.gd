@@ -88,6 +88,8 @@ const NOTES := {
 	"leopold emperor_rumors": "황제의 관을 실은 배가 등불을 끄고 밤에 큰 다리 밑을 지나갔다. 다리지기의 책에 적혀 있다.",
 	"agnes emperor_rumors": "황제가 죽은 뒤 서쪽의 영주에게 편지 두 통이 왔다. 하나에는 병이라고 쓰여 있었고, 하나는 봉인만 있고 비어 있었다.",
 	"roderik emperor_rumors": "황제를 지키던 기사들은 장례가 끝나자 서로 다른 땅으로 흩어졌다. 한 사람도 그 밤을 말하지 않는다.",
+	"hauke emperor_rumors": "궁에서 나온 의원이 늪을 건너며, 황제의 맥이 멀쩡했다고 말했다.",
+	"gesa emperor_rumors": "황제가 무슨 병이었는지, 증세를 대답할 수 있는 사람이 아무도 없다.",
 	"petra emperor_rumors": "황제가 죽은 날 편지를 나르던 매가 아홉 마리 떠났는데, 여덟 마리만 닿았다.",
 	"barbara emperor_rumors": "황제는 떠나던 날 저녁에도 죽을 두 그릇 비우고 더 찾았다. 아픈 사람의 입맛이 아니었다.",
 	"nadira emperor_rumors": "황제가 죽은 날, 궁에 약재를 대던 상인들이 모두 배를 타고 떠났다.",

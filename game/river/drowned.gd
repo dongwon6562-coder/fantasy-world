@@ -12,11 +12,15 @@ const WET := 0.45                ## 불에 타는 정도
 ## deep 물속에 있음, rise 걸어 나옴, shamble 다가옴, claw 할큄, grab 덤벼 붙잡음, hold 붙잡고 있음, flinch, reel, melt 무너짐, dead
 var kind := "man"
 var dry := false                 ## 물이 아니라 바닥에서 일어난다(도시 밑의 물길)
-var body := DrownedBody.new()
+var body: DrownedBody = _make_body()
 var _dazed := 0.0
 var _mute := randf_range(2.0, 6.0)
 var _gone := 0.0
 var _look_ := randf()
+
+
+func _make_body() -> DrownedBody:
+	return DrownedBody.new()
 
 
 func title() -> String:
@@ -60,6 +64,7 @@ func threat() -> float:
 
 
 var _low := 1.0                  # 물속이나 바닥에 잠긴 정도
+var _wakes := 16.0               # 이만큼 다가오면 일어난다
 
 func _sink(much: float) -> void:
 	_low = much
@@ -103,7 +108,7 @@ func _process(delta: float) -> void:
 			global_position.y = _ground(global_position)
 			if _look < 0.0:
 				_look = 0.3
-				if _gap().length() < 16.0 and _feels(26.0):
+				if _gap().length() < _wakes and _feels(26.0):
 					den.stir(self)
 		"rise": _rise(delta)
 		"shamble": _shamble(delta)
@@ -116,6 +121,7 @@ func _process(delta: float) -> void:
 			if _time > _until:
 				_begin("shamble")
 		"melt", "dead": _go(delta)
+		_: _more(delta)
 	body.guard = move_toward(body.guard, float(state in ["shamble", "claw", "grab", "hold"] and _gap().length() < 5.5), delta * 1.4)
 	body.awake = float(not is_out())
 	if state not in ["dead", "melt"]:
@@ -147,8 +153,12 @@ func _rise(delta: float) -> void:
 		_begin("shamble")
 
 
+func _hates_day() -> bool:
+	return true
+
+
 func _shamble(delta: float) -> void:
-	if Day.night < 0.35 and not dry:
+	if _hates_day() and Day.night < 0.35 and not dry:
 		_melt()
 		return
 	if _is_lost():
@@ -166,6 +176,8 @@ func _shamble(delta: float) -> void:
 		_speed = 0.0
 		_face(_player.global_position, 2.4 * delta)
 		_put(global_position)
+	if _tries_other(gap.length(), off):
+		return
 	if _wait > 0.0 or off > 0.6 or absf(_player.global_position.y - global_position.y) > 1.6:
 		return
 	if gap.length() < REACH + 0.25 and den.may_strike(self, 2):
@@ -175,6 +187,15 @@ func _shamble(delta: float) -> void:
 		_moan(3.0)
 		_tell("grab", "두 팔을 뻗고 덤벼든다. 붙잡히면 칼을 휘둘러 떨쳐 내자.")
 		_begin("grab", 1.15)
+
+
+## 다른 것(진흙 사람)이 더하는 공격
+func _tries_other(_near: float, _turned: float) -> bool:
+	return false
+
+
+func _more(_delta: float) -> void:
+	pass
 
 
 func _claw(delta: float) -> void:
@@ -190,7 +211,7 @@ func _on_struck() -> void:
 		return
 	_struck = true
 	if _gap().length() < REACH + 0.15 and absf(_off(_player.global_position)) < 0.8 and absf(_player.global_position.y - global_position.y) < 1.6:
-		_player.wounds.hurt(HURT.claw * randf_range(0.9, 1.1), chest(), "drowned", self)
+		_player.wounds.hurt(HURT.claw * randf_range(0.9, 1.1), chest(), title(), self)
 
 
 func _grab(delta: float) -> void:
@@ -216,7 +237,7 @@ func _hold(delta: float) -> void:
 		return
 	if int(_time / 0.8) > int((_time - delta) / 0.8):
 		_say("bite", -6.0, 0.8)
-		_player.wounds.hurt(HURT.grab, chest(), "drowned", self)
+		_player.wounds.hurt(HURT.grab, chest(), title(), self)
 	if _time > _until:
 		_wait = 1.8
 		_begin("shamble")

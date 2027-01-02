@@ -54,6 +54,9 @@ const ALL := {
 	"wild_mother": {kind = "hunt", who = "gerda", beast = "wild_mother", many = 1, days = 14, pay = 260, fame = 36, rank = 3, title = "나무 꼭대기의 어미", text = "고목 숲 한가운데의 어미 나무는 속이 비었습니다. 나선 길 끝의 방에 마차만 한 거미가 삽니다. 천장으로 올라가면 바닥의 그림자를 보세요. 떨어진 뒤에는 뒤로 돌아가 배를 치세요. 혼자 올라간 사람은 아무도 내려오지 않았습니다."},
 	"bladebird": {kind = "hunt", who = "gerda", beast = "bladebird", many = 6, days = 12, pay = 118, fame = 19, rank = 2, title = "풀숲의 칼날", text = "바람 언덕의 목동들이 다리를 베여 옵니다. 날개깃이 쇠처럼 굳은 새입니다. 여섯 마리만 줄여 주세요. 깃 부딪치는 소리가 나면 먼저 겁을 주는 겁니다. 고개를 숙이면 그때부터는 겁이 아니라 칼입니다."},
 	"wild_griffin": {kind = "hunt", who = "lothar", beast = "wild_griffin", many = 1, days = 14, pay = 210, fame = 31, rank = 3, title = "둥지의 주인", text = "바람 언덕의 그리핀이 이번 달에만 양 열한 마리를 채 갔네. 둥지는 벼랑 꼭대기야. 날개를 접거든 방패를 들게. 쳐 내면 땅에 구르지. 둥지 밖까지 쫓아오지는 않으니, 안 되겠거든 내려오게. 부끄러운 일이 아니야."},
+	"dragonfly": {kind = "hunt", who = "gerda", beast = "dragonfly", many = 4, days = 12, pay = 92, fame = 15, rank = 2, title = "못 위의 날갯소리", text = "안개 갈대밭의 갈대꾼들이 동쪽 못에 배를 못 띄운답니다. 잠자리 때문이라고 합니다. 저도 잠자리가 무서우냐고 물었는데, 개만 하답니다. 네 마리만 줄여 주세요. 날아드는 순간을 맞받아치면 물에 떨어진다고 합니다."},
+	"mudman": {kind = "hunt", who = "lothar", beast = "mudman", many = 3, days = 14, pay = 222, fame = 31, rank = 3, title = "들어간 발자국", text = "갈대밭 한가운데에 발자국이 들어가기만 하고 나오지 않는 진흙밭이 있네. 진흙이 일어나 걷는다더군. 셋만 도로 눕혀 주게. 칼은 그냥 지나가니 불을 꼭 챙기게. 구우면 벽돌이 된다네. 벽돌은 깰 수 있지."},
+	"hydra": {kind = "hunt", who = "gerda", beast = "hydra", many = 1, days = 20, pay = 430, fame = 51, rank = 3, title = "머리가 셋", text = "안개 갈대밭 남쪽 웅덩이에 머리 셋 달린 물뱀이 있답니다. 머리 하나를 눕히면 남은 둘이 시간을 벌고, 그사이에 누운 머리가 다시 깬다고 합니다. 불로 마무리하면 깨지 못한답니다. 돌아온 분이 한 분뿐이라 더는 모릅니다."},
 	"scarecrow": {kind = "hunt", who = "gerda", beast = "scarecrow", many = 4, days = 12, pay = 104, fame = 17, rank = 2, title = "허수아비가 너무 많다", text = "서쪽 영주의 땅 호박밭에서 온 의뢰입니다. 밤에 허수아비가 걸어 다닌답니다. 웃지 마세요. 저도 처음에는 웃었습니다. 보고 있으면 움직이지 않는다니 눈을 떼지 마시고, 불을 챙기세요. 호박은 태우지 말아 주세요."},
 	"cockatrice": {kind = "hunt", who = "lothar", beast = "cockatrice", many = 2, days = 14, pay = 178, fame = 26, rank = 2, title = "깎지 않은 석상", text = "들장미 골짜기에 석상이 하나 늘었네. 지난주에 꽃을 꺾으러 간 젊은이와 꼭 닮았더군. 두 마리만 잡아 주게. 눈이 타오르거든 절대로 마주 보지 말고 방패를 들게. 궁금해도 보지 말라는 말일세."},
 	"stoneknight": {kind = "hunt", who = "gerda", beast = "stoneknight", many = 2, days = 14, pay = 236, fame = 33, rank = 3, title = "셀 때마다 다른 수", text = "영주의 서기가 뜰의 석상을 세러 갔다가 스무 번을 셌답니다. 스무 번 다 달랐고요. 둘만 부수면 나머지는 얌전해질 거라고 합니다. 칼날이 상하니 숫돌을 챙기시고, 돌칼이 바닥에 박힐 때를 기다리세요."},
@@ -146,6 +149,8 @@ func _can_be(name: String) -> bool:
 		return is_instance_valid(WoodFoes.here) and WoodFoes.here.is_back(name.trim_prefix("wild_"))
 	if name in ["drowned", "croc", "rockcrab", "riverserpent"]:
 		return is_instance_valid(RiverFoes.river) and {"drowned": ["bank", "bank2", "ship"], "croc": ["croc", "croc2", "croc3"], "rockcrab": ["crab", "crab2", "crab3"], "riverserpent": ["serpent"]}[name].any(func(band: String) -> bool: return RiverFoes.river.is_back(band))
+	if name in ["dragonfly", "mudman", "hydra"]:
+		return is_instance_valid(FenFoes.fen) and {"dragonfly": ["fly", "fly2"], "mudman": ["mud"], "hydra": ["snake"]}[name].any(func(band: String) -> bool: return FenFoes.fen.is_back(band))
 	if name in ["scarecrow", "cockatrice", "stoneknight", "blackrider"]:
 		return is_instance_valid(LordFoes.lord) and {"scarecrow": ["field"], "cockatrice": ["rose"], "stoneknight": ["knights"], "blackrider": ["rider"]}[name].any(func(band: String) -> bool: return LordFoes.lord.is_back(band))
 	if name in ["bladebird", "wild_griffin", "hillgiant", "barrowgiant"]:

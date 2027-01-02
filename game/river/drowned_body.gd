@@ -55,15 +55,20 @@ func _make_shield() -> Node3D:
 	return Node3D.new()
 
 
+func _reach() -> Array:
+	return LEFT
+
+
 func _hold_shield() -> void:
 	var reach := guard
-	var at: Vector3 = (LEFT[0][0] as Vector3).lerp(LEFT[1][0], reach)
-	var way: Vector3 = (LEFT[0][1] as Vector3).normalized().slerp((LEFT[1][1] as Vector3).normalized(), reach)
+	var left := _reach()
+	var at: Vector3 = (left[0][0] as Vector3).lerp(left[1][0], reach)
+	var way: Vector3 = (left[0][1] as Vector3).normalized().slerp((left[1][1] as Vector3).normalized(), reach)
 	if _swing:
 		var beat: float = _kind.hits[_swing]
 		var grab := smoothstep(beat * 0.55, beat, _time) * (1.0 - smoothstep(beat + 0.25, beat + 0.7, _time))
-		at = at.lerp(LEFT[2][0], grab) + Vector3(0, 0.16, -0.16) * smoothstep(0.1, beat * 0.5, _time) * (1.0 - grab) * (1.0 - smoothstep(beat, beat + 0.5, _time))
-		way = way.slerp((LEFT[2][1] as Vector3).normalized(), grab)
+		at = at.lerp(left[2][0], grab) + Vector3(0, 0.16, -0.16) * smoothstep(0.1, beat * 0.5, _time) * (1.0 - grab) * (1.0 - smoothstep(beat, beat + 0.5, _time))
+		way = way.slerp((left[2][1] as Vector3).normalized(), grab)
 	at.y += 0.02 * sin(Time.get_ticks_msec() * 0.0013 + _tilt)
 	body.grasp.left = _kept({at = at, along = way, much = 1.0 - 0.6 * shaken, fist = _claw()})
 

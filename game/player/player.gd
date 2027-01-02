@@ -113,6 +113,8 @@ func remember() -> Dictionary:
 	var at := _stood if _seated else MountainEdge.keepable(global_position)
 	if Castle.is_calm():              # 성 안에서 저장하면 앞마당에서 이어진다
 		at = Castle.YARD
+	elif FenCrypt.inside:             # 종탑 밑에서 저장하면 탑의 문 앞에서 이어진다
+		at = FenCrypt.way_out()
 	elif Indoors.now():               # 길가 여관이나 굴 안에서 저장하면 문 앞에서 이어진다
 		at = Indoors.step(Indoors.now())
 	if riding.is_on():               # 말 위에서 저장하면 내려선 자리에서 이어진다

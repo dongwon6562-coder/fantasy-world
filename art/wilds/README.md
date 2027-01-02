@@ -121,3 +121,15 @@ z 2558~4222의 땅(2번 땅). 1번 땅의 남쪽 산벽을 헐고 잇는다. 적
 4. 마상 시합의 갑옷과 창: `../lord/joust.py`, 지닌 것과 매사냥 장갑: `../lord/gear.py`, 매와 자고새: `../beasts/plumed.py falcon | falconsit | partridge`
 5. 사람 넷: `../lordfolk/folk.py look` → `../people/resident.py` → `../lordfolk/folk.py` → `../light/strands.py`, `pack.py` → 가져오기 → `../light/light.gd`, `lean.gd`
 - 싸움과 놀이는 `game/lord/`: LordFoes(무리), Joust(마상 창 시합), Hawking(매사냥). 놀이 둘은 하는 동안 `player.perch`가 된다.
+
+## 안개 갈대밭 (0.1.75)
+
+나라의 밑땅 위에 세운 7번 땅. 초안은 `reed_concept.py`.
+
+1. 땅: `reed.py <칸의 폴더>`(gv) → `../plan/pack.gd`
+2. 자리와 모형: `reed_town.py`(LAID), `reed_village.py`, `reed_wild.py`의 조각을 `reed_places.py`(bv)가 모아 game/wilds/models/reed.glb로 담고, `reed_sow.py`가 자리를 적는다
+3. 새 적 넷: `../beasts/fen_beasts.py`와 `../fen/`
+4. 사람 넷: `../fenfolk/folk.py look` → 서쪽 영주의 땅과 같은 차례
+- `game/fen/`: FenLand(안개와 등불), FenReeds(갈대), FenFoes(무리), FenCrypt(종탑 아래의 던전), Stilts(장대 다리와 깃대길), Mire(꺼지는 진흙), ReedFerry(하우케의 배).
+- 땅 밑의 것은 Wilds가 아니라 그 곁의 `apart`에 둔다. 동굴에 들어가면 Wilds가 통째로 꺼진다.
+- 목소리는 `../people/voice.py`. 대사 하나를 구울 때마다 입 모양을 적어 두므로 멈췄다가 이어서 구울 수 있다.

@@ -32,6 +32,8 @@ const SPEARS := 14               ## 하르트비히가 들에서 뽑아 온 창 
 const SCRAP := 8                 ## 고철 한 묶음. 볼프람보다 싸게 팔고, 더 싸게 사 간다
 const SCRAP_PAY := 5
 const SCRAP_GET := 3
+const OIL := 30                  ## 비프케의 답례
+const HERB := 3                  ## 게자의 약 한 사발
 const NOT_TODAY := ["keep", "다음에 할게요."]
 
 var _slept := -1                 # 도로테아의 객실에서 자고 일어난 날
@@ -203,6 +205,19 @@ func _topics() -> Array:
 				now.append(["joust_ask", "저도 달려 볼 수 있어요?"])
 		"petra" when Hawking.here.is_hour():
 			now.append(["hawk_done" if Hawking.here.day == Day.count else "hawk_ask", "저도 매를 날려 볼 수 있어요?"])
+		"hauke":
+			now.append(["ferry", "북쪽 나루까지 태워 주세요. (동전 %s 닢)" % Purse.words(ReedFerry.FARE)])
+		"jork":
+			if FenLand.here.stilted != "":
+				now.append(["course_" + FenLand.here.stilted, "방금 봤어?"])
+			elif _player.perch == null and not Stilts.here.asked:
+				now.append(["course", "물에 꽂힌 깃대는 뭐야?" if Stilts.here.best <= 0.0 else "깃대길을 한 번 더 돌게."])
+		"wiebke" when FenLand.here.full == "lit":
+			now.append(["lamps_all", "길의 등불을 끝까지 다 켰어요."])
+		"gesa":
+			now.append(["herb", "약을 한 사발 주세요. (동전 %s 닢)" % Purse.words(HERB)])
+			if Deeds.has("hydra"):
+				now.append(["heads_dead", "머리 셋 달린 뱀은 이제 없어요."])
 		"barbara":
 			now.append(["pie", "호박 파이 한 조각 주세요. (동전 %s 닢)" % Purse.words(PIE)])
 		"alban" when Indoors.now() == "":
@@ -254,6 +269,8 @@ func _topics() -> Array:
 	var usual := topics
 	if _who == "hartwig" and _war() != null and _war().end != "":
 		usual = topics.filter(func(topic: Array) -> bool: return topic[0] != "night")
+	if _who == "gesa" and Deeds.has("hydra"):
+		usual = topics.filter(func(topic: Array) -> bool: return topic[0] != "heads")
 	if _who == "alrune":             # 자리가 모자라니 낮에는 버섯을, 해가 기울면 사슴을 묻는다
 		var hidden := "stag" if Day.PARTS[Day.part][0] in ["morning", "day"] else "mushrooms"
 		usual = topics.filter(func(topic: Array) -> bool: return topic[0] != hidden)
@@ -332,9 +349,29 @@ func _answer(topic: String) -> void:
 				if not Hawking.here.finished.is_connected(_hawked):
 					Hawking.here.finished.connect(_hawked)
 				Hawking.here.begin())
-		"rider_dead":
+		"rider_dead", "heads_dead":
 			Bonds.add(_who, "story")
-			_say("rider_dead", _offer_topics)
+			_say(topic, _offer_topics)
+		"course":
+			_say("course", _offer.bind([["course_go", "돌아 볼게!"], ["keep", "구경만 할게."]]))
+		"course_go":
+			Stilts.here.asked = true
+			_say("course_go", _offer_topics)
+		"course_done", "course_best":
+			FenLand.here.stilted = ""
+			Bonds.add(_who, "work")
+			_say(topic, _offer_topics)
+		"lamps_all":
+			FenLand.here.full = "paid"
+			Purse.gain(OIL)
+			Bonds.add(_who, "work")
+			_say("lamps_all", _offer_topics)
+		"herb":
+			if Purse.pay(HERB):
+				_player.wounds.health = minf(_player.wounds.health + 0.45, 1.0)
+				_trade("trade")
+			else:
+				_say("broke", _offer_topics)
 		"lamp_ask":
 			var whom := [["lamp_home", "두고 온 세상의 사람들에게요."], ["lamp_river", "이 강에서 돌아오지 않은 이들에게요."]]
 			if Deeds.has("kill") or Deeds.has("road_killed"):
@@ -439,6 +476,14 @@ func _answer(topic: String) -> void:
 				_trade("trade")
 			else:
 				_say("broke", _offer_topics)
+		"ferry" when _who == "hauke":
+			if not Purse.pay(ReedFerry.FARE):
+				_say("broke", _offer_topics)
+				return
+			Bonds.add(_who, "trade")
+			_say("ferry", func() -> void:
+				_end_talk()
+				ReedFerry.here.cross(true))
 		"ferry" when _who == "tamina":
 			if not Purse.pay(WhiteLand.FARE):
 				_say("broke", _offer_topics)

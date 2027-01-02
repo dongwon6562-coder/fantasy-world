@@ -5,7 +5,7 @@ extends CanvasLayer
 
 signal chosen(what: String)
 
-const FROM := {"scrap": "고블린과 그 천막", "leather": "고블린과 그 천막", "fang": "칼로 쫓아낸 늑대", "scale": "옛 유적의 바위등", "hide": "돌트롤", "charm": "고블린", "blue": "유적의 깊은 곳", "drake": "산꼭대기의 비룡", "talon": "산꼭대기의 비룡", "pelt": "숲의 사슴", "antler": "숲의 수사슴", "ivory": "숲의 이끼엄니", "bristle": "숲의 이끼엄니", "claw": "얼음 동굴의 서리귀", "rime": "언 호수의 서리지네", "hook": "언 호수의 서리지네", "toadskin": "안개 늪의 갈대등", "silk": "고목 숲의 거미", "bearskin": "고목 숲의 검은 멧곰", "livewood": "썩은 숲의 걷는 그루터기", "bladefeather": "바람 언덕의 칼깃새", "griffinfeather": "북쪽 봉우리의 그리핀", "giantbone": "바람 언덕의 거인", "crocskin": "큰 강의 강악어", "crabshell": "큰 강가의 바위집게", "serpentscale": "소용돌이 못의 큰 뱀"}
+const FROM := {"scrap": "고블린과 그 천막", "leather": "고블린과 그 천막", "fang": "칼로 쫓아낸 늑대", "scale": "옛 유적의 바위등", "hide": "돌트롤", "charm": "고블린", "blue": "유적의 깊은 곳", "drake": "산꼭대기의 비룡", "talon": "산꼭대기의 비룡", "pelt": "숲의 사슴", "antler": "숲의 수사슴", "ivory": "숲의 이끼엄니", "bristle": "숲의 이끼엄니", "claw": "얼음 동굴의 서리귀", "rime": "언 호수의 서리지네", "hook": "언 호수의 서리지네", "toadskin": "안개 늪의 갈대등", "silk": "고목 숲의 거미", "bearskin": "고목 숲의 검은 멧곰", "livewood": "썩은 숲의 걷는 그루터기", "bladefeather": "바람 언덕의 칼깃새", "griffinfeather": "북쪽 봉우리의 그리핀", "giantbone": "바람 언덕의 거인", "crocskin": "큰 강의 강악어", "crabshell": "큰 강가의 바위집게", "glasswing": "안개 갈대밭의 큰잠자리", "serpentscale": "소용돌이 못의 큰 뱀"}
 ## 자리마다 견주는 것: [이름, 값의 이름, 없을 때의 값, 가장 작은 값, 가장 큰 값, 작을수록 좋은가]
 const MEASURES := {
 	"sword": [["한 번의 힘", "power", 1.0, 0.3, 3.0, false], ["빠르기", "quick", 1.0, 0.35, 1.9, false], ["닿는 거리", "reach", 0.0, -0.6, 1.25, false], ["숨 아끼기", "tire", 1.0, 0.5, 1.6, true]],

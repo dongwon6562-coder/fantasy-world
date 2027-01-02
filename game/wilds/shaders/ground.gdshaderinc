@@ -141,11 +141,17 @@ void fragment() {
 		c = mix(c, CHALK * (0.45 + 1.2 * dot(c, vec3(0.33))), tone.x * 0.85);
 #ifdef COUNTRY
 		c = mix(c, vec3(0.46, 0.40, 0.29) * (0.55 + 1.1 * dot(c, vec3(0.33))), smoothstep(-26.0, -28.6, at.y + fine));          // 바닷가의 모래
+		float peat = peat_at(at.xz);          // 갈대밭의 길과 이탄밭은 검게 젖은 흙이다
+		c = mix(c, vec3(dot(c, vec3(0.33))) * mix(vec3(0.33, 0.235, 0.155), vec3(0.20, 0.15, 0.11), smoothstep(0.35, 0.7, mid)), peat);
 #endif
 		a += c * (0.72 + 0.5 * mid) * path;
 		vec2 dn = d.xy * 2.0 - 1.0;
 		bump += vec3(dn.x, 0.0, -dn.y) * path;
+#ifdef COUNTRY
+		rough += mix(0.7, 1.0, d.b) * path * (1.0 - peat_at(at.xz) * mix(0.15, 0.55, smoothstep(0.4, 0.65, mid)));
+#else
 		rough += mix(0.7, 1.0, d.b) * path;
+#endif
 		hole += d.a * path;
 	}
 	if (field > 0.003) {          // 밭: 흙 위에 이랑이 지고, 멀어지면 심은 것의 빛깔이 된다

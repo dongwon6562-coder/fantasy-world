@@ -16,6 +16,7 @@ const PLACES := {
 	"hartwig": Vector3(945.0, 0, 3903.5), "gudrun": Vector3(964.5, 0, 3893.0), "benno": Vector3(1396.5, 0, 3934.0), "walburga": Vector3(885.0, 0, 3564.5),
 	"velten": Vector3(-458.0, 0, 2628.0), "bartolo": Vector3(-489.0, 0, 3062.0), "hedwig": Vector3(-838.0, 0, 3778.0), "runhild": Vector3(-178.0, 0, 3352.0),
 	"leopold": Vector3(-1628.0, 0, -233.6), "erika": Vector3(-1866.0, 0, 190.0), "nadira": Vector3(-1640.0, 0, -108.0), "bruno": Vector3(-1754.0, 0, -686.0),
+	"hauke": Vector3(-1894.0, 1.8, 2660.6), "jork": Vector3(-1792.5, 0, 2651.0), "wiebke": Vector3(-2115.5, 0, 2569.0), "gesa": Vector3(-2174.2, -2.86, 3097.0),
 	"agnes": Vector3(-3419.0, 0, 750.5), "roderik": Vector3(-3080.0, 0, 929.0), "petra": Vector3(-3616.0, 0, 1012.0), "barbara": Vector3(-2836.0, 0, 744.0),
 	"roswitha": Vector3(-474.0, 0, 1040.0), "eckhart": Vector3(-64.5, 0, 474.0), "alrune": Vector3(-125.0, 0, 1600.5), "ignaz": Vector3(-936.5, 0, 1299.5),
 	"griselda": Vector3(1303.5, 0, 662.5), "valeska": Vector3(1305.0, 0, 664.5), "anselm": Vector3(1304.0, 0, 666.5),
@@ -84,6 +85,10 @@ const WORDS := {
 	"nadira": "나디라를 기리는 꽃이다. 깨끗이 비운 그릇 하나가 놓여 있다.",
 	"agnes": "아그네스를 기리는 꽃이다. 미로에서 꺾은 흰 장미다. 이번만은 아무도 나무라지 않았다.",
 	"roderik": "로데리크를 기리는 꽃이다. 부러진 창 세 자루가 나란히 꽂혀 있다.",
+	"hauke": "하우케를 기리는 꽃이다. 빈 배 한 척이 곁의 말뚝에 묶여 있다. 누가 매일 물을 퍼 준다.",
+	"jork": "요르크를 기리는 꽃이다. 가장 오래된 장대 한 벌이 곁에 서 있다.",
+	"wiebke": "비프케를 기리는 꽃이다. 작은 등불 하나가 낮에도 켜져 있다.",
+	"gesa": "게자를 기리는 꽃이다. 꽃마다 이름표가 달려 있다. 반은 독이라고 적혀 있다.",
 	"petra": "페트라를 기리는 꽃이다. 그 위를 매 한 마리가 오래 맴돈다.",
 	"barbara": "바르바라를 기리는 꽃이다. 꽃보다 큰 호박 하나가 곁에 놓여 있다.",
 	"bruno": "브루노를 기리는 꽃이다. 버들가지로 묶은 매듭이 아직 단단하다.",
@@ -129,7 +134,7 @@ func _lay_all() -> void:
 func _lay(who: String) -> void:
 	_laid[who] = true
 	var at: Vector3 = PLACES[who]
-	if SettlerErrand.is_settler(who):
+	if SettlerErrand.is_settler(who) and at.y == 0.0:
 		at = Wilds.on(at.x, at.z)
 	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.9, 0), at + Vector3(0, -4, 0)))
 	var gift: Node3D = load("res://people/models/memorial.glb").instantiate()

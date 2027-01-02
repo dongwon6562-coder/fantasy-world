@@ -73,13 +73,27 @@ void fragment() {
 	vec3 deep = light * mix(vec3(0.026, 0.046, 0.036), mix(vec3(0.050, 0.135, 0.130), vec3(0.012, 0.040, 0.062), smoothstep(0.2, 1.0, depth)), sea);
 	float milk = smoothstep(SPRING.z, SPRING.z - 8.0, distance(at.xz, SPRING.xy)) * (1.0 - sea);
 	deep = mix(deep, light * mix(vec3(0.36, 0.60, 0.54), vec3(0.085, 0.40, 0.43), smoothstep(0.05, 0.75, depth)) * (0.92 + 0.16 * value_noise(at.xz * 0.35 + w * 3.0)), milk);
+	float fen = fen_at(at.xz) * (1.0 - sea);          // 갈대밭의 물: 이탄이 우러나 차처럼 검붉고, 고인 데에는 개구리밥이 뜬다
+	deep = mix(deep, light * mix(vec3(0.060, 0.042, 0.018), vec3(0.014, 0.016, 0.010), smoothstep(0.1, 0.9, depth)), fen);
 	float body = mix(mix(0.72, 0.96, sea) * sqrt(depth), 0.95, milk);
 	body = mix(body, 0.97, smoothstep(1.2, 3.2, deep_));
-	float cover = clamp(max(body, f) + foam, 0.0, 1.0);
+	body = mix(body, mix(body, 0.96, smoothstep(0.1, 0.7, depth)), fen);
+	float cover = clamp(max(body, f) + foam * (1.0 - 0.8 * fen), 0.0, 1.0);
+	foam *= 1.0 - 0.8 * fen;
+	float weed = 0.0;
+	if (fen > 0.02) {
+		float field = value_noise(at.xz * 0.055 + 17.0) * 0.55 + value_noise(at.xz * 0.21) * 0.45;
+		float leaf = value_noise(at.xz * 17.0) * 0.6 + value_noise(at.zx * 31.0) * 0.4;
+		weed = smoothstep(0.50, 0.66, field + 0.16 * shore - 0.30 * smoothstep(1.2, 2.4, deep_)) * (1.0 - smoothstep(0.02, 0.25, rush));
+		weed = mix(smoothstep(0.62, 0.66, leaf * 0.6 + weed * 0.5), smoothstep(0.35, 0.75, weed), smoothstep(12.0, 60.0, away)) * step(0.02, weed) * fen * smoothstep(0.01, 0.06, depth) * (1.0 - snow);
+	}
 	ALBEDO = vec3(0.0);
 	SPECULAR = 0.0;
 	ROUGHNESS = 1.0;
-	EMISSION = mix(mix(deep, mirror, f / max(max(body, f), 0.001)) + sparkle, light * 0.75, foam);
+	vec3 duck = vec3(0.056, 0.078, 0.018) * (0.75 + 0.6 * value_noise(at.xz * 23.0)) * (0.55 + 0.6 * value_noise(at.xz * 0.9)) * light * mix(2.1, 1.1, max(night, overcast));
+	EMISSION = mix(mix(deep, mirror, f / max(max(body, f), 0.001)) + sparkle * (1.0 - weed), light * 0.75, foam);
+	EMISSION = mix(EMISSION, duck, weed * 0.96);
+	cover = max(cover, weed * 0.98);
 	ALPHA = cover * smoothstep(0.0, 0.05, depth) + min(sparkle, 0.3);
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 }

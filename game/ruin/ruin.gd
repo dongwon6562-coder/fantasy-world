@@ -215,6 +215,9 @@ func _process(_delta: float) -> void:
 	var dark := 0.0
 	if under:
 		dark = 1.0 if lower or eye.x < BLIND_X or eye.z > -126.5 else smoothstep(-127.4, -129.6, eye.z) * 0.9
+	if FenCrypt.inside:
+		under = true
+		dark = 1.0
 	RenderingServer.global_shader_parameter_set("cave", dark)
 	_air.volume_db = linear_to_db(maxf(dark * 0.55, 0.001))
 	if dark > 0.0 and not _air.playing:

@@ -539,7 +539,7 @@ func force(power: float) -> float:
 
 ## 어두운 밤이거나 땅속인가
 func is_dark() -> bool:
-	return Day.night > 0.55 or Deep.holds(owner.global_position) or IceCave.holds(owner.global_position)
+	return Day.night > 0.55 or Deep.holds(owner.global_position) or IceCave.holds(owner.global_position) or FenCrypt.inside
 
 
 ## 맞았다. 되갚는 손을 익혔으면 잠깐 더 세게 친다

@@ -7,7 +7,7 @@ extends CanvasLayer
 const DEADLY := {
 	"troll": ["pound", "ram"], "ogre": ["pound", "ram"], "gatekeeper": ["pound", "ram"], "husk": ["stab"], "warden": ["stab"], "chief": ["leap"],
 	"hillgiant": ["stomp", "pound"], "barrowgiant": ["stomp", "pound"], "lancer": ["charge"], "woodbear": ["slam"], "stump": ["smash"], "spidermother": ["leap", "fall"],
-	"stoneknight": ["bash"], "blackrider": ["charge", "leap", "wave"],
+	"hydra": ["strike"], "mudman": ["grab"], "stoneknight": ["bash"], "blackrider": ["charge", "leap", "wave"],
 	"croc": ["roll"], "rockcrab": ["rush"], "riverserpent": ["strike"], "griffin": ["dive"], "wyvern": ["aim", "dive"], "tusker": ["charge"], "toad": ["crouch", "leap"],
 	"creeper": ["warn", "burst", "aim", "charge"], "gaunt": ["crouch", "leap"], "rock": ["aim", "ram"], "alpha": ["charge"],
 }

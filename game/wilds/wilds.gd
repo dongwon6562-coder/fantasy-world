@@ -61,6 +61,7 @@ func _ready() -> void:
 	apart.add_child(HiddenPlaces.new())
 	apart.add_child(RoadCamps.new())
 	apart.add_child(RoadFolk.new())
+	apart.add_child(FenCrypt.new())
 	add_child(apart)
 	add_child(WildGather.new())
 	add_child(Toad.new())
@@ -77,7 +78,13 @@ func _ready() -> void:
 	add_child(WindLand.new())
 	add_child(RiverLand.new())
 	add_child(LordLand.new())
+	add_child(FenReeds.new())
+	add_child(FenLand.new())
+	add_child(Stilts.new())
+	add_child(Mire.new())
+	add_child(ReedFerry.new())
 	add_child(LordFoes.new())
+	add_child(FenFoes.new())
 	add_child(Joust.new())
 	add_child(Hawking.new())
 	add_child(RiverJobs.new())
@@ -135,6 +142,8 @@ static func shade_at(at: Vector3) -> float:
 
 ## 밟고 있는 바닥. 땅보다 높으면 돌을 쌓은 것 위다
 static func floor_at(at: Vector3) -> String:
+	if FenCrypt.inside:
+		return "stone"
 	return "stone" if at.y > height(at.x, at.z) + 0.22 else "earth"
 
 
@@ -262,6 +271,8 @@ func _lay_water() -> void:
 
 ## 물의 높이. 물이 없는 곳이면 -INF
 static func water_at(at: Vector3) -> float:
+	if at.y < -24.0 and FenCrypt.holds(at):          # 기운 종탑 밑의 잠긴 예배당
+		return FenCrypt.AT.y + FenCrypt.WATER
 	var level := Country.water_at(at)
 	if level > -INF or not fine(at.x, at.z):
 		return level
