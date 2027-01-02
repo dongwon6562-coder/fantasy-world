@@ -6,16 +6,18 @@ extends Node3D
 
 signal finished(caught: int)
 
-const SPOT := Vector2(-3622, 1006)
+const SPOT := Vector2(-3656, 1000)      ## 서쪽으로 탁 트인 풀밭
+const OUT := Vector2(-3622, 1006)       ## 끝나고 서는 자리, 페트라의 곁
+const WEST := PI / 2.0           ## 새는 숲이 없는 서쪽에서만 튀어 나온다
 const TRIES := 3
 const LEARN := 3                 ## 이만큼 잡을 때까지는 불 때가 되면 단추가 밝아진다
 const PAY := 2                   ## 한 마리에 받는 동전
 const FAST := 15.0               ## 매가 도는 빠르기
-const RING := 9.0                ## 매가 그리는 동그라미
-const HIGH := 36.0               ## 다 올라간 높이
-const LOW := 15.0                ## 이보다 낮으면 힘이 모자라다
-const WIDE := 9.0                ## 이보다 비껴 있으면 놓친다
-const RUN := 11.0                ## 자고새의 빠르기
+const RING := 8.0                ## 매가 그리는 동그라미
+const HIGH := 18.0               ## 다 올라간 높이
+const LOW := 9.0                 ## 이보다 낮으면 힘이 모자라다
+const WIDE := 6.0                ## 이보다 비껴 있으면 놓친다
+const RUN := 7.5                 ## 자고새의 빠르기
 const COVER := 9.0               ## 자고새가 숨을 때까지의 시간(초)
 
 static var here: Hawking
@@ -31,6 +33,7 @@ var falcon: Falcon
 var quarry: Node3D               ## 달아나는 자고새
 
 var _glove: Node3D
+var _partridge: Node3D
 var _arm: Node3D
 var _player: CharacterBody3D
 var _bones: Skeleton3D
@@ -67,6 +70,9 @@ func _ready() -> void:
 	_button.offset_top = -190
 	_button.offset_bottom = -90
 	_button.pressed.connect(press)
+	var marks := HawkMarks.new()
+	marks.hunt = self
+	_layer.add_child(marks)
 	_layer.add_child(_button)
 	_board.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_board.offset_left = -260
@@ -117,8 +123,8 @@ func take_places() -> void:
 	_player.global_position = Wilds.on(SPOT.x, SPOT.y, 0.02)
 	_player.perch = self
 	_eye = Wilds.on(SPOT.x, SPOT.y, 1.62)
-	_player._yaw = -2.5
-	_player._pitch = 0.05
+	_player._yaw = WEST
+	_player._pitch = 0.08
 	_player._follow = 400.0
 	round_ = 0
 	caught = 0
@@ -141,7 +147,7 @@ func take_places() -> void:
 			node.visible = false          # 손은 장갑 안에 있다
 	quarry = Node3D.new()
 	var model: Node3D = load("res://beasts/models/partridge.glb").instantiate()
-	model.scale = Vector3.ONE * 0.24
+	_partridge = model
 	PlumeLook.dress(model, "falcon", 420.0)
 	quarry.add_child(model)
 	add_child(quarry)
@@ -197,6 +203,7 @@ func _cast() -> void:
 	phase = "climb"
 	_time = 0.0
 	falcon.flying = true
+	falcon.scale = Vector3.ONE
 	falcon.beat = 1.0
 	_speed = _look().slide(Vector3.UP).normalized() * 9.0 + Vector3(0, 3.0, 0)
 	_lift = 1.0
@@ -211,8 +218,9 @@ func _cast() -> void:
 ## 풀숲에서 자고새가 튀어 나온다. 내가 보는 쪽에서 나온다
 func _spring() -> void:
 	_ran = 0.0
-	var ahead := _look().slide(Vector3.UP).normalized().rotated(Vector3.UP, [-1.0, 1.0].pick_random() * randf_range(0.35, 0.75))
-	var at := Vector3(SPOT.x, 0, SPOT.y) + ahead * randf_range(24.0, 32.0)
+	var toward: float = WEST + clampf(angle_difference(WEST, _player._yaw), -0.8, 0.8) + [-1.0, 1.0].pick_random() * randf_range(0.45, 0.8)
+	var ahead := Vector3(-sin(toward), 0, -cos(toward))
+	var at := Vector3(SPOT.x, 0, SPOT.y) + ahead * randf_range(21.0, 27.0)
 	_from = Wilds.on(at.x, at.z, 0.3)
 	_way = ahead.rotated(Vector3.UP, [-1.0, 1.0].pick_random() * randf_range(0.4, 1.1))
 	quarry.visible = true
@@ -228,9 +236,17 @@ func _quarry_at(t: float) -> Vector3:
 	return Vector3(at.x, Wilds.height(at.x, at.z) + high, at.z)
 
 
+## 매가 새의 머리 위에 얼마나 가까운가(1이면 지금)
+func nearness() -> float:
+	if _ran < 0.0:
+		return 0.0
+	var apart := falcon.global_position - quarry.global_position
+	return clampf(1.0 - (Vector2(apart.x, apart.z).length() - WIDE) / 14.0, 0.0, 1.0) * (1.0 if apart.y > LOW else 0.4)
+
+
 ## 지금 불면 잡히는가. 시험과 단추의 빛깔도 이것을 본다
 func is_right() -> bool:
-	if phase != "climb" or _ran < 0.0:
+	if phase != "climb" or _ran < 0.7:
 		return false
 	var apart := falcon.global_position - quarry.global_position
 	return apart.y > LOW and Vector2(apart.x, apart.z).length() < WIDE
@@ -242,7 +258,7 @@ func _whistle() -> void:
 	_time = 0.0
 	_from_stoop = falcon.global_position
 	var high := falcon.global_position.y - quarry.global_position.y
-	_span = clampf(0.55 + high / 42.0, 0.7, 1.7)
+	_span = clampf(0.5 + high / 34.0, 0.7, 1.5)
 	_play("res://beasts/sounds/whistle.ogg", -4.0)
 	Input.vibrate_handheld(20)
 	if not _hit:
@@ -260,6 +276,8 @@ func _process(delta: float) -> void:
 	_player._follow = 400.0
 	_player.velocity = Vector3.ZERO
 	_hold(delta)
+	falcon.grow = _swell(falcon.global_position)
+	_partridge.scale = Vector3.ONE * 0.30 * _swell(quarry.global_position)
 	if _ran >= 0.0 and phase != "feast":
 		_ran += delta
 		_run_away()
@@ -280,6 +298,11 @@ func _process(delta: float) -> void:
 	_button.modulate = Color(1.35, 1.15, 0.7) if is_right() and total < LEARN else Color(1, 1, 1, 1.0 if phase == "hold" or phase == "climb" and _ran >= 0.0 else 0.45)
 
 
+## 멀어질수록 조금씩 크게 그린다. 작은 화면에서도 새의 몸짓이 보이게
+func _swell(at: Vector3) -> float:
+	return lerpf(1.0, 2.4, smoothstep(5.0, 32.0, at.distance_to(_eye)))
+
+
 ## 왼팔과 장갑. 매가 앉아 있으면 눈앞에 들고, 날아가면 내린다
 func _hold(delta: float) -> void:
 	var up := phase == "hold" or phase == "back" and falcon.global_position.distance_to(_eye) < 14.0
@@ -297,7 +320,7 @@ func _hold(delta: float) -> void:
 func _climb(delta: float) -> void:
 	var look := _look()
 	var flat := look.slide(Vector3.UP).normalized()
-	var reach := 24.0
+	var reach := 20.0
 	if _ran >= 0.0:
 		var aside := (quarry.global_position - _eye).slide(Vector3.UP)
 		if aside.normalized().dot(flat) > 0.94:      # 새를 눈으로 좇고 있으면 매도 그 새를 본다
@@ -453,8 +476,8 @@ func _make_puff() -> void:
 	_puff.angle_max = 360.0
 	_puff.angular_velocity_min = -160.0
 	_puff.angular_velocity_max = 160.0
-	_puff.scale_amount_min = 0.5
-	_puff.scale_amount_max = 1.3
+	_puff.scale_amount_min = 1.0
+	_puff.scale_amount_max = 2.6
 	_puff.color = Color(0.62, 0.50, 0.36)
 	_puff.local_coords = false
 	var leaf := QuadMesh.new()
@@ -476,7 +499,7 @@ func _leave() -> void:
 	_player.perch = null
 	_player._follow = 5.0
 	var health: float = _player.wounds.health
-	_player.release(Wilds.on(SPOT.x, SPOT.y, 0.1), Wilds.on(-3629.0, 1001.0, 1.5))
+	_player.release(Wilds.on(OUT.x, OUT.y, 0.1), Wilds.on(-3629.0, 1001.0, 1.5))
 	_player.wounds.health = health
 	if is_instance_valid(_owner):
 		_owner.away = false

@@ -8,6 +8,7 @@ var flying := false
 var fold := 0.0                  ## 날개를 접은 정도(내리꽂을 때 1)
 var beat := 1.0                  ## 날갯짓의 세기. 0이면 미끄러진다
 var bank := 0.0                  ## 기운 정도
+var grow := 1.0                  ## 멀리 있어도 알아보게 키우는 만큼(매사냥)
 var glance := 0.0                ## 앉아서 고개를 돌린 정도
 
 var _sit: Node3D
@@ -57,6 +58,7 @@ func _process(delta: float) -> void:
 			_bend(_bones, "wing_c_" + tail, Vector3(0.0, side * 1.25 * fold, side * (0.04 + 0.34 * lag)))
 		_fly.position.y = -0.03 * wave
 		_fly.rotation.z = bank
+		_fly.scale = Vector3.ONE * SMALL * grow
 	else:
 		_next -= delta
 		if _next < 0.0:              # 매는 고개를 뚝뚝 끊어 돌린다

@@ -104,7 +104,7 @@ void fragment() {
 		float rust = smoothstep(0.42, 0.74, COLOR.g * 0.62 + big * 0.45 + mid * 0.20 + (1.0 - ao) * 0.35 + streak * 0.18 - COLOR.b * 0.50 - black * 0.30) * (1.0 - 0.94 * clean);
 		vec3 brown = mix(vec3(0.070, 0.030, 0.014), vec3(0.185, 0.078, 0.028), smoothstep(0.3, 0.8, mid * 0.6 + fine * 0.5)) * (0.55 + grain);
 		brown = stuff == 14.0 ? vec3(0.060, 0.105, 0.085) * (0.5 + grain) : brown;
-		float scratch = smoothstep(0.74, 0.82, value_noise(vec2(at.y * 37.0 + at.x * 170.0, at.x * 260.0 - at.y * 210.0 + at.z * 240.0))) * COLOR.b;
+		float scratch = smoothstep(0.74, 0.82, value_noise(vec2(at.y * 37.0 + at.x * 170.0, at.x * 260.0 - at.y * 210.0 + at.z * 240.0))) * COLOR.b * (1.0 - 0.85 * clean);
 		c = mix(bare * (0.60 + 0.5 * grain + 0.35 * COLOR.b) + scratch * 0.12, brown, rust);
 		c *= mix(1.0, stuff == 14.0 ? 0.55 : 0.24, black);
 		caked *= 1.0 - max(black, clean);
