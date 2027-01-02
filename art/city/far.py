@@ -161,6 +161,16 @@ def wall(b, part, p, q, z0, z1, thick=1.5, tooth=True, tile=2.3, color=(1, 1, 1)
 
 def tower(b, part, x, y, r, z0, z1, roof, n=16, tile=2.3, slate=(1, 1, 1), color=(1, 1, 1)):
     b.tube(f"stone__{part}", x, y, [(r * 1.05, z0), (r, z0 + (z1 - z0) * .4), (r, z1 - 1.0), (r + .42, z1 - .25), (r + .42, z1 + .9), (r - .1, z1 + .9)], color, n, tile)
+    k = max(8, int(2 * np.pi * r / 1.5))
+    for i in range(k):                                     # 이 빠진 난간과, 그것을 받치는 까치발
+        t = 2 * np.pi * i / k
+        R, T = np.array([np.cos(t), np.sin(t), 0]), np.array([-np.sin(t), np.cos(t), 0])
+        c = np.array([x, y, 0]) + R * (r + .47)
+        for w, lo, hi, shade in ((.42, z1 + .8, z1 + 1.75, .95), (.16, z1 - 1.15, z1 - .2, .55)):
+            f = [c - T * w + Z * lo, c + T * w + Z * lo, c + T * w + Z * hi, c - T * w + Z * hi]
+            b.face(f"stone__{part}", f, [(0, 0), (.35, 0), (.35, -.4), (0, -.4)], np.array(color) * shade, R)
+        q = [f_ for f_ in (c - T * .42 + Z * (z1 + 1.75), c + T * .42 + Z * (z1 + 1.75), c + T * .42 - R * .8 + Z * (z1 + 1.75), c - T * .42 - R * .8 + Z * (z1 + 1.75))]
+        b.face(f"stone__{part}", q, [(0, 0), (.3, 0), (.3, .3), (0, .3)], color, Z)
     if roof:
         b.tube(f"roof__{part}", x, y, [(r + .3, z1 + .2), (r * .72, z1 + .5 + roof * .30), (r * .45, z1 + .5 + roof * .58), (.03, z1 + .5 + roof)], slate, n, 1.4)
 
@@ -203,8 +213,12 @@ def model():
     z = float(T.profile(g0))
     for s in (-1, 1):
         tower(b, "town", gx + s * 5.6, g0 + .8, 3.0, z - 1, z + 12.5, 7.5, 16, 2.3, slate)
+        for t in (-np.pi / 2 - .45, -np.pi / 2 + .45):                     # 활 쏘는 틈
+            for v in (3.2, 7.6):
+                window(b, "town", np.array([gx + s * 5.6 + np.cos(t) * 3.0, g0 + .8 + np.sin(t) * 3.0, z + v]), [-np.sin(t), np.cos(t), 0], .34, 1.5, [np.cos(t), np.sin(t), 0])
         wall(b, "town", (gx - 3.9 if s < 0 else gx + 2.15, g0), (gx - 2.15 if s < 0 else gx + 3.9, g0), z - .6, z + 9.2, 7.6, False)
     wall(b, "town", (gx - 2.15, g0), (gx + 2.15, g0), z + 4.3, z + 9.2, 7.6, True)
+    b.face("stone__town", [[gx - 2.15, g0 + .7, z - .6], [gx + 2.15, g0 + .7, z - .6], [gx + 2.15, g0 + .7, z + 4.3], [gx - 2.15, g0 + .7, z + 4.3]], [(0, 0), (1, 0), (1, 1), (0, 1)], [(.10, .09, .09)] * 2 + [(.03, .03, .04)] * 2, [0, -1, 0])          # 문 안의 어둠
     for a, c in ((x0, gx - 8.6), (gx + 8.6, x1)):
         wall(b, "town", (a, y0), (c, y0), -4.9, 3.1)
     for x in (x0, gx - 35.6, gx + 35.6, x1):

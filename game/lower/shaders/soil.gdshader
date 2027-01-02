@@ -16,9 +16,11 @@ uniform sampler2D nightmap : filter_linear, repeat_disable;
 uniform sampler2D daymap : filter_linear, repeat_disable;
 
 varying vec3 world_pos;
+varying float level_;        // 1이면 평평하고, 비탈질수록 작다
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	level_ = normalize(MODEL_NORMAL_MATRIX * NORMAL).y;
 }
 
 void fragment() {
@@ -30,6 +32,13 @@ void fragment() {
 	float grey = dot(t, vec3(0.33));
 	vec3 grass = mix(vec3(0.085, 0.105, 0.032), vec3(0.165, 0.145, 0.055), COLOR.b);
 	vec3 a = grass * (0.35 + 3.0 * grey) * (0.7 + 0.6 * broad) * mix(vec3(0.78, 0.74, 0.55), vec3(1.0), smoothstep(22.0, 55.0, length(at)));
+	// 풀이 무더기로 난 자리와 성긴 자리. 비탈에는 흙이 드러난다
+	float clump = value_noise(at * 2.3 + 5.0) * 0.55 + value_noise(at * 6.1) * 0.45;
+	a *= 0.62 + 0.76 * smoothstep(0.25, 0.75, clump);
+	float scar = smoothstep(0.97, 0.86, level_ + (clump - 0.5) * 0.10) * 0.8;
+	float bank = smoothstep(-150.0, -151.5, at.y) * smoothstep(-164.0, -162.0, at.y) * smoothstep(-5.35, -5.75, world_pos.y + (clump - 0.5) * 0.5);          // 해자의 물이 적신 기슭
+	a = mix(a, grey * vec3(0.34, 0.27, 0.19), max(scar * 0.75, bank));
+	a *= 1.0 - 0.45 * bank;
 
 	// 갈아 놓은 밭: 짙고 부슬부슬한 흙
 	float field = smoothstep(0.3, 0.7, COLOR.g + (fine - 0.5) * 0.3);
