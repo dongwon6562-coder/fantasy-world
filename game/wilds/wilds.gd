@@ -53,6 +53,7 @@ func _ready() -> void:
 	add_child(Country.new())
 	add_child(WildGrass.new())
 	add_child(WildGrass.new(true))
+	add_child(WildGrass.new(false, false, true))
 	add_child(WildTrees.new())
 	add_child(WildThings.new())
 	add_child(WildPlaces.new())

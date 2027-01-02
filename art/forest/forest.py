@@ -211,22 +211,22 @@ def crown(kind, level):
     while z < H - .25:
         f = z / H
         reach = (.28 + 3.05 * (1 - f) ** .72) * (.72 + .28 * min(1, (z - 2.2) / 3.0))
-        n = 5 if f < .8 else 4
+        n = 6 if f < .8 else 5
         for i in range(n):
             yaw = turn + i * 2 * np.pi / n + g.normal(0, .22)
             size = reach * g.uniform(.80, 1.12)
             pick = g.random()
-            roll, lift, up = g.normal(0, .30), g.normal(0, .07), g.uniform(-.22, .22)
+            roll, lift, up = g.normal(0, .34), g.normal(-.05, .10), g.uniform(-.22, .22)
             if g.random() < (.22 if f < .22 else .04) or (level and (layer * n + i) % 2):
                 continue
             row = (0 if pick < .5 else 1) if size > 2.3 else 2 if size > 1.25 else 3
             pitch = np.interp(f, [.1, .5, .85, 1], [-.30, .02, .42, .85]) + lift
-            b = branch(row, np.array([0, z + up, 0]), yaw, pitch, size, 1.45 if level else 1.12, roll, not level, np.interp(f, [.1, .45, .9], [.50, .74, 1]), .25 + .75 * f)
+            b = branch(row, np.array([0, z + up, 0]), yaw, pitch, size, 1.75 if level else 1.28, roll, not level, np.interp(f, [.1, .45, .9], [.50, .74, 1]), .25 + .75 * f)
             b[4][:, 2] = g.random()
             k = sum(map(len, V))
             for box, part in zip((V, T, UV, N, C), (b[0], b[1] + k, b[2], b[3], b[4])):
                 box.append(part)
-        z += np.interp(f, [0, 1], [.80, .42])
+        z += np.interp(f, [0, 1], [.62, .36])
         turn += 2.4
         layer += 1
     # 우듬지

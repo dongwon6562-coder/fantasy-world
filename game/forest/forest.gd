@@ -26,10 +26,10 @@ const CELL := 13.0
 ## 재질: 조각 이름의 앞부분 -> [셰이더, 그림, 값]
 const LOOKS := {
 	"trunk_a": ["solid", "trunk_a", {tall = 14.0, moss = 0.35}], "trunk_b": ["solid", "trunk_b", {tall = 11.0, moss = 0.45}],
-	"needle_a": ["needles", "needles", {tint = Color(0.95, 0.98, 0.95), tall = 13.0, translucency = 0.18}], "needle_b": ["needles", "needles", {tint = Color(1.05, 1.05, 0.95), tall = 10.0, translucency = 0.18}],
-	"far_a": ["needles", "fir_far", {tint = Color(0.85, 0.88, 0.85), translucency = 0.12, tall = 8.0, card_fade = 0.0, normal_depth = 0.0, sway = 0.0}],
-	"far_b": ["needles", "fir_far", {tint = Color(0.92, 0.94, 0.85), translucency = 0.12, tall = 8.0, card_fade = 0.0, normal_depth = 0.0, sway = 0.0}],
-	"sapling": ["needles", "needles", {tint = Color(1.10, 1.12, 0.95), translucency = 0.25, tall = 100.0, sway = 0.02, card_fade = 0.12}],
+	"needle_a": ["needles", "needles", {tint = Color(1.45, 1.38, 1.20), tall = 13.0, translucency = 0.18}], "needle_b": ["needles", "needles", {tint = Color(1.58, 1.46, 1.20), tall = 10.0, translucency = 0.18}],
+	"far_a": ["needles", "fir_far", {tint = Color(0.76, 0.84, 0.95), translucency = 0.12, tall = 8.0, card_fade = 0.0, normal_depth = 0.0, sway = 0.0}],
+	"far_b": ["needles", "fir_far", {tint = Color(0.82, 0.90, 0.95), translucency = 0.12, tall = 8.0, card_fade = 0.0, normal_depth = 0.0, sway = 0.0}],
+	"sapling": ["needles", "needles", {tint = Color(2.2, 2.0, 1.5), translucency = 0.25, tall = 100.0, sway = 0.02, card_fade = 0.12}],
 	"fern": ["needles", "res://alley/textures/fern_02", {grassy = true, bough = 0.28, tint = Color(0.95, 1.0, 0.80), tall = 100.0, sway = 0.025, card_fade = 0.0, translucency = 0.6}],
 	"tuft": ["needles", "res://alley/textures/grasscard", {grassy = true, bough = 0.28, tint = Color(0.95, 0.90, 0.55), tall = 100.0, sway = 0.07, card_fade = 0.2, normal_depth = 0.0, alpha_boost = 1.6, ambient = 1.3}],
 	"boulder": ["solid", "rock_moss_set_01", {moss = 0.55, grit = 1.0}], "stone": ["solid", "rock_moss_set_02", {moss = 0.25, water_line = 0.18}],

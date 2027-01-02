@@ -219,4 +219,5 @@ def trunks():
             ob.modifiers.clear()
 
 
-{"cards": cards, "far": far, "trunks": trunks}[sys.argv[1]]()
+if __name__ == "__main__":
+    {"cards": cards, "far": far, "trunks": trunks}[sys.argv[1]]()

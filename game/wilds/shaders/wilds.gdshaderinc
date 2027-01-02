@@ -129,9 +129,9 @@ vec3 meadow(vec2 at) {
 	float broad = value_noise(at * 0.021 + 5.0);
 	float mid = value_noise(at * 0.085);
 	float fine = value_noise(at * 0.41);
-	vec3 a = mix(vec3(0.090, 0.112, 0.030), vec3(0.235, 0.190, 0.072), smoothstep(0.25, 0.75, broad * 0.62 + mid * 0.38));
-	a = mix(a, vec3(0.150, 0.150, 0.045), smoothstep(0.55, 0.8, mid) * 0.5);
-	a = mix(a, dot(a, vec3(0.3, 0.59, 0.11)) * vec3(1.12, 1.0, 0.56), 0.35);
+	vec3 a = mix(vec3(0.060, 0.102, 0.022), vec3(0.158, 0.162, 0.052), smoothstep(0.25, 0.80, broad * 0.62 + mid * 0.38));
+	a = mix(a, vec3(0.120, 0.142, 0.036), smoothstep(0.55, 0.8, mid) * 0.5);
+	a = mix(a, dot(a, vec3(0.3, 0.59, 0.11)) * vec3(1.02, 1.03, 0.50), 0.35);
 	a *= 0.82 + 0.36 * fine;
 	a = mix(a, dot(a, vec3(0.33)) * vec3(1.42, 1.06, 0.58), season.w * 0.8);
 	return mix(a, a * vec3(0.72, 1.16, 0.60), season.z * 0.85) * tint_at(at);

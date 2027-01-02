@@ -83,6 +83,7 @@ func _ready() -> void:
 	_lay_sea()
 	add_child(WildGrass.new(false, true))
 	add_child(WildGrass.new(true, true))
+	add_child(WildGrass.new(false, true, true))
 	_trees = CountryTrees.new()
 	add_child(_trees)
 	add_child(CountryBridges.new(_index.get_meta("bridges")))
@@ -191,12 +192,14 @@ func look_at_map(part: String, x: float, z: float) -> Color:
 
 
 ## 풀(또는 밭에 심은 것)이 자랄 수 있는 칸인가
-func grows(x: float, z: float, wide: float, sown: bool) -> bool:
+func grows(x: float, z: float, wide: float, sown: bool, fern := false) -> bool:
 	if _maps.is_empty() or Wilds.AREA.encloses(Rect2(x, z, wide, wide)) or not wild(x, z):
 		return false
 	var middle := Vector2(x, z) + Vector2(wide, wide) * 0.5
 	var cover := look_at_map("m", middle.x, middle.y)
-	if cover.b > 0.9 or cover.r > 0.85 or cover.g > 0.85:
+	if fern and cover.r < 0.20:
+		return false
+	if cover.b > 0.9 or sown and cover.r > 0.85 or cover.g > 0.85:
 		return false
 	return not sown or look_at_map("c", middle.x, middle.y).a > 0.05
 

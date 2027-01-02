@@ -26,7 +26,10 @@ void vertex() {
 	vec2 uv = area_uv(root.xz);
 	vec4 cover = cover_at(root.xz);
 	vec4 form = form_at(root.xz);
-	float grows = smoothstep(0.62, 0.25, cover.r) * smoothstep(0.42, 0.15, cover.g) * smoothstep(0.34, 0.12, cover.b) * smoothstep(0.30, 0.08, path_at(root.xz));
+	// 숲 바닥에도 볕이 드는 데마다 짧은 풀이 무리 지어 나고, 고사리는 그늘에 모여 난다
+	float glade = value_noise(root.xz * 0.19 + 23.0) * 0.6 + value_noise(root.xz * 0.53 + 4.0) * 0.4;
+	float under = fern > 0.5 ? smoothstep(0.26, 0.52, cover.r) * smoothstep(0.50, 0.66, glade) : max(smoothstep(0.62, 0.25, cover.r), 0.50 * smoothstep(0.60, 0.42, glade));
+	float grows = under * smoothstep(0.42, 0.15, cover.g) * smoothstep(0.34, 0.12, cover.b) * smoothstep(0.30, 0.08, path_at(root.xz));
 	float patchy = value_noise(root.xz * 0.13 + 11.0) * 0.6 + value_noise(root.xz * 0.47) * 0.4;
 	float size = grows * mix(0.62, 1.25, smoothstep(0.2, 0.8, patchy)) * mix(0.75, 1.2, seed) * (1.0 - smoothstep(0.1, 0.5, tilled)) * mix(1.0, 0.5, step(4.5, sown.y) * sown.x);
 	float bog = marsh_at(root.xz) * (1.0 - crop) * (1.0 - fern);
@@ -47,6 +50,9 @@ void vertex() {
 	float edge = away * (0.88 + 0.24 * hash12(root.zx * 3.1));          // 둘레가 바뀌는 곳이 줄로 보이지 않게 포기마다 어긋난다
 	size *= mix(step(edge, reach), smoothstep(reach, reach * 0.72, away), last) * step(from, edge);
 	size *= mix(1.0, 0.55, smoothstep(72.0, 100.0, height_at(root.xz) - treeline(root.xz))) * (1.0 - alpine(vec3(root.x, height_at(root.xz), root.y)).x);          // 높이 오를수록 짧아지다가 끊긴다
+	if (fern > 0.5) {
+		size *= 1.0 - 0.85 * season.w;
+	}
 	size *= step(0.10, size);
 	size *= 1.0 - 0.45 * snow;
 	float turn = seed * 6.283;
@@ -94,11 +100,22 @@ void vertex() {
 
 void fragment() {
 	vec3 a = meadow(spot);
-	a = mix(a * vec3(0.72, 0.86, 0.62), a * vec3(1.34, 1.30, 1.16), smoothstep(0.0, 0.8, tall));
-	a = mix(a, a * vec3(1.35, 1.12, 0.72), vary_color * 0.55);
-	a = mix(a, dot(a, vec3(0.33)) * vec3(1.95, 1.52, 0.86), head);
+	if (fern < 0.5 && crop < 0.5) {          // 숲 그늘의 풀은 더 푸르다
+		a = mix(a, dot(a, vec3(0.3, 0.59, 0.11)) * vec3(0.95, 1.62, 0.46), (1.0 - open) * 0.9);
+	}
+	a = mix(a * vec3(0.80, 0.98, 0.66), a * vec3(1.34, 1.30, 1.16), smoothstep(0.0, 0.8, tall));
+	a = mix(a, a * vec3(1.28, 1.10, 0.72), vary_color * 0.45);
+	a = mix(a, dot(a, vec3(0.33)) * vec3(1.50, 1.28, 0.72), head * 0.8);
 	a = mix(a, heather(spot) * (0.8 + 0.7 * tall), bloom * smoothstep(0.32, 0.62, tall) * smoothstep(0.12, 0.30, vary_color) * (spot.y > 2760.0 ? 0.80 * smoothstep(16.0, 40.0, length(VERTEX)) : 1.0));          // 붉은 꽃은 가까이에서는 꽃송이(poppy.gdshader)가 따로 핀다
-	float bog = marsh_at(spot);
+	// 들꽃: 무리마다 빛깔이 다르다
+	float posy = value_noise(spot * 0.06 + 71.0);
+	float petal = smoothstep(0.80, 0.90, tall * step(0.01, head)) * step(0.70, vary_color) * smoothstep(0.50, 0.60, value_noise(spot * 0.17 + 37.0)) * (1.0 - season.w) * (1.0 - bloom) * (1.0 - crop) * (1.0 - fern);
+	a = mix(a, posy < 0.40 ? vec3(0.62, 0.60, 0.52) : posy < 0.56 ? vec3(0.62, 0.40, 0.03) : posy < 0.68 ? vec3(0.16, 0.17, 0.48) : vec3(0.42, 0.13, 0.30), petal * 0.9);
+	if (fern > 0.5) {
+		a = mix(vec3(0.030, 0.062, 0.012), vec3(0.082, 0.140, 0.026), smoothstep(0.05, 0.9, tall)) * (0.75 + 0.5 * vary_color);
+		a = mix(a, vec3(0.170, 0.088, 0.028), max(season.x * 0.9, season.w));
+	}
+	float bog = marsh_at(spot) * (1.0 - fern);
 	a = mix(a, mix(vec3(0.070, 0.092, 0.030), vec3(0.170, 0.150, 0.066), smoothstep(0.2, 1.0, tall)) * (0.7 + 0.6 * vary_color), bog * 0.75);
 	if (crop > 0.5) {
 		vec3 gold = wheat(spot);
@@ -113,7 +130,7 @@ void fragment() {
 	vec3 n = normalize(FRONT_FACING ? NORMAL : mix(-NORMAL, NORMAL, 0.85));
 	NORMAL = n;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz;
-	float ao = mix(0.50, 1.0, smoothstep(0.0, 0.42, tall));
+	float ao = mix(0.55, 1.0, smoothstep(0.0, 0.34, tall));
 	float sun = lit * sunbeams(vec3(spot.x, 0.0, spot.y), open);
 	ALBEDO = a * ao * sun;
 	ROUGHNESS = 1.0;

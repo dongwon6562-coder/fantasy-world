@@ -1,6 +1,6 @@
 """벌판의 떡갈나무와 깊은 숲의 큰 나무. 가지를 하나씩 뻗어 만든다.
 
-gv python oak.py cards    잎 무더기 그림(textures/canopy.webp)
+잎 무더기 그림(textures/canopy.webp)은 spray.py가 만든다
 gv python oak.py trees    나무마다 세 단계(models/trees.glb)
 """
 import sys
@@ -11,42 +11,6 @@ from plan import *          # noqa: F403
 import glb
 
 UP = np.array([0, 1., 0])
-
-
-def cards():
-    """잔가지를 찍은 그림 넷을 작게 여러 겹 겹쳐 빽빽한 잎 무더기 네 장을 만든다"""
-    from PIL import Image
-    src = Image.open(os.path.join(HERE, "../../game/alley/textures/leafcard.webp")).convert("RGBA")
-    parts = [src.crop((x, y, x + 512, y + 512)) for x in (0, 512) for y in (0, 512)]
-    g = np.random.default_rng(5)
-    sheet = Image.new("RGBA", (1024, 1024), (46, 66, 30, 0))
-    for k in range(4):
-        tile = Image.new("RGBA", (512, 512), (46, 66, 30, 0))
-        n = 15
-        for i in range(n):
-            deep = 1 - i / (n - 1)                      # 뒤에 있는 것은 어둡다
-            p = parts[g.integers(4)]
-            s = int(g.uniform(190, 250) * (1.12 - .2 * deep))
-            p = p.resize((s, s), Image.LANCZOS).rotate(g.uniform(0, 360), expand=True, resample=Image.BICUBIC)
-            a = np.asarray(p).astype(float)
-            a[..., :3] *= .42 + .62 * deep
-            a[..., :3] = a[..., :3] * [1.04, 1.0, .80] * g.uniform(.88, 1.1)
-            p = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
-            r, t = 118 * np.sqrt(g.random()) * (1.15 - .25 * deep), g.uniform(0, 6.28)
-            at = (int(256 + r * np.cos(t) - p.size[0] / 2), int(256 + r * np.sin(t) - p.size[1] / 2))
-            tile.alpha_composite(p, (max(at[0], 0), max(at[1], 0))) if min(at) >= 0 else tile.alpha_composite(p.crop((max(-at[0], 0), max(-at[1], 0), *p.size)), (max(at[0], 0), max(at[1], 0)))
-        a = np.asarray(tile).copy()
-        yy, xx = np.mgrid[0:512, 0:512]
-        a[..., 3] = a[..., 3] * (np.maximum(abs(yy - 256), abs(xx - 256)) < 250)
-        sheet.paste(Image.fromarray(a), ((k % 2) * 512, (k // 2) * 512))
-    from textures import bleed
-    a = np.asarray(sheet)
-    rgb = bleed(a[..., :3].astype(np.float32), a[..., 3])
-    rgb = np.asarray(rgb)
-    import textures as T
-    T.T = f"{GAME}/textures"
-    T.save("canopy", np.dstack([rgb[..., :3], a[..., 3]]).astype(np.uint8), 88)
-    Image.fromarray(np.dstack([rgb[..., :3], a[..., 3]]).astype(np.uint8)).save(f"{OUT}/canopy.png")
 
 
 def bark():
@@ -178,13 +142,14 @@ class Tree:
         reach = np.sqrt((local ** 2).sum(1).mean()) * 1.4
         out = (c - mid) / ext
         far = np.linalg.norm(out, axis=1)
-        n = norm(out * .55 + local / reach * .8 + g.normal(0, .14, c.shape) + [0, .16, 0])
+        n = norm(out * .75 + local / reach * .65 + g.normal(0, .07, c.shape) + [0, .18, 0])
         ao = (.26 + .74 * np.clip(far, 0, 1.05) * (.76 + .34 * np.clip(out[:, 1], -1, 1))) * (.80 + .32 * np.clip((local * norm(out + [0, .6, 0])).sum(1) / reach, -.7, 1))
         c, n, ao, up = c[pick], n[pick], np.clip(ao, .16, 1)[pick], out[pick]
         V, T, U, N, C = [], [], [], [], []
         for i in range(len(c)):
             face = norm(n[i] * .5 + g.normal(0, .55, 3) + UP * .35)
-            s = norm(np.cross(face, g.normal(0, 1, 3))); u = np.cross(face, s)
+            run = w[pick[i]] + n[i] * .5 + g.normal(0, .35, 3)          # 잔가지의 밑동이 안쪽, 끝이 바깥쪽을 본다
+            s = norm(np.cross(run, face)); u = np.cross(face, s)
             z = size * g.uniform(.78, 1.22) / 2
             k = g.integers(4)
             v = c[i] + np.array([-s - u, s - u, s + u, -s + u]) * z
@@ -198,10 +163,10 @@ class Tree:
 
 # 이름: 씨앗과 생김새, [단계마다 (통의 면, 남길 굵기, 마디 건너뛰기, 잎의 몫, 카드 크기)]
 KINDS = {
-    "oak_a": (dict(seed=11, high=3.7, r=.60, fork=7, spread=1.02, limb=8.4, rise=.33, wild=.22), [(18, .045, 1, 1.0, 1.35), (9, .13, 3, .42, 2.0)]),
-    "oak_b": (dict(seed=23, high=3.1, r=.50, fork=6, spread=.78, limb=7.8, rise=.44, wild=.24, lean=.14), [(18, .045, 1, 1.0, 1.3), (9, .13, 3, .42, 1.95)]),
-    "elder_a": (dict(seed=37, high=10.5, r=.92, fork=7, spread=.92, limb=9.5, rise=.30, wild=.17, flare=2.1, low=3), [(24, .06, 1, .72, 1.9), (11, .17, 3, .30, 2.8)]),
-    "elder_b": (dict(seed=41, high=8.2, r=.78, fork=6, spread=1.0, limb=9.0, rise=.26, wild=.22, flare=2.2, lean=.13, low=2), [(24, .06, 1, .78, 1.85), (11, .17, 3, .32, 2.7)]),
+    "oak_a": (dict(seed=11, high=3.7, r=.60, fork=7, spread=1.02, limb=8.4, rise=.33, wild=.22), [(18, .045, 1, 1.0, 1.62), (9, .13, 3, .60, 2.1)]),
+    "oak_b": (dict(seed=23, high=3.1, r=.50, fork=6, spread=.78, limb=7.8, rise=.44, wild=.24, lean=.14), [(18, .045, 1, 1.0, 1.58), (9, .13, 3, .60, 2.05)]),
+    "elder_a": (dict(seed=37, high=10.5, r=.92, fork=7, spread=.92, limb=9.5, rise=.30, wild=.17, flare=2.1, low=3), [(24, .06, 1, .95, 2.0), (11, .17, 3, .46, 2.8)]),
+    "elder_b": (dict(seed=41, high=8.2, r=.78, fork=6, spread=1.0, limb=9.0, rise=.26, wild=.22, flare=2.2, lean=.13, low=2), [(24, .06, 1, 1.0, 1.95), (11, .17, 3, .48, 2.7)]),
 }
 
 
@@ -224,7 +189,7 @@ def far(sheet_="far", model="far_trees"):
     from PIL import Image, ImageDraw
     import textures as T
     card = Image.open(f"{OUT}/canopy.png")
-    tiles = [card.crop((x, y, x + 512, y + 512)).resize((128, 128), Image.LANCZOS) for y in (0, 512) for x in (0, 512)]
+    tiles = [card.crop((x, y, x + 1024, y + 1024)).resize((128, 128), Image.LANCZOS) for y in (0, 1024) for x in (0, 1024)]
     side = 512
     sheet = np.zeros((side * 2, side * cols, 4), np.float32)
     m = glb.Model()

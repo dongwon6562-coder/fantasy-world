@@ -77,7 +77,7 @@ void fragment() {
 		float grey = dot(t, vec3(0.33));
 		vec3 c = mix(t, vec3(grey), 0.45) * vec3(0.56, 0.44, 0.31) * (0.65 + 0.6 * broad);
 		float moss = smoothstep(0.46, 0.70, broad * 0.55 + mid * 0.35 + (1.0 - d.a) * 0.3);
-		c = mix(c, grey * vec3(0.24, 0.33, 0.075) * 1.5, moss * 0.9);
+		c = mix(c, grey * vec3(0.185, 0.300, 0.075) * 1.5, moss * 0.9);
 		a += c * litter;
 		vec2 dn = d.xy * 2.0 - 1.0;
 		bump += vec3(dn.x, 0.0, -dn.y) * litter * mix(1.0, 0.4, fade);

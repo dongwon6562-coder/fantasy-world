@@ -8,7 +8,7 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable
 uniform float far = 0.0;
 uniform vec3 tint = vec3(1.0);
 uniform vec3 dry_tint = vec3(1.25, 1.05, 0.55);
-uniform float dry_amount = 0.5;
+uniform float dry_amount = 0.22;
 uniform float translucency = 0.6;
 uniform float day_calm = 0.15;          // 낮에 풋빛을 이만큼 가라앉힌다
 uniform float ambient = 1.0;
@@ -18,6 +18,7 @@ uniform float sway = 0.05;
 uniform float through = 0.7;
 uniform float card_fade = 0.22;
 uniform float falls = 1.0;              // 가을에 물들고 겨울에 지는 잎이면 1
+uniform sampler2D detail_tex : hint_normal, filter_linear_mipmap, repeat_enable;     // 잎 한 장 한 장이 보는 쪽
 uniform sampler2D twig_tex : source_color, filter_linear_mipmap, repeat_enable;     // 잎이 진 자리에 남는 잔가지
 uniform float scaffold = 0.0;           // 잎 속에 숨는 성긴 가지면 1. 잎이 지면 잔가지 그림이 대신한다
 uniform float grassy = 0.0;             // 풀이면 1. 눈이 쌓이면 절반 넘게 묻힌다
@@ -47,7 +48,7 @@ void vertex() {
 
 void fragment() {
 	vec4 t = texture(albedo_tex, UV, -0.7);
-	vec4 d = vec4(0.5, 0.5, 0.9, 1.0);
+	vec4 d = vec4(texture(detail_tex, UV, -0.3).xy, 0.9, 1.0);
 	// 멀리서 잎이 사라지지 않도록 투명도 경계를 화면 크기에 맞춘다
 	vec2 texel = UV * vec2(textureSize(albedo_tex, 0));
 	float lod = max(0.0, 0.5 * log2(max(dot(dFdx(texel), dFdx(texel)), dot(dFdy(texel), dFdy(texel)))));
@@ -77,7 +78,7 @@ void fragment() {
 
 	vec3 a = t.rgb * mix(tint, vec3(1.15), twig);
 	a = mix(a, a * dry_tint, smoothstep(0.45, 1.0, vary_color) * dry_amount);
-	a *= 0.9 + 0.2 * fract(vary_color * 7.3);
+	a *= 0.94 + 0.12 * fract(vary_color * 7.3);
 	a *= mix(vec3(0.82, 0.92, 0.80), vec3(1.22, 1.12, 0.78), tree);
 	a = mix(a, vec3(dot(a, vec3(0.3, 0.59, 0.11))) * vec3(0.80, 0.86, 0.62), day_calm * daylight);
 
