@@ -81,6 +81,7 @@ var _lamps: Array[OmniLight3D] = []
 var _leaves: Array[MeshInstance3D] = []   # 투명한 가장자리가 있는 잎과 풀
 var _sort_in := 0.0
 var _height := 0.0               # 산에 올라온 정도
+var _fen := 0.0
 var _cloud := -1.0               # 마지막으로 빛에 반영한 구름과 안개
 
 
@@ -157,7 +158,8 @@ func forget_place(root: Node3D, place: String) -> void:
 
 ## 엔진은 투명한 물체를 먼 것부터 그린다. 잎은 가까운 것부터 그려야 뒤에 가려진 잎을 건너뛸 수 있어서 순서를 뒤집는다.
 func _process(delta: float) -> void:
-	if absf(Weather.overcast + _haze() * 2.0 - _cloud) > 0.004:
+	if absf(Weather.overcast + _haze() * 2.0 - _cloud) > 0.004 or absf(FenLand.mist - _fen) > 0.004:
+		_fen = FenLand.mist
 		_follow_time()
 	_sort_in -= delta
 	var camera := get_viewport().get_camera_3d()
@@ -248,7 +250,7 @@ func _follow_time() -> void:
 	world.fog_density = lerpf(0.003, lerpf(0.0045, 0.0016, up), light)      # 아침에는 엷은 안개가 낀다
 	world.fog_density *= lerpf(1.0, 0.35, _height)                         # 산에 오르면 안개가 발밑에 깔린다
 	world.fog_light_color = world.fog_light_color.lerp(Color(0.72, 0.50, 0.52), 0.65 * _height * (1.0 - night) * (1.0 - light))
-	var mist: float = _haze() * (1.0 - 0.45 * night)
+	var mist: float = maxf(_haze(), FenLand.mist) * (1.0 - 0.45 * night)
 	var pale := Color(0.80, 0.84, 0.90).lerp(Color(0.62, 0.60, 0.66), (1.0 - light) * (1.0 - night)).lerp(Color(0.16, 0.19, 0.26), night)
 	world.fog_light_color = world.fog_light_color.lerp(pale, maxf(cloud, mist))
 	world.fog_density = lerpf(world.fog_density, 0.048, mist * mist)

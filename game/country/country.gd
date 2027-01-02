@@ -178,6 +178,7 @@ func dress(look: ShaderMaterial) -> void:
 	_looks.append(look)
 	for key: String in ["far_height", "far_cover", "far_tint", "country", "window"] + SHOWN.values():
 		look.set_shader_parameter(key, ground.get_shader_parameter(key))
+	look.set_shader_parameter("fen_tex", load("res://fen/reeds.png"))
 
 
 ## 이 자리의 그림 값. part: m 덮개, c 빛깔, k 숲의 갈래

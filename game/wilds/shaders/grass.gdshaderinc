@@ -32,6 +32,9 @@ void vertex() {
 	float bog = marsh_at(root.xz) * (1.0 - crop) * (1.0 - fern);
 	if (bog > 0.0) {          // 늪에는 물가를 따라 키 큰 갈대가 무리 지어 선다
 		float reeds = smoothstep(0.12, 0.45, cover.b) * smoothstep(0.42, 0.58, value_noise(root.xz * 0.075 + 40.0) * 0.6 + value_noise(root.xz * 0.31) * 0.4) * smoothstep(0.30, 0.08, path_at(root.xz));
+#ifdef COUNTRY
+		reeds *= 0.5;          // 안개 갈대밭의 큰 갈대는 fen/reeds.gdshader가 따로 그린다. 여기서는 물가의 사초
+#endif
 		size = max(size, bog * reeds * mix(1.7, 2.6, seed));
 	}
 	kind = sown.y;

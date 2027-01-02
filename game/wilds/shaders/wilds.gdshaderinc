@@ -17,6 +17,9 @@ const vec3 MARSH = vec3(1720.0, 176.0, 128.0);                         // 안개
 
 // 늪에 든 정도
 float marsh_at(vec2 xz) {
+#ifdef COUNTRY
+	return fen_at(xz);
+#endif
 	return smoothstep(MARSH.z, MARSH.z * 0.72, distance(xz, MARSH.xy));
 }
 
