@@ -5,7 +5,7 @@ extends RisenBody
 
 const PACK := "res://lord/models/held.glb"
 ## 종류: [몸놀림(BanditBody.BANDITS), 무기, 자세를 빌려 온 사람]
-const WAYS := {"scarecrow": ["pike", "spear", "bandit1"], "stoneknight": ["bandit", "sword", "bandit4"], "blackrider": ["chief", "great", "bandit4"]}
+const WAYS := {"scarecrow": ["pike", "spear", "bandit1"], "stoneknight": ["bandit", "sword", "bandit4"], "blackrider": ["chief", "great", "bandit4"], "joustman": ["bandit", "sword", "bandit4"]}
 
 static var _mine: Node
 
@@ -33,6 +33,16 @@ func _dress(model: Node3D, of: String) -> void:
 	paint(_skin, kind)
 	if kind == "scarecrow":
 		_skin.set_shader_parameter("dye", [Vector3(0.055, 0.030, 0.018), Vector3(0.030, 0.036, 0.022), Vector3(0.060, 0.018, 0.014)][int(_dye * 97.0) % 3])
+
+
+## 다른 재질로 갈아입힌다(말에서 떨어진 시합의 기사)
+func wear_cloth(skin: ShaderMaterial) -> void:
+	_skin = skin
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = skin
+	_held.visible = false
+	if _shield != null:
+		_shield.visible = false
 
 
 static func paint(skin: ShaderMaterial, what: String) -> void:
