@@ -315,8 +315,8 @@ def plants():
         m.add(name, v, t, uv, n, c)
         print(name, len(t), v.min(0).round(2), v.max(0).round(2))
     rocks = glb.scan("rock_moss_set_01")
-    for level, tris in enumerate((520, 130)):
-        solid(f"boulder__{level}", rocks["rock_moss_set_01_rock04"], tris)
+    for level, tris in enumerate((1000, 260)):             # 04번은 뾰족해서 멀리서 천막처럼 보였다
+        solid(f"boulder__{level}", rocks["rock_moss_set_01_rock06"], tris, 1.0, -.10)
     small = glb.scan("rock_moss_set_02")
     for level, tris in enumerate((240, 60)):
         solid(f"stone__{level}", small["rock_moss_set_02_rock12"], tris)

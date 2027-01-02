@@ -20,7 +20,7 @@ const SURFACES := {
 	"rope": [HERE + "textures/sack", {tint = Color(0.95, 0.85, 0.65)}],
 	"sack": [HERE + "textures/sack", {tint = Color(1.05, 0.96, 0.82)}],
 	"bark": [HERE + "textures/bark", {tint = Color(1.0, 0.9, 0.8)}],
-	"dough": [ALLEY + "clay", {tint = Color(4.9, 6.0, 8.4), saturation = 0.45, normal_depth = 0.5}],
+	"dough": [ALLEY + "clay", {clean = 0.86, clean_color = Color(0.72, 0.60, 0.42), normal_depth = 1.3}],
 	"brick": [HERE + "textures/brick", {tint = Color(0.98, 0.88, 0.80), saturation = 0.8}],
 	"crust": [PEOPLE + "crust", {roughness_scale = 0.62, shine = 1.4}],
 	"crust_long": [HERE + "textures/crust_long", {roughness_scale = 0.8, shine = 1.4}],

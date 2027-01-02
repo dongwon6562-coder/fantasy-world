@@ -26,7 +26,7 @@ const SURFACES := {
 	"brass_pot_01": ["brass_pot_01", {metal = 0.7}],
 	"yellow_onion": ["yellow_onion", {tint = Color(0.80, 0.78, 0.70), saturation = 0.8}],
 	"wooden_bowl_02": ["wooden_bowl_02", {tint = Color(0.95, 0.85, 0.78), saturation = 0.6}],
-	"roofing": ["roofing", {grime = 0.25}],
+	"roofing": ["roofing", {grime = 0.25, slated = 1.0}],
 	"ceramic_jug": ["plaster", {tint = Color(0.46, 0.27, 0.17), roughness_scale = 0.45, normal_depth = 0.6}],
 	"crust": ["crust", {}], "crust_long": ["crust_long", {}],
 	"straw": ["straw", {tint = Color(0.92, 0.84, 0.68)}],

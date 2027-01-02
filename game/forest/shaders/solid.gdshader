@@ -8,6 +8,7 @@ uniform sampler2D detail_tex : filter_linear_mipmap, repeat_enable;     // 법�
 uniform bool painted = false;       // 그림 없이 정점 색만 쓴다
 uniform vec3 tint = vec3(1.0);
 uniform float moss = 0.5;           // 위를 보는 면에 끼는 이끼
+uniform float grit = 0.0;           // 가까이서 그림이 뭉개지는 큰 바위에 더하는 돌의 결과 금
 uniform float tall = 1000.0;
 uniform float bend = 0.0;           // 낚싯대가 휜 정도
 uniform float bough = 1.0;           // 눈이 얹히는 정도. 손에 든 것은 0
@@ -35,6 +36,16 @@ void fragment() {
 	}
 	vec2 side = vec2(world_pos.x + world_pos.z, world_pos.y);
 	float patchy = value_noise(side * 1.3) * 0.6 + value_noise(side * 4.1) * 0.4;
+	float rough_ = 0.0;
+	if (grit > 0.0 && length(VERTEX) < 22.0) {
+		vec3 q = world_pos * vec3(1.0, 1.35, 1.0);
+		vec3 k = abs(world_normal);
+		vec2 on = k.y > max(k.x, k.z) ? q.xz : (k.x > k.z ? q.zy : q.xy);
+		float grain = value_noise(on * 11.0) * 0.45 + value_noise(on * 29.0) * 0.35 + value_noise(on * 71.0) * 0.20;
+		float crack = smoothstep(0.06, 0.0, abs(value_noise(on * 2.1 + 7.0 + grain * 0.25) - 0.5)) * smoothstep(0.35, 0.65, value_noise(on * 1.1 + 3.0));
+		rough_ = grit * smoothstep(22.0, 9.0, length(VERTEX));
+		a *= mix(1.0, (0.52 + 0.96 * grain) * (1.0 - 0.55 * crack), rough_);
+	}
 	float green = moss * smoothstep(0.40, 0.75, patchy * 0.6 + max(world_normal.y, 0.0) * 0.45 + 0.25 * exp(-max(height, 0.0) * 1.5));
 	a = mix(a, dot(a, vec3(0.33)) * vec3(0.62, 0.86, 0.26) + vec3(0.004, 0.008, 0.0), green);
 	vec3 nm = vec3(d.xy * 2.0 - 1.0, 0.0);

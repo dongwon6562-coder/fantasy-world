@@ -10,7 +10,7 @@ signal gone(slain: bool)         ## 쓰러졌거나 달아나 버렸다
 const KINDS := {
 	"goblin": {hp = 4.6, sight = 14.0, near = 3.6, walk = 0.8, run = 3.1, reach = 1.42, hurt = {"chop": 0.15, "sweep": 0.11, "back": 0.10, "throw": 0.07}, pause = [0.7, 1.9], poise = 0.0, daze = 0.55, parried = 1.6,
 		girth = 0.34, tall = 0.80, height = 1.25, push = 5.5, burn = 1.6, ring = 2.7},
-	"troll": {hp = 37.0, sight = 18.0, near = 5.0, walk = 0.7, run = 2.0, reach = 2.55, hurt = {"chop": 0.46, "sweep": 0.36, "pound": 0.40, "ram": 0.42}, pause = [0.8, 1.8], poise = 4.6, daze = 1.7, parried = 1.9,
+	"troll": {hp = 35.0, sight = 18.0, near = 5.0, walk = 0.7, run = 2.0, reach = 2.55, hurt = {"chop": 0.42, "sweep": 0.32, "pound": 0.36, "ram": 0.38}, pause = [1.0, 2.1], poise = 4.6, daze = 1.7, parried = 1.9,
 		girth = 0.72, tall = 1.45, height = 2.4, push = 1.2, burn = 1.9, ring = 3.4},
 	"husk": {hp = 9.0, sight = 12.0, near = 6.0, walk = 0.8, run = 1.9, reach = 1.95, hurt = {"chop": 0.26, "sweep": 0.20, "stab": 0.24}, pause = [0.9, 2.0], poise = 2.6, daze = 1.1, parried = 1.7,
 		girth = 0.44, tall = 1.22, height = 1.8, push = 2.6, burn = 1.2, ring = 3.0},
@@ -60,7 +60,7 @@ const BROKEN := 1.9              ## 막은 것이 무너져 비틀거리는 시�
 ## 때리는 척할 가능성. 치켜들었다가 거두고, 한 박자 뒤에 빠르게 친다
 const FEINTS := {"goblin": 0.10, "troll": 0.16, "husk": 0.20, "bandit": 0.20, "pike": 0.24, "chief": 0.30, "warden": 0.20, "risen_shield": 0.16, "risen_spear": 0.20, "gatekeeper": 0.16}
 const FEINT_AT := 0.62
-const AGAIN := 0.4               ## 돌트롤이 내려친 다음 곧바로 한 번 더 휩쓸 가능성
+const AGAIN := 0.3               ## 돌트롤이 내려친 다음 곧바로 한 번 더 휩쓸 가능성
 
 ## idle 제자리, alarm 알아채고 소리 지름, chase 쫓음, swing 휘두름, ram 들이받으러 달려옴, recover 숨 고름, daze 비틀거림, down 나가떨어짐, flee 달아남, back 돌아감, dead
 var state := "idle"

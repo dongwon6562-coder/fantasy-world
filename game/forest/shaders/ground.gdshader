@@ -25,7 +25,10 @@ void fragment() {
 	// 볕 드는 곳은 풀밭(옛 들판과 같은 색), 나무 밑은 떨어진 바늘잎과 이끼
 	vec3 grass = mix(vec3(0.085, 0.105, 0.032), vec3(0.165, 0.145, 0.055), COLOR.a);
 	vec3 meadow = grass * (0.35 + 3.0 * grey) * (0.7 + 0.6 * broad) * mix(vec3(0.62, 0.50, 0.24), vec3(1.0), smoothstep(22.0, 55.0, length(world_pos.xz)));
-	meadow *= mix(vec3(1.0), vec3(0.66, 0.86, 0.80), smoothstep(-56.0, -66.0, world_pos.z) * (0.55 + 0.45 * fine));
+	meadow *= mix(vec3(1.0), vec3(0.66, 0.66, 0.46), smoothstep(-56.0, -66.0, world_pos.z) * (0.55 + 0.45 * fine));
+	float clump = value_noise(world_pos.xz * 2.3 + 5.0) * 0.55 + value_noise(world_pos.xz * 6.1) * 0.45;          // 풀이 무더기로 난 자리와 성긴 자리
+	meadow *= 0.62 + 0.76 * smoothstep(0.25, 0.75, clump);
+	meadow = mix(meadow, grey * vec3(0.36, 0.28, 0.18), smoothstep(0.60, 0.74, value_noise(world_pos.xz * 0.16 + 21.0) * 0.6 + clump * 0.4) * 0.6);          // 흙이 드러난 자리
 	vec3 litter = mix(t, vec3(grey), 0.62) * vec3(0.56, 0.42, 0.28) * (0.65 + 0.6 * broad);
 	float moss = smoothstep(0.50, 0.72, broad * 0.55 + fine * 0.35 + (1.0 - d.a) * 0.3);
 	litter = mix(litter, grey * vec3(0.20, 0.27, 0.075) * 1.5, moss * 0.85);

@@ -19,8 +19,8 @@ const PARTS := ["models/static.glb", "models/nature.glb", "models/collision.glb"
 
 ## 멀리서 보이는 도시의 재질: [그림, 셰이더 값]
 const FAR := {
-	"stone": ["res://alley/textures/stone.webp", {tint = Color(1.0, 0.93, 0.82), saturation = 0.9}],
-	"roof": ["res://city/textures/roofing.webp", {}],
+	"stone": ["res://alley/textures/stone.webp", {tint = Color(1.0, 0.93, 0.82), saturation = 0.72, worn = 1.0}],
+	"roof": ["res://city/textures/roofing.webp", {slated = 1.0}],
 	"front": ["res://city/textures/front.webp", {shine = 1.0}],
 	"pane": ["", {pane = true, shine = 1.0}],
 }

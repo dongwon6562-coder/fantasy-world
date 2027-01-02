@@ -19,6 +19,7 @@ uniform float normal_depth = 1.0;
 uniform float roughness_scale = 1.0;
 uniform float metal = 0.0;
 uniform float street = -100.0;   // 땅이 이보다 낮지 않은 곳(큰 도시)의 땅 높이
+uniform float slated = 0.0;      // 정점 색이 푸른 기와는 붉은 기와 그림에서 잿빛 돌판으로 바꿔 그린다
 uniform float grime = 0.0;   // 땅 가까운 곳과 위쪽 면에 끼는 때와 이끼
 
 varying vec3 world_pos;
@@ -42,6 +43,9 @@ void fragment() {
 	vec3 a = texture(albedo_tex, UV).rgb;
 	vec4 d = texture(detail_tex, UV);
 	a = mix(vec3(dot(a, vec3(0.3, 0.59, 0.11))), a, saturation) * tint * COLOR.rgb;
+	if (slated > 0.0) {
+		a = mix(a, vec3(0.50, 0.58, 0.70) * (0.35 + 0.65 * dot(a, vec3(0.45, 0.45, 0.25)) / 0.30) * 0.25, smoothstep(1.2, 1.4, COLOR.b / max(COLOR.r, 0.01)) * slated);
+	}
 
 	vec2 side = vec2(world_pos.x + world_pos.z, world_pos.y);
 	float broad = value_noise(side * 0.55) * 0.6 + value_noise(side * 1.9) * 0.4;
