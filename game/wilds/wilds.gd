@@ -79,6 +79,7 @@ func _ready() -> void:
 	add_child(LordLand.new())
 	add_child(LordFoes.new())
 	add_child(Joust.new())
+	add_child(Hawking.new())
 	add_child(RiverJobs.new())
 	add_child(WoodFoes.new())
 	add_child(WindFoes.new())

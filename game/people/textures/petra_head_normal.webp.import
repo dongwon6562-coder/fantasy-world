@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://behm7pw5vs2sa"
+uid="uid://g8535lb7xk42"
 path.bptc="res://.godot/imported/petra_head_normal.webp-9219a813ba859dda8b20575b852eca4c.bptc.ctex"
 path.astc="res://.godot/imported/petra_head_normal.webp-9219a813ba859dda8b20575b852eca4c.astc.ctex"
 metadata={
@@ -19,7 +19,7 @@ dest_files=["res://.godot/imported/petra_head_normal.webp-9219a813ba859dda8b2057
 
 compress/mode=2
 compress/high_quality=true
-compress/high_quality_mode=0
+compress/high_quality_mode=3
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

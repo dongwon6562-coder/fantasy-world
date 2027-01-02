@@ -122,7 +122,7 @@ func begin(level: int) -> void:
 
 
 func _call_out() -> String:
-	return ["빌린 말에 올라 창을 받아 들었다. 건너편에서 종자 퀴린가 투구를 고쳐 쓴다.", "빌린 말에 올라 창을 받아 들었다. 건너편에 푸른 옷의 기사가 서 있다.", "빌린 말에 올라 창을 받아 들었다. 건너편의 붉은 기사는 로데리크다."][tier]
+	return ["빌린 말에 올라 창을 받아 들었다. 건너편에서 종자 퀴린이 투구를 고쳐 쓴다.", "빌린 말에 올라 창을 받아 들었다. 건너편에 푸른 옷의 기사가 서 있다.", "빌린 말에 올라 창을 받아 들었다. 건너편의 붉은 기사는 로데리크다."][tier]
 
 
 ## 화면이 어두운 동안 두 말을 세운다
@@ -135,6 +135,7 @@ func take_places() -> void:
 	round_ = 0
 	mine = 0
 	theirs = 0
+	last = ""
 	_clear()
 	me = _horse("gold", false)
 	me.saddle_up()
@@ -292,7 +293,7 @@ func _steer(delta: float) -> void:
 	else:
 		see = ahead.slerp(see.normalized(), smoothstep(0.0, 1.0, minf(_couch * 1.4 + 0.25, 1.0))) if see.length() > 0.1 else ahead
 	see = see.normalized()
-	var turn := 1.0 - exp(-(30.0 if phase == "ride" else 4.0) * delta)
+	var turn := 1.0 if phase == "ride" and _couch > 0.98 else 1.0 - exp(-(12.0 if phase == "ride" else 4.0) * delta)      # 겨눈 뒤에는 눈이 방패를 놓치지 않는다
 	_yaw = lerp_angle(_yaw, atan2(-see.x, -see.z), turn)
 	_pitch = lerpf(_pitch, asin(see.y), turn)
 	_player._yaw = _yaw

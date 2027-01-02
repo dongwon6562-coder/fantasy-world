@@ -10,7 +10,7 @@ if sys.argv[1:] == ["look"]:
     ST = lambda d, **k: ["steel", dict(dict(tint=[.40, .405, .425], stain=[.20, .18, .16], stain_amount=.03, tiling=.9, depth=.06, dull=d), **k)]
     put('agnes','서쪽의 영주 아그네스','woman','woman',{28:.50,18:.44},[-.35,.95,.75],5001,.45,'woman_middle',.7,[.90,.82,.755],[.45,.35,.45,.45],[.97,.83,.76],'crown','none',.34,[1.05,1.0,-.1],'gown skirt sash shoes',N,'green',('F5',.90,.95),DK,
         dict(gown=BRO((.016,.050,.030),(.20,.135,.045)),skirt=BRO((.016,.050,.030),(.20,.135,.045)),leather__belt=GIRD,leather__shoes=LE(.030,.022,.018),chemise=L(.78,.76,.72,s=.03)),dict(nose_long=1,cheek_wide=1.5,jaw_wide=.5,brow_low=.6,hollow=1.2),['cloth__waistapron'],moles=1,tired=.1)
-    put('roderik','시합의 기사 로데리크','man','man',{20:.50,7:.42},[.75,-1.3,1.05],5002,1.1,'man_young',.9,[.94,.86,.79],[.2,.1,.25,.1],[.99,.86,.77],'back','stubble',.0,[1.1,1.15,.15],'trousers shirt tunic cuirass shoes',{**M,"SLEEVES":"long","FLUTE":".0065"},'blue',('M5',1.0,1.0),BL,
+    put('roderik','시합의 기사 로데리크','man','man',{20:.50,7:.42},[-.15,-1.25,.35],5002,1.1,'man_young',.9,[.94,.86,.79],[.2,.1,.25,.1],[.99,.86,.77],'long','stubble',.0,[1.1,1.15,.15],'trousers shirt tunic cuirass shoes',{**M,"SLEEVES":"long","FLUTE":".0065"},'blue',('M5',1.0,1.0),BL,
         dict(shirt=["mail",dict(tint=[.27,.27,.275],tiling=3.5,gaps=1.0,depth=1.3,stain_amount=.05)],tunic=W(.26,.018,.016,s=.1,sh=.6),trousers=W(.05,.047,.045,s=.3),leather__belt=LE(.09,.05,.028),leather__shoes=LE(.05,.033,.023),steel__cuirass=ST(-.32),steel__buckle=ST(-.1,tint=[.75,.52,.20])),dict(jaw_wide=1.5,nose_long=.5,cheek_wide=.5),moles=1)
     put('petra','매잡이 페트라','woman','woman',{23:.50,5:.44},[-.55,1.0,.6],5003,.7,'woman_young',1.1,[.82,.715,.62],[.1,.15,.15,.05],[.92,.76,.65],'braid','none',.0,[1.05,1.15,.1],'trousers shirt vest sash satchel shoes',{**M,"TIP":".36"},'brown',('F1',.98,1.0),RD,
         dict(shirt=L(.52,.46,.35,s=.4),vest=LE(.12,.066,.032),trousers=W(.06,.075,.05,s=.45),leather__belt=LE(.10,.055,.03),leather__satchelstrap=LE(.14,.075,.035),leather__shoes=LE(.06,.038,.024)),dict(eye_big=1,nose_long=.8,jaw_wide=-.5,lips_full=1),freckles=1.1)
@@ -130,3 +130,11 @@ for w in DAY:
     for sub, src_ in (('', W), ('harm/', H), ('lore/', O), ('deeds/', D), ('season/', SE)):
         if w in src_:
             q = G + f'talk/{sub}{w}'; os.makedirs(q, exist_ok=True); json.dump(src_[w], open(f'{q}/{w}.json', 'w'), ensure_ascii=False, indent='\t')
+
+# 황제의 소문(lore): 병이 아니었다는 것까지만. 누가 그랬는지는 아무도 모른다
+R = dict(
+    roderik="황제를 지키던 기사들 말이야, 장례 끝나자마자 뿔뿔이 흩어졌어. 한 명이 여기 와서 창을 팔더라고. 병이었냐고 물었더니, 그냥 웃더라. 안 웃긴 얼굴로.",
+    petra="그날 밤 궁에서 편지 매가 아홉 마리 떴대. 여덟 마리만 닿았고. 병으로 죽은 사람 소식에 매를 아홉이나 안 띄워.",
+)
+for w, q in R.items():
+    d = f"{os.path.dirname(os.path.abspath(__file__))}/../../game/people/talk/lore/{w}"; os.makedirs(d, exist_ok=True); json.dump({"emperor_rumors": [q]}, open(f"{d}/{w}.json", "w"), ensure_ascii=False, indent="\t")

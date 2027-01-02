@@ -110,3 +110,14 @@ z 2558~4222의 땅(2번 땅). 1번 땅의 남쪽 산벽을 헐고 잇는다. 적
 5. 장비(거인 뼈 대검, 칼깃 짝단검, 팔 고리): `../guild/wind_gear.py`
 - 싸움은 `game/wind/`(WindFoes), 양 떼는 같은 폴더의 Flock, 활공은 `game/player/glide.gd`, 온천은 `game/wilds/hot_spring.gd`.
 - 가까이 선 사람의 자리는 집의 벽과 겹치지 않는지 시험(t_spots)으로 재고, 마루 위의 사람은 `y`를 적는다.
+
+## 서쪽 영주의 땅 (0.1.74)
+
+나라의 밑땅 위에 세운 6번 땅. 초안은 `lord_concept.py`.
+
+1. 땅: `lord.py <칸의 폴더>`(gv) → `../plan/pack.gd`
+2. 자리와 모형: `lord_town.py`(LAID), `lord_castle.py`, `lord_lawn.py`, `lord_old.py`, `lord_cast.py`의 조각을 `lord_places.py`(bv)가 모아 game/wilds/models/lord.glb로 담고, `lord_sow.py`가 자리를 적는다. 산울타리 그림은 `lord_hedge.py`
+3. 새 적 넷: `../lord/foes.py`와 `../beasts/plumed.py cockatrice`
+4. 마상 시합의 갑옷과 창: `../lord/joust.py`, 지닌 것과 매사냥 장갑: `../lord/gear.py`, 매와 자고새: `../beasts/plumed.py falcon | falconsit | partridge`
+5. 사람 넷: `../lordfolk/folk.py look` → `../people/resident.py` → `../lordfolk/folk.py` → `../light/strands.py`, `pack.py` → 가져오기 → `../light/light.gd`, `lean.gd`
+- 싸움과 놀이는 `game/lord/`: LordFoes(무리), Joust(마상 창 시합), Hawking(매사냥). 놀이 둘은 하는 동안 `player.perch`가 된다.
