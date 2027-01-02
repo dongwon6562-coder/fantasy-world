@@ -29,7 +29,12 @@ def lamps():          # 등불 길: 길을 따라 번갈아 세운 등불
     for k, step, lo, hi in ((4, 11, 0, 999), (0, 13, 0, 80), (5, 14, 0, 120), (3, 13, 0, 110), (8, 15, 90, 150), (7, 14, 120, 212)):
         l = D[f"trail_{k}"]
         for j, i in enumerate(range(lo + 5, min(hi, len(l) - 3), step)):
-            d = l[i + 2, :2] - l[i - 2, :2]; d = d / np.hypot(*d); e = 1 if j % 2 else -1; o = np.array([-d[1], d[0]]) * e; p = l[i, :2] + o * 1.25; out.append(["fenlamp", r_(p[0]), r_(p[1]), r_(np.arctan2(-o[0], -o[1])), 1, r_(l[i, 2] + (.0 if l[i, 3] > .5 else .05))])
+            one = None
+            for s in sorted(range(-5, 6), key=abs):                 # 다른 길이 합쳐지는 곳에서는 길 한가운데를 막지 않는 자리로 비킨다
+                for e in ((1, -1) if j % 2 else (-1, 1)):
+                    n = min(max(i + s, 2), len(l) - 3); d = l[n + 2, :2] - l[n - 2, :2]; d = d / np.hypot(*d); o = np.array([-d[1], d[0]]) * e; p = l[n, :2] + o * 1.25
+                    if one is None and min(np.hypot(*(D[f"trail_{q}"][:, :2] - p).T).min() for q in range(12)) > 1.1: one = ["fenlamp", r_(p[0]), r_(p[1]), r_(np.arctan2(-o[0], -o[1])), 1, r_(l[n, 2] + (.0 if l[n, 3] > .5 else .05))]
+            out.append(one)
     return out
 
 
